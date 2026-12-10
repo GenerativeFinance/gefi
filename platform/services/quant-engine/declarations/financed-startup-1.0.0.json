@@ -1,0 +1,1582 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-startup-financial-model",
+  "experimentId": "GF-M31",
+  "issue": 144,
+  "producer": {
+    "version": "financed-startup-1.0.0",
+    "modelVersionId": "financed-startup-1_0_0",
+    "module": "gefi_quant.financed_startup",
+    "entry": "gefi_quant.financed_startup.financed_startup_model",
+    "path": "services/quant-engine/gefi_quant/financed_startup.py",
+    "sha256": "8e7c4a31c67bce90039bfd049f70e03bfa9cdd6d007060defdf8f2e160b173b2",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/runway.py",
+        "sha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/startup.py",
+        "sha256": "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/working_capital.py",
+        "sha256": "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "profile": "financed-startup-2026-12-04",
+      "scope": "public_synthetic_numerical_reference",
+      "cases": 6,
+      "referenceChecks": 24,
+      "experimentStatus": "passed",
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/financed-startup-2026-12-04-inputs.json",
+        "sha256": "2e95e1620f12b64fbb3050b67cadf9a134938cb630a557d34beba25b9538f021"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/financed-startup-2026-12-04-observed.json",
+        "sha256": "875d118e3344fa9cb5a05290fc1c91da0b327b27140277909bbebb612e24da19"
+      },
+      "testLog": {
+        "path": "services/quant-engine/tests/reference_studies/financed-startup-2026-12-04-tests.txt",
+        "sha256": "5540fc94cadbc56ca7cfb9230e73f831eaf4b996260fbae1922ced9502d28b54"
+      },
+      "outcomeMeaning": "A frozen public synthetic numerical reference study: six hand-constructed cases (12% ACT/365F borrowing with amortisation, a zero reference rate, a spread over the reference rate, a small draw whose missed amortisation truncates the horizon, and two refusals) reproduce all 24 hand-derived checks against these producer bytes, and the six producer unit tests passed. It is a numerical reference, not a GF-M31 experiment attempt: the study itself records the full GF-M experiment as not_run.",
+      "execution": "The retained study outcome is separate from per-call experimentStatus:not_run. The financial lane replays the reference plan against the archived observations; this declaration registers no new attempt.",
+      "admission": "GF-M31 is admitted for gefi_quant.startup (startup-1.0.0, study startup-2026-12-04). This module is a separate producer: the admitted GF-M31 result says nothing about the debt composition declared here, and no GF-M31 protocol binds financed-startup-1.0.0."
+    }
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "Canonical signed 64-bit minor-unit strings in the operating currency (0-6 minor digits). Debt amounts are in the same currency; there is no FX conversion. Negative projected cash and negative equity are retained.",
+    "rates": "Reference rates, floors, spreads and undrawn fees are integer parts per million per year (120000 = 12%). Effective rate = max(reference, floor) + spread and must not be negative.",
+    "dayCount": "Interest and undrawn fees accrue on calendar days with the facility day count: ACT/365F, ACT/360 or ACT/ACT_ISDA; yearFraction is an exact rational.",
+    "operating": "Customers, revenue, hiring, receivables and equity funding follow startup-1.0.0 (whole customers, ppm rates, monthly postpaid billing).",
+    "annualizedAccrualCost": "Exact rational annual_ratio of (interest + fees) / (principal x yearFraction); undefined with no borrowed principal."
+  },
+  "horizon": "One to 120 adjacent calendar months from the first of a month (end exclusive), one debt action set per month. Each month accrues fully on the balance after its draw and settles interest, fees and mandatory principal in cash on the last calendar day after that month's dated operating and equity events. A missed mandatory payment stops the horizon at the next month (computationStatus blocked_default_terms_required); no default or arrears terms are inferred.",
+  "rounding": "Interest per facility-month is the exact rational sum over rate segments, posted half-even to whole minor units; the undrawn fee likewise, plus the fixed fee. Statement, cash and liability balances are integer sums of posted amounts. Operating revenue, cost of revenue and hiring proration round as in startup-1.0.0 (half even).",
+  "missingValues": "Every input key is required and none defaults. debtSettlementPolicy must name the one supported policy or the call is refused (UNRESOLVED_DEBT_SETTLEMENT_POLICY); debtActionsByPeriod must hold exactly one action set per operating month (ONE_DEBT_ACTION_SET_PER_PERIOD_REQUIRED) and one action per facility. A rate path without a quote on or before a month start is refused (MISSING_OPENING_RATE), never back-filled. A draw beyond remaining commitment is capped and the excess reported as deniedDrawMinor. Months after a missed mandatory payment are not computed and are absent, not zero-filled. Forecast error is explicitly unavailable.",
+  "permittedUse": [
+    "Deterministic monthly startup planning with explicit, caller-supplied debt facilities and actions over a startup-1.0.0 operating scenario: linked income, cash and liability statements, a dated cash projection and the additional funding needed to stay at the threshold. Synthetic or permitted planning data only."
+  ],
+  "limitations": [
+    "Only full-period accrual with last-day cash settlement; no intramonth debt servicing, payment calendars, business-day adjustment or grace periods. Draws are dated on the month start.",
+    "No cash sweep (sweepPpm 0), prepayment fees, capitalised interest, default interest, arrears or cross-default terms: a missed mandatory payment truncates the horizon instead of assuming terms. Maturity must fall on a month boundary.",
+    "No covenants, taxes, interest deductibility, deferred revenue, capex or FX. The reserve cash amount only measures shortfall; it never draws or blocks.",
+    "Operating behaviour, scope and limits are those of startup-1.0.0 run with financingPolicy equity_only_no_debt; static runway is the first operating month and excludes equity and debt financing.",
+    "Scenario labels carry no probabilities. No historical fit, lender terms verification, live data, credit decision, investment recommendation or complete-workload proof.",
+    "JSON Schema validates structure; the producer additionally requires one action set per month, one action per facility with known ids, unique facility ids and priorities, ordered rate paths with an opening quote, opening principal within commitment, non-negative effective rates, month-boundary maturities, no draws from a draw-none or matured facility, and signed 64-bit amounts.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result. A missed mandatory payment is a computed result with computationStatus blocked_default_terms_required, not an error.",
+    "modelCodes": [
+      "AMBIGUOUS_PRIORITY",
+      "COMMITMENT_EXCEEDED",
+      "DEFAULT_TERMS_REQUIRED",
+      "DRAW_NOT_PERMITTED",
+      "FACILITY_ACTIONS_REQUIRED",
+      "FACILITY_ACTION_ID",
+      "FACILITY_ID",
+      "FACILITY_LIMIT",
+      "FACILITY_TERMS",
+      "FINANCING_POLICY_REQUIRED",
+      "MATURITY_PERIOD_BOUNDARY_REQUIRED",
+      "MISSING_OPENING_RATE",
+      "NEGATIVE_COUPON_TERMS_REQUIRED",
+      "ONE_DEBT_ACTION_SET_PER_PERIOD_REQUIRED",
+      "RATE_PATH_LIMIT",
+      "RATE_PATH_ORDER",
+      "UNRESOLVED_DEBT_SETTLEMENT_POLICY",
+      "UNSUPPORTED_DAY_COUNT",
+      "UNSUPPORTED_FACILITY_CLAUSE"
+    ],
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "CURRENCY_MISMATCH",
+      "DATE_RANGE",
+      "EVENT_LIMIT",
+      "EVENT_OUTSIDE_HORIZON",
+      "FUNDING_AMOUNT",
+      "FUNDING_FIELDS",
+      "FUNDING_ID",
+      "FUNDING_LIMIT",
+      "FUTURE_OBSERVATION",
+      "HIRING_DATES",
+      "HIRING_FIELDS",
+      "HIRING_ID",
+      "HIRING_LIMIT",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_HORIZON",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT",
+      "INVOICE_FIELDS",
+      "INVOICE_ID",
+      "INVOICE_LIMIT",
+      "NEGATIVE_DOMAIN",
+      "PERIOD_LIMIT",
+      "PERIOD_START_REQUIRED",
+      "SCENARIO_ID",
+      "STALE_INPUT",
+      "STALE_POLICY",
+      "UNSUPPORTED_STARTUP_POLICY"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "operating",
+      "facilities",
+      "debtActionsByPeriod",
+      "reserveCashMinor",
+      "debtSettlementPolicy"
+    ],
+    "properties": {
+      "operating": {
+        "type": "object",
+        "required": [
+          "currency",
+          "minorDigits",
+          "startDate",
+          "openingCashMinor",
+          "thresholdMinor",
+          "openingInvoices",
+          "openingCustomers",
+          "monthlyPriceMinor",
+          "churnPpm",
+          "grossMarginPpm",
+          "collectionDelayDays",
+          "periods",
+          "hires",
+          "funding",
+          "scenarioId",
+          "sourceObservedOn",
+          "maxAgeDays",
+          "stalePolicy",
+          "contractPolicy",
+          "financingPolicy"
+        ],
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "openingCashMinor": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+          },
+          "thresholdMinor": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+          },
+          "openingInvoices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "dueDate",
+                "unpaidMinor",
+                "currency"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "dueDate": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    {
+                      "const": null
+                    }
+                  ]
+                },
+                "unpaidMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "currency": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 10000
+          },
+          "openingCustomers": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          },
+          "monthlyPriceMinor": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+          },
+          "churnPpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "grossMarginPpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "collectionDelayDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3660
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "leads",
+                "conversionPpm",
+                "operatingExpenseMinor"
+              ],
+              "properties": {
+                "leads": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000
+                },
+                "conversionPpm": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "operatingExpenseMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 120
+          },
+          "hires": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "startDate",
+                "endExclusive",
+                "monthlyCostMinor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "startDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "endExclusive": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "monthlyCostMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 50
+          },
+          "funding": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "date",
+                "amountMinor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "amountMinor": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "scenarioId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$"
+          },
+          "sourceObservedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "maxAgeDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3660
+          },
+          "stalePolicy": {
+            "enum": [
+              "block",
+              "allow_with_warning"
+            ]
+          },
+          "contractPolicy": {
+            "const": "monthly_postpaid_no_deferred_revenue"
+          },
+          "financingPolicy": {
+            "const": "scheduled_debt_and_equity"
+          }
+        },
+        "additionalProperties": false
+      },
+      "facilities": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 20,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "kind",
+            "priority",
+            "commitmentMinor",
+            "openingPrincipalMinor",
+            "openingUnpaidInterestMinor",
+            "openingUnpaidFeesMinor",
+            "drawPolicy",
+            "prepayAllowed",
+            "maturityDate",
+            "referenceFloorPpm",
+            "spreadPpm",
+            "undrawnFeePpm",
+            "dayCount",
+            "ratePath",
+            "prepaymentFeePolicy",
+            "interestCapitalization",
+            "arrearsPolicy"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,64}$"
+            },
+            "kind": {
+              "enum": [
+                "term",
+                "revolver",
+                "note"
+              ]
+            },
+            "priority": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 19
+            },
+            "commitmentMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "openingPrincipalMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "openingUnpaidInterestMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "openingUnpaidFeesMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "drawPolicy": {
+              "enum": [
+                "none",
+                "up_to_commitment"
+              ]
+            },
+            "prepayAllowed": {
+              "type": "boolean"
+            },
+            "maturityDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "referenceFloorPpm": {
+              "type": "integer",
+              "minimum": -1000000,
+              "maximum": 1000000
+            },
+            "spreadPpm": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "undrawnFeePpm": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            },
+            "dayCount": {
+              "enum": [
+                "ACT/365F",
+                "ACT/360",
+                "ACT/ACT_ISDA"
+              ]
+            },
+            "ratePath": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1200,
+              "items": {
+                "type": "object",
+                "required": [
+                  "effectiveDate",
+                  "referenceRatePpm"
+                ],
+                "properties": {
+                  "effectiveDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "referenceRatePpm": {
+                    "type": "integer",
+                    "minimum": -1000000,
+                    "maximum": 1000000
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "prepaymentFeePolicy": {
+              "const": "none"
+            },
+            "interestCapitalization": {
+              "const": "none"
+            },
+            "arrearsPolicy": {
+              "const": "stop_on_missed_mandatory"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "debtActionsByPeriod": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 120,
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": [
+              "facilityId",
+              "drawMinor",
+              "scheduledPrincipalMinor",
+              "fixedFeeMinor"
+            ],
+            "properties": {
+              "facilityId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,64}$"
+              },
+              "drawMinor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+              },
+              "scheduledPrincipalMinor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+              },
+              "fixedFeeMinor": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "reserveCashMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "debtSettlementPolicy": {
+        "const": "full_period_accrual_then_last_day_cash_settlement"
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "crossing": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "status",
+              "date",
+              "pointIndex"
+            ],
+            "properties": {
+              "status": {
+                "const": "observed"
+              },
+              "date": {
+                "type": "string",
+                "format": "date"
+              },
+              "pointIndex": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "required": [
+              "status",
+              "date",
+              "pointIndex"
+            ],
+            "properties": {
+              "status": {
+                "const": "not_reached"
+              },
+              "date": {
+                "const": null
+              },
+              "pointIndex": {
+                "const": null
+              }
+            },
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "type": "object",
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "scenarioId",
+      "debtSettlementPolicy",
+      "financingPolicy",
+      "operatingKernelVersion",
+      "computationStatus",
+      "blockedPeriodIndex",
+      "requestedHorizonMonths",
+      "computedHorizonMonths",
+      "periods",
+      "projection",
+      "openingDebtLiabilitiesMinor",
+      "staticRunwayBasis",
+      "additionalFundingToThresholdMinor",
+      "dataFreshness",
+      "warnings",
+      "forecastError"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M31"
+      },
+      "modelVersion": {
+        "const": "financed-startup-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "scenarioId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+      },
+      "debtSettlementPolicy": {
+        "const": "full_period_accrual_then_last_day_cash_settlement"
+      },
+      "financingPolicy": {
+        "const": "scheduled_debt_and_equity"
+      },
+      "operatingKernelVersion": {
+        "const": "startup-1.0.0"
+      },
+      "computationStatus": {
+        "enum": [
+          "computed",
+          "blocked_default_terms_required"
+        ]
+      },
+      "blockedPeriodIndex": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 119
+          },
+          {
+            "const": null
+          }
+        ]
+      },
+      "requestedHorizonMonths": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 120
+      },
+      "computedHorizonMonths": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 120
+      },
+      "periods": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 120,
+        "items": {
+          "type": "object",
+          "required": [
+            "startDate",
+            "endExclusive",
+            "newCustomers",
+            "activeCustomers",
+            "cohorts",
+            "bookingsMinor",
+            "recognizedRevenueMinor",
+            "costOfRevenueMinor",
+            "operatingExpenseMinor",
+            "receiptsMinor",
+            "hiringCostMinor",
+            "equityFundingMinor",
+            "openingReceivablesMinor",
+            "closingReceivablesMinor",
+            "netIncomeMinor",
+            "closingCashMinor",
+            "closingEquityMinor",
+            "operatingNetBurnMinor",
+            "receivableResidualMinor",
+            "balanceSheetResidualMinor",
+            "cashResidualMinor",
+            "operatingNetIncomeBeforeFinancingMinor",
+            "interestExpenseMinor",
+            "debtFeeExpenseMinor",
+            "debtDrawsMinor",
+            "debtServiceCashPaidMinor",
+            "closingDebtPrincipalMinor",
+            "closingUnpaidInterestMinor",
+            "closingUnpaidFeesMinor",
+            "closingTotalDebtLiabilitiesMinor",
+            "debtFundingShortfallMinor",
+            "debtCashToProjectionResidualMinor",
+            "debt"
+          ],
+          "properties": {
+            "startDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "endExclusive": {
+              "type": "string",
+              "format": "date"
+            },
+            "newCustomers": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "activeCustomers": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cohorts": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "cohort",
+                  "customers"
+                ],
+                "properties": {
+                  "cohort": {
+                    "type": "string",
+                    "pattern": "^(?:opening|0|[1-9][0-9]?|1[01][0-9])$"
+                  },
+                  "customers": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 2,
+              "maxItems": 121
+            },
+            "bookingsMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "recognizedRevenueMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "costOfRevenueMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "operatingExpenseMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "receiptsMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "hiringCostMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "equityFundingMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "openingReceivablesMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "closingReceivablesMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "netIncomeMinor": {
+              "type": "string",
+              "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+            },
+            "closingCashMinor": {
+              "type": "string",
+              "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+            },
+            "closingEquityMinor": {
+              "type": "string",
+              "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+            },
+            "operatingNetBurnMinor": {
+              "type": "string",
+              "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+            },
+            "receivableResidualMinor": {
+              "const": "0"
+            },
+            "balanceSheetResidualMinor": {
+              "const": "0"
+            },
+            "cashResidualMinor": {
+              "const": "0"
+            },
+            "operatingNetIncomeBeforeFinancingMinor": {
+              "type": "string",
+              "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+            },
+            "interestExpenseMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "debtFeeExpenseMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "debtDrawsMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "debtServiceCashPaidMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "closingDebtPrincipalMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "closingUnpaidInterestMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "closingUnpaidFeesMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "closingTotalDebtLiabilitiesMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "debtFundingShortfallMinor": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+            },
+            "debtCashToProjectionResidualMinor": {
+              "const": "0"
+            },
+            "debt": {
+              "type": "object",
+              "required": [
+                "startDate",
+                "endExclusive",
+                "openingCashMinor",
+                "operatingCashFlowMinor",
+                "drawsMinor",
+                "cashPaidMinor",
+                "closingCashMinor",
+                "fundingShortfallMinor",
+                "unpaidMandatoryMinor",
+                "cashResidualMinor",
+                "facilities",
+                "remainingMaturityConcentrationMinor",
+                "cashEvents",
+                "kernelBoundaryCashEvents",
+                "cashSettlementPolicy",
+                "settlementDate",
+                "cashEventAdapterVersion"
+              ],
+              "properties": {
+                "startDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "endExclusive": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "openingCashMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "operatingCashFlowMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "drawsMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "cashPaidMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "closingCashMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "fundingShortfallMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "unpaidMandatoryMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "cashResidualMinor": {
+                  "const": "0"
+                },
+                "facilities": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "facilityId",
+                      "kind",
+                      "priority",
+                      "openingPrincipalMinor",
+                      "drawMinor",
+                      "deniedDrawMinor",
+                      "accruedInterestMinor",
+                      "accruedFeesMinor",
+                      "interestDueMinor",
+                      "feesDueMinor",
+                      "mandatoryPrincipalDueMinor",
+                      "principalBeforePaymentMinor",
+                      "maturityDate",
+                      "segments",
+                      "annualizedAccrualCost",
+                      "feesPaidMinor",
+                      "interestPaidMinor",
+                      "mandatoryPrincipalPaidMinor",
+                      "sweepPrincipalPaidMinor",
+                      "closingPrincipalMinor",
+                      "unpaidInterestMinor",
+                      "unpaidFeesMinor",
+                      "undrawnCapacityMinor",
+                      "principalResidualMinor"
+                    ],
+                    "properties": {
+                      "facilityId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                      },
+                      "kind": {
+                        "enum": [
+                          "term",
+                          "revolver",
+                          "note"
+                        ]
+                      },
+                      "priority": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 19
+                      },
+                      "openingPrincipalMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "drawMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "deniedDrawMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "accruedInterestMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "accruedFeesMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "interestDueMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "feesDueMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "mandatoryPrincipalDueMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "principalBeforePaymentMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "maturityDate": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "segments": {
+                        "type": "array",
+                        "minItems": 1,
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "startDate",
+                            "endExclusive",
+                            "referenceRatePpm",
+                            "effectiveRatePpm",
+                            "yearFractionNumerator",
+                            "yearFractionDenominator"
+                          ],
+                          "properties": {
+                            "startDate": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "endExclusive": {
+                              "type": "string",
+                              "format": "date"
+                            },
+                            "referenceRatePpm": {
+                              "type": "integer",
+                              "minimum": -1000000,
+                              "maximum": 1000000
+                            },
+                            "effectiveRatePpm": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 2000000
+                            },
+                            "yearFractionNumerator": {
+                              "type": "string",
+                              "pattern": "^(?:0|[1-9][0-9]*)$"
+                            },
+                            "yearFractionDenominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "annualizedAccrualCost": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "required": [
+                              "status",
+                              "numerator",
+                              "denominator",
+                              "unit"
+                            ],
+                            "properties": {
+                              "status": {
+                                "const": "finite"
+                              },
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^(?:0|[1-9][0-9]*)$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              },
+                              "unit": {
+                                "const": "annual_ratio"
+                              }
+                            },
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "required": [
+                              "status",
+                              "reason",
+                              "numerator",
+                              "denominator",
+                              "unit"
+                            ],
+                            "properties": {
+                              "status": {
+                                "const": "undefined"
+                              },
+                              "reason": {
+                                "const": "no_borrowed_principal"
+                              },
+                              "numerator": {
+                                "const": null
+                              },
+                              "denominator": {
+                                "const": null
+                              },
+                              "unit": {
+                                "const": "annual_ratio"
+                              }
+                            },
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "feesPaidMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "interestPaidMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "mandatoryPrincipalPaidMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "sweepPrincipalPaidMinor": {
+                        "const": "0"
+                      },
+                      "closingPrincipalMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "unpaidInterestMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "unpaidFeesMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "undrawnCapacityMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                      },
+                      "principalResidualMinor": {
+                        "const": "0"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "remainingMaturityConcentrationMinor": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                  },
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                  }
+                },
+                "cashEvents": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 40,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "date",
+                      "amountMinor",
+                      "currency"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,160}$"
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "amountMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "kernelBoundaryCashEvents": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 40,
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "date",
+                      "amountMinor",
+                      "currency"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,160}$"
+                      },
+                      "date": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "amountMinor": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                      },
+                      "currency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "cashSettlementPolicy": {
+                  "const": "full_period_accrual_then_last_day_cash_settlement"
+                },
+                "settlementDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "cashEventAdapterVersion": {
+                  "const": "month-end-settlement-1.0.0"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "projection": {
+        "type": "object",
+        "required": [
+          "numericsVersion",
+          "method",
+          "currency",
+          "minorDigits",
+          "startDate",
+          "endExclusive",
+          "currentNetBurnMinor",
+          "staticRunway",
+          "thresholdCrossing",
+          "zeroCashCrossing",
+          "points",
+          "periods",
+          "pendingReceiptsMinor",
+          "reconciliationResidualMinor"
+        ],
+        "properties": {
+          "numericsVersion": {
+            "const": "cashflow-1.0.0"
+          },
+          "method": {
+            "const": "deterministic_calendar_cash"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endExclusive": {
+            "type": "string",
+            "format": "date"
+          },
+          "currentNetBurnMinor": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+          },
+          "staticRunway": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "status",
+                  "numerator",
+                  "denominator",
+                  "unit"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "finite"
+                  },
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,18}$"
+                  },
+                  "unit": {
+                    "const": "months"
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "status",
+                  "numerator",
+                  "denominator",
+                  "unit"
+                ],
+                "properties": {
+                  "status": {
+                    "const": "unbounded"
+                  },
+                  "numerator": {
+                    "const": null
+                  },
+                  "denominator": {
+                    "const": null
+                  },
+                  "unit": {
+                    "const": "months"
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          },
+          "thresholdCrossing": {
+            "$ref": "#/$defs/crossing"
+          },
+          "zeroCashCrossing": {
+            "$ref": "#/$defs/crossing"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "date",
+                "kind",
+                "openingMinor",
+                "inflowsMinor",
+                "outflowsMinor",
+                "closingMinor"
+              ],
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "kind": {
+                  "enum": [
+                    "opening",
+                    "posting"
+                  ]
+                },
+                "openingMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "inflowsMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "outflowsMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "closingMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "startDate",
+                "endExclusive",
+                "openingMinor",
+                "inflowsMinor",
+                "outflowsMinor",
+                "closingMinor"
+              ],
+              "properties": {
+                "startDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "endExclusive": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "openingMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                },
+                "inflowsMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "outflowsMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "closingMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 120
+          },
+          "pendingReceiptsMinor": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+          },
+          "reconciliationResidualMinor": {
+            "const": "0"
+          }
+        },
+        "additionalProperties": false
+      },
+      "openingDebtLiabilitiesMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "staticRunwayBasis": {
+        "const": "first_projected_operating_month_excludes_equity_and_debt_financing"
+      },
+      "additionalFundingToThresholdMinor": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "dataFreshness": {
+        "type": "object",
+        "required": [
+          "ageDays",
+          "maxAgeDays",
+          "sourceObservedOn",
+          "status"
+        ],
+        "properties": {
+          "ageDays": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "maxAgeDays": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3660
+          },
+          "sourceObservedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "enum": [
+              "stale",
+              "fresh"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "const": "stale_source_observation"
+        },
+        "minItems": 0,
+        "maxItems": 1
+      },
+      "forecastError": {
+        "type": "object",
+        "required": [
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "status": {
+            "const": "unavailable"
+          },
+          "reason": {
+            "const": "no_actual_observations"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false,
+    "oneOf": [
+      {
+        "required": [
+          "computationStatus",
+          "blockedPeriodIndex"
+        ],
+        "properties": {
+          "computationStatus": {
+            "const": "computed"
+          },
+          "blockedPeriodIndex": {
+            "const": null
+          }
+        }
+      },
+      {
+        "required": [
+          "computationStatus",
+          "blockedPeriodIndex"
+        ],
+        "properties": {
+          "computationStatus": {
+            "const": "blocked_default_terms_required"
+          },
+          "blockedPeriodIndex": {
+            "type": "integer"
+          }
+        }
+      }
+    ]
+  }
+}

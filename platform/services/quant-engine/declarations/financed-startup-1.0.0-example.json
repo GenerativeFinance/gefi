@@ -1,0 +1,242 @@
+{
+  "model": "financed-startup-1.0.0",
+  "entry": "gefi_quant.financed_startup.financed_startup_model",
+  "description": "Fictional two-month USD plan: ten existing customers at 100 per month, operating expense 1,500 per month and a fictional revolver (commitment 2,000, reference + 2%, 1% undrawn fee, ACT/360) whose reference rate steps from 6% to 4% on 16 March, inside the month. 1,000 is drawn in February and 500 amortised in March. No lender, borrower or market rate here is real.",
+  "handDerivation": [
+    "Operating (startup-1.0.0, equity only): revenue 10 x 100 = 1,000 per month, collected on the last day (postpaid, no delay); operating income 1,000 - 1,500 = -500 per month.",
+    "February (28 days): draw 1,000 on 1 Feb. Interest 1,000 x (6% + 2%) x 28/360 = 6.22 -> 6. Undrawn fee (2,000 - 1,000) x 1% x 28/360 = 0.78 -> 1. Paid 7 on 28 Feb.",
+    "February cash 1,000 + 1,000 draw + 1,000 receipts - 1,500 - 7 = 1,493. Net income -500 - 6 - 1 = -507; equity 1,000 - 507 = 493.",
+    "March (31 days): two rate segments. 1-16 Mar: 1,000 x 8% x 15/360 = 3.333...; 16 Mar-1 Apr: 1,000 x 6% x 16/360 = 2.666...; total exactly 6. Undrawn fee 1,000 x 1% x 31/360 = 0.86 -> 1. Paid 6 + 1 + 500 principal = 507 on 31 Mar.",
+    "March cash 1,493 + 1,000 - 1,500 - 507 = 486. Net income -500 - 6 - 1 = -507; equity 493 - 507 = -14. Principal 1,000 - 500 = 500.",
+    "Balance sheet: 486 cash + 0 receivables - 500 debt - (-14) equity = 0. Lowest dated cash is 486 >= threshold 0, so additional funding to threshold is 0."
+  ],
+  "input": {
+    "operating": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "startDate": "2027-02-01",
+      "openingCashMinor": "1000",
+      "thresholdMinor": "0",
+      "openingInvoices": [],
+      "openingCustomers": 10,
+      "monthlyPriceMinor": "100",
+      "churnPpm": 0,
+      "grossMarginPpm": 1000000,
+      "collectionDelayDays": 0,
+      "periods": [
+        {
+          "leads": 0,
+          "conversionPpm": 0,
+          "operatingExpenseMinor": "1500"
+        },
+        {
+          "leads": 0,
+          "conversionPpm": 0,
+          "operatingExpenseMinor": "1500"
+        }
+      ],
+      "hires": [],
+      "funding": [],
+      "scenarioId": "worked-example",
+      "sourceObservedOn": "2027-02-01",
+      "maxAgeDays": 0,
+      "stalePolicy": "block",
+      "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+      "financingPolicy": "scheduled_debt_and_equity"
+    },
+    "facilities": [
+      {
+        "id": "revolver",
+        "kind": "revolver",
+        "priority": 0,
+        "commitmentMinor": "2000",
+        "openingPrincipalMinor": "0",
+        "openingUnpaidInterestMinor": "0",
+        "openingUnpaidFeesMinor": "0",
+        "drawPolicy": "up_to_commitment",
+        "prepayAllowed": false,
+        "maturityDate": "2030-01-01",
+        "referenceFloorPpm": 0,
+        "spreadPpm": 20000,
+        "undrawnFeePpm": 10000,
+        "dayCount": "ACT/360",
+        "ratePath": [
+          {
+            "effectiveDate": "2027-01-01",
+            "referenceRatePpm": 60000
+          },
+          {
+            "effectiveDate": "2027-03-16",
+            "referenceRatePpm": 40000
+          }
+        ],
+        "prepaymentFeePolicy": "none",
+        "interestCapitalization": "none",
+        "arrearsPolicy": "stop_on_missed_mandatory"
+      }
+    ],
+    "debtActionsByPeriod": [
+      [
+        {
+          "facilityId": "revolver",
+          "drawMinor": "1000",
+          "scheduledPrincipalMinor": "0",
+          "fixedFeeMinor": "0"
+        }
+      ],
+      [
+        {
+          "facilityId": "revolver",
+          "drawMinor": "0",
+          "scheduledPrincipalMinor": "500",
+          "fixedFeeMinor": "0"
+        }
+      ]
+    ],
+    "reserveCashMinor": "0",
+    "debtSettlementPolicy": "full_period_accrual_then_last_day_cash_settlement"
+  },
+  "expected": {
+    "computationStatus": "computed",
+    "additionalFundingToThresholdMinor": "0",
+    "periods": [
+      {
+        "receiptsMinor": "1000",
+        "operatingNetIncomeBeforeFinancingMinor": "-500",
+        "interestExpenseMinor": "6",
+        "debtFeeExpenseMinor": "1",
+        "debtDrawsMinor": "1000",
+        "debtServiceCashPaidMinor": "7",
+        "netIncomeMinor": "-507",
+        "closingCashMinor": "1493",
+        "closingDebtPrincipalMinor": "1000",
+        "closingEquityMinor": "493",
+        "balanceSheetResidualMinor": "0",
+        "debtCashToProjectionResidualMinor": "0"
+      },
+      {
+        "receiptsMinor": "1000",
+        "operatingNetIncomeBeforeFinancingMinor": "-500",
+        "interestExpenseMinor": "6",
+        "debtFeeExpenseMinor": "1",
+        "debtDrawsMinor": "0",
+        "debtServiceCashPaidMinor": "507",
+        "netIncomeMinor": "-507",
+        "closingCashMinor": "486",
+        "closingDebtPrincipalMinor": "500",
+        "closingEquityMinor": "-14",
+        "balanceSheetResidualMinor": "0",
+        "debtCashToProjectionResidualMinor": "0"
+      }
+    ],
+    "settlementDates": [
+      "2027-02-28",
+      "2027-03-31"
+    ],
+    "marchSegments": [
+      [
+        "2027-03-01",
+        "2027-03-16",
+        80000
+      ],
+      [
+        "2027-03-16",
+        "2027-04-01",
+        60000
+      ]
+    ]
+  },
+  "refusal": {
+    "description": "The same plan with the revolver maturing on 15 March, inside the second month. The producer does not split the month or assume repayment terms; it refuses.",
+    "input": {
+      "operating": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "startDate": "2027-02-01",
+        "openingCashMinor": "1000",
+        "thresholdMinor": "0",
+        "openingInvoices": [],
+        "openingCustomers": 10,
+        "monthlyPriceMinor": "100",
+        "churnPpm": 0,
+        "grossMarginPpm": 1000000,
+        "collectionDelayDays": 0,
+        "periods": [
+          {
+            "leads": 0,
+            "conversionPpm": 0,
+            "operatingExpenseMinor": "1500"
+          },
+          {
+            "leads": 0,
+            "conversionPpm": 0,
+            "operatingExpenseMinor": "1500"
+          }
+        ],
+        "hires": [],
+        "funding": [],
+        "scenarioId": "worked-example",
+        "sourceObservedOn": "2027-02-01",
+        "maxAgeDays": 0,
+        "stalePolicy": "block",
+        "contractPolicy": "monthly_postpaid_no_deferred_revenue",
+        "financingPolicy": "scheduled_debt_and_equity"
+      },
+      "facilities": [
+        {
+          "id": "revolver",
+          "kind": "revolver",
+          "priority": 0,
+          "commitmentMinor": "2000",
+          "openingPrincipalMinor": "0",
+          "openingUnpaidInterestMinor": "0",
+          "openingUnpaidFeesMinor": "0",
+          "drawPolicy": "up_to_commitment",
+          "prepayAllowed": false,
+          "maturityDate": "2027-03-15",
+          "referenceFloorPpm": 0,
+          "spreadPpm": 20000,
+          "undrawnFeePpm": 10000,
+          "dayCount": "ACT/360",
+          "ratePath": [
+            {
+              "effectiveDate": "2027-01-01",
+              "referenceRatePpm": 60000
+            },
+            {
+              "effectiveDate": "2027-03-16",
+              "referenceRatePpm": 40000
+            }
+          ],
+          "prepaymentFeePolicy": "none",
+          "interestCapitalization": "none",
+          "arrearsPolicy": "stop_on_missed_mandatory"
+        }
+      ],
+      "debtActionsByPeriod": [
+        [
+          {
+            "facilityId": "revolver",
+            "drawMinor": "1000",
+            "scheduledPrincipalMinor": "0",
+            "fixedFeeMinor": "0"
+          }
+        ],
+        [
+          {
+            "facilityId": "revolver",
+            "drawMinor": "0",
+            "scheduledPrincipalMinor": "500",
+            "fixedFeeMinor": "0"
+          }
+        ]
+      ],
+      "reserveCashMinor": "0",
+      "debtSettlementPolicy": "full_period_accrual_then_last_day_cash_settlement"
+    },
+    "error": {
+      "errorCode": "MATURITY_PERIOD_BOUNDARY_REQUIRED",
+      "field": "revolver"
+    }
+  }
+}
