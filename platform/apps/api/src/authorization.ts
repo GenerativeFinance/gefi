@@ -110,6 +110,12 @@ export function authorizeRoute(principal: Principal, method: string, path: strin
     if (method === "GET" || ["owner", "admin", "analyst", "developer"].includes(principal.role)) return;
     throw new AccessError(403, "permission_denied");
   }
+  // #82: any member may read a granted project's name history; only owners and admins rename.
+  if (/^\/v1\/projects\/[^/]+\/name$/.test(path)) {
+    if (method === "GET") return;
+    if (method === "PUT" && ["owner", "admin"].includes(principal.role)) return;
+    throw new AccessError(403, "permission_denied");
+  }
   if(method==='GET'&&path==='/v1/entitlements')return;
   if((method==='POST'&&['/v1/billing/checkout','/v1/billing/reconcile'].includes(path)||method==='GET'&&(['/v1/billing/summary','/v1/billing/products'].includes(path)||/^\/v1\/billing\/operations\/[0-9a-f-]{36}\/receipts$/.test(path)))&&['owner','admin'].includes(principal.role))return;
   if(governanceRead||governanceReview)return;

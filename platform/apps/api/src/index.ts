@@ -1,6 +1,7 @@
 import {registerGroundedRoutes,type GroundedOptions} from "./generative/routes.js";
 import { registerProjectModelRoutes } from "./project-model-routes.js";
 import { registerProjectEvidenceRoutes } from "./project-evidence-routes.js";
+import { registerProjectNameRoutes } from "./project-names.js";
 import { registerJobObservationRoutes } from "./job-observation-routes.js";
 import { registerCashRoutes } from "./cash-routes.js";
 import type { CashRunOptions } from "./cash-runs.js";
@@ -320,6 +321,7 @@ export function createApp(
   // Before the generic project evidence route, which would otherwise match this path.
   registerJobObservationRoutes(app, repository);
   registerProjectEvidenceRoutes(app, repository);
+  registerProjectNameRoutes(app);
   registerToolRoutes(app, demo, tenantId);
 
   // --- Federated learning control plane ---
