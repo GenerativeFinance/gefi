@@ -80,6 +80,7 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/use-cases/[slug]/page.tsx", "/", 328, 683),
   near("(services)/workspace/models/page.tsx", "/workspace", 97, 489, 82),
   named("(workspace)/data/provider-proposals/page.tsx", 100, 947),
+  named("(workspace)/data/connector-recovery/page.tsx", 100, 1119), // merged 10 Dec (c97f38c7)
   near("(workspace)/evaluation/allowance-bridge/page.tsx", "/evaluation", 103, 904, 193),
   near("(workspace)/evaluation/calendar-reference/page.tsx", "/evaluation", 103, 923, 175),
   near("(workspace)/evaluation/debt-maturities/page.tsx", "/evaluation", 103, 903, 160),
@@ -134,7 +135,6 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/resources/methods/reversal-detector/page.tsx", "/resources", 111, 744, 166),
   near("(public)/explore/models/securitization-modeler/page.tsx", "/explore/models", 328, 741, 162),
   // Proposed on 10 December 2026; each introducing PR references the design issue.
-  named("(workspace)/data/connector-recovery/page.tsx", 100, 1119),
   named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.

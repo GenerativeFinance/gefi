@@ -18,7 +18,7 @@ The other 15 were added after `8ff9ab76`: `/resources/methods/portfolio-optimise
 
 Rule for an added template, in order:
 
-1. **PR reference.** The introducing PR referenced a design module issue for that route (5 templates: `/data/provider-proposals` #100, `/evaluation/evidence` #103, `/evidence/operation` and `/reviews/operation` #105, `/marketplace/compare` #106).
+1. **PR reference.** The introducing PR referenced a design module issue for that route (6 templates: `/data/provider-proposals` and `/data/connector-recovery` #100, `/evaluation/evidence` #103, `/evidence/operation` and `/reviews/operation` #105, `/marketplace/compare` #106).
 2. **Nearest covered route.** Otherwise the template takes the issue of its nearest ancestor in the 4 December table (27 templates). The model or product issue that the introducing PR worked on is kept as `sourceIssue`.
 
 | Design issue | 4 December | Added since | Open PRs |
@@ -29,7 +29,7 @@ Rule for an added template, in order:
 | #97 registry and builder | 6 | 5 | 1 |
 | #98 reviews | 1 | 1 | 0 |
 | #99 scenarios | 2 | 0 | 0 |
-| #100 data | 2 | 1 | 1 |
+| #100 data | 2 | 2 | 0 |
 | #101 evidence | 2 | 1 | 0 |
 | #102 federation | 2 | 0 | 0 |
 | #103 evaluation | 4 | 10 | 6 |
@@ -43,9 +43,9 @@ Rule for an added template, in order:
 | #111 learning and resources | 3 | 5 | 2 |
 | #112 administration | 2 | 0 | 1 |
 | #328 public pages | 10 | 2 | 1 |
-| **Total** | **49** | **32** | **14** |
+| **Total** | **49** | **33** | **13** |
 
-Every design, model and product issue number was read through the GitHub API on 9 December 2026. On 10 December, four templates proposed since then were added to the open-PR column. Each introducing PR references its design issue: `/data/connector-recovery` (#1119, #100), `/evaluation/model-classes` (#1112, #103), `/admin/activity` (#1109, #112), and the test-only `/programme/recovery-check` (#1095, #94). Each introducing PR was found from the commit that added the page file.
+Every design, model and product issue number was read through the GitHub API on 9 December 2026. On 10 December, four templates proposed since then were added to the open-PR column. Each introducing PR references its design issue: `/data/connector-recovery` (#1119, #100), `/evaluation/model-classes` (#1112, #103), `/admin/activity` (#1109, #112), and the test-only `/programme/recovery-check` (#1095, #94). Each introducing PR was found from the commit that added the page file. `/data/connector-recovery` merged with #1119 on 10 December (`c97f38c7`), so it moved to the added column; rechecked on main `166f3392`.
 
 `template-coverage.test.mjs` walks `src/app` and fails in four situations:
 
