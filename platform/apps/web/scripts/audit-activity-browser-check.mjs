@@ -1,6 +1,6 @@
 // #112 / #83: /admin/activity shows what GET /v1/audit returns for each synthetic identity, through the real web relay
 // and the real API handler (audit-activity-fixture-server.mts). The check only sets the request credential; it never
-// edits a response. States: allowed, empty, 403 (role and membership), 401, 503 with retry recovery.
+// edits a response. States: entry from /admin by keyboard, allowed, empty, 403 (role and membership), 401, 503 with retry recovery.
 //   API_INTERNAL_URL=http://127.0.0.1:4402 next start …; then
 //   WEB_TEST_URL=http://127.0.0.1:3360 FIXTURE_URL=http://127.0.0.1:4402 node scripts/audit-activity-browser-check.mjs
 import assert from "node:assert/strict";
@@ -39,6 +39,20 @@ const noOverflow = async (page, width) => {
 try {
   await verifier("up");
   for (const width of [1440, 1024, 390]) {
+    // Entry: /admin links to the reader by name, and following that link by keyboard opens it.
+    {
+      const context = await browser.newContext({ viewport: { width, height: 900 } });
+      const page = await context.newPage();
+      page.on("pageerror", (error) => errors.push(`${width}: ${error}`));
+      await page.goto(`${base}/admin`, { waitUntil: "networkidle" });
+      const entry = page.getByRole("navigation", { name: "Administration next steps" }).getByRole("link", { name: "Read organization activity", exact: true });
+      assert.equal(await entry.getAttribute("href"), "/admin/activity");
+      await entry.focus();
+      await Promise.all([page.waitForURL(`${base}/admin/activity`), page.keyboard.press("Enter")]);
+      await page.getByRole("heading", { level: 1, name: "Organization activity" }).waitFor();
+      observed.push({ width, state: "entry-from-admin" });
+      await context.close();
+    }
     // Allowed: the analyst gets exactly the three events its grants allow, oldest first, despite 150 newer hidden events.
     {
       const { page, context, responses, area } = await open(width, "Bearer gho_FixtureAnalyst");
