@@ -78,6 +78,24 @@ Markings never carry forward. Suppose `SYN-LOANS v2` renames `postcode` to `regi
   - whether a reviewed classification affects admission. For example, `admitUse` could refuse `raw_records` or `synthetic_records` outputs while fields remain marked.
 - **Web:** once a store exists, the `/data` version overview can show `readFieldClassification` for the selected version, and the draft form can submit a proposal. Until then the draft stays local.
 
+## Gap to actual round-trip acceptance (handoff to #85)
+
+The module proves a canonical encode, decode and display cycle in memory. A real round trip, where a provider proposes, the owner stores, a reviewer decides and a reader sees it, needs the pieces below. Each was checked against main `7a6ce559`.
+
+| # | Missing piece | Evidence on main | Proposed owner action |
+|---|---|---|---|
+| 1 | **Binding key.** The proposal binds to `datasetVersion`, which is the web catalogue's `DS-0102@3` label. The owner contract has no dataset version number: `DatasetRepository.register` refuses a second registration of an id (`dataset_exists`), so a dataset's `fields` are fixed once registered. "Versions" are snapshots, and every snapshot of a dataset binds the same `schemaDigest`. Policies carry their own `version`. | `packages/schemas/src/domain/datasets.ts`, `domain_datasets` (one row per organization and id), `domain_dataset_snapshots` | Bind to `scope` (tenant and project), `datasetId` and `schemaDigest`, and give the record its own monotonic `revision`, like `DataPolicy.version`. Drop `datasetVersion`. A schema change means a new dataset id, so carry-forward is still impossible. |
+| 2 | **Scope and provider.** The proposal carries no `scope` and no `providerId`. | `Dataset` and `DataPolicy` both carry them, and `authorize()` checks scope. | Add both, and reject a record whose scope or provider differs from the dataset's, as `policy()` does. |
+| 3 | **Storage.** There is no table. | `packages/db/src/schema.ts` has datasets, policies and snapshots only. | Add a `domain_dataset_field_classifications` table: a foreign key to `domain_datasets`, unique on (organization, project, dataset, revision), digest stored. Writes are append-only. |
+| 4 | **Write route.** There is no HTTP write route for datasets at all. | The only dataset route is `GET /v1/projects/:projectId/datasets/:datasetId?` (`project-evidence-routes.ts` 65-87), which reads. | Add a write route for proposals that requires `datasets:write` and an idempotency key. It stores only `pending_review`. |
+| 5 | **Review.** No reviewer role, receipt or state machine exists. The client may write only `pending_review` and the reader refuses any other status. | — | Define who reviews (custodian or governance), which statuses exist (`reviewed`, `rejected`, `superseded`), and the receipt fields: reviewer, time and digest of the reviewed record. |
+| 6 | **Read.** `describe` does not return a classification. | `createProvisionedDatasetRepository(...).describe` | Return the latest reviewed revision, plus any pending one, with an explicit "none recorded" value. Absent must stay distinct from empty, as `readFieldClassification` does. |
+| 7 | **Audit visibility.** #1085's `audit-visibility.ts` withholds unknown subject types by default (fail closed). | `default:` branch in #1085 | Add a rule for the new subject type. The proposed read scope is the dataset's (`datasets:read` on its project). |
+| 8 | **Admission effect.** None. | `admitUse` in `datasets.ts` | Decide whether reviewed markings restrict outputs such as `raw_records` or `synthetic_records`. Until that is decided, markings are advisory. |
+| 9 | **Shared schema.** The record type and category list live in web code. | `sensitive-field-record.ts`, `data-workspace.ts` | Move them to `@gefi/schemas` once accepted. The web module then imports them, and its tests become contract tests. |
+
+Until items 1–4 exist, the `/data` draft (#1081) keeps markings in the tab. Nothing in the web claims that a marking was stored or reviewed.
+
 ## What this does not establish
 
 A marking is a provider's declaration. It does not prove that the data actually contains sensitive values, that an unmarked field is safe, or that any privacy control applies. No connected service reads these markings.
