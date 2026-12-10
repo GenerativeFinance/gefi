@@ -57,8 +57,9 @@ export function WorkspaceOverview() {
           <h2 id="h-permitted">Open a permitted project</h2>
           <p>
             Real projects come from your organization&apos;s grants. Checking
-            them needs a signed-in session; the demo view selector above does
-            not grant access.
+            them needs a signed-in session. A demo perspective, such as
+            &ldquo;Model builder&rdquo;, only changes page emphasis; it does not
+            sign you in or grant access.
           </p>
           <Link className="btn" href="/workspace/access">
             Check project access
