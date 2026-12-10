@@ -21,6 +21,7 @@ const reader={async scan(){
 }};
 const result=await assessDistribution(inventory,reader,{decision:()=>undefined,datasetPolicy:()=>undefined},new Date().toISOString(),
   {subjectId:'controlled-inspection',tenantId:'service-release',projectIds:['native-service'],permissions:['artifacts:publish']});
-if(result.status!=='blocked'||!result.failures.some((f:any)=>f.reason==='software_license_unresolved')||!result.failures.some((f:any)=>f.reason==='exact_component_rights_unresolved_or_prohibited'))throw new Error('unresolved real distribution unexpectedly accepted');
+// Software terms and notices can now resolve (#92); candidate-bound rights decisions cannot exist yet, so they must still block.
+if(result.status!=='blocked'||!result.failures.some((f:any)=>f.reason==='exact_component_rights_unresolved_or_prohibited'))throw new Error('unresolved real distribution unexpectedly accepted');
 writeFileSync(join(out,'owner-assessment.json'),JSON.stringify({...result,sharedContractSource:source,scope:'Controlled local inspection; no production grant or publication decision.'},null,2)+'\n');
 console.log(JSON.stringify({sourceRevision:inventory.sourceRevision,status:result.status,components:inventory.components.length,failures:result.failures.length,node:process.versions.node}));

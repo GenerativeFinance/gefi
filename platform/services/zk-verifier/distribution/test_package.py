@@ -10,8 +10,10 @@ import subprocess
 import sys
 import tarfile
 import unittest
-from package import RECOVERED, recovered_notice, scanner, tar_bytes, verify, sha
+from package import ATTRIBUTIONS, SLASH_INTERPRETATION, slash_as_or, FIRST_PARTY_LICENSE, HERE, RECOVERED, crate_attributions, TOOLCHAIN_LIBRARY_LICENSE, TOOLCHAIN_LIBRARY_TEXTS, first_party_texts, toolchain_library_texts, recovered_notice, scanner, tar_bytes, verify, sha
 import tempfile
+
+APACHE_2_0_SHA256 = 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'  # apache.org LICENSE-2.0.txt
 
 
 class ExactPackageTests(unittest.TestCase):
@@ -80,14 +82,143 @@ class ExactPackageTests(unittest.TestCase):
             self.assertEqual(record['unresolvedInterpretation'],[])
             self.assertTrue(record['shippedEvidence'][0]['origin'].startswith('recovered_upstream_vcs:https://github.com/Nugine/simd@d74c030'))
 
-    def test_first_party_components_do_not_adopt_recovered_third_party_text(self):
-        evidence=json.loads((self.out/'license-evidence.json').read_text())
-        for record in evidence:
-            if record['name'] in ('gefi-zk-verifier','gefi-service-contracts','GeFi verifier and resident worker'):
-                self.assertEqual(record['shippedEvidence'],[],record['name'])
-                self.assertIsNone(record['declaredLicense'])
-                self.assertIn('required_notice_unavailable',record['unresolvedInterpretation'])
+    def test_first_party_components_ship_only_their_own_committed_apache_texts(self):
+        # #92 owner decision: GeFi's own crates are Apache-2.0. Each ships exactly its root LICENSE and
+        # NOTICE from GeFi source: no recovered third-party text and no other file matched by name.
+        evidence={e['name']:e for e in json.loads((self.out/'license-evidence.json').read_text())}
+        roots={'GeFi verifier and resident worker':HERE.parent,'gefi-zk-verifier':HERE.parent,
+               'gefi-service-contracts':HERE.parents[2]/'packages/service-contracts'}
+        for name,root in roots.items():
+            record=evidence[name]
+            self.assertEqual(record['declaredLicense'],FIRST_PARTY_LICENSE,name)
+            self.assertEqual(record['unresolvedInterpretation'],[],name)
+            shipped=record['shippedEvidence']
+            self.assertEqual([(Path(t['path']).name,t['role'],t['origin']) for t in shipped],
+                             [('LICENSE','license','gefi_source'),('NOTICE','notice','gefi_source')],name)
+            for text in shipped:
+                self.assertEqual(text['sha256'],sha((root/Path(text['path']).name).read_bytes()),name)
+                self.assertEqual(sha(self.files[text['path']]),text['sha256'],name)
+            self.assertEqual(shipped[0]['sha256'],APACHE_2_0_SHA256,name)
         self.assertFalse(RECOVERED.resolve().is_relative_to(Path(__file__).resolve().parents[1]))
+
+    def test_slash_license_syntax_is_recorded_as_or_and_the_declared_string_kept(self):
+        # #656 owner decision: Cargo's legacy `A/B` means either license.
+        self.assertEqual(slash_as_or('MIT/Apache-2.0'),('MIT OR Apache-2.0',SLASH_INTERPRETATION))
+        self.assertEqual(slash_as_or('Apache-2.0 / MIT'),('Apache-2.0 OR MIT',SLASH_INTERPRETATION))
+        for unchanged in ('MIT OR Apache-2.0','MIT','',None,'MIT/','MIT/MIT','(MIT/Apache-2.0) AND Unicode-3.0'):
+            self.assertEqual(slash_as_or(unchanged),(unchanged,None),unchanged)
+        evidence={e['componentId']:e for e in json.loads((self.out/'license-evidence.json').read_text())}
+        read=[c for c in self.inventory['components'] if evidence[c['id']].get('interpretation')]
+        self.assertEqual(len(read),16)
+        for component in read:
+            record=evidence[component['id']]
+            self.assertEqual(record['interpretation'],SLASH_INTERPRETATION)
+            self.assertIn('/',record['declaredLicense'])
+            self.assertEqual(component['softwareLicenseExpression'],record['recordedExpression'])
+            self.assertEqual(record['recordedExpression'],' OR '.join(p.strip() for p in record['declaredLicense'].split('/')))
+        self.assertFalse([c['id'] for c in self.inventory['components'] if '/' in (c['softwareLicenseExpression'] or '')])
+
+    def test_apache_crates_name_the_owner_as_copyright_holder(self):
+        # #656 owner decision: exactly three first-party crates are Apache-2.0, held by Guillaume Lauzier.
+        crates={'zk-verifier':HERE.parent,'service-contracts':HERE.parents[2]/'packages/service-contracts',
+                'fzkml-context-gate':HERE.parent/'fzkml-context-gate'}
+        for name,root in crates.items():
+            self.assertIn('license = "Apache-2.0"',(root/'Cargo.toml').read_text(),name)
+            self.assertEqual(sha((root/'LICENSE').read_bytes()),APACHE_2_0_SHA256,name)
+            self.assertEqual((root/'NOTICE').read_text().splitlines()[1],'Copyright © 2026 Guillaume Lauzier',name)
+
+    def test_first_party_texts_ignore_other_files_and_refuse_uncommitted_text(self):
+        root=Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=HERE,text=True).strip())
+        self.assertEqual([n for n,_,_ in first_party_texts(HERE.parent,root)],['LICENSE','NOTICE'])
+        self.assertEqual(first_party_texts(HERE,root),[])  # distribution/evidence/*/license-evidence.json is not a notice
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=Path(tmp);subprocess.run(['git','init','-q',tmp],check=True)
+            (repo/'LICENSE').write_text('uncommitted')
+            with self.assertRaisesRegex(ValueError,'first_party_notice_not_committed'):
+                first_party_texts(repo,repo)
+
+    def test_toolchain_ships_only_the_selected_standard_library_notices(self):
+        # #92 owner decision: the standard library's notices, not the compiler's.
+        component=next(c for c in self.inventory['components'] if c['id']=='rust-toolchain-notices')
+        self.assertEqual(component['softwareLicenseExpression'],TOOLCHAIN_LIBRARY_LICENSE)
+        shipped=[t['path'] for t in component['requiredTexts']]
+        self.assertEqual(shipped,['notices/rust-toolchain-notices/'+r for r in TOOLCHAIN_LIBRARY_TEXTS])
+        self.assertEqual([t['role'] for t in component['requiredTexts']],['notice','license','license','license'])
+        docs=Path(subprocess.check_output(['rustc','+'+json.loads((self.out/'report.json').read_text())['rustc'].split()[1],'--print','sysroot'],text=True).strip())/'share/doc/rust'
+        for relative,text in zip(TOOLCHAIN_LIBRARY_TEXTS,component['requiredTexts']):
+            self.assertEqual(text['sha256'],sha((docs/relative).read_bytes()),relative)
+            self.assertEqual(sha(self.files[text['path']]),text['sha256'],relative)
+        compiler_only=[n for n in self.files if n.startswith('notices/rust-toolchain-notices/') and n not in shipped]
+        self.assertEqual(compiler_only,[])
+        record=next(e for e in json.loads((self.out/'license-evidence.json').read_text()) if e['componentId']=='rust-toolchain-notices')
+        self.assertEqual(record['unresolvedInterpretation'],[])
+        self.assertNotIn('exact_toolchain_notice_selection_requires_review',[f['reason'] for f in json.loads((self.out/'report.json').read_text())['blockingFindings']])
+
+    def test_toolchain_notice_selection_refuses_a_missing_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            docs=Path(tmp);(docs/'licenses').mkdir()
+            for relative in TOOLCHAIN_LIBRARY_TEXTS[:-1]:(docs/relative).write_text(relative)
+            with self.assertRaisesRegex(ValueError,'toolchain_library_notice_missing:licenses/Unicode-3.0.txt'):
+                toolchain_library_texts(docs)
+            (docs/TOOLCHAIN_LIBRARY_TEXTS[-1]).write_text('u')
+            self.assertEqual([r for r,_,_ in toolchain_library_texts(docs)],list(TOOLCHAIN_LIBRARY_TEXTS))
+
+    def test_webpki_roots_ships_the_ccadb_attribution_beside_its_cdla_license(self):
+        # Owner decision on #656: CCADB's data usage terms require attribution; the crate archive carries none.
+        component=next(c for c in self.inventory['components'] if c['name']=='webpki-roots')
+        self.assertEqual((component['version'],component['softwareLicenseExpression']),('1.0.12','CDLA-Permissive-2.0'))
+        record=next(e for e in json.loads((self.out/'license-evidence.json').read_text()) if e['componentId']==component['id'])
+        shipped={Path(t['path']).name:t for t in record['shippedEvidence']}
+        self.assertEqual(sorted(shipped),['CCADB-ATTRIBUTION','LICENSE'])
+        self.assertEqual(shipped['LICENSE']['origin'],'crate_source_archive')
+        self.assertIn(b'Community Data License Agreement - Permissive - Version 2.0',self.files[shipped['LICENSE']['path']])
+        attribution=shipped['CCADB-ATTRIBUTION']
+        self.assertEqual(attribution['origin'],'gefi_attribution:https://www.ccadb.org/rootstores/usage#ccadb-data-usage-terms')
+        self.assertEqual(attribution['role'],'notice')
+        committed=(ATTRIBUTIONS.parent/'crate-attributions/webpki-roots-ccadb.txt').read_bytes()
+        self.assertEqual(self.files[attribution['path']],committed)
+        self.assertIn(b'Common CA Database (CCADB)',committed)
+        self.assertEqual(sha(committed),attribution['sha256'])
+        self.assertEqual(record['unresolvedInterpretation'],[])
+        report=json.loads((self.out/'report.json').read_text())
+        self.assertEqual(report['crateAttributions'],['webpki-roots@1.0.12'])
+        self.assertEqual(report['crateAttributionManifestSha256'],sha(ATTRIBUTIONS.read_bytes()))
+        mentions=[n for n,data in self.files.items() if n.startswith('notices/') and b'CCADB' in data]
+        self.assertEqual(mentions,[attribution['path']])
+
+    def test_ccadb_attribution_is_not_a_rights_decision(self):
+        # Shipping a required attribution satisfies a notice obligation only: webpki-roots stays undecided
+        # and blocked exactly like every other component until the owner records a rights decision.
+        component=next(c for c in self.inventory['components'] if c['name']=='webpki-roots')
+        self.assertIsNone(component['rightsDecisionId'])
+        assessment=json.loads((self.out/'owner-assessment.json').read_text())
+        self.assertEqual(assessment['status'],'blocked')
+        reasons=[f['reason'] for f in assessment['failures'] if f['componentId']==component['id']]
+        self.assertEqual(reasons,['exact_component_rights_unresolved_or_prohibited'],component['id'])
+        self.assertEqual({f['componentId'] for f in assessment['failures']},{c['id'] for c in self.inventory['components']})
+
+    def test_missing_ccadb_attribution_in_archive_and_inventory(self):
+        component=next(c for c in self.inventory['components'] if c['name']=='webpki-roots')
+        path=next(t['path'] for t in component['requiredTexts'] if t['path'].endswith('/CCADB-ATTRIBUTION'))
+        files=dict(self.files);del files[path]
+        self.check_rejected('package_file_coverage_mismatch',files)
+        inventory=deepcopy(self.inventory);inventory['files']=[f for f in inventory['files'] if f['path']!=path]
+        self.check_rejected('required_notice_missing_or_changed',files,inventory)
+
+    def test_crate_attribution_must_match_pinned_crate_and_text(self):
+        manifest=json.loads(ATTRIBUTIONS.read_text());entry=manifest['entries'][0]
+        text=(ATTRIBUTIONS.parent/entry['file']).read_bytes()
+        self.assertEqual([d for _,d in crate_attributions('webpki-roots','1.0.12',entry['crateChecksum'])],[text])
+        self.assertEqual(crate_attributions('webpki-roots','1.0.11',entry['crateChecksum']),[])
+        with self.assertRaisesRegex(ValueError,'crate_attribution_crate_mismatch'):
+            crate_attributions('webpki-roots','1.0.12','0'*64)
+        with tempfile.TemporaryDirectory() as tmp:
+            base=Path(tmp);copy=base/'attributions.json';copy.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(ValueError,'crate_attribution_missing:'+entry['file']):
+                crate_attributions('webpki-roots','1.0.12',entry['crateChecksum'],copy)
+            (base/entry['file']).parent.mkdir(parents=True);(base/entry['file']).write_bytes(text.replace(b'CCADB',b'CA DB'))
+            with self.assertRaisesRegex(ValueError,'crate_attribution_hash_mismatch'):
+                crate_attributions('webpki-roots','1.0.12',entry['crateChecksum'],copy)
 
     def test_missing_recovered_notice_in_archive_and_inventory(self):
         # The package and its own file list agree, but vsimd's declared MIT text is absent.

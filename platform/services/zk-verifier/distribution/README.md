@@ -25,17 +25,40 @@ is outside the package and must not be accepted from a package submitter.
 
 ## Actual status
 
-At service e6c9593, GeFi's verifier and service-contract crates have no software
-license/license-file metadata. There is no repository LICENSE assigning terms
-to those crates. Their rights cannot be inferred from FZKML's Apache-2.0 license
-or a different package's license. Toolchain notice selection and any missing
-crate notices also remain explicit review findings. All exact-candidate trusted
-rights decisions are unavailable; the accepted owner assessment therefore
-blocks redistribution. No software license or permission is invented here.
+The repository owner chose Apache-2.0 for exactly three first-party crates (#92, #656):
+`gefi-zk-verifier`, `gefi-service-contracts` and the test-only `gefi-fzkml-context-gate`
+(`publish = false`, not in this package). Each declares `license = "Apache-2.0"` and carries the
+apache.org `LICENSE` text and a `NOTICE` at its root naming the copyright holder,
+`Copyright © 2026 Guillaume Lauzier` (no legal entity is incorporated yet). The normal-service
+package component declares the same and ships the verifier crate's two files. All other first-party
+GeFi software is proprietary (`LicenseRef-GeFi-Proprietary`); Apache-2.0 is not extended to it
+without the owner's written approval.
+
+Cargo's legacy `A/B` license syntax is read as `A OR B` (owner decision on #656). The inventory
+carries `A OR B`; `license-evidence.json` keeps the declared string with `recordedExpression` and
+`interpretation: cargo_legacy_slash_read_as_or`. Any other form is recorded unchanged.
+`first_party_texts` reads only those two committed
+files: a recursive name search used to adopt
+`distribution/evidence/*/license-evidence.json` as the verifier's license text.
+
+The Rust toolchain component ships the standard library's notices only, as the
+owner chose (#92): `COPYRIGHT-library.html` (the library and its 31 out-of-tree
+crates, notice texts embedded) and the Apache-2.0, MIT and Unicode-3.0 texts,
+declared `(Apache-2.0 OR MIT) AND Unicode-3.0`. MPL-2.0 and BSD-2-Clause in that
+file apply only to other targets. The compiler's `COPYRIGHT.html` and its GPL,
+GCC, LLVM, NCSA, OFL, CC-BY-SA and ISC texts are not shipped: none of that code
+is in the binary. A missing selected text refuses packaging.
+
+A software license is a declaration, not a release decision. Every
+exact-candidate trusted rights decision is still unavailable, so the accepted
+owner assessment still blocks redistribution.
 
 Crate archives that omit their declared license text get that text recovered from the crate's own VCS
 commit, pinned in `platform/compliance/recovered-crate-notices.json` (locked crate checksum, commit, path
-and text digest; a mismatch refuses packaging). `license-evidence.json` records the declared license, the
+and text digest; a mismatch refuses packaging). Attribution that a crate's data terms require but its
+archive omits ships from `platform/compliance/crate-attributions.json`, pinned the same way: `webpki-roots`
+carries the Common CA Database (CCADB) attribution beside its CDLA-Permissive-2.0 text, with origin
+`gefi_attribution:<terms URL>`. `license-evidence.json` records the declared license, the
 text actually shipped with its origin, and unresolved interpretation separately. `findings.py` groups
 findings by cause and diffs two candidates.
 
@@ -85,7 +108,7 @@ is decided here.
 | Needed | Owner | State |
 | --- | --- | --- |
 | A hosted run of this inspection on a `main` commit, under the candidate's own rules | Release CI | Runs on the first push to `main` that touches these paths, or by dispatch; no main-commit receipt yet |
-| First-party licence terms for `gefi-zk-verifier`, `gefi-service-contracts` and the `normal-service` package | Repository owner | Proposed in #656; a licence choice, not merged |
+| First-party licence terms for `gefi-zk-verifier`, `gefi-service-contracts` and the `normal-service` package | Repository owner | Decided: Apache-2.0, holder Guillaume Lauzier (#656); not merged |
 | Rust standard-library notice selection | Repository owner | Proposed in #656 |
 | A candidate-bound rights decision per component (224 for this candidate: digest, uses, expiry) | Repository owner | None exists; the assessor receives an empty resolver |
 | A trusted store and resolver for those decisions | API and persistence | Not built |
