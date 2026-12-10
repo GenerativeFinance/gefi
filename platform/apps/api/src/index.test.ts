@@ -29,6 +29,34 @@ describe("gefi-api", () => {
     }
   });
 
+  it("carries calculation warnings and created model/scenario ids through the result envelope and its readback (#82)", async () => {
+    const app = createApp(createMemoryStore());
+    const post = async (path: string, body: unknown) => {
+      const res = await app.request(path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      return { status: res.status, body: await res.json() };
+    };
+    const org = (await post("/v1/organizations", { name: "Warnings", slug: "warnings" })).body;
+    const model = (await post("/v1/models", { organizationId: org.id, name: "Unbounded runway" })).body;
+    const scenario = (await post(`/v1/models/${model.id}/scenarios`, { name: "Revenue covers burn" })).body;
+    const assumptions = [
+      { key: "cash_on_hand", value: 1_000_000, unit: "currency" },
+      { key: "monthly_burn", value: 50_000, unit: "currency" },
+      { key: "monthly_revenue", value: 50_000, unit: "currency" },
+    ];
+    const validation = await post(`/v1/models/${model.id}/validations`, { scenarioId: scenario.id, assumptions });
+    expect(validation.status).toBe(200);
+    const calc = await post(`/v1/models/${model.id}/calculations`, { scenarioId: scenario.id, assumptions });
+    expect(calc.status).toBe(201);
+    expect(calc.body).toMatchObject({ modelId: model.id, scenarioId: scenario.id, runway: { staticEstimate: { status: "unbounded", months: null } } });
+    expect(calc.body.warnings).toContain("runway_months is unbounded under flat net burn");
+    // Validation warnings come first in the envelope, then the engine's own.
+    expect(calc.body.warnings.slice(0, validation.body.warnings.length)).toEqual(validation.body.warnings);
+    const stored = await app.request(`/v1/calculations/${calc.body.calculationId}`);
+    expect(stored.status).toBe(200);
+    expect(await stored.json()).toMatchObject({ id: calc.body.calculationId, modelId: model.id, scenarioId: scenario.id,
+      warnings: calc.body.warnings, runway: calc.body.runway, metrics: calc.body.metrics });
+  });
+
   it("runs a runway calculation", async () => {
     const store = createMemoryStore();
     const app = createApp(store);
