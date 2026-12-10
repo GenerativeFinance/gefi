@@ -46,7 +46,10 @@ owner assessment still blocks redistribution.
 
 Crate archives that omit their declared license text get that text recovered from the crate's own VCS
 commit, pinned in `platform/compliance/recovered-crate-notices.json` (locked crate checksum, commit, path
-and text digest; a mismatch refuses packaging). `license-evidence.json` records the declared license, the
+and text digest; a mismatch refuses packaging). Attribution that a crate's data terms require but its
+archive omits ships from `platform/compliance/crate-attributions.json`, pinned the same way: `webpki-roots`
+carries the Common CA Database (CCADB) attribution beside its CDLA-Permissive-2.0 text, with origin
+`gefi_attribution:<terms URL>`. `license-evidence.json` records the declared license, the
 text actually shipped with its origin, and unresolved interpretation separately. `findings.py` groups
 findings by cause and diffs two candidates.
 
