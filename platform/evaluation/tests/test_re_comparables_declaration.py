@@ -153,6 +153,22 @@ class ReComparablesDeclaration(unittest.TestCase):
         self.assertEqual({(s["exitCapRatePpm"], s["exit"], s["reason"]) for s in tiny["exitScenarios"]},
                          {(None, None, "cap_rate_outside_underwriting_range")})
 
+    def test_embedded_schemas_cannot_drift_from_re_underwriting_1_0_0(self):
+        # #1045 declares re-underwriting-1.0.0. Once that file is present, the embedded copies must equal it exactly.
+        base_path = QUANT / "declarations" / "re-underwriting-1.0.0.json"
+        defs = DECLARATION["inputSchema"]["$defs"]
+        self.assertEqual(defs, DECLARATION["outputSchema"]["$defs"])
+        if not base_path.exists():
+            self.assertIn("#1045", DECLARATION["contracts"]["acquisition"])
+            return
+        base = json.loads(base_path.read_bytes())
+        strip = lambda schema: {k: v for k, v in schema.items() if k not in ("$schema", "$defs")}
+        self.assertEqual(defs["acquisition"], strip(base["inputSchema"]))
+        self.assertEqual(defs["acquisitionResult"], strip(base["outputSchema"]))
+        for part in ("inputSchema", "outputSchema"):
+            for name, schema in base[part]["$defs"].items():
+                self.assertEqual(defs[name], schema, name)
+
     def test_refusals_agree_with_the_schema_where_it_can_express_them(self):
         refusals = {
             "extra_field": (False, "INPUT_FIELDS: realEstateComparables", lambda c: c.update(note="x")),
