@@ -182,5 +182,21 @@
     "command": "env -i PATH=… HOME=<empty dir> GEFI_CASH_DATABASE_URL=<fresh local PostgreSQL 16 database> GEFI_CASH_PYTHON=/usr/bin/python3 GEFI_CASH_API_PORT=4401 WEB_TEST_URL=<next start at f3b10932 with only API_INTERNAL_URL and GEFI_MODE=demo> apps/api/node_modules/.bin/tsx ../web/scripts/authorized-cash-browser-check.mjs",
     "result": "passed",
     "summary": "Re-run with no inherited environment: real owner API on a fresh local PostgreSQL 16 database with fixture bearer identities at 1440 and 390 px, 0 page errors. The input-use assertion matches main's policy-terms wording (cash-policy-terms.tsx). Not hosted or signed in."
+  },
+  {
+    "capability": "grounded-documents",
+    "revision": "7a6ce559",
+    "date": "2026-12-10",
+    "command": "WEB_TEST_URL=<next start of main 7a6ce559 + #1033 register edits; the /reports/documents code is main's> node scripts/memo-revision-browser-check.mjs",
+    "result": "passed",
+    "summary": "Synthetic owner captures from the #833 fixture, replayed by route interception: earlier and selected revisions, source digests and the missing-page state at each width the check runs. No provisioned generative owner API or sign-in."
+  },
+  {
+    "capability": "scenario-narratives",
+    "revision": "7a6ce559",
+    "date": "2026-12-10",
+    "command": "WEB_TEST_URL=<next start of main 7a6ce559 + #1033 register edits> apps/api/node_modules/.bin/tsx ../web/scripts/scenario-narrative-scope-browser-check.mjs",
+    "result": "passed",
+    "summary": "The API's in-process scenario-lifecycle fixture behind the built workspace reader: board and specialist views with their comparison manifest and warning artifact digests at each width the check runs. Not a provisioned owner API."
   }
 ]
