@@ -52,7 +52,7 @@ try {
     });
     for (const label of order.filter((o) => / protocol file /.test(o))) {
       const href = await page.getByRole("link", { name: label }).getAttribute("href");
-      assert.match(href, /^https:\/\/github\.com\/GenerativeFinance\/gefi\/blob\/main\/platform\/evaluation\/(gfm_)?protocols\/[\w.-]+\.json$/, label);
+      assert.match(href, /^https:\/\/github\.com\/GenerativeFinance\/gefi\/blob\/(main|[0-9a-f]{40})\/platform\/evaluation\/(gfm_)?protocols\/[\w.-]+\.json$/, label);
     }
 
     // Every result link resolves to an anchor that exists on the evidence page, reached by keyboard.

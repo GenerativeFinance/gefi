@@ -33,14 +33,16 @@ test("result links point at the evidence page sections and protocols carry their
   for (const s of all) assert.match(s.protocol, /(sha256|commit) [0-9a-f]{12}$/, s.experimentId);
 });
 
-test("each study links its pinned protocol file, which exists with the recorded SHA-256", async () => {
+test("each study links its protocol file at the recorded commit, which exists with the recorded SHA-256", async () => {
   const { createHash } = await import("node:crypto");
   const root = new URL("../../../../../../", import.meta.url);
   const recorded = Object.fromEntries([evidence.runway.experiment, evidence.generator, ...evidence.supplemental]
     .map((s) => [s.experimentId, Object.values(s.source).find((f) => /^platform\/evaluation\/(gfm_)?protocols\//.test(f.path))]));
+  const commits = Object.fromEntries([evidence.generator, ...evidence.supplemental].map((s) => [s.experimentId, s.protocolCommit]));
   for (const s of index.classes.flatMap((c) => c.studies)) {
     const pinned = recorded[s.experimentId];
-    assert.equal(s.protocolHref, `https://github.com/GenerativeFinance/gefi/blob/main/${pinned.path}`);
+    // Frozen at the recorded protocol commit where one exists (GF-M38 records only a SHA-256).
+    assert.equal(s.protocolHref, `https://github.com/GenerativeFinance/gefi/blob/${commits[s.experimentId] ?? "main"}/${pinned.path}`);
     assert.equal(s.protocolFile, pinned.path.replace(/^platform\//, ""));
     const bytes = readFileSync(new URL(pinned.path, root));
     assert.equal(createHash("sha256").update(bytes).digest("hex"), pinned.sha256, s.experimentId);
