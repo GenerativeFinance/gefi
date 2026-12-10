@@ -104,10 +104,10 @@ export function Shell({
           Demo perspective: <b style={{ color: "#F1F3FC", fontWeight: 500 }}>{role}</b>
         </span>
         <Link className="ib" href="/home#h-attn" aria-label="Open demo attention items"><Icon name="bell" size={15} /></Link>
-        <span className="av" aria-label="Ana Ribeiro">AR</span>
+        <span className="av" role="img" aria-label="Demo persona: Ana Ribeiro">AR</span>
       </header>
       <div className="scope-wide">
-      <div className="axes" aria-label="Session scope">
+      <div className="axes" role="group" aria-label="Session scope">
         {axes.map((a) => (
           <span className="ax" key={a.label}>
             <Icon name={a.icon} size={12} />
@@ -124,7 +124,7 @@ export function Shell({
       <div className="scope-mobile">
         <details>
           <summary>{axes.find(axis => axis.label === "Data")?.value ?? "Scope"} · {axes.find(axis => axis.label === "Environment")?.value ?? "Environment unspecified"} · scope details</summary>
-          <div className="axes" aria-label="Session scope">
+          <div className="axes" role="group" aria-label="Session scope">
             {axes.map((a) => (
               <span className="ax" key={a.label}>
                 <Icon name={a.icon} size={12} />
