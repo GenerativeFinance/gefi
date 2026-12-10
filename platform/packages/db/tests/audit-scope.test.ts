@@ -253,6 +253,60 @@ describe.skipIf(!url)("audit feed paging, empty page and repeated reads against 
     expect(again.text).toBe(first.text);
     expect(await rows()).toBe(before);
   });
+
+  it("recomputes the 100-event window when the caller's project scope widens, and returns to the same bytes when it narrows", async () => {
+    const before = await page("gho_pager");
+    const mBeta = randomUUID();
+    await db`insert into domain_projects(organization_id,id,archived_at) values(${tenant},'beta',null)`;
+    await db`insert into models(id,organization_id,project_id,name) values(${mBeta},${tenant},'beta','Beta')`;
+    for (let i = 1; i <= 3; i++) await event(`beta.${i}`, "model", mBeta);
+    // Without a beta grant the new events are not in the window at all.
+    expect((await page("gho_pager")).text).toBe(before.text);
+    await db`insert into domain_project_grants(organization_id,project_id,user_id,permissions,expires_at,revoked_at)
+      values(${tenant},'beta',${pager},ARRAY['models:read'],null,null)`;
+    const widened = (await page("gho_pager")).items.map(item => item.kind);
+    expect(widened).toHaveLength(100);
+    expect(widened.slice(0, 1)).toEqual([before.items[3]!.kind]);
+    expect(widened.slice(-3)).toEqual(["beta.1", "beta.2", "beta.3"]);
+    await db`update domain_project_grants set revoked_at=now() where organization_id=${tenant} and project_id='beta' and user_id=${pager}`;
+    expect((await page("gho_pager")).text).toBe(before.text);
+  });
+
+  it("orders events with equal timestamps by event id, the repository's declared tie-breaker, on every read", async () => {
+    const tie = new Date(Date.UTC(2026, 11, 2, 1, 0, 0)).toISOString();
+    for (const kind of ["tie.c", "tie.a", "tie.b"])
+      await db`insert into audit_events(organization_id,actor_id,kind,subject_type,subject_id,payload,created_at)
+        values(${tenant},${pager},${kind},'model',${mPaged},'{}',${tie})`;
+    // The repository loads audit_events "order by created_at, id"; insertion order is not the tie-breaker.
+    const declared = (await db`select kind from audit_events where organization_id=${tenant} and created_at=${tie} order by created_at, id`)
+      .map(row => row.kind);
+    const first = await page("gho_pager"), again = await page("gho_pager");
+    expect(first.items.slice(-3).map(item => item.kind)).toEqual(declared);
+    expect(again.text).toBe(first.text);
+  });
+
+  it("keeps historical events bound to their subject id when the subject's record is corrected", async () => {
+    const before = await page("gho_pager");
+    const stored = await db`select id, kind, subject_type, subject_id, payload, created_at from audit_events
+      where organization_id=${tenant} order by created_at, id`;
+    await db`update models set name='Paged (corrected)' where id=${mPaged}`;
+    expect((await page("gho_pager")).text).toBe(before.text);
+    expect(await db`select id, kind, subject_type, subject_id, payload, created_at from audit_events
+      where organization_id=${tenant} order by created_at, id`).toEqual(stored);
+  });
+
+  it("denies a member whose user is disabled, with no items, and serves the same page once re-enabled", async () => {
+    const before = await page("gho_pager");
+    await db`update users set disabled_at=now() where id=${pager}`;
+    try {
+      const denied = await request("gho_pager");
+      expect(denied.status).toBe(403);
+      const body = await denied.json() as Record<string, unknown>;
+      expect(body).not.toHaveProperty("items");
+      expect(body).toEqual({ error: "membership_required" });
+    } finally { await db`update users set disabled_at=null where id=${pager}`; }
+    expect((await page("gho_pager")).text).toBe(before.text);
+  });
 });
 
 // #83/#112 (queue S02-T13): the scoped feed after a real database restart and a pg_dump/pg_restore copy.
