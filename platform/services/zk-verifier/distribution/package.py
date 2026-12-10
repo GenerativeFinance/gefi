@@ -282,14 +282,14 @@ def main():
       'cargoLockSha256':sha((manifest.parent/'Cargo.lock').read_bytes()),'normalBinarySha256':sha(binary),'normalBinaryBytes':len(binary),
       'artifactSha256':sha(archive),'artifactBytes':len(archive),'componentCount':len(components),'packagedFiles':len(files),
       'compilerArtifactPackageCount':len(compiled),'recoveredNotices':sorted(recovered_used),
-      'recoveredNoticeManifestSha256':sha(RECOVERED.read_bytes()),
-      'crateAttributions':sorted(attributed),'crateAttributionManifestSha256':sha(ATTRIBUTIONS.read_bytes()),'sharedScannerSource':CONTRACT_SOURCE,'upstreamSource':UPSTREAM,
+      'recoveredNoticeManifestSha256':sha(RECOVERED.read_bytes()),'sharedScannerSource':CONTRACT_SOURCE,'upstreamSource':UPSTREAM,
       'integrity':'passed','releaseEligibility':'blocked','blockingFindings':problems,
       'rights':'No exact-candidate trusted software rights decisions supplied. Dataset/model permissions are separate; none are packaged.',
       'roles':['root verifier','resident native worker dispatched by the SAME normal executable'],
       'excluded':['resource-conformance binary','private keys','witnesses','datasets','model weights','container/OS base image'],
       'limitations':['Inspection bundle only; not approved for redistribution. No software license is assigned to GeFi source by this tool.',
                      'Host dynamic libraries are not bundled; this is not wheel, OCI or universal license compatibility evidence.']}
+    report.update(crateAttributions=sorted(attributed),crateAttributionManifestSha256=sha(ATTRIBUTIONS.read_bytes()))
     (out/'report.json').write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({k:report[k] for k in ['sourceRevision','componentCount','packagedFiles','integrity','releaseEligibility']}))
 
