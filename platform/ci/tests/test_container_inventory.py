@@ -688,6 +688,82 @@ class VerifierImage(unittest.TestCase):
             self.assertEqual((component["softwareLicenseExpression"], component["rightsDecisionId"]), (None, None))
 
 
+MiB = 1024 * 1024
+
+
+def filler(size, seed=b"gefi-boundary"):
+    """Deterministic synthetic bytes of an exact size."""
+    return (seed * (size // len(seed) + 1))[:size]
+
+
+class ScannerBoundary(unittest.TestCase):
+    """Where collector output meets the shared scanner's limits (32 MiB archive, 16 MiB file), on synthetic bytes only.
+
+    The collector's flat tar is padded to whole 10240-byte records, and 32 MiB is not a whole number of records, so
+    the largest rootfs the scanner accepts is 3276 records (33,546,240 bytes) and the next size is refused."""
+    LARGEST, NEXT = 3276 * 10240, 3277 * 10240
+
+    def classify(self, archive):
+        try:
+            return "scanned", scan_release.scan_bytes(archive)["artifactDigest"]
+        except ValueError as error:
+            return str(error), hashlib.sha256(archive).hexdigest()
+
+    def test_the_largest_rootfs_under_the_limit_is_scanned_and_one_more_byte_is_refused(self):
+        self.assertTrue(self.LARGEST <= 32 * MiB < self.NEXT)
+        # two headers, data and the end-of-archive blocks exactly fill 3276 records
+        files = {"usr/local/bin/gefi-zk-verifier": filler(16 * MiB), "usr/local/share/fill": filler(self.LARGEST - 2 * 512 - 1024 - 16 * MiB)}
+        fits = inventory.flat_tar(files)
+        self.assertEqual(len(fits), self.LARGEST)
+        scan = scan_release.scan_bytes(fits)
+        self.assertEqual((scan["artifactDigest"], scan["artifactBytes"]), (hashlib.sha256(fits).hexdigest(), self.LARGEST))
+        self.assertEqual([f["bytes"] for f in scan["files"]], [len(files[p]) for p in sorted(files)])
+        over = inventory.flat_tar({**files, "usr/local/share/fill": files["usr/local/share/fill"] + b"\0"})
+        self.assertEqual(len(over), self.NEXT)
+        self.assertEqual(self.classify(over)[0], "archive size limit")
+        # the same bytes classify the same way every time, and only their size decides, not what they contain
+        self.assertEqual(self.classify(inventory.flat_tar(dict(files))), self.classify(fits))
+        zeros = {path: bytes(len(data)) for path, data in files.items()}
+        self.assertEqual(self.classify(inventory.flat_tar(zeros))[0], "scanned")
+        self.assertEqual(self.classify(inventory.flat_tar({**zeros, "usr/local/share/fill": bytes(len(files["usr/local/share/fill"]) + 1)}))[0],
+                         "archive size limit")
+
+    def test_a_file_over_16_mib_is_refused_inside_an_archive_under_32_mib(self):
+        self.assertEqual(self.classify(inventory.flat_tar({"usr/local/bin/gefi-zk-verifier": filler(16 * MiB)}))[0], "scanned")
+        archive = inventory.flat_tar({"usr/local/bin/gefi-zk-verifier": filler(16 * MiB + 1)})
+        self.assertLess(len(archive), 32 * MiB)
+        self.assertEqual(self.classify(archive)[0], "unsupported entry or file size limit")
+
+    def test_the_scanner_command_refuses_an_oversized_file_by_size_before_reading(self):
+        files = {"usr/local/bin/gefi-zk-verifier": filler(16 * MiB), "usr/local/share/fill": filler(self.LARGEST - 2 * 512 - 1024 - 16 * MiB)}
+        with tempfile.TemporaryDirectory() as tmp:
+            results = {}
+            for name, archive in (("fits", inventory.flat_tar(files)),
+                                  ("over", inventory.flat_tar({**files, "usr/local/share/fill": files["usr/local/share/fill"] + b"\0"}))):
+                (Path(tmp)/f"{name}.tar").write_bytes(archive)
+                out = Path(tmp)/f"{name}.json"
+                done = subprocess.run([sys.executable, str(CI/"scan_release.py"), str(Path(tmp)/f"{name}.tar"), "--output", str(out)],
+                                      capture_output=True, text=True, timeout=120)
+                results[name] = (done.returncode, done.stderr.strip().splitlines()[-1:] if done.returncode else [], out.exists())
+            self.assertEqual(results, {"fits": (0, [], True), "over": (1, ["archive size limit"], False)})
+            self.assertEqual(json.loads((Path(tmp)/"fits.json").read_text()), scan_release.scan_bytes(inventory.flat_tar(files)))
+
+    def test_a_verifier_shaped_image_over_the_limit_is_inventoried_but_not_scannable(self):
+        copy = [(BINARY, "file", filler(12 * MiB)), ("usr/local/share/gefi-zk-verifier/params.bin", "file", filler(16 * MiB, b"params")),
+                ("usr/local/share/gefi-zk-verifier/keys.bin", "file", filler(5 * MiB, b"keys"))]  # each file under 16 MiB
+        digests = []
+        with tempfile.TemporaryDirectory() as tmp:
+            for run in ("a", "b"):
+                archive, declared, binding, evidence = inventory.build(build_layout.write_verifier_layout(Path(tmp)/run, copy=copy), **VERIFIER_ARGS)
+                self.assertEqual((len(archive), declared["candidate"]["bytes"]), (binding["rootfsBytes"],) * 2)
+                self.assertGreater(len(archive), 32 * MiB)
+                self.assertEqual(self.classify(archive), ("archive size limit", declared["candidate"]["sha256"]))
+                owner = {f["path"]: f["componentIds"] for f in declared["files"]}
+                self.assertEqual(owner[BINARY], ["image-verifier-fixture"])
+                digests.append((binding["manifestDigest"], declared["candidate"]["sha256"], json.dumps(evidence, sort_keys=True)))
+        self.assertEqual(digests[0], digests[1])
+
+
 DOCKER = CI.parent/"infra"/"docker"
 KIND_PREFIX = {"dpkg": "deb", "python": "py", "node": "npm"}
 

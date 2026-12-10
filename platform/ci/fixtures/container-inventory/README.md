@@ -107,7 +107,8 @@ These tests cover the fixture:
   that has a Docker daemon, such as `docker buildx build --output type=oci,dest=image.tar`, at an exact source
   revision. That build was not available where this fixture was made.
 - **The scanner's 32 MiB archive limit.** A full Debian-based rootfs is usually larger than this. Either that limit
-  or the image itself has to change before a real image can be assessed.
+  or the image itself has to change before a real image can be assessed. `ScannerBoundary` pins where the limit
+  falls on collector output (below).
 - **Owner decisions.** Licence expressions, rights decisions and release approval stay with the owner.
 
 ### Fourth image: `api/` (shaped like `infra/docker/Dockerfile.api`)
@@ -220,3 +221,65 @@ revision's own rules; #656 adds the first-party licence.
 - **Owner decisions.** Licence choices, the 224 native rights approvals, any container rights decisions and
   release approval stay with the owner. Worker packaging (#1054, #1070) is out of scope here.
 
+### Scanner boundary (`ScannerBoundary`)
+
+The collector's flat `rootfs.tar` is padded to whole 10,240-byte tar records, and 32 MiB (33,554,432 bytes) is not
+a whole number of records. On synthetic bytes:
+
+| Input | Bytes | Scanner result |
+|---|---|---|
+| Largest rootfs: 3,276 records (two files, 16 MiB and the rest) | 33,546,240 | scanned |
+| The same with one more byte, so 3,277 records | 33,556,480 | `archive size limit` |
+| One 16 MiB file | under 32 MiB | scanned |
+| One file of 16 MiB + 1 byte | under 32 MiB | `unsupported entry or file size limit` |
+| Verifier-shaped image: 12 MiB binary + 16 MiB + 5 MiB data | over 32 MiB | inventoried with stable digests; scanner refuses |
+
+Only the size decides: zero bytes of the same sizes classify the same way. `scan_release.py` refuses an oversized
+file by its size before reading it, and writes no output.
+
+For scale, the native verifier candidates in the table above are 28,129,280 bytes (#1068 alone) and 15,011,840 bytes
+(with #656), each with a `bin/gefi-zk-verifier` of about 12.27 MB. Both fit. A real `debian:bookworm-slim` runtime
+rootfs does not.
+
+### Read-only handoff for a real verifier image
+
+These steps let the owner inventory a real verifier image reproducibly. They read the image and write only to a new
+scratch directory. They change no Dockerfile, pin, workflow, licence or rights decision.
+
+1. **Build at an exact revision `R`, with a host that has a Docker daemon.** This is an owner or release-path
+   step.
+
+   ```bash
+   docker buildx build -f platform/infra/docker/Dockerfile.verifier --output type=oci,dest=verifier.oci.tar platform
+   ```
+
+   Unpack `verifier.oci.tar` into an empty directory, `layout/`.
+2. **Inventory.** Run the collector against a new `--out` directory. It refuses an existing one.
+
+   ```bash
+   python3 platform/ci/container_inventory.py layout --source-revision R --image verifier \
+     --dockerfile platform/infra/docker/Dockerfile.verifier --out "$SCRATCH/verifier-inventory"
+   ```
+
+   Running it again with `--check` must exit 0. Then record `image-binding.json`'s `manifestDigest` and
+   `rootfsSha256`.
+3. **Scan.**
+
+   ```bash
+   python3 platform/ci/scan_release.py "$SCRATCH/verifier-inventory/rootfs.tar" --output "$SCRATCH/scan.json"
+   ```
+
+   Expect `archive size limit` for a real runtime rootfs. That is the blocker recorded above, not a defect of the
+   image.
+4. **Compare the binary with the native candidate.** Compare the `usr/local/bin/gefi-zk-verifier` sha256 in
+   `inventory.json` with the `bin/gefi-zk-verifier` entry of the native candidate that #1068's `package.py` builds
+   at the same `R`.
+   - Today they cannot match, because the builder stage uses `rust:1`, not `rust-toolchain.toml`.
+   - Equality is what a join would require.
+   - The Dockerfile change and the join stay with the owner.
+5. **Findings to review.** In `license-evidence.json`, review:
+   - `required_notice_unavailable`;
+   - `package_file_replaced_by_later_layer`;
+   - `software_license_not_declared` on every component.
+
+   Each one is an owner decision, not something these tools resolve.
