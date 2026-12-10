@@ -119,11 +119,13 @@
       "paths": {
         "pull_request": [
           "infrastructure/cloudflare/**",
-          ".github/workflows/deploy-cloudflare.yml"
+          ".github/workflows/deploy-cloudflare.yml",
+          "platform/ci/cloudflare_release.py"
         ],
         "push": [
           "infrastructure/cloudflare/**",
-          ".github/workflows/deploy-cloudflare.yml"
+          ".github/workflows/deploy-cloudflare.yml",
+          "platform/ci/cloudflare_release.py"
         ]
       },
       "jobs": {
