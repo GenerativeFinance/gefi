@@ -513,3 +513,20 @@ jobs:
           path: platform/ci-results/native.json
           if-no-files-found: error
           retention-days: 7
+      # #78: the upstream aggregate reference fixture, counted. Single-process fixture: every role runs in one native
+      # process on public synthetic inputs, from the upstream checkout pinned above. A missing binary, failed native run
+      # or reference mismatch fails the job; the result is never skipped.
+      - name: Build pinned aggregate fixture binary (locked)
+        if: always()
+        working-directory: ${{ runner.temp }}/fzkml
+        run: cargo build --release --locked -p fzkml-core --bin fzkml-aggregate-demo
+      - name: Count single-process aggregate reference fixture; missing binary or mismatch fails
+        if: always()
+        run: python ci/aggregate_fixture_gate.py --upstream "$RUNNER_TEMP/fzkml" --output "$RUNNER_TEMP/aggregate-fixture"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: aggregate-fixture-${{ github.sha }}
+          path: platform/ci-results/aggregate-fixture.json
+          if-no-files-found: error
+          retention-days: 7
