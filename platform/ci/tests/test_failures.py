@@ -551,6 +551,28 @@ class AnnotateTests(unittest.TestCase):
         self.assertTrue(lines[0].startswith("::warning title=typescript::first-failure.json is unreadable"))
 
 
+class ReasonTests(unittest.TestCase):
+    """#967: the Required reason names what happened to the job, not only that the lane failed. A passing report can be
+    an earlier attempt's artifact that a failed or cancelled rerun did not replace; it must never read as a pass or as a
+    missing report."""
+
+    def test_a_failed_or_cancelled_job_with_a_passing_report_is_job_failed(self):
+        from test_runner import passing_reports
+        report = passing_reports(["python"])["python"]
+        for result in ("failure", "cancelled", "skipped"):
+            with self.subTest(job=result):
+                self.assertEqual(classify("python", report, result, "candidate", "same-source"), "job_failed")
+                jobs = {lane: {"result": "success"} for lane in required_lanes("pr")}
+                jobs["python"] = {"result": result}
+                checks = {c["name"]: c for c in assess(passing_reports(required_lanes("pr")), jobs, "candidate", "same-source", "pr")}
+                self.assertEqual((checks["python"]["status"], checks["python"]["reason"], checks["python"]["job_result"]),
+                                 ("failed", "job_failed", result))
+
+    def test_no_report_is_report_missing_after_success_and_job_failed_otherwise(self):
+        self.assertEqual(classify("python", None, "success", "candidate", "same-source"), "report_missing")
+        self.assertEqual(classify("python", None, "cancelled", "candidate", "same-source"), "job_failed")
+
+
 class WorkflowWiringTests(unittest.TestCase):
     """Scope 4 wiring in platform-ci.yml, checked as text so it runs in every lane."""
 
