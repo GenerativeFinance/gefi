@@ -21,8 +21,8 @@ configuration; no patched-version HTTP result is claimed.
   every canonical/Cloudflare/playground leaf workspace and canonical service.
 - [Contract inventory](contract-migration.csv): 31 sources, including all 19 old
   OpenAPI documents; explicit authority, conflict, owner and migration task.
-- [Source/target URL map](legacy-route-map.csv): 416 generation-qualified routes;
-  all 93 root model sources (one research note retired), public content, playground and two archived routers.
+- [Source/target URL map](legacy-route-map.csv): 415 generation-qualified routes;
+  all 92 root model sources, public content, playground and two archived routers.
   Source paths preserve full original requirements. Targets are existing-partial,
   staged or explicitly retired, never a claim of completed migration.
 - [Pending migration tasks/open decisions](migration-tasks.md): seven bounded
