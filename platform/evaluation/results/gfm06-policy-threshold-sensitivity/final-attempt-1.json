@@ -1,0 +1,789 @@
+{
+  "attemptId": "final-attempt-1",
+  "baselinePolicyId": "baseline",
+  "criteria": {
+    "forcedReviewViolations": {
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    "populationReconciliationViolations": {
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    "segmentAvailabilityViolations": {
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    },
+    "unexpectedPolicyTransitionViolations": {
+      "expected": 0,
+      "observed": 0,
+      "status": "passed"
+    }
+  },
+  "dataRights": "Independently authored public synthetic GeFi fixtures with no borrower, lender, protected attribute or vendor records.",
+  "decisionMapSha256": "0da24193b633c0b6c5556ee166acc970fca6e74ef9431af462d50696ff7a0af3",
+  "environment": {
+    "architecture": "arm64",
+    "platform": "Darwin",
+    "python": "3.12.16"
+  },
+  "method": "For each policy, count approve candidates, manual-review candidates and decline candidates. Divide each count by all records in that fixed population. Compute signed paired rate changes in percentage points versus baseline. Count transitions to or from manual review on the same decision IDs.",
+  "modelReference": {
+    "id": "GF-M06",
+    "role": "The accepted producer supplies the comparison inequalities. The population contains hand-authored scores. No scorecard, fit, coefficient, feature extraction or archived holdout is executed by this study.",
+    "scoreSource": "synthetic-fixed-pd-v1",
+    "version": "credit-oracle-1.0.0"
+  },
+  "policies": [
+    {
+      "approveBelowPpm": 50000,
+      "declineAtOrAbovePpm": 150000,
+      "id": "baseline",
+      "overall": {
+        "counts": {
+          "approveCandidate": 39,
+          "declineCandidate": 23,
+          "manualReview": 74
+        },
+        "deltaFromBaselinePercentagePoints": {
+          "approveCandidate": {
+            "denominator": 136,
+            "numerator": 0
+          },
+          "declineCandidate": {
+            "denominator": 136,
+            "numerator": 0
+          },
+          "manualReview": {
+            "denominator": 136,
+            "numerator": 0
+          }
+        },
+        "rates": {
+          "approveCandidate": {
+            "denominator": 136,
+            "numerator": 39
+          },
+          "declineCandidate": {
+            "denominator": 136,
+            "numerator": 23
+          },
+          "manualReview": {
+            "denominator": 136,
+            "numerator": 74
+          }
+        },
+        "transitions": {
+          "intoManualReview": 0,
+          "outOfManualReview": 0
+        }
+      },
+      "segments": {
+        "assisted": {
+          "metrics": {
+            "counts": {
+              "approveCandidate": 14,
+              "declineCandidate": 13,
+              "manualReview": 37
+            },
+            "deltaFromBaselinePercentagePoints": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 0
+              }
+            },
+            "rates": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 14
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 13
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 37
+              }
+            },
+            "transitions": {
+              "intoManualReview": 0,
+              "outOfManualReview": 0
+            }
+          },
+          "n": 64,
+          "reason": null,
+          "status": "available"
+        },
+        "direct": {
+          "metrics": {
+            "counts": {
+              "approveCandidate": 24,
+              "declineCandidate": 9,
+              "manualReview": 31
+            },
+            "deltaFromBaselinePercentagePoints": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 0
+              }
+            },
+            "rates": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 24
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 9
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 31
+              }
+            },
+            "transitions": {
+              "intoManualReview": 0,
+              "outOfManualReview": 0
+            }
+          },
+          "n": 64,
+          "reason": null,
+          "status": "available"
+        },
+        "other": {
+          "metrics": null,
+          "n": 0,
+          "reason": "no_records",
+          "status": "unavailable"
+        },
+        "partner": {
+          "metrics": null,
+          "n": 8,
+          "reason": "insufficient_records",
+          "status": "unavailable"
+        }
+      }
+    },
+    {
+      "approveBelowPpm": 30000,
+      "declineAtOrAbovePpm": 150000,
+      "id": "lower-approval",
+      "overall": {
+        "counts": {
+          "approveCandidate": 20,
+          "declineCandidate": 23,
+          "manualReview": 93
+        },
+        "deltaFromBaselinePercentagePoints": {
+          "approveCandidate": {
+            "denominator": 136,
+            "numerator": -1900
+          },
+          "declineCandidate": {
+            "denominator": 136,
+            "numerator": 0
+          },
+          "manualReview": {
+            "denominator": 136,
+            "numerator": 1900
+          }
+        },
+        "rates": {
+          "approveCandidate": {
+            "denominator": 136,
+            "numerator": 20
+          },
+          "declineCandidate": {
+            "denominator": 136,
+            "numerator": 23
+          },
+          "manualReview": {
+            "denominator": 136,
+            "numerator": 93
+          }
+        },
+        "transitions": {
+          "intoManualReview": 19,
+          "outOfManualReview": 0
+        }
+      },
+      "segments": {
+        "assisted": {
+          "metrics": {
+            "counts": {
+              "approveCandidate": 6,
+              "declineCandidate": 13,
+              "manualReview": 45
+            },
+            "deltaFromBaselinePercentagePoints": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": -800
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 800
+              }
+            },
+            "rates": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 6
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 13
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 45
+              }
+            },
+            "transitions": {
+              "intoManualReview": 8,
+              "outOfManualReview": 0
+            }
+          },
+          "n": 64,
+          "reason": null,
+          "status": "available"
+        },
+        "direct": {
+          "metrics": {
+            "counts": {
+              "approveCandidate": 13,
+              "declineCandidate": 9,
+              "manualReview": 42
+            },
+            "deltaFromBaselinePercentagePoints": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": -1100
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 1100
+              }
+            },
+            "rates": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 13
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 9
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 42
+              }
+            },
+            "transitions": {
+              "intoManualReview": 11,
+              "outOfManualReview": 0
+            }
+          },
+          "n": 64,
+          "reason": null,
+          "status": "available"
+        },
+        "other": {
+          "metrics": null,
+          "n": 0,
+          "reason": "no_records",
+          "status": "unavailable"
+        },
+        "partner": {
+          "metrics": null,
+          "n": 8,
+          "reason": "insufficient_records",
+          "status": "unavailable"
+        }
+      }
+    },
+    {
+      "approveBelowPpm": 80000,
+      "declineAtOrAbovePpm": 150000,
+      "id": "higher-approval",
+      "overall": {
+        "counts": {
+          "approveCandidate": 61,
+          "declineCandidate": 23,
+          "manualReview": 52
+        },
+        "deltaFromBaselinePercentagePoints": {
+          "approveCandidate": {
+            "denominator": 136,
+            "numerator": 2200
+          },
+          "declineCandidate": {
+            "denominator": 136,
+            "numerator": 0
+          },
+          "manualReview": {
+            "denominator": 136,
+            "numerator": -2200
+          }
+        },
+        "rates": {
+          "approveCandidate": {
+            "denominator": 136,
+            "numerator": 61
+          },
+          "declineCandidate": {
+            "denominator": 136,
+            "numerator": 23
+          },
+          "manualReview": {
+            "denominator": 136,
+            "numerator": 52
+          }
+        },
+        "transitions": {
+          "intoManualReview": 0,
+          "outOfManualReview": 22
+        }
+      },
+      "segments": {
+        "assisted": {
+          "metrics": {
+            "counts": {
+              "approveCandidate": 23,
+              "declineCandidate": 13,
+              "manualReview": 28
+            },
+            "deltaFromBaselinePercentagePoints": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 900
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": -900
+              }
+            },
+            "rates": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 23
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 13
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 28
+              }
+            },
+            "transitions": {
+              "intoManualReview": 0,
+              "outOfManualReview": 9
+            }
+          },
+          "n": 64,
+          "reason": null,
+          "status": "available"
+        },
+        "direct": {
+          "metrics": {
+            "counts": {
+              "approveCandidate": 36,
+              "declineCandidate": 9,
+              "manualReview": 19
+            },
+            "deltaFromBaselinePercentagePoints": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 1200
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": -1200
+              }
+            },
+            "rates": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 36
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 9
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 19
+              }
+            },
+            "transitions": {
+              "intoManualReview": 0,
+              "outOfManualReview": 12
+            }
+          },
+          "n": 64,
+          "reason": null,
+          "status": "available"
+        },
+        "other": {
+          "metrics": null,
+          "n": 0,
+          "reason": "no_records",
+          "status": "unavailable"
+        },
+        "partner": {
+          "metrics": null,
+          "n": 8,
+          "reason": "insufficient_records",
+          "status": "unavailable"
+        }
+      }
+    },
+    {
+      "approveBelowPpm": 50000,
+      "declineAtOrAbovePpm": 100000,
+      "id": "lower-decline",
+      "overall": {
+        "counts": {
+          "approveCandidate": 39,
+          "declineCandidate": 39,
+          "manualReview": 58
+        },
+        "deltaFromBaselinePercentagePoints": {
+          "approveCandidate": {
+            "denominator": 136,
+            "numerator": 0
+          },
+          "declineCandidate": {
+            "denominator": 136,
+            "numerator": 1600
+          },
+          "manualReview": {
+            "denominator": 136,
+            "numerator": -1600
+          }
+        },
+        "rates": {
+          "approveCandidate": {
+            "denominator": 136,
+            "numerator": 39
+          },
+          "declineCandidate": {
+            "denominator": 136,
+            "numerator": 39
+          },
+          "manualReview": {
+            "denominator": 136,
+            "numerator": 58
+          }
+        },
+        "transitions": {
+          "intoManualReview": 0,
+          "outOfManualReview": 16
+        }
+      },
+      "segments": {
+        "assisted": {
+          "metrics": {
+            "counts": {
+              "approveCandidate": 14,
+              "declineCandidate": 22,
+              "manualReview": 28
+            },
+            "deltaFromBaselinePercentagePoints": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 900
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": -900
+              }
+            },
+            "rates": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 14
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 22
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 28
+              }
+            },
+            "transitions": {
+              "intoManualReview": 0,
+              "outOfManualReview": 9
+            }
+          },
+          "n": 64,
+          "reason": null,
+          "status": "available"
+        },
+        "direct": {
+          "metrics": {
+            "counts": {
+              "approveCandidate": 24,
+              "declineCandidate": 15,
+              "manualReview": 25
+            },
+            "deltaFromBaselinePercentagePoints": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 600
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": -600
+              }
+            },
+            "rates": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 24
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 15
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 25
+              }
+            },
+            "transitions": {
+              "intoManualReview": 0,
+              "outOfManualReview": 6
+            }
+          },
+          "n": 64,
+          "reason": null,
+          "status": "available"
+        },
+        "other": {
+          "metrics": null,
+          "n": 0,
+          "reason": "no_records",
+          "status": "unavailable"
+        },
+        "partner": {
+          "metrics": null,
+          "n": 8,
+          "reason": "insufficient_records",
+          "status": "unavailable"
+        }
+      }
+    },
+    {
+      "approveBelowPpm": 50000,
+      "declineAtOrAbovePpm": 200000,
+      "id": "higher-decline",
+      "overall": {
+        "counts": {
+          "approveCandidate": 39,
+          "declineCandidate": 9,
+          "manualReview": 88
+        },
+        "deltaFromBaselinePercentagePoints": {
+          "approveCandidate": {
+            "denominator": 136,
+            "numerator": 0
+          },
+          "declineCandidate": {
+            "denominator": 136,
+            "numerator": -1400
+          },
+          "manualReview": {
+            "denominator": 136,
+            "numerator": 1400
+          }
+        },
+        "rates": {
+          "approveCandidate": {
+            "denominator": 136,
+            "numerator": 39
+          },
+          "declineCandidate": {
+            "denominator": 136,
+            "numerator": 9
+          },
+          "manualReview": {
+            "denominator": 136,
+            "numerator": 88
+          }
+        },
+        "transitions": {
+          "intoManualReview": 14,
+          "outOfManualReview": 0
+        }
+      },
+      "segments": {
+        "assisted": {
+          "metrics": {
+            "counts": {
+              "approveCandidate": 14,
+              "declineCandidate": 5,
+              "manualReview": 45
+            },
+            "deltaFromBaselinePercentagePoints": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": -800
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 800
+              }
+            },
+            "rates": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 14
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 5
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 45
+              }
+            },
+            "transitions": {
+              "intoManualReview": 8,
+              "outOfManualReview": 0
+            }
+          },
+          "n": 64,
+          "reason": null,
+          "status": "available"
+        },
+        "direct": {
+          "metrics": {
+            "counts": {
+              "approveCandidate": 24,
+              "declineCandidate": 3,
+              "manualReview": 37
+            },
+            "deltaFromBaselinePercentagePoints": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 0
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": -600
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 600
+              }
+            },
+            "rates": {
+              "approveCandidate": {
+                "denominator": 64,
+                "numerator": 24
+              },
+              "declineCandidate": {
+                "denominator": 64,
+                "numerator": 3
+              },
+              "manualReview": {
+                "denominator": 64,
+                "numerator": 37
+              }
+            },
+            "transitions": {
+              "intoManualReview": 6,
+              "outOfManualReview": 0
+            }
+          },
+          "n": 64,
+          "reason": null,
+          "status": "available"
+        },
+        "other": {
+          "metrics": null,
+          "n": 0,
+          "reason": "no_records",
+          "status": "unavailable"
+        },
+        "partner": {
+          "metrics": null,
+          "n": 8,
+          "reason": "insufficient_records",
+          "status": "unavailable"
+        }
+      }
+    }
+  ],
+  "population": {
+    "forcedReviewN": 15,
+    "n": 136,
+    "scoreUnavailableN": 7,
+    "thinFileN": 8
+  },
+  "populationSha256": "1183f934d0b664b4228515c13ce600f8c8b793f18a5a663e5725d5af1b65138b",
+  "protocolSha256": "92a8a2a1c8a65862f50efad02d0397f8e85a0caae82045d1a274fd0ac15b8290",
+  "registrationRevision": "c4b77ba0446e38fe98bf4a3f5a529739d2052cb4",
+  "runnerSha256": "cf76f5f393c5dbdaf4b6e75940a986bd26a99dcc70823e2ef24b3bc8346a9140",
+  "sourceRevision": "3ad67e6276188d7061278daa49b0979b919f68c1",
+  "status": "passed",
+  "studyId": "GF-M06-POLICY-SENSITIVITY",
+  "uncertainty": null,
+  "uncertaintyReason": "Unavailable for this authored finite population. No sampling, confidence interval, significance claim or generalisation.",
+  "unmeasured": "Default rates, calibration, approval quality, fairness, actual reviewer outcomes, and suitability of a live threshold.",
+  "version": "v1"
+}
