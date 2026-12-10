@@ -4,6 +4,7 @@ import importlib.util
 import io
 import json
 import os
+import package as producer
 from pathlib import Path
 import subprocess
 import sys
@@ -17,8 +18,8 @@ class ExactPackageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.out=Path(os.environ['GEFI_SERVICE_DISTRIBUTION_EVIDENCE'])
-        cls.contracts=Path(os.environ['GEFI_COMPONENTS_CHECKOUT'])
-        cls.reader=scanner(cls.contracts)
+        cls.contracts=Path(os.environ.get('GEFI_COMPONENTS_CHECKOUT') or producer.repository_root())
+        cls.reader=scanner(cls.contracts,json.loads((cls.out/'expected-build.json').read_text())['sourceRevision'])
         cls.archive=(cls.out/'inspection-only.tar').read_bytes()
         cls.inventory=json.loads((cls.out/'inventory.json').read_text())
         cls.expected=json.loads((cls.out/'expected-build.json').read_text())
@@ -132,3 +133,37 @@ class ExactPackageTests(unittest.TestCase):
 
 
 if __name__=='__main__':unittest.main()
+
+
+class CandidateScannerBindingTests(unittest.TestCase):
+    """Synthetic checkouts: the package, the gate and these tests load only the candidate's own scanner (#92)."""
+
+    def checkout(self, tmp):
+        repo=Path(tmp); (repo/'platform/ci').mkdir(parents=True)
+        (repo/'platform/ci/scan_release.py').write_text('def scan_bytes(archive):\n    return {"synthetic": True}\n')
+        git=['git','-c','user.email=fixture@example.invalid','-c','user.name=fixture']
+        subprocess.run(['git','init','-q',tmp],check=True); subprocess.run(git+['add','.'],cwd=tmp,check=True)
+        subprocess.run(git+['commit','-q','-m','candidate'],cwd=tmp,check=True)
+        return repo,subprocess.check_output(['git','rev-parse','HEAD'],cwd=tmp,text=True).strip(),git
+
+    def test_candidate_revision_scanner_loads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo,revision,_=self.checkout(tmp)
+            self.assertEqual(scanner(repo,revision).scan_bytes(b''),{'synthetic':True})
+
+    def test_scanner_from_another_revision_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo,revision,git=self.checkout(tmp)
+            with self.assertRaisesRegex(ValueError,'shared_scanner_source_mismatch'):
+                scanner(repo,'0'*40)
+            (repo/'platform/ci/scan_release.py').write_text('def scan_bytes(archive):\n    return {}\n')
+            subprocess.run(git+['commit','-q','-am','newer scanner'],cwd=tmp,check=True)
+            with self.assertRaisesRegex(ValueError,'shared_scanner_source_mismatch'):
+                scanner(repo,revision)
+
+    def test_modified_scanner_at_the_candidate_revision_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo,revision,_=self.checkout(tmp)
+            (repo/'platform/ci/scan_release.py').write_text('def scan_bytes(archive):\n    return {"files": []}\n')
+            with self.assertRaisesRegex(ValueError,'shared_scanner_modified'):
+                scanner(repo,revision)
