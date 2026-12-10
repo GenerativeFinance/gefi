@@ -86,7 +86,7 @@ without your raw data ever leaving your perimeter.
 
 - A per-model epsilon reservation counter; differential-privacy accounting is not established yet.
 - Hash-chained provenance for every gradient contribution.
-- Revocation in one click, with automatic re-train.
+- Participant revocation with re-training: planned, not implemented.
 
 <section class="section cta-band">
   <div class="container narrow cta-band__inner">

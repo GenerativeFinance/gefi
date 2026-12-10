@@ -94,6 +94,18 @@ class SampleSourceTests(unittest.TestCase):
         self.assertIn('["Last heartbeat", "42s ago (sample)"]', self.source)
         self.assertIn("no node agent is connected", plain(read("dashboard.md")))
 
+    def test_federation_runtime_features_are_not_claimed(self):
+        # #78 READINESS.md: aggregation is refused (503) and no revocation/re-train path exists.
+        retired = ("Aggregation runs on", "Revocation in one click", "trigger a re-train",
+                   "datasets that never leave their institution")
+        for name in ("features.md", "partnerships.md"):
+            text = plain(read(name))
+            for phrase in retired:
+                with self.subTest(surface=name, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+        self.assertIn("Aggregation is not available yet.", plain(read("features.md")))
+        self.assertIn("planned, not implemented", plain(read("partnerships.md")))
+
     def test_surfaces_do_not_present_counts_as_runtime_evidence(self):
         for name in (*SURFACES, DASHBOARD_JS):
             with self.subTest(surface=name):

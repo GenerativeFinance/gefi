@@ -19,12 +19,12 @@ self-reported metrics, a sample inference, and a price.
 
 ## Federated learning
 
-Train against private datasets that never leave their institution.
+Designed so raw datasets stay inside each institution. No federated training run across institutions has been demonstrated yet.
 Contributors earn revenue every time their data improves a model.
 
-- Aggregation runs on Cloudflare Workers + Durable Objects.
+- Aggregation is not available yet. The secure-aggregation service refuses every aggregate request, and the only counted aggregate is a single-process research fixture.
 - Each round reserves epsilon from a per-model counter. That counter is not differential-privacy accounting, and no differential-privacy guarantee is established yet.
-- Contributors can revoke participation at any time and trigger a re-train without their gradients.
+- Participant revocation, and re-training without a participant's updates, are planned and not implemented.
 
 ## Compliance routing
 
