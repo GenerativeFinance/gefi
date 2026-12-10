@@ -5,8 +5,9 @@ privacy labels the runtime shows on main `7a6ce559`. It changes no service,
 CI or API file. It activates no policy, mechanism, sampler or release. Those
 decisions stay with the owner.
 
-`crosswalk.json` holds the rows. `crosswalk.test.mts` checks each row against
-the tree. Run it from `platform`:
+`crosswalk.json` holds the rows. `crosswalk.mts` exports `verify(root, crosswalk)`,
+which returns every problem it finds. `crosswalk.test.mts` runs it on the tree
+and on synthetic copies of the cited files. Run it from `platform`:
 
 ```bash
 pnpm --filter @gefi/api exec tsx --test ../../research/privacy-evidence-crosswalk/crosswalk.test.mts
@@ -16,12 +17,28 @@ For each row, the checker confirms four things:
 - the label's literal is in its source file;
 - the cited check is a Required check that `ci/aggregate.py` measures;
 - `ci/run.py` collects the cited test file;
-- the test file contains the cited assertion.
+- the test file contains the cited assertion;
+- the file still defines the recorded number of tests (`definedTests`, a
+  static count of `def test_*` or top-level `it(`/`test(` calls).
 
 It also confirms that no label on main claims an established guarantee outside
 the recorded gap, and that each pending PR's change is not yet on main. When a
 pending PR merges, the checker fails and names it, so the table cannot go stale
 silently.
+
+The staleness controls copy only the cited files into a temporary directory,
+change them, and require the exact problem list. They cover:
+- a test removed from or added to a cited file;
+- a deleted evidence file;
+- a removed assertion;
+- a check renamed in `ci/aggregate.py`;
+- a label changed to claim DP;
+- a missing-backend row with no evidence;
+- each pending PR's change landing.
+
+On a local merge of main with #1058, #1062, #1064, #1069, #1080 and the other
+Session 05 heads, `verify` reports L10 and names #1058, #1062 and #1080 as
+landed. The CI edits from #1064 and #1069 produce no false report.
 
 ## Runtime labels
 
@@ -67,7 +84,7 @@ tables above.
 
 | Suite | Result |
 | --- | --- |
-| crosswalk checker | 4/4 |
+| crosswalk checker | 5/5 (1 tree check, 4 staleness-control groups) |
 | `typescript-api` `index.test.ts` | 7/7 |
 | `python-privacy-accountant-tests` (CPython 3.11, pinned) | 18/18 |
 | `python-privacy-mechanism-tests` (pinned, with `CI_ACCOUNTANT_PYTHON`) | 13/13 |
@@ -82,6 +99,9 @@ Five checker mutations were all caught:
 - moving a collector folder;
 - relabelling the gap as counted;
 - setting the API `differentialPrivacy` to `established`.
+
+Two `verify` mutations were also caught: dropping the test-count comparison,
+and skipping missing evidence files silently.
 
 ## Owner decisions (not made here)
 

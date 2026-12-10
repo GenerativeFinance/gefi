@@ -1,67 +1,75 @@
-// Read-only check of crosswalk.json against the working tree (#64). It reads files only: no service, network or database.
+// Read-only check of crosswalk.json against the working tree (#64), plus staleness controls on synthetic copies of the
+// cited files. It reads and writes only a temporary directory: no service, network or database.
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { verify, type Crosswalk } from "./crosswalk.mts";
 
 const platform = join(dirname(fileURLToPath(import.meta.url)), "../..");
-const read = (file: string) => readFileSync(join(platform, file), "utf8");
-type Evidence = { check: string; file: string; collectedBy: string; asserts: string[] };
-type Source = { file: string; contains: string[] };
-type Row = { id: string; source: Source; evidence: Evidence[]; state?: string; note?: string };
-const crosswalk = JSON.parse(read("research/privacy-evidence-crosswalk/crosswalk.json")) as {
-  labels: Row[]; missingBackends: Row[]; pending: { pr: number; file: string; absentOnMain: string }[];
+const crosswalk = JSON.parse(readFileSync(join(platform, "research/privacy-evidence-crosswalk/crosswalk.json"), "utf8")) as Crosswalk;
+const rows = [...crosswalk.labels, ...crosswalk.missingBackends];
+const cited = [...new Set(["ci/run.py", "ci/aggregate.py", "apps/api/src/index.ts", "services/fl-coordinator/coordinator.py",
+  "services/privacy-accountant/mechanism/mechanism.py", ...rows.flatMap((r) => [r.source.file, ...r.evidence.map((e) => e.file)]),
+  ...crosswalk.pending.map((p) => p.file)])];
+
+/** A synthetic tree holding only the cited files, changed by `edit`, then verified. */
+function verifyCopy(edit: (root: string) => void, walk: Crosswalk = crosswalk) {
+  const root = mkdtempSync(join(tmpdir(), "gefi-crosswalk-"));
+  try {
+    for (const file of cited) cpSync(join(platform, file), join(root, file), { recursive: true });
+    edit(root);
+    return verify(root, walk);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+}
+const change = (root: string, file: string, from: string | RegExp, to: string) => {
+  const text = readFileSync(join(root, file), "utf8"); const next = text.replace(from, to);
+  assert.notEqual(next, text, `fixture edit did not apply to ${file}`); writeFileSync(join(root, file), next);
 };
-const runner = read("ci/run.py"), aggregate = read("ci/aggregate.py");
-
-/** A check is Required-counted when the aggregator measures it by name, directly or through a ci/run.py name list. */
-function measured(check: string) {
-  if (aggregate.includes(`"${check}"`)) return true;
-  return check.startsWith("postgres-") && aggregate.includes("*POSTGRES_SUITES") && runner.includes(`"${check}"`);
-}
-
-function checkRow(row: Row) {
-  for (const literal of row.source.contains) assert.ok(read(row.source.file).includes(literal), `${row.id}: ${row.source.file} lacks ${literal}`);
-  for (const item of row.evidence) {
-    assert.ok(measured(item.check), `${row.id}: ${item.check} is not a measured Required check`);
-    assert.ok(existsSync(join(platform, item.file)), `${row.id}: ${item.file} is missing`);
-    // The collecting folder, pattern or suite entry must be registered where the check is built.
-    const collector = item.collectedBy === "apps/api" ? "f\"typescript-{package}\"" : item.collectedBy;
-    assert.ok(runner.includes(collector), `${row.id}: ci/run.py does not collect ${item.file} via ${item.collectedBy}`);
-    const text = read(item.file);
-    for (const literal of item.asserts) assert.ok(text.includes(literal), `${row.id}: ${item.file} does not assert ${literal}`);
-  }
-}
 
 test("every runtime label is present at its source and each counted row is asserted by a Required check", () => {
-  assert.ok(crosswalk.labels.length >= 10);
-  for (const row of crosswalk.labels) {
-    checkRow(row);
-    if (row.state === "counted") assert.ok(row.evidence.length > 0, `${row.id}: counted without evidence`);
-    if (row.state !== "counted") assert.ok(row.note, `${row.id}: a ${row.state} row must say what is missing`);
-  }
+  assert.ok(crosswalk.labels.length >= 10 && crosswalk.missingBackends.length >= 5);
+  assert.ok(rows.every((r) => r.evidence.every((e) => e.file === "ci/run.py" || typeof e.definedTests === "number")), "every cited test file records its test count");
+  assert.deepEqual(verify(platform, crosswalk), []);
 });
 
-test("every missing backend stays visibly unavailable under a counted Required assertion", () => {
-  assert.ok(crosswalk.missingBackends.length >= 5);
-  for (const row of crosswalk.missingBackends) {
-    assert.ok(row.evidence.length > 0, `${row.id}: no counted evidence`);
-    checkRow(row);
-  }
+test("an unchanged copy of the cited files verifies cleanly", () => {
+  assert.deepEqual(verifyCopy(() => {}), []);
 });
 
-test("no runtime label on main claims an established privacy guarantee outside the recorded gap", () => {
-  const gaps = crosswalk.labels.filter((row) => row.state === "gap").map((row) => row.source.file);
-  for (const file of ["apps/api/src/index.ts", "services/fl-coordinator/coordinator.py", "services/privacy-accountant/mechanism/mechanism.py"]) {
-    const text = read(file);
-    assert.doesNotMatch(text, /differential_?[pP]rivacy["']?\s*:\s*["'](established|enforced|applied|passed)["']/, file);
-    assert.doesNotMatch(text, /productionRelease["']?\s*:\s*["'](approved|released|ready)["']/, file);
-  }
-  assert.deepEqual(gaps, ["packages/schemas/src/index.ts"]);
+test("a changed test count in a cited file is reported as stale", () => {
+  const removed = verifyCopy((root) => change(root, "services/privacy-accountant/tests/test_handoff.py", /\n    def test_[a-z_]+\(self\):/, "\n    def helper_removed(self):"));
+  assert.deepEqual(removed, ["L7: services/privacy-accountant/tests/test_handoff.py defines 3 tests, crosswalk records 4"]);
+  const added = verifyCopy((root) => change(root, "apps/api/src/index.test.ts", /$/, "\nit(\"synthetic extra\", () => {});\n"));
+  assert.deepEqual(added, ["L1: apps/api/src/index.test.ts defines 8 tests, crosswalk records 7", "L2: apps/api/src/index.test.ts defines 8 tests, crosswalk records 7",
+    "M5: apps/api/src/index.test.ts defines 8 tests, crosswalk records 7"]);
 });
 
-test("pending rows are not yet on main, so the crosswalk goes stale visibly when they merge", () => {
-  for (const row of crosswalk.pending)
-    assert.ok(!read(row.file).includes(row.absentOnMain), `#${row.pr} has landed: move it from pending into labels or missingBackends`);
+test("missing evidence, a removed assertion or a renamed check is reported for each row that cites it", () => {
+  assert.deepEqual(verifyCopy((root) => unlinkSync(join(root, "services/secure-aggregation/packet-transport/tests/test_v2_gate.py"))),
+    ["M4: evidence services/secure-aggregation/packet-transport/tests/test_v2_gate.py is missing"]);
+  assert.deepEqual(verifyCopy((root) => change(root, "services/privacy-accountant/tests/test_accountant.py", "require_production_release()\n", "pass\n")),
+    ["L3: services/privacy-accountant/tests/test_accountant.py does not assert require_production_release()"]);
+  assert.deepEqual(verifyCopy((root) => change(root, "ci/aggregate.py", "\"python-privacy-mechanism-tests\"", "\"python-privacy-mechanism-renamed\"")),
+    ["L5: python-privacy-mechanism-tests is not a measured Required check", "L6: python-privacy-mechanism-tests is not a measured Required check",
+      "M2: python-privacy-mechanism-tests is not a measured Required check"]);
+  assert.deepEqual(verifyCopy((root) => change(root, "apps/api/src/index.ts", "differentialPrivacy: \"not_established\"", "differentialPrivacy: \"established\"")),
+    ["L2: apps/api/src/index.ts lacks differentialPrivacy: \"not_established\"", "apps/api/src/index.ts claims established differential privacy"]);
+  const noEvidence = structuredClone(crosswalk); noEvidence.missingBackends[0]!.evidence = [];
+  assert.deepEqual(verifyCopy(() => {}, noEvidence), ["M1: missing backend without counted evidence"]);
+});
+
+test("pending rows are not yet on main, and each one is named when its change lands", () => {
+  assert.deepEqual(verifyCopy((root) => change(root, "ci/run.py", /$/, "\n# postgres-privacy-mechanism\n")),
+    ["#1058 has landed: move it from pending into labels or missingBackends"]);
+  assert.deepEqual(verifyCopy((root) => {
+    change(root, "packages/schemas/src/index.ts", /"Raw training data[\s\S]*?private\.";/,
+      "\"Ordinary private aggregation, enforced differential privacy and full-workload proof assurance are unavailable. \";");
+  }), [
+    "L10: packages/schemas/src/index.ts lacks \"Individual updates are protected through secure aggregation. \"",
+    "L10: packages/schemas/src/index.ts lacks \"The released model is subject to an explicitly tracked (ε,δ)-differential \"",
+    "#1080 has landed: move it from pending into labels or missingBackends",
+  ]);
 });

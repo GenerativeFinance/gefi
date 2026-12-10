@@ -22,7 +22,8 @@
           "asserts": [
             "expect(body.privacyClaim).toContain(\"unavailable\")",
             "expect(body.privacyClaim).toContain(\"enforced differential privacy\")"
-          ]
+          ],
+          "definedTests": 7
         }
       ],
       "state": "counted"
@@ -47,7 +48,8 @@
           "collectedBy": "apps/api",
           "asserts": [
             "status: \"legacy_reservation_counter\", differentialPrivacy: \"not_established\""
-          ]
+          ],
+          "definedTests": 7
         }
       ],
       "state": "counted"
@@ -72,7 +74,8 @@
           "asserts": [
             "with self.assertRaisesRegex(CapabilityUnavailable, \"sampler.*boundary\"):",
             "require_production_release()"
-          ]
+          ],
+          "definedTests": 14
         }
       ],
       "state": "counted"
@@ -97,7 +100,8 @@
           "asserts": [
             "expect(accounting.productionRelease).toBe(\"blocked_sampler_unavailable\")",
             "expect(result.actual.assurance).toBe('conditional_accounting_only')"
-          ]
+          ],
+          "definedTests": 17
         }
       ],
       "state": "counted"
@@ -120,7 +124,8 @@
           "collectedBy": "services/privacy-accountant/mechanism/tests",
           "asserts": [
             "self.assertTrue(result['mechanism']['productionRelease'].startswith('blocked_'))"
-          ]
+          ],
+          "definedTests": 10
         }
       ],
       "state": "counted"
@@ -143,7 +148,8 @@
           "collectedBy": "services/privacy-accountant/mechanism/tests",
           "asserts": [
             "self.assertEqual(case['accountantResult']['assurance'], 'conditional_accounting_only')"
-          ]
+          ],
+          "definedTests": 3
         }
       ],
       "state": "partial",
@@ -167,7 +173,8 @@
           "collectedBy": "services/privacy-accountant/tests",
           "asserts": [
             "def test_corpus_covers_owner_handoff_without_claiming_a_sampler(self):"
-          ]
+          ],
+          "definedTests": 4
         }
       ],
       "state": "partial",
@@ -192,7 +199,8 @@
           "asserts": [
             "self.assertEqual(a['mechanism']['production_release'], 'blocked_sampler_unavailable')",
             "self.assertEqual(a['differential_privacy'], 'unavailable')"
-          ]
+          ],
+          "definedTests": 8
         },
         {
           "check": "python-simulation-boundary-tests",
@@ -200,7 +208,8 @@
           "collectedBy": "\"test_simulation_boundary.py\"",
           "asserts": [
             "self.assertEqual(result[\"differential_privacy\"], \"unavailable\")"
-          ]
+          ],
+          "definedTests": 4
         },
         {
           "check": "synthetic-fedavg-seeds",
@@ -231,7 +240,8 @@
           "collectedBy": "ROOT / \"ci/tests\"",
           "asserts": [
             "self.assertEqual(check[\"assurance\"], {\"proof\": \"not_run\", \"privacy\": \"not_run\", \"payout\": \"not_run\"})"
-          ]
+          ],
+          "definedTests": 23
         }
       ],
       "state": "counted"
@@ -273,7 +283,8 @@
             "def test_pinned_privacy_suites_run_under_their_own_interpreter_or_are_blocked(self):",
             "self.assertEqual(checks[name][\"status\"], \"blocked\")",
             "\"CI_ACCOUNTANT_PYTHON\": \"/nonexistent/python\""
-          ]
+          ],
+          "definedTests": 23
         }
       ]
     },
@@ -296,7 +307,8 @@
           "asserts": [
             "with self.assertRaisesRegex(CapabilityUnavailable, 'backend_unavailable'):",
             "with self.assertRaisesRegex(CapabilityUnavailable, 'version_unapproved'):"
-          ]
+          ],
+          "definedTests": 10
         }
       ]
     },
@@ -317,7 +329,8 @@
           "collectedBy": "services/privacy-accountant/tests",
           "asserts": [
             "def test_production_release_remains_unavailable(self):"
-          ]
+          ],
+          "definedTests": 14
         }
       ]
     },
@@ -339,7 +352,8 @@
           "asserts": [
             "def test_actual_missing_backend_fails_before_creating_success_evidence(self):",
             "self.assertIn('required exact native candidate unavailable', result.stderr)"
-          ]
+          ],
+          "definedTests": 4
         }
       ]
     },
@@ -360,7 +374,8 @@
           "collectedBy": "apps/api",
           "asserts": [
             "differentialPrivacy: \"not_established\""
-          ]
+          ],
+          "definedTests": 7
         }
       ]
     }
