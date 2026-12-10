@@ -363,6 +363,26 @@ class ComponentEdgeCaseReportingTests(unittest.TestCase):
                 self.assertEqual(len(lines), 1)
                 self.assertTrue(lines[0].startswith("::error title=financial / financial-typescript::conformance_failed:"))
 
+    def test_two_failing_component_suites_report_the_first_and_keep_both_reasons(self):
+        # GF-M14 (TypeScript) and GF-M38 (Python) both fail: the first check in the lane's order is the first failure.
+        # summary.json carries one stage and message, so both checks share one reason and Required lists it once; the
+        # second component's failure shows only in its own counts (a limit of the summary format, recorded on #967).
+        def conformance(results):
+            self.summary(results, stage="typescript-suite", message=COMPONENT_EDGE_CASES["wrong-currency"][1],
+                         suites={"typescript": {"collected": 9, "passed": 8, "failed": 1, "skipped": 0},
+                                 "python": {"collected": 4, "passed": 3, "failed": 1, "skipped": 0}})
+            return 1, ""
+        _, report, first, _, _ = self.financial(conformance)
+        failed = [check["name"] for check in report["checks"] if check["status"] != "passed"]
+        self.assertEqual(failed, ["financial-typescript", "financial-python"])
+        self.assertEqual((first["check"], first["test_id"]), ("financial-typescript", "typescript-suite"))
+        required = self.required(report)
+        self.assertEqual(required["reason"], "check_failed:financial-typescript")
+        self.assertEqual(required["failure_reasons"], [f"conformance_failed:typescript-suite: {COMPONENT_EDGE_CASES['wrong-currency'][1]}"])
+        python = next(check for check in report["checks"] if check["name"] == "financial-python")
+        self.assertEqual((python["counts"]["failed"], python["reason"]), (1, required["failure_reasons"][0]))
+        self.assertEqual(required["first_failure"]["check"], "financial-typescript")
+
     def test_a_clean_exit_without_any_report_is_absent_evidence_never_a_pass(self):
         code, report, first, files, _ = self.financial(lambda results: (0, ""))
         self.assertEqual((code, report["status"], files), (1, "failed", ["not-run.json"]))
