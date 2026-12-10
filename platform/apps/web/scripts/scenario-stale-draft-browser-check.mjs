@@ -2,7 +2,8 @@
 // Edit A-03 in the builder without calculating: "Draft differs from this run" appears, the selected
 // run and its closing cash stay as recorded, and the warning follows the draft to Scenario Studio.
 // Back in the builder the draft is kept; calculating creates a new local run and clears the warning;
-// editing again marks that new run stale. Keyboard only. At 1440 and 390 px. Demo fixtures only.
+// editing again marks that new run stale. Reloading an unsaved draft asks first; accepting shows the
+// persisted recorded run again. Keyboard only. At 1440 and 390 px. Demo fixtures only.
 //   WEB_TEST_URL=http://127.0.0.1:3217 CHROMIUM_EXECUTABLE_PATH=... node scripts/scenario-stale-draft-browser-check.mjs
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
@@ -73,6 +74,29 @@ try {
     await warning.waitFor();
     assert.equal(runParam(), localRun);
     assert.equal(await closing(), calculated);
+
+    // Reloading with an unsaved draft asks first. Declining keeps the draft; accepting reloads the
+    // persisted selection from the URL. Local runs live in tab memory only, so the recorded run is
+    // shown again with its own inputs and no stale warning.
+    await page.goto(`${base}/models/builder?${query}`);
+    await growth.focus();
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.type("3");
+    await warning.waitFor();
+    const prompts = [];
+    const decline = (dialog) => { prompts.push(dialog.type()); dialog.dismiss(); };
+    page.once("dialog", decline);
+    await page.reload({ timeout: 3000 }).catch(() => {});
+    assert.deepEqual(prompts, ["beforeunload"], "an unsaved draft asks before reload");
+    assert.equal(await growth.inputValue(), "3", "declining the prompt keeps the draft");
+    page.once("dialog", (dialog) => { prompts.push(dialog.type()); dialog.accept(); });
+    await page.reload();
+    await growth.waitFor();
+    assert.equal(prompts.length, 2);
+    assert.equal(runParam(), "RUN-2291", "the persisted selection survives reload");
+    assert.equal(await growth.inputValue(), "6", "the recorded run's own input is shown");
+    assert.equal(await warning.count(), 0, "no stale warning for the recorded inputs");
+    assert.equal(await closing(), recorded, "the recorded result is unchanged");
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert.ok(overflow <= 0, `no horizontal overflow at ${width}px (${overflow})`);
