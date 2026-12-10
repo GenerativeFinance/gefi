@@ -104,6 +104,25 @@ Line references above are to main `7a6ce559`. These links keep them exact if the
 | Retained run excerpt (#1069, commit `49d5f46f`) | [`evidence/ci-genuine-48424250114/README.md`](https://github.com/GenerativeFinance/gefi/blob/49d5f46fddd93fe41704b8588b5f18396ea463bd/platform/services/secure-aggregation/research/evidence/ci-genuine-48424250114/README.md) · [`genuine-steps-9-11.txt`](https://github.com/GenerativeFinance/gefi/blob/49d5f46fddd93fe41704b8588b5f18396ea463bd/platform/services/secure-aggregation/research/evidence/ci-genuine-48424250114/genuine-steps-9-11.txt) (`sha256:49477eb4…`; identical at `7d6df87a`, where it was added) |
 | Fixture refusal states (#1069) | [`research/ACCEPTANCE-MATRIX.md`](https://github.com/GenerativeFinance/gefi/blob/49d5f46fddd93fe41704b8588b5f18396ea463bd/platform/services/secure-aggregation/research/ACCEPTANCE-MATRIX.md) |
 
+### What is retained and what is not
+
+I checked the hosted run's figures above against the retained excerpt `genuine-steps-9-11.txt`. Each one appears there verbatim:
+- the reference: 36/4 = 9, three clients, three recipients, threshold 2;
+- gate counts `collected 1, passed 1, failed 0, skipped 0`, `mismatches: []`;
+- `transport: not exercised` and `productionAcceptance: unavailable`;
+- artifact id 16343922455, 886 bytes, zip `sha256:3b7c15eb…`;
+- `retention-days: 7` on the upload at 2026-12-09T22:51:36Z.
+
+| Evidence | Status |
+|---|---|
+| Gate result and runner measurements | **Retained** as text in the excerpt (`sha256:49477eb4…`), on #1069's branch only, not on main. |
+| Uploaded artifact zip (`aggregate-fixture.json`) | **Not retained.** It was never downloaded because its host is outside this session's network policy. The zip digest above is the uploader's own log line, not a local check. It expires 2026-12-16T22:51:36Z; after that, the excerpt is the only copy. |
+| Full job log | **Not retained.** Only its SHA-256 (`bd00f20e…`) is recorded in #1069's evidence README. |
+| CI binary `66006ae9…` | **Not reproduced.** A local build of the same upstream revision gave `116020e5…`. The build is not claimed reproducible. |
+| `reportSha256` `64a008d9…` | **Not comparable** across runs: the report carries timings and fresh setup randomness. |
+| Timings (`prove` 1.29 s, wall 1.86 s, 23.5 MB peak RSS) | **One hosted measurement.** It is not a performance study. |
+| Distributed, separated-host or network run | **None exists.** See the prerequisites above. |
+
 The #1069 links point to a draft branch, not to main. If #1069 changes or is closed, they still resolve at that commit
 while the branch exists.
 
