@@ -83,3 +83,9 @@ The [3 December audit](https://github.com/GenerativeFinance/gefi/issues/94#issue
 | GF-P17 decimal rates shown as percentages | Addressed | `formatAssumptionValue` renders 0.06 as "6% per month" in the frozen table, and the export carries `display`/`valueBasis` (#431). Covered by unit tests and `governance-review-browser-check.mjs`. | The text is "6%", not the "6.00%" the criterion names. There is no explicit zero or negative frozen-table test. |
 
 Summary: 6 addressed (P02, P03, P10, P11, P13, P17; P02 and P13 in source only), 1 largely addressed (P15), 8 partial (P01, P05, P06, P07, P08, P09, P12, P14) and 2 open (P04, P16).
+
+**Recheck on main `7a6ce559` (10 December).** No file under `platform/apps/web/src` changed between `edd64744` and `7a6ce559`. The 41 commits in between touch API, evaluation and evidence files and one federation readback check. Every state above therefore still holds. Two open PRs would change a state if merged:
+- GF-P12: draft #1055 (`86ea8670`) clears a cash-receipt selection;
+- GF-P14: draft #1095 (`eaf09a76`) adds the workspace `error.tsx` and `loading.tsx`.
+
+Both stay Partial until they land.
