@@ -28,7 +28,9 @@ export function projectEvidenceServices(repository: Repository): RunManifestServ
       }
       if (body.parameters.execution === valuationExecution) {
         const grants = resolveProjectGrants(state, actor, body.scope.projectId);
-        return body.datasets.length === 0 && grants.projectIds.includes(body.scope.projectId) && grants.permissions.includes("models:read") &&
+        return grants.projectIds.includes(body.scope.projectId) && grants.permissions.includes("models:read") &&
+          (body.datasets.length === 0 || (grants.permissions.includes("datasets:read") &&
+            matchesCurrentDatasetBindings(state, body.scope, body.datasets, "derived_artifact", "derived_artifact", new Date()))) &&
           state.models.some(model => model.id === body.parameters.modelId && model.organizationId === body.scope.tenantId &&
             model.projectId === body.scope.projectId);
       }

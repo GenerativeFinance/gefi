@@ -39,6 +39,12 @@ const LEGACY_ACCOUNTING = {
   differentialPrivacy: "not_established",
   detail: "epsilon is a per-model reservation counter summed by addition; no executed mechanism or accountant derives it, and it does not compose across models. The supported accountant and durable exposure ledger are the protected-scope path.",
 } as const;
+/** What a stored contribution's flags mean (#64). `clipped` is a constant the server writes, not a check; `dpApplied` is the participant's own claim. */
+const CONTRIBUTION_ASSURANCE = {
+  clipping: "not_verified",
+  dpApplied: "participant_declared",
+  detail: "clipped is set by the server on every stored update and is not checked against the update; dpApplied is copied from the participant's request. Neither is privacy evidence.",
+} as const;
 
 export type AppEnv = {
   Variables: {
@@ -396,7 +402,7 @@ export function createApp(
     const updates = store.clientUpdates.filter((u) => u.roundId === round.id);
     const proofs = store.proofArtifacts.filter((p) => p.roundId === round.id);
     const operation=store.roundOperations.find(o=>o.roundId===round.id);
-    return c.json({ round, updates, proofs, accounting: LEGACY_ACCOUNTING, ...(operation?{acceptance:{operationId:operation.id,stage:operation.stage,revision:operation.revision,failure:operation.failure},history:store.roundEvents.filter(e=>e.operationId===operation.id)}:{}), privacyClaim: CURRENT_PRIVACY_CLAIM });
+    return c.json({ round, updates: updates.map(u => ({ ...u, assurance: CONTRIBUTION_ASSURANCE })), proofs, accounting: LEGACY_ACCOUNTING, ...(operation?{acceptance:{operationId:operation.id,stage:operation.stage,revision:operation.revision,failure:operation.failure},history:store.roundEvents.filter(e=>e.operationId===operation.id)}:{}), privacyClaim: CURRENT_PRIVACY_CLAIM });
   });
 
   app.post("/v1/federation/rounds/:roundId/updates", async (c) => {
@@ -420,7 +426,7 @@ export function createApp(
       const checked=checkContribution(store,tenantId!,roundId,c.req.header("authorization"),body);
       contextDigest=signedContextDigest(checked.input); payloadDigest=checked.input.contributionDigest;
       if(checked.existing) {
-        if(checked.existing.signedContextDigest===contextDigest && checked.existing.signature===checked.input.signature) return c.json(checked.existing,200);
+        if(checked.existing.signedContextDigest===contextDigest && checked.existing.signature===checked.input.signature) return c.json({...checked.existing,assurance:CONTRIBUTION_ASSURANCE},200);
         return c.json({error:"contribution_conflict"},409);
       }
       body=checked.input;
@@ -454,7 +460,7 @@ export function createApp(
       modelVersionHash: round.modelVersionHash, updateCommitment: update.updateCommitment,
       datasetSnapshotCommitment: update.datasetSnapshotCommitment,
       protocolVersion: round.protocolVersion, createdAt: new Date() });
-    return c.json(update, 201);
+    return c.json({ ...update, assurance: CONTRIBUTION_ASSURANCE }, 201);
   });
 
   app.post("/v1/federation/rounds/:roundId/aggregate", async c=>{

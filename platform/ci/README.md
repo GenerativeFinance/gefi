@@ -100,6 +100,17 @@ tamper tests. Inspection currently records blocked software rights. Separate
 release assessment still requires exact-candidate authorization, runtime
 configuration and restore and rollback evidence.
 
+The `genuine` job also counts the upstream aggregate reference fixture (#78)
+with `ci/aggregate_fixture_gate.py`. It builds `fzkml-aggregate-demo` with
+`--locked` from the same pinned upstream checkout and runs
+`services/secure-aggregation/research/run_fixture.py`. This is a
+single-process fixture: every role runs in one native process on the public
+synthetic inputs, and the independent reference is 36/4 = 9. A missing binary,
+a failed native run or any field that differs from the reference fails the job,
+and the report names each differing field with its expected and observed value.
+The result is uploaded as `aggregate-fixture-<sha>`. It is not a network,
+separated-process, privacy or production result.
+
 A local dependency validation against Session 04's exact PR216 candidate 8d95acb
 built a Linux wheel, passed its actual notice checker, 11 native adapter tests and
 a genuine public proof/tampering fixture. That result explicitly has

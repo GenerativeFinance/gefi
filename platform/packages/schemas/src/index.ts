@@ -16,12 +16,13 @@ export const AuditEventSchema = z.object({
 });
 export type AuditEvent = z.infer<typeof AuditEventSchema>;
 
-/** Public-facing privacy claim — never claim absolute privacy. */
+/**
+ * Public-facing privacy claim, never absolute privacy (#64). It matches the `privacyClaim` the API serves.
+ * The earlier secure-aggregation and tracked (ε,δ) wording is a design target, not a current claim;
+ * see platform/docs/threat-model.md.
+ */
 export const PUBLIC_PRIVACY_CLAIM =
-  "Raw training data remains within each participant's environment. " +
-  "Individual updates are protected through secure aggregation. " +
-  "The released model is subject to an explicitly tracked (ε,δ)-differential " +
-  "privacy guarantee under the documented threat model. Zero-knowledge proofs " +
-  "attest to protocol compliance; they do not by themselves make underlying data private.";
+  "Ordinary private aggregation, enforced differential privacy and full-workload proof assurance are unavailable. " +
+  "Explicit reference/demo outputs do not establish those guarantees.";
 
 export * from "./service-contracts";
