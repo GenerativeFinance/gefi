@@ -89,6 +89,41 @@ These are owner decisions or work items. None is met on `7a6ce559`, and this doc
 7. **Privacy accounting** for released aggregates (#64). No differential privacy was run in any profile above.
 8. **A deployment decision.** The service is not in `platform/infra/docker/docker-compose.yml`.
 
+## Evidence index (pinned)
+
+Line references above are to main `7a6ce559`. These links keep them exact if the files move later.
+
+| Evidence | Pinned location |
+|---|---|
+| Rust refusals | [`src/main.rs:92-107`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/services/secure-aggregation/src/main.rs#L92-L107) |
+| API 503 outside demo mode | [`acceptance.ts:241-242`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/apps/api/src/acceptance.ts#L241-L242) · default driver [`:52-65`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/apps/api/src/acceptance.ts#L52-L65) · entry point [`serve.ts:13-15`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/apps/api/src/serve.ts#L13-L15) · PostgreSQL case [`authorization.test.ts:131`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/packages/db/tests/authorization.test.ts#L131) |
+| Demo receipt and commitment | [`acceptance.ts:330`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/apps/api/src/acceptance.ts#L330) · [`acceptance.ts:217`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/apps/api/src/acceptance.ts#L217) |
+| Packet lane status | [`CI-HANDOFF.md:7`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/services/secure-aggregation/packet-transport/CI-HANDOFF.md#L7) |
+| Enrolment gaps | [`schema.ts:113`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/packages/db/src/schema.ts#L113) · [`contributions.ts:10-11`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/apps/api/src/contributions.ts#L10-L11) |
+| Hosted fixture run | [run 48424250114](https://github.com/GenerativeFinance/gefi/actions/runs/48424250114), [job 148733475747](https://github.com/GenerativeFinance/gefi/actions/runs/48424250114/job/148733475747), head `6d20b17e`. Artifact 16343922455 (`aggregate-fixture-6d20b17e…`, zip `sha256:3b7c15eb…`) expires 2026-12-16T22:51:36Z and was not downloaded here. |
+| Retained run excerpt (#1069, commit `49d5f46f`) | [`evidence/ci-genuine-48424250114/README.md`](https://github.com/GenerativeFinance/gefi/blob/49d5f46fddd93fe41704b8588b5f18396ea463bd/platform/services/secure-aggregation/research/evidence/ci-genuine-48424250114/README.md) · [`genuine-steps-9-11.txt`](https://github.com/GenerativeFinance/gefi/blob/49d5f46fddd93fe41704b8588b5f18396ea463bd/platform/services/secure-aggregation/research/evidence/ci-genuine-48424250114/genuine-steps-9-11.txt) (`sha256:49477eb4…`; identical at `7d6df87a`, where it was added) |
+| Fixture refusal states (#1069) | [`research/ACCEPTANCE-MATRIX.md`](https://github.com/GenerativeFinance/gefi/blob/49d5f46fddd93fe41704b8588b5f18396ea463bd/platform/services/secure-aggregation/research/ACCEPTANCE-MATRIX.md) |
+
+The #1069 links point to a draft branch, not to main. If #1069 changes or is closed, they still resolve at that commit
+while the branch exists.
+
+## Unverified operational claims and owners
+
+These are public statements, on main `7a6ce559`, that no code or retained evidence in this repository supports.
+This document does not edit them; each row names the owner who decides.
+
+| Claim | Where | What the repository shows | Owner |
+|---|---|---|---|
+| "Aggregation runs on Cloudflare Workers + Durable Objects." | `features.md:25` | No Durable Objects code or config under `platform/`. Aggregation is refused (503) as recorded above. | #78 (runtime); #328 (page wording) |
+| Participants can revoke at any time, with an automatic re-train without their gradients. | `features.md:27`, `partnerships.md:89` | No participation-revocation or re-train path in the API or `fl-coordinator`. API revocation covers model activations and cash identities only. | #63 (enrolled participants); #328 (wording) |
+| Contributors earn revenue whenever their data improves a model. Dashboard Shapley shares and earnings. | `features.md:23`; `dashboard.md` participant view | The contribution study is a synthetic fixed-predictor game. Durable reward approval and payment are S01's ([`REWARD-APPROVAL-HANDOFF.md`](https://github.com/GenerativeFinance/gefi/blob/7a6ce5594f791e05617acfd673f31625609403cd/platform/services/fl-coordinator/contribution-evaluation/REWARD-APPROVAL-HANDOFF.md)). | #90 |
+| 14 partner lenders, AUC 0.84, FedProx rounds with a differential-privacy budget. | `_models/credit-oracle.md:11-22, 65, 81-82` | No validated GF-M06 result or federation run on main. | #119 (left to its owner) |
+| "ε spent" per training round. | `dashboard.md:59` | Sample values. The API labels epsilon `legacy_reservation_counter`, and differential privacy is `not_established`. #857 (closed) was titled for the Cloudflare dashboard, not this legacy page. | #64 (label); #328 (page) |
+| "Round #148, 5 of 5 lenders, Shapley share 27%". | `assets/email/federation-notice.{html,txt}` | An illustrative email preview. No round or cohort backs it. | #328 |
+
+The internal prerequisites above (transport approval, cryptographic review, deployment) are owner decisions, not claims,
+and are not repeated here.
+
 ## Reproduce
 
 From `platform/services/secure-aggregation`:
