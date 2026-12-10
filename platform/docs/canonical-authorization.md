@@ -61,7 +61,48 @@ The tests cover startup, a verified user identity, revocation, missing verifier
 configuration, an unreachable upstream, redirects, oversized or non-JSON
 answers, header stripping, unsafe configuration, a stale socket and shutdown.
 `src/identity-readiness.test.ts` connects the relay to the API's `/ready`
-state and startup refusals (see the handoff checklist below).
+state and startup refusals (see the handoff checklist below). It also covers
+both timeouts:
+- A stalled `gefi-auth` gets `503 auth_unavailable` from the relay after
+  5.5 s.
+- The API's credential-free probe gives up after 2 s, so `/ready` reports
+  identity `unavailable` before the relay times out. A relay that accepts a
+  connection but never answers gets the same result.
+
+Stopping the relay then waits for the abandoned request to finish, and removes
+the socket.
+
+#### Offline operator rehearsal
+
+`scripts/identity-handoff-rehearsal.mts` runs the documented handoff in clean
+processes. The actual relay command and the actual `src/serve.ts` run as
+separate processes against an empty disposable loopback PostgreSQL database.
+Only `gefi-auth` is a stand-in: its real module answers on loopback with
+placeholder bindings. It uses no OAuth app, secret, provider or deployment.
+
+```bash
+TEST_IDENTITY_HANDOFF_DATABASE_URL=postgres://user:pw@127.0.0.1:5432/empty_db \
+  pnpm --dir platform --filter @gefi/api exec tsx scripts/identity-handoff-rehearsal.mts
+```
+
+The script checks the following, in order:
+1. An API started without a relay exits 1 with the "relay is unavailable"
+   message and never listens.
+2. With a Worker binding missing, the API exits 1 with the "OAuth app or
+   audience" message.
+3. With the placeholders staged, the API listens. `/ready` reports identity
+   and PostgreSQL `ready` without calling the provider. A fixture user
+   resolves on `/v1/auth/me`.
+4. When the relay stops (SIGTERM, exit 0, socket removed), `/ready` reports
+   identity `unavailable` and `/v1/auth/me` returns `503
+   identity_verifier_unavailable`.
+5. When the relay restarts, the API recovers without a restart.
+6. Teardown: the API exits 0 on SIGTERM, then the relay exits 0 on SIGINT, and
+   the socket is removed.
+
+The overall `/ready` status stays 503 in this rehearsal, because the demo
+quant and verifier services are not running. The script refuses a non-loopback
+or non-empty database.
 
 The repository owner decides how a deployed relay reaches the private
 `gefi-auth` Worker, which has no public route. That includes access-controlled

@@ -1,7 +1,7 @@
 import { once } from "node:events";
-import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { createServer, type Server } from "node:http";
-import type { AddressInfo } from "node:net";
+import { chmod, lstat, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createServer, request, type Server } from "node:http";
+import { createServer as createSocketServer, type AddressInfo, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,13 +29,15 @@ type Worker = { fetch(request: Request, env: Record<string, string>): Promise<Re
 let worker: Worker, upstream: Server, origin: string, closedOrigin: string, directory: string;
 let bindings: Record<string, string> = staged;
 // "invalid" answers the probe with the right envelope but the wrong status: outside the startup contract.
-let answer: "worker" | "invalid" = "worker";
+// "hang" accepts the request and never answers, like a stalled gefi-auth.
+let answer: "worker" | "invalid" | "hang" = "worker";
 const providerCalls: string[] = [];
 let syntheticProvider = false;
 
 beforeAll(async () => {
   worker = (await import(/* @vite-ignore */ workerSource)).default;
   upstream = createServer(async (incoming, outgoing) => {
+    if (answer === "hang") return;
     if (answer === "invalid") { outgoing.writeHead(200, { "content-type": "application/json" }); return outgoing.end(JSON.stringify({ ok: false, error: "auth_invalid" })); }
     const headers = new Headers();
     for (const [name, value] of Object.entries(incoming.headers)) if (typeof value === "string") headers.set(name, value);
@@ -60,7 +62,7 @@ beforeAll(async () => {
   closedOrigin = `http://127.0.0.1:${(closed.address() as AddressInfo).port}`;
   await new Promise<void>((resolve) => closed.close(() => resolve()));
 });
-afterAll(async () => { await new Promise<void>((resolve) => upstream.close(() => resolve())); });
+afterAll(async () => { upstream.closeAllConnections(); await new Promise<void>((resolve) => upstream.close(() => resolve())); });
 
 const relays: { close(): Promise<void> }[] = [];
 beforeEach(async () => {
@@ -76,6 +78,30 @@ async function relay(socket: string, authOrigin = origin) {
   const started = await startIdentityRelay(relayConfigFromEnvironment({ GEFI_IDENTITY_RELAY_SOCKET: socket, GEFI_AUTH_ORIGIN: authOrigin }), fetch);
   relays.push(started);
   return started;
+}
+
+/** A socket that accepts connections and never answers: a stalled relay process. */
+async function stalledRelay(socket: string) {
+  const held: Socket[] = [];
+  const server = createSocketServer((connection) => { held.push(connection); }).listen(socket);
+  await once(server, "listening");
+  relays.push({ close: () => new Promise<void>((resolve) => { for (const c of held) c.destroy(); server.close(() => resolve()); }) });
+}
+
+function viaRelay(socket: string) {
+  return new Promise<{ status: number; body: string }>((resolve, reject) => {
+    const outgoing = request({ socketPath: socket, path: "/v1/verify", method: "POST", headers: { authorization: "Bearer gho_fixture" } }, async (response) => {
+      let body = ""; for await (const chunk of response) body += chunk;
+      resolve({ status: response.statusCode ?? 0, body });
+    });
+    outgoing.once("error", reject); outgoing.end();
+  });
+}
+
+async function timed<T>(work: Promise<T>) {
+  const started = performance.now();
+  const value = await work;
+  return { value, ms: performance.now() - started };
 }
 
 // Quant and verifier point at a closed loopback port; only the identity dependency is asserted.
@@ -126,6 +152,39 @@ describe("documented /ready identity states", { timeout: 30_000 }, () => {
     answer = "worker";
     expect((await readinessFor(socket)).dependencies.identity).toBe("ready");
     expect(providerCalls).toEqual([]);
+  });
+});
+
+describe("documented timeouts and teardown", { timeout: 30_000 }, () => {
+  it("a stalled gefi-auth gets 503 auth_unavailable at the relay's 5.5 s timeout; /ready gives up first at 2 s", async () => {
+    const socket = join(directory, "auth.sock");
+    expect(relayConfigFromEnvironment({ GEFI_IDENTITY_RELAY_SOCKET: socket, GEFI_AUTH_ORIGIN: origin }).timeoutMs).toBe(5_500);
+    const running = await relay(socket);
+    answer = "hang";
+    const direct = await timed(viaRelay(socket));
+    expect(direct.value).toEqual({ status: 503, body: JSON.stringify({ ok: false, error: "auth_unavailable" }) });
+    expect(direct.ms).toBeGreaterThanOrEqual(5_400);
+    expect(direct.ms).toBeLessThan(7_500);
+    const ready = await timed(readinessFor(socket));
+    expect(ready.value.dependencies.identity).toBe("unavailable");
+    expect(ready.ms).toBeGreaterThanOrEqual(1_900);
+    expect(ready.ms).toBeLessThan(4_000);
+    // Teardown: the relay finishes the abandoned request at its own timeout, then removes its socket.
+    const stopped = await timed(running.close());
+    expect(stopped.ms).toBeLessThan(7_500);
+    await expect(lstat(socket)).rejects.toMatchObject({ code: "ENOENT" });
+    answer = "worker";
+    expect(providerCalls).toEqual([]);
+  });
+
+  it("a relay that accepts but never answers is unavailable within the API's 2 s probe", async () => {
+    const socket = join(directory, "auth.sock");
+    await stalledRelay(socket);
+    const ready = await timed(readinessFor(socket));
+    expect(ready.value.dependencies.identity).toBe("unavailable");
+    expect(ready.value.ok).toBe(false);
+    expect(ready.ms).toBeGreaterThanOrEqual(1_900);
+    expect(ready.ms).toBeLessThan(4_000);
   });
 });
 
@@ -203,6 +262,7 @@ describe("documented owner startup refusals", { timeout: 30_000 }, () => {
       ["unreachable gefi-auth", async () => { await relay(socket, closedOrigin); }],
       ["stopped relay", async () => { await relays.pop()!.close(); }],
       ["invalid startup response", async () => { await relay(socket); answer = "invalid"; }],
+      ["stalled relay", async () => { await relays.pop()!.close(); answer = "worker"; await stalledRelay(socket); }],
     ];
     for (const [label, arrange] of cases) {
       vi.resetModules();
