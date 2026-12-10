@@ -161,6 +161,55 @@ class TrailerTests(unittest.TestCase):
                 stage_fork.stage(tmp / "other", artifact, config, "1", "1", SOURCE, "07")
 
 
+def load_stage_fork():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("stage_fork", PAGES / "stage-fork.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class ReceiptTraceTests(unittest.TestCase):
+    """#965 06-052/06-053: a receipt staged by stage-fork.py is what verify reads, and the status lands on its source SHA."""
+
+    def staged(self, tmp, run_id="47320516574", attempt="1", pr=PR):
+        artifact = tmp / "artifact"
+        (artifact / "_worker.js").mkdir(parents=True, exist_ok=True)
+        (artifact / "_worker.js/index.js").write_text("export default {}\n")
+        (artifact / "_next/static").mkdir(parents=True, exist_ok=True)
+        config = tmp / "wrangler.jsonc"
+        config.write_text('{"compatibility_date": "2026-01-01", "compatibility_flags": []}\n')
+        mirror = tmp / f"mirror-{run_id}-{attempt}"
+        marker = load_stage_fork().stage(mirror, artifact, config, run_id, attempt, SOURCE, str(pr))
+        message = subprocess.run(["git", "-C", str(mirror), "log", "-1", "--format=%B"],
+                                 capture_output=True, text=True, check=True).stdout
+        return marker, message, (mirror / "site" / marker.lstrip("/")).read_text()
+
+    def test_staged_receipt_posts_success_on_its_source_sha(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            marker, message, body = self.staged(Path(tmp))
+        fake = Fake(message=message, marker=body)
+        self.assertEqual(fake.verify(event()), (SOURCE, "success", vp.SUCCESS, IMMUTABLE))
+        self.assertEqual(fake.markers, [IMMUTABLE + marker])
+        self.assertEqual([p[0] for p in fake.posted], [SOURCE])
+
+    def test_marker_path_names_the_attempt_and_its_body_the_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, message, _ = self.staged(Path(tmp), attempt="2")
+            _, _, other_body = self.staged(Path(tmp), run_id="47320516575", attempt="1")
+        # Same source SHA served under the attempt-2 path is accepted; the path, not the body, names the attempt.
+        fake = Fake(message=message, marker=other_body)
+        self.assertEqual(fake.verify(event())[1], "success")
+        self.assertEqual(fake.markers, [IMMUTABLE + "/_next/static/gefi-preview-47320516574-2.txt"])
+
+    def test_receipt_staged_for_another_pr_is_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, message, body = self.staged(Path(tmp), pr=PR + 1)
+        fake = Fake(message=message, marker=body)
+        self.assertIsNone(fake.verify(event()))
+        self.assertEqual((fake.posted, fake.markers, fake.smoked), ([], [], []))
+
+
 class StateMachineTests(unittest.TestCase):
     def test_success_only_after_exact_marker_and_smoke(self):
         fake = Fake()
@@ -214,6 +263,19 @@ class SweeperTests(unittest.TestCase):
         self.assertEqual(self.decide(self.status(age=timedelta(hours=13))),
                          ("error", "Cloudflare did not publish this build within 12 hours"))
         self.assertIsNone(self.decide(self.status(age=timedelta(hours=11))))
+
+    def test_deadline_boundary_is_strict(self):
+        """06-054/06-058: exactly 12 h keeps `pending`; one second later it expires. The deadline is unchanged."""
+        self.assertEqual(vp.DEADLINE_HOURS, 12)
+        self.assertIsNone(self.decide(self.status(age=timedelta(hours=12))))
+        self.assertEqual(self.decide(self.status(age=timedelta(hours=12, seconds=1)))[1], vp.EXPIRED.format(hours=12))
+
+    def test_superseded_wins_over_expired_and_the_two_reasons_differ(self):
+        """06-054: an old pending on a head that moved reports superseded, not timed out."""
+        self.assertNotEqual(vp.SUPERSEDED, vp.EXPIRED.format(hours=12))
+        for current in (pull(sha="c" * 40), pull(state="closed"), None):
+            with self.subTest(current=current):
+                self.assertEqual(self.decide(self.status(age=timedelta(days=2)), current), ("error", vp.SUPERSEDED))
 
     def test_superseded_or_closed_pending_errors_at_once(self):
         for current in (pull(sha="c" * 40), pull(state="closed"), None):
