@@ -78,7 +78,7 @@ try {
     await heading.filter({ hasText: "SYN-ARCHIVE v1: Connector offline" }).waitFor();
     assert.equal(await fixture.getByText(/re-authorised|Credential expired/).count(), 0, "offline shows no credential outcome");
     assert.equal(await fixture.getByRole("button").count(), 0, "no re-authorise action for an offline connector");
-    await fixture.getByText(/custodian must bring SYN-CN-B back online/).waitFor();
+    assert.match(await status.innerText(), /custodian must bring SYN-CN-B back online/, "offline guidance is inside the announced status");
     assert.equal((await focused(page)).tag, "SELECT", "choosing a version keeps focus on the selector");
 
     await select.selectOption("SYN-LEDGER@1");
@@ -91,6 +91,11 @@ try {
     assert.equal(await select.inputValue(), "SYN-LEDGER@2");
     assert.match((await focused(page)).text, /^SYN-LEDGER v2: Credential expired/, "recovery moves focus to the new outcome");
     assert.equal(await fixture.getByText(/re-authorised \(simulated\)/).count(), 0, "earlier restoration is not reused");
+
+    // Accessible names: the picker and every action are named; the outcome heading names the version.
+    assert.equal(await fixture.getByRole("combobox", { name: "Synthetic dataset version" }).count(), 1);
+    assert.equal(await fixture.getByRole("button", { name: "Simulate custodian re-authorisation of SYN-CN-A" }).count(), 1);
+    assert.equal(await page.getByRole("region", { name: /SYN-LEDGER v2: Credential expired/ }).count(), 1, "outcome region is named by its heading");
 
     // Reload: nothing persisted.
     await fixture.getByRole("button", { name: "Simulate custodian re-authorisation of SYN-CN-A" }).click();

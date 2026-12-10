@@ -88,6 +88,10 @@ function VersionReadiness({
             </p>
           ))}
           <p className="sm mu">Execution: unavailable in this fixture.</p>
+          {(recovery.kind === "wait_for_custodian" || recovery.kind === "none") && (
+            // No control can recover here, so the guidance is part of the announced outcome.
+            <p className="sm">{recovery.label}</p>
+          )}
         </div>
       </section>
       {recovery.kind === "reauthorise" || recovery.kind === "expire_again" ? (
@@ -105,9 +109,7 @@ function VersionReadiness({
         <button className="btn" type="button" onClick={() => onOpen(recovery.target)}>
           {recovery.label}
         </button>
-      ) : (
-        <p className="sm">{recovery.label}</p>
-      )}
+      ) : null}
     </div>
   );
 }
