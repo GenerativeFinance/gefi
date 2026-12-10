@@ -67,7 +67,9 @@ const server = createServer(async (request, response) => {
       where organization_id = ${org} and project_id = 'alpha' and user_id = ${analyst}`;
     else await admin`update domain_project_grants set revoked_at = null
       where organization_id = ${org} and project_id = 'alpha' and user_id = ${analyst}`;
-    response.end(JSON.stringify({ ok: true, control: control.slice(1) })); return;
+    // Fixed reply: nothing from the request is echoed back.
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end('{"ok":true}'); return;
   }
   const headers: Record<string, string> = {};
   for (const name of ['authorization', 'accept']) { const value = request.headers[name]; if (typeof value === 'string') headers[name] = value; }

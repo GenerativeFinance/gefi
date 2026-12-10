@@ -57,7 +57,8 @@ const api = createApp({ kind: 'memory', transaction<T>(tenant: string | null, wo
 const server = createServer(async (request, response) => {
   if (request.method === 'POST' && request.url?.startsWith('/__fixture/verifier/')) {
     verifierDown = request.url.endsWith('/down');
-    response.end(JSON.stringify({ verifierDown })); return;
+    response.writeHead(200, { 'content-type': 'application/json' });
+    response.end(verifierDown ? '{"verifierDown":true}' : '{"verifierDown":false}'); return;
   }
   const headers: Record<string, string> = {};
   for (const name of ['authorization', 'accept']) { const value = request.headers[name]; if (typeof value === 'string') headers[name] = value; }
