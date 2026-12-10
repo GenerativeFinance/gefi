@@ -11,6 +11,7 @@ const expected = new URL("../../../ci/fixtures/container-inventory/expected/", i
 const quant = new URL("../../../ci/fixtures/container-inventory/quant/expected/", import.meta.url);
 const web = new URL("../../../ci/fixtures/container-inventory/web/expected/", import.meta.url);
 const api = new URL("../../../ci/fixtures/container-inventory/api/expected/", import.meta.url);
+const verifier = new URL("../../../ci/fixtures/container-inventory/verifier/expected/", import.meta.url);
 const admission: Admission = { subjectId: "controlled-inspection", tenantId: "service-release", projectIds: ["platform-containers"],
   permissions: ["artifacts:publish"] };
 const unresolved: RightsResolver = { decision: () => undefined, datasetPolicy: () => undefined };
@@ -47,7 +48,8 @@ function committed(directory = expected) {
 const assess = (inventory: unknown, scan: PackageScan) => assessDistribution(inventory, { scan: async () => scan }, unresolved, now, admission);
 const reasons = (failures: { componentId: string; reason: string }[]) => failures.map(({ componentId, reason }) => `${componentId}:${reason}`).sort();
 
-it.each([["Debian fixture", expected, 3], ["quant (Python) fixture", quant, 4], ["web (Node) fixture", web, 8], ["api (Debian and Node) fixture", api, 8]] as const)(
+it.each([["Debian fixture", expected, 3], ["quant (Python) fixture", quant, 4], ["web (Node) fixture", web, 8], ["api (Debian and Node) fixture", api, 8],
+  ["verifier (Debian and release binary) fixture", verifier, 5]] as const)(
   "binds the committed %s inventory to the exact rootfs bytes and blocks every component on owner decisions", async (_, directory, count) => {
   const { tar, inventory, scan } = committed(directory);
   expect(inventory.components).toHaveLength(count);
@@ -107,4 +109,18 @@ it("refuses packaged file bytes that differ from the inventory", async () => {
   const decision = await assess(inventory, scan) as { status: string; failures: { reason: string }[] };
   expect(decision.status).toBe("blocked");
   expect(decision.failures.map(({ reason }) => reason)).toContain("uninventoried_or_changed_packaged_file");
+});
+
+it("refuses a verifier image that does not ship a notice required for its release binary", async () => {
+  // Which notices the binary needs is an owner decision (#656 ships LICENSE and NOTICE beside the native candidate);
+  // whatever is required, an image without those bytes is refused, and the binary's own digest is unchanged.
+  const { inventory, scan } = committed(verifier);
+  const image = inventory.components.find(({ kind }: { kind: string }) => kind === "native_package");
+  const binary = scan.files.find(({ path }) => path === "usr/local/bin/gefi-zk-verifier");
+  expect(image.payloadPaths).toContain(binary?.path);
+  image.requiredTexts = [{ path: "usr/share/doc/gefi-zk-verifier/LICENSE", sha256: "0".repeat(64), role: "license" }];
+  const decision = await assess(inventory, scan) as { status: string; failures: { componentId: string; reason: string }[] };
+  expect(decision.status).toBe("blocked");
+  expect(decision.failures).toContainEqual(expect.objectContaining({ componentId: image.id, reason: "required_license_notice_or_attribution_missing" }));
+  expect(scan.files.find(({ path }) => path === "usr/local/bin/gefi-zk-verifier")).toEqual(binary);
 });
