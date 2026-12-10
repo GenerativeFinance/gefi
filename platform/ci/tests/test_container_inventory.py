@@ -840,6 +840,23 @@ class EvidenceMatrix(unittest.TestCase):
             for component in declared["components"]:
                 self.assertEqual((component["softwareLicenseExpression"], component["rightsDecisionId"]), (None, None), name)
 
+    def test_every_fixture_identifies_itself_as_synthetic(self):
+        # Fixture outputs prove collector behaviour only. Each one carries identities no real platform image can
+        # have, so none of them can be mistaken for, or cited as, inventory of a real distribution artifact.
+        for name, recorded in self.matrix["fixtures"].items():
+            directory = CI.parent.parent/recorded["path"]
+            declared = json.loads((directory/"expected"/"inventory.json").read_text())
+            binding = json.loads((directory/"expected"/"image-binding.json").read_text())
+            index = json.loads((directory/"layout"/"index.json").read_text())
+            with self.subTest(fixture=name):
+                self.assertEqual((declared["sourceRevision"], binding["sourceRevision"]), (REVISION, REVISION))
+                self.assertRegex(binding["image"], r"(?:^|-)fixture$")
+                self.assertEqual({binding["reference"], index["manifests"][0]["annotations"]["org.opencontainers.image.ref.name"]},
+                                 {binding["image"]})
+                self.assertEqual(declared["candidate"]["id"], f"container-{binding['image']}-rootfs")
+                self.assertTrue(all(c["limitations"] == [inventory.LIMITATION] for c in declared["components"]))
+        self.assertTrue(all(row["fixture"] in self.matrix["fixtures"] for row in self.matrix["images"]))
+
 
 if __name__ == "__main__":
     unittest.main()
