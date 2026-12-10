@@ -133,6 +133,11 @@
           "gated_by_required": false,
           "reason": "Cloudflare typecheck, tests and dry-run build: proposed blocking (#966)."
         },
+        "candidate": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Read-only release-candidate gate (#93 row 7): records its decision on every run, fails only a dispatch, and deploy needs it; not a merge check."
+        },
         "deploy": {
           "decision": "never",
           "gated_by_required": false,
