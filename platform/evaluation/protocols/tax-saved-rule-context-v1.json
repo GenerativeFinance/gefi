@@ -1,0 +1,20 @@
+{
+  "id": "tax-saved-rule-context-v1",
+  "issue": 129,
+  "scope": "four authored synthetic applicability/evidence cases, no statistical scoring, boundary-matrix rerun or practitioner sign-off",
+  "supportedProducer": "tax-residency-1.0.0",
+  "population": "saved AA/BB v1 result, separate assessment under v2 amendment, future-effective v3 refusal, later-published amendment at old-asOf refusal",
+  "informationCutoff": "assessment asOfDate selects effective rules and available evidence. Source publishedOn must also be at or before asOfDate. No historical travel-period law inference.",
+  "baseline": "exact replay of the original saved rule source, full configuration, supplied evidence and decision; do not replace it with latest rules",
+  "independentExpected": "2026 AA Jan1-Jul2 =183days; BB Jul3-Dec31 =182days. v1 thresholds183/183 ->residentAA. v2 thresholds184/183 ->neither, only at a new March2 assessment after March1 publication. Future v3 starts2028Jan1. Later home fact withheld at Feb1, unused for both day-count decisions.",
+  "acceptance": {
+    "savedContextMismatchCount": 0,
+    "reopenedDecisionMismatchCount": 0,
+    "futureEffectiveAcceptedCount": 0,
+    "unpublishedAmendmentAcceptedCount": 0,
+    "withheldEvidencePresentedUsedCount": 0,
+    "reportabilityAssessedCount": 0
+  },
+  "rightsAndReview": "synthetic configuration and supplied paragraph/source references only, no approved jurisdiction/treaty pack, qualified labels/review or actual source authentication",
+  "remaining": "approved pack availability/applicability semantics, authorized durable model/config/evidence/attempt/result storage and readback, practitioner sign-off, genuine product availability; reportability not_assessed"
+}

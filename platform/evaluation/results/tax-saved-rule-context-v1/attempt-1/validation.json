@@ -1,0 +1,101 @@
+{
+  "scope": "synthetic_saved_rule_context_not_professional_or_reportability_assessment",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "registeredPlanRevision": "90cc8102",
+  "testedRevision": "af197d95e5513d45c30f2f8fce84f25fff3c5dcb",
+  "sourcePins": {
+    "platform/services/quant-engine/gefi_quant/tax_saved_rule_context.py": {
+      "sha256": "74bebdbf6d8cde39a1f0bfc26a1e510cf1422d76c40cb2433f534c5ea0850a17",
+      "bytes": 6417
+    },
+    "platform/services/quant-engine/tests/test_tax_saved_rule_context.py": {
+      "sha256": "0237e598c15ec03b220ee4c67e68a965b552afebeb1a483eefd641ba3640f915",
+      "bytes": 7838
+    },
+    "platform/evaluation/tax_saved_rule_context.py": {
+      "sha256": "deca66aeaafb37d02e45dee80155714caa6da4fcc23d70a4951f8a08bd5e6682",
+      "bytes": 4383
+    },
+    "platform/evaluation/tests/test_tax_saved_rule_context.py": {
+      "sha256": "439da2088cb08e60e51bdb97d505a70a3d42a6d2495b4b9c9bed171b6b33aaf3",
+      "bytes": 1092
+    },
+    "platform/evaluation/fixtures/tax-saved-rule-context-v1.json": {
+      "sha256": "5674e6f819a39a46d7b5d80a0228d6b96c68bf1256486b46a72efd4e44e46d10",
+      "bytes": 10977
+    },
+    "platform/evaluation/protocols/tax-saved-rule-context-v1.json": {
+      "sha256": "8b279fb276b3c7d119194ee3b46548422548f00e8f7b5be78cb3985b58bd994c",
+      "bytes": 1725
+    },
+    "platform/services/quant-engine/gefi_quant/tax_residency.py": {
+      "sha256": "44550018daa9d7d4c8187643031d35412f535f5fbb065d37545b1a180f571e10",
+      "bytes": 19542
+    },
+    "platform/services/quant-engine/gefi_quant/tax_residency_tests.py": {
+      "sha256": "13e3f8d5e9a19a0ba54085448faa871357a6f3ef86620a38f726899262e3958c",
+      "bytes": 29375
+    },
+    "platform/services/quant-engine/gefi_quant/tax_rule_coverage.py": {
+      "sha256": "a8171924c101f08944c22b317925ce8dddb0fe2cf78ef51b1bb1b33ca90a0562",
+      "bytes": 23296
+    },
+    "platform/services/quant-engine/tests/test_tax_residency.py": {
+      "sha256": "06419260e6677ce0cc9e202d913ee176ca62fb8da23c6250f3e4a2e0100057a7",
+      "bytes": 16564
+    },
+    "platform/services/quant-engine/tests/test_tax_residency_tests.py": {
+      "sha256": "64855c87f86b908e56a7ad7be12ecc3a2a140d043f1525e58ab8bf38b1477755",
+      "bytes": 24986
+    },
+    "platform/services/quant-engine/tests/test_tax_rule_coverage.py": {
+      "sha256": "db2f7d238ab0f324391c70f49cfda85d27a1a69b584d245a391c2d4d56ce1683",
+      "bytes": 16684
+    },
+    "platform/services/quant-engine/gefi_quant/reference_common.py": {
+      "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "bytes": 2098
+    },
+    "platform/ci/run.py": {
+      "sha256": "b7d633df2c02ea299106c457d1ed8142ce3fa54aab3549fa750e5a9f1b494636",
+      "bytes": 30179
+    }
+  },
+  "checks": {
+    "quant": {
+      "collected": 43,
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0
+    },
+    "evaluation": {
+      "collected": 2,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "newMethods": 12,
+    "preservedMethods": 33,
+    "boundaryMatrixRerun": false,
+    "practitionerSignOff": "not_performed",
+    "reportability": "not_assessed",
+    "browser": "not_run_no_UI_change"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "cpuRssCost": "not_measured"
+  },
+  "preservedOwnerWork": {
+    "PR": 854,
+    "verifiedHead": "d798d25782bf82a4aa7533c4b5f7454e09c6dc39",
+    "status": "separate_open_boundary_matrix_unmodified_not_imported"
+  },
+  "limitations": [
+    "AA/BB rule sets, paragraph/source references, publication dates and facts are supplied synthetic fixtures, not verified legal sources or actual practitioner work.",
+    "Applicability selects assessment asOfDate under the existing producer, not historical law applying to travel-period days.",
+    "The new source availability guard is a versioned model-local research contract, not an approved production pack-authority service.",
+    "Exact saved identity and current-context hints do not provide current source rights, authenticated provenance, durable storage/admission, retries or qualified review.",
+    "No boundary-matrix rerun, statistical/holdout/legal-quality score, producer/API/DB/UI/CI change or production reportability conclusion."
+  ]
+}

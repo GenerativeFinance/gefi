@@ -1,0 +1,399 @@
+{
+  "scope": "fixed_synthetic_saved_context_conformance_not_legal_assessment",
+  "cases": [
+    {
+      "id": "saved-original",
+      "configuration": {
+        "asOfDate": "2027-02-01",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "v1",
+            "effectiveFrom": "2020-01-01",
+            "effectiveTo": "2030-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 183
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 183
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "v1"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "stay-AA",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-07-02",
+              "sourceId": "synthetic-travel-log-r1",
+              "recordedDate": "2027-01-15"
+            },
+            {
+              "id": "stay-BB",
+              "jurisdiction": "BB",
+              "arrival": "2026-07-03",
+              "departure": "2026-12-31",
+              "sourceId": "synthetic-travel-log-r1",
+              "recordedDate": "2027-01-15"
+            }
+          ],
+          "permanentHome": {
+            "id": "home-later",
+            "value": [
+              "AA"
+            ],
+            "sourceId": "synthetic-questionnaire-r2",
+            "recordedDate": "2027-02-15"
+          },
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "ruleSource": {
+        "documentId": "synthetic-AA-BB-rule-pack",
+        "revision": "revision-1",
+        "publishedOn": "2027-01-10",
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "v1"
+        },
+        "paragraphRefs": [
+          "synthetic-day-count-AA",
+          "synthetic-day-count-BB"
+        ],
+        "scope": "synthetic_unreviewed_not_jurisdiction_law"
+      },
+      "expected": {
+        "outcome": "resident",
+        "residentJurisdiction": "AA",
+        "factsUsed": [
+          "stay-AA",
+          "stay-BB"
+        ],
+        "withheldFactIds": [
+          "home-later"
+        ],
+        "ruleVersion": "v1"
+      }
+    },
+    {
+      "id": "new-assessment-after-amendment",
+      "configuration": {
+        "asOfDate": "2027-03-02",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "v2",
+            "effectiveFrom": "2027-01-01",
+            "effectiveTo": "2030-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 184
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 183
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "v2"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "stay-AA",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-07-02",
+              "sourceId": "synthetic-travel-log-r1",
+              "recordedDate": "2027-01-15"
+            },
+            {
+              "id": "stay-BB",
+              "jurisdiction": "BB",
+              "arrival": "2026-07-03",
+              "departure": "2026-12-31",
+              "sourceId": "synthetic-travel-log-r1",
+              "recordedDate": "2027-01-15"
+            }
+          ],
+          "permanentHome": {
+            "id": "home-later",
+            "value": [
+              "AA"
+            ],
+            "sourceId": "synthetic-questionnaire-r2",
+            "recordedDate": "2027-02-15"
+          },
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "ruleSource": {
+        "documentId": "synthetic-AA-BB-rule-pack",
+        "revision": "revision-2",
+        "publishedOn": "2027-03-01",
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "v2"
+        },
+        "paragraphRefs": [
+          "synthetic-day-count-AA",
+          "synthetic-day-count-BB"
+        ],
+        "scope": "synthetic_unreviewed_not_jurisdiction_law"
+      },
+      "expected": {
+        "outcome": "not_resident_in_declared_jurisdictions",
+        "residentJurisdiction": null,
+        "factsUsed": [
+          "stay-AA",
+          "stay-BB"
+        ],
+        "withheldFactIds": [],
+        "ruleVersion": "v2"
+      }
+    },
+    {
+      "id": "future-effective-rule",
+      "configuration": {
+        "asOfDate": "2027-02-01",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "future-v3",
+            "effectiveFrom": "2028-01-01",
+            "effectiveTo": "2030-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 183
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 183
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "future-v3"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "stay-AA",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-07-02",
+              "sourceId": "synthetic-travel-log-r1",
+              "recordedDate": "2027-01-15"
+            },
+            {
+              "id": "stay-BB",
+              "jurisdiction": "BB",
+              "arrival": "2026-07-03",
+              "departure": "2026-12-31",
+              "sourceId": "synthetic-travel-log-r1",
+              "recordedDate": "2027-01-15"
+            }
+          ],
+          "permanentHome": {
+            "id": "home-later",
+            "value": [
+              "AA"
+            ],
+            "sourceId": "synthetic-questionnaire-r2",
+            "recordedDate": "2027-02-15"
+          },
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "ruleSource": {
+        "documentId": "synthetic-AA-BB-rule-pack",
+        "revision": "revision-3",
+        "publishedOn": "2027-01-20",
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "future-v3"
+        },
+        "paragraphRefs": [
+          "synthetic-day-count-AA",
+          "synthetic-day-count-BB"
+        ],
+        "scope": "synthetic_unreviewed_not_jurisdiction_law"
+      },
+      "expectedError": {
+        "code": "RULE_SET_NOT_EFFECTIVE",
+        "field": "asOfDate"
+      }
+    },
+    {
+      "id": "later-amendment-at-old-assessment",
+      "configuration": {
+        "asOfDate": "2027-02-01",
+        "period": {
+          "start": "2026-01-01",
+          "end": "2026-12-31"
+        },
+        "ruleSets": [
+          {
+            "id": "SYN-AB",
+            "version": "v2",
+            "effectiveFrom": "2027-01-01",
+            "effectiveTo": "2030-12-31",
+            "jurisdictions": [
+              "AA",
+              "BB"
+            ],
+            "dayCountTests": [
+              {
+                "jurisdiction": "AA",
+                "thresholdDays": 184
+              },
+              {
+                "jurisdiction": "BB",
+                "thresholdDays": 183
+              }
+            ],
+            "partialDaysCount": true,
+            "treatyTieBreaker": true,
+            "tieBreakerOrder": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        ],
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "v2"
+        },
+        "facts": {
+          "presence": [
+            {
+              "id": "stay-AA",
+              "jurisdiction": "AA",
+              "arrival": "2026-01-01",
+              "departure": "2026-07-02",
+              "sourceId": "synthetic-travel-log-r1",
+              "recordedDate": "2027-01-15"
+            },
+            {
+              "id": "stay-BB",
+              "jurisdiction": "BB",
+              "arrival": "2026-07-03",
+              "departure": "2026-12-31",
+              "sourceId": "synthetic-travel-log-r1",
+              "recordedDate": "2027-01-15"
+            }
+          ],
+          "permanentHome": {
+            "id": "home-later",
+            "value": [
+              "AA"
+            ],
+            "sourceId": "synthetic-questionnaire-r2",
+            "recordedDate": "2027-02-15"
+          },
+          "centreOfVitalInterests": null,
+          "habitualAbode": null,
+          "nationality": null
+        },
+        "requestedAssurance": "none"
+      },
+      "ruleSource": {
+        "documentId": "synthetic-AA-BB-rule-pack",
+        "revision": "revision-2",
+        "publishedOn": "2027-03-01",
+        "ruleSetRef": {
+          "id": "SYN-AB",
+          "version": "v2"
+        },
+        "paragraphRefs": [
+          "synthetic-day-count-AA",
+          "synthetic-day-count-BB"
+        ],
+        "scope": "synthetic_unreviewed_not_jurisdiction_law"
+      },
+      "expectedError": {
+        "code": "RULE_PACK_NOT_AVAILABLE_AT_ASOF",
+        "field": "ruleSource.publishedOn"
+      }
+    }
+  ]
+}
