@@ -2,11 +2,12 @@ GeFi — Federation round 148 aggregated
 
 Your institution's gradient contribution to Credit Oracle was
 aggregated this morning. Borrower-level data never left your
-environment; only the differentially-private gradients were pooled.
+environment; only gradient updates were pooled. No differential-privacy
+guarantee is established for this round.
 
 Round:                #148
 Participants:         5 of 5 lenders
-Privacy budget spent: epsilon 0.8
+Epsilon reserved:     0.8 (counter, not a DP guarantee)
 Your Shapley share:   27%
 Model version:        2026.08.2
 
