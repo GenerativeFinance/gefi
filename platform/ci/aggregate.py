@@ -22,7 +22,7 @@ MEASURED = {
                "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-quant-engine-tests", "python-fl-mechanism-tests", "python-contribution-evaluation-tests",
                 "python-secure-aggregation-transport-tests", "python-secure-aggregation-packet-tests",
                 "python-zk-verifier-conformance-tests", "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
-                "python-valuation-model-tests"},
+                "python-valuation-model-tests", "python-study-execution-declaration-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),

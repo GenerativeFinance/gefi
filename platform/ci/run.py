@@ -445,6 +445,10 @@ def python_tests():
         # restricted-policy invariants, and the published worked examples. Arithmetic checks only. Kept out of tests/ because
         # they need jsonschema from ci/requirements.lock, which the calc package's bare-python producer discovery lacks.
         ("python-valuation-model-tests", ROOT / "services/quant-engine/declaration-tests", "test_m[12][90]_*_declaration.py", (ROOT / "services/quant-engine",)),
+        # GF-M49-FA schedule and GF-M50-SC stress declarations held to their worked cases and retained attempt bytes (#161).
+        # The failed GF-M49-FA outcome is asserted as failed; arithmetic checks only.
+        ("python-study-execution-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_study_execution_declarations.py", (ROOT / "services/quant-engine",)),
         # Verifier HTTP byte meters and runtime-identity scoping (#80). Standard library only; no verifier binary.
         ("python-zk-verifier-conformance-tests", ROOT / "services/zk-verifier/conformance-tests", "test_*.py",
          (ROOT / "services/zk-verifier/conformance-tests",)),
