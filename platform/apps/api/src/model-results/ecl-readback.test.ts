@@ -230,3 +230,44 @@ it("retains the original producer/declaration/frozen hashes and separate registe
   expect(exported.pins["tests/reference_studies/ecl-2026-12-04-observed.json"]).toBe(declaration.evidence.primary.observations.sha256);
   expect(declaration.evidence.primary).toMatchObject({ cases: 8, executions: 25, experimentStatus: "passed" });
 });
+
+// #193 (queue 02-027, 02-028): units and policy version survive reopen; a computed zero is not a blocked outcome.
+const runEcl = (input: unknown) => JSON.parse(execFileSync(process.env.TEST_ECL_PYTHON ?? "python3", ["-B", "-c",
+  "import json,sys; from gefi_quant.ecl import ecl; print(json.dumps(ecl(json.load(sys.stdin)), sort_keys=True))"],
+  { cwd: fileURLToPath(quant), env: { ...process.env, PYTHONPATH: ".:tests" }, input: JSON.stringify(input), encoding: "utf8" }));
+
+it("reporting-period units and ECL policy version survive reopen and a tampered unit is refused", async () => {
+  for (const row of exported.cases.filter(c => c.origin === "frozen_reference_replay")) {
+    const f = await admitted(row), out = (await readEclResult(f.ports, f.selection)).output as Sample["output"];
+    expect({ reportingDate: out.reportingDate, currency: out.currency, minorDigits: out.minorDigits })
+      .toEqual({ reportingDate: row.input.reportingDate, currency: row.input.currency, minorDigits: row.input.minorDigits });
+    expect(out.modelVersion).toBe("ecl-1.0.0");
+    expect(out.configurationSha256).toBe(await bytesDigest(new TextEncoder().encode(canonical(row.input))));
+  }
+  const row = exported.cases.find(c => c.id === "reference-ifrs9-stages-bridge")!;
+  for (const change of [
+    (r: Sample) => { r.output.reportingDate = "2027-03-31"; },
+    (r: Sample) => { r.output.currency = r.input.currency === "USD" ? "EUR" : "USD"; },
+    (r: Sample) => { r.output.minorDigits = (r.input.minorDigits as number) === 2 ? 0 : 2; },
+  ]) { const f = await admitted(row, change); await expect(readEclResult(f.ports, f.selection)).rejects.toThrow("ecl_configuration_mismatch"); }
+});
+
+it("a computed zero allowance reads back as zero while a blocked payload is refused, never read as zero", async () => {
+  const base = exported.cases.find(c => c.id === "cecl-straight-line-reversion")!;
+  const input = clone(base.input) as any;
+  for (const e of input.exposures) for (const s of Object.keys(e.marginalPd)) e.marginalPd[s] = e.marginalPd[s].map(() => "0");
+  input.policy.historicalLossRate = "0";
+  const zero: Sample = { id: "candidate-zero", input, output: runEcl(input), origin: "candidate" };
+  expect(zero.output.computationStatus).toBe("computed");
+  const f = await admitted(zero), out = (await readEclResult(f.ports, f.selection)).output as Sample["output"];
+  expect(out.allowanceMinor).toBe("0");
+  expect(out.bridge).toEqual({ openingMinor: "40000", movements: { remeasurement: "-40000" }, closingMinor: "0", residualMinor: "0" });
+  const blockedInput = { ...clone(base.input), requestedAssurance: "proof_required" };
+  const blocked: Sample = { id: "candidate-blocked", input: blockedInput, output: runEcl(blockedInput), origin: "candidate" };
+  expect(blocked.output).toMatchObject({ computationStatus: "blocked", code: "UNSUPPORTED_CAPABILITY" });
+  expect(blocked.output).not.toHaveProperty("allowanceMinor");
+  // A blocked payload under a passed result, or a blocked output under the computed input, is refused.
+  const b = await admitted(blocked); await expect(readEclResult(b.ports, b.selection)).rejects.toThrow();
+  const swapped = await admitted(base, r => { r.output = clone(blocked.output); });
+  await expect(readEclResult(swapped.ports, swapped.selection)).rejects.toThrow();
+});
