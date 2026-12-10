@@ -11,7 +11,10 @@ const Measured = z.object({
   status: z.literal("measured"), method: Id, methodVersion: Id, measures: z.literal("declared_evaluation_payoff"),
   payoffDefinition: z.string().min(1), unit: z.string().min(1),
   evaluation: z.object({ resultId: Id, manifestId: Digest, attemptId: Id, reportReceiptId: Id, reportSha256: Digest,
-    reviewPolicyDigest: Digest, protocolDigest: Digest, evaluationSnapshotDigest: Digest }).strict(),
+    reviewPolicyDigest: Digest, protocolDigest: Digest, evaluationSnapshotDigest: Digest,
+    /** The dataset rights policy the held-out evaluation data was used under, and the permitted use relied on (#90/#85).
+     * Bound into the record digest, so an approval cannot outlive a change to it. Only `evaluation` is a valid use here. */
+    datasetRights: z.object({ policyDigest: Digest, use: z.literal("evaluation") }).strict() }).strict(),
 }).strict();
 /** The allocation was computed but no held-out evaluation was run for it (for example a declared sample-count share). */
 const NotMeasured = z.object({
