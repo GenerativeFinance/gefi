@@ -1,9 +1,12 @@
 """Offline container inventory (#92): digest binding, flattening and notice findings, on synthetic images only."""
+import collections
 import gzip
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -343,6 +346,299 @@ class QuantImage(unittest.TestCase):
                                 capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout)["components"], 4)
+
+
+WEB = FIXTURE/"web"
+WEB_ARGS = dict(source_revision=REVISION, image_name="web-fixture", dockerfile="platform/infra/docker/Dockerfile.web")
+STORE = build_layout.STORE
+
+
+class WebImage(unittest.TestCase):
+    """A third platform image, shaped like Dockerfile.web: global pnpm, a pnpm store with lockfile, a nested npm tree."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.declared = json.loads((WEB/"expected"/"inventory.json").read_text())
+        self.evidence = json.loads((WEB/"expected"/"license-evidence.json").read_text())
+        self.ids = {c["name"]: c["id"] for c in self.declared["components"]}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def layout(self, **layers):
+        return build_layout.write_web_layout(Path(self.tmp.name)/f"layout-{len(list(Path(self.tmp.name).iterdir()))}", **layers)
+
+    def build(self, **layers):
+        return inventory.build(self.layout(**layers), **WEB_ARGS)
+
+    def refused(self, reason, **layers):
+        with self.assertRaises(inventory.InventoryRefused) as caught:
+            self.build(**layers)
+        self.assertEqual(caught.exception.reason, reason, str(caught.exception))
+
+    def install(self, path, data):
+        return [(name, kind, data if name == path else value) for name, kind, value in build_layout.WEB_INSTALL]
+
+    def finding(self, name):
+        return {f["reason"] for f in self.evidence["findings"] if f["component"] == self.ids[name]}
+
+    def test_committed_layout_and_inventory_are_deterministic(self):
+        rebuilt = self.layout()
+        self.assertEqual({p.relative_to(rebuilt): p.read_bytes() for p in rebuilt.rglob("*") if p.is_file()},
+                         {p.relative_to(WEB/"layout"): p.read_bytes() for p in (WEB/"layout").rglob("*") if p.is_file()})
+        first, second = (inventory.render(*inventory.build(WEB/"layout", **WEB_ARGS)) for _ in range(2))
+        self.assertEqual(first, second)
+        inventory.check(WEB/"expected", first)
+
+    def test_counts_digests_and_scanner_binding(self):
+        archive = (WEB/"expected"/"rootfs.tar").read_bytes()
+        binding = json.loads((WEB/"expected"/"image-binding.json").read_text())
+        scan = scan_release.scan_bytes(archive)
+        self.assertEqual((scan["artifactDigest"], scan["artifactBytes"]), (self.declared["candidate"]["sha256"], self.declared["candidate"]["bytes"]))
+        self.assertEqual(scan["files"], [{k: f[k] for k in ("path", "sha256", "bytes")} for f in self.declared["files"]])
+        self.assertEqual((binding["manifestDigest"], binding["rootfsSha256"], len(binding["layers"])),
+                         (json.loads((WEB/"layout"/"index.json").read_text())["manifests"][0]["digest"], scan["artifactDigest"], 3))
+        self.assertEqual((len(self.declared["files"]), len(self.declared["components"])), (31, 8))
+        self.assertEqual([e["path"] for e in binding["excluded"]], ["app/node_modules/@fixture/ui", "app/node_modules/left-pad", "usr/local/bin/pnpm"])
+        self.assertEqual(sorted((c["name"], c["version"]) for c in self.declared["components"] if c["kind"] == "dependency"), [
+            ("@fixture/ui", "2.0.0"), ("fixture-cli", "1.0.0"), ("fixture-dep", "0.2.0"), ("left-pad", "1.3.0"),
+            ("libfixture1", "1.2-3"), ("orphan", "0.0.1"), ("pnpm", "10.33.3")])
+        for component in self.declared["components"]:
+            self.assertIsNone(component["softwareLicenseExpression"])
+            self.assertIsNone(component["rightsDecisionId"])
+
+    def test_lockfile_version_attribution(self):
+        locks = {e["name"]: (e.get("lockfile"), (e.get("lockEntry") or {}).get("integrity")) for e in self.evidence["components"]}
+        self.assertEqual(locks["left-pad"], ("app/pnpm-lock.yaml", None))
+        self.assertEqual(locks["@fixture/ui"], ("app/pnpm-lock.yaml", None))  # store key carries a peer suffix
+        self.assertEqual(locks["fixture-cli"], ("opt/tool/package-lock.json", "sha512-Zml4dHVyZS1jbGk="))
+        self.assertEqual(locks["fixture-dep"], ("opt/tool/package-lock.json", "sha512-ZGVw"))
+        self.assertEqual((locks["orphan"], locks["pnpm"]), ((None, None), (None, None)))  # snapshots-only key; global install
+        self.assertIn("node_package_not_in_lockfile", self.finding("orphan"))
+        self.assertIn("node_package_not_in_lockfile", self.finding("pnpm"))
+        self.assertNotIn("node_package_not_in_lockfile", self.finding("left-pad"))
+        absent = [f for f in self.evidence["findings"] if f["reason"] == "node_lockfile_package_absent"]
+        self.assertEqual(absent, [{"component": self.ids["web-fixture"], "reason": "node_lockfile_package_absent",
+                                   "path": "opt/tool/node_modules/gone", "lockfile": "opt/tool/package-lock.json"}])
+        cli = next(e for e in self.evidence["components"] if e["name"] == "fixture-cli")
+        self.assertEqual(cli["declaredLicenseMetadata"], {"packageJson": "MIT", "lockfile": "MIT"})
+
+    def test_nested_dependency_directories_are_separate_components(self):
+        owner = {f["path"]: f["componentIds"] for f in self.declared["files"]}
+        cli, dep = "opt/tool/node_modules/fixture-cli", "opt/tool/node_modules/fixture-cli/node_modules/fixture-dep"
+        self.assertEqual(owner[f"{cli}/cli.js"], [self.ids["fixture-cli"]])
+        self.assertEqual(owner[f"{dep}/index.js"], [self.ids["fixture-dep"]])
+        ui = f"{STORE}/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui"
+        self.assertEqual(owner[f"{ui}/dist/esm/package.json"], [self.ids["@fixture/ui"]])  # not a package of its own
+        for path in ("app/node_modules/.modules.yaml", "app/pnpm-lock.yaml", "usr/local/bin/node", "app/apps/web/.next/BUILD_ID"):
+            self.assertEqual(owner[path], [self.ids["web-fixture"]])
+        component = next(c for c in self.declared["components"] if c["name"] == "fixture-cli")
+        self.assertFalse([p for p in component["payloadPaths"] if p.startswith(dep)])
+
+    def test_licence_texts_and_missing_notices(self):
+        texts = {c["name"]: [t["path"] for t in c["requiredTexts"]] for c in self.declared["components"]}
+        self.assertEqual(texts["fixture-dep"], ["opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/LICENSE.md"])
+        self.assertEqual(texts["@fixture/ui"], [f"{STORE}/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/NOTICE"])
+        self.assertEqual(texts["orphan"], [])
+        self.assertIn("required_notice_unavailable", self.finding("orphan"))
+        self.assertNotIn("required_notice_unavailable", self.finding("left-pad"))
+        _, declared, _, evidence = self.build(install=[e for e in build_layout.WEB_INSTALL if not e[0].endswith("left-pad/LICENSE")])
+        left_pad = next(c for c in declared["components"] if c["name"] == "left-pad")
+        self.assertEqual(left_pad["requiredTexts"], [])
+        self.assertIn({"component": left_pad["id"], "reason": "required_notice_unavailable"}, evidence["findings"])
+
+    def test_a_store_directory_for_another_version_is_refused(self):
+        path = f"{STORE}/left-pad@1.3.0/node_modules/left-pad/package.json"
+        self.refused("node_package_version_mismatch", install=self.install(path, build_layout.package_json("left-pad", "1.3.1", "WTFPL")))
+
+    def test_an_npm_lockfile_stating_another_version_is_refused(self):
+        lock = build_layout.NPM_LOCK.replace(b'"version": "0.2.0"', b'"version": "0.2.1"')
+        self.assertNotEqual(lock, build_layout.NPM_LOCK)
+        self.refused("node_lock_version_mismatch", install=self.install("opt/tool/package-lock.json", lock))
+
+    def test_invalid_package_or_lockfile_metadata_is_refused(self):
+        path = "opt/tool/node_modules/fixture-cli/package.json"
+        self.refused("node_package_metadata_invalid", install=self.install(path, b'{"name": "fixture-cli"}'))
+        self.refused("node_lockfile_invalid", install=self.install("opt/tool/package-lock.json", b'{"lockfileVersion": 1}'))
+
+    def test_an_unsupported_pnpm_lockfile_version_attributes_nothing(self):
+        lock = build_layout.PNPM_LOCK.replace(b"lockfileVersion: '9.0'", b"lockfileVersion: '6.0'")
+        _, declared, _, evidence = self.build(install=self.install("app/pnpm-lock.yaml", lock))
+        left_pad = next(c for c in declared["components"] if c["name"] == "left-pad")
+        self.assertIn({"component": left_pad["id"], "reason": "node_package_not_in_lockfile"}, evidence["findings"])
+
+    def test_the_web_check_command_passes_on_the_committed_fixture(self):
+        result = subprocess.run([sys.executable, str(CI/"container_inventory.py"), str(WEB/"layout"), "--source-revision", REVISION,
+                                 "--image", "web-fixture", "--dockerfile", WEB_ARGS["dockerfile"], "--out", str(WEB/"expected"), "--check"],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)["components"], 8)
+
+
+API = FIXTURE/"api"
+API_ARGS = dict(source_revision=REVISION, image_name="api-fixture", dockerfile="platform/infra/docker/Dockerfile.api")
+
+
+class ApiImage(unittest.TestCase):
+    """A fourth image, shaped like Dockerfile.api: Debian packages and a pnpm workspace store side by side."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.declared = json.loads((API/"expected"/"inventory.json").read_text())
+        self.evidence = json.loads((API/"expected"/"license-evidence.json").read_text())
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def layout(self, **layers):
+        return build_layout.write_api_layout(Path(self.tmp.name)/f"layout-{len(list(Path(self.tmp.name).iterdir()))}", **layers)
+
+    def refused(self, reason, **layers):
+        with self.assertRaises(inventory.InventoryRefused) as caught:
+            inventory.build(self.layout(**layers), **API_ARGS)
+        self.assertEqual(caught.exception.reason, reason, str(caught.exception))
+        return str(caught.exception)
+
+    def base(self, path, data):
+        return [(name, kind, data if name == path else value) for name, kind, value in build_layout.API_BASE]
+
+    def test_mixed_debian_and_node_attribution(self):
+        owner = {f["path"]: f["componentIds"] for f in self.declared["files"]}
+        ids = {c["name"]: c["id"] for c in self.declared["components"]}
+        kinds = {c["name"]: c["id"].split("-")[0] for c in self.declared["components"]}
+        self.assertEqual(sorted(kinds.items()), [
+            ("@fixture/server-adapter", "npm"), ("api-fixture", "image"), ("fixture-http", "npm"), ("fixture-schema", "npm"),
+            ("fixture-tzdata", "deb"), ("libempty-notice1", "deb"), ("libfixture1", "deb"), ("pnpm", "npm")])
+        self.assertTrue(all(len(c) == 1 for c in owner.values()))  # every file has exactly one owner
+        self.assertEqual(owner["usr/share/zoneinfo/Fixture/Zone"], [ids["fixture-tzdata"]])
+        self.assertEqual(owner[f"{build_layout.ADAPTER}/dist/index.js"], [ids["@fixture/server-adapter"]])
+        for path in ("app/packages/schemas/src/index.ts", "app/apps/api/src/serve.ts", "usr/local/bin/node", "app/pnpm-lock.yaml"):
+            self.assertEqual(owner[path], [ids["api-fixture"]])  # first-party workspace and runtime stay with the image
+        locks = {e["name"]: e.get("lockfile") for e in self.evidence["components"] if e["componentId"].startswith("npm-")}
+        self.assertEqual(locks, {"@fixture/server-adapter": "app/pnpm-lock.yaml", "fixture-http": "app/pnpm-lock.yaml",
+                                 "fixture-schema": "app/pnpm-lock.yaml", "pnpm": None})
+
+    def test_missing_notices_are_classified_absent_or_empty(self):
+        status = {e["name"]: e.get("noticeStatus") for e in self.evidence["components"]}
+        self.assertEqual(status, {"api-fixture": None, "fixture-tzdata": "absent", "libempty-notice1": "empty", "libfixture1": "shipped",
+                                  "@fixture/server-adapter": "empty", "fixture-http": "shipped", "fixture-schema": "absent", "pnpm": "shipped"})
+        ids = {c["name"]: c["id"] for c in self.declared["components"]}
+        missing = {f["component"] for f in self.evidence["findings"] if f["reason"] == "required_notice_unavailable"}
+        self.assertEqual(missing, {ids[n] for n, s in status.items() if s in ("absent", "empty")})
+        texts = {c["name"]: c["requiredTexts"] for c in self.declared["components"]}
+        self.assertEqual((texts["libempty-notice1"], texts["@fixture/server-adapter"]), ([], []))  # an empty file is never a notice
+
+    def test_a_file_claimed_by_debian_and_a_node_package_is_refused(self):
+        listing = (b"/.\n/usr/share/zoneinfo/Fixture/Zone\n/app/node_modules/.pnpm/fixture-http@4.1.0/node_modules/fixture-http/index.js\n")
+        detail = self.refused("component_attribution_overlap", base=self.base("var/lib/dpkg/info/fixture-tzdata.list", listing))
+        self.assertIn("fixture-http/index.js", detail)
+
+    def test_a_file_claimed_by_two_debian_packages_is_refused(self):
+        listing = b"/.\n/usr/share/zoneinfo/Fixture/Zone\n/usr/lib/libfixture.so.1\n"
+        detail = self.refused("component_attribution_overlap", base=self.base("var/lib/dpkg/info/fixture-tzdata.list", listing))
+        self.assertIn("usr/lib/libfixture.so.1", detail)
+
+    def test_reruns_are_byte_stable(self):
+        rebuilt = self.layout()
+        self.assertEqual({p.relative_to(rebuilt): p.read_bytes() for p in rebuilt.rglob("*") if p.is_file()},
+                         {p.relative_to(API/"layout"): p.read_bytes() for p in (API/"layout").rglob("*") if p.is_file()})
+        outputs = []
+        for seed in ("0", "1", "4242"):  # set and dict ordering must not leak into the output
+            out = Path(self.tmp.name)/f"out-{seed}"
+            result = subprocess.run([sys.executable, str(CI/"container_inventory.py"), str(API/"layout"), "--source-revision", REVISION,
+                                     "--image", "api-fixture", "--dockerfile", API_ARGS["dockerfile"], "--out", str(out)],
+                                    capture_output=True, text=True, timeout=60, env={**os.environ, "PYTHONHASHSEED": seed})
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            outputs.append({p.name: p.read_bytes() for p in out.iterdir()})
+        self.assertEqual(outputs[0], outputs[1])
+        self.assertEqual(outputs[0], outputs[2])
+        self.assertEqual(outputs[0], {p.name: p.read_bytes() for p in (API/"expected").iterdir()})
+
+    def test_counts_digests_and_scanner_binding(self):
+        archive = (API/"expected"/"rootfs.tar").read_bytes()
+        scan = scan_release.scan_bytes(archive)
+        self.assertEqual((scan["artifactDigest"], scan["artifactBytes"]), (self.declared["candidate"]["sha256"], self.declared["candidate"]["bytes"]))
+        self.assertEqual(scan["files"], [{k: f[k] for k in ("path", "sha256", "bytes")} for f in self.declared["files"]])
+        self.assertEqual((len(self.declared["files"]), len(self.declared["components"])), (29, 8))
+        for component in self.declared["components"]:
+            self.assertEqual((component["softwareLicenseExpression"], component["rightsDecisionId"]), (None, None))
+
+
+DOCKER = CI.parent/"infra"/"docker"
+KIND_PREFIX = {"dpkg": "deb", "python": "py", "node": "npm"}
+
+
+def dockerfile_facts(text):
+    """What a Dockerfile puts in its runtime image, read from its instructions (comments ignored)."""
+    lines = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+    body = "\n".join(lines)
+    bases = [line.split()[1] for line in lines if line.upper().startswith("FROM ")]
+    runtime = bases[-1]
+    contents = {"dpkg"} if ("bookworm" in runtime or runtime.startswith("debian:")) else set()
+    contents |= {"python"} if re.search(r"\bpip install\b", body) else set()
+    contents |= {"node"} if re.search(r"\b(?:pnpm|npm) install\b", body) else set()
+    contents |= {"rust_binary"} if re.search(r"\bcargo build\b", body) else set()
+    contents |= {"python_runtime"} if runtime.startswith("python:") else set()
+    contents |= {"node_runtime"} if runtime.startswith("node:") else set()
+    return {"bases": bases, "digestPinnedBases": all("@sha256:" in base for base in bases), "contents": sorted(contents),
+            "copiesRustToolchain": "rust-toolchain.toml" in body}
+
+
+def fixture_summary(directory):
+    declared = json.loads((directory/"expected"/"inventory.json").read_text())
+    binding = json.loads((directory/"expected"/"image-binding.json").read_text())
+    evidence = json.loads((directory/"expected"/"license-evidence.json").read_text())
+    count = lambda values: dict(sorted(collections.Counter(values).items()))
+    return {"manifestDigest": binding["manifestDigest"], "rootfsSha256": binding["rootfsSha256"], "rootfsBytes": binding["rootfsBytes"],
+            "regularFiles": binding["regularFiles"], "excluded": len(binding["excluded"]),
+            "components": count(c["id"].split("-")[0] for c in declared["components"]),
+            "findings": count(f["reason"] for f in evidence["findings"])}
+
+
+class EvidenceMatrix(unittest.TestCase):
+    """The #92 container evidence matrix and its handoff claims stay true to the Dockerfiles and committed fixtures."""
+
+    def setUp(self):
+        self.matrix = json.loads((FIXTURE/"evidence-matrix.json").read_text())
+
+    def test_every_platform_dockerfile_has_one_row(self):
+        self.assertEqual([row["dockerfile"] for row in self.matrix["images"]],
+                         [f"platform/infra/docker/{p.name}" for p in sorted(DOCKER.glob("Dockerfile.*"))])
+
+    def test_rows_state_what_each_dockerfile_actually_builds(self):
+        for row in self.matrix["images"]:
+            with self.subTest(dockerfile=row["dockerfile"]):
+                facts = dockerfile_facts((CI.parent.parent/row["dockerfile"]).read_text())
+                self.assertEqual((row["bases"], row["digestPinnedBases"], row["contents"]),
+                                 (facts["bases"], facts["digestPinnedBases"], facts["contents"]))
+                self.assertEqual(sorted(row["covered"] + row["uncovered"]), row["contents"])
+                self.assertFalse(set(row["covered"]) & set(row["uncovered"]))
+                if "rust_binary" in row["contents"]:
+                    self.assertEqual(row["copiesRustToolchain"], facts["copiesRustToolchain"])
+                self.assertTrue(row["handoff"])
+
+    def test_covered_contents_are_components_of_the_named_fixture(self):
+        for row in self.matrix["images"]:
+            fixture = self.matrix["fixtures"][row["fixture"]]
+            for kind in row["covered"]:
+                with self.subTest(dockerfile=row["dockerfile"], kind=kind):
+                    self.assertGreater(fixture["components"].get(KIND_PREFIX[kind], 0), 0)
+
+    def test_fixture_numbers_are_the_committed_outputs(self):
+        for name, recorded in self.matrix["fixtures"].items():
+            with self.subTest(fixture=name):
+                directory = CI.parent.parent/recorded["path"]
+                self.assertEqual({k: v for k, v in recorded.items() if k != "path"}, fixture_summary(directory))
+                inventory.check(directory/"expected", inventory.render(*inventory.build(
+                    directory/"layout", REVISION, json.loads((directory/"expected"/"image-binding.json").read_text())["image"],
+                    json.loads((directory/"expected"/"image-binding.json").read_text())["dockerfile"])))
+
+    def test_owner_decisions_stay_unresolved_in_every_fixture(self):
+        for name, recorded in self.matrix["fixtures"].items():
+            declared = json.loads((CI.parent.parent/recorded["path"]/"expected"/"inventory.json").read_text())
+            self.assertEqual(recorded["findings"]["software_license_not_declared"], len(declared["components"]))
+            for component in declared["components"]:
+                self.assertEqual((component["softwareLicenseExpression"], component["rightsDecisionId"]), (None, None), name)
 
 
 if __name__ == "__main__":
