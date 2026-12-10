@@ -43,6 +43,9 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual((row["queue_p50"], row["queue_p95"]), (0.5, 1.0))
         self.assertEqual((row["required_n"], row["required_p50"], row["required_p95"]), (2, 2.0, 11.0))
         self.assertEqual(row["from"], "2026-12-08T10:00:00Z")
+        # Required in the cancelled run is a cancellation, not a failed assertion; only the first run's is a success.
+        self.assertEqual((row["required_success_n"], row["required_success_p50"], row["required_failure_n"], row["required_in_cancelled_runs"]),
+                         (1, 11.0, 0, 1))
 
     def test_nearest_rank(self):
         self.assertIsNone(baseline.nearest_rank([], 50))
@@ -97,8 +100,16 @@ class AllocationTests(unittest.TestCase):
         # Queue: the four allocated non-Required jobs, each 3 s after the run was created; Rust is not a sample.
         self.assertEqual((row["queue_n"], row["queue_p50"], row["queue_p95"]), (4, 0.05, 0.05))
         self.assertEqual((row["required_n"], row["required_p50"]), (1, 0.82))
+        # Required concluded failure here only because the run was cancelled.
+        self.assertEqual((row["required_success_n"], row["required_failure_n"], row["required_in_cancelled_runs"]), (0, 0, 1))
         self.assertEqual([baseline.allocated(job) for job in ALLOCATION["cancelled-run"][0]["jobs"]],
                          [True, True, True, True, False, False, True, False])
+
+    def test_a_failed_assertion_is_not_a_cancellation(self):
+        failing = [dict(ALLOCATION["cancelled-run"][0], id=4, conclusion="failure")]
+        row = baseline.summarize(failing)
+        self.assertEqual((row["required_success_n"], row["required_failure_n"], row["required_in_cancelled_runs"]), (0, 1, 0))
+        self.assertIn("-/- (0; 1; 0)", baseline.render({"platform-ci.yml": {"push": row}}))
 
     def test_blank_or_reversed_times_give_no_minutes_and_are_counted(self):
         row = baseline.summarize(ALLOCATION["blank-times"])

@@ -10,7 +10,10 @@ latest-attempt jobs, and reports, in minutes:
 - unallocated: jobs cancelled before a runner was allocated (`runner_id` 0 or null, no runner name, no steps), and
   their wall time, which is reported apart and is not runner time. Saves made before the runner fields were kept
   (before #968's allocation correction) report `allocation_unknown_jobs` and keep the old counting.
-- to-Required (canonical workflow only): run `created_at` to `Platform / Required` `completed_at`, p50/p95.
+- to-Required (canonical workflow only): run `created_at` to `Platform / Required` `completed_at`, p50/p95, over every
+  Required completion; also split into success in a run that was not cancelled (`required_success_*`, the rendered
+  column), failure in such a run (`required_failure_n`, a failed assertion), and Required in a cancelled run
+  (`required_in_cancelled_runs`, which reports failure because of the cancellation, not an assertion).
 
 Percentiles are nearest-rank. Billing (`/timing`) is not used: it reports 0 ms for these runs.
 
@@ -93,6 +96,7 @@ def job_minutes(jobs):
 def summarize(runs):
     """One row of the baseline table from runs that each carry their `jobs`."""
     wall, queue, required, active, cancelled_minutes, cancelled = [], [], [], 0.0, 0.0, 0
+    required_success, required_failure_concluded, required_in_cancelled = [], 0, 0
     unallocated, unallocated_wall, unknown, blank = 0, 0.0, 0, 0
     first = min((run["created_at"] for run in runs), default=None)
     for run in runs:
@@ -119,6 +123,12 @@ def summarize(runs):
             if job.get("name") == REQUIRED:
                 if job.get("completed_at"):
                     required.append(minutes(run["created_at"], job["completed_at"]))
+                    if run.get("conclusion") == "cancelled":
+                        required_in_cancelled += 1  # Required reports failure because its run was cancelled, not an assertion
+                    elif job.get("conclusion") == "success":
+                        required_success.append(minutes(run["created_at"], job["completed_at"]))
+                    else:
+                        required_failure_concluded += 1
                 continue
             queue.append(minutes(run["created_at"], job["started_at"]))
     r2 = lambda value: None if value is None else round(value, 2)
@@ -126,6 +136,9 @@ def summarize(runs):
             "job_min": round(active, 1), "cancelled_runs": cancelled, "cancelled_job_min": round(cancelled_minutes, 1),
             "queue_p50": r2(nearest_rank(queue, 50)), "queue_p95": r2(nearest_rank(queue, 95)), "queue_n": len(queue),
             "required_p50": r2(nearest_rank(required, 50)), "required_p95": r2(nearest_rank(required, 95)), "required_n": len(required),
+            "required_success_p50": r2(nearest_rank(required_success, 50)), "required_success_p95": r2(nearest_rank(required_success, 95)),
+            "required_success_n": len(required_success), "required_failure_n": required_failure_concluded,
+            "required_in_cancelled_runs": required_in_cancelled,
             "unallocated_jobs": unallocated, "unallocated_wall_min": round(unallocated_wall, 1),
             "allocation_unknown_jobs": unknown, "blank_time_jobs": blank}
 
@@ -215,12 +228,14 @@ def fetch(repo, count, token, get=_get):
 
 
 def render(table):
-    out = ["| Workflow | Event | Runs | Wall p50/p95 | Job-min | Cancelled runs (job-min) | Queue p50/p95 | Run → Required p50/p95 (n) "
-           "| Unallocated jobs (wall-min) |",
+    out = ["| Workflow | Event | Runs | Wall p50/p95 | Job-min | Cancelled runs (job-min) | Queue p50/p95 "
+           "| Run → successful Required p50/p95 (n; failed; in cancelled runs) | Unallocated jobs (wall-min) |",
            "|---|---|---|---|---|---|---|---|---|"]
     for workflow, events in table.items():
         for event, row in events.items():
-            required = f"{row['required_p50']}/{row['required_p95']} ({row['required_n']})" if row["required_n"] else "-"
+            dash = lambda value: "-" if value is None else value
+            required = (f"{dash(row['required_success_p50'])}/{dash(row['required_success_p95'])} ({row['required_success_n']}; "
+                        f"{row['required_failure_n']}; {row['required_in_cancelled_runs']})" if row["required_n"] else "-")
             unallocated = (f"unknown ({row['allocation_unknown_jobs']} jobs)" if row["allocation_unknown_jobs"]
                            else f"{row['unallocated_jobs']} ({row['unallocated_wall_min']})")
             out.append(f"| {workflow} | {event} | {row['runs']} | {row['wall_p50']}/{row['wall_p95']} | {row['job_min']} | "
