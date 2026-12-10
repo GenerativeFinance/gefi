@@ -307,6 +307,31 @@ describe.skipIf(!url)("audit feed paging, empty page and repeated reads against 
     } finally { await db`update users set disabled_at=null where id=${pager}`; }
     expect((await page("gho_pager")).text).toBe(before.text);
   });
+
+  it("applies a membership role change on the next read and never rewrites the stored history", async () => {
+    const history = () => db`select id, organization_id, actor_id, kind, subject_type, subject_id, payload, created_at
+      from audit_events where organization_id=${tenant} order by created_at, id`;
+    const stored = await history(), before = await page("gho_pager");
+    const role = (next: string) => db`update memberships set role=${next} where organization_id=${tenant} and user_id=${pager}`;
+    try {
+      // Promotion to admin adds billing scope: the hidden billing events now share the 100-event window.
+      await role("admin");
+      const promoted = (await page("gho_pager")).items.map(item => item.kind);
+      expect(promoted).toHaveLength(100);
+      expect(promoted).toContain("hidden.101");
+      expect(promoted.filter(kind => kind.startsWith("hidden.")).length).toBeGreaterThan(1);
+      // A reviewer-role member is refused the organization feed outright, with no items.
+      await role("reviewer");
+      const refused = await request("gho_pager");
+      expect(refused.status).toBe(403);
+      expect(await refused.json()).toEqual({ error: "permission_denied" });
+      // Demotion back to analyst restores exactly the earlier page.
+      await role("analyst");
+      expect((await page("gho_pager")).text).toBe(before.text);
+    } finally { await role("analyst"); }
+    // Neither the role changes nor the reads touched audit history: same rows, same subjects, same timestamps.
+    expect(await history()).toEqual(stored);
+  });
 });
 
 // #83/#112 (queue S02-T13): the scoped feed after a real database restart and a pg_dump/pg_restore copy.
