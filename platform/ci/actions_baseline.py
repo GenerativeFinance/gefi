@@ -12,7 +12,7 @@ latest-attempt jobs, and reports, in minutes:
 Percentiles are nearest-rank. Billing (`/timing`) is not used: it reports 0 ms for these runs.
 
 Each GET is retried, within a hard cap, on transient failures: 5xx, network errors and timeouts get exponential
-backoff. GitHub's primary and secondary rate-limit responses (403/429) wait for `retry-after`, then
+backoff (a body cut off mid-transfer counts as a network error). GitHub's primary and secondary rate-limit responses (403/429) wait for `retry-after`, then
 `x-ratelimit-reset`, then at least a minute. A wait longer than the cap raises instead of sleeping, so the limit is
 never bypassed. Every other 4xx is fatal at once.
 
@@ -24,6 +24,7 @@ posted baseline can be reproduced exactly. Stdlib only.
 """
 import argparse
 from datetime import datetime, timezone
+import http.client
 import json
 import math
 import os
@@ -137,7 +138,7 @@ def _get(path, token, opener=urllib.request.urlopen, sleep=time.sleep, clock=tim
                 raise
             if attempt == attempts:
                 raise
-        except (urllib.error.URLError, TimeoutError, ConnectionError):
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead):
             if attempt == attempts:
                 raise
             wait = 2 ** (attempt - 1)

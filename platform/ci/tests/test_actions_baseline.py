@@ -1,6 +1,7 @@
 """#968 scope 2: the baseline arithmetic, and that a saved fetch reproduces the same table offline."""
 import contextlib
 import email.message
+import http.client
 import io
 import json
 from pathlib import Path
@@ -113,8 +114,9 @@ class RetryTests(unittest.TestCase):
         return result, calls, sleeps
 
     def test_recovers_from_transient_502_and_network_errors(self):
-        result, calls, sleeps = self.get(http_error(502), urllib.error.URLError("reset"), TimeoutError(), {"ok": 1})
-        self.assertEqual((result, len(calls), sleeps), ({"ok": 1}, 4, [1, 2, 4]))
+        result, calls, sleeps = self.get(http_error(502), urllib.error.URLError("reset"), TimeoutError(),
+                                         http.client.IncompleteRead(b"{"), {"ok": 1})
+        self.assertEqual((result, len(calls), sleeps), ({"ok": 1}, 5, [1, 2, 4, 8]))
 
     def test_gives_up_after_the_attempt_limit(self):
         open_, calls = opener(http_error(502))
