@@ -77,6 +77,53 @@ class EclThresholdBoundaryReference(unittest.TestCase):
                 self.assertEqual((b["measurement"], b["horizonPeriods"], b["allowanceMinor"]),
                                  ("lifetime" if stage == 2 else "twelve_month", stage, str(posted(expected))))
 
+    def test_threshold_inputs_at_the_edges_of_their_ranges(self):
+        # Origination PD 0 with lifetime PD 0.074 > 0: the ratio is unbounded, so the rule transfers
+        # (ecl-1.0.0 states `origin == 0 and lifetime_pd > 0` explicitly rather than dividing by zero).
+        for origination, dpd, stage, reasons in (
+                ("0", 0, 2, ["lifetime_pd_ratio"]),
+                ("0.03700", 0, 2, ["lifetime_pd_ratio"]),  # exact decimal: trailing zeros are the same threshold
+                ("0.0741", 0, 1, ["no_significant_increase"])):
+            with self.subTest(origination=origination, dpd=dpd):
+                _, rows = self.run_b(origination, dpd)
+                self.assertEqual((rows["loan-b"]["stage"], rows["loan-b"]["stageReasons"]), (stage, reasons))
+        from gefi_quant.cash import NumericalError
+        for origination, dpd, code, field in (("-0.01", 0, "PROBABILITY_RANGE", "loan-b.originationLifetimePd"),
+                                              ("1.01", 0, "PROBABILITY_RANGE", "loan-b.originationLifetimePd"),
+                                              ("0.037", -1, "INVALID_INTEGER", "loan-b.daysPastDue")):
+            with self.subTest(origination=origination, dpd=dpd), self.assertRaises(NumericalError) as raised:
+                self.run_b(origination, dpd)
+            self.assertEqual((raised.exception.code, raised.exception.field), (code, field))
+
+    def test_boundary_outputs_reconcile_scenario_by_scenario(self):
+        # The same identities the API readback checks (#1132, ecl-readback.ts): each exposure's weighted ECL is the
+        # weight-sum of its scenario ECLs and posts half-even to allowanceMinor; scenario-only totals and the exact
+        # weighted total add up; the residual is closing minus the exact total. Checked here on both sides of both
+        # thresholds, model-locally, without reading or changing the API reader.
+        def ratio(value):
+            return F(int(value["numerator"]), int(value["denominator"]))
+
+        def half_even(value):
+            return round(value)  # Fraction.__round__ rounds half to even
+
+        weights = {s["id"]: F(s["weight"]) for s in self.base["scenarios"]}
+        self.assertEqual(sum(weights.values()), 1)
+        for origination, dpd in (("0.037", 0), ("0.037", 30), ("0.0371", 30), ("0.0371", 29)):
+            with self.subTest(origination=origination, dpd=dpd):
+                out, rows = self.run_b(origination, dpd)
+                exact, by_scenario = F(0), {k: F(0) for k in weights}
+                for row in rows.values():
+                    self.assertEqual(sorted(row["scenarioEcl"]), sorted(weights))
+                    weighted = sum(weights[k] * ratio(v) for k, v in row["scenarioEcl"].items())
+                    self.assertEqual((ratio(row["weightedEcl"]), str(half_even(weighted))), (weighted, row["allowanceMinor"]))
+                    for k, v in row["scenarioEcl"].items():
+                        by_scenario[k] += ratio(v)
+                    exact += weighted
+                self.assertEqual({k: ratio(v) for k, v in out["scenarioOnlyEcl"].items()}, by_scenario)
+                self.assertEqual(ratio(out["exactWeightedEcl"]), exact)
+                closing = sum(int(r["allowanceMinor"]) for r in rows.values())
+                self.assertEqual(ratio(out["postingRoundingResidual"]), closing - exact)
+
     def test_bridge_and_posting_residual_on_each_side_of_the_boundary(self):
         # Prior allowances: loan-a 12,000 (stage 1), loan-b 13,000 (stage 1), loan-d 5,000 (derecognised).
         # loan-a is stage 2 by backstop (31 days) and loan-c stage 3 (credit-impaired, new) in every run.
