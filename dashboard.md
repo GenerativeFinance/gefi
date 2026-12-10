@@ -66,12 +66,13 @@ sitemap: false
   </div>
 
   <div data-fed-participant hidden>
-    <p class="muted small">Your institution's standing in the <strong>credit-oracle</strong> federation — Alpine Credit Union's seat, not the operator's.</p>
+    <p class="muted small">Your institution's standing in the <strong>credit-oracle</strong> federation — Alpine Credit Union's seat, not the operator's. Every value in this view is a fixed sample; no node agent is connected.</p>
     <div class="fedp-grid">
       <div class="fedp-card" data-fedp-node></div>
       <div class="fedp-card" data-fedp-attest></div>
     </div>
     <h2 class="dash-panel__subtitle">Round participation &amp; earnings</h2>
+    <p class="muted small">Sample figures. No contribution reward method is approved and no payout has been made; "paid" and "pending" illustrate states only.</p>
     <table class="dash-table" data-fedp-table>
       <thead>
         <tr><th>Round</th><th>Date</th><th>Participated</th><th>Shapley share</th><th>Earnings</th><th>Payout</th></tr>

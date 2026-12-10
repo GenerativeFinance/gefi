@@ -87,6 +87,29 @@ class SampleSourceTests(unittest.TestCase):
         self.assertRegex(page, re.compile(r"^title: Dashboard preview$", re.M))
         self.assertRegex(page, re.compile(r"^sitemap: false$", re.M))
 
+    def test_participant_node_status_is_labelled_as_a_sample(self):
+        # The participant view's node card is fixed copy; it must not read as a connected agent.
+        self.assertNotIn('"Node agent — connected"', self.source)
+        self.assertIn('"Node agent — sample status"', self.source)
+        self.assertIn('["Last heartbeat", "42s ago (sample)"]', self.source)
+        self.assertIn("no node agent is connected", plain(read("dashboard.md")))
+        # No hardware attestation exists (proof-profile: "Unsupported"); no reward method or payout (#90).
+        self.assertNotIn('"AWS Nitro — attested"', self.source)
+        self.assertIn('"AWS Nitro — sample, not attested"', self.source)
+        self.assertIn("no payout has been made", plain(read("dashboard.md")))
+
+    def test_federation_runtime_features_are_not_claimed(self):
+        # #78 READINESS.md: aggregation is refused (503) and no revocation/re-train path exists.
+        retired = ("Aggregation runs on", "Revocation in one click", "trigger a re-train",
+                   "datasets that never leave their institution")
+        for name in ("features.md", "partnerships.md"):
+            text = plain(read(name))
+            for phrase in retired:
+                with self.subTest(surface=name, phrase=phrase):
+                    self.assertNotIn(phrase, text)
+        self.assertIn("Aggregation is not available yet.", plain(read("features.md")))
+        self.assertIn("planned, not implemented", plain(read("partnerships.md")))
+
     def test_surfaces_do_not_present_counts_as_runtime_evidence(self):
         for name in (*SURFACES, DASHBOARD_JS):
             with self.subTest(surface=name):
