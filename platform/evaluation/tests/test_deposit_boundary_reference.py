@@ -1,0 +1,167 @@
+"""GF-M83 (#195): hand-derived boundary balances and exact cohort selection, model-local.
+
+The retained readback (#959/#989) proves the stored bytes come back unchanged; it does not pin how the
+deposit producers treat events and snapshots that fall exactly on the reference or cutoff date, or which
+accounts a cohort selects. These isolated synthetic fixtures pin both against hand arithmetic, with no
+database, API, registry or run dispatch involved.
+
+Authored synthetic accounts only.
+"""
+from copy import deepcopy
+from fractions import Fraction as F
+import unittest
+
+from gefi_quant.cash import NumericalError
+from gefi_quant.deposit_behavior import deposit_behavior
+from gefi_quant.deposit_retention import deposit_retention
+
+
+def q(value):
+    value = F(value)
+    return {"numerator": str(value.numerator), "denominator": str(value.denominator)}
+
+
+def snap(date, balance, surge="0"):
+    return {"date": date, "balanceMinor": balance, "surgeMinor": surge}
+
+
+def acct(aid, segment, opened, exit_=None, snapshots=()):
+    return {"id": aid, "segment": segment, "openDate": opened, "exit": exit_, "snapshots": list(snapshots)}
+
+
+CLOSE, MIGRATE = "customer_closure", "internal_migration"
+BOOK = {
+    "requestedAssurance": "none", "currency": "EUR", "minorDigits": 2,
+    "informationCutoff": "2026-12-31", "balanceReferenceDate": "2026-06-30", "surgeDefinitionId": "fictional-surge",
+    "retentionHorizonsDays": [180, 364, 365], "segments": ["retail", "sme"], "rateObservations": [],
+    "accounts": [
+        # closes exactly on the reference date: zero at reference and cutoff, event at day 180
+        acct("x1", "retail", "2026-01-01", {"date": "2026-06-30", "kind": CLOSE}, [snap("2026-06-30", "1000")]),
+        # fully surge-flagged at reference; closes exactly on the cutoff: counted, zero at cutoff
+        acct("x2", "retail", "2026-01-01", {"date": "2026-12-31", "kind": CLOSE},
+             [snap("2026-06-30", "2000", "2000"), snap("2026-12-31", "3000")]),
+        # migrates on 30 Sep; a later snapshot does not bring its balance back
+        acct("x3", "retail", "2026-01-01", {"date": "2026-09-30", "kind": MIGRATE},
+             [snap("2026-06-30", "500"), snap("2026-10-15", "700")]),
+        # opens exactly on the cutoff: in the cohort at age 0; its post-cutoff snapshot is excluded
+        acct("x4", "retail", "2026-12-31", None, [snap("2026-12-31", "800", "100"), snap("2027-01-01", "9999")]),
+        # opens after the cutoff: excluded
+        acct("x5", "retail", "2027-01-01", None, [snap("2027-01-01", "50")]),
+        # nothing at the reference date: growth undefined, not infinite
+        acct("s1", "sme", "2026-07-01", None, [snap("2026-12-31", "400")]),
+    ],
+}
+
+
+class DepositBoundaryBalances(unittest.TestCase):
+    def setUp(self):
+        self.out = deposit_behavior(deepcopy(BOOK))
+        self.retail, self.sme = self.out["segments"]
+
+    def test_balances_at_reference_and_cutoff_boundaries(self):
+        # Reference 2026-06-30: x1 0 (closed that day), x2 2000 (all surge), x3 500, x4 0 (not yet open).
+        # Cutoff 2026-12-31: x1 0, x2 0 (closed that day), x3 0 (migrated 30 Sep), x4 800 of which 100 surge.
+        ref_all, ref_surge = 0 + 2000 + 500 + 0, 2000
+        cut_all, cut_surge = 0 + 0 + 0 + 800, 100
+        balances = self.retail["balances"]
+        self.assertEqual(balances["allBalancesMinor"],
+                         {"reference": str(ref_all), "cutoff": str(cut_all), "growth": q(F(cut_all, ref_all) - 1)})
+        self.assertEqual(balances["excludingSurgeMinor"],
+                         {"reference": str(ref_all - ref_surge), "cutoff": str(cut_all - cut_surge),
+                          "growth": q(F(cut_all - cut_surge, ref_all - ref_surge) - 1)})
+        self.assertEqual((balances["allBalancesMinor"]["growth"], balances["excludingSurgeMinor"]["growth"]),
+                         (q(F(-17, 25)), q(F(2, 5))))
+        # Surge-flagged accounts stay in the denominator; the after-cutoff account does not enter it.
+        self.assertEqual((balances["denominatorAccounts"], self.retail["accounts"]["inCohort"],
+                          self.retail["accounts"]["withSurgeFlag"]), (4, 4, 2))
+        # No balance at the reference date: growth is undefined (null), never infinite or zero.
+        self.assertEqual(self.sme["balances"]["allBalancesMinor"], {"reference": "0", "cutoff": "400", "growth": None})
+        self.assertEqual(self.out["excludedAfterCutoff"],
+                         {"rateObservations": 0, "accountEvents": 0, "balanceSnapshots": 1, "accountsOpenedAfterCutoff": 1})
+
+    def test_retention_counts_exits_on_the_cutoff(self):
+        # Durations: x1 180 (closure), x2 364 (closure on the cutoff), x3 272 (migration, censored), x4 0 (open).
+        self.assertEqual(self.retail["accounts"],
+                         {"inCohort": 4, "customerClosures": 2, "internalMigrations": 1, "openAtCutoff": 1, "withSurgeFlag": 2})
+        steps = [(s["day"], s["atRisk"], s["events"], s["survival"]) for s in self.retail["retention"]["steps"]]
+        self.assertEqual(steps, [(180, 3, 1, q(F(2, 3))), (364, 1, 1, q(0))])
+        self.assertEqual([(h["day"], h["atRisk"], h["status"], h["survival"]) for h in self.retail["retention"]["atHorizons"]],
+                         [(180, 3, "estimated", q(F(2, 3))), (364, 1, "estimated", q(0)),
+                          (365, 0, "beyond_follow_up", q(0))])
+        # Migration as exit: 2/3, then 2/3 x 1/2 at day 272, then 0 at day 364.
+        self.assertEqual([h["survival"] for h in self.retail["retentionMigrationAsExit"]], [q(F(2, 3)), q(0), q(0)])
+
+    def test_one_day_moves_change_exactly_the_boundary_account(self):
+        later = deepcopy(BOOK)
+        later["accounts"][1]["exit"]["date"] = "2027-01-01"  # x2 now closes after the cutoff: status unknown, open
+        seg = deposit_behavior(later)["segments"][0]
+        self.assertEqual(seg["balances"]["allBalancesMinor"]["cutoff"], str(3000 + 800))
+        self.assertEqual(seg["accounts"]["openAtCutoff"], 2)
+        self.assertEqual(deposit_behavior(later)["excludedAfterCutoff"]["accountEvents"], 1)
+        earlier = deepcopy(BOOK)
+        earlier["accounts"][0]["exit"]["date"] = "2026-07-01"  # x1 closes the day after the reference date
+        self.assertEqual(deposit_behavior(earlier)["segments"][0]["balances"]["allBalancesMinor"]["reference"], str(1000 + 2000 + 500))
+
+    def test_surge_boundaries(self):
+        over = deepcopy(BOOK)
+        over["accounts"][1]["snapshots"][0]["surgeMinor"] = "2001"  # surge above the balance
+        with self.assertRaises(NumericalError) as raised:
+            deposit_behavior(over)
+        self.assertEqual((raised.exception.code, raised.exception.field), ("SNAPSHOT_TERMS", "x2"))
+        negative = deepcopy(BOOK)
+        negative["accounts"][2]["snapshots"][0]["balanceMinor"] = "-1"
+        with self.assertRaises(NumericalError) as raised:
+            deposit_behavior(negative)
+        self.assertEqual(raised.exception.code, "SNAPSHOT_TERMS")
+
+
+RETENTION = {
+    "cohortId": "fictional-cohort", "sourceId": "authored-fixture", "informationCutoff": "2026-12-31",
+    "retentionHorizonsDays": [1, 30], "segments": ["retail", "sme"],
+    "accounts": [
+        {"id": "r1", "segment": "retail", "openDate": "2026-12-01", "exit": {"date": "2026-12-31", "kind": CLOSE}},
+        {"id": "r2", "segment": "retail", "openDate": "2026-12-01", "exit": {"date": "2027-01-01", "kind": CLOSE}},
+        {"id": "r3", "segment": "retail", "openDate": "2026-12-31", "exit": None},
+        {"id": "r4", "segment": "retail", "openDate": "2027-01-01", "exit": None},
+    ],
+}
+
+
+class DepositCohortSelection(unittest.TestCase):
+    def test_cutoff_day_selection_is_exact(self):
+        out = deposit_retention(deepcopy(RETENTION))
+        retail, sme = out["segments"]
+        # r1 closes on the cutoff (counted, age 30); r2's closure is after it (open, censored at 30);
+        # r3 opens on the cutoff (age 0, censored); r4 opens after it (excluded).
+        self.assertEqual(out["excludedAfterCutoff"], {"accountsOpenedAfterCutoff": 1, "accountEvents": 1})
+        self.assertEqual(retail["accounts"], {"inCohort": 3, "customerClosures": 1, "internalMigrations": 0, "openAtCutoff": 2})
+        self.assertEqual([(r["day"], r["atRisk"], r["customerClosures"], r["administrativeCensors"]) for r in retail["removalTable"]],
+                         [(0, 3, 0, 1), (30, 2, 1, 1)])
+        # Events before same-age censors: at day 30, 2 at risk and 1 closure -> 1/2.
+        horizons = {h["day"]: h for h in retail["customerRetention"]["atHorizons"]}
+        self.assertEqual((horizons[1]["survival"], horizons[1]["atRisk"]), (q(1), 2))
+        self.assertEqual((horizons[30]["survival"], horizons[30]["atRisk"]), (q(F(1, 2)), 2))
+        self.assertEqual((sme["segment"], sme["cohortStatus"], sme["accounts"]["inCohort"]), ("sme", "no_cohort", 0))
+
+    def test_cohort_id_is_a_label_not_a_selector(self):
+        a = deposit_retention(deepcopy(RETENTION))
+        b = deposit_retention({**deepcopy(RETENTION), "cohortId": "fictional-cohort-b"})
+        self.assertEqual(a["segments"], b["segments"])
+        self.assertEqual((a["cohortId"], b["cohortId"]), ("fictional-cohort", "fictional-cohort-b"))
+        self.assertNotEqual(a["configurationSha256"], b["configurationSha256"])
+
+    def test_segments_select_and_order_but_never_silently_drop(self):
+        swapped = {**deepcopy(RETENTION), "segments": ["sme", "retail"]}
+        self.assertEqual([s["segment"] for s in deposit_retention(swapped)["segments"]], ["sme", "retail"])
+        narrowed = {**deepcopy(RETENTION), "segments": ["sme"]}  # retail accounts present but not selected
+        with self.assertRaises(NumericalError) as raised:
+            deposit_retention(narrowed)
+        self.assertEqual((raised.exception.code, raised.exception.field), ("ACCOUNT_TERMS", "r1"))
+        book = {**deepcopy(BOOK), "segments": ["sme"]}
+        with self.assertRaises(NumericalError) as raised:
+            deposit_behavior(book)
+        self.assertEqual((raised.exception.code, raised.exception.field), ("ACCOUNT_TERMS", "x1"))
+
+
+if __name__ == "__main__":
+    unittest.main()
