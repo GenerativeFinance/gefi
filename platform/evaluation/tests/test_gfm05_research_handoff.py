@@ -110,6 +110,36 @@ class Gfm05ResearchHandoff(unittest.TestCase):
                     self.assertGreater(len(actual) - reported, 0)
             self.assertEqual(report["priceImpact"], {"status": "unavailable", "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"})
 
+    def test_held_out_summaries_keep_every_row_in_the_denominator(self):
+        # Read only: each retained per-row score re-derives from its retained sample paths, and every stage summary
+        # is the mean over all rows (24 development, 48 final). No row is dropped, no unit is changed (barrels).
+        from statistics import mean
+        from cashflow_generator_experiment import crps, quantile
+        for stage, rows in (("development", 24), ("final", 48)):
+            report = json.loads((handoff.RESULTS / handoff.ATTEMPTS[stage]).read_bytes())
+            observations = report["observations"]
+            self.assertEqual(len(observations), rows)
+            for obs in observations:
+                total = obs["realizedTotalBarrels"]
+                self.assertEqual(obs["asOfObserved"]["unit"], "barrels")
+                for name, paths in obs["samples"].items():
+                    lower, centre, upper = (quantile(paths, q) for q in (0.1, 0.5, 0.9))
+                    self.assertEqual(obs["scores"][name], {
+                        "crpsBarrels": crps(paths, total), "maeBarrels": abs(centre - total),
+                        "coverage80": int(lower <= total <= upper), "widthBarrels": upper - lower,
+                        "distinctTotals": len(set(paths))})
+            methods = list(observations[0]["scores"])
+            self.assertEqual(methods, ["observedOnly", "countScaled", "pooled", "conditional"])
+            self.assertEqual(report["summary"], {name: {key: mean(o["scores"][name][key] for o in observations)
+                                                        for key in observations[0]["scores"][name]} for name in methods})
+            metrics = {m["id"]: m for m in report["contract"]["metrics"]}
+            self.assertEqual({m["denominator"] for m in metrics.values()}, {rows})
+            self.assertEqual(metrics["paired-crps-difference"]["unit"], "barrels")
+            self.assertEqual(metrics["paired-crps-difference"]["value"], mean(
+                o["scores"]["conditional"]["crpsBarrels"] - o["scores"]["observedOnly"]["crpsBarrels"] for o in observations))
+            # The bootstrap resamples week clusters; every row belongs to one retained cluster.
+            self.assertEqual(report["pairedCrps"]["clusters"], len({o["origin"]["weekStart"] for o in observations}))
+
     def test_retained_files_are_not_written(self):
         paths = [mq.PROTOCOL, *(handoff.RESULTS / name for name in handoff.ATTEMPTS.values())]
         before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
