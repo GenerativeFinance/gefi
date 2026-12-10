@@ -31,6 +31,10 @@ export type MemoryModel = {
   contentHash: string | null;
   createdAt: Date;
   updatedAt: Date;
+  /** Exactly-once creation (#82): set only when the request carried an Idempotency-Key. */
+  idempotencyKey?: string | null;
+  inputHash?: string | null;
+  createdBy?: string | null;
 };
 
 export type MemoryScenario = {
@@ -39,6 +43,9 @@ export type MemoryScenario = {
   name: string;
   description: string | null;
   createdAt: Date;
+  idempotencyKey?: string | null;
+  inputHash?: string | null;
+  createdBy?: string | null;
 };
 
 export type MemoryCalculation = {
