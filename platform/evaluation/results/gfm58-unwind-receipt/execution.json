@@ -1,0 +1,88 @@
+{
+  "sourceRevision": "8bf5fa2cc3963c72943bcdbd4b27577566f09610",
+  "sourceDirty": false,
+  "python": "Python 3.12.16",
+  "node": "v26.8.1",
+  "commands": [
+    {
+      "args": [
+        "/tmp/gefi-s03-115-validation-venv/bin/python",
+        "-B",
+        "platform/evaluation/gfm58_unwind_receipt.py"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "platform/evaluation"
+      },
+      "startedAt": "2026-12-08T14:51:58.184164+00:00",
+      "completedAt": "2026-12-08T14:51:58.360497+00:00",
+      "exitCode": 0,
+      "log": "observed.json"
+    },
+    {
+      "args": [
+        "/tmp/gefi-s03-115-validation-venv/bin/python",
+        "-B",
+        "-c",
+        "from pathlib import Path\nimport runpy\nr=runpy.run_path('platform/ci/run.py')\ncode,counts=r['run_python_suite'](Path('platform/evaluation/tests').resolve(),'test_gfm58_unwind_receipt.py',(Path('platform/services/quant-engine').resolve(),))\nprint('ACTUAL_COUNTS',counts)\nassert code==0 and counts['collected']==counts['passed']==18 and counts['failed']==counts['skipped']==0\n"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "platform/evaluation:platform/services/quant-engine"
+      },
+      "startedAt": "2026-12-08T14:51:58.360610+00:00",
+      "completedAt": "2026-12-08T14:51:58.544922+00:00",
+      "exitCode": 0,
+      "log": "python-tests.log"
+    },
+    {
+      "args": [
+        "npm",
+        "test",
+        "--",
+        "src/model-results/pairs-unwind-readback.test.mjs"
+      ],
+      "cwd": "platform/apps/api",
+      "env": {
+        "TEST_PAIRS_UNWIND_PYTHON": "/tmp/gefi-s03-115-validation-venv/bin/python",
+        "TEST_PAIRS_UNWIND_EVIDENCE_DIR": "/tmp/gefi-s13-170-final/bundles"
+      },
+      "startedAt": "2026-12-08T14:51:58.545038+00:00",
+      "completedAt": "2026-12-08T14:52:00.810584+00:00",
+      "exitCode": 0,
+      "log": "api-tests.log"
+    },
+    {
+      "args": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "platform/apps/api",
+      "env": {},
+      "startedAt": "2026-12-08T14:52:00.810696+00:00",
+      "completedAt": "2026-12-08T14:52:02.935635+00:00",
+      "exitCode": 0,
+      "log": "api-typecheck.log"
+    },
+    {
+      "args": [
+        "npm",
+        "test",
+        "--",
+        "src/domain/manifests.test.ts",
+        "src/domain/evidence.test.ts"
+      ],
+      "cwd": "platform/packages/schemas",
+      "env": {},
+      "startedAt": "2026-12-08T14:52:02.935752+00:00",
+      "completedAt": "2026-12-08T14:52:03.357465+00:00",
+      "exitCode": 0,
+      "log": "shared-contract-tests.log"
+    }
+  ],
+  "scope": "synthetic_numerical_receipt_validation",
+  "primaryExperimentStatus": "not_run",
+  "oldPrimaryScorerExecuted": false,
+  "developmentGuard": "Initial coherent negative-borrow tamper regression failed (13/14); bounded reader corrected, unchanged test now passes (14/14). Pre-fix source/log are development evidence, not a registered outcome."
+}
