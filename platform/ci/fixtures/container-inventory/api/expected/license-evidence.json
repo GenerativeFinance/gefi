@@ -1,0 +1,202 @@
+{
+  "components": [
+    {
+      "componentId": "image-api-fixture",
+      "copyright": null,
+      "copyrightLicenseNames": [],
+      "name": "api-fixture",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "sha256:fd91441183f142eba7459a62192feaae4e8782512d301422fe9dba061852fde1"
+    },
+    {
+      "architecture": "all",
+      "componentId": "deb-2d4be60c42c9b425",
+      "copyright": null,
+      "copyrightLicenseNames": [],
+      "name": "fixture-tzdata",
+      "noticeStatus": "absent",
+      "unresolvedInterpretation": [
+        "software_license_not_declared",
+        "required_notice_unavailable"
+      ],
+      "version": "2026a-1"
+    },
+    {
+      "architecture": "amd64",
+      "componentId": "deb-1f80e331087dfe2f",
+      "copyright": null,
+      "copyrightLicenseNames": [],
+      "name": "libempty-notice1",
+      "noticeStatus": "empty",
+      "unresolvedInterpretation": [
+        "software_license_not_declared",
+        "required_notice_unavailable"
+      ],
+      "version": "3.0.1-1"
+    },
+    {
+      "architecture": "amd64",
+      "componentId": "deb-76adea239754dc74",
+      "copyright": "usr/share/doc/libfixture1/copyright",
+      "copyrightLicenseNames": [
+        "MIT"
+      ],
+      "name": "libfixture1",
+      "noticeStatus": "shipped",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "1.2-3"
+    },
+    {
+      "componentId": "npm-3b1ef266e2b8d552",
+      "declaredLicenseMetadata": {
+        "lockfile": null,
+        "packageJson": "MIT"
+      },
+      "directory": "app/node_modules/.pnpm/@fixture+server-adapter@2.1.0_fixture-http@4.1.0/node_modules/@fixture/server-adapter",
+      "installedAs": "@fixture/server-adapter",
+      "licenseTexts": [],
+      "lockEntry": {
+        "integrity": null,
+        "license": null,
+        "resolved": null,
+        "version": "2.1.0"
+      },
+      "lockfile": "app/pnpm-lock.yaml",
+      "name": "@fixture/server-adapter",
+      "noticeStatus": "empty",
+      "unresolvedInterpretation": [
+        "software_license_not_declared",
+        "required_notice_unavailable"
+      ],
+      "version": "2.1.0"
+    },
+    {
+      "componentId": "npm-a19cf18d04d1f762",
+      "declaredLicenseMetadata": {
+        "lockfile": null,
+        "packageJson": "MIT"
+      },
+      "directory": "app/node_modules/.pnpm/fixture-http@4.1.0/node_modules/fixture-http",
+      "installedAs": "fixture-http",
+      "licenseTexts": [
+        "app/node_modules/.pnpm/fixture-http@4.1.0/node_modules/fixture-http/LICENSE"
+      ],
+      "lockEntry": {
+        "integrity": null,
+        "license": null,
+        "resolved": null,
+        "version": "4.1.0"
+      },
+      "lockfile": "app/pnpm-lock.yaml",
+      "name": "fixture-http",
+      "noticeStatus": "shipped",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "4.1.0"
+    },
+    {
+      "componentId": "npm-0231c0269a63f052",
+      "declaredLicenseMetadata": {
+        "lockfile": null,
+        "packageJson": "MIT"
+      },
+      "directory": "app/node_modules/.pnpm/fixture-schema@4.6.7/node_modules/fixture-schema",
+      "installedAs": "fixture-schema",
+      "licenseTexts": [],
+      "lockEntry": {
+        "integrity": null,
+        "license": null,
+        "resolved": null,
+        "version": "4.6.7"
+      },
+      "lockfile": "app/pnpm-lock.yaml",
+      "name": "fixture-schema",
+      "noticeStatus": "absent",
+      "unresolvedInterpretation": [
+        "software_license_not_declared",
+        "required_notice_unavailable"
+      ],
+      "version": "4.6.7"
+    },
+    {
+      "componentId": "npm-ed252065d05615c6",
+      "declaredLicenseMetadata": {
+        "lockfile": null,
+        "packageJson": "MIT"
+      },
+      "directory": "usr/local/lib/node_modules/pnpm",
+      "installedAs": "pnpm",
+      "licenseTexts": [
+        "usr/local/lib/node_modules/pnpm/LICENSE"
+      ],
+      "lockEntry": null,
+      "lockfile": null,
+      "name": "pnpm",
+      "noticeStatus": "shipped",
+      "unresolvedInterpretation": [
+        "software_license_not_declared",
+        "node_package_not_in_lockfile"
+      ],
+      "version": "10.33.3"
+    }
+  ],
+  "findings": [
+    {
+      "component": "image-api-fixture",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "deb-2d4be60c42c9b425",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "deb-2d4be60c42c9b425",
+      "reason": "required_notice_unavailable"
+    },
+    {
+      "component": "deb-1f80e331087dfe2f",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "deb-1f80e331087dfe2f",
+      "reason": "required_notice_unavailable"
+    },
+    {
+      "component": "deb-76adea239754dc74",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "npm-3b1ef266e2b8d552",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "npm-3b1ef266e2b8d552",
+      "reason": "required_notice_unavailable"
+    },
+    {
+      "component": "npm-a19cf18d04d1f762",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "npm-0231c0269a63f052",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "npm-0231c0269a63f052",
+      "reason": "required_notice_unavailable"
+    },
+    {
+      "component": "npm-ed252065d05615c6",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "npm-ed252065d05615c6",
+      "reason": "node_package_not_in_lockfile"
+    }
+  ]
+}

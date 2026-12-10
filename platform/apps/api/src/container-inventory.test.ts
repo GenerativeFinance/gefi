@@ -9,6 +9,8 @@ import { assessDistribution, type PackageScan, type RightsResolver } from "@gefi
 
 const expected = new URL("../../../ci/fixtures/container-inventory/expected/", import.meta.url);
 const quant = new URL("../../../ci/fixtures/container-inventory/quant/expected/", import.meta.url);
+const web = new URL("../../../ci/fixtures/container-inventory/web/expected/", import.meta.url);
+const api = new URL("../../../ci/fixtures/container-inventory/api/expected/", import.meta.url);
 const admission: Admission = { subjectId: "controlled-inspection", tenantId: "service-release", projectIds: ["platform-containers"],
   permissions: ["artifacts:publish"] };
 const unresolved: RightsResolver = { decision: () => undefined, datasetPolicy: () => undefined };
@@ -45,7 +47,7 @@ function committed(directory = expected) {
 const assess = (inventory: unknown, scan: PackageScan) => assessDistribution(inventory, { scan: async () => scan }, unresolved, now, admission);
 const reasons = (failures: { componentId: string; reason: string }[]) => failures.map(({ componentId, reason }) => `${componentId}:${reason}`).sort();
 
-it.each([["Debian fixture", expected, 3], ["quant (Python) fixture", quant, 4]] as const)(
+it.each([["Debian fixture", expected, 3], ["quant (Python) fixture", quant, 4], ["web (Node) fixture", web, 8], ["api (Debian and Node) fixture", api, 8]] as const)(
   "binds the committed %s inventory to the exact rootfs bytes and blocks every component on owner decisions", async (_, directory, count) => {
   const { tar, inventory, scan } = committed(directory);
   expect(inventory.components).toHaveLength(count);
@@ -82,6 +84,17 @@ it("reports a Python distribution's licence file that is absent from the package
   const owner = inventory.components.find(({ name }: { name: string }) => name === "fixture-web");
   const [notice] = owner.requiredTexts;
   expect(notice.path).toMatch(/fixture_web-1\.4\.0\.dist-info\/licenses\/LICENSE$/);
+  scan.files = scan.files.filter(({ path }) => path !== notice.path);
+  inventory.files = inventory.files.filter(({ path }: { path: string }) => path !== notice.path);
+  const decision = await assess(inventory, scan) as { status: string; failures: { componentId: string; reason: string }[] };
+  expect(decision.failures).toContainEqual(expect.objectContaining({ componentId: owner.id, reason: "required_license_notice_or_attribution_missing" }));
+});
+
+it("reports a nested Node package's licence file that is absent from the packaged bytes", async () => {
+  const { inventory, scan } = committed(web);
+  const owner = inventory.components.find(({ name }: { name: string }) => name === "fixture-dep");
+  const [notice] = owner.requiredTexts;
+  expect(notice.path).toBe("opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/LICENSE.md");
   scan.files = scan.files.filter(({ path }) => path !== notice.path);
   inventory.files = inventory.files.filter(({ path }: { path: string }) => path !== notice.path);
   const decision = await assess(inventory, scan) as { status: string; failures: { componentId: string; reason: string }[] };

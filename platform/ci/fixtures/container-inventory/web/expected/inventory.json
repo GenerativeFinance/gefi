@@ -1,0 +1,564 @@
+{
+  "candidate": {
+    "bytes": 40960,
+    "id": "container-web-fixture-rootfs",
+    "mediaType": "application/x-tar",
+    "sha256": "2e1262a61cac8c3c42252339bf436b01ceb4d5b411666891f0ffab7590055a2a"
+  },
+  "components": [
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": null,
+      "id": "image-web-fixture",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "native_package",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "web-fixture",
+      "payloadPaths": [
+        "app/apps/web/.next/BUILD_ID",
+        "app/apps/web/.next/server/app.js",
+        "app/apps/web/package.json",
+        "app/node_modules/.modules.yaml",
+        "app/package.json",
+        "app/pnpm-lock.yaml",
+        "opt/tool/package-lock.json",
+        "opt/tool/package.json",
+        "usr/local/bin/node",
+        "var/lib/dpkg/info/libfixture1:amd64.list",
+        "var/lib/dpkg/status"
+      ],
+      "requiredTexts": [],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "258b0b02b4be7b1470f42a924941487b3936f66e458cfc7cc828267be411cae2",
+        "path": "platform/infra/docker/Dockerfile.web",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "version": "sha256:258b0b02b4be7b1470f42a924941487b3936f66e458cfc7cc828267be411cae2"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-web-fixture",
+      "id": "deb-76adea239754dc74",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "libfixture1",
+      "payloadPaths": [
+        "usr/lib/libfixture.so.1"
+      ],
+      "requiredTexts": [
+        {
+          "path": "usr/share/doc/libfixture1/copyright",
+          "role": "license",
+          "sha256": "57c1ac75139274a03fab84e9fc72875eb6a668806aaf30e1fb9068d81887675f"
+        }
+      ],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "f9db17cb7d17e482b6babe80c8feee4b95df48d6d24f12919921e6d73daadec6",
+        "path": "deb:libfixture1:amd64",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "1.2-3"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-web-fixture",
+      "id": "npm-d514c6c35147a272",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "@fixture/ui",
+      "payloadPaths": [
+        "app/node_modules/.pnpm/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/dist/esm/package.json",
+        "app/node_modules/.pnpm/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/index.js",
+        "app/node_modules/.pnpm/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/package.json"
+      ],
+      "requiredTexts": [
+        {
+          "path": "app/node_modules/.pnpm/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/NOTICE",
+          "role": "license",
+          "sha256": "5f30c641c20beaf26ce5964f29dc21fe599c049f87a23f9cd9ad91ee4b608044"
+        }
+      ],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "a5422d0fd5303a0d4111f999ec7b11d4028cd8e78cf93c8ba094814dc729fa59",
+        "path": "npm:app/node_modules/.pnpm/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "2.0.0"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-web-fixture",
+      "id": "npm-2c7aa621a218ef80",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "left-pad",
+      "payloadPaths": [
+        "app/node_modules/.pnpm/left-pad@1.3.0/node_modules/left-pad/index.js",
+        "app/node_modules/.pnpm/left-pad@1.3.0/node_modules/left-pad/package.json"
+      ],
+      "requiredTexts": [
+        {
+          "path": "app/node_modules/.pnpm/left-pad@1.3.0/node_modules/left-pad/LICENSE",
+          "role": "license",
+          "sha256": "1884cd968fb752b4f5e26f4b20f579fbe699e933a8b96c4c1e4ee842d8b2b79f"
+        }
+      ],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "915fc0d46873babf51e01545e12a5caf885ef7e56ba57432b9897d22ece574d0",
+        "path": "npm:app/node_modules/.pnpm/left-pad@1.3.0/node_modules/left-pad",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "1.3.0"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-web-fixture",
+      "id": "npm-c78e85fb5ed2ce67",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "orphan",
+      "payloadPaths": [
+        "app/node_modules/.pnpm/orphan@0.0.1/node_modules/orphan/index.js",
+        "app/node_modules/.pnpm/orphan@0.0.1/node_modules/orphan/package.json"
+      ],
+      "requiredTexts": [],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "cd98e6d5826d0e63fd0c89d2cdb9057273673e2a7ee4702061c236d36ae98fb4",
+        "path": "npm:app/node_modules/.pnpm/orphan@0.0.1/node_modules/orphan",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "0.0.1"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-web-fixture",
+      "id": "npm-1f16cbf0a84e7a56",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "fixture-cli",
+      "payloadPaths": [
+        "opt/tool/node_modules/fixture-cli/cli.js",
+        "opt/tool/node_modules/fixture-cli/package.json"
+      ],
+      "requiredTexts": [
+        {
+          "path": "opt/tool/node_modules/fixture-cli/LICENSE",
+          "role": "license",
+          "sha256": "7d1395fe4eff5e9a9488c800b828ab200e4f2b762c0b0e667238efa3fe9fec02"
+        }
+      ],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "9891e968d801da847be409e2608640a5285891dfa0af65d29003b55f22b5bae0",
+        "path": "npm:opt/tool/node_modules/fixture-cli",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "1.0.0"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-web-fixture",
+      "id": "npm-aab7fbcd3880b5f9",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "fixture-dep",
+      "payloadPaths": [
+        "opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/index.js",
+        "opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/package.json"
+      ],
+      "requiredTexts": [
+        {
+          "path": "opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/LICENSE.md",
+          "role": "license",
+          "sha256": "669097a620fa12340fea6ef381bd5c392501b3d4fe565a5991736c52bdd4976b"
+        }
+      ],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "528a5acd35cf11d3809581de25f08b315acee127eac2f0cafc86d99be2d89f09",
+        "path": "npm:opt/tool/node_modules/fixture-cli/node_modules/fixture-dep",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "0.2.0"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-web-fixture",
+      "id": "npm-ed252065d05615c6",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "pnpm",
+      "payloadPaths": [
+        "usr/local/lib/node_modules/pnpm/bin/pnpm.cjs",
+        "usr/local/lib/node_modules/pnpm/package.json"
+      ],
+      "requiredTexts": [
+        {
+          "path": "usr/local/lib/node_modules/pnpm/LICENSE",
+          "role": "license",
+          "sha256": "843e0e3873ffdbce183ca67f00977b9160a7acad4636119453846f4275aa3e01"
+        }
+      ],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "e33f1c429aadc110bf7a47eae2278a84f506642fea82b9e191a12ff4c3f90928",
+        "path": "npm:usr/local/lib/node_modules/pnpm",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "10.33.3"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 16,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "app/apps/web/.next/BUILD_ID",
+      "sha256": "5b80a53e3841bce5ed159d3bb64f8696df95601c3a6d21e27f79be4ec7af9eef"
+    },
+    {
+      "bytes": 27,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "app/apps/web/.next/server/app.js",
+      "sha256": "d96ac90ab0e725ee39af606c643450036413f1201a1a39ff1c965761f91d3422"
+    },
+    {
+      "bytes": 66,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "app/apps/web/package.json",
+      "sha256": "bd1ebcc64e90ed1656433a3034dce9ba9ded474ac30afc521e6663721a9840d1"
+    },
+    {
+      "bytes": 38,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "app/node_modules/.modules.yaml",
+      "sha256": "59c19d00df7a4804f708315ba3673fa3e2d4ca987a45957a104824bd18e9b3c1"
+    },
+    {
+      "bytes": 34,
+      "componentIds": [
+        "npm-d514c6c35147a272"
+      ],
+      "path": "app/node_modules/.pnpm/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/NOTICE",
+      "sha256": "5f30c641c20beaf26ce5964f29dc21fe599c049f87a23f9cd9ad91ee4b608044"
+    },
+    {
+      "bytes": 18,
+      "componentIds": [
+        "npm-d514c6c35147a272"
+      ],
+      "path": "app/node_modules/.pnpm/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/dist/esm/package.json",
+      "sha256": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae"
+    },
+    {
+      "bytes": 21,
+      "componentIds": [
+        "npm-d514c6c35147a272"
+      ],
+      "path": "app/node_modules/.pnpm/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/index.js",
+      "sha256": "fe18fcf9b3e08031b6d6aa0b8c6b5a7b695dece53f46e6e2c7861c9290420028"
+    },
+    {
+      "bytes": 61,
+      "componentIds": [
+        "npm-d514c6c35147a272"
+      ],
+      "path": "app/node_modules/.pnpm/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/package.json",
+      "sha256": "946147485fb2c7751adc711dd5ca33543e6a7945331a827ce40c8fbe476017af"
+    },
+    {
+      "bytes": 41,
+      "componentIds": [
+        "npm-2c7aa621a218ef80"
+      ],
+      "path": "app/node_modules/.pnpm/left-pad@1.3.0/node_modules/left-pad/LICENSE",
+      "sha256": "1884cd968fb752b4f5e26f4b20f579fbe699e933a8b96c4c1e4ee842d8b2b79f"
+    },
+    {
+      "bytes": 27,
+      "componentIds": [
+        "npm-2c7aa621a218ef80"
+      ],
+      "path": "app/node_modules/.pnpm/left-pad@1.3.0/node_modules/left-pad/index.js",
+      "sha256": "ccf6c76a0b27c0f3c62cbf84108a2b1ac4cf929ab681f14d4a1c29a036f89fd8"
+    },
+    {
+      "bytes": 60,
+      "componentIds": [
+        "npm-2c7aa621a218ef80"
+      ],
+      "path": "app/node_modules/.pnpm/left-pad@1.3.0/node_modules/left-pad/package.json",
+      "sha256": "914d6b847276548267bda32c7451266477844a389d618ff60e680ea1a019f42c"
+    },
+    {
+      "bytes": 20,
+      "componentIds": [
+        "npm-c78e85fb5ed2ce67"
+      ],
+      "path": "app/node_modules/.pnpm/orphan@0.0.1/node_modules/orphan/index.js",
+      "sha256": "676119a07b35f416479d4b6bd3ad06fcd3fdee86778e7f3082ec2e141589de4c"
+    },
+    {
+      "bytes": 38,
+      "componentIds": [
+        "npm-c78e85fb5ed2ce67"
+      ],
+      "path": "app/node_modules/.pnpm/orphan@0.0.1/node_modules/orphan/package.json",
+      "sha256": "9319ee7012cecdd56c6868377278b293832df2db1e0df5df62e9728e94303875"
+    },
+    {
+      "bytes": 70,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "app/package.json",
+      "sha256": "bfedecfb2ef8c0856964681dfd149b43d439f72fa425b1010129bafa708ca952"
+    },
+    {
+      "bytes": 438,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "app/pnpm-lock.yaml",
+      "sha256": "69f7b36eee2e6adce30b27e94dc72e6eb2bf94e86fceafa5c9c9da436f9bd25b"
+    },
+    {
+      "bytes": 42,
+      "componentIds": [
+        "npm-1f16cbf0a84e7a56"
+      ],
+      "path": "opt/tool/node_modules/fixture-cli/LICENSE",
+      "sha256": "7d1395fe4eff5e9a9488c800b828ab200e4f2b762c0b0e667238efa3fe9fec02"
+    },
+    {
+      "bytes": 24,
+      "componentIds": [
+        "npm-1f16cbf0a84e7a56"
+      ],
+      "path": "opt/tool/node_modules/fixture-cli/cli.js",
+      "sha256": "a5f9e170301eaf1556d27a365e90aa7873e60a2abeb4265193a97445eb3d1535"
+    },
+    {
+      "bytes": 42,
+      "componentIds": [
+        "npm-aab7fbcd3880b5f9"
+      ],
+      "path": "opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/LICENSE.md",
+      "sha256": "669097a620fa12340fea6ef381bd5c392501b3d4fe565a5991736c52bdd4976b"
+    },
+    {
+      "bytes": 20,
+      "componentIds": [
+        "npm-aab7fbcd3880b5f9"
+      ],
+      "path": "opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/index.js",
+      "sha256": "0178ebe33198629bc345d7410d644ab4991518d537db5fd04912d281df792928"
+    },
+    {
+      "bytes": 61,
+      "componentIds": [
+        "npm-aab7fbcd3880b5f9"
+      ],
+      "path": "opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/package.json",
+      "sha256": "be3f226b81ba07f34e986172a2315ebf8a071700fa4b7677fdcd7951daee5f6a"
+    },
+    {
+      "bytes": 61,
+      "componentIds": [
+        "npm-1f16cbf0a84e7a56"
+      ],
+      "path": "opt/tool/node_modules/fixture-cli/package.json",
+      "sha256": "c49a8210f843981df199ad577d09f7c85569f89dadc48bbd63ca0c5ed420e680"
+    },
+    {
+      "bytes": 652,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "opt/tool/package-lock.json",
+      "sha256": "5c83299aaecb8b632c5ef54ff7c136ec67e5077deb2f38967b4fc02b3b2a8046"
+    },
+    {
+      "bytes": 61,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "opt/tool/package.json",
+      "sha256": "3db525bee90ce5a4f61f99e4cb3ae2a556345ad4a7be2919e1af740402e35de9"
+    },
+    {
+      "bytes": 25,
+      "componentIds": [
+        "deb-76adea239754dc74"
+      ],
+      "path": "usr/lib/libfixture.so.1",
+      "sha256": "c0cfb1ff8fdf9514c702ce72248376a5e4d96b9dd70928e572c2f8a6b487f79c"
+    },
+    {
+      "bytes": 32,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "usr/local/bin/node",
+      "sha256": "c31ddec8de56a4ed4003a9320c6a29ad82e85855f6aea77d34ab78e47787a17c"
+    },
+    {
+      "bytes": 53,
+      "componentIds": [
+        "npm-ed252065d05615c6"
+      ],
+      "path": "usr/local/lib/node_modules/pnpm/LICENSE",
+      "sha256": "843e0e3873ffdbce183ca67f00977b9160a7acad4636119453846f4275aa3e01"
+    },
+    {
+      "bytes": 24,
+      "componentIds": [
+        "npm-ed252065d05615c6"
+      ],
+      "path": "usr/local/lib/node_modules/pnpm/bin/pnpm.cjs",
+      "sha256": "ba54c67690102a821a883104badc021044cbcb123eb3d5c0bff2e7f7d6a0c52e"
+    },
+    {
+      "bytes": 56,
+      "componentIds": [
+        "npm-ed252065d05615c6"
+      ],
+      "path": "usr/local/lib/node_modules/pnpm/package.json",
+      "sha256": "143b6f24c664bde91336ff2e89b8366d8e855a91b2ec67afeda5e1eb4405d67c"
+    },
+    {
+      "bytes": 210,
+      "componentIds": [
+        "deb-76adea239754dc74"
+      ],
+      "path": "usr/share/doc/libfixture1/copyright",
+      "sha256": "57c1ac75139274a03fab84e9fc72875eb6a668806aaf30e1fb9068d81887675f"
+    },
+    {
+      "bytes": 65,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "var/lib/dpkg/info/libfixture1:amd64.list",
+      "sha256": "06eaf7fe581692736182db52f45d1ac1b9b8daeb69721dedc7cf8ba6159c9050"
+    },
+    {
+      "bytes": 85,
+      "componentIds": [
+        "image-web-fixture"
+      ],
+      "path": "var/lib/dpkg/status",
+      "sha256": "051d5847347733b64e7589500d878ef005c8e77fa826417353012b6bdeb46ad2"
+    }
+  ],
+  "id": "container-web-fixture",
+  "schemaVersion": "gefi.domain.v1",
+  "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff"
+}

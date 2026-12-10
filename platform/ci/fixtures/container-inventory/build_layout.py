@@ -14,7 +14,25 @@ a requirements file, then `COPY main.py`), with three layers:
   bytecode file that the image does not contain.
 - app (uncompressed): `app/main.py` and `app/requirements.txt`.
 
-The committed `layout/` and `quant/layout/` were written by this script; tests rebuild them in a temporary
+A third, Node image shaped like `platform/infra/docker/Dockerfile.web` (a Node base with a global `pnpm`, a
+`pnpm install --frozen-lockfile`, then the built web app), with three layers:
+- base (gzip): Debian metadata for `libfixture1`, a Node runtime stand-in and the global `pnpm` package.
+- install (gzip): `app/pnpm-lock.yaml` (lockfile v9) and its `node_modules/.pnpm` store with `left-pad`, a scoped
+  package with a peer suffix (`@fixture/ui`, which also carries a non-package `dist/esm/package.json`) and
+  `orphan`, which the lockfile does not list and which ships no licence; plus an npm project in `opt/tool` with a
+  nested `node_modules` and a `package-lock.json` entry for a package that is not installed.
+- app (uncompressed): the built web app files.
+
+A fourth, Node API image shaped like `platform/infra/docker/Dockerfile.api` (the same Node base and global `pnpm`,
+then a filtered `pnpm install` of a workspace with first-party packages), with three layers:
+- base (gzip): three Debian packages whose copyright file is shipped (`libfixture1`), empty (`libempty-notice1`)
+  or absent (`fixture-tzdata`), a Node runtime stand-in and the global `pnpm` package.
+- install (gzip): `app/pnpm-lock.yaml` (v9) and its store with `fixture-http` (licence shipped),
+  `@fixture/server-adapter` (peer-suffixed store key, empty `LICENSE`) and `fixture-schema` (no licence file), the
+  workspace package `app/packages/schemas` (first-party, not in `node_modules`) and pnpm's links.
+- app (uncompressed): `app/apps/api` sources.
+
+The committed `layout/`, `quant/layout/`, `web/layout/` and `api/layout/` were written by this script; tests rebuild them in a temporary
 directory to mutate them.
 """
 import base64
@@ -162,6 +180,174 @@ QUANT_APP = [
 ]
 
 
+def package_json(name, version, license=None, **extra):
+    return json.dumps({"name": name, "version": version, **({"license": license} if license else {}), **extra}, sort_keys=True).encode()
+
+
+STORE = "app/node_modules/.pnpm"
+PNPM_LOCK = b"""lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+
+importers:
+
+  .:
+    dependencies:
+      '@fixture/ui':
+        specifier: 2.0.0
+        version: 2.0.0(react@18.2.0)
+      left-pad:
+        specifier: 1.3.0
+        version: 1.3.0
+
+packages:
+
+  '@fixture/ui@2.0.0':
+    resolution: {integrity: sha512-c3ludGhldGljLXVp}
+
+  left-pad@1.3.0:
+    resolution: {integrity: sha512-c3ludGhldGljLWxlZnQ=}
+
+snapshots:
+
+  orphan@0.0.1: {}
+"""
+NPM_LOCK = json.dumps({"name": "fixture-tool", "lockfileVersion": 3, "requires": True, "packages": {
+    "": {"name": "fixture-tool", "dependencies": {"fixture-cli": "1.0.0"}},
+    "node_modules/fixture-cli": {"version": "1.0.0", "resolved": "https://registry.example/fixture-cli-1.0.0.tgz",
+                                 "integrity": "sha512-Zml4dHVyZS1jbGk=", "license": "MIT"},
+    "node_modules/fixture-cli/node_modules/fixture-dep": {"version": "0.2.0", "integrity": "sha512-ZGVw", "license": "ISC"},
+    "node_modules/gone": {"version": "3.0.0", "integrity": "sha512-Z29uZQ=="}}}, indent=2, sort_keys=True).encode()
+WEB_BASE = [
+    ("usr/lib/libfixture.so.1", "file", b"synthetic shared library\n"),
+    ("usr/share/doc/libfixture1/copyright", "file", COPYRIGHT),
+    ("var/lib/dpkg/status", "file", STATUS.split(b"\n\n")[0] + b"\n"),
+    ("var/lib/dpkg/info/libfixture1:amd64.list", "file", b"/.\n/usr/lib/libfixture.so.1\n/usr/share/doc/libfixture1/copyright\n"),
+    ("usr/local/bin/node", "file", b"synthetic node runtime stand-in\n"),
+    ("usr/local/lib/node_modules/pnpm/package.json", "file", package_json("pnpm", "10.33.3", "MIT")),
+    ("usr/local/lib/node_modules/pnpm/bin/pnpm.cjs", "file", b"// synthetic pnpm entry\n"),
+    ("usr/local/lib/node_modules/pnpm/LICENSE", "file", b"Synthetic licence text for the global pnpm stand-in.\n"),
+    ("usr/local/bin/pnpm", "symlink", "../lib/node_modules/pnpm/bin/pnpm.cjs"),
+]
+WEB_INSTALL = [
+    ("app/package.json", "file", package_json("gefi-platform-fixture", "0.1.0", private=True)),
+    ("app/pnpm-lock.yaml", "file", PNPM_LOCK),
+    ("app/node_modules/.modules.yaml", "file", b"layoutVersion: 5\nnodeLinker: isolated\n"),
+    (f"{STORE}/left-pad@1.3.0/node_modules/left-pad/package.json", "file", package_json("left-pad", "1.3.0", "WTFPL")),
+    (f"{STORE}/left-pad@1.3.0/node_modules/left-pad/index.js", "file", b"module.exports = (s) => s;\n"),
+    (f"{STORE}/left-pad@1.3.0/node_modules/left-pad/LICENSE", "file", b"Synthetic WTFPL-style text for left-pad.\n"),
+    (f"{STORE}/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/package.json", "file", package_json("@fixture/ui", "2.0.0", "MIT")),
+    (f"{STORE}/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/index.js", "file", b"export const ui = 1;\n"),
+    (f"{STORE}/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/dist/esm/package.json", "file", b'{"type":"module"}\n'),
+    (f"{STORE}/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui/NOTICE", "file", b"Synthetic notice for @fixture/ui.\n"),
+    (f"{STORE}/orphan@0.0.1/node_modules/orphan/package.json", "file", package_json("orphan", "0.0.1")),
+    (f"{STORE}/orphan@0.0.1/node_modules/orphan/index.js", "file", b"module.exports = 0;\n"),
+    ("app/node_modules/left-pad", "symlink", ".pnpm/left-pad@1.3.0/node_modules/left-pad"),
+    ("app/node_modules/@fixture/ui", "symlink", "../.pnpm/@fixture+ui@2.0.0_react@18.2.0/node_modules/@fixture/ui"),
+    ("opt/tool/package.json", "file", package_json("fixture-tool", "0.0.0", private=True)),
+    ("opt/tool/package-lock.json", "file", NPM_LOCK),
+    ("opt/tool/node_modules/fixture-cli/package.json", "file", package_json("fixture-cli", "1.0.0", "MIT")),
+    ("opt/tool/node_modules/fixture-cli/cli.js", "file", b"require('fixture-dep');\n"),
+    ("opt/tool/node_modules/fixture-cli/LICENSE", "file", b"Synthetic MIT-style text for fixture-cli.\n"),
+    ("opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/package.json", "file", package_json("fixture-dep", "0.2.0", "ISC")),
+    ("opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/index.js", "file", b"module.exports = 2;\n"),
+    ("opt/tool/node_modules/fixture-cli/node_modules/fixture-dep/LICENSE.md", "file", b"Synthetic ISC-style text for fixture-dep.\n"),
+]
+WEB_APP = [
+    ("app/apps/web/package.json", "file", package_json("@gefi/web-fixture", "0.1.0", private=True)),
+    ("app/apps/web/.next/BUILD_ID", "file", b"synthetic-build\n"),
+    ("app/apps/web/.next/server/app.js", "file", b"// synthetic server bundle\n"),
+]
+
+
+def write_web_layout(root, base=WEB_BASE, install=WEB_INSTALL, app=WEB_APP):
+    return write_layers(root, [(base, True), (install, True), (app, False)], "web-fixture")
+
+
+API_STATUS = (STATUS.split(b"\n\n")[0] + b"\n\n" + b"""Package: libempty-notice1
+Status: install ok installed
+Architecture: amd64
+Version: 3.0.1-1
+
+Package: fixture-tzdata
+Status: install ok installed
+Architecture: all
+Version: 2026a-1
+""")
+API_STORE = "app/node_modules/.pnpm"
+ADAPTER = f"{API_STORE}/@fixture+server-adapter@2.1.0_fixture-http@4.1.0/node_modules/@fixture/server-adapter"
+API_LOCK = b"""lockfileVersion: '9.0'
+
+importers:
+
+  apps/api:
+    dependencies:
+      '@fixture/server-adapter':
+        specifier: ^2.1.0
+        version: 2.1.0(fixture-http@4.1.0)
+      fixture-http:
+        specifier: ^4.1.0
+        version: 4.1.0
+      fixture-schema:
+        specifier: ^4.6.0
+        version: 4.6.7
+
+packages:
+
+  '@fixture/server-adapter@2.1.0':
+    resolution: {integrity: sha512-YWRhcHRlcg==}
+
+  fixture-http@4.1.0:
+    resolution: {integrity: sha512-aHR0cA==}
+
+  fixture-schema@4.6.7:
+    resolution: {integrity: sha512-c2NoZW1h}
+"""
+API_BASE = [
+    ("usr/lib/libfixture.so.1", "file", b"synthetic shared library\n"),
+    ("usr/share/doc/libfixture1/copyright", "file", COPYRIGHT),
+    ("usr/lib/libempty-notice.so.3", "file", b"synthetic library whose copyright file is empty\n"),
+    ("usr/share/doc/libempty-notice1/copyright", "file", b""),
+    ("usr/share/zoneinfo/Fixture/Zone", "file", b"synthetic zone data\n"),
+    ("var/lib/dpkg/status", "file", API_STATUS),
+    ("var/lib/dpkg/info/libfixture1:amd64.list", "file", b"/.\n/usr/lib/libfixture.so.1\n/usr/share/doc/libfixture1/copyright\n"),
+    ("var/lib/dpkg/info/libempty-notice1:amd64.list", "file", b"/.\n/usr/lib/libempty-notice.so.3\n/usr/share/doc/libempty-notice1/copyright\n"),
+    ("var/lib/dpkg/info/fixture-tzdata.list", "file", b"/.\n/usr/share/zoneinfo/Fixture/Zone\n"),
+    ("usr/local/bin/node", "file", b"synthetic node runtime stand-in\n"),
+    ("usr/local/lib/node_modules/pnpm/package.json", "file", package_json("pnpm", "10.33.3", "MIT")),
+    ("usr/local/lib/node_modules/pnpm/bin/pnpm.cjs", "file", b"// synthetic pnpm entry\n"),
+    ("usr/local/lib/node_modules/pnpm/LICENSE", "file", b"Synthetic licence text for the global pnpm stand-in.\n"),
+    ("usr/local/bin/pnpm", "symlink", "../lib/node_modules/pnpm/bin/pnpm.cjs"),
+]
+API_INSTALL = [
+    ("app/package.json", "file", package_json("gefi-platform-fixture", "0.1.0", private=True)),
+    ("app/pnpm-lock.yaml", "file", API_LOCK),
+    ("app/pnpm-workspace.yaml", "file", b"packages:\n  - packages/*\n  - apps/*\n"),
+    ("app/node_modules/.modules.yaml", "file", b"layoutVersion: 5\nnodeLinker: isolated\n"),
+    (f"{API_STORE}/fixture-http@4.1.0/node_modules/fixture-http/package.json", "file", package_json("fixture-http", "4.1.0", "MIT")),
+    (f"{API_STORE}/fixture-http@4.1.0/node_modules/fixture-http/index.js", "file", b"export const serve = () => 0;\n"),
+    (f"{API_STORE}/fixture-http@4.1.0/node_modules/fixture-http/LICENSE", "file", b"Synthetic MIT-style text for fixture-http.\n"),
+    (f"{ADAPTER}/package.json", "file", package_json("@fixture/server-adapter", "2.1.0", "MIT")),
+    (f"{ADAPTER}/dist/index.js", "file", b"export const adapter = 1;\n"),
+    (f"{ADAPTER}/LICENSE", "file", b""),
+    (f"{API_STORE}/fixture-schema@4.6.7/node_modules/fixture-schema/package.json", "file", package_json("fixture-schema", "4.6.7", "MIT")),
+    (f"{API_STORE}/fixture-schema@4.6.7/node_modules/fixture-schema/index.js", "file", b"export const object = () => ({});\n"),
+    ("app/packages/schemas/package.json", "file", package_json("@gefi/schemas-fixture", "0.1.0", private=True)),
+    ("app/packages/schemas/src/index.ts", "file", b"export const schemaVersion = 'fixture';\n"),
+    ("app/apps/api/node_modules/fixture-http", "symlink", "../../../node_modules/.pnpm/fixture-http@4.1.0/node_modules/fixture-http"),
+    ("app/apps/api/node_modules/@gefi/schemas-fixture", "symlink", "../../../../packages/schemas"),
+]
+API_APP = [
+    ("app/apps/api/package.json", "file", package_json("@gefi/api-fixture", "0.1.0", private=True)),
+    ("app/apps/api/src/serve.ts", "file", b"import { serve } from 'fixture-http';\nserve();\n"),
+]
+
+
+def write_api_layout(root, base=API_BASE, install=API_INSTALL, app=API_APP):
+    return write_layers(root, [(base, True), (install, True), (app, False)], "api-fixture")
+
+
 def write_layout(root, base=BASE, app=APP):
     return write_layers(root, [(base, True), (app, False)], "fixture")
 
@@ -192,4 +378,4 @@ def write_layers(root, entries, reference):
 
 
 if __name__ == "__main__":
-    (write_quant_layout if sys.argv[2:] == ["quant"] else write_layout)(Path(sys.argv[1]))
+    {"quant": write_quant_layout, "web": write_web_layout, "api": write_api_layout}.get((sys.argv[2:] or [None])[0], write_layout)(Path(sys.argv[1]))
