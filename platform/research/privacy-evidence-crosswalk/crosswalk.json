@@ -261,6 +261,35 @@
       "evidence": [],
       "state": "gap",
       "note": "This overclaims against L1–L9, and no counted test asserts it. The fix is #1080, owned by another session; this crosswalk does not edit it."
+    },
+    {
+      "id": "L11",
+      "label": "Contribution assurance (CONTRIBUTION_ASSURANCE)",
+      "value": "clipping: not_verified / dpApplied: participant_declared",
+      "exposedAt": "contribution 201, replay 200, round read updates",
+      "source": {
+        "file": "apps/api/src/index.ts",
+        "contains": [
+          "clipping: \"not_verified\",",
+          "dpApplied: \"participant_declared\",",
+          "assurance: CONTRIBUTION_ASSURANCE"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "typescript-api",
+          "file": "apps/api/src/contribution-assurance.test.ts",
+          "collectedBy": "apps/api",
+          "asserts": [
+            "const expected = { clipping: \"not_verified\", dpApplied: \"participant_declared\" };",
+            "expect(body.assurance).toMatchObject(expected);",
+            "expect(update).toMatchObject({ clipped: true, dpApplied: true, assurance: expected });"
+          ],
+          "definedTests": 2
+        }
+      ],
+      "state": "counted",
+      "note": "Landed with #1062 (merge 44027bea). The stored `clipped: true` stamp and the participant's `dpApplied` are labelled as not privacy evidence. The replay-200 path is labelled in source but not asserted by a test."
     }
   ],
   "missingBackends": [
@@ -383,17 +412,10 @@
   "pending": [
     {
       "pr": 1058,
-      "head": "ea55db82",
+      "head": "549e87dd",
       "what": "postgres-privacy-mechanism: six mechanism-with-ledger cases counted individually; absent TEST_MECHANISM_PYTHON fails",
       "file": "ci/run.py",
       "absentOnMain": "postgres-privacy-mechanism"
-    },
-    {
-      "pr": 1062,
-      "head": "a6793100",
-      "what": "contribution assurance {clipping: not_verified, dpApplied: participant_declared} on the contribution 201, replay 200 and round read",
-      "file": "apps/api/src/index.ts",
-      "absentOnMain": "CONTRIBUTION_ASSURANCE"
     },
     {
       "pr": 1080,

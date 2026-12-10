@@ -56,6 +56,7 @@ landed. The CI edits from #1064 and #1069 produce no false report.
 | L8 | FL round, `services/fl-coordinator/coordinator.py:34` | DP `unavailable`, private aggregation `false`, release blocked | `python-fl-mechanism-tests`, `python-simulation-boundary-tests`, `synthetic-fedavg-seeds` | counted |
 | L9 | CI contribution assurance, `ci/run.py:76` | `privacy: not_run` | `python-ci-tests`: `test_runner.py` | counted |
 | L10 | `PUBLIC_PRIVACY_CLAIM`, `packages/schemas/src/index.ts:20` | claims secure aggregation and a tracked (ε,δ) guarantee | none | **gap**: overclaims; fixed by #1080 (another session's PR) |
+| L11 | Contribution `assurance`, `apps/api/src/index.ts:42-46` (landed with #1062, `44027bea`) | `clipping: not_verified` / `dpApplied: participant_declared` | `typescript-api`: `contribution-assurance.test.ts` (2 tests: contribution 201 and round read) | counted; the replay-200 path is labelled in source but no test asserts it |
 
 ## Missing backends stay visibly unavailable
 
@@ -74,8 +75,7 @@ projection review fails with an error in `setUpClass`. It does not skip.
 
 | PR | Head | Adds |
 | --- | --- | --- |
-| #1058 | `ea55db82` | `postgres-privacy-mechanism`: six counted mechanism-with-ledger cases. A missing `TEST_MECHANISM_PYTHON` fails the check. |
-| #1062 | `a6793100` | Contribution `assurance` `{clipping: not_verified, dpApplied: participant_declared}` |
+| #1058 | `549e87dd` | `postgres-privacy-mechanism`: six counted mechanism-with-ledger cases. A missing `TEST_MECHANISM_PYTHON` fails the check. |
 | #1080 | `dea34d1c` | `PUBLIC_PRIVACY_CLAIM` matches L1, with a counted test. This closes L10. |
 | #1106 | `48add8a2` | `ci/tests/test_public_privacy_copy.py` (`python-ci-tests`) checks the legacy public pages and the federation email against the API's `LEGACY_ACCOUNTING` labels. This is new counted evidence for L2. |
 
