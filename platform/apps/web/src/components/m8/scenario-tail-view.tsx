@@ -35,13 +35,13 @@ export function ScenarioTailView({ runs, onInspect }: { runs: readonly TailRun[]
     {tails.map(({ run, tail }) => <div key={run.label} className="tw" role="region" tabIndex={0} aria-label={`${run.label} tail paths`} style={{ minWidth: 0, width: "100%", maxWidth: "100%" }}>
       <table className="tbl sm">
         <caption>{run.label} · 3 lowest, 3 highest</caption>
-        <thead><tr><th scope="col">Rank</th><th scope="col">Path</th><th scope="col">Closing cash</th><th scope="col">Position</th><th scope="col">Inspect</th></tr></thead>
+        <thead><tr><th scope="col">Rank</th><th scope="col" className="r">Path</th><th scope="col" className="r">Closing cash</th><th scope="col">Position</th><th scope="col">Inspect</th></tr></thead>
         <tbody>
           {[...tail.lowest.map((item, i) => ({ item, rank: i + 1 })), ...tail.highest.map((item, i) => ({ item, rank: tail.paths - i }))].map(({ item, rank }) =>
             <tr key={`${rank}-${item.path}`}>
               <th scope="row">{rank} of {tail.paths}</th>
-              <td>{item.path}</td>
-              <td>{scenarioMoney(item.closingMinor)}</td>
+              <td className="num r">{item.path}</td>
+              <td className="num r">{scenarioMoney(item.closingMinor)}</td>
               <td>{mark(item, tail)}</td>
               <td><button className="btn s" type="button" onClick={() => inspect(item.path)}>Inspect path {item.path}</button></td>
             </tr>)}
