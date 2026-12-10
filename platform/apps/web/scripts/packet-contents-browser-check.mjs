@@ -41,6 +41,15 @@ try {
       assert.ok(await page.locator(`#${anchor}`).isVisible());
     }
     assert.equal(await packet.getByTestId("packet-item-code").getByRole("link").count(), 0);
+    // The assumptions the packet points to are the selected run's frozen values (#98, 03-033).
+    const inputs = page.getByRole("region", { name: "Exact input and review packet" });
+    const inputsFor = async () => [
+      await inputs.locator("caption").innerText(),
+      (await inputs.locator("#snapshot-A-03").innerText()).replace(/\s+/g, " "),
+    ];
+    let [caption, growth] = await inputsFor();
+    assert.match(caption, /^RUN-2292 · ASM-0007 v4 \+ A-03 override · MDL-0007 v1\.3$/);
+    assert.match(growth, /^A-03 · Revenue growth 2% per month Downside fixture override/);
     assert.match(await packet.getByTestId("packet-item-evaluation").innerText(), /C-01 reconciliation (passes|fails) for this run/);
     const guide = packet.getByTestId("packet-item-formulas").getByRole("link", { name: "Open the formulas for RUN-2292" });
     const guideHref = await guide.getAttribute("href");
@@ -53,6 +62,9 @@ try {
     await page.getByLabel("Selected immutable demo run").selectOption("RUN-2291");
     await packet.getByRole("heading", { name: /^Packet contents for RUN-2291 · / }).waitFor();
     assert.match(await packet.getByTestId("packet-item-formulas").innerText(), /for RUN-2291 on the calculation guide/);
+    [caption, growth] = await inputsFor();
+    assert.match(caption, /^RUN-2291 · ASM-0007 v4 · MDL-0007 v1\.3$/);
+    assert.match(growth, /^A-03 · Revenue growth 6% per month Board plan Nov 2026/);
 
     // The guide link opens the calculation guide for that run.
     await packet.getByRole("link", { name: "Open the formulas for RUN-2291" }).click();
