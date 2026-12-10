@@ -261,3 +261,30 @@ it("keeps scenario identity and per-scenario EVE/NII stable when only request me
   const relabelled = await admitted(reference, reference.observed, declaration.producer.sha256, { input: renamed });
   await expect(readIrrbbResult(relabelled.ports, relabelled.selection)).rejects.toThrow(/irrbb_(configuration_mismatch|curve_binding)/);
 });
+
+it("binds the floater's next-reset horizon in the retained repricing gap to the manifest book (#194)", async () => {
+  // The retained 2026-12-04 snapshot holds the 3-period corporate FRN in full in the period-1 bucket: it reprices at
+  // its next reset, not at maturity. Every computed reference case reads back with its bucket allocation re-derived.
+  const frn = reference.input.instruments.find((i: { kind: string }) => i.kind === "floating");
+  expect(frn).toMatchObject({ id: "corporate-frn", maturityPeriods: 3, notionalMinor: "500000" });
+  expect(reference.observed.repricingGap[0]).toMatchObject({ upToPeriod: 1, assetsMinor: "500000" });
+  for (const row of computed) {
+    const f = await admitted(row);
+    expect((await readIrrbbResult(f.ports, f.selection)).repricingGap).toEqual(row.observed.repricingGap);
+  }
+  const moved = async (mutate: (gap: any[]) => void) => {
+    const output = clone(reference.observed);
+    mutate(output.repricingGap);
+    let cumulative = 0n;
+    for (const g of output.repricingGap) {
+      const gap = BigInt(g.assetsMinor) - BigInt(g.liabilitiesMinor);
+      cumulative += gap; g.gapMinor = gap.toString(); g.cumulativeGapMinor = cumulative.toString();
+    }
+    const f = await admitted(reference, output);
+    await expect(readIrrbbResult(f.ports, f.selection)).rejects.toThrow("irrbb_gap_reconciliation");
+  };
+  // Floater notional moved from its next reset to its maturity bucket, with gap and cumulative gap kept consistent.
+  await moved(g => { g[0].assetsMinor = "0"; g[2].assetsMinor = "1500000"; });
+  // NMD run-off shares swapped between periods 1 and 2 (totals unchanged).
+  await moved(g => { g[0].liabilitiesMinor = "240000"; g[1].liabilitiesMinor = "400000"; });
+});

@@ -222,3 +222,56 @@ it("keeps unestimated behavioural assumptions explicit in a historical read and 
     await expect(read(dropped, `assumption-dropped-${key}`), key).rejects.toThrow("deposit_");
   }
 });
+
+it("reads a same-day open and exit back as a day-zero exit, not as a retained balance (#195, #1178)", async () => {
+  // The restored balance receipt (reference-beta-km-balances) has no account that opens and exits on one day, so this
+  // pins the #1178 day-zero rule through the receipt reader on the same pinned producer. Authored synthetic accounts.
+  const snap = (date: string, balanceMinor: string, surgeMinor = "0") => ({ date, balanceMinor, surgeMinor });
+  const input = { requestedAssurance: "none", currency: "EUR", minorDigits: 2, informationCutoff: "2026-12-31",
+    balanceReferenceDate: "2026-06-30", surgeDefinitionId: "fictional-surge", retentionHorizonsDays: [180, 364, 365],
+    segments: ["retail", "sme"], rateObservations: [], accounts: [
+      { id: "y1", segment: "retail", openDate: "2026-06-30", exit: { date: "2026-06-30", kind: "customer_closure" }, snapshots: [snap("2026-06-30", "300", "300")] },
+      { id: "y2", segment: "retail", openDate: "2026-12-31", exit: { date: "2026-12-31", kind: "internal_migration" }, snapshots: [snap("2026-12-31", "700")] },
+      { id: "y3", segment: "retail", openDate: "2026-01-01", exit: null, snapshots: [snap("2026-06-30", "1000"), snap("2026-12-31", "1100")] },
+      { id: "s1", segment: "sme", openDate: "2026-07-01", exit: null, snapshots: [snap("2026-12-31", "400")] }] };
+  const bytes = produce(behaviour.declaration.producer.entry, input);
+  const f = await admitted(behaviour, input, bytes, "same-day");
+  const read = await readDepositResult(f.ports, select(f.resultId, "deposit-behavior-1_0_0"));
+  expect(read).toMatchObject({ receiptId: f.receipt.id, artifactSha256: f.receipt.artifact.sha256, modelVersion: "deposit-behavior-1.0.0" });
+  const retail = (read.output as any).segments[0];
+  expect(retail.balances.allBalancesMinor).toEqual({ reference: "1000", cutoff: "1100", growth: { numerator: "1", denominator: "10" } });
+  expect(retail.balances.excludingSurgeMinor).toMatchObject({ reference: "1000", cutoff: "1100" });
+  expect(retail.accounts).toEqual({ inCohort: 3, customerClosures: 1, internalMigrations: 1, openAtCutoff: 1, withSurgeFlag: 1 });
+  expect(retail.retention.steps.map((s: any) => [s.day, s.atRisk, s.events])).toEqual([[0, 3, 1]]);
+  expect(retail.retention.atHorizons.map((h: any) => [h.day, h.status])).toEqual([[180, "estimated"], [364, "estimated"], [365, "beyond_follow_up"]]);
+});
+
+it("keeps an unavailable observation null and a zero amount \"0\" through the serialized receipt bytes (#195)", async () => {
+  // Model-local: evaluation/tests/test_deposit_boundary_reference.py pins sme growth None. Here the same distinction must
+  // survive the producer's JSON serializer, the receipt digest and the reader: unavailable is null or an explicit
+  // status, never "0"; a zero amount is "0"; a zero growth is the ratio 0/1, never null.
+  const snap = (date: string, balanceMinor: string) => ({ date, balanceMinor, surgeMinor: "0" });
+  const input = { requestedAssurance: "none", currency: "EUR", minorDigits: 2, informationCutoff: "2026-12-31",
+    balanceReferenceDate: "2026-06-30", surgeDefinitionId: "fictional-surge", retentionHorizonsDays: [180],
+    segments: ["retail", "sme"], rateObservations: [], accounts: [
+      { id: "r1", segment: "retail", openDate: "2026-01-01", exit: null, snapshots: [snap("2026-06-30", "500"), snap("2026-12-31", "500")] },
+      { id: "s1", segment: "sme", openDate: "2026-07-01", exit: null, snapshots: [snap("2026-12-31", "400")] }] };
+  const bytes = produce(behaviour.declaration.producer.entry, input);
+  const text = new TextDecoder().decode(bytes);
+  const f = await admitted(behaviour, input, bytes, "null-vs-zero");
+  const read = await readDepositResult(f.ports, select(f.resultId, "deposit-behavior-1_0_0"));
+  expect(canonical(read.output)).toBe(canonical(JSON.parse(text)));
+  const [retail, sme] = (read.output as any).segments;
+  // Unavailable: no balance at the reference date, no rate observations.
+  expect(sme.balances.allBalancesMinor).toEqual({ reference: "0", cutoff: "400", growth: null });
+  expect(sme.balances.excludingSurgeMinor).toEqual({ reference: "0", cutoff: "400", growth: null });
+  expect(Object.hasOwn(sme.balances.allBalancesMinor, "growth")).toBe(true);
+  for (const segment of [retail, sme]) {
+    expect(segment.pricingBeta).toMatchObject({ status: "unavailable", reason: "fewer_than_three_rate_changes", observations: 0, cumulativeBeta: null });
+    expect(segment.pricingBeta).not.toHaveProperty("beta");
+  }
+  // Zero: unchanged balances give growth 0/1 and zero surge "0"; neither collapses to null.
+  expect(retail.balances.allBalancesMinor).toEqual({ reference: "500", cutoff: "500", growth: { numerator: "0", denominator: "1" } });
+  expect(text).toContain('"growth":null');
+  expect(text).toContain('"growth":{"denominator":"1","numerator":"0"}');
+});

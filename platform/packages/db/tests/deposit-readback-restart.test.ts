@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import postgres from "postgres";
 import { describe, expect, it } from "vitest";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
 import { readDepositResult, type DepositReadPorts } from "../../../apps/api/src/model-results/deposit-readback.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
+import { assertPostgresMigrations } from "../src/migration-state.js";
 import { postgresRepository } from "../src/repository.js";
 
 // GF-M83 (#195): the reader phase after a real PostgreSQL server restart.
@@ -49,6 +52,18 @@ describe("GF-M83 deposit readback after a database restart", () => {
       // The server process really restarted between the phases.
       const [{ started }] = await admin`select pg_postmaster_start_time()::text as started`;
       expect(started).not.toBe(written.postmasterStartedAt);
+      // Origin and restored schema references: the ledger read here is the one the writer recorded on the origin
+      // database, and both equal this checkout's migration journal (hash and folder time, in order).
+      const [{ current }] = await admin`select current_database() as current`;
+      expect(written.origin).toBe("gefi_deposit_evidence_test");
+      expect(current).toBe(url.pathname.slice(1));
+      const ledger = (await admin`select hash, created_at::text as "createdAt" from drizzle.__drizzle_migrations order by id`)
+        .map(row => ({ hash: row.hash, createdAt: row.createdAt }));
+      const journal = readMigrationFiles({ migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) })
+        .map(entry => ({ hash: entry.hash, createdAt: String(entry.folderMillis) }));
+      expect(journal.length).toBeGreaterThan(0);
+      expect({ origin: written.migrations, here: ledger }).toEqual({ origin: journal, here: journal });
+      await assertPostgresMigrations(database);
 
       const reader = (who = principal): DepositReadPorts => {
         const services = { ...projectEvidenceServices(repo), checkBindings: () => true };
