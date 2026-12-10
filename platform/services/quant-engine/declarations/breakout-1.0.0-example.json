@@ -1,0 +1,183 @@
+{
+  "input": {
+    "asOfIndex": null,
+    "bars": [
+      {
+        "close": "10",
+        "date": "2027-02-01",
+        "high": "10.5",
+        "low": "9.5",
+        "volume": "100"
+      },
+      {
+        "close": "10.2",
+        "date": "2027-02-02",
+        "high": "10.6",
+        "low": "9.6",
+        "volume": "100"
+      },
+      {
+        "close": "10.1",
+        "date": "2027-02-03",
+        "high": "10.4",
+        "low": "9.8",
+        "volume": "100"
+      },
+      {
+        "close": "10.8",
+        "date": "2027-02-04",
+        "high": "11",
+        "low": "10.5",
+        "volume": "300"
+      },
+      {
+        "close": "11.0",
+        "date": "2027-02-05",
+        "high": "11.2",
+        "low": "10.7",
+        "volume": "150"
+      },
+      {
+        "close": "11.3",
+        "date": "2027-02-06",
+        "high": "11.5",
+        "low": "10.9",
+        "volume": "150"
+      },
+      {
+        "close": "10.4",
+        "date": "2027-02-07",
+        "high": "11.0",
+        "low": "10.2",
+        "volume": "100"
+      },
+      {
+        "close": "10.3",
+        "date": "2027-02-08",
+        "high": "10.6",
+        "low": "10.0",
+        "volume": "100"
+      },
+      {
+        "close": "10.7",
+        "date": "2027-02-09",
+        "high": "10.8",
+        "low": "10.4",
+        "volume": "100"
+      }
+    ],
+    "confirmationBars": 2,
+    "costBpsRoundTrip": 10,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "lookbackBars": 3,
+    "minimumVolumeRatio": "1.5",
+    "outcomeHorizonBars": 3,
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "requestedAssurance": "none",
+    "volatilityRegimeUpperBounds": [
+      "0.05"
+    ]
+  },
+  "output": {
+    "asOf": "2027-02-09",
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "computed",
+    "configurationSha256": "d2974d97088964b1931a9b20861842569498ef4e294e70a78d949f69f6aea1ca",
+    "confirmationScore": {
+      "reason": "NO_CALIBRATED_TARGET_OR_TRAINED_MODEL",
+      "status": "unavailable"
+    },
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "events": [
+      {
+        "closePrice": "10.800000000000",
+        "direction": "up",
+        "distance": "0.018867924528",
+        "eventDate": "2027-02-04",
+        "levelPrice": "10.600000000000",
+        "outcome": {
+          "availableAt": "2027-02-07",
+          "costAdjustedReturn": "-0.038037037037",
+          "directionalReturn": "-0.037037037037"
+        },
+        "signalState": "confirmed",
+        "stateObservedAt": "2027-02-06",
+        "volatilityRegimeIndex": 0,
+        "volumeQualified": true,
+        "volumeRatio": "3.000000000000"
+      },
+      {
+        "closePrice": "10.400000000000",
+        "direction": "down",
+        "distance": "-0.009523809524",
+        "eventDate": "2027-02-07",
+        "levelPrice": "10.500000000000",
+        "outcome": null,
+        "signalState": "failed",
+        "stateObservedAt": "2027-02-09",
+        "volatilityRegimeIndex": 1,
+        "volumeQualified": false,
+        "volumeRatio": "0.500000000000"
+      }
+    ],
+    "experimentStatus": "not_run",
+    "levelPolicy": "prior_bars_only_frozen_at_event",
+    "limitations": [
+      "Follow-through is an evaluation outcome reported only when its horizon has elapsed.",
+      "Precision/false-breakout rates use this fixed definition only; no future-return claim.",
+      "No orders are placed and no learned confirmation score is provided."
+    ],
+    "metrics": {
+      "all": {
+        "events": 2,
+        "falseBreakoutRate": "0.500000000000",
+        "meanConfirmationDelayBars": "2.000000000000",
+        "meanCostAdjustedReturn": "-0.038037037037",
+        "outcomesObserved": 1,
+        "pending": 0,
+        "precision": "0.500000000000",
+        "resolved": 2
+      },
+      "byVolatilityRegime": [
+        {
+          "events": 1,
+          "falseBreakoutRate": "0.000000000000",
+          "meanConfirmationDelayBars": "2.000000000000",
+          "meanCostAdjustedReturn": "-0.038037037037",
+          "outcomesObserved": 1,
+          "pending": 0,
+          "precision": "1.000000000000",
+          "regimeIndex": 0,
+          "resolved": 1
+        },
+        {
+          "events": 1,
+          "falseBreakoutRate": "1.000000000000",
+          "meanConfirmationDelayBars": null,
+          "meanCostAdjustedReturn": null,
+          "outcomesObserved": 0,
+          "pending": 0,
+          "precision": "0.000000000000",
+          "regimeIndex": 1,
+          "resolved": 1
+        }
+      ],
+      "volumeQualified": {
+        "events": 1,
+        "falseBreakoutRate": "0.000000000000",
+        "meanConfirmationDelayBars": "2.000000000000",
+        "meanCostAdjustedReturn": "-0.038037037037",
+        "outcomesObserved": 1,
+        "pending": 0,
+        "precision": "1.000000000000",
+        "resolved": 1
+      }
+    },
+    "model": "GF-M53",
+    "modelVersion": "breakout-1.0.0",
+    "output": "research_event_replay_no_orders",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "suppressedDuplicateCrossings": 1
+  },
+  "scope": "Observed public synthetic interface example from a hand-checked fixture, not an independent oracle, authorized run or trading signal."
+}
