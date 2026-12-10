@@ -161,6 +161,35 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(run.postgres_counts([initial, {**restored, "persist": "passed"}]), run.counts(2, 1, 1))
         self.assertEqual(run.postgres_counts([initial]), run.counts(2, 1, skipped=1))
 
+    def test_privacy_restart_phase_is_counted_and_cannot_be_skipped(self):
+        # #64: the privacy ledger's seed, restart and restore phases each report the same three tests.
+        suite = run.POSTGRES_FIXTURES["test-privacy-ledger.sh"]["postgres-privacy"]
+        tests = ("seed", "restart", "restore")
+        def phases(written):
+            def execute(command, *, env, timeout):
+                directory = Path(env["GEFI_POSTGRES_REPORT_DIR"])
+                if command[-1] != "scripts/test-privacy-ledger.sh":
+                    return 0, ""
+                for report, ran in written.items():
+                    statuses = {test: "passed" if test == ran else "skipped" for test in tests}
+                    (directory / f"{report}.json").write_text(json.dumps({
+                        "numTotalTests": 3, "numPassedTests": list(statuses.values()).count("passed"),
+                        "numFailedTests": 0, "numPendingTests": list(statuses.values()).count("skipped"),
+                        "testResults": [{"name": "/workspace/packages/db/" + suite, "assertionResults": [
+                            {"fullName": test, "status": status} for test, status in statuses.items()]}],
+                    }))
+                return 0, ""
+            with patch.object(run, "execute", side_effect=execute):
+                return {check["name"]: check for check in run.postgres_checks()}["postgres-privacy"]
+        complete = {"postgres-privacy": "seed", "postgres-privacy-restart": "restart", "postgres-privacy-restore": "restore"}
+        check = phases(complete)
+        self.assertEqual((check["status"], check["counts"]), ("passed", run.counts(3, 3)))
+        # A restart phase whose test was skipped, or that wrote no report, leaves the check unpassed.
+        check = phases({**complete, "postgres-privacy-restart": None})
+        self.assertEqual((check["status"], check["counts"]), ("failed", run.counts(0, 0)))
+        check = phases({name: ran for name, ran in complete.items() if name != "postgres-privacy-restart"})
+        self.assertEqual((check["status"], check["counts"]), ("failed", run.counts(0, 0)))
+
     def test_passing_candidate_has_nonzero_counts(self):
         self.assertEqual(run.test_status(0, run.counts(3, 3)), "passed")
 

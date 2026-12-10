@@ -1,34 +1,75 @@
 name: Remove closed fork preview branch
 
+# #964: GitHub restricts pull_request_target on public repositories by default, so a close-time trigger never started.
+# Schedule and workflow_dispatch run trusted default-branch code. A dispatch only reports; deletion runs on schedule.
 on:
-  pull_request_target:
-    types: [closed]
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
 
 permissions: {}
 
 jobs:
+  plan:
+    if: github.event_name == 'schedule' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: read
+    concurrency:
+      group: gefi-pages-fork-reconcile
+      cancel-in-progress: false
+    outputs:
+      candidates: ${{ steps.plan.outputs.candidates }}
+    steps:
+      # Default-branch scripts only; mirror content is never checked out or run.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Classify every reserved fork preview mirror
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 platform/infra/pages/reconcile_forks.py plan
+      - name: Fail on unresolved GitHub API errors
+        if: steps.plan.outputs.errors != '0'
+        run: |
+          echo "::error::Some reserved refs could not be classified; see the summary. Nothing was inferred from them."
+          exit 1
+
   cleanup:
-    if: github.event.pull_request.head.repo.id != github.event.repository.id
+    needs: plan
+    if: >-
+      !cancelled()
+      && github.event_name == 'schedule'
+      && needs.plan.outputs.candidates != ''
+      && needs.plan.outputs.candidates != '[]'
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        item: ${{ fromJSON(needs.plan.outputs.candidates) }}
+    # Shared with pages-publish.yml: one writer per reserved branch.
+    concurrency:
+      group: gefi-pages-fork-${{ matrix.item.pr }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
       pull-requests: read
-    concurrency:
-      group: gefi-pages-fork-${{ github.event.pull_request.number }}
-      cancel-in-progress: false
+      statuses: read
     steps:
-      # The base workflow uses only GitHub's numeric PR identity and never checks out PR code.
-      - name: Delete the reserved orphan branch after a fork PR closes
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.workflow_sha }}
+          persist-credentials: false
+      - name: Recheck, then delete only the expected mirror commit
         env:
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
-        run: |
-          [[ "$PR" =~ ^[1-9][0-9]*$ ]]
-          [[ "$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .state)" == closed ]] || exit 0
-          refs="repos/$GITHUB_REPOSITORY/git"
-          branch="pages-fork-pr-$PR"
-          count="$(gh api "$refs/matching-refs/heads/$branch" --jq "[.[] | select(.ref == \"refs/heads/$branch\")] | length")"
-          if [[ "$count" == 1 ]]; then
-            gh api --silent --method DELETE "$refs/refs/heads/$branch"
-          fi
+          PR: ${{ matrix.item.pr }}
+          SHA: ${{ matrix.item.sha }}
+        run: python3 platform/infra/pages/reconcile_forks.py delete

@@ -62,6 +62,63 @@ class WorkflowParityTests(unittest.TestCase):
         problems = workflow_parity.assess(directory, contract=weaker)[1]
         self.assertTrue(any("typescript/typescript-api is not a Required pr-tier check" in p for p in problems), problems)
 
+    def test_pull_request_only_skip_is_held_to_removal_rules(self):
+        rows = {(row["workflow"], row["command"]): row for row in workflow_parity.assess()[0]}
+        # The Docker job's api duplicates run on main pushes and dispatches only; every other row still runs on pull requests.
+        skipped = {key for key, row in rows.items() if not row["pullRequests"]}
+        self.assertEqual(skipped, {("platform-docker.yml", "pnpm --filter @gefi/api typecheck"),
+                                   ("platform-docker.yml", "pnpm --filter @gefi/api test")})
+        self.assertTrue(all(row["present"] and row["removable"] == "yes" for key, row in rows.items() if key in skipped))
+        # always(), !cancelled() and matrix filters are not pull-request skips.
+        for command in ("pnpm audit --prod --json", "pnpm typecheck"):
+            self.assertTrue(rows[("dependency-security.yml", command)]["pullRequests"], command)
+        self.assertTrue(rows[("platform-dependency-security.yml", "pnpm audit:all")]["pullRequests"])
+        # A unique step skipped on pull requests loses coverage.
+        directory = self.copy(("platform-docker.yml", "      - name: TypeScript configuration and readiness regressions\n",
+                               "      - name: TypeScript configuration and readiness regressions\n"
+                               "        if: ${{ github.event_name != 'pull_request' }}\n"))
+        self.assertEqual(workflow_parity.assess(directory)[1],
+                         ["platform-docker.yml:demo-stack: unique command skipped on pull requests: pnpm --filter @gefi/web test:runtime "
+                          "(no canonical equivalent)"])
+        # So does a Node 22 duplicate whose canonical lane runs Node 24.22.3.
+        directory = self.copy(("service-contracts.yml", "      - run: pnpm --filter @gefi/schemas test && pnpm --filter @gefi/api test\n",
+                               "      - if: github.event_name != 'pull_request'\n"
+                               "        run: pnpm --filter @gefi/schemas test && pnpm --filter @gefi/api test\n"))
+        problems = workflow_parity.assess(directory)[1]
+        self.assertEqual(len(problems), 1)
+        self.assertIn("skipped on pull requests without an equal or stricter canonical equivalent", problems[0])
+        self.assertIn("node 22 here, 24.22.3 in typescript", problems[0])
+        # And a skipped duplicate whose canonical check leaves the Required contract.
+        contract = dict(workflow_parity.canonical_contract())
+        contract.pop(("typescript", "typescript-api"))
+        problems = workflow_parity.assess(contract=contract)[1]
+        self.assertTrue(any("pnpm --filter @gefi/api test" in p and "typescript/typescript-api is not a Required pr-tier check" in p
+                            for p in problems), problems)
+
+    def test_a_prerequisite_stays_while_its_consumer_runs(self):
+        rows = {row["command"]: row for row in workflow_parity.assess()[0]}
+        build = "cargo build --locked --manifest-path services/zk-verifier/Cargo.toml"
+        self.assertEqual(rows[build]["removable"],
+                         "blocked: required by 'vitest run src/zk-verifier.integration.test.ts', which still runs")
+        directory = self.copy(("service-contracts.yml", f"      - run: {build}\n",
+                               f"      - if: github.event_name != 'pull_request'\n        run: {build}\n"))
+        problems = workflow_parity.assess(directory)[1]
+        self.assertEqual(len(problems), 1)
+        self.assertIn(f"duplicate command skipped on pull requests without an equal or stricter canonical equivalent: {build}", problems[0])
+        self.assertIn("required by", problems[0])
+
+    def test_conditions_stay_with_their_own_step(self):
+        text = ("jobs:\n  a:\n    steps:\n      - uses: x\n        if: github.event_name != 'pull_request'\n"
+                "      - run: one\n      - if: \"github.event_name != 'pull_request'\"\n        run: two\n"
+                "      - name: three\n        if: always()\n        run: |\n          three-a\n          three-b\n"
+                "      - name: four\n        if: github.event_name != 'pull_request' && always()\n        run: four\n"
+                "      - name: five\n        if: ${{ github.event_name != 'pull_request' }}\n        run: five\n"
+                "        env:\n          if: not-a-condition\n"
+                "      - if: matrix.name == 'x' || github.event_name != 'pull_request'\n        run: six\n")
+        steps = workflow_parity.conditioned_steps(workflow_parity.job_blocks(text)["a"])
+        self.assertEqual(steps, [(["one"], False), (["two"], True), (["three-a", "three-b"], False),
+                                 (["four"], True), (["five"], True), (["six"], False)])
+
     def test_unclassified_step_fails(self):
         directory = self.copy(("service-contracts.yml", "      - run: pnpm install --frozen-lockfile\n",
                                "      - run: pnpm install --frozen-lockfile\n      - run: pnpm lint\n"))

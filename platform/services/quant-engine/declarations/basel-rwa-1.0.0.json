@@ -1,0 +1,1537 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-basel-rwa-capital-calculator",
+  "experimentId": "GF-M84",
+  "issue": 196,
+  "producer": {
+    "version": "basel-rwa-1.0.0",
+    "modelVersionId": "basel-rwa-1_0_0",
+    "module": "gefi_quant.basel_rwa",
+    "entry": "gefi_quant.basel_rwa.basel_rwa",
+    "path": "services/quant-engine/gefi_quant/basel_rwa.py",
+    "sha256": "86e27bdb07bc2ad3267942c0aa526e56ba482645ac938ac3dc9377efe1e6dc0e",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "profile": "basel-rwa-2026-12-04",
+      "cases": 8,
+      "referenceChecks": 25,
+      "experimentStatus": "passed",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M84.json",
+        "sha256": "c253c668e72d7c8283519b27762687fe00bdba0685737f3a6e6c929badf24e50"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/basel-rwa-2026-12-04-inputs.json",
+        "sha256": "288b9ea7720b9c24f93b7a18d25642ae2f5a5c36bc70b9b5c802a000ea7ac655"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/basel-rwa-2026-12-04-observed.json",
+        "sha256": "ebcdd269d40018402514d7ac94971ea5a1f651d07e240e16abe2246c8d41ba9c"
+      },
+      "outcomeMeaning": "Eight hand-constructed synthetic cases under an illustrative, unreviewed rule pack reproduce all 25 hand-derived checks (standardised RWA with CCF, collateral and FX haircuts, guarantee substitution, LTV bands, foundation-IRB corporate risk weight, capital bridge and ratios, an unresolved grade, an unauthorised IRB approach and a proof_required block). Arithmetic conformance only: no regulatory compliance, approved rule pack, supervisory acceptance or capital adequacy conclusion.",
+      "execution": "The retained registered outcome is separate from per-call experimentStatus:not_run; the financial lane admits and replays GF-M84 against these producer bytes, and this declaration registers no new attempt.",
+      "separateProducers": [
+        "basel_rwa_controls (basel-rwa-controls-1.0.0, its own declaration) and aggregate_capital (aggregate-capital-1.0.0) are separate modules and versions; this declaration does not cover them."
+      ]
+    }
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "One caller-supplied ISO-style currency code with 0-6 minor digits; every amount is a canonical signed 64-bit integer string of minor units. No FX conversion; the FX haircut only reduces recognised collateral.",
+    "riskWeights": "Decimal strings in [0, 5] (1 = 100%) supplied by the rule pack, held as exact rationals; foundation-IRB risk weight is a binary64 float (riskWeightFloat).",
+    "rates": "CCFs, haircuts, the FX haircut and capital minimums are decimal strings in [0, 1]; IRB LGD, maturity (years), PD floor and scaling factor are decimal strings in [0, 10].",
+    "ead": "eadMinor = on-balance + sum CCF x off-balance, posted to whole minor units.",
+    "capitalRatios": "Exact rationals of capital minor units over total posted RWA minor units."
+  },
+  "horizon": "One reportingDate. The rule pack must be effective on it: effectiveFrom <= reportingDate < effectiveUntil (null = open-ended; effectiveUntil is exclusive). Point-in-time balances only: no projection, no stress path and no comparative scenarios (comparativeScenarios analytical_only). 1-5000 exposures per call.",
+  "rounding": "Standardised RWA is computed exactly (rwaExact) and posted half-even to whole minor units per exposure; EAD is posted half-even. Foundation-IRB RWA is half-even(exact binary value of riskWeightFloat x EAD). Totals and class totals are integer sums of posted rows (allocationResidualMinor is 0). Capital ratios are exact rationals and are not rounded.",
+  "missingValues": "Every input key is required and none defaults; nullable fields are explicit (grade, ltv, guarantee, pd, effectiveUntil). An exposure whose grade, LTV or guarantor grade has no entry in the rule pack is an unresolved classification: excluded from totals, computationStatus incomplete_unresolved_classifications and every capital ratio unavailable, never estimated. Collateral of a type without a haircut is not recognised and listed in dataExceptions. A rule used without a citation in rulePack.references is listed in sourceReferences.missing; nothing is cited on its behalf. A missing CCF for a supplied off-balance type is refused (CCF_MISSING).",
+  "permittedUse": [
+    "Compute illustrative standardised and foundation-IRB RWA, a capital bridge and capital ratios from a caller-supplied, dated rule pack and synthetic or permitted research exposures, with every rule used and its citation listed, for review by qualified staff. Not regulatory reporting, not a supervisory submission and not evidence of compliance."
+  ],
+  "limitations": [
+    "The engine holds no regulatory parameters: every weight, CCF, haircut, IRB setting and minimum comes from the caller's rule pack. regulatoryStatus is always rule_pack_supplied_not_reviewed; the registered study used an illustrative pack with unreviewed citations, and no rule pack has been approved or reviewed for any jurisdiction.",
+    "Scope of this version: standardised sovereign, bank, corporate, regulatory retail and residential mortgage classes; financial collateral under the comprehensive approach with He = 0; guarantee substitution only when beneficial; foundation IRB for corporates only, with an explicit approval and no collateral, guarantee, LTV or default. Advanced IRB, securitisation, CVA, market and operational risk, output floors, buffers and large-exposure rules are not modelled.",
+    "Approach approvals are caller-declared records; nothing here verifies a supervisory authorisation.",
+    "Foundation-IRB risk weights use binary64 float arithmetic (math.exp, math.log, statistics.NormalDist); results are reproducible to the registered 1e-12 tolerance, not bit-identical across platforms.",
+    "This version does not sign-check capital components, deductions or guarantee coverage: negative values are computed as supplied. basel-rwa-controls-1.0.0 is the separate version that adds those controls.",
+    "JSON Schema validates structure; the producer additionally requires an effective rule pack, a last open-ended LTV band with the others strictly increasing, unique exposure ids, a CCF for every off-balance type, an approval for every IRB exposure class, and signed 64-bit amounts. A rule pack with more than one null maxLtv is outside the declared schema; the producer then fails with an unmapped TypeError instead of LTV_BANDS.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry, registry version or complete-workload proof is provided by this declaration."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY instead of a result.",
+    "modelCodes": [
+      "APPROACH_NOT_AUTHORISED",
+      "APPROVAL_SCOPE_UNSUPPORTED",
+      "CCF_MISSING",
+      "COLLATERAL_TERMS",
+      "DUPLICATE_EXPOSURE",
+      "EXPOSURE_LIMIT",
+      "EXPOSURE_TERMS",
+      "GUARANTOR_CLASS",
+      "IRB_SCOPE_UNSUPPORTED",
+      "LTV_BANDS",
+      "LTV_NOT_APPLICABLE",
+      "PARAMETER_RANGE",
+      "PD_RANGE",
+      "REFERENCES",
+      "RULE_PACK_NOT_EFFECTIVE",
+      "SA_CLASSES",
+      "SA_HAS_NO_PD",
+      "SA_TABLE"
+    ],
+    "sharedCodes": [
+      "INPUT_FIELDS",
+      "INVALID_ID",
+      "INVALID_DECIMAL",
+      "DECIMAL_RANGE",
+      "INVALID_DATE",
+      "INVALID_AMOUNT",
+      "AMOUNT_RANGE",
+      "NEGATIVE_DOMAIN",
+      "INVALID_INTEGER",
+      "INVALID_CURRENCY",
+      "ASSURANCE_POLICY",
+      "INVALID_JSON_INPUT"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "gid": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$",
+        "$comment": "signed 64-bit integer minor units"
+      },
+      "nonnegativeMoney": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "decimal": {
+        "type": "string",
+        "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+      },
+      "unitRate": {
+        "type": "string",
+        "pattern": "^(?:0(?:\\.[0-9]{1,12})?|1(?:\\.0{1,12})?)$",
+        "$comment": "decimal in [0, 1]"
+      },
+      "weight": {
+        "type": "string",
+        "pattern": "^(?:[0-4](?:\\.[0-9]{1,12})?|5(?:\\.0{1,12})?)$",
+        "$comment": "decimal in [0, 5]"
+      },
+      "irbParameter": {
+        "type": "string",
+        "pattern": "^(?:[0-9](?:\\.[0-9]{1,12})?|10(?:\\.0{1,12})?)$",
+        "$comment": "decimal in [0, 10]"
+      },
+      "pd": {
+        "type": "string",
+        "pattern": "^0\\.(?=[0-9]*[1-9])[0-9]{1,12}$",
+        "$comment": "decimal in (0, 1)"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "signedRatio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "integerString": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "approvals",
+      "capital",
+      "currency",
+      "exposures",
+      "minorDigits",
+      "reportingDate",
+      "requestedAssurance",
+      "rulePack"
+    ],
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "reportingDate": {
+        "$ref": "#/$defs/date"
+      },
+      "rulePack": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "capitalMinimums",
+          "ccf",
+          "collateralHaircuts",
+          "defaultedRiskWeight",
+          "effectiveFrom",
+          "effectiveUntil",
+          "fxHaircut",
+          "id",
+          "irbFoundationCorporate",
+          "jurisdiction",
+          "ltvBands",
+          "references",
+          "saRiskWeights",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/gid"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "jurisdiction": {
+            "$ref": "#/$defs/gid"
+          },
+          "effectiveFrom": {
+            "$ref": "#/$defs/date"
+          },
+          "effectiveUntil": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "references": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          },
+          "saRiskWeights": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "sovereign",
+                "bank",
+                "corporate",
+                "retail_regulatory",
+                "residential_mortgage"
+              ]
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/weight"
+              },
+              "minProperties": 1
+            }
+          },
+          "ltvBands": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "maxLtv",
+                "riskWeight"
+              ],
+              "properties": {
+                "maxLtv": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/weight"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "riskWeight": {
+                  "$ref": "#/$defs/weight"
+                }
+              }
+            },
+            "contains": {
+              "properties": {
+                "maxLtv": {
+                  "type": "null"
+                }
+              }
+            },
+            "minContains": 1,
+            "maxContains": 1,
+            "$comment": "exactly one open-ended band (maxLtv null); the producer requires it last and the others strictly increasing"
+          },
+          "defaultedRiskWeight": {
+            "$ref": "#/$defs/weight"
+          },
+          "ccf": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/unitRate"
+            }
+          },
+          "collateralHaircuts": {
+            "type": "object",
+            "propertyNames": {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/unitRate"
+            }
+          },
+          "fxHaircut": {
+            "$ref": "#/$defs/unitRate"
+          },
+          "irbFoundationCorporate": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "lgdSeniorUnsecured",
+              "maturityYears",
+              "pdFloor",
+              "scalingFactor"
+            ],
+            "properties": {
+              "lgdSeniorUnsecured": {
+                "$ref": "#/$defs/irbParameter"
+              },
+              "maturityYears": {
+                "$ref": "#/$defs/irbParameter"
+              },
+              "pdFloor": {
+                "$ref": "#/$defs/irbParameter"
+              },
+              "scalingFactor": {
+                "$ref": "#/$defs/irbParameter"
+              }
+            }
+          },
+          "capitalMinimums": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cet1",
+              "tier1",
+              "total"
+            ],
+            "properties": {
+              "cet1": {
+                "$ref": "#/$defs/unitRate"
+              },
+              "tier1": {
+                "$ref": "#/$defs/unitRate"
+              },
+              "total": {
+                "$ref": "#/$defs/unitRate"
+              }
+            }
+          }
+        }
+      },
+      "approvals": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "approach",
+            "approvalId",
+            "exposureClass"
+          ],
+          "properties": {
+            "approach": {
+              "const": "irb_foundation"
+            },
+            "exposureClass": {
+              "const": "corporate"
+            },
+            "approvalId": {
+              "$ref": "#/$defs/gid"
+            }
+          }
+        }
+      },
+      "exposures": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 5000,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "approach",
+            "collateral",
+            "defaulted",
+            "exposureClass",
+            "grade",
+            "guarantee",
+            "id",
+            "ltv",
+            "offBalance",
+            "onBalanceMinor",
+            "pd"
+          ],
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/gid"
+            },
+            "exposureClass": {
+              "enum": [
+                "sovereign",
+                "bank",
+                "corporate",
+                "retail_regulatory",
+                "residential_mortgage"
+              ]
+            },
+            "approach": {
+              "enum": [
+                "sa",
+                "irb_foundation"
+              ]
+            },
+            "grade": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "ltv": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/decimal"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "defaulted": {
+              "type": "boolean"
+            },
+            "onBalanceMinor": {
+              "$ref": "#/$defs/nonnegativeMoney"
+            },
+            "offBalance": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "amountMinor",
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "amountMinor": {
+                    "$ref": "#/$defs/nonnegativeMoney"
+                  }
+                }
+              }
+            },
+            "collateral": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "currencyMismatch",
+                  "type",
+                  "valueMinor"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "valueMinor": {
+                    "$ref": "#/$defs/nonnegativeMoney"
+                  },
+                  "currencyMismatch": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            },
+            "guarantee": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "coveredMinor",
+                    "guarantorClass",
+                    "guarantorGrade"
+                  ],
+                  "properties": {
+                    "guarantorClass": {
+                      "enum": [
+                        "sovereign",
+                        "bank",
+                        "corporate"
+                      ]
+                    },
+                    "guarantorGrade": {},
+                    "coveredMinor": {
+                      "$ref": "#/$defs/money"
+                    }
+                  }
+                }
+              ]
+            },
+            "pd": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "approach": {
+                    "const": "irb_foundation"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "pd": {
+                    "$ref": "#/$defs/pd"
+                  },
+                  "collateral": {
+                    "maxItems": 0
+                  },
+                  "guarantee": {
+                    "type": "null"
+                  },
+                  "ltv": {
+                    "type": "null"
+                  },
+                  "defaulted": {
+                    "const": false
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "pd": {
+                    "type": "null"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "approach": {
+                    "const": "sa"
+                  },
+                  "defaulted": {
+                    "const": false
+                  },
+                  "exposureClass": {
+                    "not": {
+                      "const": "residential_mortgage"
+                    }
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "ltv": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "capital": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "at1Minor",
+          "cet1GrossMinor",
+          "deductions",
+          "tier2Minor"
+        ],
+        "properties": {
+          "cet1GrossMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "at1Minor": {
+            "$ref": "#/$defs/money"
+          },
+          "tier2Minor": {
+            "$ref": "#/$defs/money"
+          },
+          "deductions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "amountMinor",
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/gid"
+                },
+                "amountMinor": {
+                  "$ref": "#/$defs/money"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "gid": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$",
+        "$comment": "signed 64-bit integer minor units"
+      },
+      "nonnegativeMoney": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "decimal": {
+        "type": "string",
+        "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+      },
+      "unitRate": {
+        "type": "string",
+        "pattern": "^(?:0(?:\\.[0-9]{1,12})?|1(?:\\.0{1,12})?)$",
+        "$comment": "decimal in [0, 1]"
+      },
+      "weight": {
+        "type": "string",
+        "pattern": "^(?:[0-4](?:\\.[0-9]{1,12})?|5(?:\\.0{1,12})?)$",
+        "$comment": "decimal in [0, 5]"
+      },
+      "irbParameter": {
+        "type": "string",
+        "pattern": "^(?:[0-9](?:\\.[0-9]{1,12})?|10(?:\\.0{1,12})?)$",
+        "$comment": "decimal in [0, 10]"
+      },
+      "pd": {
+        "type": "string",
+        "pattern": "^0\\.(?=[0-9]*[1-9])[0-9]{1,12}$",
+        "$comment": "decimal in (0, 1)"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "signedRatio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "integerString": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "allocationResidualMinor",
+          "approachAuthorisations",
+          "assurance",
+          "capitalBridgeMinor",
+          "capitalRatios",
+          "comparativeScenarios",
+          "computationStatus",
+          "configurationSha256",
+          "currency",
+          "dataExceptions",
+          "experimentStatus",
+          "exposures",
+          "minorDigits",
+          "model",
+          "modelVersion",
+          "regulatoryStatus",
+          "rulePack",
+          "rwaByClassMinor",
+          "sourceIdentityStatus",
+          "sourceReferences",
+          "totalRwaMinor",
+          "unresolvedClassifications"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M84"
+          },
+          "modelVersion": {
+            "const": "basel-rwa-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "enum": [
+              "computed",
+              "incomplete_unresolved_classifications"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "rulePack": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "effectiveFrom",
+              "effectiveUntil",
+              "id",
+              "jurisdiction",
+              "sha256",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/gid"
+              },
+              "version": {
+                "type": "string"
+              },
+              "jurisdiction": {
+                "$ref": "#/$defs/gid"
+              },
+              "sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "effectiveFrom": {
+                "$ref": "#/$defs/date"
+              },
+              "effectiveUntil": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "exposures": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "approach",
+                    "coveredByGuarantee",
+                    "eadMinor",
+                    "exposureAfterCollateral",
+                    "exposureClass",
+                    "guarantorRiskWeight",
+                    "id",
+                    "obligorRiskWeight",
+                    "rwaExact",
+                    "rwaMinor"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/gid"
+                    },
+                    "exposureClass": {
+                      "enum": [
+                        "sovereign",
+                        "bank",
+                        "corporate",
+                        "retail_regulatory",
+                        "residential_mortgage"
+                      ]
+                    },
+                    "approach": {
+                      "const": "sa"
+                    },
+                    "eadMinor": {
+                      "$ref": "#/$defs/nonnegativeMoney"
+                    },
+                    "exposureAfterCollateral": {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    "coveredByGuarantee": {
+                      "$ref": "#/$defs/signedRatio"
+                    },
+                    "obligorRiskWeight": {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    "guarantorRiskWeight": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/$defs/ratio"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "rwaExact": {
+                      "$ref": "#/$defs/signedRatio"
+                    },
+                    "rwaMinor": {
+                      "$ref": "#/$defs/integerString"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "approach",
+                    "arithmetic",
+                    "eadMinor",
+                    "exposureClass",
+                    "id",
+                    "pdUsed",
+                    "riskWeightFloat",
+                    "rwaMinor"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/gid"
+                    },
+                    "exposureClass": {
+                      "const": "corporate"
+                    },
+                    "approach": {
+                      "const": "irb_foundation"
+                    },
+                    "eadMinor": {
+                      "$ref": "#/$defs/nonnegativeMoney"
+                    },
+                    "pdUsed": {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    "riskWeightFloat": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "rwaMinor": {
+                      "$ref": "#/$defs/integerString"
+                    },
+                    "arithmetic": {
+                      "const": "float_normal_cdf"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "rwaByClassMinor": {
+            "type": "object",
+            "propertyNames": {
+              "enum": [
+                "sovereign",
+                "bank",
+                "corporate",
+                "retail_regulatory",
+                "residential_mortgage"
+              ]
+            },
+            "additionalProperties": {
+              "$ref": "#/$defs/integerString"
+            }
+          },
+          "totalRwaMinor": {
+            "$ref": "#/$defs/integerString"
+          },
+          "allocationResidualMinor": {
+            "const": "0"
+          },
+          "unresolvedClassifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "exposureClass",
+                "exposureId",
+                "reason"
+              ],
+              "properties": {
+                "exposureId": {
+                  "$ref": "#/$defs/gid"
+                },
+                "exposureClass": {
+                  "enum": [
+                    "sovereign",
+                    "bank",
+                    "corporate",
+                    "retail_regulatory",
+                    "residential_mortgage"
+                  ]
+                },
+                "reason": {
+                  "enum": [
+                    "ltv_missing",
+                    "grade_not_in_rule_pack",
+                    "guarantor_grade_not_in_rule_pack"
+                  ]
+                }
+              }
+            }
+          },
+          "dataExceptions": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "exposureId",
+                    "type"
+                  ],
+                  "properties": {
+                    "exposureId": {
+                      "$ref": "#/$defs/gid"
+                    },
+                    "code": {
+                      "const": "INELIGIBLE_COLLATERAL_NOT_RECOGNISED"
+                    },
+                    "type": {
+                      "type": "string"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "exposureId"
+                  ],
+                  "properties": {
+                    "exposureId": {
+                      "$ref": "#/$defs/gid"
+                    },
+                    "code": {
+                      "const": "GUARANTEE_NOT_BENEFICIAL"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "capitalBridgeMinor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at1",
+              "cet1",
+              "cet1Gross",
+              "deductions",
+              "tier1",
+              "tier2",
+              "total"
+            ],
+            "properties": {
+              "cet1Gross": {
+                "$ref": "#/$defs/integerString"
+              },
+              "deductions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "amountMinor",
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/gid"
+                    },
+                    "amountMinor": {
+                      "$ref": "#/$defs/integerString"
+                    }
+                  }
+                }
+              },
+              "cet1": {
+                "$ref": "#/$defs/integerString"
+              },
+              "at1": {
+                "$ref": "#/$defs/integerString"
+              },
+              "tier1": {
+                "$ref": "#/$defs/integerString"
+              },
+              "tier2": {
+                "$ref": "#/$defs/integerString"
+              },
+              "total": {
+                "$ref": "#/$defs/integerString"
+              }
+            }
+          },
+          "capitalRatios": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "cet1",
+              "tier1",
+              "total"
+            ],
+            "properties": {
+              "cet1": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "reason",
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "reason": {
+                        "enum": [
+                          "unresolved_classifications",
+                          "zero_rwa"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "denominatorRwaMinor",
+                      "meetsMinimum",
+                      "minimum",
+                      "numeratorMinor",
+                      "ratio",
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "computed"
+                      },
+                      "numeratorMinor": {
+                        "$ref": "#/$defs/integerString"
+                      },
+                      "denominatorRwaMinor": {
+                        "type": "string",
+                        "pattern": "^-?[1-9][0-9]*$"
+                      },
+                      "ratio": {
+                        "$ref": "#/$defs/signedRatio"
+                      },
+                      "minimum": {
+                        "$ref": "#/$defs/ratio"
+                      },
+                      "meetsMinimum": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              },
+              "tier1": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "reason",
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "reason": {
+                        "enum": [
+                          "unresolved_classifications",
+                          "zero_rwa"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "denominatorRwaMinor",
+                      "meetsMinimum",
+                      "minimum",
+                      "numeratorMinor",
+                      "ratio",
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "computed"
+                      },
+                      "numeratorMinor": {
+                        "$ref": "#/$defs/integerString"
+                      },
+                      "denominatorRwaMinor": {
+                        "type": "string",
+                        "pattern": "^-?[1-9][0-9]*$"
+                      },
+                      "ratio": {
+                        "$ref": "#/$defs/signedRatio"
+                      },
+                      "minimum": {
+                        "$ref": "#/$defs/ratio"
+                      },
+                      "meetsMinimum": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              },
+              "total": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "reason",
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "reason": {
+                        "enum": [
+                          "unresolved_classifications",
+                          "zero_rwa"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "denominatorRwaMinor",
+                      "meetsMinimum",
+                      "minimum",
+                      "numeratorMinor",
+                      "ratio",
+                      "status"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "computed"
+                      },
+                      "numeratorMinor": {
+                        "$ref": "#/$defs/integerString"
+                      },
+                      "denominatorRwaMinor": {
+                        "type": "string",
+                        "pattern": "^-?[1-9][0-9]*$"
+                      },
+                      "ratio": {
+                        "$ref": "#/$defs/signedRatio"
+                      },
+                      "minimum": {
+                        "$ref": "#/$defs/ratio"
+                      },
+                      "meetsMinimum": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "sourceReferences": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "citations",
+              "completeness",
+              "missing",
+              "rulesUsed"
+            ],
+            "properties": {
+              "rulesUsed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "missing": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "completeness": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "citations": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "approachAuthorisations": {
+            "type": "array",
+            "maxItems": 1,
+            "items": {
+              "const": "irb_foundation:corporate"
+            }
+          },
+          "regulatoryStatus": {
+            "const": "rule_pack_supplied_not_reviewed"
+          },
+          "comparativeScenarios": {
+            "const": "analytical_only"
+          }
+        },
+        "if": {
+          "properties": {
+            "computationStatus": {
+              "const": "computed"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "unresolvedClassifications": {
+              "maxItems": 0
+            },
+            "capitalRatios": {
+              "additionalProperties": true,
+              "properties": {
+                "cet1": {
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "reason"
+                      ],
+                      "properties": {
+                        "reason": {
+                          "const": "zero_rwa"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "tier1": {
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "reason"
+                      ],
+                      "properties": {
+                        "reason": {
+                          "const": "zero_rwa"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "total": {
+                  "oneOf": [
+                    {
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "reason"
+                      ],
+                      "properties": {
+                        "reason": {
+                          "const": "zero_rwa"
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "unresolvedClassifications": {
+              "minItems": 1
+            },
+            "capitalRatios": {
+              "properties": {
+                "cet1": {
+                  "properties": {
+                    "status": {
+                      "const": "unavailable"
+                    },
+                    "reason": {
+                      "const": "unresolved_classifications"
+                    }
+                  }
+                },
+                "tier1": {
+                  "properties": {
+                    "status": {
+                      "const": "unavailable"
+                    },
+                    "reason": {
+                      "const": "unresolved_classifications"
+                    }
+                  }
+                },
+                "total": {
+                  "properties": {
+                    "status": {
+                      "const": "unavailable"
+                    },
+                    "reason": {
+                      "const": "unresolved_classifications"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assurance",
+          "code",
+          "computationStatus",
+          "configurationSha256",
+          "experimentStatus",
+          "model",
+          "modelVersion",
+          "sourceIdentityStatus"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M84"
+          },
+          "modelVersion": {
+            "const": "basel-rwa-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

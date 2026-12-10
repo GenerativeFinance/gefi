@@ -1,0 +1,108 @@
+{
+  "admission": "not_admitted_here",
+  "experimentId": "GF-M06",
+  "forAdmissionOwner": [
+    "declare the dataset snapshot from the regenerated loans",
+    "declare holdout kind cohorts with the three rules above and the training cutoff",
+    "admit final attempt 1 as inconclusive; no refit or rescoring"
+  ],
+  "holdoutScoring": "not_run",
+  "id": "gfm06-research-handoff-1",
+  "issue": 119,
+  "modelExecution": "not_run",
+  "rederivedStatus": "inconclusive",
+  "retained": {
+    "archivedScoresSha256": "c8f1853f6b90c04682ed008fe902502bea1bb33b4e96cfc20e0f8e17edfdc95a",
+    "attempt": 1,
+    "dataset": {
+      "generator": "synthetic-loan-dgp-1.0.0",
+      "loans": 29400,
+      "seed": 119,
+      "sha256": "8d919090d0b65414e843a09ddb6eb1d38ba3ff987d1eb7cb2ecf009af6dfa3a4"
+    },
+    "evidenceContractSha256": "ddb3346397d835e1cd2eec46f193788b27345f5254926abdb70ed2f58c7c559e",
+    "protocolSha256": "a9e2e0533af376fdb480bbce7f47b694f08555a9b92763496866b2231b361f5e",
+    "registeredStatus": "inconclusive",
+    "reportSha256": "ceab0b7fb1afd20da939054944e6eb0287ba44d39cf5bd957106c82a138dad59"
+  },
+  "scope": "model_local_readback_for_shared_research_admission",
+  "split": {
+    "cohorts": [
+      {
+        "defaults": 605,
+        "id": "heldOutLenders",
+        "lenders": [
+          "lender-08",
+          "lender-09",
+          "lender-10"
+        ],
+        "memberCount": 4843,
+        "membersSha256": "3fd1c5aaefece16b356c5f80ce06e62444a2cd421310a0c167274437a1331ed2",
+        "originated": [
+          "2027-01-01",
+          "2029-12-31"
+        ],
+        "rule": "entity"
+      },
+      {
+        "defaults": 354,
+        "id": "heldOutLendersLater",
+        "lenders": [
+          "lender-08",
+          "lender-09",
+          "lender-10"
+        ],
+        "memberCount": 2428,
+        "membersSha256": "fbb27acd5ddb1a9f666638ad5d9cbbccb700661c15f01d5939da29472aaba373",
+        "originated": [
+          "2030-01-01",
+          "2031-06-30"
+        ],
+        "rule": "entity_and_time"
+      },
+      {
+        "defaults": 784,
+        "id": "laterOrigination",
+        "lenders": [
+          "lender-01",
+          "lender-02",
+          "lender-03",
+          "lender-04",
+          "lender-05",
+          "lender-06",
+          "lender-07"
+        ],
+        "memberCount": 5760,
+        "membersSha256": "889e3774a6c1247a982259f75c75da67055a7bb0a318681d7976fc2f1c00675f",
+        "originated": [
+          "2030-01-01",
+          "2031-06-30"
+        ],
+        "rule": "time"
+      }
+    ],
+    "cutoff": "2029-12-31",
+    "entities": {
+      "entity": "lender",
+      "lenders": 10,
+      "mapSha256": "3514f2f4559e9cb67537dd2035bad7e02a48a27e660720caebff1791d2e909c4"
+    },
+    "train": {
+      "memberCount": 11481,
+      "membersSha256": "10dd8fcd9ae551b10cdb9921e241605349ece55bb134dde12a684c2c85538195"
+    },
+    "trainingLenders": [
+      "lender-01",
+      "lender-02",
+      "lender-03",
+      "lender-04",
+      "lender-05",
+      "lender-06",
+      "lender-07"
+    ]
+  },
+  "unresolvedCriteria": [
+    "ten-percent-band-held-out-lenders",
+    "ten-percent-band-later"
+  ]
+}
