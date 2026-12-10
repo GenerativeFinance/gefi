@@ -11,16 +11,27 @@ latest-attempt jobs, and reports, in minutes:
 
 Percentiles are nearest-rank. Billing (`/timing`) is not used: it reports 0 ms for these runs.
 
+Each GET is retried, within a hard cap, on transient failures: 5xx, network errors and timeouts get exponential
+backoff (a body cut off mid-transfer counts as a network error). GitHub's primary and secondary rate-limit responses (403/429) wait for `retry-after`, then
+`x-ratelimit-reset`, then at least a minute. A wait longer than the cap raises instead of sleeping, so the limit is
+never bypassed. Every other 4xx is fatal at once.
+
+Runs are listed without the API's `status=completed` filter and kept when `status == "completed"`. The filtered list
+has been seen to omit completed runs that the unfiltered list returns (#968).
+
 `--save FILE` keeps the fetched runs and jobs; `--from FILE` recomputes from such a file with no network, so a
 posted baseline can be reproduced exactly. Stdlib only.
 """
 import argparse
 from datetime import datetime, timezone
+import http.client
 import json
 import math
 import os
 from pathlib import Path
 import sys
+import time
+import urllib.error
 import urllib.request
 
 WORKFLOWS = ("platform-ci.yml", "dependency-security.yml", "platform-dependency-security.yml", "platform-docker.yml",
@@ -28,6 +39,9 @@ WORKFLOWS = ("platform-ci.yml", "dependency-security.yml", "platform-dependency-
 EVENTS = ("pull_request", "push")
 REQUIRED = "Platform / Required"
 API = "https://api.github.com"
+ATTEMPTS = 5            # total tries per GET
+MAX_WAIT = 900          # seconds; a single required wait above this raises instead of sleeping
+TRANSIENT = {500, 502, 503, 504}
 
 
 def parse(stamp):
@@ -87,11 +101,50 @@ def baseline(data):
     return {workflow: {event: summarize(runs) for event, runs in events.items()} for workflow, events in data["workflows"].items()}
 
 
-def _get(path, token):
+def _rate_limit_wait(error, now):
+    """Seconds GitHub asks us to wait for a 403/429 rate-limit response, or None if it is not one."""
+    if error.code not in (403, 429):
+        return None
+    headers = error.headers or {}
+    retry_after = headers.get("retry-after")
+    if retry_after is not None:
+        try:
+            return max(0.0, float(retry_after))
+        except ValueError:
+            pass
+    if headers.get("x-ratelimit-remaining") == "0" and headers.get("x-ratelimit-reset"):
+        return max(0.0, float(headers["x-ratelimit-reset"]) - now)
+    try:
+        body = error.read().decode("utf-8", "replace").lower()
+    except Exception:  # noqa: BLE001 - an unreadable body is simply not a rate-limit signal
+        body = ""
+    return 60.0 if "rate limit" in body else None
+
+
+def _get(path, token, opener=urllib.request.urlopen, sleep=time.sleep, clock=time.time, attempts=ATTEMPTS, max_wait=MAX_WAIT):
     request = urllib.request.Request(API + path, headers={"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
                                                          **({"Authorization": f"Bearer {token}"} if token else {})})
-    with urllib.request.urlopen(request, timeout=60) as response:
-        return json.load(response)
+    for attempt in range(1, attempts + 1):
+        try:
+            with opener(request, timeout=60) as response:
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            wait = _rate_limit_wait(error, clock())
+            if wait is None:
+                if error.code not in TRANSIENT:
+                    raise
+                wait = 2 ** (attempt - 1)
+            elif wait > max_wait:
+                raise
+            if attempt == attempts:
+                raise
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.IncompleteRead):
+            if attempt == attempts:
+                raise
+            wait = 2 ** (attempt - 1)
+        print(f"retry {attempt}/{attempts - 1} in {wait:.0f}s: {path}", file=sys.stderr)
+        sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def fetch(repo, count, token, get=_get):
@@ -100,13 +153,16 @@ def fetch(repo, count, token, get=_get):
     for workflow in WORKFLOWS:
         data["workflows"][workflow] = {}
         for event in EVENTS:
-            runs, page = [], 1
+            runs, seen, page = [], set(), 1
             while len(runs) < count:
-                batch = get(f"/repos/{repo}/actions/workflows/{workflow}/runs?event={event}&status=completed&per_page=100&page={page}", token)
+                batch = get(f"/repos/{repo}/actions/workflows/{workflow}/runs?event={event}&per_page=100&page={page}", token)
                 items = batch.get("workflow_runs", [])
                 if not items:
                     break
-                runs.extend(items)
+                for item in items:  # completed only; page drift can repeat a run on the next page
+                    if item.get("status") == "completed" and item["id"] not in seen:
+                        seen.add(item["id"])
+                        runs.append(item)
                 page += 1
             kept = []
             for run in runs[:count]:
