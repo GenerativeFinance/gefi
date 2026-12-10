@@ -38,6 +38,12 @@ try {
     assert.equal(await page.getByTestId("class-strategy_backtesting").getByRole("link").count(), 0, "open PRs are not linked");
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no horizontal overflow at ${width}`);
     await page.screenshot({ path: `${shots}/model-classes-${width}.png`, fullPage: true });
+    // A bookmarked class link opens on that class, including the class with no recorded study.
+    await page.goto(base + "/evaluation/model-classes#class-strategy_backtesting");
+    const backtests = page.getByRole("heading", { level: 3, name: /Strategy backtesting/ });
+    await backtests.waitFor();
+    assert.ok(await backtests.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight; }), `class deep link in view at ${width}`);
+    assert.ok(await page.getByTestId("class-strategy_backtesting-empty").isVisible(), `empty class note visible at ${width}`);
 
     // Keyboard order follows the classes: each study's result link, then its protocol file.
     const order = [];
