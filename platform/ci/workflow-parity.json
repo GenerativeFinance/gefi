@@ -23,7 +23,9 @@
     {"workflow": "service-contracts.yml", "job": "contracts", "match": "cargo test --locked --manifest-path services/zk-verifier/Cargo.toml",
      "class": "duplicate", "assertion": "exit", "runtimes": ["rust"], "canonical": [["rust", "zk-verifier-tests"]]},
     {"workflow": "service-contracts.yml", "job": "contracts", "match": "cargo build --locked --manifest-path services/zk-verifier/Cargo.toml",
-     "class": "duplicate", "assertion": "exit", "runtimes": ["rust"], "canonical": [["contracts", "verifier-build"]]},
+     "class": "duplicate", "assertion": "exit", "runtimes": ["rust"], "canonical": [["contracts", "verifier-build"]],
+     "requiredBy": ["vitest run src/zk-verifier.integration.test.ts"],
+     "note": "builds target/debug/gefi-zk-verifier, which the live TypeScript-to-Rust step starts"},
     {"workflow": "service-contracts.yml", "job": "contracts", "match": "vitest run src/zk-verifier.integration.test.ts",
      "class": "duplicate", "assertion": "exit", "runtimes": ["node"], "canonical": [["contracts", "live-typescript-rust"]]},
 
@@ -59,9 +61,11 @@
 
     {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "pnpm install --frozen-lockfile", "class": "setup"},
     {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "pnpm --filter @gefi/api typecheck",
-     "class": "duplicate", "assertion": "exit", "runtimes": ["node"], "canonical": [["typescript", "typescript-typecheck"]]},
+     "class": "duplicate", "assertion": "exit", "runtimes": ["node"], "canonical": [["typescript", "typescript-typecheck"]],
+     "note": "skipped on pull_request only; main pushes and dispatches keep it as coverage independent of cancellable canonical main runs"},
     {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "pnpm --filter @gefi/api test", "exact": true,
-     "class": "duplicate", "assertion": "exit", "runtimes": ["node"], "canonical": [["typescript", "typescript-api"]]},
+     "class": "duplicate", "assertion": "exit", "runtimes": ["node"], "canonical": [["typescript", "typescript-api"]],
+     "note": "skipped on pull_request only; main pushes and dispatches keep it as coverage independent of cancellable canonical main runs"},
     {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "pnpm --filter @gefi/web test:runtime", "class": "unique"},
     {"workflow": "platform-docker.yml", "job": "demo-stack", "match": "python3 platform/scripts/docker-smoke.py", "class": "unique",
      "note": "#963 merged (#997): Platform / Containers runs this smoke as container-smoke only when a changed path reaches a Docker context, so it is not an unconditional equivalent; keep this row unique until a removal decision under #968 names the condition"}
