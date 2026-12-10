@@ -457,7 +457,10 @@ export function AuthorizedCashReview() {
         return;
       }
       setProjectId(""); setVersionId(""); setExactCash(null); setActivations(null); setRecovery(null);
-      return setMessage(projectId ? `Project ${projectId} is no longer among your authorized projects.` : "");
+      setMessage(projectId ? `Project ${projectId} is no longer among your authorized projects.` : "");
+      // The recovery control is removed with the alert: keep keyboard focus on the project choice it offered.
+      projectPicker.current?.focus();
+      return;
     }
     if (recovery.kind === "stale_review") { setReview(null); setRecovery(null); return; }
     if (recovery.kind === "integrity" && run) return openRun(run.runId);
