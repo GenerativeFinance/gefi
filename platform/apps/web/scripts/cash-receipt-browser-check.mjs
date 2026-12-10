@@ -147,6 +147,77 @@ try {
       .count(),
     0,
   );
+  // GF-P12: clearing forgets the selection and everything derived from it, and the same file can be chosen again.
+  for (const width of [1440, 1024, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/reports/cash-receipt");
+    const area = page.getByRole("region", { name: "Local cash receipt inspection" });
+    const record = area.getByLabel("Cash run record");
+    const output = area.getByLabel("Cash output artifact");
+    const inspect = area.getByRole("button", { name: "Inspect selected files" });
+    const clearAll = area.getByRole("button", { name: "Clear selected files and results" });
+    const cleared = page.getByTestId("receipt-cleared");
+    const matched = area.getByRole("heading", { name: "Files match the supplied receipt" });
+    const rows = area.locator("tbody tr");
+    const exportButton = area.getByRole("button", { name: "Download matched artifact bytes" });
+    const value = (input) => input.evaluate((node) => [node.value, node.files.length]);
+    assert.equal(await clearAll.count(), 0);
+
+    // A stale mismatch error is cleared with the files, by keyboard.
+    await record.setInputFiles(fixture("baseline-run"));
+    await output.setInputFiles(fixture("alternate-artifact"));
+    await inspect.click();
+    const mismatch = area.getByRole("alert").filter({ hasText: /Artifact (byte length|SHA-256) differs/ });
+    await mismatch.waitFor();
+    await clearAll.focus();
+    await page.keyboard.press("Enter");
+    await cleared.filter({ hasText: "Cleared both selected files and the inspection results." }).waitFor();
+    assert.equal(await area.getByRole("alert").count(), 0);
+    assert.deepEqual(await value(record), ["", 0]);
+    assert.deepEqual(await value(output), ["", 0]);
+    assert.equal(await record.evaluate((node) => node === document.activeElement), true);
+    assert.equal(await clearAll.count(), 0);
+    assert.equal(await area.getByRole("button", { name: /^Remove / }).count(), 0);
+
+    // The same files can be chosen again and inspected afresh; the status message goes away.
+    await record.setInputFiles(fixture("baseline-run"));
+    assert.equal(await cleared.textContent(), "");
+    await output.setInputFiles(fixture("baseline-artifact"));
+    await inspect.focus();
+    await page.keyboard.press("Enter");
+    await matched.waitFor();
+    assert.equal(await rows.count(), 24);
+
+    // Removing only the artifact drops the preview and export but keeps the run.
+    const removeArtifact = area.getByRole("button", { name: "Remove baseline-artifact.json (selected output artifact)" });
+    await removeArtifact.focus();
+    await page.keyboard.press("Space");
+    await cleared.filter({ hasText: "Cleared the selected cash output artifact and the inspection results." }).waitFor();
+    assert.equal(await matched.count(), 0);
+    assert.equal(await rows.count(), 0);
+    assert.equal(await exportButton.count(), 0);
+    assert.deepEqual(await value(output), ["", 0]);
+    assert.equal((await value(record))[1], 1);
+    assert.equal(await output.evaluate((node) => node === document.activeElement), true);
+    await area.getByText("Selected: baseline-run.json").waitFor();
+    await inspect.click();
+    await area.getByRole("alert").filter({ hasText: "Choose the output artifact" }).waitFor();
+
+    // Reselecting the same artifact clears that error and matches again.
+    await output.setInputFiles(fixture("baseline-artifact"));
+    assert.equal(await area.getByRole("alert").count(), 0);
+    await inspect.click();
+    await matched.waitFor();
+
+    // Removing the run keeps the artifact selected and returns focus to the run input.
+    await area.getByRole("button", { name: "Remove baseline-run.json (selected run record)" }).click();
+    assert.equal(await matched.count(), 0);
+    assert.deepEqual(await value(record), ["", 0]);
+    assert.equal((await value(output))[1], 1);
+    assert.equal(await record.evaluate((node) => node === document.activeElement), true);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `overflow at ${width}`);
+  }
+
   assert.deepEqual(errors, []);
   console.log(
     JSON.stringify({
@@ -167,6 +238,9 @@ try {
         "byte-identical download",
         "export retry",
         "late result after cancel",
+        "clear both files and stale error by keyboard",
+        "same file reselected after clear",
+        "remove artifact only, then run only",
       ],
       errors,
     }),

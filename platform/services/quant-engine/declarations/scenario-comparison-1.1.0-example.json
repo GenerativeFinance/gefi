@@ -1,0 +1,510 @@
+{
+  "input": {
+    "attributionMetric": "cet1_ratio",
+    "baseline": {
+      "contributors": null,
+      "currency": "EUR",
+      "horizonMonths": 12,
+      "numericalSemanticsId": "stress-semantics-v3",
+      "period": {
+        "end": "2026-12-31",
+        "start": "2026-01-01"
+      },
+      "results": [
+        {
+          "metric": "cet1_ratio",
+          "unit": "percent",
+          "value": "14.2"
+        },
+        {
+          "metric": "net_income",
+          "unit": "currency_amount",
+          "value": "1200.50"
+        },
+        {
+          "metric": "provisions",
+          "unit": "currency_amount",
+          "value": "0"
+        }
+      ],
+      "runId": "run-base",
+      "scenarioManifestId": "manifest-base",
+      "status": "completed",
+      "thresholds": []
+    },
+    "comparisonId": "cmp-2026-adverse",
+    "places": 6,
+    "requestedAssurance": "none",
+    "scenario": {
+      "contributors": [
+        {
+          "contribution": "-1.8",
+          "id": "credit_losses"
+        },
+        {
+          "contribution": "-0.5",
+          "id": "market_risk"
+        },
+        {
+          "contribution": "-0.2",
+          "id": "rwa_inflation"
+        }
+      ],
+      "currency": "EUR",
+      "horizonMonths": 12,
+      "numericalSemanticsId": "stress-semantics-v3",
+      "period": {
+        "end": "2026-12-31",
+        "start": "2026-01-01"
+      },
+      "results": [
+        {
+          "metric": "cet1_ratio",
+          "unit": "percent",
+          "value": "11.7"
+        },
+        {
+          "metric": "net_income",
+          "unit": "currency_amount",
+          "value": "-300.25"
+        },
+        {
+          "metric": "provisions",
+          "unit": "currency_amount",
+          "value": "450"
+        }
+      ],
+      "runId": "run-adverse",
+      "scenarioManifestId": "manifest-adverse",
+      "status": "completed",
+      "thresholds": [
+        {
+          "comparison": "min",
+          "id": "cet1-floor",
+          "limit": "12",
+          "metric": "cet1_ratio"
+        }
+      ]
+    }
+  },
+  "output": {
+    "model": "GF-M79",
+    "modelVersion": "scenario-comparison-1.1.0",
+    "configurationSha256": "5f359f3c4574941470184eb32ca7798f60e66aea350aa3ff437e94e69ac1e550",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "projectionVersion": "grounding-payload-projection-1.0.0",
+    "computationStatus": "computed",
+    "comparisonId": "cmp-2026-adverse",
+    "comparisonManifest": {
+      "comparisonId": "cmp-2026-adverse",
+      "numericalSemanticsId": "stress-semantics-v3",
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "horizonMonths": 12,
+      "baseline": {
+        "runId": "run-base",
+        "scenarioManifestId": "manifest-base",
+        "results": {
+          "cet1_ratio": [
+            "percent",
+            "14.2"
+          ],
+          "net_income": [
+            "currency_amount",
+            "1200.50"
+          ],
+          "provisions": [
+            "currency_amount",
+            "0"
+          ]
+        }
+      },
+      "scenario": {
+        "runId": "run-adverse",
+        "scenarioManifestId": "manifest-adverse",
+        "results": {
+          "cet1_ratio": [
+            "percent",
+            "11.7"
+          ],
+          "net_income": [
+            "currency_amount",
+            "-300.25"
+          ],
+          "provisions": [
+            "currency_amount",
+            "450"
+          ]
+        }
+      },
+      "attributionMetric": "cet1_ratio",
+      "algorithmVersion": "scenario-comparison-1.1.0",
+      "displayPlaces": 6,
+      "scenarioThresholds": [
+        {
+          "comparison": "min",
+          "id": "cet1-floor",
+          "limit": "12",
+          "metric": "cet1_ratio"
+        }
+      ],
+      "scenarioContributors": [
+        {
+          "contribution": "-1.8",
+          "id": "credit_losses"
+        },
+        {
+          "contribution": "-0.5",
+          "id": "market_risk"
+        },
+        {
+          "contribution": "-0.2",
+          "id": "rwa_inflation"
+        }
+      ]
+    },
+    "comparisonManifestDigest": "7f2c7853e3482ddde88d73f70a27bd3ebdb0995ad789e1665efffb64ba8b1bfa",
+    "baselineRunId": "run-base",
+    "scenarioRunId": "run-adverse",
+    "deltas": [
+      {
+        "metric": "cet1_ratio",
+        "unit": "percent",
+        "kind": "delta_percentage_point",
+        "delta": {
+          "numerator": "-5",
+          "denominator": "2"
+        },
+        "direction": "decrease",
+        "signReversal": false,
+        "relativePercentStatus": "computed",
+        "relativePercentReason": null
+      },
+      {
+        "metric": "net_income",
+        "unit": "currency_amount",
+        "kind": "delta_absolute",
+        "delta": {
+          "numerator": "-6003",
+          "denominator": "4"
+        },
+        "direction": "decrease",
+        "signReversal": true,
+        "relativePercentStatus": "unavailable",
+        "relativePercentReason": "sign_change_or_negative_baseline"
+      },
+      {
+        "metric": "provisions",
+        "unit": "currency_amount",
+        "kind": "delta_absolute",
+        "delta": {
+          "numerator": "450",
+          "denominator": "1"
+        },
+        "direction": "increase",
+        "signReversal": false,
+        "relativePercentStatus": "unavailable",
+        "relativePercentReason": "zero_baseline"
+      }
+    ],
+    "thresholds": [
+      {
+        "id": "cet1-floor",
+        "metric": "cet1_ratio",
+        "status": "breached_in_scenario"
+      }
+    ],
+    "attribution": {
+      "status": "reconciled",
+      "metric": "cet1_ratio",
+      "residual": {
+        "numerator": "0",
+        "denominator": "1"
+      }
+    },
+    "baselinePayload": {
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "facts": [
+        {
+          "id": "cet1_ratio-level",
+          "metric": "cet1_ratio",
+          "value": "14.2",
+          "unit": "percent",
+          "currency": null,
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "baseline_level",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "net_income-level",
+          "metric": "net_income",
+          "value": "1200.5",
+          "unit": "currency_amount",
+          "currency": "EUR",
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "baseline_level",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "provisions-level",
+          "metric": "provisions",
+          "value": "0",
+          "unit": "currency_amount",
+          "currency": "EUR",
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "baseline_level",
+            "source_precision_preserved"
+          ]
+        }
+      ],
+      "paragraphs": [],
+      "limitations": [
+        "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+        "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+        "Relative change is unavailable at a zero baseline or when the value changes sign.",
+        "A missing contributor decomposition is unavailable, never inferred.",
+        "The1.1 comparison manifest binds supplied thresholds, contributors and display precision; this is configuration identity, not upstream authorization or a native proof.",
+        "Source levels, absolute/pp deltas, contributors and residuals retain exact input precision; relative display extends if needed to preserve a nonzero direction."
+      ]
+    },
+    "scenarioPayload": {
+      "period": {
+        "start": "2026-01-01",
+        "end": "2026-12-31"
+      },
+      "facts": [
+        {
+          "id": "cet1_ratio-level",
+          "metric": "cet1_ratio",
+          "value": "11.7",
+          "unit": "percent",
+          "currency": null,
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "scenario_level",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "cet1_ratio-delta-percentage-point",
+          "metric": "cet1_ratio",
+          "value": "-2.5",
+          "unit": "percentage_point",
+          "currency": null,
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "delta_percentage_point",
+            "direction_decrease",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "cet1_ratio-delta-percent",
+          "metric": "cet1_ratio",
+          "value": "-17.605634",
+          "unit": "percent",
+          "currency": null,
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "delta_percent",
+            "direction_decrease",
+            "relative_change",
+            "rounded_half_even_6dp"
+          ]
+        },
+        {
+          "id": "net_income-level",
+          "metric": "net_income",
+          "value": "-300.25",
+          "unit": "currency_amount",
+          "currency": "EUR",
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "scenario_level",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "net_income-delta-absolute",
+          "metric": "net_income",
+          "value": "-1500.75",
+          "unit": "currency_amount",
+          "currency": "EUR",
+          "basis": "scenario",
+          "severity": "critical",
+          "missingReason": null,
+          "qualifiers": [
+            "delta_absolute",
+            "direction_decrease",
+            "sign_reversal",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "net_income-delta-percent",
+          "metric": "net_income",
+          "value": null,
+          "unit": "percent",
+          "currency": "EUR",
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": "sign_change_or_negative_baseline",
+          "qualifiers": [
+            "delta_percent",
+            "relative_change"
+          ]
+        },
+        {
+          "id": "provisions-level",
+          "metric": "provisions",
+          "value": "450",
+          "unit": "currency_amount",
+          "currency": "EUR",
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "scenario_level",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "provisions-delta-absolute",
+          "metric": "provisions",
+          "value": "450",
+          "unit": "currency_amount",
+          "currency": "EUR",
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "delta_absolute",
+            "direction_increase",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "provisions-delta-percent",
+          "metric": "provisions",
+          "value": null,
+          "unit": "percent",
+          "currency": "EUR",
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": "zero_baseline",
+          "qualifiers": [
+            "delta_percent",
+            "relative_change"
+          ]
+        },
+        {
+          "id": "threshold-cet1-floor",
+          "metric": "cet1_ratio",
+          "value": "12",
+          "unit": "percent",
+          "currency": null,
+          "basis": "scenario",
+          "severity": "critical",
+          "missingReason": null,
+          "qualifiers": [
+            "breached_in_scenario",
+            "limit_min",
+            "threshold"
+          ]
+        },
+        {
+          "id": "contributor-credit_losses",
+          "metric": "cet1_ratio",
+          "value": "-1.8",
+          "unit": "percentage_point",
+          "currency": null,
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "contributor",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "contributor-market_risk",
+          "metric": "cet1_ratio",
+          "value": "-0.5",
+          "unit": "percentage_point",
+          "currency": null,
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "contributor",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "contributor-rwa_inflation",
+          "metric": "cet1_ratio",
+          "value": "-0.2",
+          "unit": "percentage_point",
+          "currency": null,
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "contributor",
+            "source_precision_preserved"
+          ]
+        },
+        {
+          "id": "attribution-residual",
+          "metric": "attribution_residual",
+          "value": "0",
+          "unit": "percentage_point",
+          "currency": null,
+          "basis": "scenario",
+          "severity": "normal",
+          "missingReason": null,
+          "qualifiers": [
+            "attribution_of_cet1_ratio",
+            "source_precision_preserved"
+          ]
+        }
+      ],
+      "paragraphs": [],
+      "limitations": [
+        "Scenario changes are conditional engine outputs under supplied assumptions; no real-economy causal claim is made.",
+        "Percentage-point changes apply to percent-valued metrics; relative percent changes are reported separately.",
+        "Relative change is unavailable at a zero baseline or when the value changes sign.",
+        "A missing contributor decomposition is unavailable, never inferred.",
+        "The1.1 comparison manifest binds supplied thresholds, contributors and display precision; this is configuration identity, not upstream authorization or a native proof.",
+        "Source levels, absolute/pp deltas, contributors and residuals retain exact input precision; relative display extends if needed to preserve a nonzero direction."
+      ]
+    },
+    "causalClaims": "unsupported"
+  }
+}

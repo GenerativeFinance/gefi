@@ -14,6 +14,10 @@ export type MarketListing = {
   family: string;
   output: string;
   evidence: string;
+  /** The matching record on /evaluation, or null when no evaluation record exists. */
+  evaluation: { href: string; label: string } | null;
+  /** What the listing cannot support today, stated before any licence action. */
+  limitations: string;
   entitlement: { state: "none" } | { state: "expired"; id: string; ended: string };
 };
 
@@ -27,6 +31,8 @@ export const MARKET_LISTINGS: Readonly<Record<string, MarketListing>> = {
     family: "Cash-flow model",
     output: "Monthly cash balance, runway in months and the assumption that moves it most.",
     evidence: "Deterministic calculation on demo assumption set ASM-0007 v4; reconciles period by period.",
+    evaluation: { href: "/evaluation#fin", label: "Financial validation · MDL-0007 v1.3 · RUN-2291 / RUN-2292" },
+    limitations: "Demo assumptions only. A bounded local fixture calculator, not a persisted financial service; assumption reasonableness is user-asserted, not platform-checked.",
     entitlement: NONE,
   },
   "MDL-0009": {
@@ -36,6 +42,8 @@ export const MARKET_LISTINGS: Readonly<Record<string, MarketListing>> = {
     family: "Discounted cash flow",
     output: "Enterprise value range from projected free cash flow and a discount rate (planned).",
     evidence: "None yet. Draft template; no evaluation or review.",
+    evaluation: null,
+    limitations: "Draft template. The DCF runtime is not connected, so no valuation can be produced.",
     entitlement: NONE,
   },
   "MDL-0010": {
@@ -45,6 +53,8 @@ export const MARKET_LISTINGS: Readonly<Record<string, MarketListing>> = {
     family: "Amortisation schedule",
     output: "Amortisation schedule of interest, principal and balance per period (planned).",
     evidence: "Historical approved review record only; the loan engine is not connected.",
+    evaluation: null,
+    limitations: "Historical demo review record only. The loan engine is not connected, so no schedule can be produced.",
     entitlement: NONE,
   },
   "MDL-0012": {
@@ -54,6 +64,8 @@ export const MARKET_LISTINGS: Readonly<Record<string, MarketListing>> = {
     family: "Binary classifier",
     output: "Default probability per borrower with a calibration note (planned).",
     evidence: "Demo evaluation record EVAL-0440 (AUC 0.781 on a fixture split); not a validated result.",
+    evaluation: { href: "/evaluation#pred", label: "EVAL-0440 · MDL-0012 v0.5" },
+    limitations: "Fixture split only; not a validated result. EVAL-0440 describes v0.5 only, and training and deployment are not connected.",
     entitlement: { state: "expired", id: "ENT-DEMO-0012", ended: "Nov 30, 2026" },
   },
   "MDL-0015": {
@@ -62,7 +74,9 @@ export const MARKET_LISTINGS: Readonly<Record<string, MarketListing>> = {
     domain: "Company finance",
     family: "Conditional generator",
     output: "Synthetic revenue scenarios labelled as generated, not forecast (planned).",
-    evidence: "Synthetic fixture outputs only; no evaluation.",
+    evidence: "Demo evaluation record EVAL-0452 (500 held-out fixture series, 12-month backcasts); synthetic fixture outputs, not a validated result.",
+    evaluation: { href: "/evaluation#gen", label: "EVAL-0452 · MDL-0015 v0.2" },
+    limitations: "Generated scenarios, not forecasts. EVAL-0452 bands are slightly too narrow (86.4% coverage against a 90% target), privacy tests were not run, and the generation runtime is not connected.",
     entitlement: NONE,
   },
   "MDL-0018": {
@@ -72,6 +86,8 @@ export const MARKET_LISTINGS: Readonly<Record<string, MarketListing>> = {
     family: "Grounded narrative",
     output: "A cited narrative of the drivers behind a runway result (planned).",
     evidence: "None yet. Narrative provider not configured.",
+    evaluation: null,
+    limitations: "The narrative provider is not configured, so no narrative can be produced.",
     entitlement: NONE,
   },
 };

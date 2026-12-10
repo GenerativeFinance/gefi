@@ -1,9 +1,23 @@
 name: Native service distribution inspection
 on:
+  # The candidate is assessed with its own rules (#92), so a change to the component rules, the
+  # scanner or the recovered notices changes the result and re-runs the inspection.
   pull_request:
     paths:
       - 'platform/services/zk-verifier/**'
       - 'platform/packages/service-contracts/**'
+      - 'platform/packages/schemas/src/domain/**'
+      - 'platform/ci/scan_release.py'
+      - 'platform/compliance/**'
+      - '.github/workflows/native-service-distribution.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'platform/services/zk-verifier/**'
+      - 'platform/packages/service-contracts/**'
+      - 'platform/packages/schemas/src/domain/**'
+      - 'platform/ci/scan_release.py'
+      - 'platform/compliance/**'
       - '.github/workflows/native-service-distribution.yml'
   workflow_dispatch:
   workflow_call:
@@ -26,11 +40,6 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/checkout@v4.2.2
         with:
-          repository: GenerativeFinance/gefi
-          ref: 4e29ade5200b4ac1ec609635ce3b775d53eca13f
-          path: _owner-contracts
-      - uses: actions/checkout@v4.2.2
-        with:
           repository: FZKML/fzkml
           ref: 1a8192fb1552ae4e124ef305841e81f540079d43
           path: _upstream
@@ -38,27 +47,36 @@ jobs:
       - uses: actions/setup-node@v4.4.0
         with:
           node-version: 24.22.3
-      - name: Existing owner assessment dependencies
+      - name: Candidate assessment dependencies
         run: |
           corepack enable
           corepack prepare pnpm@10.33.3 --activate
-          pnpm --dir _owner-contracts/platform install --frozen-lockfile --ignore-scripts
+          pnpm --dir platform install --frozen-lockfile --ignore-scripts
+      - name: Stale and mismatched candidate refusal (synthetic fixtures)
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/service-distribution-tests"
+          set -o pipefail
+          pnpm --dir platform --filter @gefi/api exec tsx --test \
+            "$GITHUB_WORKSPACE/platform/services/zk-verifier/distribution/candidate.test.mts" 2>&1 \
+            | tee "$RUNNER_TEMP/service-distribution-tests/candidate-tests.txt"
       - name: Build and inventory the actual normal service
         run: >-
           python3 platform/services/zk-verifier/distribution/package.py
-          --contracts _owner-contracts --upstream _upstream --toolchain 1.91.1
+          --upstream _upstream --toolchain 1.91.1
           --out "$RUNNER_TEMP/service-distribution"
-      - name: Accepted exact-artifact assessment
+      - name: Exact-artifact assessment with the candidate's own rules and scanner
         run: >-
-          pnpm --dir _owner-contracts/platform --filter @gefi/api exec node --import tsx
+          pnpm --dir platform --filter @gefi/api exec node --import tsx
           "$GITHUB_WORKSPACE/platform/services/zk-verifier/distribution/assess.mts"
-          "$GITHUB_WORKSPACE/_owner-contracts" "$RUNNER_TEMP/service-distribution" /usr/bin/python3
+          "$GITHUB_WORKSPACE" "$RUNNER_TEMP/service-distribution" /usr/bin/python3
       - name: Actual package tamper and blocked-release gates
         env:
           GEFI_SERVICE_DISTRIBUTION_EVIDENCE: ${{ runner.temp }}/service-distribution
-          GEFI_COMPONENTS_CHECKOUT: ${{ github.workspace }}/_owner-contracts
         shell: bash
         run: |
+          set -o pipefail
+          cp "$RUNNER_TEMP/service-distribution-tests/candidate-tests.txt" "$RUNNER_TEMP/service-distribution/"
           python3 -m unittest discover -s platform/services/zk-verifier/distribution \
             -p test_package.py -v 2>&1 | tee "$RUNNER_TEMP/service-distribution/package-tests.txt"
       - name: Retain inspection observations, not the blocked binary package

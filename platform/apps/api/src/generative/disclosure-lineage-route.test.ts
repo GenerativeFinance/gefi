@@ -41,7 +41,9 @@ async function fixture({ planner = true, backend = true, missingRisk = false } =
     }
     let recipientAllowed = true, reviewerAllowed = true, financialId = 'financial-v1';
     const citation = () => ({ sourceId: financialId, factId: 'current-net_income', unit: 'currency_amount', currency: 'USD' });
-    const plan = () => ({ citations: [citation(), { ...citation(), factId: 'comparative-net_income' }], quotes: [] });
+    // A supplied risk source must be cited by a redline, or approval is blocked as an omitted risk section.
+    const riskCitation = { sourceId: 'risk', factId: 'risk', unit: 'risk_indicator', currency: null };
+    const plan = () => ({ citations: [citation(), { ...citation(), factId: 'comparative-net_income' }, ...(missingRisk ? [] : [riskCitation])], quotes: [] });
     const options: GroundedOptions = { sourceRevision: '6625746095e8f4ce96f0085d9c2d002ed41f4d4f',
         resolveAdmission: (_s, actor, p) => ({ subjectId: actor.userId, tenantId: tenant,
             projectIds: p === project && actor.userId !== 'outsider' && (actor.userId !== 'recipient' || recipientAllowed) ? [project] : [],

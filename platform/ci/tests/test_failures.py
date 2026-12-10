@@ -1,7 +1,9 @@
 """#967: each lane names its first real failure, and Required tells absent evidence from failed assertions."""
+import fnmatch
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -84,6 +86,77 @@ class ParserTests(unittest.TestCase):
                                  "line": 61, "message": "AssertionError: expected 1"})
         self.assertIsNone(failures.vitest_failure({}))
         self.assertEqual(len(failures.clip("x" * 2000)), failures.MESSAGE_LIMIT)
+
+
+# A Python lane log shaped like hosted job 148848151337: two tests drive nested unittest and node:test runs that fail
+# on purpose, and only then does an outer test really fail.
+NESTED_LOG = """test_alpha (test_runner.RunnerTests.test_alpha) ... ok
+test_routes_imports (test_runner.RunnerTests.test_routes_imports) ... test_a (test_other.T.test_a) ... ok
+test_m62_broken (unittest.loader._FailedTest.test_m62_broken) ... ERROR
+
+======================================================================
+ERROR: test_m62_broken (unittest.loader._FailedTest.test_m62_broken)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_m62_broken
+ModuleNotFoundError: No module named 'missing_module_for_runner_test'
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+FAILED (errors=1)
+ok
+test_node_summaries (test_runner.RunnerTests.test_node_summaries) ... TAP version 13
+not ok 1 - fail
+  ---
+  error: 'deliberate'
+  ...
+1..1
+# fail 1
+ok
+test_zeta (test_wire.WireTests.test_zeta) ... FAIL
+
+======================================================================
+FAIL: test_zeta (test_wire.WireTests.test_zeta)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "REPO/platform/ci/tests/test_wire.py", line 12, in test_zeta
+    self.assertEqual(1, 2)
+AssertionError: 1 != 2
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.010s
+
+FAILED (failures=1)
+""".replace("REPO", str(failures.REPOSITORY))
+
+
+class NestedOutputTests(unittest.TestCase):
+    """#967 task 23: the first actionable failure is the outer run's, not one a test printed from a nested run."""
+
+    def test_nested_runs_are_not_the_first_failure(self):
+        found = failures.from_output(NESTED_LOG)
+        self.assertEqual(found["test_id"], "test_wire.WireTests.test_zeta")
+        self.assertEqual((found["file"], found["line"], found["message"]), ("platform/ci/tests/test_wire.py", 12, "AssertionError: 1 != 2"))
+        self.assertEqual(failures.unittest_failure(NESTED_LOG)["test_id"], "test_wire.WireTests.test_zeta")
+        self.assertIsNone(failures.tap_failure(NESTED_LOG))
+
+    def test_a_passing_outer_run_names_no_failure(self):
+        passing = NESTED_LOG[:NESTED_LOG.index("test_zeta")] + "test_zeta (test_wire.WireTests.test_zeta) ... ok\n\nRan 4 tests\n\nOK\n"
+        self.assertIsNone(failures.from_output(passing))
+
+    def test_top_level_tap_and_unclosed_progress_keep_their_failures(self):
+        tap = "TAP version 13\nnot ok 1 - real\n  ---\n  error: 'boom'\n  ...\n"
+        self.assertEqual(failures.tap_failure(tap)["test_id"], "real")
+        unclosed = NESTED_LOG[:NESTED_LOG.index("ok\ntest_node_summaries")]
+        self.assertEqual(failures.outer_output(unclosed), unclosed)
+        self.assertEqual(failures.unittest_failure(unclosed)["test_id"], "unittest.loader._FailedTest.test_m62_broken")
+
+    def test_outer_output_keeps_every_outer_line(self):
+        outer = failures.outer_output(NESTED_LOG).splitlines()
+        self.assertIn("test_routes_imports (test_runner.RunnerTests.test_routes_imports) ...", outer)
+        self.assertNotIn("not ok 1 - fail", outer)
+        self.assertEqual(outer.count("ok"), 2)
+        self.assertEqual(outer[-1], "FAILED (failures=1)")
 
 
 class LaneReportTests(unittest.TestCase):
@@ -284,6 +357,120 @@ class RequiredReasonTests(unittest.TestCase):
             required = json.loads((Path(directory) / "required.json").read_text())
         self.assertEqual(required["first_failure"]["file"], "platform/a.ts")
         self.assertEqual(required["first_failure"]["required_reason"], "check_failed:" + typescript["checks"][0]["name"])
+
+
+
+class AnnotateTests(unittest.TestCase):
+    """Scope 4: the workflow's `if: always()` step surfaces first-failure.json without changing the outcome."""
+
+    DOC = {"lane": "typescript", "check": "typescript-typecheck", "status": "failed",
+           "reason": "compile_error:platform/apps/web/a.ts(3,5): TS2322", "test_id": None,
+           "file": "platform/apps/web/a,b.ts", "line": 3, "message": "Type 'x' is not\nassignable: 100%",
+           "source_sha": "a" * 40, "source_sha256": "b" * 64, "run_id": "1", "job_id": "2"}
+
+    def run_annotate(self, files):
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory)
+            for name, document in files.items():
+                (results / name).write_text(document if isinstance(document, str) else json.dumps(document))
+            summary = results / "summary.md"
+            lines = []
+            with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(summary)}):
+                code = failures.annotate("typescript", results, out=lines.append)
+            copy = results / "first-failure" / "typescript.json"
+            return (code, lines, summary.read_text() if summary.exists() else "",
+                    json.loads(copy.read_text()) if copy.exists() else None)
+
+    def test_one_escaped_annotation_summary_and_lane_copy(self):
+        code, lines, summary, copy = self.run_annotate({"first-failure.json": self.DOC, "typescript.json": {}})
+        self.assertEqual(code, 0)
+        self.assertEqual(lines, ["::error file=platform/apps/web/a%2Cb.ts,line=3,title=typescript / typescript-typecheck::"
+                                 "compile_error:platform/apps/web/a.ts(3,5): TS2322: Type 'x' is not%0Aassignable: 100%25"])
+        self.assertIn("| Check | typescript-typecheck |", summary)
+        self.assertIn("| Location | platform/apps/web/a,b.ts:3 |", summary)
+        self.assertEqual(copy, self.DOC)
+
+    def test_annotation_without_a_line_has_no_file(self):
+        line = failures.annotation(dict(self.DOC, line=None, reason=None, message="exit_code:1"))
+        self.assertEqual(line, "::error title=typescript / typescript-typecheck::exit_code:1")
+
+    def test_passing_lane_writes_nothing(self):
+        self.assertEqual(self.run_annotate({"typescript.json": {"status": "passed"}}), (0, [], "", None))
+
+    def test_missing_lane_report_is_named_not_invented(self):
+        code, lines, summary, copy = self.run_annotate({})
+        self.assertEqual((code, copy), (0, None))
+        self.assertEqual(lines, ["::error title=typescript::No typescript.json lane report was written"])
+        self.assertIn("job failed before the lane runner finished", summary)
+
+    def test_unreadable_record_warns_and_still_passes(self):
+        code, lines, _, copy = self.run_annotate({"first-failure.json": "{", "typescript.json": {}})
+        self.assertEqual((code, copy), (0, None))
+        self.assertTrue(lines[0].startswith("::warning title=typescript::first-failure.json is unreadable"))
+
+
+class WorkflowWiringTests(unittest.TestCase):
+    """Scope 4 wiring in platform-ci.yml, checked as text so it runs in every lane."""
+
+    TEXT = (failures.REPOSITORY / ".github/workflows/platform-ci.yml").read_text()
+
+    def test_each_pr_lane_annotates_and_uploads_its_copy(self):
+        for lane in ("typescript", "python", "rust", "contracts", "containers", "financial"):
+            with self.subTest(lane=lane):
+                runner = self.TEXT.index(f"run: python ci/run.py {lane}\n")
+                step = self.TEXT[self.TEXT.rfind("      - ", 0, runner):runner]
+                self.assertIn("CI_JOB_ID: ${{ job.check_run_id }}", step)
+                after = self.TEXT[runner:self.TEXT.index("upload-artifact", runner)]
+                self.assertIn(f"if: always()\n        run: python3 ci/failures.py annotate {lane}\n", after)
+                self.assertIn(f"platform/ci-results/first-failure/{lane}.json", self.TEXT)
+
+    def test_financial_evidence_is_the_summary_set_or_not_run_never_both(self):
+        has = "hashFiles('platform/ci-results/financial-conformance/summary.json')"
+        self.assertEqual(self.TEXT.count(f"if: always() && {has} != ''"), 1)
+        self.assertEqual(self.TEXT.count(f"if: always() && {has} == ''"), 1)
+        not_run = self.TEXT.index(f"{has} == ''")
+        block = self.TEXT[not_run:self.TEXT.index("retention-days", not_run)]
+        self.assertIn("path: platform/ci-results/financial-conformance/not-run.json", block)
+        self.assertIn("if-no-files-found: error", block)
+
+    def test_every_artifact_required_or_a_job_downloads_is_replaced_on_rerun(self):
+        """GitHub keeps one artifact per name per run across attempts: without `overwrite` a re-run job fails at its
+        upload (409), and one that skips the upload leaves the earlier attempt's bytes for the next download."""
+        uploads, downloaded = {}, set()
+        for step in re.split(r"\n(?=      - )", self.TEXT):
+            action = re.search(r"uses: actions/(upload|download)-artifact@", step)
+            if not action:
+                continue
+            name = re.search(r"\n {10}(?:name|pattern): (.+)", step).group(1).strip()
+            if action.group(1) == "upload":
+                job = re.findall(r"\n  ([a-z_]+):\n", self.TEXT[:self.TEXT.index(step)])[-1]
+                overwrite = re.search(r"\n {10}overwrite: (\w+)", step)
+                uploads.setdefault(name, []).append((job, overwrite and overwrite.group(1) == "true"))
+            else:
+                downloaded.add(name)
+        consumed = {artifact for artifact in uploads
+                    if artifact in downloaded or any(fnmatch.fnmatchcase(artifact, p) for p in downloaded if p)}
+        # The genuine tier's native proof (dispatch only, next to FZKML) keeps its own discipline and is out of scope.
+        consumed.discard("native-proof-${{ github.sha }}")
+        self.assertGreaterEqual(consumed, {"platform-typescript", "platform-python", "platform-rust", "platform-contracts",
+                                           "platform-containers", "platform-financial", "financial-conformance-summary",
+                                           "research-summary"})
+        for artifact in sorted(consumed):
+            for job, overwrite in uploads[artifact]:
+                with self.subTest(artifact=artifact, job=job):
+                    self.assertTrue(overwrite)
+
+    def test_financial_evidence_download_is_bound_to_this_attempt(self):
+        hashed = self.TEXT.index("> uploaded-sha256.txt")
+        written = self.TEXT.rindex("ci/financial_provenance.py write provenance.json", 0, hashed)
+        self.assertIn('"$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"', self.TEXT[written:hashed])
+        self.assertIn("sha256sum provenance.json summary.json", self.TEXT[written:hashed + 30])
+        self.assertIn("platform/ci-results/financial-conformance/provenance.json", self.TEXT)
+        verify = self.TEXT.index("- name: Verify downloaded financial evidence bytes")
+        block = self.TEXT[verify:self.TEXT.index("\n\n", verify)]
+        self.assertLess(block.index("sha256sum --check --strict uploaded-sha256.txt"),
+                        block.index('financial_provenance.py" check provenance.json "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"'))
+        self.assertIn("SOURCE_SHA: ${{ github.sha }}", block)
 
 
 if __name__ == "__main__":
