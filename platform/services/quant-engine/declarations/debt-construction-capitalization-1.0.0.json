@@ -1,0 +1,706 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-debt-schedule-engine",
+  "experimentId": "GF-M48",
+  "issue": 160,
+  "producer": {
+    "version": "debt-construction-capitalization-1.0.0",
+    "modelVersionId": "debt-construction-capitalization-1_0_0",
+    "module": "gefi_quant.debt_construction",
+    "entry": "gefi_quant.debt_construction.construction_capitalization",
+    "path": "services/quant-engine/gefi_quant/debt_construction.py",
+    "sha256": "230183f76f1dcbe349478ad783cc4ee548b4ff358d07ab876f9b42eececa2865",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "preregisteredSlice": {
+      "protocol": {
+        "path": "evaluation/protocols/gfm48-construction-capitalization-v1.json",
+        "sha256": "0bcfb674b58593475b0c622f0eae6079c7f83ad6e9af9dc428efd130c366644a",
+        "id": "gfm48-construction-capitalization-v1",
+        "registeredAt": "2026-12-10"
+      },
+      "fixtures": {
+        "path": "evaluation/fixtures/gfm48-construction-capitalization-v1.json",
+        "sha256": "be425c25be49a992e572b7e6b5f6972386f8b7ccf54947739579a46b7d8742fd"
+      },
+      "scorer": {
+        "path": "evaluation/gfm48_construction_capitalization.py",
+        "sha256": "79420f793ccf8fad77b93f4886d6a506de744e6d69bbb9066f8ac0dba7ec71c6"
+      },
+      "result": {
+        "path": "evaluation/results/gfm48-construction-capitalization/attempt-1.json",
+        "sha256": "ada99c3b49b4e1ecc90bcdc01f6b0a1e50dea6a8e5aa5f69b51d31cfedc6eacb"
+      },
+      "status": "passed",
+      "admission": "not_admitted",
+      "criteria": [
+        "exact-rows",
+        "independent-recomputation",
+        "closure",
+        "capitalization-timing",
+        "commitment-bound",
+        "denied-draw",
+        "half-even",
+        "blocked-prefix",
+        "explicit-refusal",
+        "v1-preserved"
+      ],
+      "meaning": "Five invented ACT/365F cases and ten refusals registered (#1115, commit 74fb7aa1) before the scorer ran (2d4d1441). Attempt 1 passed every criterion by independent integer recomputation. It is model-local synthetic conformance evidence: registered, not admitted."
+    },
+    "recordedObservation": {
+      "profile": "debt-construction-capitalization-2026-12-07",
+      "kind": "invented contractual cases",
+      "sourceRevision": "271158285b677f2fbc03f70ee7caa281bece7b08",
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/debt-construction-capitalization-2026-12-07-observed.json",
+        "sha256": "46e3eec2db70dad408453ff681f9d1f73a7bbe3f20d800d9be08793bde5f02fe"
+      },
+      "studySources": [
+        {
+          "path": "services/quant-engine/gefi_quant/debt.py",
+          "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/debt_construction.py",
+          "sha256": "230183f76f1dcbe349478ad783cc4ee548b4ff358d07ab876f9b42eececa2865"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/cash.py",
+          "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/reference_common.py",
+          "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+        }
+      ],
+      "meaning": "Three invented ACT/360 cases (compounding, cash coupon at the cap, first-period shortfall) recorded at these source bytes. Not an owner-reference plan; not replayed by the financial lane."
+    },
+    "registeredGfM48": {
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M48.json",
+        "sha256": "450a55fd342e3b8006360a0d4dfbd7baf7bc16395ee2d59121cd1eac3d6cc3d4"
+      },
+      "meaning": "The registered GF-M48 v1 protocol's engine is gefi_quant.debt (debt-1.0.0, #1040). It does not measure this producer, and this declaration does not change it or the v1 debt result."
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "workedCases": [
+        "gfm48-construction-capitalization-v1/commitment-cap-cash-coupon (declarations/debt-construction-capitalization-1.0.0-example.json)"
+      ],
+      "tests": [
+        "evaluation/tests/test_debt_construction_declaration.py"
+      ]
+    }
+  },
+  "contracts": {},
+  "capability": "deterministic",
+  "units": {
+    "money": "One currency with 0-6 minor digits; canonical integer minor-unit strings within signed 64-bit range. Closing cash may be negative only on a blocked shortfall row. No FX.",
+    "rates": "annualCouponPpm is a fixed integer ppm per year in [0, 1000000] with an explicit day count (ACT/360, ACT/365F or ACT/ACT_ISDA)."
+  },
+  "horizon": "1-120 contiguous construction periods of 1-366 days, each ending before maturity (OPERATING_TERM_REQUIRED_AT_MATURITY). The operating handoff starts at the last period end.",
+  "rounding": "Per period: draw = min(requested, commitment - opening principal), posted at period start; interest = half-even(year fraction x drawn principal x coupon) posted once; capitalized = min(interest, commitment - drawn principal) at period end; the excess is due in cash. Cash, principal and interest residuals are identically zero.",
+  "missingValues": "Every key is required; none defaults. A cash deficit or unpaid cash coupon stops the path at that period with computationStatus blocked, code CONSTRUCTION_FUNDING_REQUIRED, the prefix rows and a null handoff, never a fabricated draw. requestedAssurance proof_required returns blocked with UNSUPPORTED_CAPABILITY after the field set is checked.",
+  "permittedUse": [
+    "Caller-supplied contractual research analysis of one fixed-rate construction facility's capitalized interest, commitment cap, cash coupon and funding shortfall, with opening balances for a separately specified operating debt schedule, on synthetic or permitted research data."
+  ],
+  "limitations": [
+    "One fixed-rate construction facility. Draws post at period start; current coupon capitalizes at period end.",
+    "Excess current coupon is due in cash. Arrears, fees, amortization, covenant decisions and refinancing require separate terms.",
+    "The handoff contains opening balances for a separately specified operating debt schedule.",
+    "Constraints the schema cannot express are enforced by the producer: opening principal within commitment (COMMITMENT_EXCEEDED), contiguous periods (NONCONTIGUOUS_PERIODS), 1-366 day periods (INVALID_INTEGER on periodDays), periods ending before maturity (OPERATING_TERM_REQUIRED_AT_MATURITY) and calendar validity of dates (INVALID_DATE).",
+    "The preregistered slice and the recorded observation are synthetic; they carry no lender, covenant, predictive or investment meaning and are not admitted.",
+    "This declaration activates no registry version, catalogue availability, API allowlist entry, dispatch route, project grant, dataset binding or authorized execution."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "modelCodes": [
+      "COMMITMENT_EXCEEDED",
+      "NONCONTIGUOUS_PERIODS",
+      "OPERATING_TERM_REQUIRED_AT_MATURITY",
+      "PERIOD_LIMIT",
+      "UNSUPPORTED_DAY_COUNT"
+    ],
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "ASSURANCE_POLICY",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT",
+      "NEGATIVE_DOMAIN"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "openingCashMinor",
+      "openingPrincipalMinor",
+      "commitmentMinor",
+      "annualCouponPpm",
+      "dayCount",
+      "maturityDate",
+      "periods",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "openingCashMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "openingPrincipalMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "commitmentMinor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,18})$"
+      },
+      "annualCouponPpm": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1000000
+      },
+      "dayCount": {
+        "enum": [
+          "ACT/360",
+          "ACT/365F",
+          "ACT/ACT_ISDA"
+        ]
+      },
+      "maturityDate": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "periods": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 120,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "startDate",
+            "endExclusive",
+            "constructionCapexMinor",
+            "sponsorFundingMinor",
+            "requestedDrawMinor"
+          ],
+          "properties": {
+            "startDate": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "endExclusive": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "constructionCapexMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "sponsorFundingMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "requestedDrawMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            }
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "minorDigits",
+          "moneyUnit",
+          "computationStatus",
+          "code",
+          "periods",
+          "operatingHandoff",
+          "permittedUse",
+          "limitations"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M48"
+          },
+          "modelVersion": {
+            "const": "debt-construction-capitalization-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "moneyUnit": {
+            "const": "integer_minor_units"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "code": {
+            "type": "null"
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 120,
+            "items": {
+              "allOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "startDate",
+                    "endExclusive",
+                    "openingCashMinor",
+                    "sponsorFundingMinor",
+                    "constructionCapexMinor",
+                    "drawMinor",
+                    "deniedDrawMinor",
+                    "closingCashMinor",
+                    "openingPrincipalMinor",
+                    "accruedInterestMinor",
+                    "capitalizedInterestMinor",
+                    "cashInterestDueMinor",
+                    "cashInterestPaidMinor",
+                    "unpaidInterestMinor",
+                    "closingPrincipalMinor",
+                    "undrawnCapacityMinor",
+                    "fundingShortfallMinor",
+                    "cashResidualMinor",
+                    "principalResidualMinor",
+                    "interestResidualMinor"
+                  ],
+                  "properties": {
+                    "startDate": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "endExclusive": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "openingCashMinor": {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                    },
+                    "sponsorFundingMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "constructionCapexMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "drawMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "deniedDrawMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "closingCashMinor": {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                    },
+                    "openingPrincipalMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "accruedInterestMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "capitalizedInterestMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "cashInterestDueMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "cashInterestPaidMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "unpaidInterestMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "closingPrincipalMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "undrawnCapacityMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "fundingShortfallMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "cashResidualMinor": {
+                      "const": "0"
+                    },
+                    "principalResidualMinor": {
+                      "const": "0"
+                    },
+                    "interestResidualMinor": {
+                      "const": "0"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "fundingShortfallMinor": {
+                      "const": "0"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "operatingHandoff": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "startDate",
+              "openingCashMinor",
+              "openingPrincipalMinor",
+              "openingUnpaidInterestMinor",
+              "openingUnpaidFeesMinor"
+            ],
+            "properties": {
+              "startDate": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "openingCashMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "openingPrincipalMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "openingUnpaidInterestMinor": {
+                "const": "0"
+              },
+              "openingUnpaidFeesMinor": {
+                "const": "0"
+              }
+            }
+          },
+          "permittedUse": {
+            "const": "caller_supplied_contractual_research_analysis"
+          },
+          "limitations": {
+            "const": [
+              "One fixed-rate construction facility. Draws post at period start; current coupon capitalizes at period end.",
+              "Excess current coupon is due in cash. Arrears, fees, amortization, covenant decisions and refinancing require separate terms.",
+              "The handoff contains opening balances for a separately specified operating debt schedule."
+            ]
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "minorDigits",
+          "moneyUnit",
+          "computationStatus",
+          "code",
+          "periods",
+          "operatingHandoff",
+          "permittedUse",
+          "limitations"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M48"
+          },
+          "modelVersion": {
+            "const": "debt-construction-capitalization-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "moneyUnit": {
+            "const": "integer_minor_units"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "CONSTRUCTION_FUNDING_REQUIRED"
+          },
+          "periods": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 120,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "startDate",
+                "endExclusive",
+                "openingCashMinor",
+                "sponsorFundingMinor",
+                "constructionCapexMinor",
+                "drawMinor",
+                "deniedDrawMinor",
+                "closingCashMinor",
+                "openingPrincipalMinor",
+                "accruedInterestMinor",
+                "capitalizedInterestMinor",
+                "cashInterestDueMinor",
+                "cashInterestPaidMinor",
+                "unpaidInterestMinor",
+                "closingPrincipalMinor",
+                "undrawnCapacityMinor",
+                "fundingShortfallMinor",
+                "cashResidualMinor",
+                "principalResidualMinor",
+                "interestResidualMinor"
+              ],
+              "properties": {
+                "startDate": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "endExclusive": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "openingCashMinor": {
+                  "type": "string",
+                  "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                },
+                "sponsorFundingMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "constructionCapexMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "drawMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "deniedDrawMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "closingCashMinor": {
+                  "type": "string",
+                  "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                },
+                "openingPrincipalMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "accruedInterestMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "capitalizedInterestMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "cashInterestDueMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "cashInterestPaidMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "unpaidInterestMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "closingPrincipalMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "undrawnCapacityMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "fundingShortfallMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "cashResidualMinor": {
+                  "const": "0"
+                },
+                "principalResidualMinor": {
+                  "const": "0"
+                },
+                "interestResidualMinor": {
+                  "const": "0"
+                }
+              }
+            }
+          },
+          "operatingHandoff": {
+            "type": "null"
+          },
+          "permittedUse": {
+            "const": "caller_supplied_contractual_research_analysis"
+          },
+          "limitations": {
+            "const": [
+              "One fixed-rate construction facility. Draws post at period start; current coupon capitalizes at period end.",
+              "Excess current coupon is due in cash. Arrears, fees, amortization, covenant decisions and refinancing require separate terms.",
+              "The handoff contains opening balances for a separately specified operating debt schedule."
+            ]
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M48"
+          },
+          "modelVersion": {
+            "const": "debt-construction-capitalization-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}
