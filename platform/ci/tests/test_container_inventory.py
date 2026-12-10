@@ -49,6 +49,13 @@ class CommittedFixture(unittest.TestCase):
         inventory.check(FIXTURE/"expected", outputs)
         self.assertEqual(sorted(p.name for p in (FIXTURE/"expected").iterdir()), sorted(inventory.OUTPUTS))
 
+    def test_the_builder_rewrites_the_committed_layout_byte_for_byte(self):
+        # Layers are stored-block gzip, so this holds on every Python and zlib version CI may use.
+        with tempfile.TemporaryDirectory() as tmp:
+            rebuilt = build_layout.write_layout(Path(tmp)/"layout")
+            self.assertEqual({p.relative_to(rebuilt): p.read_bytes() for p in rebuilt.rglob("*") if p.is_file()},
+                             {p.relative_to(FIXTURE/"layout"): p.read_bytes() for p in (FIXTURE/"layout").rglob("*") if p.is_file()})
+
     def test_scanner_reads_exactly_the_inventoried_rootfs(self):
         archive = (FIXTURE/"expected"/"rootfs.tar").read_bytes()
         declared = json.loads((FIXTURE/"expected"/"inventory.json").read_text())

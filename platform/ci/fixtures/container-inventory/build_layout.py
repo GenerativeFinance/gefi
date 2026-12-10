@@ -8,13 +8,13 @@ Synthetic bytes only: no real base image, package or binary. Two layers:
 
 The committed `layout/` was written by this script; tests rebuild it in a temporary directory to mutate it.
 """
-import gzip
 import hashlib
 import io
 import json
 from pathlib import Path
 import sys
 import tarfile
+import zlib
 
 STATUS = b"""Package: libfixture1
 Status: install ok installed
@@ -85,6 +85,19 @@ APP = [
 ]
 
 
+def gzip_stored(data):
+    """A gzip member of stored (uncompressed) deflate blocks, the same bytes on every Python and zlib version.
+
+    `gzip.compress` output depends on the interpreter and zlib build, so a layout it writes would not regenerate
+    byte for byte on another runner. Stored blocks are fully specified by RFC 1951, and the header fixes
+    MTIME 0, no flags and OS 255 (unknown)."""
+    blocks = [data[i:i + 65535] for i in range(0, len(data), 65535)] or [b""]
+    body = b"".join(bytes([int(i == len(blocks) - 1)]) + len(chunk).to_bytes(2, "little") + (0xFFFF ^ len(chunk)).to_bytes(2, "little") + chunk
+                    for i, chunk in enumerate(blocks))
+    return (b"\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\xff" + body + zlib.crc32(data).to_bytes(4, "little")
+            + (len(data) & 0xFFFFFFFF).to_bytes(4, "little"))
+
+
 def blob(root, data):
     digest = hashlib.sha256(data).hexdigest()
     (root/"blobs"/"sha256").mkdir(parents=True, exist_ok=True)
@@ -97,7 +110,7 @@ def write_layout(root, base=BASE, app=APP):
     root.mkdir(parents=True, exist_ok=False)
     (root/"oci-layout").write_text('{"imageLayoutVersion":"1.0.0"}')
     base_tar, app_tar = layer(base), layer(app)
-    base_gz = gzip.compress(base_tar, mtime=0)
+    base_gz = gzip_stored(base_tar)
     layers = [{"mediaType": "application/vnd.oci.image.layer.v1.tar+gzip", "digest": blob(root, base_gz), "size": len(base_gz)},
               {"mediaType": "application/vnd.oci.image.layer.v1.tar", "digest": blob(root, app_tar), "size": len(app_tar)}]
     config = json.dumps({"architecture": "amd64", "os": "linux", "rootfs": {"type": "layers", "diff_ids": [
