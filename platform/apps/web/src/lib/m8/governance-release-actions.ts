@@ -153,7 +153,7 @@ export function executionOutcome(authorizationId: string, status: number | null,
     if (executionState === "failed" && (status === 200 || status === 201))
       return { tone: "refused", title: "Execution failed · outcome recorded", message: `The deployment adapter reported failure (${execution?.detailCode ?? "no detail"}). The authorization is not deployed.` };
     if (executionState === "identity_mismatch")
-      return { tone: "refused", title: "Execution identity mismatch · outcome recorded", message: "The adapter reported a different execution, action, environment or artifact. It is not treated as this release's deployment." };
+      return { tone: "refused", title: "Execution identity mismatch · outcome recorded", message: "The adapter reported a different execution, action, environment, artifact, monitoring policy or target. It is not treated as this release's deployment." };
     if (executionState === "outcome_unknown" && code === "deployment_outcome_unknown")
       return { tone: "unknown", title: "Dispatched · outcome unknown", message: `Execution ${execution?.id ?? ""} was dispatched but its outcome was not reported. Continue execution to ask the adapter again under the same execution identity.`.replace("  ", " ") };
   }
