@@ -99,7 +99,7 @@ These tests cover the fixture:
 
 - `ci/tests/test_container_inventory.py` covers digest binding, flattening, missing notices, the scanner and, for
   `quant/`, RECORD binding and, for `web/`, lockfile attribution and nested packages, with deterministic output.
-- `apps/api/src/container-inventory.test.ts` covers the TypeScript contract assessment of all three fixtures.
+- `apps/api/src/container-inventory.test.ts` covers the TypeScript contract assessment of every fixture.
 
 ## Not covered here
 
@@ -107,7 +107,8 @@ These tests cover the fixture:
   that has a Docker daemon, such as `docker buildx build --output type=oci,dest=image.tar`, at an exact source
   revision. That build was not available where this fixture was made.
 - **The scanner's 32 MiB archive limit.** A full Debian-based rootfs is usually larger than this. Either that limit
-  or the image itself has to change before a real image can be assessed.
+  or the image itself has to change before a real image can be assessed. `ScannerBoundary` pins where the limit
+  falls on collector output (below).
 - **Owner decisions.** Licence expressions, rights decisions and release approval stay with the owner.
 
 ### Fourth image: `api/` (shaped like `infra/docker/Dockerfile.api`)
@@ -132,6 +133,33 @@ python3 ci/container_inventory.py ci/fixtures/container-inventory/api/layout --o
   --dockerfile platform/infra/docker/Dockerfile.api --check
 ```
 
+### Fifth image: `verifier/` (shaped like `infra/docker/Dockerfile.verifier`)
+
+`build_layout.py ... verifier` writes three layers: a `debian:bookworm-slim`-like base; `apt-get install curl
+ca-certificates` with the apt lists removed; and a `COPY` of `usr/local/bin/gefi-zk-verifier` (synthetic bytes, not
+built from source).
+
+- **Distinct provenance.** The binary has no package metadata, so it belongs to the image component only. It is
+  identified by its own file sha256, which differs from the manifest, config, rootfs and every package digest.
+  Changing only the binary moves the binary, its layer, the manifest and the rootfs, and no package. Changing only a
+  copyright file moves that package's digest and required text, and not the binary or its layer.
+- **Licence evidence.** `License:` names from the shipped copyright files (`MIT`, `curl`, `MPL-2.0`) are recorded for
+  review; no component declares a licence expression.
+- **Missing notices.** `libfixture-nodoc0` ships no copyright file (`noticeStatus: absent`,
+  `required_notice_unavailable`). If the owner requires notice files for the binary, as #656 ships beside the native
+  candidate, an image without them is refused with `required_license_notice_or_attribution_missing` (vitest).
+- **Replaced package files.** A file a Debian package lists, written again by a layer after the one that last wrote
+  the dpkg status (a later `COPY`), keeps its package but is a finding, `package_file_replaced_by_later_layer`,
+  naming that layer's `diff_id`. A package that lists the binary or another package's file is refused with
+  `component_attribution_overlap`.
+- **Byte-stable reruns.** As for `api/`.
+
+```bash
+python3 ci/container_inventory.py ci/fixtures/container-inventory/verifier/layout --out ci/fixtures/container-inventory/verifier/expected \
+  --source-revision ffffffffffffffffffffffffffffffffffffffff --image verifier-fixture \
+  --dockerfile platform/infra/docker/Dockerfile.verifier --check
+```
+
 ## Evidence matrix (#92)
 
 The `evidence-matrix.json` file is checked by the `EvidenceMatrix` tests. Each image row is derived from its
@@ -144,7 +172,7 @@ tests fail.
 |---|---|---|---|---|
 | `Dockerfile.api` | Debian, Node packages (pnpm store v9, global pnpm), Node runtime | `api/` | dpkg, node | Node runtime |
 | `Dockerfile.quant` | Debian, pip distributions, CPython | `quant/` | dpkg, python | CPython runtime |
-| `Dockerfile.verifier` | Debian (`curl`, `ca-certificates`), `gefi-zk-verifier` release binary | `./` (Debian) | dpkg | Rust binary, see handoff |
+| `Dockerfile.verifier` | Debian (`curl`, `ca-certificates`), `gefi-zk-verifier` release binary | `verifier/` | dpkg | Rust binary, see handoff |
 | `Dockerfile.web` | Debian, Node packages, Node runtime, `.next` build | `web/` | dpkg, node | Node runtime |
 
 All base images are tag-pinned, not digest-pinned (`digestPinnedBases: false`).
@@ -157,6 +185,7 @@ All base images are tag-pinned, not digest-pinned (`digestPinnedBases: false`).
 | `quant/` | `18b2ccdf…` | 20,480 | 18 | image, 1 deb, 2 py | 1 missing notice, 1 absent RECORD file |
 | `web/` | `2e1262a6…` | 40,960 | 31 | image, 1 deb, 6 npm | 1 missing notice, 2 not in lockfile, 1 absent lockfile entry |
 | `api/` | `8194d37b…` | 30,720 | 29 | image, 3 deb, 4 npm | 4 missing notices (2 empty, 2 absent), 1 not in lockfile |
+| `verifier/` | `66e5fce9…` | 20,480 | 14 | image, 4 deb | 1 missing notice |
 
 Every component in every fixture reports `software_license_not_declared`, with no licence expression and no
 rights decision.
@@ -168,8 +197,8 @@ revision's own rules; #656 adds the first-party licence.
 
 | | Candidate | Rights failures | Gate |
 |---|---|---|---|
-| main | `705aba9b…`, 416 files | 224 (plus 4 software licence failures) | exits 2 |
-| #656 + #1068 | `5a64e0e3…` | 224 (rights only) | exits 2 |
+| #1068 alone (`ee45a10c`) | `7c4ae2b5…`, 28,129,280 bytes, 416 files | 224 (plus 4 software licence failures) | exits 2 |
+| main `7a6ce559` + #1068 + #656 (`e333cbe0`) | `13b1cc70…`, 15,011,840 bytes, 411 files | 224 (rights only) | exits 2 |
 
 ### Handoff for the API and verifier images
 
@@ -178,15 +207,79 @@ revision's own rules; #656 adds the first-party licence.
   owner's #656 decision.
 - **Verifier.**
   - The runtime stage is Debian packages, which the collector covers, plus `/usr/local/bin/gefi-zk-verifier`. A
-    release binary carries no package metadata, so the collector can only attribute it to the image component.
+    release binary carries no package metadata, so the collector can only attribute it to the image component;
+    the `verifier/` fixture checks that attribution and its distinct digest.
   - Its crate components are the native distribution inventory (#1068). That inventory describes the pinned
     candidate tar, not this binary: the builder stage does not copy `platform/rust-toolchain.toml` (1.91.1), so
     `cargo` uses the floating `rust:1` toolchain (`copiesRustToolchain: false`).
   - Joining the two needs the container binary's sha256 to equal the native candidate's binary entry. That needs
     the image built from the same pinned toolchain and source. That Dockerfile change and the join are decisions
-    for the owner and the release path, outside these fixtures.
+    for the owner and the release path, outside these fixtures. The image also ships none of the native
+    candidate's `notices/` texts; which notices it must ship is the same owner decision.
 - **Both.** A real inventory needs an OCI layout built at an exact revision on a host with a Docker daemon, and a
   scanner archive limit above 32 MiB.
 - **Owner decisions.** Licence choices, the 224 native rights approvals, any container rights decisions and
   release approval stay with the owner. Worker packaging (#1054, #1070) is out of scope here.
 
+### Scanner boundary (`ScannerBoundary`)
+
+The collector's flat `rootfs.tar` is padded to whole 10,240-byte tar records, and 32 MiB (33,554,432 bytes) is not
+a whole number of records. On synthetic bytes:
+
+| Input | Bytes | Scanner result |
+|---|---|---|
+| Largest rootfs: 3,276 records (two files, 16 MiB and the rest) | 33,546,240 | scanned |
+| The same with one more byte, so 3,277 records | 33,556,480 | `archive size limit` |
+| One 16 MiB file | under 32 MiB | scanned |
+| One file of 16 MiB + 1 byte | under 32 MiB | `unsupported entry or file size limit` |
+| Verifier-shaped image: 12 MiB binary + 16 MiB + 5 MiB data | over 32 MiB | inventoried with stable digests; scanner refuses |
+
+Only the size decides: zero bytes of the same sizes classify the same way. `scan_release.py` refuses an oversized
+file by its size before reading it, and writes no output.
+
+For scale, the native verifier candidates in the table above are 28,129,280 bytes (#1068 alone) and 15,011,840 bytes
+(with #656), each with a `bin/gefi-zk-verifier` of about 12.27 MB. Both fit. A real `debian:bookworm-slim` runtime
+rootfs does not.
+
+### Read-only handoff for a real verifier image
+
+These steps let the owner inventory a real verifier image reproducibly. They read the image and write only to a new
+scratch directory. They change no Dockerfile, pin, workflow, licence or rights decision.
+
+1. **Build at an exact revision `R`, with a host that has a Docker daemon.** This is an owner or release-path
+   step.
+
+   ```bash
+   docker buildx build -f platform/infra/docker/Dockerfile.verifier --output type=oci,dest=verifier.oci.tar platform
+   ```
+
+   Unpack `verifier.oci.tar` into an empty directory, `layout/`.
+2. **Inventory.** Run the collector against a new `--out` directory. It refuses an existing one.
+
+   ```bash
+   python3 platform/ci/container_inventory.py layout --source-revision R --image verifier \
+     --dockerfile platform/infra/docker/Dockerfile.verifier --out "$SCRATCH/verifier-inventory"
+   ```
+
+   Running it again with `--check` must exit 0. Then record `image-binding.json`'s `manifestDigest` and
+   `rootfsSha256`.
+3. **Scan.**
+
+   ```bash
+   python3 platform/ci/scan_release.py "$SCRATCH/verifier-inventory/rootfs.tar" --output "$SCRATCH/scan.json"
+   ```
+
+   Expect `archive size limit` for a real runtime rootfs. That is the blocker recorded above, not a defect of the
+   image.
+4. **Compare the binary with the native candidate.** Compare the `usr/local/bin/gefi-zk-verifier` sha256 in
+   `inventory.json` with the `bin/gefi-zk-verifier` entry of the native candidate that #1068's `package.py` builds
+   at the same `R`.
+   - Today they cannot match, because the builder stage uses `rust:1`, not `rust-toolchain.toml`.
+   - Equality is what a join would require.
+   - The Dockerfile change and the join stay with the owner.
+5. **Findings to review.** In `license-evidence.json`, review:
+   - `required_notice_unavailable`;
+   - `package_file_replaced_by_later_layer`;
+   - `software_license_not_declared` on every component.
+
+   Each one is an owner decision, not something these tools resolve.
