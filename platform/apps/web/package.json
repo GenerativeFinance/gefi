@@ -34,6 +34,7 @@
     "test:funding-programme-browser": "node scripts/funding-programme-browser-check.mjs",
     "test:cash-review-link-browser": "pnpm --dir ../api exec tsx ../web/scripts/cash-review-link-browser-check.mjs",
     "test:cash-replay-browser": "pnpm --dir ../api exec tsx ../web/scripts/cash-replay-browser-check.mjs",
+    "test:fraud-alert-review-browser": "node scripts/fraud-alert-review-browser-check.mjs",
     "test:admin-security-case-browser": "node scripts/admin-security-case-browser-check.mjs",
     "test:payment-quote-states-browser": "node scripts/payment-quote-states-browser-check.mjs",
     "test:admin-casework-browser": "node scripts/admin-casework-browser-check.mjs",
