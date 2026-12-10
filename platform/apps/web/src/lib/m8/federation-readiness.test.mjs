@@ -2,7 +2,7 @@
 // only changes the fixture count; it never produces a startable run.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { POLICY, federationState, participantReadiness } from "./federation-readiness.ts";
+import { currentVersionKey, POLICY, federationState, participantReadiness } from "./federation-readiness.ts";
 import { DATASETS } from "./data-workspace.ts";
 
 test("the fixture run is blocked by quorum, authorization and the unintegrated service, in that order", () => {
@@ -46,6 +46,23 @@ test("a superseded roster version is rebound to its successor, never sent to con
   const both = participantReadiness({ ...DATASETS.find((d) => d.id === "DS-0108"), supersededBy: "DS-0108@6" }, true);
   assert.equal(both.condition, "superseded");
   assert.ok(both.failing.length > 2, "every failing reason is still listed");
+});
+
+test("a version superseded twice is rebound to the latest version, never the stale intermediate", () => {
+  const harbor = DATASETS.find((d) => d.id === "DS-0102");
+  const v4 = { ...harbor, version: 4, supersededBy: "DS-0102@5" }, v5 = { ...harbor, version: 5 };
+  const catalogue = [...DATASETS, v4, v5];
+  const v3 = participantReadiness({ ...harbor, supersededBy: "DS-0102@4" }, false, catalogue);
+  assert.equal(v3.condition, "superseded");
+  assert.equal(currentVersionKey({ ...harbor, supersededBy: "DS-0102@4" }, catalogue), "DS-0102@5");
+  assert.match(v3.recovery, /binds the current version, DS-0102 v5;/);
+  assert.doesNotMatch(v3.recovery, /v4/);
+  // The roster keeps the exact version it holds; only the recovery names the successor.
+  assert.equal(v3.key, "DS-0102@3");
+  // A successor the catalogue does not hold is named as given; a cycle stops instead of looping.
+  assert.equal(currentVersionKey({ ...harbor, supersededBy: "DS-0102@9" }, catalogue), "DS-0102@9");
+  const cyc = [{ ...harbor, version: 4, supersededBy: "DS-0102@5" }, { ...harbor, version: 5, supersededBy: "DS-0102@4" }];
+  assert.ok(["DS-0102@4", "DS-0102@5"].includes(currentVersionKey({ ...harbor, supersededBy: "DS-0102@4" }, cyc)));
 });
 
 test("requiring proof adds a separate unsupported-verification blocker", () => {

@@ -63,14 +63,27 @@ const RECOVERY: Record<Exclude<Condition, "ready" | "superseded">, { recovery: s
   },
 };
 
-export function participantReadiness(dataset: DatasetVersion, dropped: boolean): ParticipantReadiness {
+/** #102: the version a superseded roster entry is rebound to. Follows `supersededBy` through the catalogue so a version
+ * superseded twice names the latest, not an intermediate that is itself stale. Stops at a key the catalogue does not
+ * hold (it is named as given) and at a cycle (the last key before the repeat). */
+export function currentVersionKey(dataset: DatasetVersion, catalogue: readonly DatasetVersion[] = DATASETS) {
+  const seen = new Set([datasetKey(dataset)]);
+  let key = dataset.supersededBy!;
+  for (;;) {
+    const next = catalogue.find((d) => datasetKey(d) === key)?.supersededBy;
+    if (!next || seen.has(key) || seen.has(next)) return key;
+    seen.add(key); key = next;
+  }
+}
+
+export function participantReadiness(dataset: DatasetVersion, dropped: boolean, catalogue: readonly DatasetVersion[] = DATASETS): ParticipantReadiness {
   const failing = [...datasetPreflight(dataset).reasons];
   if (dropped) failing.unshift("Dropped out of the preview: no connector answered.");
   const conditions = failing.map(conditionOf);
   const condition = CONDITION_ORDER.find((c) => conditions.includes(c)) ?? "ready";
   // #1110: a superseded version is replaced by binding its successor, not by any connector or consent action.
   const step = condition === "ready" ? null : condition === "superseded" ? {
-    recovery: `The federation operator binds the current version, ${dataset.supersededBy!.replace("@", " v")}; this version is kept only to reproduce earlier results. A fixture toggle cannot rebind the run.`,
+    recovery: `The federation operator binds the current version, ${currentVersionKey(dataset, catalogue).replace("@", " v")}; this version is kept only to reproduce earlier results. A fixture toggle cannot rebind the run.`,
     nextOwner: () => "Federation operator (rebind the run to the current version)",
   } : RECOVERY[condition];
   return {
