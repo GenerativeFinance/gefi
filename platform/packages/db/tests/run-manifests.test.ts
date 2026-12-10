@@ -716,6 +716,19 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     expect(await admin`select revision, name from domain_project_names where project_id=${renameProjectId} order by revision`)
       .toEqual([{ revision: 1, name: "Treasury" }, { revision: 2, name: "Treasury (EU)" }]);
     expect(await admin`select id from domain_projects where organization_id=${org} and id=${renameProjectId}`).toHaveLength(1);
+    // The receipt's source scope is the immutable project id, never a display name.
+    expect(JSON.parse(before.receiptBody).scope).toEqual(renameScope);
+    // Each rename's audit evidence keeps the label it recorded; a later rename neither rewrites nor deletes it.
+    const renamedAudit = () => admin`select payload from audit_events
+      where organization_id=${org} and kind='project.renamed' and payload->>'projectId'=${renameProjectId} order by created_at, payload->>'revision'`;
+    const audited = [{ payload: { projectId: renameProjectId, revision: 1, name: "Treasury", previousName: null } },
+      { payload: { projectId: renameProjectId, revision: 2, name: "Treasury (EU)", previousName: "Treasury" } }];
+    expect(await renamedAudit()).toEqual(audited);
+    await expect(admin`update audit_events set payload=jsonb_set(payload,'{name}','"Rewritten"')
+      where kind='project.renamed' and payload->>'projectId'=${renameProjectId}`).rejects.toMatchObject({ code: "23514" });
+    await expect(admin`delete from audit_events where kind='project.renamed' and payload->>'projectId'=${renameProjectId}`)
+      .rejects.toMatchObject({ code: "23514" });
+    expect(await renamedAudit()).toEqual(audited);
   });
 
   it.runIf(Boolean(restoreUrl))("reopens the renamed project's name history and its unchanged terminal run after restore", async () => {
