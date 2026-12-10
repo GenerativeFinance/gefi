@@ -1,6 +1,6 @@
 import type { Context, Hono } from "hono";
 import type { Repository } from "@gefi/db";
-import { authorize, Id } from "@gefi/schemas/domain/common";
+import { authorize, Digest, Id } from "@gefi/schemas/domain/common";
 import { validateRegistry } from "@gefi/schemas/domain/models";
 import catalogue from "../../../packages/schemas/src/domain/catalogue.v1.json" with { type: "json" };
 import { z } from "zod";
@@ -13,7 +13,7 @@ import { ActivationRejected, createModelActivations } from "./model-activations.
 import { adoptAdmissionBundle, BundleRejected, type AdmissionBundleOptions } from "./admission-bundle-adoption.js";
 import { bodyLimit } from "hono/body-limit";
 import { createDomainAccess } from "./domain-access.js";
-import { executeValuation, valuationAvailability } from "./valuation-runs.js";
+import { executeValuation, valuationAvailability, valuationRunHistory } from "./valuation-runs.js";
 import { supportsValuationVersion, type ValuationProducers } from "./valuation-producer.js";
 
 const catalogueDefinitions = validateRegistry(catalogue);
@@ -108,6 +108,25 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
   app.post("/v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations", activationRoute(
     ({ service, scope, versionId, activationId, body }) => service.revoke(scope, versionId, activationId!, body), 200));
 
+  app.get("/v1/projects/:projectId/model-registry/:versionId/runs", async c => {
+    const principal = c.get("principal");
+    if (!principal || repository.kind !== "postgres") return c.json({ error: "model_registry_unavailable" }, 503);
+    c.header("Cache-Control", "private, no-store");
+    const hasRepeatedParameter = Object.values(c.req.queries()).some(values => values.length > 1);
+    const params = z.object({ projectId: Id, versionId: Id }).safeParse(c.req.param());
+    const query = z.strictObject({ modelId: z.uuid(), scenarioId: z.uuid().optional(), after: Digest.optional(),
+      limit: z.coerce.number().int().min(1).max(50).default(25) }).safeParse(c.req.query());
+    if (hasRepeatedParameter || !params.success || !query.success) return c.json({ error: "invalid_valuation_history_query" }, 400);
+    const { projectId, versionId } = params.data;
+    const scope = { tenantId: principal.organizationId, projectId };
+    try {
+      return c.json(await valuationRunHistory(repository, principal, scope, versionId, query.data));
+    } catch (error) {
+      if (error instanceof Error && error.message === "not_found") return c.json({ error: "not_found" }, 404);
+      return c.json({ error: "valuation_integrity_unavailable" }, 503);
+    }
+  });
+
   app.post("/v1/projects/:projectId/model-registry/:versionId/runs",
     bodyLimit({ maxSize: 512 * 1024, onError: c => c.json({ error: "valuation_request_too_large" }, 413) }), async c => {
       const principal = c.get("principal");
@@ -119,7 +138,7 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
         const scope = { tenantId: principal.organizationId, projectId };
         const key = c.req.header("Idempotency-Key") ?? "";
         const body = await c.req.json().catch(() => undefined);
-        const run = await executeValuation(repository, principal, scope, versionId, key, body, valuations, resolveDefinition);
+        const run = await executeValuation(repository, principal, scope, versionId, key, body, valuations, resolveDefinition, c.req.raw.signal);
         const artifact = run.receipt ? { ...run.receipt.artifact, uri: `/v1/projects/${projectId}/receipts/${run.receipt.id}/artifact` } : null;
         return c.json({ ...run, runId: run.attempt.runId, artifact }, run.replayed ? 200 : 201);
       } catch (error) {
@@ -128,8 +147,10 @@ export function registerProjectModelRoutes(app: Hono<AppEnv>, repository: Reposi
         if (error instanceof z.ZodError || ["idempotency_key_required", "noncanonical_number"].includes(reason)) {
           return c.json({ error: "invalid_valuation_request" }, 400);
         }
-        if (["idempotency_conflict", "valuation_activation_unavailable", "valuation_version_unsupported",
-          "valuation_version_binding_mismatch", "valuation_model_revision_changed"].includes(reason)) return c.json({ error: reason }, 409);
+        if (reason === "dataset_use_denied") return c.json({ error: reason }, 403);
+        if (["idempotency_conflict", "dataset_input_mismatch", "dataset_after_valuation_date", "valuation_activation_unavailable",
+          "valuation_version_unsupported", "valuation_version_binding_mismatch", "valuation_model_revision_changed",
+          "valuation_scenario_binding_unavailable", "valuation_scenario_input_mismatch"].includes(reason)) return c.json({ error: reason }, 409);
         if (reason === "valuation_runtime_unavailable") return c.json({ error: reason }, 503);
         return c.json({ error: "valuation_integrity_unavailable" }, 503);
       }

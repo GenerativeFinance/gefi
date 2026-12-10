@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FraudAlertReview } from "@/components/m8/fraud-alert-review";
 import { FactorConfigurationPolicy } from "@/components/m8/factor-configuration-policy";
 import { PaymentQuoteStates } from "@/components/m8/payment-quote-states";
 import { PaymentReadback } from "@/components/m8/payment-readback";
@@ -65,6 +66,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
     </section>}
     {model.slug === "re-acquisition-underwriter" && <Link className="btn" href="/models/re-acquisition-underwriter/refinance">Inspect retained refinance context</Link>}
     {model.experimentId === "GF-M14" && <PaymentReadback hasObservation={(await searchParams).settlement !== "absent"} />}
+    {model.slug === "fraud-graph" && <FraudAlertReview />}
     {model.experimentId === "GF-M14" && <PaymentQuoteStates quote={(await searchParams).quote} />}
     {model.slug === "momentum-factor-screener" && <MomentumExclusions />}
     {!vc && <StatePanel title="Executable version unavailable" tone="warning">
