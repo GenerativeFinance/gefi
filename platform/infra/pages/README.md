@@ -30,9 +30,67 @@ The publisher stages the build, rechecks the PR, pushes the reserved branch, pos
 
 `pages-verify.yml` gives every preview a terminal status. Its `verify` job runs from the default branch when the `cloudflare-workers-and-pages` app completes the `Cloudflare Pages: gefi-pr-previews` check run on a `pages-fork-pr-<N>` branch; it ignores the same-repository `Cloudflare Pages: gefi` check, other apps and other branches. `platform/infra/pages/verify_preview.py` reads the trailers of the checked commit and accepts only that check run's own immutable `https://<deployment>.gefi-pr-previews.pages.dev` URL. It requires the PR to be open at the source SHA, reads the exact marker for the build run and attempt from the immutable URL, runs `smoke.mjs` there and rechecks the PR before posting. Outcomes are `success` (landing page and dashboard verified, linked to the immutable deployment), `failure` (the website checks failed) and `error` (Cloudflare failed, the marker does not match, or the PR closed or moved). It never checks out or runs mirror content.
 
-The hourly `sweep` job turns a `pending` status into `error` when its PR has closed or moved to a new head, or when it is older than `PAGES_PREVIEW_DEADLINE_HOURS` (12 hours; same-repository builds were observed to take up to 622 minutes). It checks open fork PR heads, the source SHA of each reserved branch and fork PRs closed in the last two days. To publish again, re-run the original fork build for the current PR head. Build artifacts are retained for three days. Closing the PR removes its reserved branch. Historical deployments and unreferenced Git objects follow their providers' retention policies.
+The hourly `sweep` job turns a `pending` status into `error` when its PR has closed or moved to a new head, or when it is older than `PAGES_PREVIEW_DEADLINE_HOURS` (12 hours; same-repository builds were observed to take up to 622 minutes). It checks open fork PR heads, the source SHA of each reserved branch and fork PRs closed in the last two days. To publish again, re-run the original fork build for the current PR head. Build artifacts are retained for three days. A scheduled reconciliation removes the reserved branch some hours after the PR closes (see below). Historical deployments and unreferenced Git objects follow their providers' retention policies.
 
 Rejected alternatives: a capped polling job holds a hosted runner and observed Cloudflare latency exceeds any short cap; `repository_dispatch` needs an external caller that holds a GitHub token. `check_run` and `schedule` workflows run only from the default branch, so this path is exercised only after it merges.
+
+## Removing mirrors of closed fork PRs
+
+GitHub restricts `pull_request_target` on public repositories by default. The earlier close-time cleanup was therefore rejected before any job started (#964); every run ended in `startup_failure` with zero jobs. `pages-fork-cleanup.yml` now runs default-branch code only.
+
+| Event | What it does |
+| --- | --- |
+| `schedule` (hourly, minute 41) | `plan`, then `cleanup` |
+| `workflow_dispatch` | `plan` only, as a report-only dry run. It refuses any ref but the default branch. |
+
+A dispatch runs the workflow file of the selected ref. The guard protects the default branch's own path; it does not stop someone who can push a branch with a changed workflow, and such a user already has write access.
+
+**`plan`** (`contents`, `pull-requests` and `statuses` read) runs `platform/infra/pages/reconcile_forks.py plan`. It lists every `refs/heads/pages-fork-pr-*` ref with `git ls-remote`, which returns the full set with no pagination. It gives each ref one outcome, writes a table to the run summary, and fails the run if any GitHub API error remains after bounded retries. A ref is a deletion candidate only if all of these hold:
+
+- its name is exactly `pages-fork-pr-<positive PR number>`;
+- its commit is a parentless commit by `github-actions[bot]` whose `GeFi-Preview-*` trailers (written by `stage-fork.py`) name that PR;
+- the PR is this repository's PR with that number, is closed, and its head was not in this repository.
+
+A closed fork PR whose fork repository was later deleted still qualifies through these trailers, because the publisher mirrors only fork PRs.
+
+Everything else is kept and reported:
+
+| Outcome | Meaning |
+| --- | --- |
+| `open` | The PR is open. |
+| `same_repo` | The PR's head is in this repository. |
+| `unrelated` | The PR is not this repository's PR with that number. |
+| `invalid_name` | For example `pages-fork-pr-012` or `pages-fork-pr-12x`. |
+| `unverified_provenance` | Refs older than the trailers, or written by hand, stay for review. |
+| `pr_not_found` | Missing or inaccessible PR metadata is never read as closed. |
+| `ambiguous` | One name was listed with two SHAs. |
+| `lookup_error` | Permission, rate-limit, server or unknown API errors. |
+
+Candidates also wait while the PR has been closed for less than 2 hours, or while its preview status is still `pending` (for up to 2 days). The `pages-verify.yml` sweep (minute 17) uses existing mirrors as one source of preview identity, so it turns such a status into `error` first. At most 20 refs are deleted per run; the rest are `deferred` to the next run.
+
+**`cleanup`** (`contents: write`) runs once per candidate, at most 4 in parallel, in the publisher's `gefi-pages-fork-<N>` concurrency group:
+
+1. It checks the ref is still at the planned SHA.
+2. It rechecks the PR.
+3. It deletes with `git push --force-with-lease=<ref>:<sha>`, so a mirror the publisher moved meanwhile is kept (`ref_changed`).
+4. A rejected push, for example a ruleset, is `delete_rejected` and fails the job.
+
+GitHub keeps one pending job per concurrency group, so a publisher job can replace a pending cleanup, or the reverse. The next hourly run retries. `concurrency.queue` is not used: it is not a key the workflow linter accepts.
+
+A PR reopened between the recheck and the push is a residual cross-system race. Its next fork build recreates the mirror: the publisher's lease expects an absent ref when none exists.
+
+This workflow changes GitHub branches only. It makes no Cloudflare calls. Deleting a mirror does not delete the `gefi-pr-previews` deployments built from it, nor necessarily their `pages-fork-pr-<N>.gefi-pr-previews.pages.dev` alias or immutable URLs. Cloudflare keeps preview deployments under its own retention and deletion rules. Check the alias behaviour on a disposable preview before relying on it, and delete deployments separately, as an owner action.
+
+**Post-merge test (repository owner; nothing here has run in production).**
+
+1. Dispatch the workflow on `main`. Expect a normal runner start with jobs `plan` (success) and `cleanup` (skipped), and a summary with `0 reserved ref(s)` while no fork PR exists.
+2. The next scheduled run should look the same.
+3. With explicit approval, open a PR from a disposable fork against a `ci-protection-probe/**` base. Let the build and publisher create `pages-fork-pr-<N>`. Dispatch again: expect `open`, and no deletion.
+4. Close the PR. Within 2 hours, a dispatch shows `grace` or `status_pending`.
+5. After that, the scheduled run deletes only `refs/heads/pages-fork-pr-<N>`. `git ls-remote` then lists no such ref, and no other ref changes.
+6. Re-running that schedule reports nothing for it.
+7. Reopen the PR and push to it: the publisher recreates the mirror.
+8. Record the Cloudflare alias state for `<N>` before and after. Delete the disposable preview deployments as a separate owner action.
 
 ## Verification and recovery
 
