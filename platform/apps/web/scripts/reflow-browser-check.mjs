@@ -29,12 +29,7 @@ const VIEWPORTS = [
 ];
 // Unnamed scroll regions that live in files open PRs are rewriting. Keyed by route; value names the PR.
 const DEFERRED = {
-  "/scenarios": "#434 (financial-journey, scenarios page)",
-  "/evaluation": "#434 (financial-journey, evaluation page)",
-  "/reviews": "#434 (reviews page)",
-  "/reports": "#434 (reports page)",
-  "/governance": "#434 (governance page)",
-  "/marketplace": "Session 14 (marketplace page)",
+  "/evaluation": "#771, #898, #927, #949 (evaluation page)",
 };
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
