@@ -230,6 +230,7 @@ export function catalogueMetadata(): DatasetVersion[] {
       source: "demo_fixture",
       location: "Participant-local (design intent)",
       license: `${v.recordedPolicy.id} v${v.recordedPolicy.version} · synthetic, compute-only`,
+      ...(v.supersededBy ? { supersededBy: latestReadable(v.dataset.id)?.key ?? v.supersededBy } : {}),
     } satisfies DatasetVersion);
   });
 }
