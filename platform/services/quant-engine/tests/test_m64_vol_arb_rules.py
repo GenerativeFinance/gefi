@@ -4,12 +4,13 @@ The reference study fixes 7 cases at a zero financing rate with every quote
 priced before expiry. These tests cover the rest of the contract: European
 exercise only, expiry on or before the valuation date, an expiry with no
 calibrated surface, ACT/365F day-count mismatches and the financing-cost
-term. They exercise the producer that #1116 declares without changing it.
+term, and what the reported fit error measures. They exercise the producer that #1116 declares without changing it.
 A crossed quote is excluded per quote, not refused for the whole request. That is the
 measured behaviour behind the retained GF-M64 controlled-refusal failure,
 and this file records it unchanged.
 """
 from copy import deepcopy
+import math
 import unittest
 
 from gefi_quant.vol_arb import vol_arb
@@ -112,6 +113,66 @@ class VolArbFinancingCost(unittest.TestCase):
             with self.assertRaises(NumericalError) as e:
                 vol_arb(c)
             self.assertEqual(e.exception.code, "COST_DOMAIN")
+
+
+class VolArbFitError(unittest.TestCase):
+    """What fit.calibrationRmse / fit.holdoutRmse measure, as the producer computes them.
+
+    Each residual is mid minus model price in currency per underlying unit. That holds for every
+    fittingObjective, so an implied-volatility objective is not reported in volatility units.
+    Costs and financing change edges only, never the fit error. Quotes excluded for invalid
+    fields are not scored. A wide but valid quote is scored at its mid.
+    """
+
+    RICH = black(100, 100, 1, 1, .25, "call") - ATM_1Y_20  # holdout mid minus model, price units
+
+    def rich(self, **costs):
+        c = base(); c["quotes"][1] = quote("c100", 100, vol=0.25)
+        if costs:
+            c["costs"] = costs
+        return c
+
+    def test_holdout_error_is_a_price_residual_that_execution_costs_do_not_move(self):
+        cheap = vol_arb(self.rich())["fit"]
+        costly = vol_arb(self.rich(transactionCostPerUnit="0.5", financingRateAnnual="0.2"))["fit"]
+        self.assertEqual(cheap, costly)
+        self.assertEqual((cheap["calibrationCount"], cheap["holdoutCount"]), (2, 1))
+        self.assertAlmostEqual(cheap["holdoutRmse"], self.RICH, places=9)
+        self.assertAlmostEqual(cheap["calibrationRmse"], 0.0, places=11)
+
+    def test_fit_error_units_do_not_follow_the_fitting_objective(self):
+        fits = set()
+        for objective in ("vega_weighted_price_least_squares", "implied_volatility_least_squares", "supplied_external"):
+            c = self.rich(); c["surface"]["fittingObjective"] = objective
+            r = vol_arb(c)
+            self.assertEqual(r["surface"]["fittingObjective"], objective)
+            self.assertEqual(r["priceUnit"], "currency_per_one_underlying_unit_unrounded")
+            fits.add(tuple(sorted(r["fit"].items())))
+            # The same quote is 5 vol points rich, which is not the reported fit error.
+            self.assertAlmostEqual(row(r, "c100")["volPointResidual"], 5.0, places=6)
+        self.assertEqual(len(fits), 1)
+        self.assertNotAlmostEqual(dict(fits.pop())["holdoutRmse"], 0.05, places=3)
+
+    def test_missing_bid_or_ask_keeps_an_excluded_disposition(self):
+        for side in ("bid", "ask"):
+            c = base(); q = quote("w", 105); q.pop(side); c["quotes"].append(q)
+            r = vol_arb(c)
+            self.assertEqual({k: row(r, "w").get(k) for k in ("role", "quoteStatus", "classification", "code")},
+                             {"role": "holdout", "quoteStatus": "excluded_invalid_quote", "classification": "excluded", "code": "INPUT_FIELDS"})
+            self.assertNotIn("modelPrice", row(r, "w"))
+            self.assertEqual((r["fit"]["calibrationCount"], r["fit"]["holdoutCount"]), (2, 1))
+
+    def test_wide_valid_quote_is_inside_bid_ask_and_scored_at_its_mid(self):
+        c = base(); q = quote("w", 105); q["bid"], q["ask"] = "0.01", "90"; c["quotes"].append(q)
+        r = vol_arb(c)
+        w = row(r, "w")
+        self.assertEqual((w["quoteStatus"], w["classification"], w["grossEdgePerUnit"], w["netEdgePerUnit"]),
+                         ("converged", "model_inside_bid_ask", 0.0, 0.0))
+        # No spread-width rule: the 45.005 mid enters the holdout error beside the ~0 ATM residual.
+        model = black(100, 105, 1, 1, .2, "call")
+        self.assertAlmostEqual(w["priceResidualMidMinusModel"], 45.005 - model, places=9)
+        self.assertEqual(r["fit"]["holdoutCount"], 2)
+        self.assertAlmostEqual(r["fit"]["holdoutRmse"], math.sqrt((45.005 - model) ** 2 / 2), places=9)
 
 
 if __name__ == "__main__":
