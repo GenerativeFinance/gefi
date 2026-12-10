@@ -79,7 +79,7 @@ sitemap: false
       <tbody data-fedp-earnings></tbody>
     </table>
     <h2 class="dash-panel__subtitle">Data lineage — features your node served</h2>
-    <p class="muted small">Exactly which feature groups left your node as differentially-private gradients. Raw rows never leave; this is the complete list.</p>
+    <p class="muted small">Exactly which feature groups left your node as gradient updates. Raw rows never leave; this is the complete list. No differential-privacy guarantee is established yet.</p>
     <div data-fedp-lineage></div>
   </div>
 </section>
