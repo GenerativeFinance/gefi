@@ -1,0 +1,510 @@
+{
+  "model": "fraud-graph-1.0.0",
+  "entry": "gefi_quant.fraud_graph.build_graph_features",
+  "description": "Fictional seven-edge graph in one tenant: two accounts share a device, a1 is linked to a3, a1 pays a merchant and a2, and two payments arrive at and after the cutoff (one from a never-seen account a9). Identifiers, amounts and labels are invented.",
+  "handDerivation": [
+    "Cutoff 2027-01-05T00:00:00Z is strict: e1-e5 are admitted; e6 (exactly at the cutoff) and e7 are withheld (2 edges). Label e4 (written 01-04T12) is admitted; e5 (01-06) and e6 (01-05T12) are withheld (2 labels).",
+    "account:a1: neighbours d1, a3, m1, a2 -> degree 4. Shares d1 with a2 -> sharedDeviceLinks 1 (>= 1: +3). Linked to a3 -> sharedAccountLinks 1 (>= 1: +2). Pays m1 and a2 -> fanOut 2 (>= 2: +1). fanIn 0. Component {a1, a2, a3, d1, m1} -> 5 (>= 5: +1). Score 3 + 2 + 1 + 1 = 7; 2 payments, outflow 1500 + 700 = 2200.",
+    "account:a2: neighbours d1, a1 -> degree 2. sharedDeviceLinks 1 (+3), no account links, fanOut 0, fanIn 1 from a1 (+2), component 5 (+1). Score 6.",
+    "account:a3: neighbour a1 -> degree 1; sharedAccountLinks 1 (+2), component 5 (+1). Score 3.",
+    "account:a9 is unknown at the cutoff: it has no row (absent, not zero-filled)."
+  ],
+  "input": {
+    "tenantId": "example-tenant",
+    "decisionCutoff": "2027-01-05T00:00:00Z",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "edges": [
+      {
+        "id": "e1",
+        "tenantId": "example-tenant",
+        "at": "2027-01-01T09:00:00Z",
+        "kind": "uses_device",
+        "from": "account:a1",
+        "to": "device:d1",
+        "amountMinor": null
+      },
+      {
+        "id": "e2",
+        "tenantId": "example-tenant",
+        "at": "2027-01-01T10:00:00Z",
+        "kind": "uses_device",
+        "from": "account:a2",
+        "to": "device:d1",
+        "amountMinor": null
+      },
+      {
+        "id": "e3",
+        "tenantId": "example-tenant",
+        "at": "2027-01-02T00:00:00Z",
+        "kind": "account_link",
+        "from": "account:a1",
+        "to": "account:a3",
+        "amountMinor": null
+      },
+      {
+        "id": "e4",
+        "tenantId": "example-tenant",
+        "at": "2027-01-03T00:00:00Z",
+        "kind": "payment",
+        "from": "account:a1",
+        "to": "merchant:m1",
+        "amountMinor": "1500"
+      },
+      {
+        "id": "e5",
+        "tenantId": "example-tenant",
+        "at": "2027-01-04T00:00:00Z",
+        "kind": "payment",
+        "from": "account:a1",
+        "to": "account:a2",
+        "amountMinor": "700"
+      },
+      {
+        "id": "e6",
+        "tenantId": "example-tenant",
+        "at": "2027-01-05T00:00:00Z",
+        "kind": "payment",
+        "from": "account:a2",
+        "to": "merchant:m1",
+        "amountMinor": "900"
+      },
+      {
+        "id": "e7",
+        "tenantId": "example-tenant",
+        "at": "2027-01-05T06:00:00Z",
+        "kind": "payment",
+        "from": "account:a9",
+        "to": "merchant:m1",
+        "amountMinor": "400"
+      }
+    ],
+    "labels": [
+      {
+        "transactionId": "e4",
+        "tenantId": "example-tenant",
+        "label": "legit",
+        "labelledAt": "2027-01-04T12:00:00Z"
+      },
+      {
+        "transactionId": "e5",
+        "tenantId": "example-tenant",
+        "label": "fraud",
+        "labelledAt": "2027-01-06T00:00:00Z"
+      },
+      {
+        "transactionId": "e6",
+        "tenantId": "example-tenant",
+        "label": "fraud",
+        "labelledAt": "2027-01-05T12:00:00Z"
+      }
+    ],
+    "ruleBaseline": {
+      "weights": {
+        "sharedDevice": 3,
+        "sharedAccount": 2,
+        "fanOut": 1,
+        "fanIn": 2,
+        "componentSize": 1
+      },
+      "thresholds": {
+        "sharedDevice": 1,
+        "sharedAccount": 1,
+        "fanOut": 2,
+        "fanIn": 1,
+        "componentSize": 5
+      }
+    },
+    "requestedAssurance": "none"
+  },
+  "expected": {
+    "withheld": {
+      "edgesAtOrAfterCutoff": 2,
+      "labelsAtOrAfterCutoff": 2
+    },
+    "admittedEdgeIds": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+    ],
+    "accounts": [
+      {
+        "entity": "account:a1",
+        "degree": 4,
+        "sharedDeviceLinks": 1,
+        "sharedAccountLinks": 1,
+        "fanOut": 2,
+        "fanIn": 0,
+        "componentSize": 5,
+        "paymentsOut": 2,
+        "outflowMinor": "2200",
+        "ruleScore": 7,
+        "reasonCodes": [
+          "rule:sharedDevice",
+          "rule:sharedAccount",
+          "rule:fanOut",
+          "rule:componentSize"
+        ]
+      },
+      {
+        "entity": "account:a2",
+        "degree": 2,
+        "sharedDeviceLinks": 1,
+        "sharedAccountLinks": 0,
+        "fanOut": 0,
+        "fanIn": 1,
+        "componentSize": 5,
+        "paymentsOut": 0,
+        "outflowMinor": "0",
+        "ruleScore": 6,
+        "reasonCodes": [
+          "rule:sharedDevice",
+          "rule:fanIn",
+          "rule:componentSize"
+        ]
+      },
+      {
+        "entity": "account:a3",
+        "degree": 1,
+        "sharedDeviceLinks": 0,
+        "sharedAccountLinks": 1,
+        "fanOut": 0,
+        "fanIn": 0,
+        "componentSize": 5,
+        "paymentsOut": 0,
+        "outflowMinor": "0",
+        "ruleScore": 3,
+        "reasonCodes": [
+          "rule:sharedAccount",
+          "rule:componentSize"
+        ]
+      }
+    ],
+    "components": [
+      {
+        "componentId": "account:a1",
+        "size": 5
+      }
+    ],
+    "admittedLabels": {
+      "e4": "legit"
+    }
+  },
+  "refusal": {
+    "description": "Label e4 is written one second before the payment it labels; the producer refuses rather than dropping it.",
+    "input": {
+      "tenantId": "example-tenant",
+      "decisionCutoff": "2027-01-05T00:00:00Z",
+      "currency": "EUR",
+      "minorDigits": 2,
+      "edges": [
+        {
+          "id": "e1",
+          "tenantId": "example-tenant",
+          "at": "2027-01-01T09:00:00Z",
+          "kind": "uses_device",
+          "from": "account:a1",
+          "to": "device:d1",
+          "amountMinor": null
+        },
+        {
+          "id": "e2",
+          "tenantId": "example-tenant",
+          "at": "2027-01-01T10:00:00Z",
+          "kind": "uses_device",
+          "from": "account:a2",
+          "to": "device:d1",
+          "amountMinor": null
+        },
+        {
+          "id": "e3",
+          "tenantId": "example-tenant",
+          "at": "2027-01-02T00:00:00Z",
+          "kind": "account_link",
+          "from": "account:a1",
+          "to": "account:a3",
+          "amountMinor": null
+        },
+        {
+          "id": "e4",
+          "tenantId": "example-tenant",
+          "at": "2027-01-03T00:00:00Z",
+          "kind": "payment",
+          "from": "account:a1",
+          "to": "merchant:m1",
+          "amountMinor": "1500"
+        },
+        {
+          "id": "e5",
+          "tenantId": "example-tenant",
+          "at": "2027-01-04T00:00:00Z",
+          "kind": "payment",
+          "from": "account:a1",
+          "to": "account:a2",
+          "amountMinor": "700"
+        },
+        {
+          "id": "e6",
+          "tenantId": "example-tenant",
+          "at": "2027-01-05T00:00:00Z",
+          "kind": "payment",
+          "from": "account:a2",
+          "to": "merchant:m1",
+          "amountMinor": "900"
+        },
+        {
+          "id": "e7",
+          "tenantId": "example-tenant",
+          "at": "2027-01-05T06:00:00Z",
+          "kind": "payment",
+          "from": "account:a9",
+          "to": "merchant:m1",
+          "amountMinor": "400"
+        }
+      ],
+      "labels": [
+        {
+          "transactionId": "e4",
+          "tenantId": "example-tenant",
+          "label": "legit",
+          "labelledAt": "2027-01-02T23:59:59Z"
+        },
+        {
+          "transactionId": "e5",
+          "tenantId": "example-tenant",
+          "label": "fraud",
+          "labelledAt": "2027-01-06T00:00:00Z"
+        },
+        {
+          "transactionId": "e6",
+          "tenantId": "example-tenant",
+          "label": "fraud",
+          "labelledAt": "2027-01-05T12:00:00Z"
+        }
+      ],
+      "ruleBaseline": {
+        "weights": {
+          "sharedDevice": 3,
+          "sharedAccount": 2,
+          "fanOut": 1,
+          "fanIn": 2,
+          "componentSize": 1
+        },
+        "thresholds": {
+          "sharedDevice": 1,
+          "sharedAccount": 1,
+          "fanOut": 2,
+          "fanIn": 1,
+          "componentSize": 5
+        }
+      },
+      "requestedAssurance": "none"
+    },
+    "error": {
+      "errorCode": "LABEL_BEFORE_EVENT",
+      "field": "labels.labelledAt"
+    }
+  },
+  "additionalExamples": [
+    {
+      "entry": "gefi_quant.fraud_graph.evaluate_time_split",
+      "handDerivation": [
+        "splitAt 2027-01-03T00:00:00Z, evaluationEnd 2027-01-06T00:00:00Z: test payments are e4, e5, e6, e7, each scored from edges strictly before it.",
+        "e4 (01-03, payer a1, sees e1-e3): sharedDevice 1 (+3), sharedAccount 1 (+2), fanOut 0, fanIn 0, component {a1, d1, a2, a3} = 4 < 5. Score 5.",
+        "e5 (01-04, a1, sees e1-e4): fanOut 1 < 2, component now 5 with m1 (+1). Score 3 + 2 + 1 = 6.",
+        "e6 (01-05T00, a2, sees e1-e5): sharedDevice 1 (+3), fanIn 1 from e5 (+2), component 5 (+1). Score 6.",
+        "e7 (01-05T06, unseen a9): all features 0, componentSize 1 < 5. Score 0, payerHistory new.",
+        "Rank by (-score, at, id): e5 (6), e6 (6, later), e4 (5), e7 (0). Budget 1 alerts e5 only.",
+        "Labels before evaluationEnd: e4 legit, e6 fraud; e5's label is written at 01-06T00 = evaluationEnd and is withheld, so e5 is unlabelled. The single alert is unlabelled: truePositives 0, false-positive review volume 0, precision null, recall 0/1, fraud value captured 0/900.",
+        "Training entities (edges before splitAt) a1, d1, a2, a3 and test entities a1, m1, a2, a9 share one component of 6: component_leakage_detected, shared a1 and a2; all 4 test payments sit in it."
+      ],
+      "input": {
+        "tenantId": "example-tenant",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "e1",
+            "tenantId": "example-tenant",
+            "at": "2027-01-01T09:00:00Z",
+            "kind": "uses_device",
+            "from": "account:a1",
+            "to": "device:d1",
+            "amountMinor": null
+          },
+          {
+            "id": "e2",
+            "tenantId": "example-tenant",
+            "at": "2027-01-01T10:00:00Z",
+            "kind": "uses_device",
+            "from": "account:a2",
+            "to": "device:d1",
+            "amountMinor": null
+          },
+          {
+            "id": "e3",
+            "tenantId": "example-tenant",
+            "at": "2027-01-02T00:00:00Z",
+            "kind": "account_link",
+            "from": "account:a1",
+            "to": "account:a3",
+            "amountMinor": null
+          },
+          {
+            "id": "e4",
+            "tenantId": "example-tenant",
+            "at": "2027-01-03T00:00:00Z",
+            "kind": "payment",
+            "from": "account:a1",
+            "to": "merchant:m1",
+            "amountMinor": "1500"
+          },
+          {
+            "id": "e5",
+            "tenantId": "example-tenant",
+            "at": "2027-01-04T00:00:00Z",
+            "kind": "payment",
+            "from": "account:a1",
+            "to": "account:a2",
+            "amountMinor": "700"
+          },
+          {
+            "id": "e6",
+            "tenantId": "example-tenant",
+            "at": "2027-01-05T00:00:00Z",
+            "kind": "payment",
+            "from": "account:a2",
+            "to": "merchant:m1",
+            "amountMinor": "900"
+          },
+          {
+            "id": "e7",
+            "tenantId": "example-tenant",
+            "at": "2027-01-05T06:00:00Z",
+            "kind": "payment",
+            "from": "account:a9",
+            "to": "merchant:m1",
+            "amountMinor": "400"
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "e4",
+            "tenantId": "example-tenant",
+            "label": "legit",
+            "labelledAt": "2027-01-04T12:00:00Z"
+          },
+          {
+            "transactionId": "e5",
+            "tenantId": "example-tenant",
+            "label": "fraud",
+            "labelledAt": "2027-01-06T00:00:00Z"
+          },
+          {
+            "transactionId": "e6",
+            "tenantId": "example-tenant",
+            "label": "fraud",
+            "labelledAt": "2027-01-05T12:00:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 1
+          },
+          "thresholds": {
+            "sharedDevice": 1,
+            "sharedAccount": 1,
+            "fanOut": 2,
+            "fanIn": 1,
+            "componentSize": 5
+          }
+        },
+        "requestedAssurance": "none",
+        "splitAt": "2027-01-03T00:00:00Z",
+        "evaluationEnd": "2027-01-06T00:00:00Z",
+        "alertBudget": 1
+      },
+      "expected": {
+        "ranking": [
+          {
+            "transactionId": "e5",
+            "ruleScore": 6,
+            "payerHistory": "established",
+            "label": null,
+            "rank": 1,
+            "alerted": true
+          },
+          {
+            "transactionId": "e6",
+            "ruleScore": 6,
+            "payerHistory": "established",
+            "label": "fraud",
+            "rank": 2,
+            "alerted": false
+          },
+          {
+            "transactionId": "e4",
+            "ruleScore": 5,
+            "payerHistory": "established",
+            "label": "legit",
+            "rank": 3,
+            "alerted": false
+          },
+          {
+            "transactionId": "e7",
+            "ruleScore": 0,
+            "payerHistory": "new",
+            "label": null,
+            "rank": 4,
+            "alerted": false
+          }
+        ],
+        "metrics": {
+          "testTransactions": 4,
+          "labelledFraud": 1,
+          "labelledLegit": 1,
+          "unlabelled": 2,
+          "alerted": 1,
+          "alertedUnlabelled": 1,
+          "truePositives": 0,
+          "falsePositiveReviewVolume": 0,
+          "precisionAtBudget": null,
+          "recallAtBudget": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "fraudValueCapture": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "withheld": {
+          "edgesAtOrAfterEvaluationEnd": 0,
+          "labelsAtOrAfterEvaluationEnd": 1
+        },
+        "componentLeakage": {
+          "status": "component_leakage_detected",
+          "leakingComponents": [
+            {
+              "componentId": "account:a1",
+              "size": 6,
+              "trainEntities": 4,
+              "testEntities": 4,
+              "sharedEntities": [
+                "account:a1",
+                "account:a2"
+              ]
+            }
+          ],
+          "testTransactionsInLeakingComponents": 4
+        }
+      }
+    }
+  ]
+}

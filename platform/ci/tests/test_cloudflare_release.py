@@ -109,6 +109,100 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(refused.exception.code, "bundle_missing")
 
 
+class IdentityAndMissingBundleTests(unittest.TestCase):
+    """Row 6: the uploaded copy must be this run's bytes for this SHA, and every bundle must be present."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.fixture = Fixture(self.directory.name, "prod")
+        self.manifest = self.fixture.manifest()
+
+    def test_expected_source_sha_and_run_id_are_bound(self):
+        digest = release.verify(self.manifest, self.fixture.components, source_sha=SHA, run_id=48139998224)
+        self.assertEqual(digest, self.manifest["manifest_digest"])
+        for expected in ({"source_sha": OTHER}, {"run_id": "1"}, {"source_sha": SHA, "run_id": "48139998225"}):
+            with self.subTest(expected=expected), self.assertRaises(release.Refused) as refused:
+                release.verify(self.manifest, self.fixture.components, **expected)
+            self.assertEqual(refused.exception.code, "manifest_identity_mismatch")
+
+    def test_rewritten_identity_breaks_the_digest_before_the_identity_check(self):
+        rewritten = {**self.manifest, "source_sha": OTHER}
+        with self.assertRaises(release.Refused) as refused:
+            release.verify(rewritten, self.fixture.components, source_sha=OTHER)
+        self.assertEqual(refused.exception.code, "manifest_digest_mismatch")
+
+    def test_missing_or_emptied_bundle_is_bundle_missing(self):
+        for name, damage in (("api-eu", lambda path: [child.unlink() for child in path.iterdir()]),
+                             ("api-us", lambda path: [child.unlink() for child in path.iterdir()] and path.rmdir())):
+            damage(Path(self.fixture.components[name]["bundle"]))
+            with self.subTest(component=name), self.assertRaises(release.Refused) as refused:
+                release.verify(self.manifest, self.fixture.components)
+            self.assertEqual(refused.exception.code, "bundle_missing")
+
+
+ROOT = Path(__file__).resolve().parents[3]
+WORKFLOW = ROOT / ".github" / "workflows" / "deploy-cloudflare.yml"
+SCRIPT = ROOT / "infrastructure" / "cloudflare" / "scripts" / "release-bundles.sh"
+
+
+def job_block(text, job):
+    lines, inside = [], False
+    for line in text.splitlines():
+        if line.startswith("  ") and not line.startswith("   ") and line.strip().endswith(":"):
+            inside = line.strip() == f"{job}:"
+        elif inside:
+            lines.append(line)
+    return "\n".join(lines)
+
+
+class WorkflowWiringTests(unittest.TestCase):
+    """Row 6 wiring: verify packages, uploads and re-verifies; deploy gains nothing."""
+
+    def setUp(self):
+        self.text = WORKFLOW.read_text()
+        self.verify, self.deploy = job_block(self.text, "verify"), job_block(self.text, "deploy")
+
+    def test_script_builds_the_components_the_helper_expects(self):
+        script = SCRIPT.read_text()
+        for environment, expected in release.COMPONENTS.items():
+            line = next(line for line in script.splitlines() if line.strip().startswith(f"{environment})"))
+            listed = tuple(spec.split(":")[0] for spec in line.split('"')[1].split())
+            self.assertEqual(expected, listed, environment)
+
+    def test_verify_packages_uploads_and_reverifies_the_same_artifact(self):
+        build = self.verify.index("scripts/release-bundles.sh build")
+        upload = self.verify.index("actions/upload-artifact@")
+        download = self.verify.index("actions/download-artifact@")
+        check = self.verify.index("scripts/release-bundles.sh verify")
+        self.assertLess(build, upload)
+        self.assertLess(upload, download)
+        self.assertLess(download, check)
+        self.assertIn("if-no-files-found: error", self.verify[upload:download])
+        names = [line.split("name:", 1)[1].strip() for line in self.verify[upload:check].splitlines() if line.strip().startswith("name: cloudflare-bundles")]
+        self.assertEqual(3, len(names))  # upload, download, and the one retry
+        self.assertEqual(1, len(set(names)))
+        retry = self.verify[upload:check]
+        self.assertIn("continue-on-error: true", retry)
+        self.assertEqual(2, retry.count("if: steps.download.outcome == 'failure'"))
+        self.assertNotIn("continue-on-error", retry.split("(retry)", 1)[1])
+        self.assertIn('"$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"', self.verify)
+        self.assertIn('"$(git rev-parse HEAD)" "$GITHUB_RUN_ID"', self.verify[download:])
+
+    def test_packaging_needs_no_environment_secrets_or_new_permissions(self):
+        for word in ("environment:", "secrets.", "permissions:"):
+            self.assertNotIn(word, self.verify)
+        for word in ("release-bundles", "cloudflare_release", "download-artifact", "upload-artifact"):
+            self.assertNotIn(word, self.deploy)
+        self.assertEqual(1, self.text.count("permissions:"))
+        self.assertIn("permissions:\n  contents: read\n", self.text)
+        self.assertIn("if: github.event_name == 'workflow_dispatch'", self.deploy)
+        self.assertIn("name: cloudflare-${{ github.event.inputs.env || 'staging' }}", self.deploy)
+
+    def test_helper_changes_rerun_verify(self):
+        self.assertEqual(2, self.text.count('- "platform/ci/cloudflare_release.py"'))
+
+
 class CandidateTests(unittest.TestCase):
     def gate(self, **change):
         values = dict(ref=release.MAIN, sha=SHA, on_main=True, check_runs=runs(), environment="staging")
@@ -206,6 +300,12 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual(json.loads(manifest.read_text())["manifest_digest"], digest)
             code, out = self.run_cli("verify", "--manifest", str(manifest), *sum((["--component", c] for c in components), []))
             self.assertEqual((code, json.loads(out)["status"]), (0, "verified"))
+            code, out = self.run_cli("verify", "--manifest", str(manifest), "--source-sha", SHA, "--run-id", "1",
+                                     *sum((["--component", c] for c in components), []))
+            self.assertEqual((code, json.loads(out)["status"]), (0, "verified"))
+            code, out = self.run_cli("verify", "--manifest", str(manifest), "--source-sha", OTHER,
+                                     *sum((["--component", c] for c in components), []))
+            self.assertEqual((code, json.loads(out)["code"]), (1, "manifest_identity_mismatch"))
             (Path(fixture.components["api"]["bundle"]) / "index.js").write_text("tampered")
             code, out = self.run_cli("verify", "--manifest", str(manifest), *sum((["--component", c] for c in components), []))
             self.assertEqual((code, json.loads(out)["code"]), (1, "manifest_digest_mismatch"))
