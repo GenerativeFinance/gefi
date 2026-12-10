@@ -67,7 +67,8 @@ try {
     assert.match(await status(), /Authorized report version Unavailable.*Delivery Unavailable/);
     assert.equal(await download.count(), 0);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    assert.equal(overflow, 0, `report handoff at ${width}px`);
+    // scrollbar-gutter: stable makes scrollWidth smaller than clientWidth on tall pages.
+    assert.ok(overflow <= 0, `report handoff overflows by ${overflow}px at ${width}px`);
     if (output) await handoff.screenshot({ path: join(output, `handoff-${width}.png`) });
 
     await builder.getByRole("radio", { name: /^Private/ }).check();

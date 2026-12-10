@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   DATASETS,
   createMetadataDraft,
+  reconcileMarkings,
+  schemaRows,
   datasetPreflight,
   inspectEvidence,
   metadataIdentity,
@@ -75,6 +77,7 @@ test("valid metadata is a separate immutable pending record, never an approved d
     artifactOrigin: input.artifactOrigin,
     storageBoundary: input.storageBoundary,
     requestedPurpose: input.requestedPurpose,
+    sensitiveFields: [],
   });
   assert.throws(() => { result.dataset.proposal.fields[0].unit = "EUR"; }, TypeError);
   assert.equal(datasetPreflight(result.dataset).metadataCompatible, false);
@@ -118,4 +121,47 @@ test("forged verified fields cannot become a successful verification result", ()
   );
   assert.equal(result.kind, "verifier_unavailable");
   assert.match(result.message, /cannot establish proof validity/);
+});
+
+test("schema rows name empty, malformed and duplicate entries in order", () => {
+  assert.deepEqual(schemaRows(""), []);
+  assert.deepEqual(schemaRows("   "), []);
+  assert.deepEqual(schemaRows("x".repeat(257)), [], "an over-long schema is rejected by validation, not truncated");
+  const rows = schemaRows("amount:number:USD,, borrower_id:string:id ,amount:string:USD,bad");
+  assert.deepEqual(rows.map((row) => row.status), ["field", "empty", "field", "duplicate", "malformed"]);
+  assert.equal(rows[2].name, "borrower_id", "entries are trimmed like the draft validation");
+  assert.equal(rows[3].firstIndex, 0);
+  assert.deepEqual(schemaRows(",").map((row) => row.status), ["empty", "empty"]);
+});
+
+test("schema edits keep markings of remaining fields and report dropped ones", () => {
+  const markings = { borrower_id: "personal_identifier", email: "contact_detail" };
+  const renamed = reconcileMarkings(markings, schemaRows("borrower_id:string:id,email_address:string:text"));
+  assert.deepEqual(renamed.kept, { borrower_id: "personal_identifier" });
+  assert.deepEqual(renamed.dropped, ["email"]);
+  const duplicateOnly = reconcileMarkings({ email: "contact_detail" }, schemaRows("email:string:text,email:string:text"));
+  assert.deepEqual(duplicateOnly.kept, { email: "contact_detail" }, "the first entry of a repeated name still carries the marking");
+  assert.deepEqual(reconcileMarkings(markings, []).dropped.sort(), ["borrower_id", "email"]);
+});
+
+test("sensitive markings are validated, kept in schema order, frozen and part of the draft identity", () => {
+  const schema = { ...input, columns: "amount:number:USD,borrower_id:string:id,email:string:text" };
+  const marked = createMetadataDraft(schema, { email: "contact_detail", borrower_id: "personal_identifier" });
+  assert.ok(marked.ok);
+  assert.deepEqual(marked.dataset.proposal.sensitiveFields, [
+    { name: "borrower_id", category: "personal_identifier" },
+    { name: "email", category: "contact_detail" },
+  ]);
+  assert.throws(() => { marked.dataset.proposal.sensitiveFields[0].category = "other_sensitive"; }, TypeError);
+  assert.throws(() => { marked.dataset.proposal.sensitiveFields.push({ name: "amount", category: "other_sensitive" }); }, TypeError);
+  assert.equal(marked.dataset.rights, "unreviewed", "a marking grants nothing");
+  const reordered = createMetadataDraft(schema, { borrower_id: "personal_identifier", email: "contact_detail" });
+  assert.equal(metadataIdentity(reordered.dataset), metadataIdentity(marked.dataset));
+  const unmarked = createMetadataDraft(schema);
+  assert.notEqual(metadataIdentity(unmarked.dataset), metadataIdentity(marked.dataset));
+  for (const markings of [{ email: "" }, { email: "secret" }, { missing: "contact_detail" }]) {
+    const result = createMetadataDraft(schema, markings);
+    assert.equal(result.ok, false, JSON.stringify(markings));
+    assert.match(result.errors.sensitiveFields, /listed category/);
+  }
 });

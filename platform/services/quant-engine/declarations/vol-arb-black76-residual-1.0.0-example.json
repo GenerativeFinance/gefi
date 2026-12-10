@@ -1,0 +1,340 @@
+{
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "underlyingId": "synthetic-forward-WE",
+    "valuationDate": "2026-01-01",
+    "pricingConvention": "european_black76_forward",
+    "volatilityUnit": "annualized_decimal",
+    "dayCount": "ACT/365F",
+    "solver": {
+      "maxVolatility": "5",
+      "priceTolerance": "0.0000000001",
+      "volatilityTolerance": "0.0000000001",
+      "minimumVega": "0.000000001",
+      "maxIterations": 128,
+      "parityTolerance": "0.0000000001"
+    },
+    "quotes": [
+      {
+        "id": "c45",
+        "sourceId": "synthetic-worked-example",
+        "contractType": "european_forward_option",
+        "expiryDate": "2027-01-01",
+        "yearFraction": "1",
+        "strike": "45",
+        "optionType": "call",
+        "forward": "50",
+        "discountFactor": "0.98",
+        "bid": "8.286311151906",
+        "ask": "8.386311151906"
+      },
+      {
+        "id": "c50",
+        "sourceId": "synthetic-worked-example",
+        "contractType": "european_forward_option",
+        "expiryDate": "2027-01-01",
+        "yearFraction": "1",
+        "strike": "50",
+        "optionType": "call",
+        "forward": "50",
+        "discountFactor": "0.98",
+        "bid": "6.757097954352",
+        "ask": "6.857097954352"
+      },
+      {
+        "id": "p55",
+        "sourceId": "synthetic-worked-example",
+        "contractType": "european_forward_option",
+        "expiryDate": "2027-01-01",
+        "yearFraction": "1",
+        "strike": "55",
+        "optionType": "put",
+        "forward": "50",
+        "discountFactor": "0.98",
+        "bid": "7.883308942746",
+        "ask": "7.983308942746"
+      },
+      {
+        "id": "c60",
+        "sourceId": "synthetic-worked-example",
+        "contractType": "european_forward_option",
+        "expiryDate": "2027-01-01",
+        "yearFraction": "1",
+        "strike": "60",
+        "optionType": "call",
+        "forward": "50",
+        "discountFactor": "0.98",
+        "bid": "2.715876099229",
+        "ask": "2.615876099229"
+      }
+    ],
+    "surface": {
+      "model": "black76_per_expiry_volatility",
+      "calibrationId": "we-cal-1",
+      "sourceId": "synthetic-fit",
+      "calibrationQuoteIds": [
+        "c45"
+      ],
+      "fittingObjective": "supplied_external",
+      "expiries": [
+        {
+          "expiryDate": "2027-01-01",
+          "volatility": "0.3"
+        }
+      ]
+    },
+    "costs": {
+      "transactionCostPerUnit": "0.02",
+      "financingRateAnnual": "0.05"
+    },
+    "hedgeScenarios": [
+      {
+        "id": "up2",
+        "forwardShift": "0.02",
+        "volShift": "0"
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M64",
+    "modelVersion": "vol-arb-black76-residual-1.0.0",
+    "configurationSha256": "c5c016e95813d0a6ed9640006d322d6e9c1842ef82012e77ad2bcf0dea3a27e7",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "artifactType": "option_vol_arb_residuals",
+    "artifactVersion": 1,
+    "currency": "USD",
+    "priceUnit": "currency_per_one_underlying_unit_unrounded",
+    "volatilityUnit": "annualized_decimal",
+    "volPointUnit": "annualized_volatility_percentage_points",
+    "surface": {
+      "model": "black76_per_expiry_volatility",
+      "calibrationId": "we-cal-1",
+      "fittingObjective": "supplied_external",
+      "calibrationQuoteCount": 1
+    },
+    "quoteValidationArtifactSha256": "eadf4a232b3a45506c8be988fa16c3674fd6fd238f88c6e4083f15ed41d386e3",
+    "computationStatus": "computed_provisional",
+    "quotes": [
+      {
+        "id": "c45",
+        "role": "calibration",
+        "quoteStatus": "converged",
+        "classification": "model_inside_bid_ask",
+        "modelVolatility": 0.3,
+        "modelPrice": 8.336311151906358,
+        "mid": 8.336311151906,
+        "priceResidualMidMinusModel": -3.588240815588506e-13,
+        "volPointResidual": -2.546574062733953e-10,
+        "impliedVolatility": 0.2999999999974534,
+        "grossEdgePerUnit": 0.0,
+        "transactionCostPerUnit": 0.02,
+        "financingCostPerUnit": 0.4168155575953179,
+        "netEdgePerUnit": 0.0,
+        "greeks": {
+          "deltaForward": 0.6780477092810598,
+          "gammaForward": 0.022987768172210023,
+          "vegaPerUnitVol": 17.24082612915752,
+          "thetaPerYearFixedDiscount": -2.5861239193736276,
+          "d1": 0.5012017188594212,
+          "d2": 0.20120171885942123
+        },
+        "hedgeScenarios": [
+          {
+            "id": "up2",
+            "optionPnL": 0.6893365643765641,
+            "hedgePnL": -0.6780477092810598,
+            "hedgedPnL": 0.011288855095504258
+          }
+        ]
+      },
+      {
+        "id": "c50",
+        "role": "holdout",
+        "quoteStatus": "converged",
+        "classification": "quote_rich_model_below_bid",
+        "modelVolatility": 0.3,
+        "modelPrice": 5.842533852283764,
+        "mid": 6.807097954352,
+        "priceResidualMidMinusModel": 0.9645641020682358,
+        "volPointResidual": 4.999999999854482,
+        "impliedVolatility": 0.3499999999985448,
+        "grossEdgePerUnit": 0.914564102068236,
+        "transactionCostPerUnit": 0.02,
+        "financingCostPerUnit": 0.2921266926141882,
+        "netEdgePerUnit": 0.6024374094540478,
+        "greeks": {
+          "deltaForward": 0.5484253385228376,
+          "gammaForward": 0.02577264961931541,
+          "vegaPerUnitVol": 19.32948721448656,
+          "thetaPerYearFixedDiscount": -2.8994230821729836,
+          "d1": 0.15,
+          "d2": -0.15
+        },
+        "hedgeScenarios": [
+          {
+            "id": "up2",
+            "optionPnL": 0.5611797579330338,
+            "hedgePnL": -0.5484253385228376,
+            "hedgedPnL": 0.012754419410196172
+          }
+        ]
+      },
+      {
+        "id": "p55",
+        "role": "holdout",
+        "quoteStatus": "converged",
+        "classification": "quote_cheap_model_above_ask",
+        "modelVolatility": 0.3,
+        "modelPrice": 8.889095903992462,
+        "mid": 7.933308942746,
+        "priceResidualMidMinusModel": -0.9557869612464627,
+        "volPointResidual": -5.000000000363797,
+        "impliedVolatility": 0.24999999999636202,
+        "grossEdgePerUnit": 0.9057869612464629,
+        "transactionCostPerUnit": 0.02,
+        "financingCostPerUnit": 0.44445479519962316,
+        "netEdgePerUnit": 0.44133216604683967,
+        "greeks": {
+          "deltaForward": -0.5552587759180608,
+          "gammaForward": 0.02570028527018936,
+          "vegaPerUnitVol": 19.275213952642023,
+          "thetaPerYearFixedDiscount": -2.8912820928963034,
+          "d1": -0.16770059934774964,
+          "d2": -0.46770059934774966
+        },
+        "hedgeScenarios": [
+          {
+            "id": "up2",
+            "optionPnL": -0.5424508191877742,
+            "hedgePnL": 0.5552587759180608,
+            "hedgedPnL": 0.012807956730286674
+          }
+        ]
+      },
+      {
+        "id": "c60",
+        "role": "holdout",
+        "quoteStatus": "excluded_invalid_quote",
+        "classification": "excluded",
+        "code": "CROSSED_QUOTE"
+      }
+    ],
+    "fit": {
+      "calibrationRmse": 3.588240815588506e-13,
+      "holdoutRmse": 0.960185560786937,
+      "calibrationCount": 1,
+      "holdoutCount": 2,
+      "holdoutDefinition": "quotes_not_listed_in_surface.calibrationQuoteIds"
+    },
+    "arbitrageDiagnostics": [],
+    "permittedUse": "research_analysis_only_no_execution",
+    "limitations": [
+      "surface is a supplied per-expiry Black76 volatility; its calibration provenance is caller declared",
+      "residual classification is not proof of mispricing; stale quotes, spread width and contract features can explain it",
+      "European exercise only; no dividends beyond the supplied forward, no early exercise, no borrow constraints",
+      "hedge scenarios are deterministic revaluations, not a hedging-error distribution"
+    ],
+    "input": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "underlyingId": "synthetic-forward-WE",
+      "valuationDate": "2026-01-01",
+      "pricingConvention": "european_black76_forward",
+      "volatilityUnit": "annualized_decimal",
+      "dayCount": "ACT/365F",
+      "solver": {
+        "maxVolatility": "5",
+        "priceTolerance": "0.0000000001",
+        "volatilityTolerance": "0.0000000001",
+        "minimumVega": "0.000000001",
+        "maxIterations": 128,
+        "parityTolerance": "0.0000000001"
+      },
+      "quotes": [
+        {
+          "id": "c45",
+          "sourceId": "synthetic-worked-example",
+          "contractType": "european_forward_option",
+          "expiryDate": "2027-01-01",
+          "yearFraction": "1",
+          "strike": "45",
+          "optionType": "call",
+          "forward": "50",
+          "discountFactor": "0.98",
+          "bid": "8.286311151906",
+          "ask": "8.386311151906"
+        },
+        {
+          "id": "c50",
+          "sourceId": "synthetic-worked-example",
+          "contractType": "european_forward_option",
+          "expiryDate": "2027-01-01",
+          "yearFraction": "1",
+          "strike": "50",
+          "optionType": "call",
+          "forward": "50",
+          "discountFactor": "0.98",
+          "bid": "6.757097954352",
+          "ask": "6.857097954352"
+        },
+        {
+          "id": "p55",
+          "sourceId": "synthetic-worked-example",
+          "contractType": "european_forward_option",
+          "expiryDate": "2027-01-01",
+          "yearFraction": "1",
+          "strike": "55",
+          "optionType": "put",
+          "forward": "50",
+          "discountFactor": "0.98",
+          "bid": "7.883308942746",
+          "ask": "7.983308942746"
+        },
+        {
+          "id": "c60",
+          "sourceId": "synthetic-worked-example",
+          "contractType": "european_forward_option",
+          "expiryDate": "2027-01-01",
+          "yearFraction": "1",
+          "strike": "60",
+          "optionType": "call",
+          "forward": "50",
+          "discountFactor": "0.98",
+          "bid": "2.715876099229",
+          "ask": "2.615876099229"
+        }
+      ],
+      "surface": {
+        "model": "black76_per_expiry_volatility",
+        "calibrationId": "we-cal-1",
+        "sourceId": "synthetic-fit",
+        "calibrationQuoteIds": [
+          "c45"
+        ],
+        "fittingObjective": "supplied_external",
+        "expiries": [
+          {
+            "expiryDate": "2027-01-01",
+            "volatility": "0.3"
+          }
+        ]
+      },
+      "costs": {
+        "transactionCostPerUnit": "0.02",
+        "financingRateAnnual": "0.05"
+      },
+      "hedgeScenarios": [
+        {
+          "id": "up2",
+          "forwardShift": "0.02",
+          "volShift": "0"
+        }
+      ],
+      "requestedAssurance": "none"
+    }
+  }
+}

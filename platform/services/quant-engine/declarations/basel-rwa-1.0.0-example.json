@@ -1,0 +1,544 @@
+{
+  "model": "basel-rwa-1.0.0",
+  "entry": "gefi_quant.basel_rwa.basel_rwa",
+  "description": "Fictional EUR book under a fictional rule pack written for this example; the weights resemble common standardised values only so the arithmetic is familiar, and nothing here is a regulatory parameter, filing or compliance result. Four standardised exposures exercise a CCF, cash collateral with an FX mismatch haircut, beneficial guarantee substitution, an LTV band boundary and a half-even tie; the fxHaircut citation is deliberately absent and is reported missing, not invented.",
+  "handDerivation": [
+    "corp-bbb: EAD = 1,000,000 + 0.4 x 250,000 = 1,100,000. Cash collateral with currency mismatch: 200,000 x (1 - 0 - 0.08) = 184,000. E* = 916,000; RWA = 0.75 x 916,000 = 687,000.",
+    "corp-guaranteed: obligor 1.0 (unrated), guarantor bank A 0.3 is lower, covered = min(400,000, 250,000) = 250,000; RWA = 250,000 x 0.3 + 150,000 x 1 = 225,000.",
+    "mortgage-81: LTV 0.81 exceeds the 0.8 band, falls in the 0.9 band: RWA = 0.4 x 300,000 = 120,000.",
+    "retail-tie: RWA exact = 0.75 x 334 = 250.5 = 501/2; half-even posts 250.",
+    "Total RWA = 687,000 + 225,000 + 120,000 + 250 = 1,032,250; corporate 912,000, residential_mortgage 120,000, retail_regulatory 250.",
+    "Capital: CET1 = 120,000 - 20,000 = 100,000; Tier 1 = 110,000; total = 125,000.",
+    "Ratios: CET1 100,000/1,032,250 = 400/4129, Tier 1 440/4129, total 500/4129; each meets its minimum (0.045, 0.06, 0.08).",
+    "Rules used: 10; fxHaircut has no citation, so completeness 9/10 and missing [\"fxHaircut\"]."
+  ],
+  "input": {
+    "requestedAssurance": "none",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "reportingDate": "2026-12-31",
+    "rulePack": {
+      "id": "worked-example-pack",
+      "version": "example.1",
+      "jurisdiction": "fictional",
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": "2027-01-01",
+      "references": {
+        "saRiskWeights.corporate": "saRiskWeights.corporate: fictional worked-example citation (not a regulatory text)",
+        "saRiskWeights.bank": "saRiskWeights.bank: fictional worked-example citation (not a regulatory text)",
+        "saRiskWeights.retail_regulatory": "saRiskWeights.retail_regulatory: fictional worked-example citation (not a regulatory text)",
+        "ltvBands": "ltvBands: fictional worked-example citation (not a regulatory text)",
+        "ccf.commitment_other": "ccf.commitment_other: fictional worked-example citation (not a regulatory text)",
+        "collateralHaircuts.cash": "collateralHaircuts.cash: fictional worked-example citation (not a regulatory text)",
+        "capitalMinimums.cet1": "capitalMinimums.cet1: fictional worked-example citation (not a regulatory text)",
+        "capitalMinimums.tier1": "capitalMinimums.tier1: fictional worked-example citation (not a regulatory text)",
+        "capitalMinimums.total": "capitalMinimums.total: fictional worked-example citation (not a regulatory text)"
+      },
+      "saRiskWeights": {
+        "bank": {
+          "A": "0.3"
+        },
+        "corporate": {
+          "BBB": "0.75",
+          "unrated": "1"
+        },
+        "retail_regulatory": {
+          "regulatory_retail": "0.75"
+        }
+      },
+      "ltvBands": [
+        {
+          "maxLtv": "0.8",
+          "riskWeight": "0.3"
+        },
+        {
+          "maxLtv": "0.9",
+          "riskWeight": "0.4"
+        },
+        {
+          "maxLtv": null,
+          "riskWeight": "0.7"
+        }
+      ],
+      "defaultedRiskWeight": "1.5",
+      "ccf": {
+        "commitment_other": "0.4"
+      },
+      "collateralHaircuts": {
+        "cash": "0"
+      },
+      "fxHaircut": "0.08",
+      "irbFoundationCorporate": {
+        "lgdSeniorUnsecured": "0.45",
+        "maturityYears": "2.5",
+        "pdFloor": "0.0003",
+        "scalingFactor": "1"
+      },
+      "capitalMinimums": {
+        "cet1": "0.045",
+        "tier1": "0.06",
+        "total": "0.08"
+      }
+    },
+    "approvals": [],
+    "exposures": [
+      {
+        "id": "corp-bbb",
+        "exposureClass": "corporate",
+        "approach": "sa",
+        "grade": "BBB",
+        "ltv": null,
+        "defaulted": false,
+        "onBalanceMinor": "1000000",
+        "offBalance": [
+          {
+            "type": "commitment_other",
+            "amountMinor": "250000"
+          }
+        ],
+        "collateral": [
+          {
+            "type": "cash",
+            "valueMinor": "200000",
+            "currencyMismatch": true
+          }
+        ],
+        "guarantee": null,
+        "pd": null
+      },
+      {
+        "id": "corp-guaranteed",
+        "exposureClass": "corporate",
+        "approach": "sa",
+        "grade": "unrated",
+        "ltv": null,
+        "defaulted": false,
+        "onBalanceMinor": "400000",
+        "offBalance": [],
+        "collateral": [],
+        "guarantee": {
+          "guarantorClass": "bank",
+          "guarantorGrade": "A",
+          "coveredMinor": "250000"
+        },
+        "pd": null
+      },
+      {
+        "id": "mortgage-81",
+        "exposureClass": "residential_mortgage",
+        "approach": "sa",
+        "grade": null,
+        "ltv": "0.81",
+        "defaulted": false,
+        "onBalanceMinor": "300000",
+        "offBalance": [],
+        "collateral": [],
+        "guarantee": null,
+        "pd": null
+      },
+      {
+        "id": "retail-tie",
+        "exposureClass": "retail_regulatory",
+        "approach": "sa",
+        "grade": "regulatory_retail",
+        "ltv": null,
+        "defaulted": false,
+        "onBalanceMinor": "334",
+        "offBalance": [],
+        "collateral": [],
+        "guarantee": null,
+        "pd": null
+      }
+    ],
+    "capital": {
+      "cet1GrossMinor": "120000",
+      "at1Minor": "10000",
+      "tier2Minor": "15000",
+      "deductions": [
+        {
+          "id": "goodwill",
+          "amountMinor": "20000"
+        }
+      ]
+    }
+  },
+  "output": {
+    "model": "GF-M84",
+    "modelVersion": "basel-rwa-1.0.0",
+    "configurationSha256": "548c31b52932dcd97d95fda8bc3d11a6fc5355f2cf138531d96bc2b8eeae598e",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed",
+    "currency": "EUR",
+    "minorDigits": 2,
+    "rulePack": {
+      "id": "worked-example-pack",
+      "version": "example.1",
+      "jurisdiction": "fictional",
+      "sha256": "33492bc9b8618d81ca21ae9ab21def079a52dd99cdf295d97c5bb63fdfabd7e1",
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": "2027-01-01"
+    },
+    "exposures": [
+      {
+        "id": "corp-bbb",
+        "exposureClass": "corporate",
+        "approach": "sa",
+        "eadMinor": "1100000",
+        "exposureAfterCollateral": {
+          "numerator": "916000",
+          "denominator": "1"
+        },
+        "coveredByGuarantee": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "obligorRiskWeight": {
+          "numerator": "3",
+          "denominator": "4"
+        },
+        "guarantorRiskWeight": null,
+        "rwaExact": {
+          "numerator": "687000",
+          "denominator": "1"
+        },
+        "rwaMinor": "687000"
+      },
+      {
+        "id": "corp-guaranteed",
+        "exposureClass": "corporate",
+        "approach": "sa",
+        "eadMinor": "400000",
+        "exposureAfterCollateral": {
+          "numerator": "400000",
+          "denominator": "1"
+        },
+        "coveredByGuarantee": {
+          "numerator": "250000",
+          "denominator": "1"
+        },
+        "obligorRiskWeight": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "guarantorRiskWeight": {
+          "numerator": "3",
+          "denominator": "10"
+        },
+        "rwaExact": {
+          "numerator": "225000",
+          "denominator": "1"
+        },
+        "rwaMinor": "225000"
+      },
+      {
+        "id": "mortgage-81",
+        "exposureClass": "residential_mortgage",
+        "approach": "sa",
+        "eadMinor": "300000",
+        "exposureAfterCollateral": {
+          "numerator": "300000",
+          "denominator": "1"
+        },
+        "coveredByGuarantee": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "obligorRiskWeight": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "guarantorRiskWeight": null,
+        "rwaExact": {
+          "numerator": "120000",
+          "denominator": "1"
+        },
+        "rwaMinor": "120000"
+      },
+      {
+        "id": "retail-tie",
+        "exposureClass": "retail_regulatory",
+        "approach": "sa",
+        "eadMinor": "334",
+        "exposureAfterCollateral": {
+          "numerator": "334",
+          "denominator": "1"
+        },
+        "coveredByGuarantee": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "obligorRiskWeight": {
+          "numerator": "3",
+          "denominator": "4"
+        },
+        "guarantorRiskWeight": null,
+        "rwaExact": {
+          "numerator": "501",
+          "denominator": "2"
+        },
+        "rwaMinor": "250"
+      }
+    ],
+    "rwaByClassMinor": {
+      "corporate": "912000",
+      "residential_mortgage": "120000",
+      "retail_regulatory": "250"
+    },
+    "totalRwaMinor": "1032250",
+    "allocationResidualMinor": "0",
+    "unresolvedClassifications": [],
+    "dataExceptions": [],
+    "capitalBridgeMinor": {
+      "cet1Gross": "120000",
+      "deductions": [
+        {
+          "id": "goodwill",
+          "amountMinor": "20000"
+        }
+      ],
+      "cet1": "100000",
+      "at1": "10000",
+      "tier1": "110000",
+      "tier2": "15000",
+      "total": "125000"
+    },
+    "capitalRatios": {
+      "cet1": {
+        "status": "computed",
+        "numeratorMinor": "100000",
+        "denominatorRwaMinor": "1032250",
+        "ratio": {
+          "numerator": "400",
+          "denominator": "4129"
+        },
+        "minimum": {
+          "numerator": "9",
+          "denominator": "200"
+        },
+        "meetsMinimum": true
+      },
+      "tier1": {
+        "status": "computed",
+        "numeratorMinor": "110000",
+        "denominatorRwaMinor": "1032250",
+        "ratio": {
+          "numerator": "440",
+          "denominator": "4129"
+        },
+        "minimum": {
+          "numerator": "3",
+          "denominator": "50"
+        },
+        "meetsMinimum": true
+      },
+      "total": {
+        "status": "computed",
+        "numeratorMinor": "125000",
+        "denominatorRwaMinor": "1032250",
+        "ratio": {
+          "numerator": "500",
+          "denominator": "4129"
+        },
+        "minimum": {
+          "numerator": "2",
+          "denominator": "25"
+        },
+        "meetsMinimum": true
+      }
+    },
+    "sourceReferences": {
+      "rulesUsed": [
+        "capitalMinimums.cet1",
+        "capitalMinimums.tier1",
+        "capitalMinimums.total",
+        "ccf.commitment_other",
+        "collateralHaircuts.cash",
+        "fxHaircut",
+        "ltvBands",
+        "saRiskWeights.bank",
+        "saRiskWeights.corporate",
+        "saRiskWeights.retail_regulatory"
+      ],
+      "missing": [
+        "fxHaircut"
+      ],
+      "completeness": {
+        "numerator": "9",
+        "denominator": "10"
+      },
+      "citations": {
+        "capitalMinimums.cet1": "capitalMinimums.cet1: fictional worked-example citation (not a regulatory text)",
+        "capitalMinimums.tier1": "capitalMinimums.tier1: fictional worked-example citation (not a regulatory text)",
+        "capitalMinimums.total": "capitalMinimums.total: fictional worked-example citation (not a regulatory text)",
+        "ccf.commitment_other": "ccf.commitment_other: fictional worked-example citation (not a regulatory text)",
+        "collateralHaircuts.cash": "collateralHaircuts.cash: fictional worked-example citation (not a regulatory text)",
+        "ltvBands": "ltvBands: fictional worked-example citation (not a regulatory text)",
+        "saRiskWeights.bank": "saRiskWeights.bank: fictional worked-example citation (not a regulatory text)",
+        "saRiskWeights.corporate": "saRiskWeights.corporate: fictional worked-example citation (not a regulatory text)",
+        "saRiskWeights.retail_regulatory": "saRiskWeights.retail_regulatory: fictional worked-example citation (not a regulatory text)"
+      }
+    },
+    "approachAuthorisations": [],
+    "regulatoryStatus": "rule_pack_supplied_not_reviewed",
+    "comparativeScenarios": "analytical_only"
+  },
+  "refusal": {
+    "description": "The same book reported on 2027-01-01, the rule pack's exclusive effectiveUntil date: the pack is not applied outside its effective window.",
+    "input": {
+      "requestedAssurance": "none",
+      "currency": "EUR",
+      "minorDigits": 2,
+      "reportingDate": "2027-01-01",
+      "rulePack": {
+        "id": "worked-example-pack",
+        "version": "example.1",
+        "jurisdiction": "fictional",
+        "effectiveFrom": "2026-01-01",
+        "effectiveUntil": "2027-01-01",
+        "references": {
+          "saRiskWeights.corporate": "saRiskWeights.corporate: fictional worked-example citation (not a regulatory text)",
+          "saRiskWeights.bank": "saRiskWeights.bank: fictional worked-example citation (not a regulatory text)",
+          "saRiskWeights.retail_regulatory": "saRiskWeights.retail_regulatory: fictional worked-example citation (not a regulatory text)",
+          "ltvBands": "ltvBands: fictional worked-example citation (not a regulatory text)",
+          "ccf.commitment_other": "ccf.commitment_other: fictional worked-example citation (not a regulatory text)",
+          "collateralHaircuts.cash": "collateralHaircuts.cash: fictional worked-example citation (not a regulatory text)",
+          "capitalMinimums.cet1": "capitalMinimums.cet1: fictional worked-example citation (not a regulatory text)",
+          "capitalMinimums.tier1": "capitalMinimums.tier1: fictional worked-example citation (not a regulatory text)",
+          "capitalMinimums.total": "capitalMinimums.total: fictional worked-example citation (not a regulatory text)"
+        },
+        "saRiskWeights": {
+          "bank": {
+            "A": "0.3"
+          },
+          "corporate": {
+            "BBB": "0.75",
+            "unrated": "1"
+          },
+          "retail_regulatory": {
+            "regulatory_retail": "0.75"
+          }
+        },
+        "ltvBands": [
+          {
+            "maxLtv": "0.8",
+            "riskWeight": "0.3"
+          },
+          {
+            "maxLtv": "0.9",
+            "riskWeight": "0.4"
+          },
+          {
+            "maxLtv": null,
+            "riskWeight": "0.7"
+          }
+        ],
+        "defaultedRiskWeight": "1.5",
+        "ccf": {
+          "commitment_other": "0.4"
+        },
+        "collateralHaircuts": {
+          "cash": "0"
+        },
+        "fxHaircut": "0.08",
+        "irbFoundationCorporate": {
+          "lgdSeniorUnsecured": "0.45",
+          "maturityYears": "2.5",
+          "pdFloor": "0.0003",
+          "scalingFactor": "1"
+        },
+        "capitalMinimums": {
+          "cet1": "0.045",
+          "tier1": "0.06",
+          "total": "0.08"
+        }
+      },
+      "approvals": [],
+      "exposures": [
+        {
+          "id": "corp-bbb",
+          "exposureClass": "corporate",
+          "approach": "sa",
+          "grade": "BBB",
+          "ltv": null,
+          "defaulted": false,
+          "onBalanceMinor": "1000000",
+          "offBalance": [
+            {
+              "type": "commitment_other",
+              "amountMinor": "250000"
+            }
+          ],
+          "collateral": [
+            {
+              "type": "cash",
+              "valueMinor": "200000",
+              "currencyMismatch": true
+            }
+          ],
+          "guarantee": null,
+          "pd": null
+        },
+        {
+          "id": "corp-guaranteed",
+          "exposureClass": "corporate",
+          "approach": "sa",
+          "grade": "unrated",
+          "ltv": null,
+          "defaulted": false,
+          "onBalanceMinor": "400000",
+          "offBalance": [],
+          "collateral": [],
+          "guarantee": {
+            "guarantorClass": "bank",
+            "guarantorGrade": "A",
+            "coveredMinor": "250000"
+          },
+          "pd": null
+        },
+        {
+          "id": "mortgage-81",
+          "exposureClass": "residential_mortgage",
+          "approach": "sa",
+          "grade": null,
+          "ltv": "0.81",
+          "defaulted": false,
+          "onBalanceMinor": "300000",
+          "offBalance": [],
+          "collateral": [],
+          "guarantee": null,
+          "pd": null
+        },
+        {
+          "id": "retail-tie",
+          "exposureClass": "retail_regulatory",
+          "approach": "sa",
+          "grade": "regulatory_retail",
+          "ltv": null,
+          "defaulted": false,
+          "onBalanceMinor": "334",
+          "offBalance": [],
+          "collateral": [],
+          "guarantee": null,
+          "pd": null
+        }
+      ],
+      "capital": {
+        "cet1GrossMinor": "120000",
+        "at1Minor": "10000",
+        "tier2Minor": "15000",
+        "deductions": [
+          {
+            "id": "goodwill",
+            "amountMinor": "20000"
+          }
+        ]
+      }
+    },
+    "error": {
+      "errorCode": "RULE_PACK_NOT_EFFECTIVE",
+      "field": "rulePack"
+    }
+  }
+}
