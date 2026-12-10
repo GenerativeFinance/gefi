@@ -249,7 +249,11 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
       {shownFile && (
         <article className={`card ${styles.preview}`} data-testid="rb-preview" data-stale={state === "stale"} aria-labelledby="rb-preview-h">
           {/* The stale notice stays outside the repeated print header so that header still fits on every printed page
-              and each page keeps the " · superseded" title (#108 / #951). */}
+              and each page keeps the " · superseded" title (#108 / #951). Chromium stops repeating that header on short
+              sheets, so a stale preview also labels every printed page in the page margin. Fixed text only. */}
+          {state === "stale" && (
+            <style>{'@media print { @page { @top-left { content: "Superseded report preview \\00B7  not current"; font-size: 8pt; } } }'}</style>
+          )}
           {state === "stale" && moved && (
             <p className="call wa sm" data-testid="rb-stale">
               <span><b>Stale.</b> {selectionMovedMessage(draft, scenario)} Figures below are kept readable and marked superseded; no download is offered.</span>

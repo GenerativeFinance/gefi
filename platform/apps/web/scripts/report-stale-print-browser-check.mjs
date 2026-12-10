@@ -12,9 +12,9 @@ const out = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-report-stale-print";
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 const tidy = (v) => v.replace(/\s+/g, " ").trim();
-const pdfPages = async (page, name) => {
+const pdfPages = async (page, name, width = "148mm", height = "132mm") => {
   const path = `${out}/${name}.pdf`;
-  await page.pdf({ path, width: "148mm", height: "132mm", margin: { top: "10mm", right: "10mm", bottom: "10mm", left: "10mm" } });
+  await page.pdf({ path, width, height, margin: { top: "10mm", right: "10mm", bottom: "10mm", left: "10mm" } });
   return execFileSync("pdftotext", [path, "-"], { encoding: "utf8" }).split("\f").map(tidy).filter(Boolean);
 };
 const results = [];
@@ -42,7 +42,7 @@ try {
     assert.match(all, /Base RUN-2291 closes Dec 2028 USD 2,643,025 higher than comparison RUN-?2292/);
     assert.match(all, /RUN-?2291 · Cash-flow run · MDL-0007 v1\.3 · ASM-0007 v4 · demo fixture/);
     assert.match(all, /RUN-?2292 · Cash-flow run · MDL-0007 v1\.3 · ASM-0007 v4 \+ A-03 override · demo fixture/);
-    for (const p of pages) assert.doesNotMatch(p, /Print local preview|Generate preview|Download preview|superseded|Stale\./);
+    for (const p of pages) assert.doesNotMatch(p, /Print local preview|Generate preview|Download preview|superseded|Superseded|Stale\./);
     r.readyPages = pages.length;
 
     // Selection moves: stale. No print or download control; a browser print still carries the stale warning on every page.
@@ -56,6 +56,12 @@ try {
       assert.match(p, /Runway scenario comparison · superseded/, `stale page ${i + 1} keeps the superseded title`);
       assert.doesNotMatch(p, /Start a comparison of|Print local preview/);
     }
+    // Shorter sheets: Chromium no longer repeats the identity header (ready previews too), so every page carries the
+    // margin label instead.
+    const sheets = [pages];
+    for (const [w, h] of [["148mm", "100mm"], ["120mm", "90mm"]]) sheets.push(await pdfPages(page, `stale-${width}-${w}x${h}`, w, h));
+    for (const sheet of sheets)
+      sheet.forEach((p, i) => assert.match(p, /Superseded report preview · not current/, `stale page ${i + 1} margin label`));
     assert.match(pages.join(" "), /Stale\. .*now selects DEMO-?UPSIDE-?08 against RUN-?2292\. This preview still cites RUN-?2291 against RUN-?2292\./);
     r.stalePages = pages.length;
 
