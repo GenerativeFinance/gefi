@@ -118,7 +118,9 @@ export function registerProjectEvidenceRoutes(app: Hono<AppEnv>, repository: Rep
       if (resource === "receipts" && view === "warnings") {
         // #82: the same authorized, digest-checked read as the artifact view; only the producer's warnings are returned.
         const { receipt, bytes } = await runs.retrieve(scope, id);
+        // The reopened warning names the admitted manifest and model revision it was produced under.
         return c.json({ receiptId: receipt.id, runId: receipt.runId, attemptId: receipt.attemptId,
+          manifestId: receipt.manifestId, modelVersionId: receipt.modelVersionId,
           artifactSha256: receipt.artifact.sha256, ...runWarnings(bytes, receipt.artifact.mediaType) });
       }
       if (resource === "evidence" && !view) return c.json(await evidence.get(scope, id));

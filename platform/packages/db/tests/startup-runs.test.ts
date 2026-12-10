@@ -133,7 +133,7 @@ if (!database) {
           expect(Array.isArray(produced)).toBe(true);
           warningsSeen += produced.length;
           expect(await warningsRes.json()).toEqual({ receiptId: receipt.id, runId: receipt.runId, attemptId: receipt.attemptId,
-            artifactSha256: receipt.artifact.sha256, warningsStatus: produced.length ? "reported" : "none_reported", warnings: produced });
+            manifestId: receipt.manifestId, modelVersionId: receipt.modelVersionId, artifactSha256: receipt.artifact.sha256, warningsStatus: produced.length ? "reported" : "none_reported", warnings: produced });
           const replay = await run(kept.key, request(kept.input));
           expect(replay.status).toBe(200);
           expect(await replay.json()).toMatchObject({ replayed: true, receipt, attempt: { id: receipt.attemptId },
@@ -361,9 +361,11 @@ if (!database) {
       expect(warnedChain.output.warnings).toEqual(["stale_source_observation"]);
       const warningsOf = async (uri: string) => (await app.request(uri.replace(/\/artifact$/, "/warnings"), { headers: as(ownerToken) })).json();
       expect(await warningsOf(warnedChain.uri)).toEqual({ receiptId: warnedChain.receipt.id, runId: warnedChain.attempt.runId,
-        attemptId: warnedChain.attempt.id, artifactSha256: warnedChain.receipt.artifact.sha256,
+        attemptId: warnedChain.attempt.id, manifestId: warnedChain.manifest.manifestId, modelVersionId: versionId,
+        artifactSha256: warnedChain.receipt.artifact.sha256,
         warningsStatus: "reported", warnings: ["stale_source_observation"] });
-      expect(await warningsOf(one.uri)).toMatchObject({ receiptId: one.receipt.id, warningsStatus: "none_reported", warnings: [] });
+      expect(await warningsOf(one.uri)).toMatchObject({ receiptId: one.receipt.id, manifestId: one.manifest.manifestId, modelVersionId: versionId,
+        warningsStatus: "none_reported", warnings: [] });
       // Access follows the artifact read exactly, for each caller.
       for (const token of [ownerToken, viewerToken, "Bearer gho_unknown"])
         expect((await app.request(warnedChain.uri.replace(/\/artifact$/, "/warnings"), { headers: as(token) })).status)
