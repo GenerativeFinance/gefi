@@ -1,0 +1,1117 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-options-vol-arb-engine",
+  "experimentId": "GF-M64",
+  "issue": 176,
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/vol_arb.py",
+    "sha256": "8f2ddebd2f4b3de1e34f036be146e8e70850c5503e2b8f839b3239cd085c430b",
+    "version": "vol-arb-black76-residual-1.0.0",
+    "modelVersionId": "vol-arb-black76-residual-1_0_0",
+    "module": "gefi_quant.vol_arb",
+    "entry": "gefi_quant.vol_arb.vol_arb",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/quote_iv.py",
+        "sha256": "3a65656b655dafc16584633dcc8e3b5f64811e8643d40fb5eb25f7d2e022b877"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "capability": "deterministic",
+  "operationScope": "option_quote_residuals_against_a_supplied_per_expiry_black76_surface_with_bid_ask_cost_classification",
+  "units": {
+    "price": "currency_per_one_underlying_unit_unrounded (binary64)",
+    "volatility": "annualized decimal",
+    "volPointResidual": "annualized volatility percentage points ((impliedVolatility - modelVolatility) x 100)",
+    "yearFraction": "ACT/365F calendar days / 365, checked against the supplied yearFraction within 1e-12",
+    "costs": "transactionCostPerUnit in currency per underlying unit; financingCostPerUnit = modelPrice x financingRateAnnual x yearFraction",
+    "greeks": "per one underlying unit with respect to the forward; vega per unit annualized volatility; theta per calendar year at fixed discount factor",
+    "hedgeScenarios": "deterministic revaluation PnL per underlying unit; hedge leg -deltaForward x forward x forwardShift"
+  },
+  "horizon": {
+    "valuation": "One valuationDate per call; quotes expiring before it are refused by the quote validator, expiring on it are expired_excluded.",
+    "scenarios": "At most 16 instantaneous forward/volatility shifts holding time and discount fixed; not simulated paths or a hedging-error distribution."
+  },
+  "rounding": {
+    "numeric": "Inputs are exact decimal strings validated as fractions; pricing, Greeks and residuals are CPython binary64. No monetary posting; minorDigits is display context only.",
+    "impliedVolatility": "Delegated to quote-iv-black76-1.0.0 bounded bisection at the supplied tolerances; null unless converged and well conditioned."
+  },
+  "missingValues": {
+    "inputs": "All fields explicit; absent, extra or null fields are refused (INPUT_FIELDS).",
+    "rowLevel": "An invalid, crossed, duplicate, inconsistent-tenor or parity-failed quote is kept as an excluded row with its code; the remaining quotes are computed. A quote with no surface expiry is no_surface_for_expiry; a zero-time quote is expired_excluded. Neither enters the fit.",
+    "fit": "calibrationRmse/holdoutRmse are null when no priced row has that role; volPointResidual is null when the implied volatility is unavailable."
+  },
+  "refusals": {
+    "typed": "Whole-request refusals raise NumericalError(code, field): UNSUPPORTED_SURFACE_MODEL, FITTING_OBJECTIVE, CALIBRATION_IDS, CALIBRATION_ID_NOT_QUOTED, COST_DOMAIN, SURFACE_DOMAIN, SURFACE_LIMIT, SCENARIO_DOMAIN, SCENARIO_LIMIT, QUOTE_LIMIT, INPUT_FIELDS, INVALID_DECIMAL, ASSURANCE_POLICY, and quote-iv context refusals (UNSUPPORTED_PRICING_CONVENTION, SOLVER_DOMAIN, SOLVER_TOLERANCE, DUPLICATE_QUOTE_ID).",
+    "crossedQuote": "A quote with bid > ask is NOT a whole-request refusal in this version: it becomes an excluded row with code CROSSED_QUOTE and computationStatus stays computed_provisional. The registered GF-M64 protocol expects a CROSSED_QUOTE request refusal; that mismatch is the retained failure and is declared here, not repaired.",
+    "blocked": "requestedAssurance proof_required returns computationStatus blocked, code UNSUPPORTED_CAPABILITY, with no residuals."
+  },
+  "permittedUse": [
+    "Offline research comparison of caller-supplied option quotes with a caller-supplied Black76 per-expiry surface; output permittedUse is research_analysis_only_no_execution.",
+    "Not an executable price, trade signal, mispricing proof or hedging recommendation; no order, venue or execution path exists."
+  ],
+  "limitations": [
+    "surface is a supplied per-expiry Black76 volatility; its calibration provenance is caller declared",
+    "residual classification is not proof of mispricing; stale quotes, spread width and contract features can explain it",
+    "European exercise only; no dividends beyond the supplied forward, no early exercise, no borrow constraints",
+    "hedge scenarios are deterministic revaluations, not a hedging-error distribution",
+    "GF-M64 registered outcome for this exact producer is failed (controlled-refusal-mismatch-count = 1, the crossed-quote refusal); this declaration cites it and does not amend the protocol, measure or registry.",
+    "Surface calibration is not performed; SABR, Heston and SVI are not implemented in this producer. The #790 SVI study and #899 paper-hedge view are separate and not read."
+  ],
+  "runtimeValidation": [
+    "Closed input shape at every level; decimal strings with at most 12 fractional digits and |x| <= 1e6; dates ISO; identities [A-Za-z0-9_.:-]{1,128}.",
+    "Surface model black76_per_expiry_volatility only, 1..32 unique expiries with 0 < volatility <= 5; costs non-negative with financing in [0, 1]; forwardShift > -1; at most 64 quotes and 16 scenarios."
+  ],
+  "evidence": {
+    "admission": {
+      "experimentId": "GF-M64",
+      "status": "failed",
+      "failingCriterion": "controlled-refusal-mismatch-count",
+      "observed": 1,
+      "note": "Recomputed by the financial lane from the protocol, measure and frozen study below against this producer sha256; not a separate result file."
+    },
+    "protocol": {
+      "path": "evaluation/gfm_protocols/GF-M64.json",
+      "sha256": "782960469c9a5b498a29a4929db388c28a1a86ff488f72e1cbf077412e34ebea"
+    },
+    "measure": {
+      "path": "evaluation/gfm_measures/gf_m64.py",
+      "sha256": "40a7cd06664dd3f7fa78daeeabfef7a01506f860aeb208588a3b886a31deead6"
+    },
+    "referenceStudyInputs": {
+      "path": "services/quant-engine/tests/reference_studies/vol-arb-2026-12-04-inputs.json",
+      "sha256": "28e4f5af4731ed66abb7cd66f8db7c1d6e04bcfef633c0c05f3e2448a920098a"
+    },
+    "referenceStudyObserved": {
+      "path": "services/quant-engine/tests/reference_studies/vol-arb-2026-12-04-observed.json",
+      "sha256": "3c951cf0bd64b4c9d2d149762cf7ac0a7072c2b89a0e3405e2e1f94412cfec72"
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "underlyingId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "valuationDate": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "pricingConvention": {
+        "const": "european_black76_forward"
+      },
+      "volatilityUnit": {
+        "const": "annualized_decimal"
+      },
+      "dayCount": {
+        "const": "ACT/365F"
+      },
+      "solver": {
+        "type": "object",
+        "properties": {
+          "maxVolatility": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "priceTolerance": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "volatilityTolerance": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "minimumVega": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "maxIterations": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 128
+          },
+          "parityTolerance": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          }
+        },
+        "required": [
+          "maxVolatility",
+          "priceTolerance",
+          "volatilityTolerance",
+          "minimumVega",
+          "maxIterations",
+          "parityTolerance"
+        ],
+        "additionalProperties": false
+      },
+      "quotes": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 64,
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "sourceId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "contractType": {
+              "const": "european_forward_option"
+            },
+            "expiryDate": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "yearFraction": {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+            },
+            "strike": {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+            },
+            "optionType": {
+              "enum": [
+                "call",
+                "put"
+              ]
+            },
+            "forward": {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+            },
+            "discountFactor": {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+            },
+            "bid": {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+            },
+            "ask": {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+            }
+          },
+          "required": [
+            "id",
+            "sourceId",
+            "contractType",
+            "expiryDate",
+            "yearFraction",
+            "strike",
+            "optionType",
+            "forward",
+            "discountFactor",
+            "bid",
+            "ask"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "surface": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "black76_per_expiry_volatility"
+          },
+          "calibrationId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "calibrationQuoteIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string"
+            }
+          },
+          "fittingObjective": {
+            "enum": [
+              "vega_weighted_price_least_squares",
+              "implied_volatility_least_squares",
+              "supplied_external"
+            ]
+          },
+          "expiries": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "properties": {
+                "expiryDate": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "volatility": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                }
+              },
+              "required": [
+                "expiryDate",
+                "volatility"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "model",
+          "calibrationId",
+          "sourceId",
+          "calibrationQuoteIds",
+          "fittingObjective",
+          "expiries"
+        ],
+        "additionalProperties": false
+      },
+      "costs": {
+        "type": "object",
+        "properties": {
+          "transactionCostPerUnit": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "financingRateAnnual": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          }
+        },
+        "required": [
+          "transactionCostPerUnit",
+          "financingRateAnnual"
+        ],
+        "additionalProperties": false
+      },
+      "hedgeScenarios": {
+        "type": "array",
+        "maxItems": 16,
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "forwardShift": {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+            },
+            "volShift": {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+            }
+          },
+          "required": [
+            "id",
+            "forwardShift",
+            "volShift"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    },
+    "required": [
+      "currency",
+      "minorDigits",
+      "underlyingId",
+      "valuationDate",
+      "pricingConvention",
+      "volatilityUnit",
+      "dayCount",
+      "solver",
+      "quotes",
+      "surface",
+      "costs",
+      "hedgeScenarios",
+      "requestedAssurance"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M64"
+          },
+          "modelVersion": {
+            "const": "vol-arb-black76-residual-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "artifactType": {
+            "const": "option_vol_arb_residuals"
+          },
+          "artifactVersion": {
+            "const": 1
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "priceUnit": {
+            "const": "currency_per_one_underlying_unit_unrounded"
+          },
+          "volatilityUnit": {
+            "const": "annualized_decimal"
+          },
+          "volPointUnit": {
+            "const": "annualized_volatility_percentage_points"
+          },
+          "surface": {
+            "type": "object",
+            "properties": {
+              "model": {
+                "const": "black76_per_expiry_volatility"
+              },
+              "calibrationId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "fittingObjective": {
+                "enum": [
+                  "vega_weighted_price_least_squares",
+                  "implied_volatility_least_squares",
+                  "supplied_external"
+                ]
+              },
+              "calibrationQuoteCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "model",
+              "calibrationId",
+              "fittingObjective",
+              "calibrationQuoteCount"
+            ],
+            "additionalProperties": false
+          },
+          "quoteValidationArtifactSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "quotes": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "role": {
+                      "enum": [
+                        "calibration",
+                        "holdout"
+                      ]
+                    },
+                    "quoteStatus": {
+                      "type": "string"
+                    },
+                    "classification": {
+                      "enum": [
+                        "quote_rich_model_below_bid",
+                        "quote_cheap_model_above_ask",
+                        "model_inside_bid_ask",
+                        "quote_rich_model_below_bid_not_surviving_costs",
+                        "quote_cheap_model_above_ask_not_surviving_costs"
+                      ]
+                    },
+                    "modelVolatility": {
+                      "type": "number"
+                    },
+                    "modelPrice": {
+                      "type": "number"
+                    },
+                    "mid": {
+                      "type": "number"
+                    },
+                    "priceResidualMidMinusModel": {
+                      "type": "number"
+                    },
+                    "volPointResidual": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "impliedVolatility": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "grossEdgePerUnit": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "transactionCostPerUnit": {
+                      "type": "number"
+                    },
+                    "financingCostPerUnit": {
+                      "type": "number"
+                    },
+                    "netEdgePerUnit": {
+                      "type": "number"
+                    },
+                    "greeks": {
+                      "type": "object",
+                      "properties": {
+                        "deltaForward": {
+                          "type": "number"
+                        },
+                        "gammaForward": {
+                          "type": "number"
+                        },
+                        "vegaPerUnitVol": {
+                          "type": "number"
+                        },
+                        "thetaPerYearFixedDiscount": {
+                          "type": "number"
+                        },
+                        "d1": {
+                          "type": "number"
+                        },
+                        "d2": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "deltaForward",
+                        "gammaForward",
+                        "vegaPerUnitVol",
+                        "thetaPerYearFixedDiscount",
+                        "d1",
+                        "d2"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "hedgeScenarios": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                          },
+                          "optionPnL": {
+                            "type": "number"
+                          },
+                          "hedgePnL": {
+                            "type": "number"
+                          },
+                          "hedgedPnL": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "optionPnL",
+                          "hedgePnL",
+                          "hedgedPnL"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "role",
+                    "quoteStatus",
+                    "classification",
+                    "modelVolatility",
+                    "modelPrice",
+                    "mid",
+                    "priceResidualMidMinusModel",
+                    "volPointResidual",
+                    "impliedVolatility",
+                    "grossEdgePerUnit",
+                    "transactionCostPerUnit",
+                    "financingCostPerUnit",
+                    "netEdgePerUnit",
+                    "greeks",
+                    "hedgeScenarios"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "role": {
+                      "enum": [
+                        "calibration",
+                        "holdout"
+                      ]
+                    },
+                    "quoteStatus": {
+                      "type": "string"
+                    },
+                    "classification": {
+                      "const": "excluded"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "role",
+                    "quoteStatus",
+                    "classification",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "role": {
+                      "enum": [
+                        "calibration",
+                        "holdout"
+                      ]
+                    },
+                    "quoteStatus": {
+                      "type": "string"
+                    },
+                    "classification": {
+                      "enum": [
+                        "no_surface_for_expiry",
+                        "expired_excluded"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "role",
+                    "quoteStatus",
+                    "classification"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "fit": {
+            "type": "object",
+            "properties": {
+              "calibrationRmse": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "holdoutRmse": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "calibrationCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "holdoutCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "holdoutDefinition": {
+                "const": "quotes_not_listed_in_surface.calibrationQuoteIds"
+              }
+            },
+            "required": [
+              "calibrationRmse",
+              "holdoutRmse",
+              "calibrationCount",
+              "holdoutCount",
+              "holdoutDefinition"
+            ],
+            "additionalProperties": false
+          },
+          "arbitrageDiagnostics": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "enum": [
+                        "strike_monotonicity",
+                        "butterfly_convexity"
+                      ]
+                    },
+                    "expiryDate": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "optionType": {
+                      "enum": [
+                        "call",
+                        "put"
+                      ]
+                    },
+                    "quoteIds": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 3
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "expiryDate",
+                    "optionType",
+                    "quoteIds"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "const": "calendar_total_variance_decreasing"
+                    },
+                    "expiries": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "expiries"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          },
+          "permittedUse": {
+            "const": "research_analysis_only_no_execution"
+          },
+          "limitations": {
+            "const": [
+              "surface is a supplied per-expiry Black76 volatility; its calibration provenance is caller declared",
+              "residual classification is not proof of mispricing; stale quotes, spread width and contract features can explain it",
+              "European exercise only; no dividends beyond the supplied forward, no early exercise, no borrow constraints",
+              "hedge scenarios are deterministic revaluations, not a hedging-error distribution"
+            ]
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "minorDigits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "underlyingId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "valuationDate": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "pricingConvention": {
+                "const": "european_black76_forward"
+              },
+              "volatilityUnit": {
+                "const": "annualized_decimal"
+              },
+              "dayCount": {
+                "const": "ACT/365F"
+              },
+              "solver": {
+                "type": "object",
+                "properties": {
+                  "maxVolatility": {
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                  },
+                  "priceTolerance": {
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                  },
+                  "volatilityTolerance": {
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                  },
+                  "minimumVega": {
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                  },
+                  "maxIterations": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 128
+                  },
+                  "parityTolerance": {
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                  }
+                },
+                "required": [
+                  "maxVolatility",
+                  "priceTolerance",
+                  "volatilityTolerance",
+                  "minimumVega",
+                  "maxIterations",
+                  "parityTolerance"
+                ],
+                "additionalProperties": false
+              },
+              "quotes": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "sourceId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "contractType": {
+                      "const": "european_forward_option"
+                    },
+                    "expiryDate": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "yearFraction": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    "strike": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    "optionType": {
+                      "enum": [
+                        "call",
+                        "put"
+                      ]
+                    },
+                    "forward": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    "discountFactor": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    "bid": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    "ask": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sourceId",
+                    "contractType",
+                    "expiryDate",
+                    "yearFraction",
+                    "strike",
+                    "optionType",
+                    "forward",
+                    "discountFactor",
+                    "bid",
+                    "ask"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "surface": {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "const": "black76_per_expiry_volatility"
+                  },
+                  "calibrationId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "sourceId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "calibrationQuoteIds": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "fittingObjective": {
+                    "enum": [
+                      "vega_weighted_price_least_squares",
+                      "implied_volatility_least_squares",
+                      "supplied_external"
+                    ]
+                  },
+                  "expiries": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 32,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "expiryDate": {
+                          "type": "string",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                        },
+                        "volatility": {
+                          "type": "string",
+                          "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                        }
+                      },
+                      "required": [
+                        "expiryDate",
+                        "volatility"
+                      ],
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "required": [
+                  "model",
+                  "calibrationId",
+                  "sourceId",
+                  "calibrationQuoteIds",
+                  "fittingObjective",
+                  "expiries"
+                ],
+                "additionalProperties": false
+              },
+              "costs": {
+                "type": "object",
+                "properties": {
+                  "transactionCostPerUnit": {
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                  },
+                  "financingRateAnnual": {
+                    "type": "string",
+                    "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                  }
+                },
+                "required": [
+                  "transactionCostPerUnit",
+                  "financingRateAnnual"
+                ],
+                "additionalProperties": false
+              },
+              "hedgeScenarios": {
+                "type": "array",
+                "maxItems": 16,
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "forwardShift": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    "volShift": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "forwardShift",
+                    "volShift"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "requestedAssurance": {
+                "enum": [
+                  "none",
+                  "proof_required"
+                ]
+              }
+            },
+            "required": [
+              "currency",
+              "minorDigits",
+              "underlyingId",
+              "valuationDate",
+              "pricingConvention",
+              "volatilityUnit",
+              "dayCount",
+              "solver",
+              "quotes",
+              "surface",
+              "costs",
+              "hedgeScenarios",
+              "requestedAssurance"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "artifactType",
+          "artifactVersion",
+          "currency",
+          "priceUnit",
+          "volatilityUnit",
+          "volPointUnit",
+          "surface",
+          "quoteValidationArtifactSha256",
+          "quotes",
+          "fit",
+          "arbitrageDiagnostics",
+          "permittedUse",
+          "limitations",
+          "input"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M64"
+          },
+          "modelVersion": {
+            "const": "vol-arb-black76-residual-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  }
+}
