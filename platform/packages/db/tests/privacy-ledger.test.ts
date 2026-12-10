@@ -493,28 +493,27 @@ describe.skipIf(!url||!!restore||restartReadback)('durable conditional Gaussian 
    }
   },30_000);
 });
-// Keep the restart-only check out of the existing seed/restore report's test inventory.
-if (restartReadback) {
-  describe.skipIf(!url)("restarted terminal privacy ledger", () => {
-    it("reads the same synthetic disclosure and cancellation in a new process", async () => {
-      if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
-      const sql = postgres(url!);
-      const repository = postgresRepository(url!);
-      try {
-        const [organization] = await sql`select id from organizations where slug = 'scope-fixtures'`;
-        const [identity] = await sql`select id, email from users where identity_subject = 'github|401'`;
-        const actor: Principal = { userId: identity.id, organizationId: organization.id, subject: "github|401", email: identity.email, role: "admin" };
-        const observation = await inspectTerminalReleases(repository, actor);
-        if (!terminalRecord) throw new Error("pre-restart terminal record is required");
-        expect(observation).toEqual(JSON.parse(readFileSync(terminalRecord, "utf8")));
-        console.log("terminal-ledger " + JSON.stringify(observation));
-      } finally {
-        await repository.close();
-        await sql.end();
-      }
-    });
+// #64: defined in every phase so CI counts it: it runs only in the restart phase and is skipped by the seed and restore
+// phases. A restart phase that skips it leaves it unpassed, and the postgres-privacy check fails.
+describe.skipIf(!url || !restartReadback)("restarted terminal privacy ledger", () => {
+  it("reads the same synthetic disclosure and cancellation in a new process", async () => {
+    if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
+    const sql = postgres(url!);
+    const repository = postgresRepository(url!);
+    try {
+      const [organization] = await sql`select id from organizations where slug = 'scope-fixtures'`;
+      const [identity] = await sql`select id, email from users where identity_subject = 'github|401'`;
+      const actor: Principal = { userId: identity.id, organizationId: organization.id, subject: "github|401", email: identity.email, role: "admin" };
+      const observation = await inspectTerminalReleases(repository, actor);
+      if (!terminalRecord) throw new Error("pre-restart terminal record is required");
+      expect(observation).toEqual(JSON.parse(readFileSync(terminalRecord, "utf8")));
+      console.log("terminal-ledger " + JSON.stringify(observation));
+    } finally {
+      await repository.close();
+      await sql.end();
+    }
   });
-}
+});
 describe.skipIf(!url||!restore)('restored protected scope ledger',()=>{
  it('retains reservations, cancellations, possible disclosures and frozen multi-model scope identity',async()=>{
   const source=postgresRepository(url!),target=postgresRepository(restore!),db=postgres(restore!);
