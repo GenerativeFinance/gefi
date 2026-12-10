@@ -1,7 +1,9 @@
 """#967: each lane names its first real failure, and Required tells absent evidence from failed assertions."""
+import fnmatch
 import json
 import os
 from pathlib import Path
+import re
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -430,6 +432,45 @@ class WorkflowWiringTests(unittest.TestCase):
         block = self.TEXT[not_run:self.TEXT.index("retention-days", not_run)]
         self.assertIn("path: platform/ci-results/financial-conformance/not-run.json", block)
         self.assertIn("if-no-files-found: error", block)
+
+    def test_every_artifact_required_or_a_job_downloads_is_replaced_on_rerun(self):
+        """GitHub keeps one artifact per name per run across attempts: without `overwrite` a re-run job fails at its
+        upload (409), and one that skips the upload leaves the earlier attempt's bytes for the next download."""
+        uploads, downloaded = {}, set()
+        for step in re.split(r"\n(?=      - )", self.TEXT):
+            action = re.search(r"uses: actions/(upload|download)-artifact@", step)
+            if not action:
+                continue
+            name = re.search(r"\n {10}(?:name|pattern): (.+)", step).group(1).strip()
+            if action.group(1) == "upload":
+                job = re.findall(r"\n  ([a-z_]+):\n", self.TEXT[:self.TEXT.index(step)])[-1]
+                overwrite = re.search(r"\n {10}overwrite: (\w+)", step)
+                uploads.setdefault(name, []).append((job, overwrite and overwrite.group(1) == "true"))
+            else:
+                downloaded.add(name)
+        consumed = {artifact for artifact in uploads
+                    if artifact in downloaded or any(fnmatch.fnmatchcase(artifact, p) for p in downloaded if p)}
+        # The genuine tier's native proof (dispatch only, next to FZKML) keeps its own discipline and is out of scope.
+        consumed.discard("native-proof-${{ github.sha }}")
+        self.assertGreaterEqual(consumed, {"platform-typescript", "platform-python", "platform-rust", "platform-contracts",
+                                           "platform-containers", "platform-financial", "financial-conformance-summary",
+                                           "research-summary"})
+        for artifact in sorted(consumed):
+            for job, overwrite in uploads[artifact]:
+                with self.subTest(artifact=artifact, job=job):
+                    self.assertTrue(overwrite)
+
+    def test_financial_evidence_download_is_bound_to_this_attempt(self):
+        hashed = self.TEXT.index("> uploaded-sha256.txt")
+        written = self.TEXT.rindex("ci/financial_provenance.py write provenance.json", 0, hashed)
+        self.assertIn('"$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"', self.TEXT[written:hashed])
+        self.assertIn("sha256sum provenance.json summary.json", self.TEXT[written:hashed + 30])
+        self.assertIn("platform/ci-results/financial-conformance/provenance.json", self.TEXT)
+        verify = self.TEXT.index("- name: Verify downloaded financial evidence bytes")
+        block = self.TEXT[verify:self.TEXT.index("\n\n", verify)]
+        self.assertLess(block.index("sha256sum --check --strict uploaded-sha256.txt"),
+                        block.index('financial_provenance.py" check provenance.json "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"'))
+        self.assertIn("SOURCE_SHA: ${{ github.sha }}", block)
 
 
 if __name__ == "__main__":

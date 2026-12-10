@@ -344,6 +344,7 @@ jobs:
         if: always()
         with:
           name: research-summary
+          overwrite: true # A rerun must replace its prior research report.
           path: |
             platform/ci-results/research.json
             platform/ci-results/research-contribution.json
@@ -444,10 +445,15 @@ jobs:
       - name: Verify the GF-M admission bundles that are uploaded
         # Re-verifies each exported bundle from the files the artifact below uploads, and records their
         # sha256 and the GF-M38 identities in the log and job summary, so the artifact can be checked
-        # against them without re-running the tier.
+        # against them without re-running the tier. provenance.json binds the set to this commit, run and
+        # attempt: a re-run of this job replaces the artifact (overwrite), and the download check below
+        # refuses bytes from any other attempt even when their content is the same.
+        env:
+          SOURCE_SHA: ${{ github.sha }}
         run: |
           cd ci-results/financial-conformance
-          sha256sum summary.json experiment-coverage.json gfm-experiment-*.json gfm-admissions/*.json > uploaded-sha256.txt
+          python3 ../../ci/financial_provenance.py write provenance.json "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          sha256sum provenance.json summary.json experiment-coverage.json gfm-experiment-*.json gfm-admissions/*.json > uploaded-sha256.txt
           cat uploaded-sha256.txt
           pnpm --filter @gefi/api exec tsx ../../ci/gfm-admission-bundle.mts \
             "$PWD"/gfm-admissions/*.json > verified-bundles.jsonl
@@ -464,6 +470,7 @@ jobs:
         if: always()
         with:
           name: platform-financial
+          overwrite: true # A rerun must replace its prior normalized lane report.
           path: |
             platform/ci-results/financial.json
             platform/ci-results/first-failure/financial.json
@@ -474,7 +481,9 @@ jobs:
         if: always() && hashFiles('platform/ci-results/financial-conformance/summary.json') != ''
         with:
           name: financial-conformance-summary
+          overwrite: true # A rerun must replace the prior attempt's evidence (provenance.json names the attempt).
           path: |
+            platform/ci-results/financial-conformance/provenance.json
             platform/ci-results/financial-conformance/summary.json
             platform/ci-results/financial-conformance/owner-model-reference.json
             platform/ci-results/financial-conformance/owner-model-study-*.json
@@ -493,6 +502,7 @@ jobs:
         if: always() && hashFiles('platform/ci-results/financial-conformance/summary.json') == ''
         with:
           name: financial-conformance-summary
+          overwrite: true # A rerun must replace the prior attempt's evidence.
           path: platform/ci-results/financial-conformance/not-run.json
           if-no-files-found: error
           retention-days: 7
@@ -514,12 +524,15 @@ jobs:
           name: financial-conformance-summary
           path: ${{ runner.temp }}/financial-conformance-download
       - name: Verify downloaded financial evidence bytes
+        env:
+          SOURCE_SHA: ${{ github.sha }}
         run: |
           original="$PWD/ci-results/financial-conformance"
           cd "$RUNNER_TEMP/financial-conformance-download"
           cmp "$original/uploaded-sha256.txt" uploaded-sha256.txt
           cmp "$original/verified-bundles.jsonl" verified-bundles.jsonl
           sha256sum --check --strict uploaded-sha256.txt
+          python3 "$GITHUB_WORKSPACE/platform/ci/financial_provenance.py" check provenance.json "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
 
   genuine:
     name: Platform / Genuine native proof
