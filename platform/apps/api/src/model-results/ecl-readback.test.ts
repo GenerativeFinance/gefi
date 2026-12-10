@@ -271,3 +271,65 @@ it("a computed zero allowance reads back as zero while a blocked payload is refu
   const swapped = await admitted(base, r => { r.output = clone(blocked.output); });
   await expect(readEclResult(swapped.ports, swapped.selection)).rejects.toThrow();
 });
+
+it("keeps baseline and adverse ECL distinguishable after a retained read and refuses swapped or reweighted scenarios (#193)", async () => {
+  const row = exported.cases.find(c => c.id === "reference-ifrs9-stages-bridge")!;
+  expect((row.input as any).scenarios).toEqual([{ id: "base", weight: "0.6" }, { id: "down", weight: "0.4" }]);
+  const f = await admitted(row), out = (await readEclResult(f.ports, f.selection)).output as Sample["output"];
+  expect(out.scenarioOnlyEcl).toEqual(row.output.scenarioOnlyEcl);
+  expect(out.scenarioOnlyEcl.base).not.toEqual(out.scenarioOnlyEcl.down);
+  for (const change of [
+    (r: Sample) => { const s = r.output.scenarioOnlyEcl; [s.base, s.down] = [s.down, s.base]; },
+    (r: Sample) => { for (const e of r.output.exposures) [e.scenarioEcl.base, e.scenarioEcl.down] = [e.scenarioEcl.down, e.scenarioEcl.base];
+      const s = r.output.scenarioOnlyEcl; [s.base, s.down] = [s.down, s.base]; },
+    (r: Sample) => { r.output.scenarioOnlyEcl = { baseline: r.output.scenarioOnlyEcl.base, adverse: r.output.scenarioOnlyEcl.down }; },
+    (r: Sample) => { delete r.output.scenarioOnlyEcl.down; },
+    (r: Sample) => { r.output.exactWeightedEcl = { numerator: "1", denominator: "1" }; },
+  ]) { const g = await admitted(row, change); await expect(readEclResult(g.ports, g.selection)).rejects.toThrow("ecl_scenario_reconciliation"); }
+  // A zero-weight adverse scenario is still reported under its own label and does not move the allowance.
+  const zero = exported.cases.find(c => c.id === "downturn-weight-zero")!;
+  const z = await admitted(zero), zout = (await readEclResult(z.ports, z.selection)).output as Sample["output"];
+  expect(zout.scenarioOnlyEcl.down).not.toEqual(zout.scenarioOnlyEcl.base);
+  expect(zout.exactWeightedEcl).toEqual(zout.scenarioOnlyEcl.base);
+  const relabelled = await admitted(zero, r => { const s = r.output.scenarioOnlyEcl; [s.base, s.down] = [s.down, s.base]; });
+  await expect(readEclResult(relabelled.ports, relabelled.selection)).rejects.toThrow("ecl_scenario_reconciliation");
+});
+
+it("reconciles a rounding-sensitive probability-weighted sum in fixture minor units (#193)", async () => {
+  const row = exported.cases.find(c => c.id === "reference-ifrs9-stages-bridge")!;
+  // Independent arithmetic on the fixture's own units: 0.6 x 50,760,000/121 + 0.4 x 67,500,000/121 = 57,456,000/121 minor,
+  // about 474,842.98; the per-exposure half-even postings total 474,843, a +3/121 posting residual.
+  expect(row.output.scenarioOnlyEcl).toEqual({ base: { numerator: "50760000", denominator: "121" }, down: { numerator: "67500000", denominator: "121" } });
+  expect(row.output.exactWeightedEcl).toEqual({ numerator: "57456000", denominator: "121" });
+  expect([row.output.allowanceMinor, row.output.postingRoundingResidual]).toEqual(["474843", { numerator: "3", denominator: "121" }]);
+  const f = await admitted(row);
+  expect(((await readEclResult(f.ports, f.selection)).output as Sample["output"]).allowanceMinor).toBe("474843");
+  // Posting one exposure a minor unit the other way, with every total and bridge line made consistent, is still refused:
+  // the posting no longer equals the half-even rounding of that exposure's exact weighted amount.
+  const shifted = await admitted(row, r => {
+    const e = r.output.exposures[0], up = (v: string) => (BigInt(v) - 1n).toString();
+    e.allowanceMinor = up(e.allowanceMinor); r.output.allowanceMinor = up(r.output.allowanceMinor);
+    r.output.bridge.closingMinor = up(r.output.bridge.closingMinor);
+    const old = (r.input.priorAllowances as { id: string; stage: number | null }[]).find(p => p.id === e.id);
+    const key = !old ? "new_exposures" : old.stage !== e.stage ? `transfer_stage_${old.stage}_to_${e.stage}` : "remeasurement";
+    r.output.bridge.movements[key] = up(r.output.bridge.movements[key]);
+    if (r.output.stageAllowancesMinor) r.output.stageAllowancesMinor[String(e.stage)] = up(r.output.stageAllowancesMinor[String(e.stage)]);
+    r.output.postingRoundingResidual = { numerator: "-118", denominator: "121" };
+  });
+  await expect(readEclResult(shifted.ports, shifted.selection)).rejects.toThrow("ecl_scenario_reconciliation");
+});
+
+it("an empty exposure cohort is a typed refusal with no result, never a computed zero (#193)", async () => {
+  const base = exported.cases.find(c => c.id === "cecl-straight-line-reversion")!;
+  const input = { ...clone(base.input), exposures: [], priorAllowances: [] };
+  const refusal = JSON.parse(execFileSync(process.env.TEST_ECL_PYTHON ?? "python3", ["-B", "-c", [
+    "import json, sys", "from gefi_quant.cash import NumericalError", "from gefi_quant.ecl import ecl",
+    "try:\n    r = ecl(json.load(sys.stdin))\nexcept NumericalError as e:\n    r = {'errorCode': e.code, 'field': e.field}",
+    "print(json.dumps(r, sort_keys=True))"].join("\n")],
+    { cwd: fileURLToPath(quant), input: JSON.stringify(input), env: { ...process.env, PYTHONPATH: "." } }).toString());
+  // Serialized like the frozen study's refusals: only a code and a field.
+  expect(refusal).toEqual({ errorCode: "EXPOSURE_LIMIT", field: "exposures" });
+  // A computed zero claimed for the empty cohort is refused by the reader's input projection.
+  const forged = await admitted({ ...base, id: "empty-cohort", input }, r => { r.output.exposures = []; r.output.allowanceMinor = "0"; });
+  await expect(readEclResult(forged.ports, forged.selection)).rejects.toThrow();
+});

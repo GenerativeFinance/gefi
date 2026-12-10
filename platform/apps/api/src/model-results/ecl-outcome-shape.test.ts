@@ -1,7 +1,7 @@
 // GF-M81 outcome shapes pinned against the frozen public studies (#193, queue 02-051..02-054, 02-056, 02-057).
 // Shape only: no dispatcher entry, activation or storage mapping is assumed or changed here. How a blocked outcome
 // is stored, and what input provenance an activation needs, stay with their owners.
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 type Row = { id: string; input: Record<string, any>; observed: Record<string, any> };
@@ -66,4 +66,25 @@ describe("GF-M81 frozen outcome shapes", () => {
       for (const key of ["snapshotId", "snapshotDigest", "datasetId", "datasetRevision"]) expect(row.observed, row.id).not.toHaveProperty(key);
     }
   });
+
+  it("matches the retained readbacks, including #935's CECL policy-revision receipts, to the frozen computed shape", () => {
+    const root = new URL("../../../../evaluation/results/ecl-retained-result-validation/current-readbacks/", import.meta.url);
+    const keys = Object.keys(computed[0]!.observed).sort();
+    const retained = readdirSync(root).filter(name => name.endsWith(".json"))
+      .map(name => ({ name, archive: JSON.parse(readFileSync(new URL(name, root), "utf8")) }))
+      .filter(({ archive }) => typeof archive.artifactContent === "string");
+    expect(retained.map(r => r.name)).toEqual(expect.arrayContaining(["cecl-immediate-reversion.json", "cecl-straight-line-reversion.json"]));
+    for (const { name, archive } of retained) {
+      const output = JSON.parse(archive.artifactContent).output, input = archive.manifest.body.parameters.input;
+      expect(Object.keys(output).sort(), name).toEqual(keys);
+      expect(output, name).toMatchObject({ model: "GF-M81", modelVersion: "ecl-1.0.0", computationStatus: "computed",
+        experimentStatus: "not_run", assurance: "unsupported_complete_workload", framework: input.framework,
+        currency: input.currency, minorDigits: input.minorDigits, reportingDate: input.reportingDate,
+        sourceIdentityStatus: "caller_declared_not_registry_verified" });
+      expect(output.allowanceMinor, name).toMatch(integerMinor);
+      expect(output.stageAllowancesMinor === null, name).toBe(input.framework === "cecl");
+      expect(archive.receipt.modelVersionId, name).toBe("ecl-1_0_0");
+    }
+  });
 });
+
