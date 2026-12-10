@@ -67,9 +67,13 @@ test("every page that reaches /api/control has a register entry", () => {
     if (seen.has(file)) return false;
     seen.add(file);
     const text = readFileSync(file, "utf8");
-    let hit = text.includes("/api/control");
-    for (const [, spec] of text.matchAll(/from\s+["']([^"']+)["']/g)) {
+    // A string literal that starts with the relay path (API_BASE, fetch URLs). Prose and source-file paths that only
+    // mention it, such as "apps/web/src/app/api/control/[...path]/route.ts", do not call the owner API.
+    let hit = /["'`]\/api\/control/.test(text);
+    // Type-only imports are erased at build time, so they cannot carry a page to the relay.
+    for (const [, typeOnly, spec] of text.matchAll(/(?:import|export)\s+(type\s+)?[^;]*?from\s+["']([^"']+)["']/g)) {
       if (hit) break;
+      if (typeOnly) continue;
       const target = resolveImport(file, spec);
       if (target && /\.(ts|tsx)$/.test(target)) hit = callsOwner(target, seen);
     }

@@ -10,6 +10,14 @@ when the matrix and the workflows disagree in a way that could hide lost coverag
   (`aggregate.MEASURED`/`COMMANDS` for a `pr`-tier lane), asserts less (exit code only versus counted tests) or
   runs on a different runtime than the removed step did.
 
+A step whose `if:` is `github.event_name != 'pull_request'`, alone or as one operand of a top-level `&&` with no
+`||` (optionally inside `${{ }}`), is removed from pull requests only and still runs on main pushes and
+dispatches. It is held to the same rules as a removed step: allowed for a removable duplicate, a problem for a
+unique step. Every other condition (`always()`, `!cancelled()`, matrix filters) counts as present, as before.
+
+A row may name `requiredBy`: the `match` of another row in the same job that consumes its output (a built
+binary, for example). It is not removable while that row still runs, and removing it anyway is a problem.
+
 It reads files only. Removing anything is a separate, reviewed change (#968 scope 3-7).
 """
 import argparse
@@ -24,6 +32,19 @@ MATRIX = Path(__file__).resolve().with_name("workflow-parity.json")
 PLATFORM = Path(__file__).resolve().parents[1]
 STRENGTH = {"exit": 0, "counted": 1}
 BLOCK_SCALARS = {"|", "|-", "|+", ">", ">-", ">+"}
+PUSH_ONLY = re.compile(r"""^\(*\s*github\.event_name\s*!=\s*'pull_request'\s*\)*$""")
+
+
+def skips_pull_requests(condition):
+    """True when the condition can never hold on a pull_request event (see the module docstring)."""
+    if not condition:
+        return False
+    text = condition.strip()
+    if text.startswith("${{") and text.endswith("}}"):
+        text = text[3:-2].strip()
+    if "||" in text:
+        return False
+    return any(PUSH_ONLY.match(part.strip()) for part in text.split("&&"))
 
 
 def job_blocks(text):
@@ -70,6 +91,43 @@ def run_steps(lines):
                 value = value[1:-1]
             steps.append([value])
     return steps
+
+
+def step_items(lines):
+    """Each list item under the job's `steps:` key, as its own lines."""
+    start = next((i for i, line in enumerate(lines) if line.strip() == "steps:"), None)
+    if start is None:
+        return []
+    items, indent = [], None
+    for line in lines[start + 1:]:
+        if not _meaningful(line):
+            if items:
+                items[-1].append(line)
+            continue
+        if indent is None and line.lstrip().startswith("- "):
+            indent = _indent(line)
+        if indent is not None and _indent(line) < indent:
+            break
+        if _indent(line) == indent and line.lstrip().startswith("- "):
+            items.append([line])
+        elif items:
+            items[-1].append(line)
+    return items
+
+
+def conditioned_steps(lines):
+    """(commands, skipped on pull requests) for each run step, read item by item so an `if:` stays with its step."""
+    out = []
+    for item in step_items(lines):
+        first = _indent(item[0]) + 2
+        condition = next((re.match(r"^\s*(?:- )?if:\s*(.*)$", line).group(1).strip() for line in item
+                          if re.match(r"^\s*(?:- )?if:", line) and (_indent(line) == first or line.lstrip().startswith("- if:"))),
+                         None)
+        if condition and len(condition) >= 2 and condition[0] == condition[-1] and condition[0] in "'\"":
+            condition = condition[1:-1]
+        for step in run_steps(item):
+            out.append((step, skips_pull_requests(condition)))
+    return out
 
 
 def runtimes(lines, platform=PLATFORM):
@@ -133,18 +191,27 @@ def assess(workflows=WORKFLOWS, matrix=MATRIX, contract=None):
         for step in run_steps(lines):
             if not any(_matches(row, step) for row in mine):
                 problems.append(f"{scanned['workflow']}:{scanned['job']}: unclassified run step {step[0]!r}; add it to workflow-parity.json")
+    def runs_on_pull_requests(workflow, job, match):
+        lines = job_blocks(texts.get(workflow, "")).get(job) or []
+        commands = [command for step, skipped in conditioned_steps(lines) if not skipped for command in step]
+        return any(match in command for command in commands)
+
     for row in spec["rows"]:
         lines = job_blocks(texts.get(row["workflow"], "")).get(row["job"]) or []
-        commands = [command for step in run_steps(lines) for command in step]
-        present = _matches(row, commands)
+        steps = conditioned_steps(lines)
+        present = _matches(row, [command for step, _ in steps for command in step])
+        on_pull_requests = _matches(row, [command for step, skipped in steps if not skipped for command in step])
         where = f"{row['workflow']}:{row['job']}"
         entry = {"workflow": row["workflow"], "job": row["job"], "command": row["match"], "class": row["class"],
-                 "present": present, "canonical": [f"{lane}/{name}" for lane, name in row.get("canonical", [])],
+                 "present": present, "pullRequests": on_pull_requests,
+                 "canonical": [f"{lane}/{name}" for lane, name in row.get("canonical", [])],
                  "removable": None, "note": row.get("note")}
         if row["class"] == "unique":
             entry["removable"] = "no: no canonical equivalent"
             if not present:
                 problems.append(f"{where}: unique command removed: {row['match']} (no canonical equivalent)")
+            elif not on_pull_requests:
+                problems.append(f"{where}: unique command skipped on pull requests: {row['match']} (no canonical equivalent)")
         elif row["class"] == "duplicate":
             blockers = []
             for lane, name in row["canonical"]:
@@ -159,10 +226,14 @@ def assess(workflows=WORKFLOWS, matrix=MATRIX, contract=None):
                     for version in theirs:
                         if not covered(version, ours):
                             blockers.append(f"{runtime} {version} here, {'/'.join(ours) or 'none'} in {lane}")
+            for consumer in row.get("requiredBy", []):
+                if runs_on_pull_requests(row["workflow"], row["job"], consumer):
+                    blockers.append(f"required by {consumer!r}, which still runs")
             blockers = list(dict.fromkeys(blockers))
             entry["removable"] = "yes" if not blockers else "blocked: " + "; ".join(blockers)
-            if not present and blockers:
-                problems.append(f"{where}: duplicate command removed without an equal or stricter canonical equivalent: "
+            if not on_pull_requests and blockers:
+                removed = "removed" if not present else "skipped on pull requests"
+                problems.append(f"{where}: duplicate command {removed} without an equal or stricter canonical equivalent: "
                                 f"{row['match']} ({'; '.join(blockers)})")
         else:
             entry["removable"] = "setup"
@@ -170,10 +241,16 @@ def assess(workflows=WORKFLOWS, matrix=MATRIX, contract=None):
     return rows, problems
 
 
+def presence(row):
+    if not row["present"]:
+        return "no"
+    return "yes" if row["pullRequests"] else "push only"
+
+
 def render(rows):
     out = ["| Workflow | Job | Command | Class | Present | Canonical | Removable |", "|---|---|---|---|---|---|---|"]
     for row in rows:
-        out.append(f"| {row['workflow']} | {row['job']} | `{row['command']}` | {row['class']} | {'yes' if row['present'] else 'no'} | "
+        out.append(f"| {row['workflow']} | {row['job']} | `{row['command']}` | {row['class']} | {presence(row)} | "
                    f"{', '.join(row['canonical']) or '-'} | {row['removable']} |")
     return "\n".join(out)
 

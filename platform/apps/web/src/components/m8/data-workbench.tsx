@@ -1,4 +1,5 @@
 "use client";
+import { RunEvidenceStates } from "./run-evidence-states";
 import Link from "next/link";
 import Form from "next/form";
 import { useRef, useState, type FormEvent } from "react";
@@ -583,53 +584,7 @@ export function DataWorkbench({
               </StatePanel>
             </div>
           )}
-          <div className="tw" role="region" tabIndex={0} aria-label="Capability scope for MDL-0012 / FR-118">
-            <table className="tbl">
-              <caption>
-                Capability scope for MDL-0012 / FR-118; no authenticated
-                execution receipt supplied
-              </caption>
-              <thead>
-                <tr>
-                  <th>Mechanism</th>
-                  <th>Current frontend outcome</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  [
-                    "Raw-data location",
-                    "Unknown at runtime; fixture metadata only",
-                  ],
-                  [
-                    "Transport / storage protection",
-                    "Not measured by this UI; no connected artifact",
-                  ],
-                  [
-                    "Secure aggregation",
-                    "Not integrated with this selected classifier run",
-                  ],
-                  [
-                    "Differential privacy",
-                    "Not integrated with this selected classifier run",
-                  ],
-                  [
-                    "ZK computation verification",
-                    "Unsupported for this arbitrary classifier; no verifier call",
-                  ],
-                  [
-                    "Statistical evaluation",
-                    "EVAL-0440 is a demo reference, not proof or privacy evidence",
-                  ],
-                ].map(([label, state]) => (
-                  <tr key={label}>
-                    <th scope="row">{label}</th>
-                    <td>{state}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RunEvidenceStates />
           <p className="sm mu">
             FZKML-EX-01 remains standalone. Integration requires an authenticated run binding, proof artifact and verifier receipt
             before a real Verified state is possible. This inspector never
