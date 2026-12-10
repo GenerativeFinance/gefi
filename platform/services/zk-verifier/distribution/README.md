@@ -25,12 +25,19 @@ is outside the package and must not be accepted from a package submitter.
 
 ## Actual status
 
-The repository owner chose Apache-2.0 for GeFi's own components (#92). The
-`gefi-zk-verifier` and `gefi-service-contracts` crates declare `license =
-"Apache-2.0"` and carry the apache.org `LICENSE` text and a `NOTICE` at their
-roots; the normal-service package component declares the same and ships the
-verifier crate's two files. No legal entity is registered, so the notices name
-"The GeFi contributors". `first_party_texts` reads only those two committed
+The repository owner chose Apache-2.0 for exactly three first-party crates (#92, #656):
+`gefi-zk-verifier`, `gefi-service-contracts` and the test-only `gefi-fzkml-context-gate`
+(`publish = false`, not in this package). Each declares `license = "Apache-2.0"` and carries the
+apache.org `LICENSE` text and a `NOTICE` at its root naming the copyright holder,
+`Copyright © 2026 Guillaume Lauzier` (no legal entity is incorporated yet). The normal-service
+package component declares the same and ships the verifier crate's two files. All other first-party
+GeFi software is proprietary (`LicenseRef-GeFi-Proprietary`); Apache-2.0 is not extended to it
+without the owner's written approval.
+
+Cargo's legacy `A/B` license syntax is read as `A OR B` (owner decision on #656). The inventory
+carries `A OR B`; `license-evidence.json` keeps the declared string with `recordedExpression` and
+`interpretation: cargo_legacy_slash_read_as_or`. Any other form is recorded unchanged.
+`first_party_texts` reads only those two committed
 files: a recursive name search used to adopt
 `distribution/evidence/*/license-evidence.json` as the verifier's license text.
 
@@ -101,7 +108,7 @@ is decided here.
 | Needed | Owner | State |
 | --- | --- | --- |
 | A hosted run of this inspection on a `main` commit, under the candidate's own rules | Release CI | Runs on the first push to `main` that touches these paths, or by dispatch; no main-commit receipt yet |
-| First-party licence terms for `gefi-zk-verifier`, `gefi-service-contracts` and the `normal-service` package | Repository owner | Proposed in #656; a licence choice, not merged |
+| First-party licence terms for `gefi-zk-verifier`, `gefi-service-contracts` and the `normal-service` package | Repository owner | Decided: Apache-2.0, holder Guillaume Lauzier (#656); not merged |
 | Rust standard-library notice selection | Repository owner | Proposed in #656 |
 | A candidate-bound rights decision per component (224 for this candidate: digest, uses, expiry) | Repository owner | None exists; the assessor receives an empty resolver |
 | A trusted store and resolver for those decisions | API and persistence | Not built |

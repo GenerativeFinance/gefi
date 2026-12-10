@@ -86,6 +86,22 @@ def crate_attributions(name, version, checksum, manifest=ATTRIBUTIONS):
     return found
 
 
+SLASH_INTERPRETATION = 'cargo_legacy_slash_read_as_or'
+_SPDX_ID = re.compile(r'[A-Za-z0-9][A-Za-z0-9.+-]*')
+
+
+def slash_as_or(declared):
+    """Owner decision (#656): Cargo's legacy `A/B` license syntax means either license, recorded as `A OR B`.
+
+    Only a plain list of license ids joined by `/` is rewritten; anything else is returned unchanged."""
+    if not declared or '/' not in declared:
+        return declared, None
+    parts = [part.strip() for part in declared.split('/')]
+    if not all(_SPDX_ID.fullmatch(part) for part in parts) or len(set(parts)) != len(parts):
+        return declared, None
+    return ' OR '.join(parts), SLASH_INTERPRETATION
+
+
 FIRST_PARTY_LICENSE = 'Apache-2.0'
 FIRST_PARTY_TEXTS = ('LICENSE', 'NOTICE')
 
@@ -261,10 +277,14 @@ def main():
             for entry,data in crate_attributions(package['name'],package['version'],checksum):
                 attributed.append(f"{entry['crate']}@{entry['version']}")
                 texts.append((entry['shippedName'],data,'gefi_attribution:'+entry['requirement']))
-        add_component(identity,package['name'],'code' if local else 'dependency',package['version'],package['license'],
+        expression,interpretation=slash_as_or(package['license'])
+        add_component(identity,package['name'],'code' if local else 'dependency',package['version'],expression,
           'https://github.com/GenerativeFinance/gefi' if local else 'https://github.com/FZKML/fzkml' if package['name']=='fzkml-core' else 'https://crates.io/crates/'+package['name'],
           source if local else UPSTREAM if package['name']=='fzkml-core' else None,checksum or source_hash,
           str(base.relative_to(root)) if local else package['name'],texts)
+        if interpretation:
+            # the record keeps the declared string; the inventory carries the owner's reading of it
+            evidence[-1].update(declaredLicense=package['license'],recordedExpression=expression,interpretation=interpretation)
         provenance.append({'componentId':identity,'cargoPackageId':package['id'],'sourceChecksum':checksum,'sourceTreeRustSha256':source_hash,
                            'observedCompilerArtifact':package['id'] in compiled,'coverage':'Conservative target-resolved locked closure; includes build/test candidates, not a claim all are linked or other targets are covered.'})
     sysroot=Path(command(['rustc','+'+args.toolchain,'--print','sysroot']))

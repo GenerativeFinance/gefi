@@ -10,7 +10,7 @@ import subprocess
 import sys
 import tarfile
 import unittest
-from package import ATTRIBUTIONS, FIRST_PARTY_LICENSE, HERE, RECOVERED, crate_attributions, TOOLCHAIN_LIBRARY_LICENSE, TOOLCHAIN_LIBRARY_TEXTS, first_party_texts, toolchain_library_texts, recovered_notice, scanner, tar_bytes, verify, sha
+from package import ATTRIBUTIONS, SLASH_INTERPRETATION, slash_as_or, FIRST_PARTY_LICENSE, HERE, RECOVERED, crate_attributions, TOOLCHAIN_LIBRARY_LICENSE, TOOLCHAIN_LIBRARY_TEXTS, first_party_texts, toolchain_library_texts, recovered_notice, scanner, tar_bytes, verify, sha
 import tempfile
 
 APACHE_2_0_SHA256 = 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30'  # apache.org LICENSE-2.0.txt
@@ -100,6 +100,32 @@ class ExactPackageTests(unittest.TestCase):
                 self.assertEqual(sha(self.files[text['path']]),text['sha256'],name)
             self.assertEqual(shipped[0]['sha256'],APACHE_2_0_SHA256,name)
         self.assertFalse(RECOVERED.resolve().is_relative_to(Path(__file__).resolve().parents[1]))
+
+    def test_slash_license_syntax_is_recorded_as_or_and_the_declared_string_kept(self):
+        # #656 owner decision: Cargo's legacy `A/B` means either license.
+        self.assertEqual(slash_as_or('MIT/Apache-2.0'),('MIT OR Apache-2.0',SLASH_INTERPRETATION))
+        self.assertEqual(slash_as_or('Apache-2.0 / MIT'),('Apache-2.0 OR MIT',SLASH_INTERPRETATION))
+        for unchanged in ('MIT OR Apache-2.0','MIT','',None,'MIT/','MIT/MIT','(MIT/Apache-2.0) AND Unicode-3.0'):
+            self.assertEqual(slash_as_or(unchanged),(unchanged,None),unchanged)
+        evidence={e['componentId']:e for e in json.loads((self.out/'license-evidence.json').read_text())}
+        read=[c for c in self.inventory['components'] if evidence[c['id']].get('interpretation')]
+        self.assertEqual(len(read),16)
+        for component in read:
+            record=evidence[component['id']]
+            self.assertEqual(record['interpretation'],SLASH_INTERPRETATION)
+            self.assertIn('/',record['declaredLicense'])
+            self.assertEqual(component['softwareLicenseExpression'],record['recordedExpression'])
+            self.assertEqual(record['recordedExpression'],' OR '.join(p.strip() for p in record['declaredLicense'].split('/')))
+        self.assertFalse([c['id'] for c in self.inventory['components'] if '/' in (c['softwareLicenseExpression'] or '')])
+
+    def test_apache_crates_name_the_owner_as_copyright_holder(self):
+        # #656 owner decision: exactly three first-party crates are Apache-2.0, held by Guillaume Lauzier.
+        crates={'zk-verifier':HERE.parent,'service-contracts':HERE.parents[2]/'packages/service-contracts',
+                'fzkml-context-gate':HERE.parent/'fzkml-context-gate'}
+        for name,root in crates.items():
+            self.assertIn('license = "Apache-2.0"',(root/'Cargo.toml').read_text(),name)
+            self.assertEqual(sha((root/'LICENSE').read_bytes()),APACHE_2_0_SHA256,name)
+            self.assertEqual((root/'NOTICE').read_text().splitlines()[1],'Copyright © 2026 Guillaume Lauzier',name)
 
     def test_first_party_texts_ignore_other_files_and_refuse_uncommitted_text(self):
         root=Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],cwd=HERE,text=True).strip())
