@@ -1,0 +1,357 @@
+{
+  "input": {
+    "offering": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "offeringDate": "2026-01-01",
+      "securities": [
+        {
+          "id": "common",
+          "units": "60",
+          "commonNumerator": 1,
+          "commonDenominator": 1,
+          "conversionStatus": "supplied_approved_conversion"
+        },
+        {
+          "id": "preferred",
+          "units": "20",
+          "commonNumerator": 2,
+          "commonDenominator": 1,
+          "conversionStatus": "supplied_approved_conversion"
+        }
+      ],
+      "splitNumerator": 1,
+      "splitDenominator": 1,
+      "primaryShares": "20",
+      "secondaryShares": "10",
+      "extraPrimaryShares": "3",
+      "extraSecondaryShares": "2",
+      "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+      "pricePointsMinor": [
+        "10",
+        "20"
+      ],
+      "underwritingFeePpm": 70000,
+      "issuerFixedFeesMinor": "5",
+      "sellerFixedFeesMinor": "2",
+      "issuerOpeningCashMinor": "0",
+      "lockupExpiryDate": "2026-07-01"
+    },
+    "market": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "informationCutoff": "2025-12-31",
+      "dataClass": "synthetic",
+      "target": {
+        "ltmEbitdaMinor": "200",
+        "netDebtMinor": "300",
+        "otherSeniorClaimsMinor": "100"
+      },
+      "peers": [
+        {
+          "id": "A",
+          "sourceId": "synthetic-A",
+          "availableDate": "2025-12-29",
+          "enterpriseValueMinor": "400",
+          "ltmEbitdaMinor": "100"
+        },
+        {
+          "id": "B",
+          "sourceId": "synthetic-B",
+          "availableDate": "2025-12-30",
+          "enterpriseValueMinor": "600",
+          "ltmEbitdaMinor": "100"
+        },
+        {
+          "id": "C",
+          "sourceId": "synthetic-C",
+          "availableDate": "2025-12-31",
+          "enterpriseValueMinor": "1000",
+          "ltmEbitdaMinor": "100"
+        },
+        {
+          "id": "late",
+          "sourceId": "synthetic-late",
+          "availableDate": "2026-01-01",
+          "enterpriseValueMinor": "90000",
+          "ltmEbitdaMinor": "100"
+        },
+        {
+          "id": "lossmaking",
+          "sourceId": "synthetic-lossmaking",
+          "availableDate": "2025-12-29",
+          "enterpriseValueMinor": "600",
+          "ltmEbitdaMinor": "-10"
+        }
+      ]
+    },
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M30",
+    "modelVersion": "ipo-comparables-1.0.0",
+    "configurationSha256": "f0710083ab74a29f331f5438e8a21bc77cb9ce3d519d42fd180ff5451abd3364",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "informationCutoff": "2025-12-31",
+    "dataClass": "synthetic",
+    "pricingStatus": "indicative_comparable_assumptions",
+    "offeringAtSuppliedPrices": {
+      "model": "GF-M30",
+      "modelVersion": "ipo-1.0.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "currency": "USD",
+      "minorDigits": 2,
+      "convertedSecurities": [
+        {
+          "id": "common",
+          "postSplitCommonShares": "60"
+        },
+        {
+          "id": "preferred",
+          "postSplitCommonShares": "40"
+        }
+      ],
+      "preOfferingCommonShares": "100",
+      "postOfferingCommonShares": "123",
+      "publicOfferedShares": "35",
+      "retainedExistingShares": "88",
+      "shareResidual": "0",
+      "publicOwnership": {
+        "numerator": "35",
+        "denominator": "123"
+      },
+      "primaryDilutionFraction": {
+        "numerator": "23",
+        "denominator": "123"
+      },
+      "lockup": {
+        "expiryDate": "2026-07-01",
+        "retainedShares": "88",
+        "interpretation": "expiry_is_permission_not_a_predicted_sale"
+      },
+      "priceSensitivity": [
+        {
+          "priceMinorPerShare": "10",
+          "primaryGrossMinor": "230",
+          "secondaryGrossMinor": "120",
+          "issuerUnderwritingMinor": "16",
+          "sellerUnderwritingMinor": "8",
+          "issuerNetProceedsMinor": "209",
+          "sellerNetProceedsMinor": "110",
+          "issuerClosingCashMinor": "209",
+          "issuerFundingGapMinor": "0",
+          "sellerFeeGapMinor": "0",
+          "computationStatus": "computed",
+          "proceedsResidualMinor": "0"
+        },
+        {
+          "priceMinorPerShare": "20",
+          "primaryGrossMinor": "460",
+          "secondaryGrossMinor": "240",
+          "issuerUnderwritingMinor": "32",
+          "sellerUnderwritingMinor": "17",
+          "issuerNetProceedsMinor": "423",
+          "sellerNetProceedsMinor": "221",
+          "issuerClosingCashMinor": "423",
+          "issuerFundingGapMinor": "0",
+          "sellerFeeGapMinor": "0",
+          "computationStatus": "computed",
+          "proceedsResidualMinor": "0"
+        }
+      ],
+      "pricingStatus": "indicative_assumptions_not_actual_pricing"
+    },
+    "peers": [
+      {
+        "id": "A",
+        "sourceId": "synthetic-A",
+        "availableDate": "2025-12-29",
+        "status": "included",
+        "reason": null,
+        "evToEbitda": {
+          "numerator": "4",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "B",
+        "sourceId": "synthetic-B",
+        "availableDate": "2025-12-30",
+        "status": "included",
+        "reason": null,
+        "evToEbitda": {
+          "numerator": "6",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "C",
+        "sourceId": "synthetic-C",
+        "availableDate": "2025-12-31",
+        "status": "included",
+        "reason": null,
+        "evToEbitda": {
+          "numerator": "10",
+          "denominator": "1"
+        }
+      },
+      {
+        "id": "late",
+        "sourceId": "synthetic-late",
+        "availableDate": "2026-01-01",
+        "status": "excluded",
+        "reason": "published_after_cutoff",
+        "evToEbitda": null
+      },
+      {
+        "id": "lossmaking",
+        "sourceId": "synthetic-lossmaking",
+        "availableDate": "2025-12-29",
+        "status": "excluded",
+        "reason": "nonpositive_enterprise_value_or_ebitda",
+        "evToEbitda": null
+      }
+    ],
+    "eligiblePeerCount": 3,
+    "evToEbitdaRange": {
+      "minimum": {
+        "numerator": "4",
+        "denominator": "1"
+      },
+      "median": {
+        "numerator": "6",
+        "denominator": "1"
+      },
+      "maximum": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "spread": {
+        "numerator": "6",
+        "denominator": "1"
+      }
+    },
+    "comparableScenarios": [
+      {
+        "name": "downside",
+        "evToEbitda": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "enterpriseValueMinorExact": {
+          "numerator": "800",
+          "denominator": "1"
+        },
+        "netDebtMinor": "300",
+        "otherSeniorClaimsMinor": "100",
+        "preIssueEquityMinorExact": {
+          "numerator": "400",
+          "denominator": "1"
+        },
+        "preIssueCommonShares": "100",
+        "priceMinorPerShareExact": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "postedPriceMinorPerShare": "4",
+        "reason": null,
+        "offeringAtComparablePrice": {
+          "priceMinorPerShare": "4",
+          "primaryGrossMinor": "92",
+          "secondaryGrossMinor": "48",
+          "issuerUnderwritingMinor": "6",
+          "sellerUnderwritingMinor": "3",
+          "issuerNetProceedsMinor": "81",
+          "sellerNetProceedsMinor": "43",
+          "issuerClosingCashMinor": "81",
+          "issuerFundingGapMinor": "0",
+          "sellerFeeGapMinor": "0",
+          "computationStatus": "computed",
+          "proceedsResidualMinor": "0"
+        }
+      },
+      {
+        "name": "base",
+        "evToEbitda": {
+          "numerator": "6",
+          "denominator": "1"
+        },
+        "enterpriseValueMinorExact": {
+          "numerator": "1200",
+          "denominator": "1"
+        },
+        "netDebtMinor": "300",
+        "otherSeniorClaimsMinor": "100",
+        "preIssueEquityMinorExact": {
+          "numerator": "800",
+          "denominator": "1"
+        },
+        "preIssueCommonShares": "100",
+        "priceMinorPerShareExact": {
+          "numerator": "8",
+          "denominator": "1"
+        },
+        "postedPriceMinorPerShare": "8",
+        "reason": null,
+        "offeringAtComparablePrice": {
+          "priceMinorPerShare": "8",
+          "primaryGrossMinor": "184",
+          "secondaryGrossMinor": "96",
+          "issuerUnderwritingMinor": "13",
+          "sellerUnderwritingMinor": "7",
+          "issuerNetProceedsMinor": "166",
+          "sellerNetProceedsMinor": "87",
+          "issuerClosingCashMinor": "166",
+          "issuerFundingGapMinor": "0",
+          "sellerFeeGapMinor": "0",
+          "computationStatus": "computed",
+          "proceedsResidualMinor": "0"
+        }
+      },
+      {
+        "name": "upside",
+        "evToEbitda": {
+          "numerator": "10",
+          "denominator": "1"
+        },
+        "enterpriseValueMinorExact": {
+          "numerator": "2000",
+          "denominator": "1"
+        },
+        "netDebtMinor": "300",
+        "otherSeniorClaimsMinor": "100",
+        "preIssueEquityMinorExact": {
+          "numerator": "1600",
+          "denominator": "1"
+        },
+        "preIssueCommonShares": "100",
+        "priceMinorPerShareExact": {
+          "numerator": "16",
+          "denominator": "1"
+        },
+        "postedPriceMinorPerShare": "16",
+        "reason": null,
+        "offeringAtComparablePrice": {
+          "priceMinorPerShare": "16",
+          "primaryGrossMinor": "368",
+          "secondaryGrossMinor": "192",
+          "issuerUnderwritingMinor": "26",
+          "sellerUnderwritingMinor": "13",
+          "issuerNetProceedsMinor": "337",
+          "sellerNetProceedsMinor": "177",
+          "issuerClosingCashMinor": "337",
+          "issuerFundingGapMinor": "0",
+          "sellerFeeGapMinor": "0",
+          "computationStatus": "computed",
+          "proceedsResidualMinor": "0"
+        }
+      }
+    ],
+    "computationStatus": "computed"
+  }
+}
