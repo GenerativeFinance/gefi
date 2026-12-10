@@ -1,0 +1,1111 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "archivedObservations": {
+      "path": "services/quant-engine/tests/reference_studies/carry-trade-2026-12-04-observed.json",
+      "sha256": "4a4ce7d51e5176727fb861fb2f33ab5360f2596563aca896e6f9131002139e3a"
+    },
+    "finalAttempt": {
+      "path": "evaluation/results/gfm56-carry-paper/attempt-1.json",
+      "sha256": "ffb4e1089e4f38547760158d45a51ab36e690caa91947bdd6d384e9170bf63bf"
+    },
+    "finalOutcome": "passed_mechanical_criteria",
+    "fullModelExperimentStatus": "not_run",
+    "independentInputs": {
+      "path": "services/quant-engine/tests/reference_studies/carry-trade-2026-12-04-inputs.json",
+      "sha256": "d78712195bdb8d59c2c3224ed02b3379dd427eb67271d6a5b382c880e13746c9"
+    },
+    "population": "synthetic",
+    "productAvailability": "planned",
+    "protocol": {
+      "path": "evaluation/protocols/gfm56-carry-paper-v1.json",
+      "sha256": "e2f999b9cf335074ce267af00ec21e04f2411783b0c7d2ba5520fa70eec2dab0"
+    },
+    "sharedAdmission": "not_admitted"
+  },
+  "experimentId": "GF-M56",
+  "horizon": {
+    "accrual": "Each mark interval (prev, d] accrues at the rates fixed at the interval start (the quote rates for the first interval, then the previous mark's rates).",
+    "bounds": "1..2000 marks, 1..20 scenarios, rates in [-0.1, 1], maxQuoteAgeDays 0..30, minorDigits 0..6. No network calls.",
+    "drawdown": "realised.maxDrawdown is the largest running peak minus later trough of cumulative unhedged P&L, in quote major units, over the path [0, mark 1, ..., mark N]. The entry debit is netted into mark 1 and the exit debit is excluded. It is NOT the protocol's all-in path (start 0, immediate entry debit, marks, final exit debit). The GF-M56 paper attempt reports that path separately as allInDrawdownQuote with drawdownScopeGapQuote and does not overwrite this field.",
+    "hedged": "hedged.netPnl is a static entry illustration: deposit plus interest sold at the quoted outright less the quote loan with interest, the hedge fee and the entry cost. It is not a realised floating-funding comparator.",
+    "scenarios": "Each scenario is an instantaneous shock to the maturity spot and parallel rate shifts over the full horizon. tailLossAtDeclaredZ is quote notional x annualVolatility x sqrt(quote year fraction) x volatilityMultiplier x tailZ, a sensitivity rather than a forecast.",
+    "window": "From quote.asOf to quote.maturity (maturity > asOf; quotedOn <= asOf). Marks are strictly increasing dates in (asOf, maturity]."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "dayCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "enum": [
+              "ACT/360",
+              "ACT/365F"
+            ]
+          },
+          "quote": {
+            "enum": [
+              "ACT/360",
+              "ACT/365F"
+            ]
+          }
+        },
+        "required": [
+          "base",
+          "quote"
+        ],
+        "type": "object"
+      },
+      "marks": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "baseRate": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "date": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "quoteRate": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "spot": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "spot",
+            "baseRate",
+            "quoteRate"
+          ],
+          "type": "object"
+        },
+        "maxItems": 2000,
+        "minItems": 1,
+        "type": "array"
+      },
+      "minorDigits": {
+        "maximum": 6,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "pair": {
+        "additionalProperties": false,
+        "properties": {
+          "base": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "quote": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base",
+          "quote"
+        ],
+        "type": "object"
+      },
+      "position": {
+        "additionalProperties": false,
+        "properties": {
+          "baseNotional": {
+            "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,6})?$",
+            "type": "string"
+          },
+          "capitalQuote": {
+            "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,6})?$",
+            "type": "string"
+          },
+          "entryCostBps": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "exitCostBps": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "hedgeCostBps": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "hedged": {
+            "type": "boolean"
+          },
+          "maxLeverage": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseNotional",
+          "capitalQuote",
+          "maxLeverage",
+          "hedged",
+          "hedgeCostBps",
+          "entryCostBps",
+          "exitCostBps"
+        ],
+        "type": "object"
+      },
+      "quote": {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "baseRate": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "forwardOutright": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "maturity": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "maxBasisBps": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "maxQuoteAgeDays": {
+            "maximum": 30,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "quoteRate": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "quotedOn": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "spot": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "asOf",
+          "quotedOn",
+          "maturity",
+          "spot",
+          "forwardOutright",
+          "baseRate",
+          "quoteRate",
+          "maxQuoteAgeDays",
+          "maxBasisBps"
+        ],
+        "type": "object"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "risk": {
+        "additionalProperties": false,
+        "properties": {
+          "annualVolatility": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "tailZ": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "annualVolatility",
+          "tailZ"
+        ],
+        "type": "object"
+      },
+      "scenarios": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "baseRateShiftBps": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "quoteRateShiftBps": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "spotMove": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "volatilityMultiplier": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "spotMove",
+            "baseRateShiftBps",
+            "quoteRateShiftBps",
+            "volatilityMultiplier"
+          ],
+          "type": "object"
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "type": "array"
+      }
+    },
+    "required": [
+      "pair",
+      "dayCounts",
+      "quote",
+      "position",
+      "marks",
+      "scenarios",
+      "risk",
+      "minorDigits",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 168,
+  "limitations": [
+    "One FX forward carry position; bond, futures and multi-currency basket carry are not covered.",
+    "Quotes, marks and rates are caller-supplied; no market-data or point-in-time provenance is verified.",
+    "No margin calls, liquidation, idle-capital interest, intraday path, slippage or market impact.",
+    "realised.maxDrawdown omits the separate entry-debit step and the exit debit; consumers needing the all-in drawdown must use the paper study's reported value.",
+    "The registered GF-M56 carry paper attempt 1 passes six mechanical criteria on synthetic inputs and is not admitted; the full GF-M56 experiment stays not_run. This declaration claims no performance.",
+    "No registry version, activation, API producer or UI availability is created."
+  ],
+  "missingValues": {
+    "inputs": "Missing or extra fields, same-currency pairs, unknown day counts, non-positive spot, forward or volatility, negative costs, out-of-range rates and out-of-window marks are errors (NumericalError), never filled.",
+    "leverage": "If baseNotional x spot / capitalQuote exceeds maxLeverage the status is infeasible_leverage and result is null.",
+    "staleQuote": "If asOf - quotedOn exceeds maxQuoteAgeDays the status is unavailable_stale_quote and result is null; staleness is checked before leverage."
+  },
+  "modelDefinitionId": "model-carry-trade-optimizer",
+  "operationScope": "single_fx_forward_carry_position_supplied_quotes_and_marks_accrual_cip_check_paper_stress_no_orders",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M56"
+          },
+          "modelVersion": {
+            "const": "carry-trade-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assetFamily": {
+            "const": "fx_forward_carry"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "unavailable_stale_quote"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "horizon": {
+            "additionalProperties": false,
+            "properties": {
+              "baseYearFraction": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^-?[0-9]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "end": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              },
+              "quoteYearFraction": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^-?[0-9]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "start": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "baseYearFraction",
+              "quoteYearFraction"
+            ],
+            "type": "object"
+          },
+          "leverage": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "model": {
+            "const": "GF-M56"
+          },
+          "modelVersion": {
+            "const": "carry-trade-1.0.0"
+          },
+          "pair": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}/[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "permittedUse": {
+            "const": "research_signal_and_risk_only_not_execution"
+          },
+          "quoteAgeDays": {
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "result": {
+            "type": "null"
+          },
+          "roundingPolicy": {
+            "pattern": "^exact_rational_internal; posted_[A-Za-z0-9_.:-]{1,128}_minor_half_even_[0-6]_digits$",
+            "type": "string"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "amounts": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "carry": {
+                "const": "basis_points_of_quote_notional"
+              },
+              "rates": {
+                "const": "annual_simple_fraction"
+              },
+              "returns": {
+                "const": "fraction_of_capital"
+              },
+              "spot": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}_per_[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "spot",
+              "amounts",
+              "rates",
+              "carry",
+              "returns"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "assetFamily",
+          "pair",
+          "units",
+          "horizon",
+          "roundingPolicy",
+          "permittedUse",
+          "quoteAgeDays",
+          "leverage",
+          "computationStatus",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assetFamily": {
+            "const": "fx_forward_carry"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "infeasible_leverage"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "horizon": {
+            "additionalProperties": false,
+            "properties": {
+              "baseYearFraction": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^-?[0-9]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "end": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              },
+              "quoteYearFraction": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^-?[0-9]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "start": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "baseYearFraction",
+              "quoteYearFraction"
+            ],
+            "type": "object"
+          },
+          "leverage": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "maxLeverage": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "model": {
+            "const": "GF-M56"
+          },
+          "modelVersion": {
+            "const": "carry-trade-1.0.0"
+          },
+          "pair": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}/[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "permittedUse": {
+            "const": "research_signal_and_risk_only_not_execution"
+          },
+          "quoteAgeDays": {
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "result": {
+            "type": "null"
+          },
+          "roundingPolicy": {
+            "pattern": "^exact_rational_internal; posted_[A-Za-z0-9_.:-]{1,128}_minor_half_even_[0-6]_digits$",
+            "type": "string"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "amounts": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "carry": {
+                "const": "basis_points_of_quote_notional"
+              },
+              "rates": {
+                "const": "annual_simple_fraction"
+              },
+              "returns": {
+                "const": "fraction_of_capital"
+              },
+              "spot": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}_per_[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "spot",
+              "amounts",
+              "rates",
+              "carry",
+              "returns"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "assetFamily",
+          "pair",
+          "units",
+          "horizon",
+          "roundingPolicy",
+          "permittedUse",
+          "quoteAgeDays",
+          "leverage",
+          "computationStatus",
+          "maxLeverage",
+          "result"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assetFamily": {
+            "const": "fx_forward_carry"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "cip": {
+            "additionalProperties": false,
+            "properties": {
+              "basisBps": {
+                "type": "number"
+              },
+              "quotedForward": {
+                "type": "number"
+              },
+              "theoreticalForward": {
+                "type": "number"
+              },
+              "withinTolerance": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "theoreticalForward",
+              "quotedForward",
+              "basisBps",
+              "withinTolerance"
+            ],
+            "type": "object"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "expected": {
+            "additionalProperties": false,
+            "properties": {
+              "annualisedCarryBps": {
+                "type": "number"
+              },
+              "carryQuote": {
+                "type": "number"
+              },
+              "forwardImpliedCarryBps": {
+                "type": "number"
+              },
+              "volatilityAdjustedCarry": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "forwardImpliedCarryBps",
+              "annualisedCarryBps",
+              "carryQuote",
+              "volatilityAdjustedCarry"
+            ],
+            "type": "object"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "hedged": {
+            "additionalProperties": false,
+            "properties": {
+              "hedgeCost": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "netPnl": {
+                "type": "number"
+              },
+              "note": {
+                "const": "locks quoted forward; residual equals CIP basis less costs"
+              },
+              "requested": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "requested",
+              "netPnl",
+              "hedgeCost",
+              "note"
+            ],
+            "type": "object"
+          },
+          "horizon": {
+            "additionalProperties": false,
+            "properties": {
+              "baseYearFraction": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^-?[0-9]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "end": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              },
+              "quoteYearFraction": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^-?[0-9]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "start": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "start",
+              "end",
+              "baseYearFraction",
+              "quoteYearFraction"
+            ],
+            "type": "object"
+          },
+          "leverage": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "model": {
+            "const": "GF-M56"
+          },
+          "modelVersion": {
+            "const": "carry-trade-1.0.0"
+          },
+          "pair": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}/[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "permittedUse": {
+            "const": "research_signal_and_risk_only_not_execution"
+          },
+          "quoteAgeDays": {
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "realised": {
+            "additionalProperties": false,
+            "properties": {
+              "accruedCarry": {
+                "type": "number"
+              },
+              "daily": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "accruedCarry": {
+                      "type": "number"
+                    },
+                    "date": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "fundingCost": {
+                      "type": "number"
+                    },
+                    "markToMarket": {
+                      "type": "number"
+                    },
+                    "pnl": {
+                      "type": "number"
+                    },
+                    "spot": {
+                      "exclusiveMinimum": 0,
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "spot",
+                    "accruedCarry",
+                    "fundingCost",
+                    "markToMarket",
+                    "pnl"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 2000,
+                "minItems": 1,
+                "type": "array"
+              },
+              "decompositionResidual": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^-?[0-9]+$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "entryCost": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "exitCost": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "fundingCost": {
+                "type": "number"
+              },
+              "markToMarket": {
+                "type": "number"
+              },
+              "maxDrawdown": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "totalNetPnl": {
+                "type": "number"
+              },
+              "totalNetPnlMinor": {
+                "pattern": "^-?[0-9]+$",
+                "type": "string"
+              },
+              "totalNetReturn": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "accruedCarry",
+              "fundingCost",
+              "markToMarket",
+              "entryCost",
+              "exitCost",
+              "totalNetPnl",
+              "totalNetPnlMinor",
+              "totalNetReturn",
+              "maxDrawdown",
+              "decompositionResidual",
+              "daily"
+            ],
+            "type": "object"
+          },
+          "roundingPolicy": {
+            "pattern": "^exact_rational_internal; posted_[A-Za-z0-9_.:-]{1,128}_minor_half_even_[0-6]_digits$",
+            "type": "string"
+          },
+          "scenarios": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "carry": {
+                  "type": "number"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "markToMarket": {
+                  "type": "number"
+                },
+                "netPnl": {
+                  "type": "number"
+                },
+                "netPnlMinor": {
+                  "pattern": "^-?[0-9]+$",
+                  "type": "string"
+                },
+                "netReturn": {
+                  "type": "number"
+                },
+                "tailLossAtDeclaredZ": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "carry",
+                "markToMarket",
+                "netPnl",
+                "netReturn",
+                "tailLossAtDeclaredZ",
+                "netPnlMinor"
+              ],
+              "type": "object"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "type": "array"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "amounts": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "carry": {
+                "const": "basis_points_of_quote_notional"
+              },
+              "rates": {
+                "const": "annual_simple_fraction"
+              },
+              "returns": {
+                "const": "fraction_of_capital"
+              },
+              "spot": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}_per_[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "spot",
+              "amounts",
+              "rates",
+              "carry",
+              "returns"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "assetFamily",
+          "pair",
+          "units",
+          "horizon",
+          "roundingPolicy",
+          "permittedUse",
+          "quoteAgeDays",
+          "leverage",
+          "computationStatus",
+          "cip",
+          "expected",
+          "realised",
+          "hedged",
+          "scenarios",
+          "limitations"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized offline research signal and risk evaluation only (permittedUse research_signal_and_risk_only_not_execution). No order, hedge execution, market-data or advice rights."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_common.py",
+        "sha256": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+      }
+    ],
+    "entry": "gefi_quant.carry_trade.carry_trade",
+    "modelVersionId": "carry-trade-1_0_0",
+    "module": "gefi_quant.carry_trade",
+    "path": "services/quant-engine/gefi_quant/carry_trade.py",
+    "sha256": "b552617b785df0c4e463f1c85e442607400dbb997e640218fbe94de7d73f0d29",
+    "version": "carry-trade-1.0.0"
+  },
+  "rounding": {
+    "binary64": "Every other reported number is the binary64 conversion of its exact value; the volatility tail and volatilityAdjustedCarry are computed in binary64.",
+    "internal": "Accrual, funding, mark-to-market, costs, hedged and scenario P&L are exact rationals; decompositionResidual is the exact rational residual of the currency-conversion identity (0 when it holds).",
+    "posted": "totalNetPnlMinor and netPnlMinor are rounded half-even to minorDigits quote minor units (roundingPolicy)."
+  },
+  "runtimeValidation": [
+    "Closed schemas define shapes. The unchanged producer enforces identifiers, distinct currencies, day-count conventions, quote and mark dates, positive spot/forward/leverage/volatility/tailZ, rate range [-0.1, 1], non-negative costs, spotMove > -1 and amounts in (0, 1e15].",
+    "Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer; amounts to 16 integer and 6 fractional digits."
+  ],
+  "units": {
+    "amounts": "All P&L, carry, funding, cost, drawdown and tail amounts are in quote-currency major units (units.amounts); *Minor strings are posted minor units.",
+    "dayCounts": "Year fractions use ACT/360 or ACT/365F per currency and are reported as exact ratios in horizon.",
+    "rates": "Rates are annual simple fractions (units.rates); cost and basis inputs are basis points of quote notional; spotMove is a fraction.",
+    "returns": "netReturn and totalNetReturn are fractions of capitalQuote (units.returns).",
+    "spot": "Spot and forward are quote-currency units per one base-currency unit (units.spot = <QUOTE>_per_<BASE>); the position is a base-currency deposit funded by a quote-currency loan."
+  }
+}
