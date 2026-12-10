@@ -62,6 +62,16 @@ export function DataWorkbench({
   const [markings, setMarkings] = useState<Record<string, string>>({});
   const rows = schemaRows(schemaText);
   const { kept: appliedMarkings, dropped: setAside } = reconcileMarkings(markings, rows);
+  // A changed marking or schema answers the sensitive-field error, so it no longer
+  // describes the fieldset (every category select points at that text).
+  function clearSensitiveError() {
+    setErrors((current) => {
+      if (!current.sensitiveFields) return current;
+      const rest = { ...current };
+      delete rest.sensitiveFields;
+      return rest;
+    });
+  }
   function clearDraftForm() {
     setSchemaText("");
     setMarkings({});
@@ -268,7 +278,7 @@ export function DataWorkbench({
                   }
                   aria-invalid={!!errors[key]}
                   aria-describedby={`meta-help-${key}`}
-                  onChange={key === "columns" ? (event) => setSchemaText(event.currentTarget.value) : undefined}
+                  onChange={key === "columns" ? (event) => { setSchemaText(event.currentTarget.value); clearSensitiveError(); } : undefined}
                 />
                 <p className="xs mu" id={`meta-help-${key}`}>
                   {errors[key] ??
@@ -312,6 +322,7 @@ export function DataWorkbench({
                           checked={marked}
                           onChange={(event) => {
                             const checked = event.currentTarget.checked;
+                            clearSensitiveError();
                             setMarkings((current) => {
                               const next = { ...current };
                               if (checked) next[row.name] = "";
@@ -331,6 +342,7 @@ export function DataWorkbench({
                           aria-describedby="meta-sensitive-help"
                           onChange={(event) => {
                             const category = event.currentTarget.value;
+                            clearSensitiveError();
                             setMarkings((current) => ({ ...current, [row.name]: category }));
                           }}
                         >

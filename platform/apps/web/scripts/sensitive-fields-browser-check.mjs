@@ -49,6 +49,7 @@ try {
     // 1. Before any schema, nothing can be marked.
     await fieldset.getByText("Enter the typed schema above to list its fields here.").waitFor();
     assert.equal(await fieldset.getByRole("checkbox").count(), 0);
+    assert.equal(await fieldset.getByRole("combobox").count(), 0, "no unnamed or orphan category picker");
 
     // 2. Empty, duplicate and malformed entries are named on their rows and cannot be marked.
     await typeSchema("amount:number:USD,,borrower_id:string:id,email:string:text,email:string:text,bad");
@@ -57,6 +58,14 @@ try {
     await fieldset.getByText(/Entry 6 \(.bad.\) is not name:type:unit, so it cannot be marked\./).waitFor();
     assert.equal(await fieldset.getByRole("checkbox").count(), 3, "one checkbox per unique valid field");
     assert.equal(await category("amount").isDisabled(), true, "a category needs a marked field");
+    // A disabled picker keeps its name but leaves the Tab order: amount's checkbox → borrower_id's checkbox.
+    await box("amount").focus();
+    await page.keyboard.press("Tab");
+    assert.ok(await focused(box("borrower_id")), "Tab skips the disabled category picker");
+    await typeSchema(",,bad");
+    assert.equal(await fieldset.getByRole("checkbox").count() + await fieldset.getByRole("combobox").count(), 0, "only invalid entries: no controls");
+    await fieldset.getByRole("list", { name: "Fields in the typed schema" }).getByText(/Entry 3 \(.bad.\)/).waitFor();
+    await typeSchema("amount:number:USD,,borrower_id:string:id,email:string:text,email:string:text,bad");
 
     // 3. Keyboard marking: Space checks, then the category select follows in Tab order.
     await tabTo(box("borrower_id"), 12);
@@ -103,9 +112,18 @@ try {
     await help.getByText("Each sensitive marking must name a field in this schema and a listed category.").waitFor();
     assert.ok(await focused(category("email")), "focus moves to the marking that needs a category");
     assert.equal(await category("email").getAttribute("aria-invalid"), "true");
+    const description = (locator) => locator.evaluate((el) =>
+      (el.getAttribute("aria-describedby") ?? "").split(/\s+/).map((id) => document.getElementById(id)?.textContent?.trim()).join(" "));
+    assert.equal(await description(category("email")), "Each sensitive marking must name a field in this schema and a listed category.",
+      "the invalid picker is described by the error");
+    assert.equal(await category("borrower_id").getAttribute("aria-invalid"), null, "only the uncategorised picker is invalid");
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("ArrowDown");
     assert.equal(await category("email").inputValue(), "contact_detail");
+    // Choosing a category answers the error: no stale error stays in the shared description.
+    assert.equal(await category("email").getAttribute("aria-invalid"), null);
+    assert.match(await description(category("email")), /^Mark fields whose values are sensitive\./);
+    assert.ok(await focused(category("email")), "focus stays on the picker after correcting it");
 
     // 8. Kept as a local draft; no request leaves the page.
     await keep();
