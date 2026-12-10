@@ -34,7 +34,9 @@ change them, and require the exact problem list. They cover:
 - a check renamed in `ci/aggregate.py`;
 - a label changed to claim DP;
 - a missing-backend row with no evidence;
-- each pending PR's change landing.
+- each pending PR's change landing;
+- runtime-label drift at each row's source, reported against exactly that row (or the rows sharing that line);
+- landing #1080 and #1106 in either order, which gives the same report.
 
 On a local merge of main with #1058, #1062, #1064, #1069, #1080 and the other
 Session 05 heads, `verify` reports L10 and names #1058, #1062 and #1080 as
@@ -75,6 +77,7 @@ projection review fails with an error in `setUpClass`. It does not skip.
 | #1058 | `ea55db82` | `postgres-privacy-mechanism`: six counted mechanism-with-ledger cases. A missing `TEST_MECHANISM_PYTHON` fails the check. |
 | #1062 | `a6793100` | Contribution `assurance` `{clipping: not_verified, dpApplied: participant_declared}` |
 | #1080 | `dea34d1c` | `PUBLIC_PRIVACY_CLAIM` matches L1, with a counted test. This closes L10. |
+| #1106 | `48add8a2` | `ci/tests/test_public_privacy_copy.py` (`python-ci-tests`) checks the legacy public pages and the federation email against the API's `LEGACY_ACCOUNTING` labels. This is new counted evidence for L2. |
 
 On a local merge of main with all three, the checker fails on L10 and on
 "#1058 has landed", as intended. When they merge, move each one into the
@@ -84,7 +87,7 @@ tables above.
 
 | Suite | Result |
 | --- | --- |
-| crosswalk checker | 5/5 (1 tree check, 4 staleness-control groups) |
+| crosswalk checker | 7/7 (1 tree check, 6 staleness-control groups) |
 | `typescript-api` `index.test.ts` | 7/7 |
 | `python-privacy-accountant-tests` (CPython 3.11, pinned) | 18/18 |
 | `python-privacy-mechanism-tests` (pinned, with `CI_ACCOUNTANT_PYTHON`) | 13/13 |
@@ -100,8 +103,14 @@ Five checker mutations were all caught:
 - relabelling the gap as counted;
 - setting the API `differentialPrivacy` to `established`.
 
-Two `verify` mutations were also caught: dropping the test-count comparison,
-and skipping missing evidence files silently.
+Three `verify` mutations were also caught:
+- dropping the test-count comparison;
+- skipping missing evidence files silently;
+- disabling the source-literal check, which fails 4 tests.
+
+On real merges of main + this branch with #1080 and #1106, in either order, the
+report is identical: L10, plus #1080 landed. With #1106 alone, it was empty
+before #1106 was added as a pending row.
 
 ## Owner decisions (not made here)
 

@@ -401,6 +401,13 @@
       "what": "PUBLIC_PRIVACY_CLAIM matches the API privacyClaim, plus a counted test (closes gap L10)",
       "file": "packages/schemas/src/index.ts",
       "absentOnMain": "full-workload proof assurance are unavailable"
+    },
+    {
+      "pr": 1106,
+      "head": "48add8a2",
+      "what": "python-ci-tests test_public_privacy_copy.py: legacy public pages and the federation email checked against the API's LEGACY_ACCOUNTING labels (new counted evidence for L2)",
+      "file": "ci/tests/test_public_privacy_copy.py",
+      "absentOnMain": "LEGACY_ACCOUNTING"
     }
   ]
 }

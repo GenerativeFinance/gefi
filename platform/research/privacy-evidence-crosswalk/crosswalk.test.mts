@@ -1,7 +1,7 @@
 // Read-only check of crosswalk.json against the working tree (#64), plus staleness controls on synthetic copies of the
 // cited files. It reads and writes only a temporary directory: no service, network or database.
 import assert from "node:assert/strict";
-import { cpSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -19,7 +19,8 @@ const cited = [...new Set(["ci/run.py", "ci/aggregate.py", "apps/api/src/index.t
 function verifyCopy(edit: (root: string) => void, walk: Crosswalk = crosswalk) {
   const root = mkdtempSync(join(tmpdir(), "gefi-crosswalk-"));
   try {
-    for (const file of cited) cpSync(join(platform, file), join(root, file), { recursive: true });
+    // A pending PR's file may not exist on main yet; only files that exist are copied.
+    for (const file of cited) if (existsSync(join(platform, file))) cpSync(join(platform, file), join(root, file), { recursive: true });
     edit(root);
     return verify(root, walk);
   } finally { rmSync(root, { recursive: true, force: true }); }
@@ -59,6 +60,33 @@ test("missing evidence, a removed assertion or a renamed check is reported for e
     ["L2: apps/api/src/index.ts lacks differentialPrivacy: \"not_established\"", "apps/api/src/index.ts claims established differential privacy"]);
   const noEvidence = structuredClone(crosswalk); noEvidence.missingBackends[0]!.evidence = [];
   assert.deepEqual(verifyCopy(() => {}, noEvidence), ["M1: missing backend without counted evidence"]);
+});
+
+test("runtime-label drift at any row's source is reported against exactly that row", () => {
+  for (const row of rows) {
+    const [literal] = row.source.contains;
+    const problems = verifyCopy((root) => change(root, row.source.file, literal!, "DRIFTED_LABEL"));
+    const own = problems.filter((p) => p.startsWith(`${row.id}: ${row.source.file} lacks`));
+    assert.ok(own.length > 0, `${row.id}: drift not reported (${problems.join("; ")})`);
+    // A drifted literal may be shared by rows citing the same line; nothing unrelated is reported.
+    const sharing = rows.filter((r) => r.source.file === row.source.file && r.source.contains.some((c) => literal!.includes(c) || c.includes(literal!))).map((r) => r.id);
+    for (const p of problems) assert.ok(sharing.some((id) => p.startsWith(`${id}: `)) || / claims /.test(p), `${row.id}: unrelated report ${p}`);
+  }
+});
+
+test("merge order of #1080 and #1106 does not change the report", () => {
+  const land1080 = (root: string) => change(root, "packages/schemas/src/index.ts", /"Raw training data[\s\S]*?private\.";/,
+    "\"Ordinary private aggregation, enforced differential privacy and full-workload proof assurance are unavailable. \";");
+  const land1106 = (root: string) => writeFileSync(join(root, "ci/tests/test_public_privacy_copy.py"), "# LEGACY_ACCOUNTING fixture\n");
+  const expected = [
+    "L10: packages/schemas/src/index.ts lacks \"Individual updates are protected through secure aggregation. \"",
+    "L10: packages/schemas/src/index.ts lacks \"The released model is subject to an explicitly tracked (ε,δ)-differential \"",
+    "#1080 has landed: move it from pending into labels or missingBackends",
+    "#1106 has landed: move it from pending into labels or missingBackends",
+  ];
+  assert.deepEqual(verifyCopy((root) => { land1080(root); land1106(root); }), expected);
+  assert.deepEqual(verifyCopy((root) => { land1106(root); land1080(root); }), expected);
+  assert.deepEqual(verifyCopy(land1106), ["#1106 has landed: move it from pending into labels or missingBackends"]);
 });
 
 test("pending rows are not yet on main, and each one is named when its change lands", () => {
