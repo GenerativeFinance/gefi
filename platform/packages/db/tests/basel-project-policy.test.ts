@@ -201,6 +201,35 @@ if (database) it("binds the computed model, permitted pack snapshot and currency
     expect(artifact.headers.get("X-Content-SHA256")).toBe(receipt.artifact.sha256);
     expect(await artifact.text()).toBe(content);
 
+    // #196: a newer rule-pack version on the same dataset leaves the authorised historical read pinned.
+    const newerPack = { ...input.rulePack, version: "research-2" };
+    const newerPackSha256 = await bytesDigest(Buffer.from(canonical(newerPack)));
+    expect(newerPackSha256).not.toBe(rulePackSha256);
+    const newer = await datasets.snapshot({ ...snapshot.body, id: "research-2-pack", contentDigest: newerPackSha256,
+      asOf: new Date(Date.parse(date) + 86_400_000).toISOString(),
+      records: [{ id: newerPack.id, eventTime: date, availableAt: date, vintageId: newerPack.version }],
+      parentSnapshotId: snapshot.body.id, correctionReason: "Newer synthetic rule-pack version" });
+    expect(newer.snapshotDigest).not.toBe(snapshot.snapshotDigest);
+    const pinned = await createRunManifestRepository(reader, principal, projectEvidenceServices(reader)).run(scope, attempt.runId);
+    expect(pinned.manifest).toEqual(reopened.manifest);
+    expect(pinned.manifest.body.datasets).toEqual([binding]);
+    expect(pinned.manifest.body.policies).toEqual([rulePackSha256, policyDigest]);
+    expect(await (await get(resultPath)).json()).toEqual(result);
+    expect(OutputReceipt.parse(await (await get(receiptPath)).json())).toEqual(receipt);
+    const historical = await get(`${receiptPath}/artifact`);
+    expect(historical.headers.get("X-Content-SHA256")).toBe(receipt.artifact.sha256);
+    const served = JSON.parse(await historical.text());
+    expect(served.output.rulePack).toEqual(expected.rulePack);
+    // Exact aggregate reconciliation of the prescribed synthetic sample, and incomplete disclosures kept as served.
+    const sum = (values: string[]) => values.reduce((total, value) => total + BigInt(value), 0n).toString();
+    expect(sum(served.output.exposures.map((row: { rwaMinor: string }) => row.rwaMinor))).toBe(served.output.totalRwaMinor);
+    expect(sum(Object.values(served.output.rwaByClassMinor) as string[])).toBe(served.output.totalRwaMinor);
+    expect(served.output).toMatchObject({ currency: "EUR", minorDigits: 2, allocationResidualMinor: "0",
+      eligibilityStatus: "not_assessed", sourceIdentityStatus: "caller_declared_not_registry_verified",
+      sourceReferences: { completeness: { numerator: "0", denominator: "1" }, missing: expected.sourceReferences.missing } });
+    expect(served.output.sourceReferences.missing.length).toBeGreaterThan(0);
+    expect(input.reportingDate).toBe(parameters.reportingDate);
+
     await datasets.policy({ ...policy, version: 2, revoked: true });
     expect(await (await get(selection)).json()).toMatchObject({
       decision: { status: "blocked", reason: "rights_expired_revoked_or_incompatible", existingArtifactAction: "quarantine" },
