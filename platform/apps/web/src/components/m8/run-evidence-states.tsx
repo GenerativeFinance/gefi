@@ -123,8 +123,8 @@ export function RunEvidenceStates() {
       </details>
       <p className="sm mu">
         No state here is a proof or privacy verification. A recorded &ldquo;passed&rdquo; is not accepted without a
-        verifier or formal privacy receipt, which this page never reads. &ldquo;Failed verification&rdquo; appears only
-        in the labelled static sample below.
+        verifier or formal privacy receipt, which this page never reads. A &ldquo;Failed&rdquo; verification state
+        appears only in the closed &ldquo;Original static M8 reference example&rdquo; below, which is no live observation.
       </p>
     </section>
   );

@@ -50,3 +50,13 @@ test("a missing receipt leaves integrity unknown", () => {
   assert.equal(state(evidence, "Output integrity receipt"), "unknown");
   assert.equal(state(evidence, "Differential privacy"), "planned");
 });
+
+test("a receipt from another model version or output does not support the selected run", () => {
+  const foreign = SYNTHETIC_RUNS.find((run) => run.id === "CASH-SYN-FOREIGN-RECEIPT").evidence.rows
+    .find((row) => row.mechanism === "Output integrity receipt");
+  assert.equal(foreign.state, "unknown");
+  assert.match(foreign.detail, /names model version cash-runway-v2 .* this run records cash-runway-v1/);
+  const recorded = SYNTHETIC_RUNS.find((run) => run.id === "CASH-SYN-RECORDED").evidence.rows
+    .find((row) => row.mechanism === "Output integrity receipt");
+  assert.equal(recorded.state, "supported");
+});

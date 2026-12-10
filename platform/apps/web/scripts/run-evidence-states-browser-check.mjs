@@ -116,6 +116,29 @@ try {
     assert.equal(await select.inputValue(), "");
     assert.equal((await area.innerText()).includes(receiptDetail), false);
 
+    // An unrelated receipt cannot populate the selected run's integrity state (#101, same binding as /reviews/cash).
+    await select.selectOption("CASH-SYN-FOREIGN-RECEIPT");
+    await status.filter({ hasText: "CASH-SYN-FOREIGN-RECEIPT:" }).waitFor();
+    const foreign = area.locator("tbody tr", { hasText: "Output integrity receipt" });
+    assert.equal(await foreign.locator(".chip").innerText(), "Unknown");
+    assert.match(await foreign.locator("td.sm").innerText(), /names model version cash-runway-v2 .* this run records cash-runway-v1 .* not shown as supporting it/);
+    assert.doesNotMatch(await status.innerText(), /\b\d+ supported/);
+
+    // Synthetic provenance is visible with the selection, so a screenshot of the panel carries it.
+    await select.selectOption("CASH-SYN-RECORDED");
+    await area.getByTestId("run-evidence-mode").getByRole("heading", { name: "Recorded owner fields · synthetic fixture" }).waitFor();
+    assert.match(await select.evaluate((el) => el.selectedOptions[0].textContent), /^Synthetic cash run/);
+    await area.screenshot({ path: `${output}/recorded-panel-${width}.png` });
+
+    // The only "Failed" verification state is in the closed static reference example, labelled as no live observation.
+    const sample = page.locator("details", { has: page.locator("summary", { hasText: "Original static M8 reference example · no live service observation" }) });
+    assert.equal(await sample.count(), 1);
+    assert.equal(await sample.evaluate((el) => el.open), false);
+    const failedChips = page.locator(".chip", { hasText: /^Failed$/ });
+    assert.equal(await failedChips.count(), 1);
+    assert.equal(await failedChips.evaluate((el) => !!el.closest("details")?.querySelector("summary")?.textContent.includes("Original static M8 reference example")), true);
+    assert.equal(await area.locator(".chip", { hasText: /Failed/ }).count(), 0);
+
     // The legend opens by keyboard, and no element claims verification.
     const legend = area.locator("summary", { hasText: "What each state means" });
     await legend.focus();

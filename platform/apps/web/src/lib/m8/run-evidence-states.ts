@@ -40,6 +40,21 @@ export type RunEvidence = Readonly<{ mode: EvidenceMode; rows: readonly Evidence
 
 const short = (digest: string) => `${digest.slice(0, 12)}…`;
 
+// A receipt supports this run only when it names the run's own model version and output size, the same binding
+// /reviews/cash requires before it reads a record. Anything else is not shown as supporting the selected run.
+function receiptRow(run: CashRun): EvidenceRow {
+  const receipt = run.receipt, body = run.manifest.body;
+  if (!receipt) return { mechanism: "Output integrity receipt", state: "unknown", detail: "No output receipt is recorded for this run." };
+  if (!body)
+    return { mechanism: "Output integrity receipt", state: "unknown",
+      detail: `Receipt ${receipt.id} is recorded, but the manifest body is absent, so it cannot be tied to this run's model version.` };
+  if (receipt.modelVersionId !== body.modelVersionId || (run.artifact && run.artifact.bytes !== receipt.artifact.bytes))
+    return { mechanism: "Output integrity receipt", state: "unknown",
+      detail: `Receipt ${receipt.id} names model version ${receipt.modelVersionId} and ${receipt.artifact.bytes} bytes; this run records ${body.modelVersionId}${run.artifact ? ` and ${run.artifact.bytes} bytes` : ""}. It does not belong to this run and is not shown as supporting it.` };
+  return { mechanism: "Output integrity receipt", state: "supported",
+    detail: `Receipt ${receipt.id} binds artifact SHA-256 ${short(receipt.artifact.sha256)} and ${receipt.artifact.bytes} bytes; /reviews/cash checks the downloaded bytes against it. Integrity only, not privacy.` };
+}
+
 export function cashRunEvidence(run: CashRun): RunEvidence {
   const body = run.manifest.body;
   const assurance = run.assurance;
@@ -65,10 +80,7 @@ export function cashRunEvidence(run: CashRun): RunEvidence {
           : "The manifest body is absent from the owner response." },
       { mechanism: "Transport / storage protection", state: "unknown",
         detail: "The owner response has no transport or storage protection fields." },
-      run.receipt
-        ? { mechanism: "Output integrity receipt", state: "supported",
-            detail: `Receipt ${run.receipt.id} binds artifact SHA-256 ${short(run.receipt.artifact.sha256)} and ${run.receipt.artifact.bytes} bytes; /reviews/cash checks the downloaded bytes against it. Integrity only, not privacy.` }
-        : { mechanism: "Output integrity receipt", state: "unknown", detail: "No output receipt is recorded for this run." },
+      receiptRow(run),
       { mechanism: "Secure aggregation", state: "not_integrated",
         detail: "A single-producer cash run; no participant aggregation is part of it." },
       privacy,
@@ -123,6 +135,9 @@ export const SYNTHETIC_RUNS = [
   { id: "CASH-SYN-ABSENT", label: "Synthetic cash run · assurance absent from the record",
     evidence: cashRunEvidence(runResponse.parse({ runId: "5b1d2c3e-1111-4a2b-8c3d-000000000004",
       manifest: { manifestId: H("a") }, receipt: null, wire: { status: "passed" } })) },
+  { id: "CASH-SYN-FOREIGN-RECEIPT", label: "Synthetic cash run · receipt from another model version",
+    evidence: cashRunEvidence(runResponse.parse({ ...base, runId: "5b1d2c3e-1111-4a2b-8c3d-000000000005",
+      receipt: { ...base.receipt, id: "receipt-other", modelVersionId: "cash-runway-v2" } })) },
 ] as const;
 
 export function stateCounts(rows: readonly EvidenceRow[]): Record<CapabilityState, number> {
