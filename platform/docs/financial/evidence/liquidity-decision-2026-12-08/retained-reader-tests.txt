@@ -1,0 +1,30 @@
+✔ separates the two attempts and keeps regulatory ratios unavailable (6.34225ms)
+✔ fails when a final attempt is absent or malformed (4.381667ms)
+✔ fails on replaced report bytes or producer bytes (4.793084ms)
+▶ rejects a stage swap or substituted data identity under matching bytes
+  ✔ stage (3.2595ms)
+  ✔ holdout identity (3.232375ms)
+✔ rejects a stage swap or substituted data identity under matching bytes (6.71975ms)
+▶ rejects malformed and mismatched intervals and denominators
+  ✔ reversed interval (3.09425ms)
+  ✔ different valid interval (3.038834ms)
+  ✔ wrong number of firms (2.991583ms)
+✔ rejects malformed and mismatched intervals and denominators (9.374ms)
+▶ rejects a promoted outcome, a nonwinning scenario, or an asserted ratio
+  ✔ promoted final (2.969541ms)
+  ✔ wrong scenario (2.497834ms)
+  ✔ asserted LCR or NSFR (2.170375ms)
+✔ rejects a promoted outcome, a nonwinning scenario, or an asserted ratio (7.8135ms)
+✔ reports a study's final outcome beside its development attempts, and never admits it (5.2195ms)
+✔ fails an attempt or contract that contradicts its registered protocol, its own status or the criteria (16.112583ms)
+✔ accepts a protocol bound by its canonical JSON and verifies a contract embedded in the attempt (9.337084ms)
+✔ checks each projection of a registered strict rule, and refuses one that disagrees at the boundary (#633) (5.411ms)
+✔ discovers the repository's registered studies with every retained contract verified (66.175417ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 300.734792

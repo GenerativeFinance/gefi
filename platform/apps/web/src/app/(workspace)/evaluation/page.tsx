@@ -12,7 +12,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
     <Shell project="Atlas Runway Plan" active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation"]}>
 <div className="ph">
 <div><h1>Evaluation</h1><p>Pick the protocol that fits the model class. Each result binds to an immutable run with its data, configuration and runtime mode.</p></div>
-<div className="acts"><Link className="btn p" href="/evaluation/owner-reference">Open recorded financial validation</Link></div>
+<div className="acts"><Link className="btn p" href="/evaluation/owner-reference">Open recorded financial validation</Link><Link className="btn" href="/evaluation/liquidity-stress">Inspect exact liquidity decisions</Link></div>
 </div>
 
 <p><Link className="btn" href="/evaluation/debt-maturities">Inspect recorded debt maturities</Link></p>
