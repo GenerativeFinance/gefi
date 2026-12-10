@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { checkLeaseBuyOutput, leaseBuyCandidate as candidate } from "./lease-buy-candidate.js";
+import { supportsValuationVersion } from "./valuation-producer.js";
 
 const quant = fileURLToPath(new URL("../../../services/quant-engine/", import.meta.url));
 const source = (name: string) => readFileSync(join(quant, "gefi_quant", `${name}.py`));
@@ -87,5 +88,21 @@ describe("GF-M47 dispatch candidate (#159)", () => {
 
   it("fails to import with #713's dependency list, which omits debt", () => {
     expect(() => runIsolated(reference.cases[0]!.input, ["discounting"])).toThrow(/No module named 'gefi_quant\.debt'/);
+  });
+
+  it("is a validated candidate, not an active version: the dispatcher does not offer it (queue 02-044)", () => {
+    expect(supportsValuationVersion(candidate.versionId)).toBe(false);
+    expect(producerFile).not.toContain(candidate.versionId);
+  });
+
+  it.each([
+    ["a period without its date", (i: any) => { delete i.periods[0].date; }, "INPUT_FIELDS"],
+    ["a missing valuation date", (i: any) => { i.valuationDate = null; }, "INVALID_DATE"],
+    ["an impossible valuation date", (i: any) => { i.valuationDate = "2026-02-30"; }, "INVALID_DATE"],
+    ["a period date off the regular grid", (i: any) => { i.periods[0].date = "2026-01-02"; }, "REGULAR_DATE_GRID_REQUIRED"],
+  ])("refuses %s with a typed code (queue 02-046)", (_label, change, code) => {
+    const input = structuredClone(reference.cases[0]!.input);
+    change(input);
+    expect(() => runIsolated(input, candidate.dependencies)).toThrow(code);
   });
 });
