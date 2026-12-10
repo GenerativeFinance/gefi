@@ -98,5 +98,52 @@ class Gfm06ResearchHandoff(unittest.TestCase):
         self.assertEqual({p: p.read_bytes() for p in sorted(credit.RESULTS.iterdir())}, before)
 
 
+    def test_cohort_boundaries_are_inclusive_at_the_exact_dates(self):
+        # Synthetic edge loans (none of the regenerated loans falls on 2029-12-31 or 2031-06-30) placed on each
+        # declared boundary: training cutoff, first later day, last later day, first immature day, pre-study day.
+        final = PROTOCOL["partitions"]["final"]
+        trained, held = sorted(credit.lenders_of(PROTOCOL, final["train"])), sorted(credit.lenders_of(PROTOCOL, final["heldOutLenders"]))
+        where = lambda lender, day: credit.partition_of(PROTOCOL, "final", {"loanId": "edge", "lenderId": lender, "originationDate": day})
+        expected = {("2027-01-01", "train"): "train", ("2029-12-31", "train"): "train", ("2030-01-01", "train"): "laterOrigination",
+                    ("2031-06-30", "train"): "laterOrigination", ("2031-07-01", "train"): "immatureByDesign",
+                    ("2027-01-01", "held"): "heldOutLenders", ("2029-12-31", "held"): "heldOutLenders",
+                    ("2030-01-01", "held"): "heldOutLendersLater", ("2031-06-30", "held"): "heldOutLendersLater",
+                    ("2031-07-01", "held"): "immatureByDesign", ("2026-12-31", "train"): None, ("2026-12-31", "held"): None}
+        for (day, group), partition in expected.items():
+            for lender in (trained if group == "train" else held):
+                self.assertEqual(where(lender, day), partition, (day, lender))
+        self.assertEqual(STORED["split"]["cutoff"], "2029-12-31")
+        self.assertEqual({c["id"]: c["originated"] for c in STORED["split"]["cohorts"]},
+                         {"heldOutLenders": ["2027-01-01", "2029-12-31"], "heldOutLendersLater": ["2030-01-01", "2031-06-30"],
+                          "laterOrigination": ["2030-01-01", "2031-06-30"]})
+
+    def test_every_regenerated_loan_is_accounted_for_once(self):
+        # 29,400 loans: each in exactly one final partition; only `evaluated` loans enter a cohort, and the
+        # immatureByDesign partition contributes none. Counts are from the public generator, not from the handoff.
+        loans = credit.dgp.generate(PROTOCOL["dgp"])
+        counts, members = {}, {}
+        for loan in loans:
+            part = credit.partition_of(PROTOCOL, "final", loan)
+            status = credit.classify(PROTOCOL, loan)[0]
+            counts[(part, status)] = counts.get((part, status), 0) + 1
+            if status == "evaluated":
+                members.setdefault(part, set()).add(loan["loanId"])
+        self.assertEqual(len(loans), STORED["retained"]["dataset"]["loans"])
+        self.assertNotIn(None, {part for part, _ in counts})
+        self.assertEqual(counts, {
+            ("train", "evaluated"): 11481, ("train", "censored"): 250, ("train", "ineligible"): 689,
+            ("laterOrigination", "evaluated"): 5760, ("laterOrigination", "censored"): 145, ("laterOrigination", "ineligible"): 305,
+            ("heldOutLenders", "evaluated"): 4843, ("heldOutLenders", "censored"): 110, ("heldOutLenders", "ineligible"): 267,
+            ("heldOutLendersLater", "evaluated"): 2428, ("heldOutLendersLater", "censored"): 60, ("heldOutLendersLater", "ineligible"): 122,
+            ("immatureByDesign", "immature"): 2794, ("immatureByDesign", "ineligible"): 146})
+        self.assertEqual(sum(counts.values()), 29400)
+        self.assertNotIn("immatureByDesign", members)
+        stored = {c["id"]: c["memberCount"] for c in STORED["split"]["cohorts"]}
+        stored["train"] = STORED["split"]["train"]["memberCount"]
+        self.assertEqual({k: len(v) for k, v in members.items()}, stored)
+        ids = [i for v in members.values() for i in v]
+        self.assertEqual(len(ids), len(set(ids)))  # pairwise disjoint
+
+
 if __name__ == "__main__":
     unittest.main()
