@@ -21,17 +21,33 @@ try {
     await page.getByTestId("selected-closing").first().waitFor();
     assert.equal(await page.getByTestId("report-continuity").count(), 0);
 
+    // Open the builder from the sidebar, so this bare /reports entry stays in the tab history.
+    const sidebar = page.getByRole("navigation", { name: "Workspace navigation" });
+    const openSidebar = async () => { if (width < 700) await page.getByRole("button", { name: "Workspace navigation" }).click(); };
+    await openSidebar();
+    await sidebar.getByRole("link", { name: /Model builder|Builder/ }).first().click();
+    await page.waitForURL(/\/models\/builder/);
+
     // Calculate the 3% growth case in the builder.
-    await page.goto(base + "/models/builder?source=demo&model=MDL-0007");
     const growth = page.getByRole("region", { name: "Connected financial demo" }).getByLabel(/Revenue growth · A-03/);
     await growth.fill("3");
     await growth.press("Enter");
     await page.waitForURL(/run=LOCAL-RUN-/);
     const runId = new URL(page.url()).searchParams.get("run");
 
-    // Sidebar Reports (client navigation keeps the tab's runs).
-    if (width < 700) await page.getByRole("button", { name: "Workspace navigation" }).click();
-    await page.getByRole("navigation", { name: "Workspace navigation" }).getByRole("link", { name: "Reports" }).click();
+    // Sidebar Reports carries the exact run, so the report shows it without a notice.
+    await openSidebar();
+    await sidebar.getByRole("link", { name: "Reports" }).click();
+    await page.waitForURL(new RegExp(`/reports\\?.*run=${runId}`));
+    assert.equal((await page.getByTestId("selected-closing").first().textContent()).trim(), "−927,715");
+    assert.equal(await page.getByTestId("report-continuity").count(), 0, "no notice when the sidebar names the run");
+
+    // Back to the earlier bare /reports entry: the baseline is named and the tab's latest run offered.
+    await page.goBack();
+    await page.waitForURL(/\/models\/builder\?.*run=LOCAL-RUN-/);
+    await page.goBack();
+    await page.waitForURL(/\/models\/builder$/);
+    await page.goBack();
     await page.waitForURL(/\/reports$/);
     const notice = page.getByTestId("report-continuity");
     await notice.waitFor();
