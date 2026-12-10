@@ -47,7 +47,9 @@
     "test:labels-charts-browser": "node scripts/labels-charts-browser-check.mjs",
     "test:state-contrast-browser": "node scripts/state-contrast-browser-check.mjs",
     "test:text-spacing-browser": "node scripts/text-spacing-browser-check.mjs",
-    "test:a11y-structure-browser": "node scripts/a11y-structure-browser-check.mjs"
+    "test:a11y-structure-browser": "node scripts/a11y-structure-browser-check.mjs",
+    "test:route-recovery-browser": "node scripts/route-recovery-browser-check.mjs",
+    "test:service-recovery-browser": "node scripts/service-recovery-browser-check.mjs"
   },
   "dependencies": {
     "@gefi/schemas": "workspace:*",
