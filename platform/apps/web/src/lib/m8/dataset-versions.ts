@@ -230,6 +230,7 @@ export function catalogueMetadata(): DatasetVersion[] {
       source: "demo_fixture",
       location: "Participant-local (design intent)",
       license: `${v.recordedPolicy.id} v${v.recordedPolicy.version} · synthetic, compute-only`,
+      ...(v.supersededBy ? { supersededBy: latestReadable(v.dataset.id)?.key ?? v.supersededBy } : {}),
     } satisfies DatasetVersion);
   });
 }
@@ -253,6 +254,9 @@ export function draftReadiness(draft: DatasetVersion) {
       ["Proposed storage boundary", proposal?.storageBoundary.replaceAll("_", " ") ?? "Unavailable"],
       ["Proposed publication time (UTC)", proposal?.publicationTime ?? "Unavailable"],
       ["Requested purpose", proposal?.requestedPurpose.replaceAll("_", " ") ?? "Unavailable"],
+      ["Sensitive fields (local marking only)", proposal ? (proposal.sensitiveFields?.length
+        ? proposal.sensitiveFields.map(({ name, category }) => `${name} · ${category.replaceAll("_", " ")}`).join(", ")
+        : "None marked") : "Unavailable"],
     ] as const,
     readsRawRecords: false,
     sessionLocal: [

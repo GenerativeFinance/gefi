@@ -1,0 +1,83 @@
+// #92: the committed offline container inventory (platform/ci/container_inventory.py) is assessed by the current
+// component inventory contract. Python tests prove the scanner reads the same rootfs.tar bytes as this inventory; here
+// the TypeScript contract reads them too, and both licence and rights stay unresolved owner decisions.
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { expect, it } from "vitest";
+import type { Admission } from "@gefi/schemas/domain/common";
+import { assessDistribution, type PackageScan, type RightsResolver } from "@gefi/schemas/domain/components";
+
+const expected = new URL("../../../ci/fixtures/container-inventory/expected/", import.meta.url);
+const admission: Admission = { subjectId: "controlled-inspection", tenantId: "service-release", projectIds: ["platform-containers"],
+  permissions: ["artifacts:publish"] };
+const unresolved: RightsResolver = { decision: () => undefined, datasetPolicy: () => undefined };
+const now = "2026-12-09T00:00:00Z";
+const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes).replace(/\0.*$/s, "");
+
+type Entry = { path: string; data: Uint8Array };
+// The scanner accepts only a flat tar of regular files; the producer writes exactly that.
+function entries(tar: Uint8Array): Entry[] {
+  const found: Entry[] = [];
+  for (let offset = 0; offset + 512 <= tar.length;) {
+    const header = tar.subarray(offset, offset + 512);
+    if (header.every((byte) => byte === 0)) break;
+    const name = text(header.subarray(0, 100)); const prefix = text(header.subarray(345, 500));
+    const size = Number.parseInt(text(header.subarray(124, 136)).trim(), 8);
+    expect([0, 48]).toContain(header[156]);
+    const start = offset + 512;
+    found.push({ path: prefix ? `${prefix}/${name}` : name, data: tar.slice(start, start + size) });
+    offset = start + Math.ceil(size / 512) * 512;
+  }
+  return found;
+}
+function scanOf(tar: Uint8Array): PackageScan {
+  const files = entries(tar).map(({ path, data }) => ({ path, sha256: sha256(data), bytes: data.length }))
+    .sort((a, b) => (a.path < b.path ? -1 : 1));
+  return { artifactDigest: sha256(tar), artifactBytes: tar.length, files };
+}
+function committed() {
+  const tar = new Uint8Array(readFileSync(new URL("rootfs.tar", expected)));
+  const inventory = JSON.parse(readFileSync(new URL("inventory.json", expected), "utf8"));
+  return { tar, inventory, scan: scanOf(tar) };
+}
+const assess = (inventory: unknown, scan: PackageScan) => assessDistribution(inventory, { scan: async () => scan }, unresolved, now, admission);
+const reasons = (failures: { componentId: string; reason: string }[]) => failures.map(({ componentId, reason }) => `${componentId}:${reason}`).sort();
+
+it("binds the committed inventory to the exact rootfs bytes and blocks every component on owner decisions", async () => {
+  const { tar, inventory, scan } = committed();
+  expect(inventory.candidate).toMatchObject({ sha256: sha256(tar), bytes: tar.length });
+  expect(scan.files).toEqual(inventory.files.map(({ path, sha256, bytes }: PackageScan["files"][number]) => ({ path, sha256, bytes })));
+  const decision = await assess(inventory, scan);
+  expect(decision.status).toBe("blocked");
+  const ids = inventory.components.map(({ id }: { id: string }) => id);
+  expect(reasons((decision as { failures: { componentId: string; reason: string }[] }).failures)).toEqual(
+    ids.flatMap((id: string) => [`${id}:exact_component_rights_unresolved_or_prohibited`, `${id}:software_license_unresolved`]).sort());
+});
+
+it("reports a required copyright notice that is absent from the packaged bytes", async () => {
+  const { inventory, scan } = committed();
+  const owner = inventory.components.find(({ name }: { name: string }) => name === "libfixture1");
+  const [notice] = owner.requiredTexts;
+  scan.files = scan.files.filter(({ path }) => path !== notice.path);
+  inventory.files = inventory.files.filter(({ path }: { path: string }) => path !== notice.path);
+  const decision = await assess(inventory, scan) as { status: string; failures: { componentId: string; reason: string }[] };
+  expect(decision.status).toBe("blocked");
+  expect(decision.failures).toContainEqual(expect.objectContaining({ componentId: owner.id, reason: "required_license_notice_or_attribution_missing" }));
+});
+
+it("refuses a scan of different candidate bytes", async () => {
+  const { tar, inventory } = committed();
+  const other = tar.slice(); other[other.length - 1] ^= 1;
+  const decision = await assess(inventory, scanOf(other)) as { status: string; failures: { reason: string }[] };
+  expect(decision.status).toBe("blocked");
+  expect(decision.failures.map(({ reason }) => reason)).toContain("candidate_artifact_mismatch");
+});
+
+it("refuses packaged file bytes that differ from the inventory", async () => {
+  const { inventory, scan } = committed();
+  scan.files = scan.files.map((file) => file.path === "opt/app/new.txt" ? { ...file, sha256: "0".repeat(64) } : file);
+  const decision = await assess(inventory, scan) as { status: string; failures: { reason: string }[] };
+  expect(decision.status).toBe("blocked");
+  expect(decision.failures.map(({ reason }) => reason)).toContain("uninventoried_or_changed_packaged_file");
+});

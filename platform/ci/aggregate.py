@@ -17,7 +17,8 @@ BASE_LANES = ("typescript", "python", "rust", "contracts")
 TIER_LANES = {"pr": ("financial", "containers"), "financial": ("financial",), "research": ("research",)}
 MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
-                   "web-tests", "postgres-financial-replay-consumer", "contribution-review-tests", *POSTGRES_SUITES},
+                   "web-tests", "postgres-financial-replay-consumer", "contribution-review-tests",
+                   "contribution-allocation-stability-tests", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests",
                "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-quant-engine-tests", "python-fl-mechanism-tests", "python-contribution-evaluation-tests",
                 "python-secure-aggregation-transport-tests", "python-secure-aggregation-packet-tests",
