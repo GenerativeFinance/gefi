@@ -1,7 +1,7 @@
 // #101 criterion 1: one capability state per privacy/proof mechanism for the run the reader selects. Cash runs are
 // read from the same owner fields /reviews/cash parses (receipt, assurance, requestedAssurance); nothing here calls a
 // verifier, so no state can mean "proof verified".
-import { runResponse, type CashRun } from "./authorized-cash.ts";
+import type { CashRun } from "./authorized-cash.ts";
 
 export const CAPABILITY_STATES = ["supported", "unsupported", "planned", "not_integrated", "unknown"] as const;
 export type CapabilityState = (typeof CAPABILITY_STATES)[number];
@@ -119,25 +119,34 @@ const base = {
   receipt: { id: "receipt-1", modelVersionId: "cash-runway-v1", artifact: { id: "artifact-1", sha256: H("b"), bytes: 2048, mediaType: "application/json" } },
   wire: { status: "passed" }, evidenceId: "evidence-1", artifact: { mediaType: "application/json", bytes: 2048 },
   assurance: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
-} as const;
+} satisfies Omit<CashRun, "runId">;
 
-// Synthetic owner responses, parsed with the same schema /reviews/cash uses. None came from a live owner API.
+// Synthetic owner responses in the shape /reviews/cash parses; run-evidence-states.test.mjs checks each one against
+// that schema. None came from a live owner API, and this module only imports the type, so no page reaches the relay.
+export const SYNTHETIC_CASH_RECORDS: Record<string, CashRun> = {
+  "CASH-SYN-RECORDED": { ...base, runId: "5b1d2c3e-1111-4a2b-8c3d-000000000001" },
+  "CASH-SYN-SIMULATED": { ...base, runId: "5b1d2c3e-1111-4a2b-8c3d-000000000002",
+    manifest: { ...base.manifest, body: { ...base.manifest.body, requestedAssurance: "simulation" } } },
+  "CASH-SYN-PASSED-CLAIM": { ...base, runId: "5b1d2c3e-1111-4a2b-8c3d-000000000003",
+    assurance: { computation: "passed", proof: "passed", privacy: "passed", review: "unreviewed" } },
+  "CASH-SYN-ABSENT": { runId: "5b1d2c3e-1111-4a2b-8c3d-000000000004",
+    manifest: { manifestId: H("a") }, receipt: null, wire: { status: "passed" } },
+  "CASH-SYN-FOREIGN-RECEIPT": { ...base, runId: "5b1d2c3e-1111-4a2b-8c3d-000000000005",
+    receipt: { ...base.receipt, id: "receipt-other", modelVersionId: "cash-runway-v2" } },
+};
+
 export const SYNTHETIC_RUNS = [
   { id: "FR-118", label: "FR-118 · MDL-0012 v0.5 classifier · fixture metadata", evidence: FR118_EVIDENCE },
   { id: "CASH-SYN-RECORDED", label: "Synthetic cash run · recorded assurance",
-    evidence: cashRunEvidence(runResponse.parse({ ...base, runId: "5b1d2c3e-1111-4a2b-8c3d-000000000001" })) },
+    evidence: cashRunEvidence(SYNTHETIC_CASH_RECORDS["CASH-SYN-RECORDED"]) },
   { id: "CASH-SYN-SIMULATED", label: "Synthetic cash run · simulation requested",
-    evidence: cashRunEvidence(runResponse.parse({ ...base, runId: "5b1d2c3e-1111-4a2b-8c3d-000000000002",
-      manifest: { ...base.manifest, body: { ...base.manifest.body, requestedAssurance: "simulation" } } })) },
+    evidence: cashRunEvidence(SYNTHETIC_CASH_RECORDS["CASH-SYN-SIMULATED"]) },
   { id: "CASH-SYN-PASSED-CLAIM", label: "Synthetic cash run · record claims privacy and proof passed",
-    evidence: cashRunEvidence(runResponse.parse({ ...base, runId: "5b1d2c3e-1111-4a2b-8c3d-000000000003",
-      assurance: { computation: "passed", proof: "passed", privacy: "passed", review: "unreviewed" } })) },
+    evidence: cashRunEvidence(SYNTHETIC_CASH_RECORDS["CASH-SYN-PASSED-CLAIM"]) },
   { id: "CASH-SYN-ABSENT", label: "Synthetic cash run · assurance absent from the record",
-    evidence: cashRunEvidence(runResponse.parse({ runId: "5b1d2c3e-1111-4a2b-8c3d-000000000004",
-      manifest: { manifestId: H("a") }, receipt: null, wire: { status: "passed" } })) },
+    evidence: cashRunEvidence(SYNTHETIC_CASH_RECORDS["CASH-SYN-ABSENT"]) },
   { id: "CASH-SYN-FOREIGN-RECEIPT", label: "Synthetic cash run · receipt from another model version",
-    evidence: cashRunEvidence(runResponse.parse({ ...base, runId: "5b1d2c3e-1111-4a2b-8c3d-000000000005",
-      receipt: { ...base.receipt, id: "receipt-other", modelVersionId: "cash-runway-v2" } })) },
+    evidence: cashRunEvidence(SYNTHETIC_CASH_RECORDS["CASH-SYN-FOREIGN-RECEIPT"]) },
 ] as const;
 
 export function stateCounts(rows: readonly EvidenceRow[]): Record<CapabilityState, number> {

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { runResponse } from "./authorized-cash.ts";
-import { CAPABILITY_STATES, MECHANISMS, SYNTHETIC_RUNS, cashRunEvidence, stateCounts } from "./run-evidence-states.ts";
+import { CAPABILITY_STATES, MECHANISMS, SYNTHETIC_CASH_RECORDS, SYNTHETIC_RUNS, cashRunEvidence, stateCounts } from "./run-evidence-states.ts";
 
 const byId = Object.fromEntries(SYNTHETIC_RUNS.map((run) => [run.id, run.evidence]));
 const state = (evidence, mechanism) => evidence.rows.find((row) => row.mechanism === mechanism).state;
@@ -59,4 +59,11 @@ test("a receipt from another model version or output does not support the select
   const recorded = SYNTHETIC_RUNS.find((run) => run.id === "CASH-SYN-RECORDED").evidence.rows
     .find((row) => row.mechanism === "Output integrity receipt");
   assert.equal(recorded.state, "supported");
+});
+
+test("every synthetic cash record is exactly what the /reviews/cash schema parses", () => {
+  const ids = Object.keys(SYNTHETIC_CASH_RECORDS);
+  assert.equal(ids.length, 5);
+  for (const id of ids) assert.deepEqual(runResponse.parse(SYNTHETIC_CASH_RECORDS[id]), SYNTHETIC_CASH_RECORDS[id], id);
+  assert.deepEqual(SYNTHETIC_RUNS.filter((run) => run.id.startsWith("CASH-")).map((run) => run.id), ids);
 });

@@ -68,8 +68,10 @@ test("every page that reaches /api/control has a register entry", () => {
     seen.add(file);
     const text = readFileSync(file, "utf8");
     let hit = text.includes("/api/control");
-    for (const [, spec] of text.matchAll(/from\s+["']([^"']+)["']/g)) {
+    // Type-only imports are erased at build time, so they cannot carry a page to the relay.
+    for (const [, typeOnly, spec] of text.matchAll(/(?:import|export)\s+(type\s+)?[^;]*?from\s+["']([^"']+)["']/g)) {
       if (hit) break;
+      if (typeOnly) continue;
       const target = resolveImport(file, spec);
       if (target && /\.(ts|tsx)$/.test(target)) hit = callsOwner(target, seen);
     }
