@@ -1,0 +1,147 @@
+// #94: every page template in the canonical route tree is owned by one design issue.
+//
+// The 4 December 2026 coverage table (issue #94, comment 7411988769, route inventory at 5315326e)
+// listed 49 templates. Templates added since are mapped here to the design issue that owns their
+// area. The rule is applied in this order:
+//   1. "pr-reference": the introducing PR referenced a design module issue for this route.
+//   2. "nearest-covered-route": otherwise, the issue of the nearest ancestor route in the 4 December table.
+// `sourceIssue` is the product or model issue the introducing PR worked on, when it named one.
+// Templates added by open PRs are listed separately so they stay mapped when those PRs merge.
+
+export type TemplateArea = "public" | "workspace" | "service";
+
+/** Design module issues: #94 (shared brief), #95–#112 (modules) and #328 (public pages). */
+export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328];
+
+export interface CoveredTemplate {
+  /** Page file relative to platform/apps/web/src/app. */
+  file: string;
+  designIssue: number;
+}
+
+export interface MappedTemplate extends CoveredTemplate {
+  basis: "pr-reference" | "nearest-covered-route";
+  /** For "nearest-covered-route": the ancestor template from the 4 December table. */
+  parent?: string;
+  /** Issue the introducing PR referenced, when not the design issue itself. */
+  sourceIssue?: number;
+  /** PR that introduced the template (merged) or proposes it (pending). */
+  pr: number;
+}
+
+const groupArea: Record<string, TemplateArea> = { "(public)": "public", "(workspace)": "workspace", "(services)": "service" };
+
+/** "(workspace)/models/[slug]/page.tsx" → "/models/[slug]". */
+export function templateOf(file: string): string {
+  const segments = file.split("/").slice(1, -1);
+  return "/" + segments.join("/");
+}
+
+export function areaOf(file: string): TemplateArea {
+  const area = groupArea[file.split("/")[0]];
+  if (!area) throw new Error(`No route group for ${file}`);
+  return area;
+}
+
+const ws = (route: string, designIssue: number): CoveredTemplate => ({ file: `(workspace)${route}/page.tsx`, designIssue });
+const pub = (route: string, designIssue: number): CoveredTemplate => ({ file: `(public)${route === "/" ? "" : route}/page.tsx`, designIssue });
+const svc = (route: string, designIssue: number): CoveredTemplate => ({ file: `(services)${route}/page.tsx`, designIssue });
+
+/** The 49 templates of the 4 December 2026 table, with the design issue it gave each. */
+export const DECEMBER_4_TEMPLATES: readonly CoveredTemplate[] = [
+  pub("/", 328), pub("/about", 328), pub("/contact", 328), pub("/explore/models", 328),
+  pub("/explore/models/[slug]", 328), pub("/explore/models/cash-flow-runway", 328), pub("/legal", 328),
+  pub("/pricing", 328), pub("/privacy", 328), pub("/resources", 111), pub("/resources/methods/runway-calculation", 111),
+  pub("/use-cases/forecast-cash-runway", 328),
+  ws("/home", 95), ws("/onboarding", 95), ws("/programme", 94), ws("/integration-review", 112), ws("/design-system", 96),
+  ws("/models", 97), ws("/models/[slug]", 97), ws("/models/[slug]/compare", 97), ws("/models/[slug]/versions/[versionId]", 97),
+  ws("/models/builder", 97), ws("/scenarios", 99), ws("/scenarios/observed", 99), ws("/data", 100), ws("/data/rights", 100),
+  ws("/evidence", 101), ws("/evidence/proof-profile", 101), ws("/federations", 102), ws("/evaluation", 103),
+  ws("/evaluation/owner-reference", 103), ws("/evaluation/runway-reference", 103), ws("/evidence/experiment", 103),
+  ws("/reviews", 98), ws("/reviews/record", 104), ws("/governance", 104), ws("/deployments", 105), ws("/deployments/jobs", 105),
+  ws("/marketplace", 106), ws("/portfolio", 107), ws("/reports", 108), ws("/reports/cash-receipt", 108),
+  ws("/collaboration", 109), ws("/funding", 110), ws("/learn", 111), ws("/admin", 112),
+  svc("/workspace", 97), svc("/workspace/access", 95), svc("/federation", 102),
+];
+
+const near = (file: string, parent: string, designIssue: number, pr: number, sourceIssue?: number): MappedTemplate =>
+  ({ file, designIssue, basis: "nearest-covered-route", parent, pr, ...(sourceIssue ? { sourceIssue } : {}) });
+const named = (file: string, designIssue: number, pr: number, sourceIssue?: number): MappedTemplate =>
+  ({ file, designIssue, basis: "pr-reference", pr, ...(sourceIssue ? { sourceIssue } : {}) });
+
+/** Templates on main that the 4 December table did not list. */
+export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
+  near("(public)/resources/guides/[slug]/page.tsx", "/resources", 111, 685),
+  near("(public)/resources/methods/accretion-dilution/page.tsx", "/resources", 111, 674, 135),
+  near("(public)/resources/methods/credit-oracle/page.tsx", "/resources", 111, 673, 119),
+  near("(public)/resources/methods/portfolio-optimiser/page.tsx", "/resources", 111, 748, 115),
+  near("(public)/resources/methods/real-options-valuation/page.tsx", "/resources", 111, 746, 133),
+  near("(public)/use-cases/page.tsx", "/", 328, 683),
+  near("(public)/use-cases/[slug]/page.tsx", "/", 328, 683),
+  near("(services)/workspace/models/page.tsx", "/workspace", 97, 489, 82),
+  named("(workspace)/data/provider-proposals/page.tsx", 100, 947),
+  named("(workspace)/data/connector-recovery/page.tsx", 100, 1119), // merged 10 Dec (c97f38c7)
+  near("(workspace)/evaluation/allowance-bridge/page.tsx", "/evaluation", 103, 904, 193),
+  near("(workspace)/evaluation/calendar-reference/page.tsx", "/evaluation", 103, 923, 175),
+  near("(workspace)/evaluation/debt-maturities/page.tsx", "/evaluation", 103, 903, 160),
+  named("(workspace)/evaluation/evidence/page.tsx", 103, 445),
+  near("(workspace)/evaluation/fx-reference/page.tsx", "/evaluation", 103, 922, 174),
+  near("(workspace)/evaluation/growth-equity-reference/page.tsx", "/evaluation", 103, 893, 142),
+  near("(workspace)/evaluation/infrastructure-reference/page.tsx", "/evaluation", 103, 900, 155),
+  near("(workspace)/evaluation/quoting-reference/page.tsx", "/evaluation", 103, 924, 177),
+  near("(workspace)/evaluation/recapitalization-reference/page.tsx", "/evaluation", 103, 805, 140),
+  near("(workspace)/evaluation/startup-funding/page.tsx", "/evaluation", 103, 807, 144),
+  near("(workspace)/evidence/execution/page.tsx", "/evidence", 101, 928, 185),
+  named("(workspace)/evidence/operation/page.tsx", 105, 572),
+  named("(workspace)/marketplace/compare/page.tsx", 106, 836),
+  near("(workspace)/models/[slug]/results/page.tsx", "/models/[slug]", 97, 806, 156),
+  near("(workspace)/models/claim-fraud-vision/screening/page.tsx", "/models", 97, 996, 125),
+  near("(workspace)/models/fraud-graph/alert-history/page.tsx", "/models", 97, 995, 123),
+  near("(workspace)/models/re-acquisition-underwriter/refinance/page.tsx", "/models", 97, 908, 158),
+  near("(workspace)/reports/disclosure-lineage/page.tsx", "/reports", 108, 905, 192),
+  near("(workspace)/reports/documents/page.tsx", "/reports", 108, 942, 189),
+  near("(workspace)/reports/scenario-narratives/page.tsx", "/reports", 108, 804, 191),
+  near("(workspace)/reports/trade-document-evidence/page.tsx", "/reports", 108, 950, 126),
+  near("(workspace)/reviews/cash/page.tsx", "/reviews", 98, 428, 88),
+  named("(workspace)/reviews/operation/page.tsx", 105, 572),
+];
+
+/**
+ * The 17 templates the 9 December coordinator note counted beyond the 4 December table at main
+ * 8ff9ab76 (66 templates: 18 public, 44 workspace, 4 service). All are in ADDED_TEMPLATES; the
+ * other 15 entries there were added to main after 8ff9ab76.
+ */
+export const COORDINATOR_17_AT_8FF9AB76: readonly string[] = [
+  "(public)/resources/guides/[slug]/page.tsx", "(public)/resources/methods/accretion-dilution/page.tsx",
+  "(public)/resources/methods/credit-oracle/page.tsx", "(public)/resources/methods/real-options-valuation/page.tsx",
+  "(public)/use-cases/page.tsx", "(public)/use-cases/[slug]/page.tsx", "(services)/workspace/models/page.tsx",
+  "(workspace)/evaluation/allowance-bridge/page.tsx", "(workspace)/evaluation/debt-maturities/page.tsx",
+  "(workspace)/evaluation/evidence/page.tsx", "(workspace)/evaluation/recapitalization-reference/page.tsx",
+  "(workspace)/evidence/operation/page.tsx", "(workspace)/models/[slug]/results/page.tsx",
+  "(workspace)/reports/disclosure-lineage/page.tsx", "(workspace)/reports/scenario-narratives/page.tsx",
+  "(workspace)/reviews/cash/page.tsx", "(workspace)/reviews/operation/page.tsx",
+];
+
+/** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
+export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
+  near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),
+  named("(workspace)/evaluation/ranking-backtest/page.tsx", 103, 949, 179),
+  near("(workspace)/evaluation/momentum-reference/page.tsx", "/evaluation", 103, 927, 180),
+  near("(workspace)/evaluation/factor-reference/page.tsx", "/evaluation", 103, 926, 179),
+  near("(workspace)/evaluation/project-finance-reference/page.tsx", "/evaluation", 103, 898, 154),
+  near("(workspace)/evaluation/liquidity-stress/page.tsx", "/evaluation", 103, 771, 120),
+  near("(services)/workspace/datasets/page.tsx", "/workspace", 97, 814, 85),
+  near("(public)/resources/methods/strategy-construction-engine/page.tsx", "/resources", 111, 789, 187),
+  near("(public)/resources/methods/reversal-detector/page.tsx", "/resources", 111, 744, 166),
+  near("(public)/explore/models/securitization-modeler/page.tsx", "/explore/models", 328, 741, 162),
+  // Proposed on 10 December 2026; each introducing PR references the design issue.
+  named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
+  named("(workspace)/admin/activity/page.tsx", 112, 1109),
+  // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
+  named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
+];
+
+/** Design issue for a page file, or null when the file is not mapped. */
+export function designIssueFor(file: string): number | null {
+  return [...DECEMBER_4_TEMPLATES, ...ADDED_TEMPLATES, ...PENDING_TEMPLATES].find((t) => t.file === file)?.designIssue ?? null;
+}

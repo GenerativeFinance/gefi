@@ -14,7 +14,10 @@ export function CashReceiptReader() {
   const [result, setResult] = useState<Check | null>(null);
   const [downloadError, setDownloadError] = useState(false);
   const [display, setDisplay] = useState<"minor" | "currency">("minor");
+  const [cleared, setCleared] = useState("");
   const generation = useRef(0);
+  const runInput = useRef<HTMLInputElement>(null);
+  const artifactInput = useRef<HTMLInputElement>(null);
 
   function clear() {
     generation.current++;
@@ -23,10 +26,31 @@ export function CashReceiptReader() {
     setDownloadError(false);
   }
 
+  // Forget a selected file and everything derived from it. Resetting the input's value lets the
+  // reader choose the same file again; nothing was uploaded, and earlier downloads are unaffected.
+  function remove(which: "run" | "artifact" | "both") {
+    clear();
+    if (which !== "artifact") {
+      setRun(null);
+      if (runInput.current) runInput.current.value = "";
+    }
+    if (which !== "run") {
+      setArtifact(null);
+      if (artifactInput.current) artifactInput.current.value = "";
+    }
+    setCleared(
+      which === "both"
+        ? "Cleared both selected files and the inspection results."
+        : `Cleared the selected ${which === "run" ? "cash run record" : "cash output artifact"} and the inspection results.`,
+    );
+    (which === "artifact" ? artifactInput : runInput).current?.focus();
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!run) return;
     clear();
+    setCleared("");
     const ticket = generation.current;
     setPending(true);
     try {
@@ -82,24 +106,44 @@ export function CashReceiptReader() {
             type="file"
             accept=".json,application/json"
             required
+            ref={runInput}
             onChange={(event) => {
               clear();
+              setCleared("");
               setRun(event.currentTarget.files?.[0] ?? null);
             }}
           />
         </label>
+        {run && (
+          <div className="row sm">
+            <span className="mu" style={{ overflowWrap: "anywhere" }}>Selected: {run.name}</span>
+            <button className="btn" type="button" onClick={() => remove("run")} aria-label={`Remove ${run.name} (selected run record)`}>
+              Remove
+            </button>
+          </div>
+        )}
         <label className="col">
           Cash output artifact
           <input
             className="btn"
             type="file"
             accept=".json,application/json"
+            ref={artifactInput}
             onChange={(event) => {
               clear();
+              setCleared("");
               setArtifact(event.currentTarget.files?.[0] ?? null);
             }}
           />
         </label>
+        {artifact && (
+          <div className="row sm">
+            <span className="mu" style={{ overflowWrap: "anywhere" }}>Selected: {artifact.name}</span>
+            <button className="btn" type="button" onClick={() => remove("artifact")} aria-label={`Remove ${artifact.name} (selected output artifact)`}>
+              Remove
+            </button>
+          </div>
+        )}
         <p className="sm mu">
           For a failed or blocked run, inspect the run record on its own. File
           limit is 4 MiB each.
@@ -113,8 +157,18 @@ export function CashReceiptReader() {
               Cancel inspection
             </button>
           )}
+          {(run || artifact || result) && (
+            <button className="btn" type="button" onClick={() => remove("both")}>
+              Clear selected files and results
+            </button>
+          )}
         </div>
+        <p className="xs mu">
+          Files are read only in this browser and are never uploaded. Clearing forgets the selection and
+          its results here; a file you already downloaded is not affected.
+        </p>
       </form>
+      <p role="status" className="sm" data-testid="receipt-cleared">{cleared}</p>
       {pending && <p role="status">Checking receipt and artifact bytes…</p>}
       {result?.kind === "error" && (
         <p className="call wa" role="alert">
