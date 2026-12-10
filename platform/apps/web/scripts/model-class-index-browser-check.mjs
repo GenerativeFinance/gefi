@@ -64,6 +64,8 @@ try {
       await page.keyboard.press("Enter");
       await page.waitForURL((url) => url.pathname === "/evaluation/evidence" && url.hash === href.slice(href.indexOf("#")));
       const target = page.locator(href.slice(href.indexOf("#")));
+      // The hash changes before the client render of /evaluation/evidence lands; wait for it, then count.
+      await target.first().waitFor({ state: "attached", timeout: 15000 }).catch(() => {});
       assert.equal(await target.count(), 1, `${href} exists`);
       assert.equal(await target.evaluate((el) => /^H[1-6]$/.test(el.tagName)), true, `${href} is a heading`);
       assert.match(await target.innerText(), new RegExp(`^${name.replace(" recorded result", "")}`), `${href} is that study's heading`);
