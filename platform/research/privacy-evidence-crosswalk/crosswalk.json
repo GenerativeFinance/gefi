@@ -1,0 +1,391 @@
+{
+  "base": "7a6ce559",
+  "scope": "Read-only map from Required-counted privacy evidence to the runtime labels on main. Public synthetic fixtures only; no policy, mechanism, sampler or release is activated.",
+  "labels": [
+    {
+      "id": "L1",
+      "label": "API privacyClaim (CURRENT_PRIVACY_CLAIM)",
+      "value": "unavailable",
+      "exposedAt": "/ready, round create, round read, contribution 201",
+      "source": {
+        "file": "apps/api/src/index.ts",
+        "contains": [
+          "const CURRENT_PRIVACY_CLAIM = \"Ordinary private aggregation, enforced differential privacy and full-workload proof assurance are unavailable.",
+          "privacyClaim: CURRENT_PRIVACY_CLAIM"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "typescript-api",
+          "file": "apps/api/src/index.test.ts",
+          "collectedBy": "apps/api",
+          "asserts": [
+            "expect(body.privacyClaim).toContain(\"unavailable\")",
+            "expect(body.privacyClaim).toContain(\"enforced differential privacy\")"
+          ]
+        }
+      ],
+      "state": "counted"
+    },
+    {
+      "id": "L2",
+      "label": "API accounting (LEGACY_ACCOUNTING)",
+      "value": "legacy_reservation_counter / not_established",
+      "exposedAt": "round create, round read, contribution 201",
+      "source": {
+        "file": "apps/api/src/index.ts",
+        "contains": [
+          "status: \"legacy_reservation_counter\"",
+          "differentialPrivacy: \"not_established\"",
+          "accounting: LEGACY_ACCOUNTING"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "typescript-api",
+          "file": "apps/api/src/index.test.ts",
+          "collectedBy": "apps/api",
+          "asserts": [
+            "status: \"legacy_reservation_counter\", differentialPrivacy: \"not_established\""
+          ]
+        }
+      ],
+      "state": "counted"
+    },
+    {
+      "id": "L3",
+      "label": "Conditional accountant release gate (require_production_release)",
+      "value": "always raises CapabilityUnavailable",
+      "exposedAt": "privacy-accountant library",
+      "source": {
+        "file": "services/privacy-accountant/gefi_privacy_accountant/__init__.py",
+        "contains": [
+          "def require_production_release() -> None:",
+          "raise CapabilityUnavailable(\"production sampler and protected participant boundary are unavailable"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "python-privacy-accountant-tests",
+          "file": "services/privacy-accountant/tests/test_accountant.py",
+          "collectedBy": "services/privacy-accountant/tests",
+          "asserts": [
+            "with self.assertRaisesRegex(CapabilityUnavailable, \"sampler.*boundary\"):",
+            "require_production_release()"
+          ]
+        }
+      ],
+      "state": "counted"
+    },
+    {
+      "id": "L4",
+      "label": "Durable ledger accountCurrent productionRelease / assurance",
+      "value": "blocked_sampler_unavailable / conditional_accounting_only",
+      "exposedAt": "apps/api privacy ledger accountCurrent (durable PostgreSQL ledger)",
+      "source": {
+        "file": "apps/api/src/privacy-ledger.ts",
+        "contains": [
+          "productionRelease:'blocked_sampler_unavailable' as const",
+          "assurance:z.literal('conditional_accounting_only')"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "postgres-privacy",
+          "file": "packages/db/tests/privacy-ledger.test.ts",
+          "collectedBy": "\"postgres-privacy\": \"tests/privacy-ledger.test.ts\"",
+          "asserts": [
+            "expect(accounting.productionRelease).toBe(\"blocked_sampler_unavailable\")",
+            "expect(result.actual.assurance).toBe('conditional_accounting_only')"
+          ]
+        }
+      ],
+      "state": "counted"
+    },
+    {
+      "id": "L5",
+      "label": "OpenDP mechanism productionRelease",
+      "value": "blocked_*",
+      "exposedAt": "mechanism component output",
+      "source": {
+        "file": "services/privacy-accountant/mechanism/mechanism.py",
+        "contains": [
+          "'productionRelease': 'blocked_sampler_unavailable'"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "python-privacy-mechanism-tests",
+          "file": "services/privacy-accountant/mechanism/tests/test_mechanism.py",
+          "collectedBy": "services/privacy-accountant/mechanism/tests",
+          "asserts": [
+            "self.assertTrue(result['mechanism']['productionRelease'].startswith('blocked_'))"
+          ]
+        }
+      ],
+      "state": "counted"
+    },
+    {
+      "id": "L6",
+      "label": "Projection review productionRelease / projectionApproval",
+      "value": "blocked_sampler_unavailable / requires_owner_review",
+      "exposedAt": "#589 projection review report",
+      "source": {
+        "file": "services/privacy-accountant/mechanism/projection_review.py",
+        "contains": [
+          "'projectionApproval': 'requires_owner_review', 'productionRelease': 'blocked_sampler_unavailable'"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "python-privacy-mechanism-tests",
+          "file": "services/privacy-accountant/mechanism/tests/test_projection_review.py",
+          "collectedBy": "services/privacy-accountant/mechanism/tests",
+          "asserts": [
+            "self.assertEqual(case['accountantResult']['assurance'], 'conditional_accounting_only')"
+          ]
+        }
+      ],
+      "state": "partial",
+      "note": "The 15 cases are counted and the conditional assurance is asserted. Neither the productionRelease nor the projectionApproval literal is asserted."
+    },
+    {
+      "id": "L7",
+      "label": "Accountant handoff corpus productionRelease",
+      "value": "blocked_sampler_unavailable",
+      "exposedAt": "owner handoff vectors",
+      "source": {
+        "file": "services/privacy-accountant/gefi_privacy_accountant/handoff.py",
+        "contains": [
+          "'mechanismExecution': 'not_run', 'productionRelease': 'blocked_sampler_unavailable'"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "python-privacy-accountant-tests",
+          "file": "services/privacy-accountant/tests/test_handoff.py",
+          "collectedBy": "services/privacy-accountant/tests",
+          "asserts": [
+            "def test_corpus_covers_owner_handoff_without_claiming_a_sampler(self):"
+          ]
+        }
+      ],
+      "state": "partial",
+      "note": "The corpus size and pass count are asserted, but the label literal is not."
+    },
+    {
+      "id": "L8",
+      "label": "FL coordinator round differential_privacy / private_aggregation / production_release",
+      "value": "unavailable / false / blocked_sampler_unavailable",
+      "exposedAt": "coordinator round result",
+      "source": {
+        "file": "services/fl-coordinator/coordinator.py",
+        "contains": [
+          "\"production_release\": \"blocked_sampler_unavailable\""
+        ]
+      },
+      "evidence": [
+        {
+          "check": "python-fl-mechanism-tests",
+          "file": "services/fl-coordinator/test_mechanism_path.py",
+          "collectedBy": "\"test_mechanism_path.py\"",
+          "asserts": [
+            "self.assertEqual(a['mechanism']['production_release'], 'blocked_sampler_unavailable')",
+            "self.assertEqual(a['differential_privacy'], 'unavailable')"
+          ]
+        },
+        {
+          "check": "python-simulation-boundary-tests",
+          "file": "services/fl-coordinator/test_simulation_boundary.py",
+          "collectedBy": "\"test_simulation_boundary.py\"",
+          "asserts": [
+            "self.assertEqual(result[\"differential_privacy\"], \"unavailable\")"
+          ]
+        },
+        {
+          "check": "synthetic-fedavg-seeds",
+          "file": "ci/run.py",
+          "collectedBy": "def research():",
+          "asserts": [
+            "row[\"private_aggregation\"] is False and row[\"differential_privacy\"] == \"unavailable\""
+          ]
+        }
+      ],
+      "state": "counted"
+    },
+    {
+      "id": "L9",
+      "label": "CI contribution-sensitivity assurance",
+      "value": "privacy: not_run",
+      "exposedAt": "research lane report",
+      "source": {
+        "file": "ci/run.py",
+        "contains": [
+          "CONTRIBUTION_ASSURANCE = {\"proof\": \"not_run\", \"privacy\": \"not_run\", \"payout\": \"not_run\"}"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "python-ci-tests",
+          "file": "ci/tests/test_runner.py",
+          "collectedBy": "ROOT / \"ci/tests\"",
+          "asserts": [
+            "self.assertEqual(check[\"assurance\"], {\"proof\": \"not_run\", \"privacy\": \"not_run\", \"payout\": \"not_run\"})"
+          ]
+        }
+      ],
+      "state": "counted"
+    },
+    {
+      "id": "L10",
+      "label": "Exported PUBLIC_PRIVACY_CLAIM (@gefi/schemas)",
+      "value": "claims secure aggregation and a tracked (ε,δ) guarantee",
+      "exposedAt": "package export only; no runtime consumer on main",
+      "source": {
+        "file": "packages/schemas/src/index.ts",
+        "contains": [
+          "\"Individual updates are protected through secure aggregation. \"",
+          "\"The released model is subject to an explicitly tracked (ε,δ)-differential \""
+        ]
+      },
+      "evidence": [],
+      "state": "gap",
+      "note": "This overclaims against L1–L9, and no counted test asserts it. The fix is #1080, owned by another session; this crosswalk does not edit it."
+    }
+  ],
+  "missingBackends": [
+    {
+      "id": "M1",
+      "backend": "Pinned accountant or mechanism interpreter",
+      "visibleAs": "check status blocked with counts 0/0, so Required fails",
+      "source": {
+        "file": "ci/run.py",
+        "contains": [
+          "\"reason\": f\"{variable} names no interpreter\""
+        ]
+      },
+      "evidence": [
+        {
+          "check": "python-ci-tests",
+          "file": "ci/tests/test_runner.py",
+          "collectedBy": "ROOT / \"ci/tests\"",
+          "asserts": [
+            "def test_pinned_privacy_suites_run_under_their_own_interpreter_or_are_blocked(self):",
+            "self.assertEqual(checks[name][\"status\"], \"blocked\")",
+            "\"CI_ACCOUNTANT_PYTHON\": \"/nonexistent/python\""
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M2",
+      "backend": "OpenDP package or approved version",
+      "visibleAs": "CapabilityUnavailable backend_unavailable / version_unapproved; no output",
+      "source": {
+        "file": "services/privacy-accountant/mechanism/mechanism.py",
+        "contains": [
+          "backend_unavailable",
+          "version_unapproved"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "python-privacy-mechanism-tests",
+          "file": "services/privacy-accountant/mechanism/tests/test_mechanism.py",
+          "collectedBy": "services/privacy-accountant/mechanism/tests",
+          "asserts": [
+            "with self.assertRaisesRegex(CapabilityUnavailable, 'backend_unavailable'):",
+            "with self.assertRaisesRegex(CapabilityUnavailable, 'version_unapproved'):"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M3",
+      "backend": "Production sampler and protected participant boundary",
+      "visibleAs": "require_production_release always raises",
+      "source": {
+        "file": "services/privacy-accountant/gefi_privacy_accountant/__init__.py",
+        "contains": [
+          "def require_production_release() -> None:"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "python-privacy-accountant-tests",
+          "file": "services/privacy-accountant/tests/test_accountant.py",
+          "collectedBy": "services/privacy-accountant/tests",
+          "asserts": [
+            "def test_production_release_remains_unavailable(self):"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M4",
+      "backend": "Secure-aggregation v2 native candidate",
+      "visibleAs": "exit 2 'required exact native candidate unavailable'; no success evidence",
+      "source": {
+        "file": "services/secure-aggregation/packet-transport/build_v2.py",
+        "contains": [
+          "'productionRelease': 'unavailable'"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "python-secure-aggregation-packet-tests",
+          "file": "services/secure-aggregation/packet-transport/tests/test_v2_gate.py",
+          "collectedBy": "services/secure-aggregation/packet-transport/tests",
+          "asserts": [
+            "def test_actual_missing_backend_fails_before_creating_success_evidence(self):",
+            "self.assertIn('required exact native candidate unavailable', result.stderr)"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "M5",
+      "backend": "Executed mechanism on the ordinary API round path",
+      "visibleAs": "accounting legacy_reservation_counter / not_established on every round response",
+      "source": {
+        "file": "apps/api/src/index.ts",
+        "contains": [
+          "no executed mechanism or accountant derives it"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "typescript-api",
+          "file": "apps/api/src/index.test.ts",
+          "collectedBy": "apps/api",
+          "asserts": [
+            "differentialPrivacy: \"not_established\""
+          ]
+        }
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "pr": 1058,
+      "head": "ea55db82",
+      "what": "postgres-privacy-mechanism: six mechanism-with-ledger cases counted individually; absent TEST_MECHANISM_PYTHON fails",
+      "file": "ci/run.py",
+      "absentOnMain": "postgres-privacy-mechanism"
+    },
+    {
+      "pr": 1062,
+      "head": "a6793100",
+      "what": "contribution assurance {clipping: not_verified, dpApplied: participant_declared} on the contribution 201, replay 200 and round read",
+      "file": "apps/api/src/index.ts",
+      "absentOnMain": "CONTRIBUTION_ASSURANCE"
+    },
+    {
+      "pr": 1080,
+      "head": "dea34d1c",
+      "what": "PUBLIC_PRIVACY_CLAIM matches the API privacyClaim, plus a counted test (closes gap L10)",
+      "file": "packages/schemas/src/index.ts",
+      "absentOnMain": "full-workload proof assurance are unavailable"
+    }
+  ]
+}
