@@ -1,4 +1,5 @@
--- Candidate A for #113 retry lineage. NOT a migration: tests apply it to a disposable database only.
+-- Cross-run lineage-table candidate for #113 (not chosen: the 2026-12-10 decision is same-run retry).
+-- NOT a migration: tests apply it to a disposable database only.
 -- One row says "attempt (run_id, attempt_id) retries attempt (retry_of_run_id, retry_of_attempt_id)" across runs.
 -- Composite foreign keys keep both attempts in the same organization and project; ids are the stored attempt ids.
 CREATE TABLE domain_run_retries (

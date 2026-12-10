@@ -9,6 +9,9 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 // #113 criterion 4 (retry lineage for project runs): what the current schema allows before any API change.
 // A valuation run id derives from (scope, subject, idempotency key), so a retry under a new key is a new run.
 // `domain_attempt_parent` only accepts a parent in the same organization, project, manifest and run.
+// Maintainer decision (2026-12-10): a retry is a same-run child attempt (parentAttemptId), with no migration.
+// Today only cash replays write such a child; the valuation and model-registry route (GF-M38 runway-1_0_0 included)
+// still writes root attempts only. The cross-run candidates below are kept as a test-only comparison, not chosen.
 const url = process.env.TEST_RUN_LINEAGE_DATABASE_URL;
 const org = randomUUID(), other = randomUUID();
 let sql: ReturnType<typeof postgres>;
@@ -42,6 +45,14 @@ describe.skipIf(!url)("run attempt lineage constraints against PostgreSQL", () =
     expect(row!.parent).toBe("alpha:attempt-a1");
   });
 
+  it("accepts a same-run child after a failed root attempt", async () => {
+    await attempt(org, "alpha", M1, "run-key-f", "attempt-f1", null, { status: "failed" });
+    await attempt(org, "alpha", M1, "run-key-f", "attempt-f2", "attempt-f1", { status: "succeeded" });
+    const rows = await sql`select id, parent_attempt_id as parent from domain_run_attempts
+      where organization_id=${org} and run_id='run-key-f' order by id`;
+    expect(rows.map(r => [r.id, r.parent])).toEqual([["alpha:attempt-f1", null], ["alpha:attempt-f2", "alpha:attempt-f1"]]);
+  });
+
   it("allows only one root attempt per run", async () => {
     await expect(attempt(org, "alpha", M1, "run-key-a", "attempt-a3", null)).rejects.toMatchObject({ code: "23505" });
   });
@@ -55,8 +66,8 @@ describe.skipIf(!url)("run attempt lineage constraints against PostgreSQL", () =
     await expect(attempt(o, project, manifest, run, `attempt-${randomUUID()}`, "attempt-a1")).rejects.toMatchObject({ code: "23503" });
   });
 
-  // Alternatives for cross-key retry lineage, tested side by side. None is a migration or an API change.
-  describe("alternative B: retryOf kept only inside the attempt JSON (no migration)", () => {
+  // Cross-key (cross-run) candidates, tested side by side for comparison only. Neither is a migration or an API change.
+  describe("cross-run candidate (not chosen): retryOf kept only inside the attempt JSON (no migration)", () => {
     it("is accepted, but the database enforces nothing about the reference", async () => {
       await attempt(org, "alpha", M1, "run-key-b1", "b1", null, { retryOf: "alpha:attempt-a1" });
       // A dangling reference, and one naming another project's attempt, are stored just the same.
@@ -67,7 +78,7 @@ describe.skipIf(!url)("run attempt lineage constraints against PostgreSQL", () =
     });
   });
 
-  describe("alternative A: a separate append-only lineage table (candidate DDL, applied to this disposable database only)", () => {
+  describe("cross-run candidate (not chosen): a separate append-only lineage table (candidate DDL, applied to this disposable database only)", () => {
     const t0 = Date.UTC(2026, 11, 10, 0, 0, 0);
     const at = (s: number) => new Date(t0 + s * 1000).toISOString();
     const link = (o: string, project: string, child: string, parent: string) =>
