@@ -1,0 +1,93 @@
+{
+  "scope": "public_synthetic_positive_SA_context_fixture_not_approved_rules",
+  "sourceCommit": "1f4ec7d9962ccf4a6aaba70a1a9bc36f204a5569",
+  "positiveInput": {
+    "approvals": [],
+    "capital": {
+      "at1Minor": "3",
+      "cet1GrossMinor": "20",
+      "deductions": [
+        {
+          "amountMinor": "1",
+          "id": "deduction"
+        }
+      ],
+      "tier2Minor": "2"
+    },
+    "currency": "EUR",
+    "exposures": [
+      {
+        "approach": "sa",
+        "collateral": [
+          {
+            "currencyMismatch": false,
+            "type": "eligible",
+            "valueMinor": "20"
+          }
+        ],
+        "defaulted": false,
+        "exposureClass": "corporate",
+        "grade": "obligor",
+        "guarantee": {
+          "coveredMinor": "30",
+          "guarantorClass": "sovereign",
+          "guarantorGrade": "guarantor"
+        },
+        "id": "exposure",
+        "ltv": null,
+        "offBalance": [
+          {
+            "amountMinor": "40",
+            "type": "commitment"
+          }
+        ],
+        "onBalanceMinor": "100",
+        "pd": null
+      }
+    ],
+    "minorDigits": 2,
+    "reportingDate": "2026-12-07",
+    "requestedAssurance": "none",
+    "rulePack": {
+      "capitalMinimums": {
+        "cet1": "0.045",
+        "tier1": "0.06",
+        "total": "0.08"
+      },
+      "ccf": {
+        "commitment": "0.5"
+      },
+      "collateralHaircuts": {
+        "eligible": "0.1"
+      },
+      "defaultedRiskWeight": "1",
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": null,
+      "fxHaircut": "0.05",
+      "id": "synthetic-controls-pack",
+      "irbFoundationCorporate": {
+        "lgdSeniorUnsecured": "0.45",
+        "maturityYears": "2.5",
+        "pdFloor": "0.0003",
+        "scalingFactor": "1"
+      },
+      "jurisdiction": "research-only",
+      "ltvBands": [
+        {
+          "maxLtv": null,
+          "riskWeight": "1"
+        }
+      ],
+      "references": {},
+      "saRiskWeights": {
+        "corporate": {
+          "obligor": "1"
+        },
+        "sovereign": {
+          "guarantor": "0.2"
+        }
+      },
+      "version": "research-1"
+    }
+  }
+}

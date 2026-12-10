@@ -1,0 +1,31 @@
+$ vitest run src/model-results/basel-context.test.ts --reporter=verbose
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-196-capital-context-binding-20261208/platform/apps/api
+
+ ✓ src/model-results/basel-context.test.ts > passes both actual positive Python outputs through shared reference admission and real aggregate execution unchanged 160ms
+ ✓ src/model-results/basel-context.test.ts > keeps the archived context and exact original result after a later policy is selected 135ms
+ ✓ src/model-results/basel-context.test.ts > rejects selected baseCurrency mismatch before aggregate execution 18ms
+ ✓ src/model-results/basel-context.test.ts > rejects selected minorDigits mismatch before aggregate execution 16ms
+ ✓ src/model-results/basel-context.test.ts > rejects selected reportingDate mismatch before aggregate execution 17ms
+ ✓ src/model-results/basel-context.test.ts > rejects currency substitution before aggregate execution 19ms
+ ✓ src/model-results/basel-context.test.ts > rejects date substitution before aggregate execution 17ms
+ ✓ src/model-results/basel-context.test.ts > rejects jurisdiction substitution before aggregate execution 21ms
+ ✓ src/model-results/basel-context.test.ts > rejects pack-content substitution before aggregate execution 16ms
+ ✓ src/model-results/basel-context.test.ts > rejects aggregate-content substitution before aggregate execution 17ms
+ ✓ src/model-results/basel-context.test.ts > rejects credit-source substitution before aggregate execution 16ms
+ ✓ src/model-results/basel-context.test.ts > rejects credit-amount substitution before aggregate execution 19ms
+ ✓ src/model-results/basel-context.test.ts > rejects capital substitution before aggregate execution 22ms
+ ✓ src/model-results/basel-context.test.ts > rejects expired-rule substitution before aggregate execution 20ms
+ ✓ src/model-results/basel-context.test.ts > rejects faulty downstream currency after actual execution 53ms
+ ✓ src/model-results/basel-context.test.ts > rejects faulty downstream policy after actual execution 56ms
+ ✓ src/model-results/basel-context.test.ts > rejects faulty downstream source after actual execution 46ms
+ ✓ src/model-results/basel-context.test.ts > rechecks current access after execution and rejects cross-scope reads before execution 51ms
+ ✓ src/model-results/basel-context.test.ts > rejects a changed accepted source during delayed execution without returning reconciliation 50ms
+ ✓ src/model-results/basel-context.test.ts > pins the actual two producers and original fixture without re-scoring historical GF-M84 1ms
+ ✓ src/model-results/basel-context.test.ts > snapshots aggregate input before a delayed owner read can mutate caller-owned objects 46ms
+
+ Test Files  1 passed (1)
+      Tests  21 passed (21)
+   Start at  10:10:27
+   Duration  1.14s (transform 113ms, setup 0ms, import 180ms, tests 867ms, environment 0ms)
+
