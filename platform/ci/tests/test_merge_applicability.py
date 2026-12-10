@@ -128,12 +128,14 @@ class MatrixTests(unittest.TestCase):
     def test_a_contract_path_added_later_reaches_its_single_lane_in_any_merge_order(self):
         # #1054 adds platform/ci/cloudflare_release.py to deploy-cloudflare's filters. The lane reads the contract,
         # so it applies whether #1054 or this change merges first.
-        later = copy.deepcopy(CONTRACT)
-        later["workflows"]["deploy-cloudflare.yml"]["paths"]["pull_request"].append("platform/ci/cloudflare_release.py")
         path = "platform/ci/cloudflare_release.py"
+        before, later = copy.deepcopy(CONTRACT), copy.deepcopy(CONTRACT)
+        filters = before["workflows"]["deploy-cloudflare.yml"]["paths"]["pull_request"]
+        filters[:] = [pattern for pattern in filters if pattern != path]
+        later["workflows"]["deploy-cloudflare.yml"]["paths"]["pull_request"] = filters + [path]
         self.assertIn("deploy-cloudflare.yml", applicability.current([path], later))
         self.assertTrue(applicability.proposed([path], contract=later)["cloudflare-verify"]["applies"])
-        self.assertFalse(applicability.proposed([path], contract=CONTRACT)["cloudflare-verify"]["applies"])
+        self.assertFalse(applicability.proposed([path], contract=before)["cloudflare-verify"]["applies"])
 
     def test_split_lanes_keep_their_own_patterns_inside_the_workflow_filter(self):
         # Only dependency-security is split per root; its lanes' patterns must each be recorded workflow filters.
