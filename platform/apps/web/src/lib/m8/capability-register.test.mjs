@@ -38,7 +38,15 @@ test("a capability without an observation reports none rather than a default pas
 });
 
 test("a later observation on the same date supersedes an earlier one", () => {
-  const sameDay = OBSERVATIONS.filter((o) => o.capability === "job-history" && o.date === "2026-12-09");
-  assert.ok(sameDay.length >= 2);
-  assert.deepEqual(latestObservation("job-history"), sameDay.at(-1));
+  const base = { capability: "job-history", command: "x", summary: "x" };
+  const list = [
+    { ...base, revision: "aaaa", date: "2026-12-09", result: "failed" },
+    { ...base, revision: "bbbb", date: "2026-12-09", result: "passed" },
+    { ...base, revision: "cccc", date: "2026-12-08", result: "failed" },
+  ];
+  assert.equal(latestObservation("job-history", list).revision, "bbbb");
+  // The recorded register resolves to the last entry on its newest date.
+  const recorded = OBSERVATIONS.filter((o) => o.capability === "job-history");
+  const newest = recorded.map((o) => o.date).sort().at(-1);
+  assert.deepEqual(latestObservation("job-history"), recorded.filter((o) => o.date === newest).at(-1));
 });

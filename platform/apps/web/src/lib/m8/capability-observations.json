@@ -155,7 +155,7 @@
     "capability": "job-history",
     "revision": "db556188",
     "date": "2026-12-09",
-    "command": "WEB_TEST_URL=<next start at db556188, main 85b522ae + #1033> node scripts/job-history-browser-check.mjs",
+    "command": "WEB_TEST_URL=<next start at db556188, main 7a6ce559 + #1033> node scripts/job-history-browser-check.mjs",
     "result": "passed",
     "summary": "Recovered job sample: snapshot, history, measurements, keyboard order and missing-example recovery at 1440, 1024, 768, 390 and 320 px; no page errors."
   },
@@ -163,8 +163,24 @@
     "capability": "authorized-cash-review",
     "revision": "db556188",
     "date": "2026-12-09",
-    "command": "GEFI_CASH_DATABASE_URL=<empty local PostgreSQL 16 database> GEFI_CASH_PYTHON=/usr/bin/python3 GEFI_CASH_API_PORT=4401 WEB_TEST_URL=<next start at db556188, main 85b522ae + #1033, API_INTERNAL_URL to the fixture API> pnpm --dir api exec tsx ../web/scripts/authorized-cash-browser-check.mjs",
+    "command": "GEFI_CASH_DATABASE_URL=<empty local PostgreSQL 16 database> GEFI_CASH_PYTHON=/usr/bin/python3 GEFI_CASH_API_PORT=4401 WEB_TEST_URL=<next start at db556188, main 7a6ce559 + #1033, API_INTERNAL_URL to the fixture API> pnpm --dir api exec tsx ../web/scripts/authorized-cash-browser-check.mjs",
     "result": "passed",
     "summary": "Real owner API on local PostgreSQL 16 with fixture bearer identities at 1440 and 390 px: pending download refused, two fixture reviewers approve, approved bytes match review and receipt digests, revoked grant clears values, restored grant downloads the same bytes; 0 page errors. Not a hosted or signed-in run."
+  },
+  {
+    "capability": "job-history",
+    "revision": "f3b10932",
+    "date": "2026-12-10",
+    "command": "env -i PATH=… HOME=<empty dir> WEB_TEST_URL=<next start at f3b10932, main 7a6ce559 + #1033, same environment> node scripts/job-history-browser-check.mjs",
+    "result": "passed",
+    "summary": "Re-run with no inherited environment (no hosted or GitHub credentials): recovered job sample, history, keyboard order and missing-example recovery at 1440, 1024, 768, 390 and 320 px; the entry link 'Inspect recovered job sample' is the one on main (deployment-preview.tsx)."
+  },
+  {
+    "capability": "authorized-cash-review",
+    "revision": "f3b10932",
+    "date": "2026-12-10",
+    "command": "env -i PATH=… HOME=<empty dir> GEFI_CASH_DATABASE_URL=<fresh local PostgreSQL 16 database> GEFI_CASH_PYTHON=/usr/bin/python3 GEFI_CASH_API_PORT=4401 WEB_TEST_URL=<next start at f3b10932 with only API_INTERNAL_URL and GEFI_MODE=demo> apps/api/node_modules/.bin/tsx ../web/scripts/authorized-cash-browser-check.mjs",
+    "result": "passed",
+    "summary": "Re-run with no inherited environment: real owner API on a fresh local PostgreSQL 16 database with fixture bearer identities at 1440 and 390 px, 0 page errors. The input-use assertion matches main's policy-terms wording (cash-policy-terms.tsx). Not hosted or signed in."
   }
 ]

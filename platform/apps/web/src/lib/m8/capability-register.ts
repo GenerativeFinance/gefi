@@ -135,7 +135,7 @@ export const CAPABILITIES: Capability[] = [
 
 export const OBSERVATIONS = observations as Observation[];
 
-export function latestObservation(id: string): Observation | null {
+export function latestObservation(id: string, observations: readonly Observation[] = OBSERVATIONS): Observation | null {
   // Observations are appended in order, so on the same date the later entry is the newer reading.
-  return [...OBSERVATIONS].reverse().filter((o) => o.capability === id).sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
+  return [...observations].reverse().filter((o) => o.capability === id).sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
 }
