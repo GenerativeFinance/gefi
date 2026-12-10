@@ -21,6 +21,10 @@ _TAP_NOT_OK = re.compile(r"^(?P<indent>\s*)not ok \d+ - (?P<name>.*?)(?:\s+#\s.*
 _TAP_FIELD = re.compile(r"^\s+(?P<key>error|location|failureType):\s*(?P<value>.*)$")
 _UNITTEST = re.compile(r"^(?P<kind>FAIL|ERROR): (?P<test>\S+) \((?P<where>[^)]+)\)")
 _LOCATION = re.compile(r"^(?:file://)?(?P<path>.+?):(?P<line>\d+)(?::\d+)?$")
+# unittest -v prints "name (module.Class.name) ... " and the result after the test returns; anything a test prints
+# itself (a nested unittest or node:test run it drives) lands between the two.
+_PROGRESS = re.compile(r"^(?P<desc>\w+ \([\w.]+\)) \.\.\. (?P<rest>.*)$")
+_RESULT = re.compile(r"^(?:ok|FAIL|ERROR|expected failure|unexpected success|skipped(?: .*)?)$")
 
 
 def clip(text, limit=MESSAGE_LIMIT):
@@ -77,9 +81,32 @@ def compiler_error(output, base=None):
     return None
 
 
+def outer_output(output):
+    """`output` without what tests printed between their unittest progress line and its result.
+
+    A Python test that drives a nested unittest or node:test run (as test_runner.py does with deliberately broken
+    fixtures) prints that run's FAIL/ERROR blocks and `not ok` lines into the outer log, so the first failure in the
+    text is not the outer run's. If a progress line is never closed by a result, the output is returned unchanged.
+    """
+    kept, nested = [], False
+    for raw in output.splitlines():
+        if nested:
+            if _RESULT.match(raw):
+                nested = False
+                kept.append(raw)
+            continue
+        match = _PROGRESS.match(raw)
+        if match and not _RESULT.match(match["rest"]):
+            nested = True
+            kept.append(f"{match['desc']} ...")
+            continue
+        kept.append(raw)
+    return output if nested else "\n".join(kept)
+
+
 def tap_failure(output):
     """The first `not ok` test in node:test TAP output, with its error and location."""
-    lines = output.splitlines()
+    lines = outer_output(output).splitlines()
     for index, raw in enumerate(lines):
         match = _TAP_NOT_OK.match(raw)
         if not match:
@@ -117,7 +144,7 @@ def vitest_failure(raw):
 
 def unittest_failure(output):
     """The first FAIL/ERROR block of unittest's verbose output, with its last traceback line."""
-    lines = output.splitlines()
+    lines = outer_output(output).splitlines()
     for index, raw in enumerate(lines):
         match = _UNITTEST.match(raw)
         if not match:
