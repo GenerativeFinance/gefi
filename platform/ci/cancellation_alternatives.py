@@ -9,7 +9,10 @@ observed (what the saved runs show):
 - covered: heads with at least one run that concluded `success` or `failure` (a rerun or duplicate run of the
   same head counts once; a run id listed twice, as page drift can do, counts once);
 - superseded: `cancelled` runs; wait: for an uncovered head with a run, minutes from its first run's creation to
-  `Platform / Required` completion of the next covered head's first concluded run;
+  `Platform / Required` completion of the next covered head's first concluded run; push -> first covering Required:
+  the same for every head, covered heads measured to their own first concluded run. A head with no retained run, or
+  whose covering run has no Required completion, has no time and is counted under `time_unknown`; heads after the
+  last result are `trailing_uncovered`;
 - job-min of concluded and cancelled runs, as in actions_baseline.py.
 
 simulated (same push times; each run's duration to Required and its job-min are drawn together from one observed
@@ -68,7 +71,9 @@ def observed(runs, first_parent=None):
             span = first_parent[lo:hi + 1]
             missing = [sha for sha in span if sha not in by_head]
             heads = span
-    covered, waits, pending = 0, [], []
+    covered, waits, to_required, pending = 0, [], [], []
+    unknown = {"no_retained_run": 0, "no_required_completion": 0}  # heads whose time to a result cannot be measured
+    first_created = {head: min(run["created_at"] for run in head_runs) for head, head_runs in by_head.items()}
     for head in heads:
         concluded = [run for run in by_head.get(head, []) if run.get("conclusion") in CONCLUDED]
         if not concluded:
@@ -76,14 +81,23 @@ def observed(runs, first_parent=None):
             continue
         covered += 1
         done = _required_done(min(concluded, key=lambda run: run["created_at"]))
-        for waiting in pending:
-            if waiting in by_head and done:
-                waits.append(minutes(min(run["created_at"] for run in by_head[waiting]), done))
+        for waiting in pending + [head]:
+            if waiting not in by_head:
+                unknown["no_retained_run"] += 1
+            elif not done:
+                unknown["no_required_completion"] += 1
+            else:
+                value = minutes(first_created[waiting], done)
+                to_required.append(value)
+                if waiting != head:
+                    waits.append(value)
         pending = []
+    unknown["no_retained_run"] += sum(head not in by_head for head in pending)
     concluded_runs = [run for run in runs if run.get("conclusion") in CONCLUDED]
     cancelled_runs = [run for run in runs if run.get("conclusion") == "cancelled"]
     return {"runs": len(runs), "heads": len(heads), "covered": covered, "missing": missing,
-            "superseded": len(cancelled_runs), "waits": waits, "trailing_uncovered": len(pending),
+            "superseded": len(cancelled_runs), "waits": waits, "to_required": to_required, "unknown": unknown,
+            "trailing_uncovered": len(pending),
             "concluded_job_min": sum(job_minutes(run["jobs"]) for run in concluded_runs),
             "cancelled_job_min": sum(job_minutes(run["jobs"]) for run in cancelled_runs)}
 
@@ -165,7 +179,10 @@ def compare(data, seeds=100, first_parent=None, workflow="platform-ci.yml", sinc
                            "missing_heads": seen["missing"], "superseded_runs": seen["superseded"],
                            "wait_p50": r2(nearest_rank(seen["waits"], 50)), "wait_p95": r2(nearest_rank(seen["waits"], 95)),
                            "wait_n": len(seen["waits"]), "job_min": round(seen["concluded_job_min"] + seen["cancelled_job_min"], 1),
-                           "cancelled_job_min": round(seen["cancelled_job_min"], 1)},
+                           "cancelled_job_min": round(seen["cancelled_job_min"], 1),
+                           "result_p50": r2(nearest_rank(seen["to_required"], 50)), "result_p95": r2(nearest_rank(seen["to_required"], 95)),
+                           "result_n": len(seen["to_required"]), "time_unknown": seen["unknown"],
+                           "trailing_uncovered": seen["trailing_uncovered"]},
               "draw_pool": {"runs": len(pool), "duration_p50": r2(nearest_rank([d for d, _ in pool], 50)),
                             "job_min_p50": r2(nearest_rank([j for _, j in pool], 50))},
               "simulated": {}}
@@ -192,7 +209,10 @@ def render(result):
     out = [f"Window {result['window'][0]} .. {result['window'][1]} (run ids {result['run_ids'][0]}..{result['run_ids'][1]})",
            f"Observed: {seen['covered']}/{seen['heads']} heads covered ({seen['coverage']}), {seen['superseded_runs']} superseded runs, "
            f"{len(seen['missing_heads'])} first-parent heads without a run; uncovered wait p50/p95 {seen['wait_p50']}/{seen['wait_p95']} "
-           f"(n={seen['wait_n']}); {seen['job_min']} job-min ({seen['cancelled_job_min']} cancelled)",
+           f"(n={seen['wait_n']}); push → first covering Required p50/p95 {seen['result_p50']}/{seen['result_p95']} (n={seen['result_n']}; "
+           f"time unknown: {seen['time_unknown']['no_retained_run']} without a retained run, {seen['time_unknown']['no_required_completion']} "
+           f"without a Required completion; {seen['trailing_uncovered']} uncovered after the last result); "
+           f"{seen['job_min']} job-min ({seen['cancelled_job_min']} cancelled)",
            f"Draw pool: {result['draw_pool']['runs']} concluded runs, duration p50 {result['draw_pool']['duration_p50']} min, "
            f"job-min p50 {result['draw_pool']['job_min_p50']}",
            "",

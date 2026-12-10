@@ -57,6 +57,37 @@ class ObservedTests(unittest.TestCase):
         self.assertEqual((seen["heads"], seen["covered"]), (4, 1))
         self.assertEqual(seen["waits"], [15.0, 13.0])  # c has no run time, so no wait
 
+    def test_heads_without_a_retained_run_have_no_time_and_are_counted(self):
+        runs = [run(1, "a", 0, "cancelled"), run(2, "c", 4, "success", required_at=14)]
+        seen = alt.observed(alt.push_runs(data(runs)), first_parent=["a", "b", "c", "d"])
+        # b sits between retained runs (no run kept); d is outside the sampled range and not a head.
+        self.assertEqual((seen["heads"], seen["covered"], seen["missing"]), (3, 1, ["b"]))
+        self.assertEqual(seen["to_required"], [14.0, 10.0])  # a and c; b has no creation time
+        self.assertEqual(seen["unknown"], {"no_retained_run": 1, "no_required_completion": 0})
+
+    def test_a_concluded_run_without_a_required_completion_covers_but_has_no_time(self):
+        skipped = run(2, "b", 3, "success", required_at=9)
+        skipped["jobs"][0]["conclusion"] = "skipped"
+        runs = [run(1, "a", 0, "cancelled"), skipped, run(3, "c", 10, "cancelled"), run(4, "d", 12, "failure", job_min=5)]
+        seen = alt.observed(alt.push_runs(data(runs)))
+        self.assertEqual((seen["heads"], seen["covered"]), (4, 2))
+        self.assertEqual((seen["to_required"], seen["waits"]), ([], []))
+        self.assertEqual(seen["unknown"], {"no_retained_run": 0, "no_required_completion": 4})
+
+    def test_runs_without_a_concluded_result_do_not_cover(self):
+        runs = [run(1, "a", 0, None), run(2, "b", 1, "startup_failure"), run(3, "c", 2, "skipped"),
+                run(4, "d", 3, "success", required_at=13)]
+        seen = alt.observed(alt.push_runs(data(runs)))
+        self.assertEqual((seen["covered"], seen["waits"]), (1, [13.0, 12.0, 11.0]))
+
+    def test_a_window_that_ends_before_the_covering_run_leaves_trailing_heads(self):
+        runs = [run(1, "a", 0, "success", required_at=10), run(2, "b", 20, "cancelled"), run(3, "c", 21, "cancelled"),
+                run(4, "d", 40, "success", required_at=50)]
+        full = alt.observed(alt.push_runs(data(runs)))
+        cut = alt.observed(alt.push_runs(data(runs), until=stamp(30)))
+        self.assertEqual((full["trailing_uncovered"], full["waits"]), (0, [30.0, 29.0]))
+        self.assertEqual((cut["heads"], cut["trailing_uncovered"], cut["waits"], cut["to_required"]), (3, 2, [], [10.0]))
+
     def test_window_filters(self):
         runs = [run(1, "a", 0, "cancelled"), run(2, "b", 10, "success", required_at=20), run(3, "c", 30, "success", required_at=40)]
         self.assertEqual([r["id"] for r in alt.push_runs(data(runs), since=stamp(10), until=stamp(30))], [2])
