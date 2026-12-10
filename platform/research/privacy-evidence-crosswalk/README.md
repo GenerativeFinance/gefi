@@ -48,7 +48,7 @@ no problems.
 | Row | Label (source on main) | Value | Counted by (Required check: file) | State |
 | --- | --- | --- | --- | --- |
 | L1 | API `privacyClaim`, `apps/api/src/index.ts:34` | unavailable | `typescript-api`: `index.test.ts` | counted |
-| L2 | API `accounting`, `index.ts:36-40` | `legacy_reservation_counter` / `not_established` | `typescript-api`: `index.test.ts` | counted |
+| L2 | API `accounting`, `index.ts:36-40` | `legacy_reservation_counter` / `not_established` | `typescript-api`: `index.test.ts`; `python-ci-tests`: `test_public_privacy_copy.py` (#1106) | counted |
 | L3 | `require_production_release()`, `gefi_privacy_accountant/__init__.py:170` | always raises | `python-privacy-accountant-tests`: `test_accountant.py` | counted |
 | L4 | Ledger `accountCurrent`, `apps/api/src/privacy-ledger.ts:44` | `blocked_sampler_unavailable` / `conditional_accounting_only` | `postgres-privacy`: `packages/db/tests/privacy-ledger.test.ts` | counted |
 | L5 | Mechanism output, `mechanism/mechanism.py:117` | `blocked_*` | `python-privacy-mechanism-tests`: `test_mechanism.py` | counted |
@@ -75,13 +75,12 @@ projection review fails with an error in `setUpClass`. It does not skip.
 
 ## Pending, not on main
 
-| PR | Head | Adds |
-| --- | --- | --- |
-| #1106 | `48add8a2` | `ci/tests/test_public_privacy_copy.py` (`python-ci-tests`) checks the legacy public pages and the federation email against the API's `LEGACY_ACCOUNTING` labels. This is new counted evidence for L2. |
-
-#1058, #1062 and #1080 have merged and are recorded above (M6, L11, L10). There
-are no recorded gaps left. When #1106 merges, the checker names it; move it into
-the tables above.
+None. #1106 merged (`06a07cf4`): `ci/tests/test_public_privacy_copy.py`
+(`python-ci-tests`, 7 tests) checks the legacy public pages and the federation
+email against the API's `LEGACY_ACCOUNTING` labels and is now a second counted
+evidence row for L2. #1058, #1062 and #1080 are recorded above (M6, L11, L10).
+There are no recorded gaps left. A new pending row is named by the checker once
+its file appears on main.
 
 ## Local evidence on main `7a6ce559`
 

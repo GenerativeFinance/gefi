@@ -50,9 +50,21 @@
             "status: \"legacy_reservation_counter\", differentialPrivacy: \"not_established\""
           ],
           "definedTests": 7
+        },
+        {
+          "check": "python-ci-tests",
+          "file": "ci/tests/test_public_privacy_copy.py",
+          "collectedBy": "ROOT / \"ci/tests\"",
+          "asserts": [
+            "self.assertEqual(api_labels(), {\"status\": \"legacy_reservation_counter\",",
+            "\"differentialPrivacy\": \"not_established\"})",
+            "def test_surfaces_state_differential_privacy_is_not_established(self):"
+          ],
+          "definedTests": 7
         }
       ],
-      "state": "counted"
+      "state": "counted",
+      "note": "#1106 (merge 06a07cf4) added the python-ci-tests check that the legacy public pages and the federation email match these two labels."
     },
     {
       "id": "L3",
@@ -443,13 +455,5 @@
       "note": "Landed with #1058 (merge ae0ee67f). The privacy ledger's restart phase is also counted now (POSTGRES_EXTRA_PHASES), asserted by test_runner.py test_privacy_restart_phase_is_counted_and_cannot_be_skipped."
     }
   ],
-  "pending": [
-    {
-      "pr": 1106,
-      "head": "48add8a2",
-      "what": "python-ci-tests test_public_privacy_copy.py: legacy public pages and the federation email checked against the API's LEGACY_ACCOUNTING labels (new counted evidence for L2)",
-      "file": "ci/tests/test_public_privacy_copy.py",
-      "absentOnMain": "LEGACY_ACCOUNTING"
-    }
-  ]
+  "pending": []
 }

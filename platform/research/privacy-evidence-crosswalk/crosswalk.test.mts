@@ -85,8 +85,12 @@ test("a row relabelled as a gap is reported, since no recorded gap remains", () 
   assert.deepEqual(verifyCopy(() => {}, regapped), ["recorded gaps changed: packages/schemas/src/index.ts"]);
 });
 
-test("pending rows are not yet on main, and each one is named when its change lands", () => {
-  assert.deepEqual(crosswalk.pending.map((p) => p.pr), [1106]);
-  assert.deepEqual(verifyCopy((root) => writeFileSync(join(root, "ci/tests/test_public_privacy_copy.py"), "# LEGACY_ACCOUNTING fixture\n")),
-    ["#1106 has landed: move it from pending into labels or missingBackends"]);
+test("a pending row is named when its change lands", () => {
+  // #1106 has merged and moved into L2, so no row is pending; a synthetic row keeps the landing check exercised.
+  assert.deepEqual(crosswalk.pending, []);
+  const withPending = structuredClone(crosswalk);
+  withPending.pending = [{ pr: 9999, file: "ci/tests/test_pending_fixture.py", absentOnMain: "NOT_YET_ON_MAIN" }];
+  assert.deepEqual(verifyCopy(() => {}, withPending), []);
+  assert.deepEqual(verifyCopy((root) => writeFileSync(join(root, "ci/tests/test_pending_fixture.py"), "# NOT_YET_ON_MAIN fixture\n"), withPending),
+    ["#9999 has landed: move it from pending into labels or missingBackends"]);
 });
