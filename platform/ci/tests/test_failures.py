@@ -615,5 +615,51 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertIn("SOURCE_SHA: ${{ github.sha }}", block)
 
 
+class TruncatedSummaryTests(unittest.TestCase):
+    """#967 task 19: when several lanes fail and their messages and reason lists are cut, the Required step summary still
+    opens with the first actionable error, the cut keeps each message's head, and no failing lane drops out of the list."""
+
+    IDENTITY = {"revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"}, "dirty": False}
+
+    def test_first_actionable_error_survives_message_and_reason_truncation(self):
+        import aggregate
+        from test_runner import passing_reports
+        reports = passing_reports(required_lanes("pr"))
+        head = "platform/apps/web/a.ts(3,5): TS2322 Type 'x' is not assignable"
+        typescript = reports["typescript"]
+        reasons = [failures.clip(f"compile_error:{head} #{index} " + "x" * 2000) for index in range(aggregate.FAILURE_REASONS_SHOWN + 5)]
+        for index, reason in enumerate(reasons):
+            typescript["checks"].append({"name": f"typescript-extra-{index:02}", "status": "failed", "reason": reason, "exit_code": 2, "counts": None})
+        typescript.update(status="failed", first_failure={"lane": "typescript", "check": "typescript-extra-00", "file": "platform/apps/web/a.ts",
+                                                          "line": 3, "message": failures.clip(head + " " + "y" * 2000)})
+        python = reports["python"]
+        python["checks"][0].update(status="failed", reason=failures.clip("test_failed:tests/test_x.py: " + "z" * 2000))
+        python.update(status="failed", first_failure={"lane": "python", "check": python["checks"][0]["name"], "message": "later lane"})
+        jobs = {lane: {"result": "failure" if lane in ("typescript", "python") else "success"} for lane in required_lanes("pr")}
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory)
+            for lane, report in reports.items():
+                (results / f"{lane}.json").write_text(json.dumps(report))
+            with patch.object(run, "RESULTS", results), patch.object(aggregate, "RESULTS", results), \
+                    patch.object(aggregate, "identity", return_value=dict(self.IDENTITY)), patch("builtins.print"), \
+                    patch.dict(os.environ, {"GITHUB_SHA": "candidate", "CI_VALIDATION_TIER": "pr", "CI_JOB_RESULTS": json.dumps(jobs),
+                                            "GITHUB_STEP_SUMMARY": str(results / "step.md")}):
+                code = aggregate.main()
+            summary = (results / "step.md").read_text().splitlines()
+            required = json.loads((results / "required.json").read_text())
+        self.assertEqual(code, 1)
+        first = next(line for line in summary if line.startswith("**First failure:**"))
+        self.assertLess(summary.index(first), min(index for index, line in enumerate(summary) if line.startswith("- ")))
+        self.assertTrue(first.startswith(f"**First failure:** typescript / typescript-extra-00 at platform/apps/web/a.ts:3: {head}"), first)
+        self.assertLessEqual(len(required["first_failure"]["message"]), failures.MESSAGE_LIMIT)
+        entry = next(check for check in required["checks"] if check["name"] == "typescript")
+        self.assertEqual(len(entry["failure_reasons"]), aggregate.FAILURE_REASONS_SHOWN)
+        self.assertEqual(entry["failure_reasons"][0], reasons[0])
+        self.assertTrue(all(reason.startswith(f"compile_error:{head}") for reason in entry["failure_reasons"]))
+        listed = [line for line in summary if line.startswith("- ")]
+        self.assertTrue(any(line.startswith("- typescript: failed") for line in listed))
+        self.assertTrue(any(line.startswith("- python: failed") for line in listed))
+
+
 if __name__ == "__main__":
     unittest.main()
