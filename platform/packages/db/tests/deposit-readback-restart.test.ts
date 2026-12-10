@@ -11,7 +11,10 @@ import { postgresRepository } from "../src/repository.js";
 // deposit-retention-evidence.test.ts retains two cohorts of the grouped
 // retention version, one balance forecast and one crossed upload, removes the
 // analyst's membership and hands the identities over. scripts/test-deposit-evidence.sh
-// then restarts the database server and runs this file in a fresh process.
+// then restarts the database server and runs this file in a fresh process. It
+// also runs this file against a pg_dump/pg_restore copy taken after the write
+// phase (gefi_deposit_evidence_restored_test), so the restored database must
+// return the same identities, receipts and artifact digests (#195, queue 02-073).
 const database = process.env.TEST_DEPOSIT_EVIDENCE_URL;
 const handoff = process.env.TEST_DEPOSIT_RESTART_EVIDENCE;
 const retention = "deposit-retention-grouped-1_0_0", behaviour = "deposit-behavior-1_0_0";
@@ -31,7 +34,7 @@ describe("GF-M83 deposit readback after a database restart", () => {
 
   if (database && handoff) it("returns the selected retained version, cohort and receipt and refuses stale or mismatched reads", async () => {
     const url = new URL(database);
-    if (url.hostname !== "127.0.0.1" || url.pathname !== "/gefi_deposit_evidence_test") {
+    if (url.hostname !== "127.0.0.1" || !["/gefi_deposit_evidence_test", "/gefi_deposit_evidence_restored_test"].includes(url.pathname)) {
       throw new Error("Use an isolated loopback deposit evidence database");
     }
     const written = JSON.parse(readFileSync(handoff, "utf8"));

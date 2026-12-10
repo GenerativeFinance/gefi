@@ -68,6 +68,7 @@ POSTGRES_FIXTURES = {
     "test-deposit-evidence.sh": {
         "postgres-deposit-evidence": "tests/deposit-retention-evidence.test.ts",
         "postgres-deposit-readback-restart": "tests/deposit-readback-restart.test.ts",
+        "postgres-deposit-readback-restored": "tests/deposit-readback-restart.test.ts",
     },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
