@@ -37,17 +37,18 @@ const request = { modelId: model, modelVersion: 1, input: worked.input, proofReq
 const database = process.env.TEST_RUNWAY_DATABASE_URL;
 const reader = process.env.TEST_RUNWAY_PHASE === "read";
 
+function verifyPinnedContract() {
+  const declaration = readFileSync(join(root, "services/quant-engine/declarations/runway-1.0.0.json"));
+  expect(hash(declaration)).toBe("2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915");
+  expect(worked.observed).toMatchObject({ model: "GF-M38", modelVersion: "runway-1.0.0",
+    experimentStatus: "not_run", alertDeliveryStatus: "not_measured",
+    projection: { currency: "USD", minorDigits: 2 } });
+}
+
 if (!database) {
-  it("preserves the pinned public GF-M38 calculation and worker contract", () => {
-    const declaration = readFileSync(join(root, "services/quant-engine/declarations/runway-1.0.0.json"));
-    expect(hash(declaration)).toBe("2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915");
-    expect(worked.observed).toMatchObject({ model: "GF-M38", modelVersion: "runway-1.0.0",
-      experimentStatus: "not_run", alertDeliveryStatus: "not_measured",
-      projection: { currency: "USD", minorDigits: 2 } });
-  });
+  it("preserves the pinned public GF-M38 calculation and worker contract", verifyPinnedContract);
 } else {
-  it(reader ? "reads the exact runway receipt in a fresh API process and enforces current grants"
-    : "runs the pinned producer with current activation and persists a new scoped runway receipt", async () => {
+  const runFixture = async () => {
     const evidencePath = process.env.TEST_RUNWAY_EVIDENCE;
     if (!evidencePath || !process.env.TEST_RUNWAY_PYTHON) {
       throw new Error("TEST_RUNWAY_EVIDENCE and TEST_RUNWAY_PYTHON are required for the live fixture");
@@ -112,6 +113,7 @@ if (!database) {
         }, null, 2) + "\n");
         return;
       }
+      verifyPinnedContract();
       await migrate(drizzle(sql), { migrationsFolder: join(root, "packages/db/drizzle") });
       await sql`insert into organizations(id,name,slug) values (${org},'Runway execution','runway-execution')`;
       await sql`insert into users(id,email,display_name,identity_subject) values (${user},'runway-owner@example.test','Owner',${subject})`;
@@ -187,5 +189,9 @@ if (!database) {
     } finally {
       await Promise.all([repo.close(), sql.end()]);
     }
-  }, 60_000);
+  };
+
+  // Both phase receipts must collect the same tests, with each body run once.
+  it.skipIf(reader)("runs the pinned producer with current activation and persists a new scoped runway receipt", runFixture, 60_000);
+  it.skipIf(!reader)("reads the exact runway receipt in a fresh API process and enforces current grants", runFixture, 60_000);
 }

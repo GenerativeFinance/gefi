@@ -8,19 +8,19 @@ maturity: Beta
 federated: false
 price: 199
 jurisdictions: [US, UK, EU]
-lead: Moving-average crossover and breakout trend signals with a live equity curve and per-instrument signal strength. Signals only — GeFi does not place or route orders.
+lead: Moving-average crossover and prior-channel breakout trend signals with lagged exposure and per-instrument signal strength. Research signals only — GeFi does not place or route orders.
 metrics:
-  - { label: "Realistic Sharpe",  value: "0.5 – 1.0" }
-  - { label: "Signal decay",      value: "Monitored" }
-  - { label: "Crowding",          value: "Flagged" }
-  - { label: "Execution",         value: "Yours, not ours" }
+  - { label: "GF-M51 experiment", value: "Not run" }
+  - { label: "Signal timing", value: "Closed bar + lag" }
+  - { label: "Cost model", value: "Turnover sensitivity" }
+  - { label: "Execution", value: "Subscriber-controlled" }
 analytics: true
 demo:
   output: curve
   cta: Generate signals
-  lead: Move the lookback and the equity curve redraws. Note how much the result depends on a parameter with no theoretically correct value.
-  series_label: Equity curve
-  chart_label: Hypothetical equity curve — simulated
+  lead: Synthetic illustration only. Changing the lookback demonstrates parameter sensitivity; it is not a market-data backtest or a measured GeFi result.
+  series_label: Research equity illustration
+  chart_label: Hypothetical equity curve — synthetic
   x_labels: [Start, Latest]
   fields:
     - name: universe
@@ -49,56 +49,42 @@ demo:
       unit: "%"
 ---
 
-> **Hypothetical performance.** Every backtest, Sharpe ratio, equity curve, and
-> return figure on this page is **simulated and hypothetical**. Simulated
-> results do not reflect actual trading, carry no guarantee, and are **not
-> indicative of future returns**. Hypothetical results benefit from hindsight
-> and do not account for execution costs, slippage, or the discipline required
-> to follow a system through drawdown.
+> **Research status — not market-validated.** The GF-M51 deterministic numerical reference implementation has unit-tested timing, roll accounting and cost mechanics, but no authorized historical market-data experiment has run. No GeFi Sharpe ratio, return, signal accuracy or predictive edge has been established. The chart below is synthetic/hypothetical, not an observed strategy result.
+
+> **Hypothetical performance.** Simulated results do not reflect actual trading, carry no guarantee, and are not indicative of future returns. Hypothetical results benefit from hindsight and may not account for all execution costs, slippage, liquidity constraints or the discipline required to follow a system through drawdown.
 
 ## Signals only
 
-This model produces **signals for the subscriber's own execution**. GeFi does
-not place orders, route orders, hold client assets, or exercise discretion over
-any account. What you do with a signal is entirely yours.
+This model produces research signals for the subscriber's own execution. GeFi does not place orders, route orders, hold client assets or exercise discretion over any account. Any action taken in response to a signal is the subscriber's responsibility.
 
 ## What it does
 
-Takes an instrument or universe and returns **moving-average crossover and
-breakout trend signals**, with a live equity curve, a **signal-strength gauge**
-per instrument, and a lookback slider.
+GF-M51 evaluates three directional rule families on completed price bars: moving-average crossover, time-series momentum and prior-channel breakout. It calculates signals using information available through the closed bar, then applies a declared execution lag before accounting for next-interval exposure. The numerical engine supports unit long/short or long-only exposure, a declared linear turnover-cost assumption, a same-cost buy-and-hold baseline, descriptive parameter sensitivity and optional walk-forward folds.
 
-## The honest Sharpe range is 0.5 – 1.0
+The current implementation is deterministic research code, not a trained AI/ML forecasting model. It does not connect to a live market feed, produce a calibrated probability, size positions to a volatility target or execute trades.
 
-That range is published deliberately. Trend following is a real and durable
-premium with decades of evidence behind it, and it produces **modest**
-risk-adjusted returns punctuated by long, deep drawdowns.
+## Why it works — and when it does not
 
-Any presentation of trend following with a Sharpe above roughly 1.0 is almost
-certainly overfitted, ignoring costs, or backtested on a period selected after
-the fact. Publishing the realistic range is more useful than publishing an
-impressive one, because a subscriber who expects 2.0 abandons the system during
-the drawdown that a 0.7 strategy inevitably delivers — and abandoning it in
-drawdown is how trend followers lose money.
+Trend-following research studies report time-series momentum across historical futures and forward markets. Moskowitz, Ooi and Pedersen (2012) document persistence in returns over approximately one to twelve months in their sample, with partial reversal at longer horizons. Hurst, Ooi and Pedersen (2017) extend a reconstructed trend study to 1880 and report positive average returns by decade in their constructed historical sample. These results motivate research; they do not validate GeFi's implementation, current markets or future returns.
 
-## The lookback slider is a warning as much as a feature
+Trend systems can suffer repeated whipsaws in range-bound markets, react slowly to turning points, and endure long periods of relative underperformance. Futures rolls, spreads, market impact, financing, borrow and capacity can materially change net outcomes. Historical crisis-period diversification is conditional, not guaranteed crash protection.
 
-There is no theoretically correct lookback. Moving the slider changes the
-equity curve substantially, and picking the window that produces the best
-backtest is the textbook overfit.
+## Parameter sensitivity is a warning, not an optimisation promise
 
-Making it interactive shows how much of any backtest is parameter selection.
-The right use is to check that a strategy works across a *range* of lookbacks;
-a strategy that only works at 120 days and fails at 100 and 140 has found noise.
+There is no universally correct lookback. Moving the lookback changes the signal and the synthetic curve. Selecting the window that looks best on the same history is a standard route to backtest overfitting. Use sensitivity to inspect behaviour across a range, not to cherry-pick an attractive result. The numerical engine labels in-sample sensitivity as descriptive and retains losing walk-forward folds.
 
-## Decay and crowding
+## Research and methods
 
-Signal decay is monitored as **Sharpe drift against the backtest baseline** per
-instrument class. The **crowding indicator** flags when many subscribers run
-correlated parameter sets on the same universe — a crowded trend signal has
-worse fills and sharper reversals, and that is a cost borne by the people
-running it.
+The [GF-M51 research dossier](../platform/docs/financial/trend-following-engine-research.md) reviews the academic evidence, rule definitions, mathematics, timing, implementation contract, roll handling, costs, risks, data requirements, validation design and acceptance gates. The [numerical handoff](../platform/services/quant-engine/TREND-FOLLOWING-HANDOFF.md) documents the tested reference implementation and explicitly records that the market-data experiment has not run.
 
-## Pricing
+### Data and statistical status
 
-**Pro** plan and above, at $199/month.
+No connected authorized market dataset is available for GF-M51. There is therefore no defensible GeFi performance estimate, regime result, selected parameter, market Sharpe, signal decay statistic or crowding measurement. The numerical tests establish mechanical properties only. A future study must use point-in-time universe membership, licensed data, explicit futures roll treatment, chronological train/validation/test splits, realistic execution costs, all-trial logging and a preregistered baseline. An untouched final test and the repository's research-admission process are required before empirical acceptance.
+
+## Pricing and availability
+
+The catalogue lists this model at $199/month. That catalogue price is not a statement that a validated live market-data signal service is available. GF-M51 remains a research implementation with its experiment status set to `not_run`.
+
+---
+
+*Research documentation only. Not investment advice, an offer, a performance advertisement or a recommendation to buy or sell any financial instrument. Past performance does not guarantee future results.*

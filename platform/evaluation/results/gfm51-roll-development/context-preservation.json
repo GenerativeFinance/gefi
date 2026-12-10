@@ -1,0 +1,25 @@
+{
+  "scope": "retained bytes only; no study import/generation/scoring",
+  "pr": 803,
+  "head": "026e15d13fa874d4865dfb2573afcc9bae686654",
+  "checks": [
+    {
+      "path": "platform/evaluation/protocols/gfm51-trend-following-v1.json",
+      "expected": "e211a4030183334c9aae7ddd0ab3393d967306d52b46dca0331f2bc5128c161e",
+      "observed": "e211a4030183334c9aae7ddd0ab3393d967306d52b46dca0331f2bc5128c161e",
+      "matches": true
+    },
+    {
+      "path": "platform/evaluation/results/gfm51-trend-following/development-attempt-1.json",
+      "expected": "9bd0e86861bebff81f3c248b93af6481592d0a894c76130b830a584b4c680279",
+      "observed": "9bd0e86861bebff81f3c248b93af6481592d0a894c76130b830a584b4c680279",
+      "matches": true
+    },
+    {
+      "path": "platform/evaluation/results/gfm51-trend-following/final-attempt-1.json",
+      "expected": "21243cceb3db70c443bcb0d124bbf7c45dac4d61f33286588092d3c88ecd7258",
+      "observed": "21243cceb3db70c443bcb0d124bbf7c45dac4d61f33286588092d3c88ecd7258",
+      "matches": true
+    }
+  ]
+}

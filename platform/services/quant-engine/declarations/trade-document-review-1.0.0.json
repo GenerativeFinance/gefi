@@ -1,0 +1,423 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-trade-finance-doc-ai",
+  "experimentId": "GF-M13",
+  "issue": 126,
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/trade_document_review.py",
+    "sha256": "2792f51d0ebe87097b58514c6f3731e51431178023bc1978543bcfe0c1e3c6f2",
+    "version": "trade-document-review-1.0.0",
+    "modelVersionId": "trade-document-review-1_0_0",
+    "module": "gefi_quant.trade_document_review",
+    "entry": "gefi_quant.trade_document_review.review_documents",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/latency_probe.py",
+        "sha256": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_bundle.py",
+        "sha256": "c273b04057d188885b520615fbf98c4a2851bce893ac23c11f5ef286a1b19689"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_ocr.py",
+        "sha256": "c48af86708cfeca0873ddfb7e82c8d876045455f91f520e75314d16b336daf3e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_ocr_recovery.py",
+        "sha256": "dbc490c43461cdd4144d00283fbca770c760c63bf39ba9ab623b9de39026a8ea"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_presentation.py",
+        "sha256": "f44421e3faf3303d5d0492eb8b0fbb6f66a62720db8c08eefa3789a75ba59cb6"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/trade_doc_recon.py",
+        "sha256": "246503bb28185a6d2e2162030ac53611960001d1f0d209924c38e3d68f992e45"
+      }
+    ]
+  },
+  "capability": "deterministic",
+  "operationScope": "single_shipment_caller_supplied_ocr_review_draft",
+  "units": {
+    "money": "Exact integer minor units of declared ISO currency; no FX or rounding of excess precision.",
+    "quantity": "Exact declared unit conversion.",
+    "dates": "ISO dates; contract and explicit calendar policy.",
+    "confidence": "Exact source score versus declared threshold; compatibility floor for legacy consumer.",
+    "coordinates": "Normalized page bbox; existing mapper eight-place rounding."
+  },
+  "horizon": {
+    "scope": "One LC and one shipment, up to one of each four supported types,32 pages per document;2MiB input."
+  },
+  "rounding": {
+    "money": "No rounding of input excess precision; exact inherited arithmetic.",
+    "confidence": "Source confidence gates before display;12-place conservative projection."
+  },
+  "missingValues": {
+    "fields": "Missing/ambiguous/conflicted-page/low-confidence inputs withheld from arithmetic and retained for review.",
+    "dates": "Unsupported formats/calendar coverage require review."
+  },
+  "permittedUse": [
+    "Research and private human review of permitted OCR observations."
+  ],
+  "limitations": [
+    "Consumes OCR observations; no OCR engine or new OCR accuracy is measured.",
+    "One shipment; at most one document per supported type. No prior drawings are tracked.",
+    "Page/image identities are declared metadata; source permission and byte verification belong to the service boundary.",
+    "Rule citations are configured rules, not legal findings, sanctions screening or goods classification.",
+    "Draft discrepancies require human resolution; no operational export approval is recorded."
+  ],
+  "evidence": {
+    "productAvailability": "planned",
+    "revised": {
+      "experimentStatus": "not_run"
+    },
+    "historical": {
+      "path": "evaluation/results/gfm13-synthetic-full-page-ocr/attempt-1.json",
+      "sha256": "c92306832f09b9d86d906d495570b94a53fe9b5d8fe2273e200763e7ef558a8e",
+      "scope": "Original Vision engine/mapper only; no new OCR measurement."
+    }
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "bundleId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "informationCutoff": {
+        "type": "string",
+        "format": "date"
+      },
+      "minConfidence": {
+        "type": "string",
+        "pattern": "^(0|1)(\\.[0-9]{1,12})?$"
+      },
+      "normalization": {
+        "type": "object",
+        "properties": {
+          "currencyMinorDigits": {
+            "type": "object"
+          },
+          "quantityUnits": {
+            "type": "object"
+          },
+          "partySuffixes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 50
+          },
+          "requiredDocuments": {
+            "type": "object"
+          },
+          "ruleSet": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "currencyMinorDigits",
+          "quantityUnits",
+          "partySuffixes",
+          "requiredDocuments",
+          "ruleSet"
+        ],
+        "additionalProperties": false
+      },
+      "integrity": {
+        "type": "object",
+        "properties": {
+          "transliterationTable": {
+            "type": "object"
+          },
+          "screeningRegistry": {
+            "type": "object"
+          },
+          "screeningReferences": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 100
+          },
+          "partyChecks": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "transliterationTable",
+          "screeningRegistry",
+          "screeningReferences",
+          "partyChecks"
+        ],
+        "additionalProperties": false
+      },
+      "presentation": {
+        "type": "object",
+        "properties": {
+          "calendar": {
+            "type": "object"
+          },
+          "credit": {
+            "type": "object"
+          },
+          "ruleSet": {
+            "type": "object"
+          },
+          "requiredPerShipment": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "calendar",
+          "credit",
+          "ruleSet",
+          "requiredPerShipment"
+        ],
+        "additionalProperties": false
+      },
+      "documents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "documentId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "documentType": {
+              "enum": [
+                "commercial_invoice",
+                "bill_of_lading",
+                "letter_of_credit",
+                "inspection_certificate"
+              ]
+            },
+            "receivedDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "artifactSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "pageManifest": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "maxItems": 32
+            },
+            "labels": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "amount",
+                  "applicant",
+                  "beneficiary",
+                  "shipper",
+                  "consignee",
+                  "notifyParty",
+                  "quantity",
+                  "invoiceDate",
+                  "shipmentDate",
+                  "latestShipmentDate",
+                  "expiryDate",
+                  "inspectionDate",
+                  "portOfLoading",
+                  "portOfDischarge",
+                  "lcNumber",
+                  "invoiceNumber",
+                  "blNumber"
+                ]
+              },
+              "minProperties": 1,
+              "maxProperties": 17
+            },
+            "pages": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[0-9a-f]{64}$"
+                  },
+                  "lines": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "line": {
+                          "type": "string",
+                          "maxLength": 8192
+                        },
+                        "confidence": {
+                          "type": [
+                            "string",
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "valueBox": {}
+                      },
+                      "required": [
+                        "line"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 1000
+                  }
+                },
+                "required": [
+                  "sha256",
+                  "lines"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 32
+            }
+          },
+          "required": [
+            "documentId",
+            "documentType",
+            "receivedDate",
+            "artifactSha256",
+            "pageManifest",
+            "labels",
+            "pages"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 4
+      }
+    },
+    "required": [
+      "bundleId",
+      "informationCutoff",
+      "minConfidence",
+      "normalization",
+      "integrity",
+      "presentation",
+      "documents"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "const": "GF-M13"
+      },
+      "modelVersion": {
+        "const": "trade-document-review-1.0.0"
+      },
+      "configurationSha256": {
+        "type": "string"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "documentStatus": {
+        "enum": [
+          "review_required",
+          "no_discrepancy_detected"
+        ]
+      },
+      "reviewState": {
+        "const": "draft"
+      },
+      "exportApproval": {
+        "const": "not_recorded"
+      },
+      "ocrExecution": {
+        "const": "not_run"
+      },
+      "sourceIdentity": {
+        "const": "caller_declared_ocr_and_page_metadata"
+      },
+      "withheldAfterCutoff": {
+        "type": "array",
+        "items": {},
+        "maxItems": 1000
+      },
+      "fieldEvidence": {
+        "type": "array",
+        "items": {},
+        "maxItems": 1000
+      },
+      "unresolvedFields": {
+        "type": "array",
+        "items": {},
+        "maxItems": 1000
+      },
+      "findings": {
+        "type": "array",
+        "items": {},
+        "maxItems": 1000
+      },
+      "pageIntegrity": {
+        "type": "object"
+      },
+      "reconciliation": {
+        "type": "object"
+      },
+      "presentation": {
+        "type": "object"
+      },
+      "componentVersions": {
+        "type": "array",
+        "items": {},
+        "maxItems": 1000
+      },
+      "limitations": {
+        "type": "array",
+        "items": {},
+        "maxItems": 1000
+      }
+    },
+    "required": [
+      "model",
+      "modelVersion",
+      "configurationSha256",
+      "experimentStatus",
+      "documentStatus",
+      "reviewState",
+      "exportApproval",
+      "ocrExecution",
+      "sourceIdentity",
+      "withheldAfterCutoff",
+      "fieldEvidence",
+      "unresolvedFields",
+      "findings",
+      "pageIntegrity",
+      "reconciliation",
+      "presentation",
+      "componentVersions",
+      "limitations"
+    ],
+    "additionalProperties": false
+  }
+}

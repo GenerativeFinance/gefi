@@ -1,0 +1,62 @@
+
+> @gefi/db@0.1.0 test /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-156-project-run-evidence-20261209/platform/packages/db
+> vitest run tests/renewable-run-boundary.test.ts
+
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-156-project-run-evidence-20261209/platform/packages/db
+
+stdout | tests/renewable-run-boundary.test.ts > records exact authorized project-route refusals without minting a renewable attempt or receipt
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42622',
+  message: 'identifier "domain_cash_review_decisions_organization_id_organizations_id_fk" will be truncated to "domain_cash_review_decisions_organization_id_organizations_id_f"',
+  file: 'scansup.c',
+  line: '102',
+  routine: 'truncate_identifier'
+}
+
+stdout | tests/renewable-run-boundary.test.ts > records exact authorized project-route refusals without minting a renewable attempt or receipt
+{
+  severity_local: 'NOTICE',
+  severity: 'NOTICE',
+  code: '42622',
+  message: 'identifier "domain_model_activation_revocations_organization_id_organizations_id_fk" will be truncated to "domain_model_activation_revocations_organization_id_organizatio"',
+  file: 'scansup.c',
+  line: '102',
+  routine: 'truncate_identifier'
+}
+
+ ❯ tests/renewable-run-boundary.test.ts (3 tests | 1 failed) 467ms
+   × records exact authorized project-route refusals without minting a renewable attempt or receipt 459ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/renewable-run-boundary.test.ts > records exact authorized project-route refusals without minting a renewable attempt or receipt
+AssertionError: expected 404 to be 403 // Object.is equality
+
+- Expected
++ Received
+
+- 403
++ 404
+
+ ❯ tests/renewable-run-boundary.test.ts:166:28
+    164|     const revoked = await post("revoked-run-permission", body);
+    165|     // The shared authorize() error is handled by the existing API err…
+    166|     expect(revoked.status).toBe(403);
+       |                            ^
+    167|     const after = await counts();
+    168|     expect(after).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 2 passed (3)
+   Start at  02:14:51
+   Duration  1.24s (transform 328ms, setup 0ms, import 689ms, tests 467ms, environment 0ms)
+
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-156-project-run-evidence-20261209/platform/packages/db:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gefi/db@0.1.0 test: `vitest run tests/renewable-run-boundary.test.ts`
+Exit status 1

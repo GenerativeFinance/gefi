@@ -1,6 +1,9 @@
 /** Independent teaching examples, never observations of DATASETS or a control-API round. */
 export type ExampleConfig = Readonly<{ quorum: 3 | 4; aggregation: "fedavg" | "secure"; proof: boolean }>;
 export const EXAMPLE_CONFIG: ExampleConfig = { quorum: 3, aggregation: "fedavg", proof: false };
+export const EXAMPLE_BINDING = Object.freeze({
+  runId: "SIM-FED-03", modelVersion: "MDL-0012 v0.5", configuration: "C-12", policyVersion: "SIM-AGR-FED-03 v2",
+});
 export const EXAMPLE_MEMBERS = [
   { name: "Harbor", version: "SIM-HARBOR@1" },
   { name: "Fjord", version: "SIM-FJORD@1" },
@@ -23,13 +26,13 @@ export const EXAMPLE_STATES = [
 export type ExampleState = typeof EXAMPLE_STATES[number];
 export type Lane = Readonly<{ name: string; status: string }>;
 export type ExampleFrame = Readonly<{
-  id: string; state: ExampleState; title: string; rounds: number; ready: number | null;
+  id: string; binding: typeof EXAMPLE_BINDING; state: ExampleState; title: string; rounds: number; ready: number | null;
   consequence: string; recovery: string; lanes: readonly Lane[];
 }>;
 
 const details: Record<ExampleState, { title: string; rounds: number; ready: number | null; consequence: string; recovery: string; training: string; aggregation: string; evaluation: string }> = {
   training: { title: "Training in progress", rounds: 7, ready: 4, training: "Round 8: 4 contributions pending", aggregation: "Waiting for round 8 contributions", evaluation: "Not run", consequence: "7 of 10 planned rounds aggregated in this fixed story. Pending contribution counts and losses are unknown, not zero.", recovery: "Inspect the dropout or failure examples. There is no timer or background execution." },
-  dropout: { title: "Participant dropout", rounds: 7, ready: 3, training: "Round 8 paused: Meridian offline", aggregation: "Round 8 not aggregated", evaluation: "Not run", consequence: "Harbor, Fjord and Lakeside remain; Meridian has no current contribution. A quorum of 3 can continue; a quorum of 4 cannot.", recovery: "Preview continuation only when quorum holds, or create a separate retry example from the round-4 checkpoint." },
+  dropout: { title: "Participant dropout", rounds: 7, ready: 3, training: "Round 8 paused: Meridian offline", aggregation: "Round 8 not aggregated", evaluation: "Not run", consequence: "Harbor, Fjord and Lakeside remain; Meridian has no current contribution. A quorum of 3 can continue; a quorum of 4 cannot.", recovery: "Preview restoring Meridian, continuing when quorum holds, or retrying from the round-4 checkpoint." },
   quorum: { title: "Quorum failure", rounds: 7, ready: 2, training: "Harbor and Fjord available; 2 participants offline", aggregation: "Round 8 discarded: no accepted aggregate", evaluation: "Not run", consequence: "2 participants cannot meet either supported quorum. Earlier 7 rounds remain in the original story.", recovery: "A custodian and operator must restore eligibility. The retry example assumes rechecked metadata; it does not reconnect anyone." },
   stalled: { title: "Stalled round", rounds: 7, ready: 3, training: "Round 8: contributions late", aggregation: "Waiting; no completed round 8", evaluation: "Not run", consequence: "A fixed stalled-status illustration, not a measured 45-minute timeout. Elapsed time and remaining duration are unknown.", recovery: "If quorum holds, preview continuing this attempt. A live retry requires an owner service response." },
   partial: { title: "Partial aggregate", rounds: 7, ready: 2, training: "2 of 4 contributions received in the story", aggregation: "Partial update not accepted: quorum unmet", evaluation: "Not run", consequence: "A partial update is not an accepted model version. No metric, downloadable artifact or verification receipt is created.", recovery: "Inspect participant eligibility, then preview a new attempt. The original partial story is retained unchanged." },
@@ -44,7 +47,7 @@ const details: Record<ExampleState, { title: string; rounds: number; ready: numb
 export function exampleFrame(state: ExampleState): ExampleFrame {
   const row = details[state];
   return {
-    id: `SIM-FED-03-${state.toUpperCase()}`, state, title: row.title, rounds: row.rounds, ready: row.ready,
+    id: `${EXAMPLE_BINDING.runId}-${state.toUpperCase()}`, binding: EXAMPLE_BINDING, state, title: row.title, rounds: row.rounds, ready: row.ready,
     consequence: row.consequence, recovery: row.recovery,
     lanes: [
       { name: "Local training", status: row.training }, { name: "Aggregation", status: row.aggregation },
@@ -54,10 +57,30 @@ export function exampleFrame(state: ExampleState): ExampleFrame {
   };
 }
 
-export type ExampleTransition = Readonly<{ source: ExampleFrame; result: ExampleFrame; config: ExampleConfig; kind: "continue" | "retry" | "refresh"; checkpoint: number | null }>;
+function restoredDropoutFrame(): ExampleFrame {
+  const source = exampleFrame("dropout");
+  return {
+    ...source,
+    title: "Meridian restored (fixture)",
+    ready: 4,
+    consequence: "Meridian is available in this fixture. The original attempt is still paused at round 8, with 7 story rounds aggregated.",
+    recovery: "Preview retry from the round-4 checkpoint.",
+    lanes: source.lanes.map((lane) => lane.name === "Local training"
+      ? { ...lane, status: "Meridian available in the fixture; round 8 remains paused" }
+      : lane),
+  };
+}
+
+export type ExampleTransition = Readonly<{ source: ExampleFrame; result: ExampleFrame; config: ExampleConfig; kind: "continue" | "restore" | "retry" | "refresh"; checkpoint: number | null }>;
 export function transitionExample(source: ExampleFrame, config: ExampleConfig, kind: ExampleTransition["kind"], sequence: number): ExampleTransition | null {
   if (exampleConfigErrors(config).length || !Number.isSafeInteger(sequence) || sequence < 1 || sequence > 50) return null;
-  if (!EXAMPLE_STATES.includes(source.state) || JSON.stringify(source) !== JSON.stringify(exampleFrame(source.state))) return null;
+  if (!EXAMPLE_STATES.includes(source.state)) return null;
+  const restored = kind === "retry" && source.state === "dropout" && JSON.stringify(source) === JSON.stringify(restoredDropoutFrame());
+  if (JSON.stringify(source) !== JSON.stringify(exampleFrame(source.state)) && !restored) return null;
+  if (kind === "restore") {
+    if (source.state !== "dropout") return null;
+    return { source, config: { ...config }, kind, checkpoint: null, result: restoredDropoutFrame() };
+  }
   if (kind === "continue") {
     if (!["dropout", "stalled"].includes(source.state) || source.ready === null || source.ready < config.quorum) return null;
     return { source, config: { ...config }, kind, checkpoint: null,
@@ -71,7 +94,8 @@ export function transitionExample(source: ExampleFrame, config: ExampleConfig, k
   }
   if (!["dropout", "quorum", "stalled", "partial", "aggregation_failed", "canceled"].includes(source.state)) return null;
   return { source, config: { ...config }, kind, checkpoint: 4,
-    result: { ...exampleFrame("training"), id: `SIM-FED-03-RETRY-${sequence}`, rounds: 4, ready: 4, title: "New-attempt retry preview",
-      consequence: "New attempt queued after a hypothetical roster recheck. Starts from round-4 checkpoint; no round-5 output yet.",
+    result: { ...exampleFrame("training"), id: `${source.binding.runId}-RETRY-${sequence}`, rounds: 4, ready: 4, title: "New-attempt retry preview",
+      consequence: restored ? "New attempt queued after the simulated restore. The round-4 checkpoint is retained; round 5 has no output yet."
+        : "New attempt queued after a hypothetical roster recheck. Starts from round-4 checkpoint; no round-5 output yet.",
       lanes: [{ name: "Local training", status: "Round 5 queued; contributions unknown" }, { name: "Aggregation", status: "Round 5 not aggregated" }, { name: "Verification", status: "Not integrated for this classifier workload" }, { name: "Evaluation", status: "Not run" }] } };
 }

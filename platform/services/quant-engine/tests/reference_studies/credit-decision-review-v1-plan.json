@@ -1,0 +1,91 @@
+{
+  "baseline": "Exact rational feature products and independent 70-digit Decimal logistic/half-even posting, plus hand identities, sigmoid(0)=.5, monotonic boundary decisions. Reasons are positive coefficient*(observed-reference), descending then name, capped4; full reconciliation includes baseline and favorable/undisplayed terms.",
+  "controls": [
+    "substituted PD/logOdds/loss",
+    "producer and scorecard version",
+    "configuration/applicant/lender/date/horizon identity",
+    "missing field relabelled observed",
+    "invented observation timestamp",
+    "required-missing erasure",
+    "escalation erasure",
+    "grey-band candidate substitution",
+    "reviewer gate removed",
+    "reason order/count/feature/contribution substitution",
+    "unknown approval flag"
+  ],
+  "id": "credit-decision-review-v1",
+  "informationCutoff": "Only committed synthetic cases and existing retained artifacts; no new label or institutional observations.",
+  "issue": 119,
+  "kind": "deterministic_reason_fidelity_not_new_cohort_or_holdout_evaluation",
+  "limitations": [
+    "Synthetic conformance, not a new empirical credit/calibration result; archived final remains inconclusive.",
+    "Positive log-odds contributions relative to supplied references are not causal effects, SHAP or a legal adverse-action notice.",
+    "Caller-supplied observations are not independently verified; reviewers, current source rights and authorized run/receipt binding remain service gates.",
+    "Optional whole-null is outside this accepted omission-only review profile; do not duplicate #758 normalization.",
+    "No individual PD interval is supplied by this score profile; absence is not zero uncertainty."
+  ],
+  "limits": "Accepted at-most30-feature profile, 1MiB local JSON check,120s focused subprocess timeout; observed parent wall/RSS only; cost unavailable.",
+  "metrics": {
+    "acceptedReviews": {
+      "operator": "eq",
+      "threshold": 16,
+      "unit": "cases"
+    },
+    "acceptedSubstitutions": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "controls"
+    },
+    "changedRetainedArtifacts": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "files"
+    },
+    "falseObservationClaims": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "feature rows"
+    },
+    "handMismatches": {
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "fields"
+    }
+  },
+  "ownerBoundaries": {
+    "758": "e20bbfe2c155fde822f5c7e3b0dfd6c97c15baa7 optional-null profile remains separate/open",
+    "759": "42264f487ba8900722e025ce67f534c7f7d826c5 strict retained projection remains separate/open"
+  },
+  "population": {
+    "caseIds": [
+      "authored-imputed-tradelines",
+      "missing-required-dti",
+      "all-required-missing",
+      "explicit-zero-is-observed",
+      "full-file-candidate-still-review",
+      "no-adverse-reasons-with-favorable-offsets",
+      "all-observed-at-reference",
+      "tied-top-four-are-not-full-explanation",
+      "reference-only-never-observed",
+      "below-approval",
+      "at-approval",
+      "above-approval",
+      "below-decline",
+      "at-decline",
+      "above-decline",
+      "zero-width-at-boundary"
+    ],
+    "path": "platform/services/quant-engine/tests/reference_studies/credit-decision-review-v1-inputs.json",
+    "sha256": "b3caf06468ba570dcdc5192bb6f3dc4a15056c043b2393e9516dc0455877e908"
+  },
+  "sourcePins": {
+    "platform/evaluation/protocols/gfm06-credit-calibration-v1.json": "a9e2e0533af376fdb480bbce7f47b694f08555a9b92763496866b2231b361f5e",
+    "platform/evaluation/results/gfm06-credit-calibration/development-attempt-1.json": "dbbaa1438f2e8c18034cb0fa4f06e2fc29c17fb2c3a94d5adae63bcd60c2df63",
+    "platform/evaluation/results/gfm06-credit-calibration/final-attempt-1.contract.json": "ddb3346397d835e1cd2eec46f193788b27345f5254926abdb70ed2f58c7c559e",
+    "platform/evaluation/results/gfm06-credit-calibration/final-attempt-1.json": "ceab0b7fb1afd20da939054944e6eb0287ba44d39cf5bd957106c82a138dad59",
+    "platform/services/quant-engine/declarations/credit-oracle-1.0.0-example.json": "bbaeda4ce230c71680ae0428e230dd59bcae7330cc824f4f904c43be587b0714",
+    "platform/services/quant-engine/declarations/credit-oracle-1.0.0.json": "2f961bd5a04eb5b5725396acabfa248d5983e2ffb20af993937b78e9196978c1",
+    "platform/services/quant-engine/gefi_quant/credit_oracle.py": "f420d96bfc1ea6a7e8e320e00da0fcfb5db29a6ebeed2fa29f3c84e28c5b91f2"
+  },
+  "split": "No fit/tuning/statistical holdout. Existing study holdouts never rescored."
+}

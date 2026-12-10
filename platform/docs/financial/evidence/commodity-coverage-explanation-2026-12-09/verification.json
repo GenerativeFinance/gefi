@@ -1,0 +1,122 @@
+{
+  "scope": "public_coverage_explanation_only_no_new_quantitative_evaluation",
+  "repository": "GenerativeFinance/gefi",
+  "baseRevision": "8ff9ab76ee1520882232de18c9179b89ba06f41b",
+  "applicationBuildRevision": "aac3cdc3f2789bc4bb41cb912492522372ff74fc",
+  "browserHarnessRevision": "dec2bfd1211fb4f076486aab39374c05cd5a2297",
+  "applicationSourceUnchangedBetweenBuildAndHarness": true,
+  "route": "/explore/models/commodities-flow-nowcast#coverage",
+  "tools": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "next": "15.5.29",
+    "playwright": "1.65.1",
+    "chromium": "159.0.8154.6"
+  },
+  "checks": {
+    "normalWeb": {
+      "passed": 467,
+      "failed": 0,
+      "skipped": 0,
+      "newCoverageCases": 5
+    },
+    "typecheck": "passed",
+    "focusedEslint": "passed",
+    "productionBuild": "passed",
+    "pinnedGitSourceBytes": 7,
+    "browserWidths": [
+      1440,
+      1024,
+      390
+    ],
+    "browserPageErrors": 0,
+    "visualInspectionWidths": [
+      1440,
+      390
+    ]
+  },
+  "retainedFailure": {
+    "stage": "browser_harness",
+    "revision": "aac3cdc3f2789bc4bb41cb912492522372ff74fc",
+    "observation": "Immediate post-Enter URL assertion saw empty hash before asynchronous anchor navigation completed.",
+    "correction": "Await coverage hash with page.waitForURL before asserting; production page code unchanged."
+  },
+  "limits": [
+    "Local production Next build in demo configuration, headless Chromium; not deployed Pages, authenticated runtime, screen-reader or multi-browser acceptance.",
+    "No new holdout, forecast metrics, empirical discharge data, eligibility decision, numeric quantity presentation, API activation or source permission.",
+    "Retained source hashes validate archived repository bytes and immutable links, not current external source contents or continued use rights.",
+    "PR910 numeric reader browser scope and archived outcomes remain unchanged."
+  ],
+  "artifacts": [
+    {
+      "path": "browser-tests.txt",
+      "bytes": 1137,
+      "sha256": "751656ecd936ebad21ecc6e5fbc8731f3db7d2ee11cecdf1eb510054b2012cf6"
+    },
+    {
+      "path": "browser.json",
+      "bytes": 1600,
+      "sha256": "cefdceff21e3700bcc7312b88951196bf96eb8c483c6077d51258a24c5c4a5e1"
+    },
+    {
+      "path": "build.txt",
+      "bytes": 7296,
+      "sha256": "afd24455e19d94a622b8f63668b82f56587415f140b63153bd2b1c2754627de5"
+    },
+    {
+      "path": "commodity-coverage-1024.png",
+      "bytes": 542697,
+      "sha256": "1b74e62e844e64b3167d51c28532b10a0bfcfbd11673d20c5ac077c948e8a5c5"
+    },
+    {
+      "path": "commodity-coverage-1440.png",
+      "bytes": 556805,
+      "sha256": "c40cf7dadc7ce01817517296ba570a2a88c2f534020ac9e4693f17eed3b4cbff"
+    },
+    {
+      "path": "commodity-coverage-390.png",
+      "bytes": 527686,
+      "sha256": "63a640473beb5d5dc281b88e5d4ee299933d1471c572bec3735255d4e7a7976e"
+    },
+    {
+      "path": "install.txt",
+      "bytes": 682,
+      "sha256": "e4d105f9be68753d99a511601a1b263caa78897ef2e571074cd531913c20d33d"
+    },
+    {
+      "path": "lint.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "projection-check.txt",
+      "bytes": 67,
+      "sha256": "b7b78699a3ed507488c5b1f14d4f507abb0a499588b94de8006cf3cb57d56bdb"
+    },
+    {
+      "path": "retained-environment-observations.txt",
+      "bytes": 414,
+      "sha256": "eecdf9f31fe8a0518900a488b2b116b887828344e5215a5ccd91226e71866962"
+    },
+    {
+      "path": "retained-initial-browser-failure.txt",
+      "bytes": 510,
+      "sha256": "7490da0da0d113712016dba60bbac039dd319797f431b66f5ade55498ea52aed"
+    },
+    {
+      "path": "source-links.json",
+      "bytes": 2142,
+      "sha256": "ac121e98fd15cff877e282f049577b02ffc9bb0e9bc14e7a7428f35c8b9f68cc"
+    },
+    {
+      "path": "typecheck.txt",
+      "bytes": 170,
+      "sha256": "8b5965835c75b275b22707a63301593c0f60c91d2ae7b125f18d1012ceaf9e1d"
+    },
+    {
+      "path": "web-tests.txt",
+      "bytes": 96139,
+      "sha256": "612fc6745dd28de7896c9fdab48dd0e60f6eab4042127cb894dd0b3ff7fb1295"
+    }
+  ]
+}

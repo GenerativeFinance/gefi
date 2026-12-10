@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "node": "v26.8.1",
+  "checks": 1664,
+  "cases": 64,
+  "scope": "existing_shared_checker_and_BigInt_consumer_not_authorized_registry_admission",
+  "declaration": {
+    "file": "basel-rwa-controls-1.0.0.json",
+    "sha256": "ca14e327171341ca4c48cdaf5f63c7a12b20a4bffdca85826fe8af96783371e6",
+    "kind": "model-version-declaration",
+    "experimentId": "GF-M84",
+    "modelDefinitionId": "model-basel-rwa-capital-calculator",
+    "version": "basel-rwa-controls-1.0.0",
+    "modelVersionId": "basel-rwa-controls-1_0_0",
+    "producer": {
+      "module": "gefi_quant.basel_rwa_controls",
+      "path": "services/quant-engine/gefi_quant/basel_rwa_controls.py",
+      "pin": "pinned"
+    },
+    "closure": {
+      "complete": true,
+      "missing": [],
+      "extra": []
+    },
+    "relation": "separate_producer",
+    "admittedModelVersionId": "basel-rwa-1_0_0",
+    "revision": null,
+    "verifiedFiles": 6
+  }
+}

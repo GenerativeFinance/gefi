@@ -1,0 +1,22 @@
+{
+  "schema":"gefi.allowance-bridge-view-plan.v1",
+  "scope":"public_synthetic_retained_readbacks_only",
+  "baselineRevision":"6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "sourceDirectory":"evaluation/results/ecl-retained-result-validation/current-readbacks",
+  "cases":["reference-ifrs9-stages-bridge","dpd-backstop-transfer","downturn-weight-zero","cecl-straight-line-reversion","cecl-immediate-reversion","cecl-wide-minor","ifrs9-wide-minor","ifrs9-monthly-horizons"],
+  "population":"Eight existing #797 current-format readbacks; no new producer case, admission, score or holdout",
+  "baseline":"#696 ecl-1.0.0 declaration plus #797 exact readEclResult validation, unchanged",
+  "checks":[
+    "IFRS reference: supplied opening30000 + derecognised(-5000) + new exposures440000 + remeasurement1455 + transfer1to2(8388) = closing474843 EUR minor units; source loan-c absent from prior entries, loan-b prior13000stage1/current21388stage2",
+    "A transfer category contains the entire allowance delta of exposures with stage changes, not an isolated causal stage effect; new means absent from supplied prior set, not proven origination",
+    "Monthly IFRS stages1/2/3 retain horizonPeriods12/24/0, periodsPerYear12, exposure-life24, posted allowances1/1/50 and closing52",
+    "Monthly priorAllowances[] yields modeled opening0 and new52, but independently reported comparable-period total/date remain unavailable, never observed zero; no comparable-period percentage change",
+    "CECL lifetime4annual periods, forecast1 and straight-line reversion2 vs immediate0 remain separate from IFRS default window and stages; CECL stages null",
+    "CECL straight41667 and immediate35000 share all non-policy input bytes; other-minus-selected immediate-minus-straight is -6667 USD minor under explicitly declared policy contrast",
+    "Cross-framework comparison, currency, periods-per-year, exposure/scenario/prior differences are not treated as like-for-like totals or ranked; same version/date alone does not establish compatibility",
+    "Wide CECL/IFRS allowance9007199254740993 minor remains exact; no Number conversion for money"
+  ],
+  "thresholds":"Exact displayed integer/date/unit/period/source identity agreement; zero mismatches. Missing/ambiguous record or substituted bytes withhold display. Existing #797 admission/serializer/reader, #696 declaration and frozen GF-M81 artifacts unchanged.",
+  "comparativePolicy":"All retained inputs lack independently dated comparable-period report totals and completeness attestations. Present their supplied opening bridge entries distinctly; never invent prior-period approval or zero observations.",
+  "limitations":"Numerical/readback reference only. PD/LGD unvalidated; accounting policy not established. Stage3 encoded0 default periods denotes the special supplied credit-impaired branch, not zero allowance. No authorized HTTP/durable ECL activation, calibrated backtest, expert accounting or human review claim. Keep exact admission/serialization with #797."
+}

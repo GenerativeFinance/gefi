@@ -9,6 +9,12 @@ const fixtures = JSON.parse(
     "utf8",
   ),
 );
+const evaluation = JSON.parse(readFileSync(new URL("../src/lib/m8/evaluation-evidence.json", import.meta.url), "utf8"));
+const metricCases = [
+  ["GF-M50-SC", "stress-exercised", "94.6% of deals · n=240"],
+  ["GF-M50-SC", "completeness", "0 model and stress calls · n=720"],
+  ["GF-M49-FA", "memory", "379,404,288 bytes · population not supplied"],
+];
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
 });
@@ -84,7 +90,7 @@ try {
     await comparison.getByText("13 to 17", { exact: true }).waitFor();
     assert.match(
       await metrics.getByRole("row", { name: /latency/ }).innerText(),
-      /5 ms\s+15 ms/,
+      /5 ms · n=10\s+15 ms · n=10/,
     );
     await page
       .getByText("Configuration changed · Data versions data-v1 → data-v2")
@@ -137,6 +143,29 @@ try {
       await setBundle(selection, fixtures.comparison);
       await inspect.click();
       await metrics.waitFor();
+    }
+    // Use the same retained observations on both surfaces. The development
+    // upload augments a synthetic fixture without modifying its acceptance rule.
+    await page.goto(base + "/evaluation/evidence");
+    const observed = metricCases.map(([studyId, id]) => {
+      const { value, unit, denominator } = evaluation.supplemental.find(
+        (study) => study.experimentId === studyId,
+      ).criteria.find((criterion) => criterion.id === id);
+      return { id, value, unit, denominator, interval: null };
+    });
+    for (const [studyId, id, text] of metricCases) {
+      const study = page.getByTestId(`${studyId.toLowerCase()}-study`);
+      const row = study.getByRole("row").filter({ has: page.getByRole("rowheader", { name: id, exact: true }) });
+      await row.getByText(text, { exact: true }).waitFor();
+    }
+    await page.goto(base + "/evidence/experiment");
+    const recorded = structuredClone(fixtures.baseline);
+    recorded.result.metrics.push(...observed, { id: "unmeasured", value: null, unit: "share of deals", denominator: null, interval: null });
+    await setBundle("Baseline evidence bundle", recorded);
+    await inspect.click();
+    for (const [, id, text] of [...metricCases, ["", "unmeasured", "Unavailable · population not supplied"]]) {
+      const row = baseline.getByRole("row").filter({ has: page.getByRole("rowheader", { name: id, exact: true }) });
+      await row.getByText(text, { exact: true }).waitFor();
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(apiRequests, []);

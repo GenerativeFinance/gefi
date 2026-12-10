@@ -1,0 +1,1952 @@
+{
+  "input": {
+    "bundleId": "synthetic-bundle",
+    "informationCutoff": "2026-03-20",
+    "minConfidence": "0.9",
+    "normalization": {
+      "currencyMinorDigits": {
+        "USD": 2,
+        "EUR": 2
+      },
+      "quantityUnits": {
+        "KG": "1",
+        "MT": "1000"
+      },
+      "partySuffixes": [
+        "LTD"
+      ],
+      "requiredDocuments": {
+        "ruleId": "REQUIRED",
+        "documentTypes": [
+          "commercial_invoice",
+          "bill_of_lading",
+          "letter_of_credit",
+          "inspection_certificate"
+        ]
+      },
+      "ruleSet": {
+        "ruleSetId": "authored-reference",
+        "version": "1",
+        "checks": [
+          {
+            "ruleId": "AMOUNT",
+            "type": "equal",
+            "left": {
+              "documentType": "commercial_invoice",
+              "field": "amount"
+            },
+            "right": {
+              "documentType": "letter_of_credit",
+              "field": "amount"
+            },
+            "tolerance": null
+          },
+          {
+            "ruleId": "QUANTITY",
+            "type": "equal",
+            "left": {
+              "documentType": "commercial_invoice",
+              "field": "quantity"
+            },
+            "right": {
+              "documentType": "bill_of_lading",
+              "field": "quantity"
+            },
+            "tolerance": null
+          },
+          {
+            "ruleId": "INSPECTION",
+            "type": "equal",
+            "left": {
+              "documentType": "inspection_certificate",
+              "field": "quantity"
+            },
+            "right": {
+              "documentType": "bill_of_lading",
+              "field": "quantity"
+            },
+            "tolerance": null
+          },
+          {
+            "ruleId": "SHIP_DATE",
+            "type": "not_after",
+            "left": {
+              "documentType": "bill_of_lading",
+              "field": "shipmentDate"
+            },
+            "right": {
+              "documentType": "letter_of_credit",
+              "field": "latestShipmentDate"
+            },
+            "tolerance": {
+              "days": 0
+            }
+          }
+        ]
+      }
+    },
+    "integrity": {
+      "transliterationTable": {
+        "tableId": "reference",
+        "version": "1",
+        "entries": []
+      },
+      "screeningRegistry": {
+        "registryId": "empty-reference",
+        "version": "1",
+        "sources": []
+      },
+      "screeningReferences": [],
+      "partyChecks": [
+        {
+          "ruleId": "PARTY",
+          "left": {
+            "documentId": "doc-1",
+            "field": "beneficiary"
+          },
+          "right": {
+            "documentId": "doc-3",
+            "field": "beneficiary"
+          }
+        }
+      ]
+    },
+    "presentation": {
+      "calendar": {
+        "calendarId": "weekends",
+        "version": "1",
+        "weekendDays": [
+          6,
+          7
+        ],
+        "holidays": [],
+        "coverageStart": "2026-01-01",
+        "coverageEnd": "2026-12-31"
+      },
+      "credit": {
+        "amountTolerance": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "quantityTolerance": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "quantitySource": "commercial_invoice",
+        "partialShipments": "prohibited",
+        "presentationType": "final",
+        "presentationPeriod": {
+          "days": 21,
+          "basis": "calendar"
+        },
+        "nonBusinessDayExtension": {
+          "latestShipmentDate": false,
+          "presentationPeriodEnd": false,
+          "expiryDate": false
+        }
+      },
+      "ruleSet": {
+        "ruleSetId": "presentation-reference",
+        "version": "1",
+        "ruleIds": {
+          "aggregateAmount": "P-0",
+          "aggregateQuantity": "P-1",
+          "partialShipments": "P-2",
+          "latestShipment": "P-3",
+          "presentationPeriod": "P-4",
+          "expiry": "P-5",
+          "requiredDocuments": "P-6"
+        }
+      },
+      "requiredPerShipment": [
+        "commercial_invoice",
+        "bill_of_lading",
+        "inspection_certificate"
+      ]
+    },
+    "documents": [
+      {
+        "documentId": "doc-1",
+        "documentType": "commercial_invoice",
+        "receivedDate": "2026-03-11",
+        "artifactSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "pageManifest": [
+          "1111111111111111111111111111111111111111111111111111111111111111"
+        ],
+        "labels": {
+          "AMOUNT": "amount",
+          "QUANTITY": "quantity",
+          "BENEFICIARY": "beneficiary"
+        },
+        "pages": [
+          {
+            "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+            "lines": [
+              {
+                "line": "AMOUNT: USD 100.00",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.1",
+                  "0.8",
+                  "0.15"
+                ]
+              },
+              {
+                "line": "QUANTITY: 1 MT",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.2",
+                  "0.8",
+                  "0.25"
+                ]
+              },
+              {
+                "line": "BENEFICIARY: Acme Exports Ltd",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.30000000000000004",
+                  "0.8",
+                  "0.35"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "documentId": "doc-2",
+        "documentType": "bill_of_lading",
+        "receivedDate": "2026-03-11",
+        "artifactSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "pageManifest": [
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ],
+        "labels": {
+          "QUANTITY": "quantity",
+          "SHIPMENTDATE": "shipmentDate",
+          "SHIPPER": "shipper"
+        },
+        "pages": [
+          {
+            "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+            "lines": [
+              {
+                "line": "QUANTITY: 1000 KG",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.1",
+                  "0.8",
+                  "0.15"
+                ]
+              },
+              {
+                "line": "SHIPMENTDATE: 2026-03-10",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.2",
+                  "0.8",
+                  "0.25"
+                ]
+              },
+              {
+                "line": "SHIPPER: Acme Exports Ltd",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.30000000000000004",
+                  "0.8",
+                  "0.35"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "documentId": "doc-3",
+        "documentType": "letter_of_credit",
+        "receivedDate": "2026-03-11",
+        "artifactSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "pageManifest": [
+          "3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "labels": {
+          "AMOUNT": "amount",
+          "QUANTITY": "quantity",
+          "BENEFICIARY": "beneficiary",
+          "LATESTSHIPMENTDATE": "latestShipmentDate",
+          "EXPIRYDATE": "expiryDate"
+        },
+        "pages": [
+          {
+            "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+            "lines": [
+              {
+                "line": "AMOUNT: USD 100.00",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.1",
+                  "0.8",
+                  "0.15"
+                ]
+              },
+              {
+                "line": "QUANTITY: 1 MT",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.2",
+                  "0.8",
+                  "0.25"
+                ]
+              },
+              {
+                "line": "BENEFICIARY: Acme Exports Ltd",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.30000000000000004",
+                  "0.8",
+                  "0.35"
+                ]
+              },
+              {
+                "line": "LATESTSHIPMENTDATE: 2026-03-10",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.4",
+                  "0.8",
+                  "0.45000000000000007"
+                ]
+              },
+              {
+                "line": "EXPIRYDATE: 2026-03-31",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.5",
+                  "0.8",
+                  "0.55"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "documentId": "doc-4",
+        "documentType": "inspection_certificate",
+        "receivedDate": "2026-03-11",
+        "artifactSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "pageManifest": [
+          "4444444444444444444444444444444444444444444444444444444444444444"
+        ],
+        "labels": {
+          "QUANTITY": "quantity",
+          "INSPECTIONDATE": "inspectionDate"
+        },
+        "pages": [
+          {
+            "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+            "lines": [
+              {
+                "line": "QUANTITY: 1000 KG",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.1",
+                  "0.8",
+                  "0.15"
+                ]
+              },
+              {
+                "line": "INSPECTIONDATE: 2026-03-09",
+                "confidence": "0.99",
+                "valueBox": [
+                  "0.1",
+                  "0.2",
+                  "0.8",
+                  "0.25"
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M13",
+    "modelVersion": "trade-document-review-1.0.0",
+    "configurationSha256": "8e6b3ae2522372836728d658efb55a6ffe0f285b8adef834e7817c1a67e149e2",
+    "experimentStatus": "not_run",
+    "documentStatus": "no_discrepancy_detected",
+    "reviewState": "draft",
+    "exportApproval": "not_recorded",
+    "ocrExecution": "not_run",
+    "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+    "withheldAfterCutoff": [],
+    "fieldEvidence": [
+      {
+        "documentId": "doc-1",
+        "documentType": "commercial_invoice",
+        "field": "amount",
+        "rawValue": "USD 100.00",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.10000000",
+            "0.80000000",
+            "0.15000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-1",
+          "field": "amount",
+          "declaredArtifactSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "declaredPageSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.10000000",
+            "0.80000000",
+            "0.15000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "currency": "USD",
+          "amountMinor": "10000",
+          "display": "USD 100.00"
+        }
+      },
+      {
+        "documentId": "doc-1",
+        "documentType": "commercial_invoice",
+        "field": "quantity",
+        "rawValue": "1 MT",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.20000000",
+            "0.80000000",
+            "0.25000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-1",
+          "field": "quantity",
+          "declaredArtifactSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "declaredPageSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.20000000",
+            "0.80000000",
+            "0.25000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "unit": "MT",
+          "baseQuantity": "1000"
+        }
+      },
+      {
+        "documentId": "doc-1",
+        "documentType": "commercial_invoice",
+        "field": "beneficiary",
+        "rawValue": "Acme Exports Ltd",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.30000000",
+            "0.80000000",
+            "0.35000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-1",
+          "field": "beneficiary",
+          "declaredArtifactSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "declaredPageSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.30000000",
+            "0.80000000",
+            "0.35000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "name": "ACME EXPORTS"
+        }
+      },
+      {
+        "documentId": "doc-2",
+        "documentType": "bill_of_lading",
+        "field": "quantity",
+        "rawValue": "1000 KG",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.10000000",
+            "0.80000000",
+            "0.15000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-2",
+          "field": "quantity",
+          "declaredArtifactSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "declaredPageSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.10000000",
+            "0.80000000",
+            "0.15000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "unit": "KG",
+          "baseQuantity": "1000"
+        }
+      },
+      {
+        "documentId": "doc-2",
+        "documentType": "bill_of_lading",
+        "field": "shipmentDate",
+        "rawValue": "2026-03-10",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.20000000",
+            "0.80000000",
+            "0.25000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-2",
+          "field": "shipmentDate",
+          "declaredArtifactSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "declaredPageSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.20000000",
+            "0.80000000",
+            "0.25000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "date": "2026-03-10"
+        }
+      },
+      {
+        "documentId": "doc-2",
+        "documentType": "bill_of_lading",
+        "field": "shipper",
+        "rawValue": "Acme Exports Ltd",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.30000000",
+            "0.80000000",
+            "0.35000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-2",
+          "field": "shipper",
+          "declaredArtifactSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "declaredPageSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.30000000",
+            "0.80000000",
+            "0.35000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "name": "ACME EXPORTS"
+        }
+      },
+      {
+        "documentId": "doc-3",
+        "documentType": "letter_of_credit",
+        "field": "amount",
+        "rawValue": "USD 100.00",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.10000000",
+            "0.80000000",
+            "0.15000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-3",
+          "field": "amount",
+          "declaredArtifactSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "declaredPageSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.10000000",
+            "0.80000000",
+            "0.15000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "currency": "USD",
+          "amountMinor": "10000",
+          "display": "USD 100.00"
+        }
+      },
+      {
+        "documentId": "doc-3",
+        "documentType": "letter_of_credit",
+        "field": "quantity",
+        "rawValue": "1 MT",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.20000000",
+            "0.80000000",
+            "0.25000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-3",
+          "field": "quantity",
+          "declaredArtifactSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "declaredPageSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.20000000",
+            "0.80000000",
+            "0.25000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "unit": "MT",
+          "baseQuantity": "1000"
+        }
+      },
+      {
+        "documentId": "doc-3",
+        "documentType": "letter_of_credit",
+        "field": "beneficiary",
+        "rawValue": "Acme Exports Ltd",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.30000000",
+            "0.80000000",
+            "0.35000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-3",
+          "field": "beneficiary",
+          "declaredArtifactSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "declaredPageSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.30000000",
+            "0.80000000",
+            "0.35000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "name": "ACME EXPORTS"
+        }
+      },
+      {
+        "documentId": "doc-3",
+        "documentType": "letter_of_credit",
+        "field": "latestShipmentDate",
+        "rawValue": "2026-03-10",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.40000000",
+            "0.80000000",
+            "0.45000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-3",
+          "field": "latestShipmentDate",
+          "declaredArtifactSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "declaredPageSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.40000000",
+            "0.80000000",
+            "0.45000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "date": "2026-03-10"
+        }
+      },
+      {
+        "documentId": "doc-3",
+        "documentType": "letter_of_credit",
+        "field": "expiryDate",
+        "rawValue": "2026-03-31",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.50000000",
+            "0.80000000",
+            "0.55000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-3",
+          "field": "expiryDate",
+          "declaredArtifactSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "declaredPageSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.50000000",
+            "0.80000000",
+            "0.55000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "date": "2026-03-31"
+        }
+      },
+      {
+        "documentId": "doc-4",
+        "documentType": "inspection_certificate",
+        "field": "quantity",
+        "rawValue": "1000 KG",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.10000000",
+            "0.80000000",
+            "0.15000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-4",
+          "field": "quantity",
+          "declaredArtifactSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "declaredPageSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.10000000",
+            "0.80000000",
+            "0.15000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "unit": "KG",
+          "baseQuantity": "1000"
+        }
+      },
+      {
+        "documentId": "doc-4",
+        "documentType": "inspection_certificate",
+        "field": "inspectionDate",
+        "rawValue": "2026-03-09",
+        "source": {
+          "page": 1,
+          "bbox": [
+            "0.10000000",
+            "0.20000000",
+            "0.80000000",
+            "0.25000000"
+          ]
+        },
+        "confidence": "0.990000000000",
+        "displayConfidence": "0.99000000",
+        "sourceConfidence": "0.99",
+        "reviewStatus": "confidence_gate_passed",
+        "reviewReasons": [],
+        "citation": {
+          "documentId": "doc-4",
+          "field": "inspectionDate",
+          "declaredArtifactSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "declaredPageSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "receivedPage": 1,
+          "manifestPage": 1,
+          "bbox": [
+            "0.10000000",
+            "0.20000000",
+            "0.80000000",
+            "0.25000000"
+          ]
+        },
+        "status": "eligible_for_reconciliation",
+        "normalised": {
+          "date": "2026-03-09"
+        }
+      }
+    ],
+    "unresolvedFields": [],
+    "findings": [],
+    "pageIntegrity": {
+      "pageFindings": [],
+      "crossDocumentSwaps": [],
+      "partyChecks": [
+        {
+          "ruleId": "PARTY",
+          "left": {
+            "documentId": "doc-1",
+            "field": "beneficiary"
+          },
+          "right": {
+            "documentId": "doc-3",
+            "field": "beneficiary"
+          },
+          "leftName": "ACME EXPORTS",
+          "rightName": "ACME EXPORTS",
+          "status": "accepted",
+          "outcome": "match",
+          "reasons": [],
+          "transliterationCitations": []
+        }
+      ],
+      "screeningReferences": []
+    },
+    "reconciliation": {
+      "bundleStatus": "no_discrepancy_detected",
+      "missingDocuments": [],
+      "fields": [
+        {
+          "documentId": "doc-1",
+          "documentType": "commercial_invoice",
+          "field": "amount",
+          "kind": "money",
+          "rawValue": "USD 100.00",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.10000000",
+              "0.80000000",
+              "0.15000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "currency": "USD",
+            "amountMinor": "10000",
+            "display": "USD 100.00"
+          },
+          "canonical": "USD:10000"
+        },
+        {
+          "documentId": "doc-1",
+          "documentType": "commercial_invoice",
+          "field": "beneficiary",
+          "kind": "party",
+          "rawValue": "Acme Exports Ltd",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.30000000",
+              "0.80000000",
+              "0.35000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "name": "ACME EXPORTS"
+          },
+          "canonical": "ACME EXPORTS"
+        },
+        {
+          "documentId": "doc-1",
+          "documentType": "commercial_invoice",
+          "field": "quantity",
+          "kind": "quantity",
+          "rawValue": "1 MT",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.20000000",
+              "0.80000000",
+              "0.25000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "unit": "MT",
+            "baseQuantity": "1000"
+          },
+          "canonical": "1000"
+        },
+        {
+          "documentId": "doc-2",
+          "documentType": "bill_of_lading",
+          "field": "quantity",
+          "kind": "quantity",
+          "rawValue": "1000 KG",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.10000000",
+              "0.80000000",
+              "0.15000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "unit": "KG",
+            "baseQuantity": "1000"
+          },
+          "canonical": "1000"
+        },
+        {
+          "documentId": "doc-2",
+          "documentType": "bill_of_lading",
+          "field": "shipmentDate",
+          "kind": "date",
+          "rawValue": "2026-03-10",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.20000000",
+              "0.80000000",
+              "0.25000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "date": "2026-03-10"
+          },
+          "canonical": "2026-03-10"
+        },
+        {
+          "documentId": "doc-2",
+          "documentType": "bill_of_lading",
+          "field": "shipper",
+          "kind": "party",
+          "rawValue": "Acme Exports Ltd",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.30000000",
+              "0.80000000",
+              "0.35000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "name": "ACME EXPORTS"
+          },
+          "canonical": "ACME EXPORTS"
+        },
+        {
+          "documentId": "doc-3",
+          "documentType": "letter_of_credit",
+          "field": "amount",
+          "kind": "money",
+          "rawValue": "USD 100.00",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.10000000",
+              "0.80000000",
+              "0.15000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "currency": "USD",
+            "amountMinor": "10000",
+            "display": "USD 100.00"
+          },
+          "canonical": "USD:10000"
+        },
+        {
+          "documentId": "doc-3",
+          "documentType": "letter_of_credit",
+          "field": "beneficiary",
+          "kind": "party",
+          "rawValue": "Acme Exports Ltd",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.30000000",
+              "0.80000000",
+              "0.35000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "name": "ACME EXPORTS"
+          },
+          "canonical": "ACME EXPORTS"
+        },
+        {
+          "documentId": "doc-3",
+          "documentType": "letter_of_credit",
+          "field": "expiryDate",
+          "kind": "date",
+          "rawValue": "2026-03-31",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.50000000",
+              "0.80000000",
+              "0.55000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "date": "2026-03-31"
+          },
+          "canonical": "2026-03-31"
+        },
+        {
+          "documentId": "doc-3",
+          "documentType": "letter_of_credit",
+          "field": "latestShipmentDate",
+          "kind": "date",
+          "rawValue": "2026-03-10",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.40000000",
+              "0.80000000",
+              "0.45000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "date": "2026-03-10"
+          },
+          "canonical": "2026-03-10"
+        },
+        {
+          "documentId": "doc-3",
+          "documentType": "letter_of_credit",
+          "field": "quantity",
+          "kind": "quantity",
+          "rawValue": "1 MT",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.20000000",
+              "0.80000000",
+              "0.25000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "unit": "MT",
+            "baseQuantity": "1000"
+          },
+          "canonical": "1000"
+        },
+        {
+          "documentId": "doc-4",
+          "documentType": "inspection_certificate",
+          "field": "inspectionDate",
+          "kind": "date",
+          "rawValue": "2026-03-09",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.20000000",
+              "0.80000000",
+              "0.25000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "date": "2026-03-09"
+          },
+          "canonical": "2026-03-09"
+        },
+        {
+          "documentId": "doc-4",
+          "documentType": "inspection_certificate",
+          "field": "quantity",
+          "kind": "quantity",
+          "rawValue": "1000 KG",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.10000000",
+              "0.80000000",
+              "0.15000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "unit": "KG",
+            "baseQuantity": "1000"
+          },
+          "canonical": "1000"
+        }
+      ],
+      "checks": [
+        {
+          "ruleId": "AMOUNT",
+          "citation": "authored-reference@1#AMOUNT",
+          "type": "equal",
+          "left": {
+            "documentId": "doc-1",
+            "field": "amount",
+            "canonical": "USD:10000",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.10000000",
+                "0.80000000",
+                "0.15000000"
+              ]
+            }
+          },
+          "right": {
+            "documentId": "doc-3",
+            "field": "amount",
+            "canonical": "USD:10000",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.10000000",
+                "0.80000000",
+                "0.15000000"
+              ]
+            }
+          },
+          "reasons": [],
+          "deviation": null,
+          "status": "consistent"
+        },
+        {
+          "ruleId": "QUANTITY",
+          "citation": "authored-reference@1#QUANTITY",
+          "type": "equal",
+          "left": {
+            "documentId": "doc-1",
+            "field": "quantity",
+            "canonical": "1000",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.20000000",
+                "0.80000000",
+                "0.25000000"
+              ]
+            }
+          },
+          "right": {
+            "documentId": "doc-2",
+            "field": "quantity",
+            "canonical": "1000",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.10000000",
+                "0.80000000",
+                "0.15000000"
+              ]
+            }
+          },
+          "reasons": [],
+          "deviation": null,
+          "status": "consistent"
+        },
+        {
+          "ruleId": "INSPECTION",
+          "citation": "authored-reference@1#INSPECTION",
+          "type": "equal",
+          "left": {
+            "documentId": "doc-4",
+            "field": "quantity",
+            "canonical": "1000",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.10000000",
+                "0.80000000",
+                "0.15000000"
+              ]
+            }
+          },
+          "right": {
+            "documentId": "doc-2",
+            "field": "quantity",
+            "canonical": "1000",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.10000000",
+                "0.80000000",
+                "0.15000000"
+              ]
+            }
+          },
+          "reasons": [],
+          "deviation": null,
+          "status": "consistent"
+        },
+        {
+          "ruleId": "SHIP_DATE",
+          "citation": "authored-reference@1#SHIP_DATE",
+          "type": "not_after",
+          "left": {
+            "documentId": "doc-2",
+            "field": "shipmentDate",
+            "canonical": "2026-03-10",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.20000000",
+                "0.80000000",
+                "0.25000000"
+              ]
+            }
+          },
+          "right": {
+            "documentId": "doc-3",
+            "field": "latestShipmentDate",
+            "canonical": "2026-03-10",
+            "source": {
+              "page": 1,
+              "bbox": [
+                "0.10000000",
+                "0.40000000",
+                "0.80000000",
+                "0.45000000"
+              ]
+            }
+          },
+          "reasons": [],
+          "deviation": null,
+          "daysAfter": 0,
+          "status": "consistent"
+        }
+      ],
+      "discrepancies": [],
+      "reviewQueue": []
+    },
+    "presentation": {
+      "presentationStatus": "no_discrepancy_detected",
+      "fields": [
+        {
+          "documentId": "doc-3",
+          "documentType": "letter_of_credit",
+          "field": "amount",
+          "kind": "money",
+          "rawValue": "USD 100.00",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.10000000",
+              "0.80000000",
+              "0.15000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "currency": "USD",
+            "amountMinor": "10000",
+            "display": "USD 100.00"
+          },
+          "canonical": "USD:10000",
+          "shipmentId": null
+        },
+        {
+          "documentId": "doc-3",
+          "documentType": "letter_of_credit",
+          "field": "beneficiary",
+          "kind": "party",
+          "rawValue": "Acme Exports Ltd",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.30000000",
+              "0.80000000",
+              "0.35000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "name": "ACME EXPORTS"
+          },
+          "canonical": "ACME EXPORTS",
+          "shipmentId": null
+        },
+        {
+          "documentId": "doc-3",
+          "documentType": "letter_of_credit",
+          "field": "expiryDate",
+          "kind": "date",
+          "rawValue": "2026-03-31",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.50000000",
+              "0.80000000",
+              "0.55000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "date": "2026-03-31"
+          },
+          "canonical": "2026-03-31",
+          "shipmentId": null
+        },
+        {
+          "documentId": "doc-3",
+          "documentType": "letter_of_credit",
+          "field": "latestShipmentDate",
+          "kind": "date",
+          "rawValue": "2026-03-10",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.40000000",
+              "0.80000000",
+              "0.45000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "date": "2026-03-10"
+          },
+          "canonical": "2026-03-10",
+          "shipmentId": null
+        },
+        {
+          "documentId": "doc-3",
+          "documentType": "letter_of_credit",
+          "field": "quantity",
+          "kind": "quantity",
+          "rawValue": "1 MT",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.20000000",
+              "0.80000000",
+              "0.25000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "unit": "MT",
+            "baseQuantity": "1000"
+          },
+          "canonical": "1000",
+          "shipmentId": null
+        },
+        {
+          "documentId": "doc-1",
+          "documentType": "commercial_invoice",
+          "field": "amount",
+          "kind": "money",
+          "rawValue": "USD 100.00",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.10000000",
+              "0.80000000",
+              "0.15000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "currency": "USD",
+            "amountMinor": "10000",
+            "display": "USD 100.00"
+          },
+          "canonical": "USD:10000",
+          "shipmentId": "shipment-1"
+        },
+        {
+          "documentId": "doc-1",
+          "documentType": "commercial_invoice",
+          "field": "beneficiary",
+          "kind": "party",
+          "rawValue": "Acme Exports Ltd",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.30000000",
+              "0.80000000",
+              "0.35000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "name": "ACME EXPORTS"
+          },
+          "canonical": "ACME EXPORTS",
+          "shipmentId": "shipment-1"
+        },
+        {
+          "documentId": "doc-1",
+          "documentType": "commercial_invoice",
+          "field": "quantity",
+          "kind": "quantity",
+          "rawValue": "1 MT",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.20000000",
+              "0.80000000",
+              "0.25000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "unit": "MT",
+            "baseQuantity": "1000"
+          },
+          "canonical": "1000",
+          "shipmentId": "shipment-1"
+        },
+        {
+          "documentId": "doc-2",
+          "documentType": "bill_of_lading",
+          "field": "quantity",
+          "kind": "quantity",
+          "rawValue": "1000 KG",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.10000000",
+              "0.80000000",
+              "0.15000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "unit": "KG",
+            "baseQuantity": "1000"
+          },
+          "canonical": "1000",
+          "shipmentId": "shipment-1"
+        },
+        {
+          "documentId": "doc-2",
+          "documentType": "bill_of_lading",
+          "field": "shipmentDate",
+          "kind": "date",
+          "rawValue": "2026-03-10",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.20000000",
+              "0.80000000",
+              "0.25000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "date": "2026-03-10"
+          },
+          "canonical": "2026-03-10",
+          "shipmentId": "shipment-1"
+        },
+        {
+          "documentId": "doc-2",
+          "documentType": "bill_of_lading",
+          "field": "shipper",
+          "kind": "party",
+          "rawValue": "Acme Exports Ltd",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.30000000",
+              "0.80000000",
+              "0.35000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "name": "ACME EXPORTS"
+          },
+          "canonical": "ACME EXPORTS",
+          "shipmentId": "shipment-1"
+        },
+        {
+          "documentId": "doc-4",
+          "documentType": "inspection_certificate",
+          "field": "inspectionDate",
+          "kind": "date",
+          "rawValue": "2026-03-09",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.20000000",
+              "0.80000000",
+              "0.25000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "date": "2026-03-09"
+          },
+          "canonical": "2026-03-09",
+          "shipmentId": "shipment-1"
+        },
+        {
+          "documentId": "doc-4",
+          "documentType": "inspection_certificate",
+          "field": "quantity",
+          "kind": "quantity",
+          "rawValue": "1000 KG",
+          "confidence": {
+            "numerator": "99",
+            "denominator": "100"
+          },
+          "source": {
+            "page": 1,
+            "bbox": [
+              "0.10000000",
+              "0.10000000",
+              "0.80000000",
+              "0.15000000"
+            ]
+          },
+          "status": "accepted",
+          "reviewReasons": [],
+          "normalised": {
+            "unit": "KG",
+            "baseQuantity": "1000"
+          },
+          "canonical": "1000",
+          "shipmentId": "shipment-1"
+        }
+      ],
+      "checks": [
+        {
+          "check": "aggregateAmount",
+          "ruleId": "P-0",
+          "citation": "presentation-reference@1#P-0",
+          "shipmentId": null,
+          "status": "consistent",
+          "reasons": [],
+          "source": "commercial_invoice",
+          "perShipment": [
+            {
+              "shipmentId": "shipment-1",
+              "documentId": "doc-1",
+              "value": "10000",
+              "source": {
+                "page": 1,
+                "bbox": [
+                  "0.10000000",
+                  "0.10000000",
+                  "0.80000000",
+                  "0.15000000"
+                ]
+              }
+            }
+          ],
+          "aggregate": "10000",
+          "credit": "10000",
+          "undrawn": "0",
+          "bounds": {
+            "lower": {
+              "numerator": "10000",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "10000",
+              "denominator": "1"
+            }
+          },
+          "deviation": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "currency": "USD"
+        },
+        {
+          "check": "aggregateQuantity",
+          "ruleId": "P-1",
+          "citation": "presentation-reference@1#P-1",
+          "shipmentId": null,
+          "status": "consistent",
+          "reasons": [],
+          "source": "commercial_invoice",
+          "perShipment": [
+            {
+              "shipmentId": "shipment-1",
+              "documentId": "doc-1",
+              "value": "1000",
+              "source": {
+                "page": 1,
+                "bbox": [
+                  "0.10000000",
+                  "0.20000000",
+                  "0.80000000",
+                  "0.25000000"
+                ]
+              }
+            }
+          ],
+          "aggregate": "1000",
+          "credit": "1000",
+          "undrawn": "0",
+          "bounds": {
+            "lower": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "upper": {
+              "numerator": "1000",
+              "denominator": "1"
+            }
+          },
+          "deviation": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        {
+          "check": "partialShipments",
+          "ruleId": "P-2",
+          "citation": "presentation-reference@1#P-2",
+          "shipmentId": null,
+          "status": "consistent",
+          "reasons": [],
+          "shipments": 1,
+          "policy": "prohibited"
+        },
+        {
+          "check": "latestShipment",
+          "ruleId": "P-3",
+          "citation": "presentation-reference@1#P-3",
+          "shipmentId": "shipment-1",
+          "status": "consistent",
+          "reasons": [],
+          "date": "2026-03-10",
+          "declaredLimit": "2026-03-10",
+          "effectiveLimit": "2026-03-10",
+          "daysAfter": 0
+        },
+        {
+          "check": "presentationPeriod",
+          "ruleId": "P-4",
+          "citation": "presentation-reference@1#P-4",
+          "shipmentId": "shipment-1",
+          "status": "consistent",
+          "reasons": [],
+          "date": "2026-03-11",
+          "declaredLimit": "2026-03-31",
+          "effectiveLimit": "2026-03-31",
+          "daysAfter": -20,
+          "shipmentDate": "2026-03-10",
+          "basis": "calendar",
+          "days": 21
+        },
+        {
+          "check": "expiry",
+          "ruleId": "P-5",
+          "citation": "presentation-reference@1#P-5",
+          "shipmentId": null,
+          "status": "consistent",
+          "reasons": [],
+          "date": "2026-03-11",
+          "declaredLimit": "2026-03-31",
+          "effectiveLimit": "2026-03-31",
+          "daysAfter": -20
+        },
+        {
+          "check": "requiredDocuments",
+          "ruleId": "P-6",
+          "citation": "presentation-reference@1#P-6",
+          "shipmentId": "shipment-1",
+          "status": "consistent",
+          "reasons": [],
+          "missingDocumentTypes": []
+        }
+      ],
+      "discrepancies": [],
+      "reviewQueue": []
+    },
+    "componentVersions": [
+      "trade-doc-ocr-recovery-1.0.0",
+      "trade-doc-bundle-confidence-1.0.0",
+      "trade-doc-recon-1.0.0",
+      "trade-doc-presentation-1.0.0"
+    ],
+    "limitations": [
+      "Consumes OCR observations; no OCR engine or new OCR accuracy is measured.",
+      "One shipment; at most one document per supported type. No prior drawings are tracked.",
+      "Page/image identities are declared metadata; source permission and byte verification belong to the service boundary.",
+      "Rule citations are configured rules, not legal findings, sanctions screening or goods classification.",
+      "Draft discrepancies require human resolution; no operational export approval is recorded."
+    ]
+  }
+}

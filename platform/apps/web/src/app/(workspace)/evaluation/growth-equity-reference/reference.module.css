@@ -1,0 +1,20 @@
+.cashRow {
+  display: contents;
+}
+.values th,
+.values td {
+  white-space: normal;
+  vertical-align: top;
+}
+.values td {
+  font-variant-numeric: tabular-nums;
+}
+
+.selector {
+  min-width: 0;
+  flex: 1 1 20rem;
+}
+.selector select {
+  width: 100%;
+  max-width: 100%;
+}

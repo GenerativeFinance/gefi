@@ -71,7 +71,7 @@ function buildNav(persona: Persona | null): NavSection[] {
       { to: "/", icon: "🗄️", label: "Portal" },
       { to: "/data-provider/datasets", icon: "📦", label: "Datasets" },
       { to: "/data-provider/rounds", icon: "🔄", label: "Fed Rounds" },
-      { to: "/data-provider/budget", icon: "🔒", label: "Privacy Budget" },
+      { to: "/data-provider/budget", icon: "🔒", label: "Privacy accounting" },
     ] },
     { label: "Platform", items: common },
   ];

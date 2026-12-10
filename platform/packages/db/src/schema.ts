@@ -61,6 +61,10 @@ export const models = pgTable("models", {
   contentHash: text("content_hash"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Exactly-once creation (#82); unique per organization, creator and key (migration 0029). */
+  idempotencyKey: text("idempotency_key"),
+  inputHash: text("input_hash"),
+  createdBy: text("created_by"),
 }, table => [
   foreignKey({ name: "model_project", columns: [table.organizationId, table.projectId],
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
@@ -74,6 +78,10 @@ export const scenarios = pgTable("scenarios", {
   name: text("name").notNull(),
   description: text("description"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Exactly-once creation (#82); unique per model, creator and key (migration 0029). */
+  idempotencyKey: text("idempotency_key"),
+  inputHash: text("input_hash"),
+  createdBy: text("created_by"),
 });
 
 export const assumptions = pgTable("assumptions", {

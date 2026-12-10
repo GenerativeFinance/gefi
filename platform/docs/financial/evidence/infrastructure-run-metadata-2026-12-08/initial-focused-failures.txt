@@ -1,0 +1,56 @@
+
+> @gefi/api@0.1.0 test /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-155-lifecycle-obligations-20261208/platform/apps/api
+> vitest run src/model-results/infrastructure-run-metadata.test.ts
+
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-155-lifecycle-obligations-20261208/platform/apps/api
+
+ ❯ src/model-results/infrastructure-run-metadata.test.ts (12 tests | 2 failed) 60ms
+   × refuses altered bytes and loss of current evidence permission after retrieval 5ms
+   × reports the actual service eligibility refusal for this separate version 2ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/model-results/infrastructure-run-metadata.test.ts > refuses altered bytes and loss of current evidence permission after retrieval
+AssertionError: expected [Function] to throw error including 'permission_denied' but got 'not_found'
+
+Expected: "permission_denied"
+Received: "not_found"
+
+ ❯ src/model-results/infrastructure-run-metadata.test.ts:127:160
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/model-results/infrastructure-run-metadata.test.ts > reports the actual service eligibility refusal for this separate version
+ZodError: [
+  {
+    "origin": "array",
+    "code": "too_small",
+    "minimum": 1,
+    "inclusive": true,
+    "path": [
+      "acceptedEvidenceIds"
+    ],
+    "message": "Too small: expected array to have >=1 items"
+  }
+]
+ ❯ src/model-results/infrastructure-run-metadata.test.ts:130:53
+    128| });
+    129| it("reports the actual service eligibility refusal for this separate v…
+    130|  const f=await fixture();const version=ModelVersion.parse({schemaVersi…
+       |                                                     ^
+    131|   version:"infrastructure-indexed-tariffs-1.0.0",engine:f.manifest.bod…
+    132|   configuration:{id:"synthetic-fixture-configuration-not-approved-decl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 10 passed (12)
+   Start at  01:53:37
+   Duration  753ms (transform 231ms, setup 0ms, import 600ms, tests 60ms, environment 0ms)
+
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-155-lifecycle-obligations-20261208/platform/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gefi/api@0.1.0 test: `vitest run src/model-results/infrastructure-run-metadata.test.ts`
+Exit status 1

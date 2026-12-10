@@ -1,0 +1,103 @@
+{
+  "id": "gfm12-development-trace-v1",
+  "issue": 125,
+  "registration": "registered_development_diagnostic",
+  "population": {
+    "groups": 6,
+    "families": 3,
+    "images": 60,
+    "claims": 54,
+    "syntheticPositiveClaims": 36,
+    "syntheticNegativeClaims": 18,
+    "hashAvailableImages": 54,
+    "source": "fixtures/gfm12-development-trace-v1.json"
+  },
+  "split": "Development-only authored fixtures. No training/holdout split, threshold selection, final seed access, new independent method comparison or real-world inference.",
+  "cutoff": "All producer inputs asOf2026-11-03; capture/edit before report/upload. Missing metadata represented null, never fabricated.",
+  "methods": [
+    "SHA256 file bytes equality (diagnostic only, not the accepted producer baseline)",
+    "gfm12-dct-phash-64-v1 exact bits (threshold0; accepted exact_hash_baseline)",
+    "same caller pHash at fixed diagnostic thresholds2,4,8,16; no threshold chosen"
+  ],
+  "hashReuse": "Reuse the exact phash function from gfm12_claim_image_experiment, without calling its generator or run.",
+  "labels": "Cross-claim pairs of source-derived variants in one group are content-reuse positives, excluding independent_device_recapture. Same-claim edits are excluded from cross-claim pairs. Semantic content reuse is separate from requiresReview labels. Legitimate authorized re-encoding can match content yet be a negative review case.",
+  "transformations": {
+    "original": "JPEG90 from keyed procedural RGB gradient/shapes/noise",
+    "exact_copy": "Original bytes unchanged",
+    "jpeg_q70": "Decode and JPEG70",
+    "jpeg_q40": "Decode and JPEG40",
+    "crop_8pct": "Crop12pixels horizontal/9vertical per side, JPEG90",
+    "rotate_3deg": "Rotate+3degrees BILINEAR with black fill, JPEG90",
+    "legitimate_brightness_same_claim": "Brightness1.15 before report, same claim, JPEG90",
+    "authorized_device_reencode": "Resize136x102, JPEG65 under synthetic alternate device; authorized cross-claim sharing, negative review label",
+    "independent_device_recapture": "New keyed sensor noise and2pixel geometry shift of same family, JPEG80, distinct content",
+    "missing_hash_copy": "Original bytes but null supplied hash/capture/modified and no EXIF; no reason permitted"
+  },
+  "metrics": [
+    "per-image byte/pixel hashes, dimensions, pHash and distance to source",
+    "detected/missed/unlabelled pairs by transform and fixed threshold",
+    "pair TP/FP/FN and retrieval recall with all-content and hash-available denominators distinct",
+    "claim-level referred positive/negative, FP/(FP+TN), queue IDs and workload by label/category",
+    "metadata-only device invariance; physical-device quality not measured"
+  ],
+  "criteria": [
+    {
+      "id": "population-mismatch",
+      "metricId": "population-mismatch-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Fixed family/group/claim/device/transform identities and counts differ."
+    },
+    {
+      "id": "pair-reproduction",
+      "metricId": "pair-reproduction-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Producer pairs/distances differ from independent bit-string distance enumeration."
+    },
+    {
+      "id": "workload-reproduction",
+      "metricId": "workload-reproduction-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Independent claim/pair confusion counts differ from evaluate_screening."
+    },
+    {
+      "id": "missing-metadata-reason",
+      "metricId": "missing-metadata-reason-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Missing hash/timestamps create a reason instead of abstention."
+    },
+    {
+      "id": "copy-identity",
+      "metricId": "copy-identity-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Exact copies have different payloads/pHash or metadata-only device change alters screening."
+    },
+    {
+      "id": "archive-change",
+      "metricId": "archive-change-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Original failed result seed/bytes/contract changed or final computation no longer failed."
+    }
+  ],
+  "performanceThresholds": "None. Conformance status does not signify a passing fraud/vision experiment or improved retrieval. All fixed-threshold tradeoffs reported.",
+  "futureComparison": "Not opened here: no independently validated new method or fresh independent group-separated labels. Future protocol must separate claimants, actual devices, scene/source/reuse components and transform families; review the false-investigation budget before holdout access.",
+  "limitations": [
+    "Synthetic development images and authored labels only; no claim about actual claim fraud, real photographs or physical capture devices.",
+    "Perceptual hash equality is not file equality, identity or fraud evidence. Legitimate edits/sharing may trigger referral.",
+    "No localization, calibrated probabilities, PR-AUC, insurer federation or actual human review is measured.",
+    "JPEG/PNG bytes can depend on codec builds; retain every tested payload and codec/library versions. Pixel generation is independently deterministic, not a patch to the old generator.",
+    "No original final/development population regeneration or rescore. Original final125 and development12501 remain failed."
+  ],
+  "replay": "From platform: PYTHONPATH=evaluation:services/quant-engine python -m claim_image_development_trace --out /tmp/claim-image-dev-new.json"
+}

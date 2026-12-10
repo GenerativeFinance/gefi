@@ -1,0 +1,127 @@
+{
+  "input": {
+    "balanceSheetTreatment": "run_off",
+    "baseCurvePpm": [
+      0,
+      0
+    ],
+    "currency": "USD",
+    "floorPpm": null,
+    "gapBucketsPeriods": [
+      1,
+      2
+    ],
+    "instruments": [
+      {
+        "amortisation": "linear",
+        "couponPpm": 0,
+        "id": "one-minor",
+        "kind": "fixed",
+        "maturityPeriods": 2,
+        "nmd": null,
+        "notionalMinor": "1",
+        "replacementSpreadPpm": null,
+        "side": "asset",
+        "spreadPpm": null
+      }
+    ],
+    "minorDigits": 2,
+    "niiHorizonPeriods": 1,
+    "periodsPerYear": 12,
+    "requestedAssurance": "none",
+    "shocks": []
+  },
+  "observedFinalCumulative": "1",
+  "observedPostedAssetsSum": 0,
+  "observedPostedGapSum": 0,
+  "output": {
+    "assurance": "unsupported_complete_workload",
+    "balanceSheetTreatment": {
+      "eve": "run_off",
+      "nii": "run_off"
+    },
+    "behaviouralAssumptions": "supplied_not_estimated",
+    "behaviouralSensitivity": [
+      {
+        "deltaEveBehaviouralMinor": "0",
+        "deltaEveContractualMinor": "0",
+        "deltaNiiBehaviouralMinor": "0",
+        "deltaNiiContractualMinor": "0",
+        "shockId": "base"
+      }
+    ],
+    "computationStatus": "computed",
+    "configurationSha256": "0e40e9a3811a326065a186c4c2aa7305f78cb1aea382a7247f0cfa3cba3474e0",
+    "currency": "USD",
+    "experimentStatus": "not_run",
+    "measures": {
+      "eve": "discounted_run_off_cash_flows_assets_minus_liabilities",
+      "nii": "interest_over_1_periods_run_off"
+    },
+    "minorDigits": 2,
+    "model": "GF-M82",
+    "modelVersion": "irrbb-1.0.0",
+    "nmdTreatment": "behavioural_profile_with_beta",
+    "repricingGap": [
+      {
+        "assetsMinor": "0",
+        "cumulativeGapMinor": "0",
+        "gapMinor": "0",
+        "liabilitiesMinor": "0",
+        "upToPeriod": 1
+      },
+      {
+        "assetsMinor": "0",
+        "cumulativeGapMinor": "1",
+        "gapMinor": "0",
+        "liabilitiesMinor": "0",
+        "upToPeriod": 2
+      },
+      {
+        "assetsMinor": "0",
+        "cumulativeGapMinor": "1",
+        "gapMinor": "0",
+        "liabilitiesMinor": "0",
+        "upToPeriod": null
+      }
+    ],
+    "results": [
+      {
+        "deltaEveMinor": "0",
+        "deltaNiiMinor": "0",
+        "eve": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "eveMinor": "1",
+        "instruments": [
+          {
+            "horizonInterest": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "id": "one-minor",
+            "presentValue": {
+              "denominator": "1",
+              "numerator": "1"
+            }
+          }
+        ],
+        "nii": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "niiMinor": "0",
+        "principalReconciliationResidualMinor": "0",
+        "shockId": "base",
+        "shockedCurvePpm": [
+          0,
+          0
+        ]
+      }
+    ],
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "supervisoryOutlierTest": "not_evaluated"
+  },
+  "scope": "Preserved accepted historical producer behavior; no source or receipt rewrite"
+}

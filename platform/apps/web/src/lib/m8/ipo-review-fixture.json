@@ -1,0 +1,150 @@
+[
+  {
+    "id": "mixed-conversion-endpoints",
+    "label": "Mixed primary and secondary offering",
+    "source": {
+      "revision": "aed224694ee24cf739b28369f335daac94388579",
+      "path": "platform/services/quant-engine/tests/reference_studies/ipo-result-validation-v1-observed.json",
+      "sha256": "30a1f10b2d6c632ba7bce85cf669ea5db18b4b82a6b064c33de3811a44ed9ab0"
+    },
+    "currency": "USD",
+    "minorDigits": 2,
+    "pricePointsMinor": [
+      "10",
+      "20"
+    ],
+    "modelVersion": "ipo-1.0.0",
+    "primaryDilutionFraction": {
+      "denominator": "123",
+      "numerator": "23"
+    },
+    "errorCode": null,
+    "endpoints": [
+      {
+        "priceMinorPerShare": "10",
+        "computationStatus": "computed",
+        "primaryGrossMinor": "230",
+        "issuerNetProceedsMinor": "209",
+        "secondaryGrossMinor": "120",
+        "sellerNetProceedsMinor": "110",
+        "issuerFundingGapMinor": "0",
+        "sellerFeeGapMinor": "0"
+      },
+      {
+        "priceMinorPerShare": "20",
+        "computationStatus": "computed",
+        "primaryGrossMinor": "460",
+        "issuerNetProceedsMinor": "423",
+        "secondaryGrossMinor": "240",
+        "sellerNetProceedsMinor": "221",
+        "issuerFundingGapMinor": "0",
+        "sellerFeeGapMinor": "0"
+      }
+    ]
+  },
+  {
+    "id": "secondary-only",
+    "label": "Secondary-only sales",
+    "source": {
+      "revision": "aed224694ee24cf739b28369f335daac94388579",
+      "path": "platform/services/quant-engine/tests/reference_studies/ipo-result-validation-v1-observed.json",
+      "sha256": "30a1f10b2d6c632ba7bce85cf669ea5db18b4b82a6b064c33de3811a44ed9ab0"
+    },
+    "currency": "USD",
+    "minorDigits": 2,
+    "pricePointsMinor": [
+      "10",
+      "20"
+    ],
+    "modelVersion": "ipo-1.0.0",
+    "primaryDilutionFraction": {
+      "denominator": "1",
+      "numerator": "0"
+    },
+    "errorCode": null,
+    "endpoints": [
+      {
+        "priceMinorPerShare": "10",
+        "computationStatus": "computed",
+        "primaryGrossMinor": "0",
+        "issuerNetProceedsMinor": "-5",
+        "secondaryGrossMinor": "120",
+        "sellerNetProceedsMinor": "110",
+        "issuerFundingGapMinor": "0",
+        "sellerFeeGapMinor": "0"
+      },
+      {
+        "priceMinorPerShare": "20",
+        "computationStatus": "computed",
+        "primaryGrossMinor": "0",
+        "issuerNetProceedsMinor": "-5",
+        "secondaryGrossMinor": "240",
+        "sellerNetProceedsMinor": "221",
+        "issuerFundingGapMinor": "0",
+        "sellerFeeGapMinor": "0"
+      }
+    ]
+  },
+  {
+    "id": "separate-issuer-and-seller-fee-gaps",
+    "label": "Offering with unresolved funding",
+    "source": {
+      "revision": "aed224694ee24cf739b28369f335daac94388579",
+      "path": "platform/services/quant-engine/tests/reference_studies/ipo-result-validation-v1-observed.json",
+      "sha256": "30a1f10b2d6c632ba7bce85cf669ea5db18b4b82a6b064c33de3811a44ed9ab0"
+    },
+    "currency": "USD",
+    "minorDigits": 2,
+    "pricePointsMinor": [
+      "10",
+      "20"
+    ],
+    "modelVersion": "ipo-1.0.0",
+    "primaryDilutionFraction": {
+      "denominator": "1",
+      "numerator": "0"
+    },
+    "errorCode": null,
+    "endpoints": [
+      {
+        "priceMinorPerShare": "10",
+        "computationStatus": "blocked_fee_funding",
+        "primaryGrossMinor": "0",
+        "issuerNetProceedsMinor": "-5",
+        "secondaryGrossMinor": "120",
+        "sellerNetProceedsMinor": "-88",
+        "issuerFundingGapMinor": "5",
+        "sellerFeeGapMinor": "88"
+      },
+      {
+        "priceMinorPerShare": "20",
+        "computationStatus": "blocked_fee_funding",
+        "primaryGrossMinor": "0",
+        "issuerNetProceedsMinor": "-5",
+        "secondaryGrossMinor": "240",
+        "sellerNetProceedsMinor": "23",
+        "issuerFundingGapMinor": "5",
+        "sellerFeeGapMinor": "0"
+      }
+    ]
+  },
+  {
+    "id": "fractional-conversion",
+    "label": "Unresolved conversion terms",
+    "source": {
+      "revision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+      "path": "platform/services/quant-engine/tests/reference_studies/ipo-2026-12-04-observed.json",
+      "sha256": "6bc3266c0dccd1c7adb9067acd8f1cdaf18697133d4597b9f98cdba1a476958b"
+    },
+    "currency": "USD",
+    "minorDigits": 2,
+    "pricePointsMinor": [
+      "10",
+      "20"
+    ],
+    "modelVersion": null,
+    "primaryDilutionFraction": null,
+    "errorCode": "UNRESOLVED_OR_FRACTIONAL_CONVERSION",
+    "endpoints": null
+  }
+]

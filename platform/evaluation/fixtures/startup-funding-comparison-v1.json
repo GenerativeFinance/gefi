@@ -1,0 +1,39 @@
+{
+  "schema": "gefi.public.startup-funding-comparison-plan.v1",
+  "scope": "public_synthetic_cash_planning_not_authorized_run",
+  "modelVersion": "startup-1.0.0",
+  "currency": "USD",
+  "minorDigits": 2,
+  "sourceObservedOn": "2026-01-01",
+  "startDate": "2026-01-01",
+  "endExclusive": "2026-04-01",
+  "openingCashMinor": "1000",
+  "thresholdMinor": "100",
+  "sourceAssumptions": "Three-month authored zero-customer, zero-revenue, no-hire equity-only fixture. Monthly costs post at month end. No actual observations or financial commitments.",
+  "fundraising": [
+    {"id": "committed-round", "date": "2026-02-15", "amountMinor": "200", "currency": "USD", "status": "committed_fixture_assumption"},
+    {"id": "pending-round", "date": "2026-03-15", "amountMinor": "600", "currency": "USD", "status": "uncommitted"},
+    {"id": "later-round", "date": "2026-04-15", "amountMinor": "400", "currency": "USD", "status": "uncommitted"}
+  ],
+  "assumptions": [
+    {"id": "committed-only", "revision": "fixture-funding-committed-v1", "includeUncommitted": false},
+    {"id": "pending-closes", "revision": "fixture-funding-conditional-v1", "includeUncommitted": true}
+  ],
+  "scenarios": [
+    {"id": "base", "monthlyExpenseMinor": "300"},
+    {"id": "higher-cost", "monthlyExpenseMinor": "500"}
+  ],
+  "expected": {
+    "committed-only": {
+      "base": {"periodClosingMinor": ["700", "600", "300"], "minimumMinor": "300", "minimumDate": "2026-03-31", "firstBufferShortfallDate": null, "firstCashDeficitDate": null, "fundingToBufferMinor": "0"},
+      "higher-cost": {"periodClosingMinor": ["500", "200", "-300"], "minimumMinor": "-300", "minimumDate": "2026-03-31", "firstBufferShortfallDate": "2026-03-31", "firstCashDeficitDate": "2026-03-31", "fundingToBufferMinor": "400"}
+    },
+    "pending-closes": {
+      "base": {"periodClosingMinor": ["700", "600", "900"], "minimumMinor": "600", "minimumDate": "2026-02-28", "firstBufferShortfallDate": null, "firstCashDeficitDate": null, "fundingToBufferMinor": "0"},
+      "higher-cost": {"periodClosingMinor": ["500", "200", "300"], "minimumMinor": "200", "minimumDate": "2026-02-28", "firstBufferShortfallDate": null, "firstCashDeficitDate": null, "fundingToBufferMinor": "0"}
+    }
+  },
+  "boundaryProbes": "Opening cash1300 on higher-cost/committed-only gives minimum0 on2026-03-31: buffer shortfall exists, zero cash reached, no strictly negative deficit. Moving pending-round to2026-04-15 excludes it even under pending-closes and restores committed-only outcomes. Current producer must still reject any outside-horizon funding event passed directly.",
+  "definitions": "Minimum is earliest minimum over every dated closing point INCLUDING opening, not a month-end-only approximation. New funding need means first point strictly below declared100 minor-unit cash buffer; literal deficit is separately first point strictly below0. Producer zeroCashCrossing uses <=0 and remains unchanged. No deficit means not reached within the bounded horizon; no infinite safety/runway claim. FundingToBuffer=max(0,buffer-minimum), matching the existing output; no fee, lead-time, intraday solvency, probability or enforceability inference.",
+  "acceptance": "Exact predeclared dates/IDs and signed minor units, zero tolerance. Same funding policy for both scenarios; only operating expense/scenario ID differs. Uncommitted funds excluded by default and prominently conditional when included; outside-horizon funds never affect current cash. Verify source dates, stale/future refusal, units, lineage and unavailable/recovery selection. Preserve all producers, original studies/mapping and #707/GF-M38 work."
+}

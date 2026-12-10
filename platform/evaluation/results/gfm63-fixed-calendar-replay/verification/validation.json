@@ -1,0 +1,76 @@
+{
+  "scope": "public_synthetic_numerical_replay_not_empirical_validation_or_admission",
+  "sourceRevision": "24f0a4ed46dd55390b1bb6840e06a97b97c9232b",
+  "registeredCommit": "c7bbb238b558c3f6395b82cfa93fbe20cdc46e75",
+  "recordedAt": "2026-12-07T23:30:48.615292+00:00",
+  "commands": [
+    {
+      "cwd": ".",
+      "command": "/private/tmp/s03-phaseb-python/bin/python platform/evaluation/gfm63_calendar_rule_replay.py --out platform/evaluation/results/gfm63-fixed-calendar-replay/final-attempt-1.json",
+      "exitCode": 0,
+      "status": "passed",
+      "meaning": "Single registered measurement, 30 recorded calls plus30repeat invocations."
+    },
+    {
+      "cwd": ".",
+      "command": "/private/tmp/s03-phaseb-python/bin/python platform/evaluation/gfm63_calendar_rule_replay.py --replay platform/evaluation/results/gfm63-fixed-calendar-replay/final-attempt-1.json",
+      "exitCode": 0,
+      "status": "matched"
+    },
+    {
+      "cwd": ".",
+      "command": "PYTHONPATH=platform/evaluation:platform/evaluation/tests:platform/services/quant-engine:platform/services/quant-engine/tests /private/tmp/s03-phaseb-python/bin/python -m unittest test_gfm63_calendar_rule_replay test_m63_calendar_spread test_m63_calendar_roll_attribution test_m63_futures_calendar_marks test_futures_calendar_marks_declaration -v",
+      "exitCode": 0,
+      "collected": 39,
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "log": "focused-tests-final.txt"
+    },
+    {
+      "cwd": "platform/apps/api",
+      "command": "node --import tsx ../../evaluation/results/gfm63-fixed-calendar-replay/verification/verify-shared-study.mts",
+      "exitCode": 0,
+      "status": "passed_projection_not_admitted",
+      "output": "shared-study.json"
+    },
+    {
+      "cwd": "platform/apps/api",
+      "command": "node --import tsx --test ../../ci/tests/registered-studies.test.mts",
+      "exitCode": 0,
+      "collected": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "log": "shared-discovery-tests.txt"
+    },
+    {
+      "cwd": ".",
+      "command": "reference_study.replay(calendar-spread-2026-12-04), without existing owner float-diagnostics handling",
+      "exitCode": 1,
+      "status": "failed_complete_archive_float_equality",
+      "output": "legacy-strict-archive-diagnostic.json"
+    },
+    {
+      "cwd": ".",
+      "command": "s06_model_references.run_s06_model_reference(calendar-spread)",
+      "exitCode": 0,
+      "status": "passed9cases20independentchecks_under_existing_policy",
+      "output": "legacy-owner-canonical.json"
+    }
+  ],
+  "validationSources": {
+    "platform/evaluation/tests/test_gfm63_calendar_rule_replay.py": "9d37d3d4e06e27b260472a066a0155fed0749aec5c2bd6dff9d3585a4f5ec472",
+    "platform/evaluation/results/gfm63-fixed-calendar-replay/verification/verify-shared-study.mts": "41ed49ac3921fed1a215392b9efe69236c2542d09d8443a188e907737b443748"
+  },
+  "exceptions": "The five legacy option/Greek float differences also reproduce clean base main9060ef91. Existing owner handling unchanged; original receipt remains byte-identical.",
+  "countsMeaning": "Per-criterion observations are not unique statistical samples. 8 source episodes, 30recordedproducercalls, 60invocations including repeatability. 168detailed checks+34curves+30replays. 17new Python test methods;39targeted total.",
+  "missingEvidence": [
+    "permitted timestamped historical quotes/depth/ADV",
+    "reviewed contract notice/delivery/session calendar",
+    "realistic cost, latency, partial fill and liquidation evidence",
+    "funding/margin solvency",
+    "independent empirical OOS validation",
+    "authorized source/snapshot/model run and durable result admission/product integration"
+  ]
+}

@@ -85,6 +85,53 @@ try {
   assert.match(await current.first().innerText(), /portfolio/i);
   results.push({ portfolioFilter: page.url().replace(base, ""), promised, selectedChip: (await current.first().innerText()).trim() });
 
+  // The footer names the specific method and the method leads to the usable public calculator.
+  for (const [width, height] of [[1440, 900], [1024, 768], [390, 844], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await page.goto(base + "/");
+    const footer = page.getByRole("contentinfo");
+    const method = footer.getByRole("link", { name: "Runway calculation method", exact: true });
+    await footer.getByRole("link", { name: "Resources", exact: true }).focus();
+    await page.keyboard.press("Tab");
+    assert.equal(await method.evaluate(link => link === document.activeElement && link.matches(":focus-visible")), true);
+    await page.keyboard.press("Enter");
+    const help = "/resources/methods/runway-calculation";
+    await page.waitForURL(base + help);
+    await page.getByRole("heading", { name: "How the runway calculation works", exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+
+    await page.getByRole("link", { name: "Open the example", exact: true }).focus();
+    await page.keyboard.press("Enter");
+    const calculator = "/explore/models/cash-flow-runway#try";
+    await page.waitForURL(base + calculator);
+    await page.keyboard.press("Tab");
+    assert.equal(await page.locator(":focus").getAttribute("id"), "try-A-01");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    const growth = page.getByRole("textbox", { name: "Monthly revenue growth (%)", exact: true });
+    assert.equal(await growth.evaluate(input => input === document.activeElement), true);
+    assert.equal(await growth.inputValue(), "2");
+
+    await page.keyboard.press("Control+a");
+    await page.keyboard.insertText("invalid");
+    await page.keyboard.press("Enter");
+    const status = page.locator("#try-status");
+    await status.getByText("1 input needs attention. Nothing was calculated.").waitFor();
+    assert.equal(await growth.getAttribute("aria-invalid"), "true");
+    assert.equal(await growth.evaluate(input => input === document.activeElement), true);
+
+    await page.keyboard.press("Control+a");
+    await page.keyboard.insertText("2");
+    await page.keyboard.press("Enter");
+    await status.getByText("Calculated in this tab · not saved").waitFor();
+    const firstShortfall = "cash first falls below zero in Aug 2028 (−$258,662).";
+    await page.locator("#try").getByText(firstShortfall, { exact: false }).waitFor();
+    await page.locator("#try").getByText("19 months", { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    results.push({ width, route: ["/", help, calculator], progression: "keyboard", recoveredRunwayMonths: 19,
+      firstShortfall: "Aug 2028", firstShortfallCashUsd: -258662 });
+  }
+
   assert.deepEqual(errors, []);
   writeFileSync(`${output}/results.json`, JSON.stringify({ base, results }, null, 2));
   console.log(JSON.stringify(results));

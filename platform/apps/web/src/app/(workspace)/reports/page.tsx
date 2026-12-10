@@ -20,10 +20,14 @@ export default async function ReportsPage({searchParams}: {searchParams: Promise
 
 {value("run") === undefined && <ReportContinuity />}
 <FinancialJourney view="reports" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
+<p><Link className="btn" href="/reports/documents">Read source-bound documents</Link></p>
+<p><Link className="btn" href="/reports/scenario-narratives">Inspect retained scenario narratives</Link></p>
 <ReportReopen />
-<ReportBuilder />
+<ReportBuilder runId={value("run")} compareId={value("compare")} />
+<p><Link href="/reports/disclosure-lineage">Inspect disclosure revision and delivery evidence · public synthetic reference</Link></p>
+<p><Link href="/reports/trade-document-evidence">Inspect trade document discrepancies · public synthetic reference</Link></p>
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary><p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>
-<div className="tw"><table className="tbl">
+<div className="tw" role="region" tabIndex={0} aria-label="Original static reference reports"><table className="tbl">
 <thead><tr><th>Report</th><th>Template</th><th>Sources · versions</th><th>Period</th><th>State</th><th>Visibility</th><th>Next action</th></tr></thead>
 <tbody>
 <tr className="sel"><td><b>RPT-0012</b> MDL-0012 evidence summary<div className="xs mu2">Kenji Mori · Dec 1, 2026 09:40</div></td><td className="sm">Review evidence</td><td className="sm"><span className="tag">MDL-0012 v0.5</span> <span className="tag">EVAL-0440</span> <span className="tag">REV-0058</span></td><td className="sm">Jan–Jun 2025 test</td><td><span className="chip ok">Ready · preview</span></td><td className="sm">Named recipients (2)</td><td><a className="btn s" href="#prev">Open preview</a></td></tr>

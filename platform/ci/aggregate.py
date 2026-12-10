@@ -11,25 +11,32 @@ from run import (CONTRIBUTION_ASSURANCE, FINANCIAL_HELPER_SUITES, FINANCIAL_LANG
 BASE_LANES = ("typescript", "python", "rust", "contracts")
 # Lanes a tier adds to BASE_LANES. Financial conformance runs on every pull request and push to main (the
 # "pr" tier), so a change that breaks it cannot merge green; it used to run only on a manual dispatch.
-TIER_LANES = {"pr": ("financial",), "financial": ("financial",), "research": ("research",)}
+# The container lane (#963) runs there too: it smoke-tests the stack when a change reaches a Docker context and
+# otherwise passes with a stated "not affected" reason, so it never leaves Required pending.
+TIER_LANES = {"pr": ("financial", "containers"), "financial": ("financial",), "research": ("research",)}
 MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
-                   "web-tests", "postgres-financial-replay-consumer", *POSTGRES_SUITES},
+                   "web-tests", "postgres-financial-replay-consumer", "contribution-review-tests",
+                   "contribution-allocation-stability-tests", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests",
                "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-quant-engine-tests", "python-fl-mechanism-tests", "python-contribution-evaluation-tests",
-                "python-secure-aggregation-transport-tests",
+                "python-secure-aggregation-transport-tests", "python-secure-aggregation-packet-tests",
+                "python-zk-verifier-conformance-tests", "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
                 "python-valuation-model-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),
                   *(f"financial-{name}" for name in FINANCIAL_LANGUAGES)},
     "research": {"synthetic-fedavg-seeds", "public-contribution-sensitivity"},
+    "containers": set(),
 }
 COMMANDS = {
     "typescript": {"typescript-typecheck", "web-lint", "platform-build", "rejected-verifier-transport", "cross-language-wire-contracts"},
     "python": set(),
     "rust": {f"{crate}-{check}" for crate in ("secure-aggregation", "zk-verifier", "service-contracts") for check in ("format", "clippy")},
     "contracts": {"verifier-build"},
+    "financial": {"eng28-handoff-regenerate"},
+    "containers": {"container-applicability"},
 }
 
 
@@ -58,13 +65,102 @@ def report_passed(report, lane, revision, source):
     return (MEASURED[lane] | COMMANDS.get(lane, set())) <= by_name.keys() and all(by_name[name] is not None for name in MEASURED[lane])
 
 
+def containers_decision(report):
+    """(passed, reason) for the container lane's applicability decision and the smoke it requires.
+
+    Affected: a passed `container-smoke` with exit code 0 must be present. Not affected: the decision must say
+    so in its reason. Anything else, including a missing or malformed decision, fails.
+    """
+    by_name = {check.get("name"): check for check in report.get("checks", []) if isinstance(check, dict)} if isinstance(report, dict) else {}
+    decision = by_name.get("container-applicability")
+    if not isinstance(decision, dict) or type(decision.get("affected")) is not bool:
+        return False, "container applicability decision missing or malformed"
+    reason = decision.get("reason")
+    if not isinstance(reason, str) or not reason.strip():
+        return False, "container applicability decision has no reason"
+    if not decision["affected"]:
+        return reason.startswith("not affected:"), reason
+    smoke = by_name.get("container-smoke")
+    smoked = isinstance(smoke, dict) and smoke.get("status") == "passed" and type(smoke.get("exit_code")) is int and smoke["exit_code"] == 0
+    return smoked and reason.startswith("affected:"), reason if smoked else f"{reason}; container-smoke missing or failed"
+
+
+# Check reasons (run.ABSENT_REASONS) that mean the evidence was never produced; any other failed check ran and failed.
+ABSENT_PREFIXES = ("not_run", "not_run_after:", "preflight_failed:", "tool_missing")
+FAILURE_REASONS_SHOWN = 10
+
+
+def classify(lane, report, result, revision, source):
+    """Why a lane did not pass (#967): one of job_failed, report_missing, report_stale, check_failed:<name>,
+    evidence_absent:<name> or counts_invalid:<name>. Diagnostic only; assess() decides pass or fail as before."""
+    if not isinstance(report, dict) or report.get("lane") != lane or not isinstance(report.get("checks"), list):
+        return "job_failed" if result != "success" else "report_missing"
+    if report.get("revision") != revision or report.get("source_sha256") != source or report.get("dirty") is not False:
+        return "report_stale"
+    seen = {}
+    for check in report["checks"]:
+        if not isinstance(check, dict) or not isinstance(check.get("name"), str):
+            return "report_missing"
+        name = check["name"]
+        if check.get("status") != "passed":
+            reason = str(check.get("reason") or "")
+            if reason.startswith(ABSENT_PREFIXES) or check.get("status") == "blocked":
+                return f"evidence_absent:{name}"
+            if reason == "counts_invalid":
+                return f"counts_invalid:{name}"
+            return f"check_failed:{name}"
+        if "exit_code" in check and check["exit_code"] != 0:
+            return f"check_failed:{name}"
+        if check.get("counts") is not None and not valid_counts(check["counts"]):
+            return f"counts_invalid:{name}"
+        seen[name] = check.get("counts")
+    for name in sorted(MEASURED[lane] | COMMANDS.get(lane, set())):
+        if name not in seen:
+            return f"evidence_absent:{name}"
+        if name in MEASURED[lane] and seen[name] is None:
+            return f"counts_invalid:{name}"
+    if lane == "containers":
+        decided, _ = containers_decision(report)
+        if not decided:
+            by_name = {check["name"]: check for check in report["checks"]}
+            smoke = by_name.get("container-smoke")
+            decision = by_name.get("container-applicability", {})
+            if decision.get("affected") is True and smoke is None:
+                return "evidence_absent:container-smoke"
+            return "evidence_absent:container-applicability"
+    return "job_failed" if result != "success" else "report_missing"
+
+
 def assess(reports, jobs, revision, source, tier="pr"):
     checks = []
     for lane in required_lanes(tier):
         job = jobs.get(lane)
-        okay = isinstance(job, dict) and job.get("result") == "success" and report_passed(reports.get(lane), lane, revision, source)
-        checks.append({"name": lane, "status": "passed" if okay else "failed", "counts": None,
-                       "reason": "The job and every required check must pass on the checked-out candidate."})
+        result = job.get("result") if isinstance(job, dict) else "missing"
+        report = reports.get(lane)
+        okay = result == "success" and report_passed(report, lane, revision, source)
+        detail = None
+        if lane == "containers":
+            decided, detail = containers_decision(report)
+            okay = okay and decided
+        entry = {"name": lane, "status": "passed" if okay else "failed", "counts": None, "job_result": result}
+        if okay:
+            entry["reason"] = detail if lane == "containers" else "passed"
+        else:
+            entry["reason"] = classify(lane, report, result, revision, source)
+            reported = report.get("checks") if isinstance(report, dict) and isinstance(report.get("checks"), list) else []
+            reasons = list(dict.fromkeys(str(c.get("reason")) for c in reported
+                                         if isinstance(c, dict) and c.get("status") != "passed" and c.get("reason")))
+            if reasons:
+                entry["failure_reasons"] = reasons[:FAILURE_REASONS_SHOWN]
+            if detail:
+                entry["detail"] = detail
+            first = report.get("first_failure") if isinstance(report, dict) else None
+            if isinstance(first, dict) and entry["reason"] not in ("report_stale", "report_missing", "job_failed"):
+                entry["first_failure"] = first
+            else:
+                entry["first_failure"] = {"lane": lane, "check": None, "message": f"{entry['reason']} (job {result})",
+                                          "source_sha": revision, "source_sha256": source}
+        checks.append(entry)
     return checks
 
 
@@ -102,12 +198,17 @@ def main():
         checks.append({"name": "research-contribution-evidence", "status": "passed" if bound else "failed", "counts": None})
     checks.append({"name": "aggregate-checkout", "status": "passed" if candidate["revision"] == revision and not candidate["dirty"] else "failed", "counts": None})
     code = write_report("required", checks)
+    first = next((check["first_failure"] for check in checks if check["status"] != "passed" and check.get("first_failure")), None)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a") as stream:
             stream.write("## Canonical platform CI\n\n")
+            if first:
+                where = f' at {first["file"]}:{first["line"]}' if first.get("file") else ""
+                stream.write(f'**First failure:** {first.get("lane")} / {first.get("check")}{where}: {first.get("message")}\n\n')
             for check in checks:
-                stream.write(f'- {check["name"]}: {check["status"]}\n')
+                detail = f' ({check["reason"]})' if check.get("reason") not in (None, "passed") else ""
+                stream.write(f'- {check["name"]}: {check["status"]}{detail}\n')
             stream.write("\nRelease blockers are recorded in platform/ci/gates.json; PR checks do not certify production proof readiness.\n")
     return code
 

@@ -1,0 +1,426 @@
+{
+  "schema": "gefi.gfm63.contract-reader-controls.v1",
+  "scope": "Public authored consumer-only controls, not actual #812 contract metadata, policy approval, model execution or new study scoring.",
+  "binding": {
+    "recordId": "held-contract-sizes",
+    "producerVersion": "futures-calendar-marks-1.0.0",
+    "reportSha256": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c"
+  },
+  "datePolicy": "ISO calendar dates, inclusive metadata validity and declared roll-window endpoints; native exitBeforeDate remains strictly exclusive. Last actual exchange session/approval is not supplied by the source archive.",
+  "cases": [
+    {
+      "id": "current-inside",
+      "episodeId": "held-contract-sizes",
+      "asOfDate": "2027-03-06",
+      "proposedRollDate": "2027-03-06",
+      "instrumentRecord": {
+        "id": "synthetic-instrument-record-v1",
+        "revision": "v1",
+        "sourceId": "public-synthetic-contract-master-control",
+        "publishedOn": "2027-03-01",
+        "observedOn": "2027-03-01",
+        "validThrough": "2027-03-06",
+        "contracts": [
+          {
+            "contractId": "NEAR",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-03-12",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-03-17."
+          },
+          {
+            "contractId": "FAR",
+            "settlementType": "cash",
+            "lastEligibleExitSession": "2027-05-14",
+            "deliveryRestriction": "Synthetic control: cash settlement; no physical delivery service is asserted."
+          },
+          {
+            "contractId": "NEXT",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-04-14",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-04-17."
+          }
+        ]
+      },
+      "rollWindow": {
+        "id": "synthetic-window-v1",
+        "publishedOn": "2027-03-01",
+        "startDate": "2027-03-05",
+        "endDate": "2027-03-06",
+        "authority": "fixture_only_not_verified_approval"
+      },
+      "expected": {
+        "freshness": "current",
+        "window": "inside_declared_window",
+        "dateChecks": "within_native_cutoffs"
+      }
+    },
+    {
+      "id": "aged-record",
+      "episodeId": "held-contract-sizes",
+      "asOfDate": "2027-03-07",
+      "proposedRollDate": "2027-03-06",
+      "instrumentRecord": {
+        "id": "synthetic-instrument-record-v1",
+        "revision": "v1",
+        "sourceId": "public-synthetic-contract-master-control",
+        "publishedOn": "2027-03-01",
+        "observedOn": "2027-03-01",
+        "validThrough": "2027-03-06",
+        "contracts": [
+          {
+            "contractId": "NEAR",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-03-12",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-03-17."
+          },
+          {
+            "contractId": "FAR",
+            "settlementType": "cash",
+            "lastEligibleExitSession": "2027-05-14",
+            "deliveryRestriction": "Synthetic control: cash settlement; no physical delivery service is asserted."
+          },
+          {
+            "contractId": "NEXT",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-04-14",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-04-17."
+          }
+        ]
+      },
+      "rollWindow": {
+        "id": "synthetic-window-v1",
+        "publishedOn": "2027-03-01",
+        "startDate": "2027-03-05",
+        "endDate": "2027-03-06",
+        "authority": "fixture_only_not_verified_approval"
+      },
+      "expected": {
+        "freshness": "stale",
+        "window": "inside_declared_window",
+        "dateChecks": "within_native_cutoffs"
+      }
+    },
+    {
+      "id": "outside-window",
+      "episodeId": "held-contract-sizes",
+      "asOfDate": "2027-03-06",
+      "proposedRollDate": "2027-03-07",
+      "instrumentRecord": {
+        "id": "synthetic-instrument-record-v1",
+        "revision": "v1",
+        "sourceId": "public-synthetic-contract-master-control",
+        "publishedOn": "2027-03-01",
+        "observedOn": "2027-03-01",
+        "validThrough": "2027-03-06",
+        "contracts": [
+          {
+            "contractId": "NEAR",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-03-12",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-03-17."
+          },
+          {
+            "contractId": "FAR",
+            "settlementType": "cash",
+            "lastEligibleExitSession": "2027-05-14",
+            "deliveryRestriction": "Synthetic control: cash settlement; no physical delivery service is asserted."
+          },
+          {
+            "contractId": "NEXT",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-04-14",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-04-17."
+          }
+        ]
+      },
+      "rollWindow": {
+        "id": "synthetic-window-v1",
+        "publishedOn": "2027-03-01",
+        "startDate": "2027-03-05",
+        "endDate": "2027-03-06",
+        "authority": "fixture_only_not_verified_approval"
+      },
+      "expected": {
+        "freshness": "current",
+        "window": "outside_declared_window",
+        "dateChecks": "within_native_cutoffs"
+      }
+    },
+    {
+      "id": "window-start-inclusive",
+      "episodeId": "held-contract-sizes",
+      "asOfDate": "2027-03-06",
+      "proposedRollDate": "2027-03-05",
+      "instrumentRecord": {
+        "id": "synthetic-instrument-record-v1",
+        "revision": "v1",
+        "sourceId": "public-synthetic-contract-master-control",
+        "publishedOn": "2027-03-01",
+        "observedOn": "2027-03-01",
+        "validThrough": "2027-03-06",
+        "contracts": [
+          {
+            "contractId": "NEAR",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-03-12",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-03-17."
+          },
+          {
+            "contractId": "FAR",
+            "settlementType": "cash",
+            "lastEligibleExitSession": "2027-05-14",
+            "deliveryRestriction": "Synthetic control: cash settlement; no physical delivery service is asserted."
+          },
+          {
+            "contractId": "NEXT",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-04-14",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-04-17."
+          }
+        ]
+      },
+      "rollWindow": {
+        "id": "synthetic-window-v1",
+        "publishedOn": "2027-03-01",
+        "startDate": "2027-03-05",
+        "endDate": "2027-03-06",
+        "authority": "fixture_only_not_verified_approval"
+      },
+      "expected": {
+        "freshness": "current",
+        "window": "inside_declared_window",
+        "dateChecks": "within_native_cutoffs"
+      }
+    },
+    {
+      "id": "before-window",
+      "episodeId": "held-contract-sizes",
+      "asOfDate": "2027-03-06",
+      "proposedRollDate": "2027-03-04",
+      "instrumentRecord": {
+        "id": "synthetic-instrument-record-v1",
+        "revision": "v1",
+        "sourceId": "public-synthetic-contract-master-control",
+        "publishedOn": "2027-03-01",
+        "observedOn": "2027-03-01",
+        "validThrough": "2027-03-06",
+        "contracts": [
+          {
+            "contractId": "NEAR",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-03-12",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-03-17."
+          },
+          {
+            "contractId": "FAR",
+            "settlementType": "cash",
+            "lastEligibleExitSession": "2027-05-14",
+            "deliveryRestriction": "Synthetic control: cash settlement; no physical delivery service is asserted."
+          },
+          {
+            "contractId": "NEXT",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-04-14",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-04-17."
+          }
+        ]
+      },
+      "rollWindow": {
+        "id": "synthetic-window-v1",
+        "publishedOn": "2027-03-01",
+        "startDate": "2027-03-05",
+        "endDate": "2027-03-06",
+        "authority": "fixture_only_not_verified_approval"
+      },
+      "expected": {
+        "freshness": "current",
+        "window": "outside_declared_window",
+        "dateChecks": "within_native_cutoffs"
+      }
+    },
+    {
+      "id": "exclusive-cutoff",
+      "episodeId": "held-contract-sizes",
+      "asOfDate": "2027-03-06",
+      "proposedRollDate": "2027-03-15",
+      "instrumentRecord": {
+        "id": "synthetic-instrument-record-v1",
+        "revision": "v1",
+        "sourceId": "public-synthetic-contract-master-control",
+        "publishedOn": "2027-03-01",
+        "observedOn": "2027-03-01",
+        "validThrough": "2027-03-06",
+        "contracts": [
+          {
+            "contractId": "NEAR",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-03-12",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-03-17."
+          },
+          {
+            "contractId": "FAR",
+            "settlementType": "cash",
+            "lastEligibleExitSession": "2027-05-14",
+            "deliveryRestriction": "Synthetic control: cash settlement; no physical delivery service is asserted."
+          },
+          {
+            "contractId": "NEXT",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-04-14",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-04-17."
+          }
+        ]
+      },
+      "rollWindow": {
+        "id": "synthetic-window-v1",
+        "publishedOn": "2027-03-01",
+        "startDate": "2027-03-05",
+        "endDate": "2027-03-06",
+        "authority": "fixture_only_not_verified_approval"
+      },
+      "expected": {
+        "freshness": "current",
+        "window": "outside_declared_window",
+        "dateChecks": "at_or_after_native_cutoff"
+      }
+    },
+    {
+      "id": "unpublished-instrument",
+      "episodeId": "held-contract-sizes",
+      "asOfDate": "2027-03-06",
+      "proposedRollDate": "2027-03-06",
+      "instrumentRecord": {
+        "id": "synthetic-instrument-record-v1",
+        "revision": "v1",
+        "sourceId": "public-synthetic-contract-master-control",
+        "publishedOn": "2027-03-08",
+        "observedOn": "2027-03-01",
+        "validThrough": "2027-03-06",
+        "contracts": [
+          {
+            "contractId": "NEAR",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-03-12",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-03-17."
+          },
+          {
+            "contractId": "FAR",
+            "settlementType": "cash",
+            "lastEligibleExitSession": "2027-05-14",
+            "deliveryRestriction": "Synthetic control: cash settlement; no physical delivery service is asserted."
+          },
+          {
+            "contractId": "NEXT",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-04-14",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-04-17."
+          }
+        ]
+      },
+      "rollWindow": {
+        "id": "synthetic-window-v1",
+        "publishedOn": "2027-03-01",
+        "startDate": "2027-03-05",
+        "endDate": "2027-03-06",
+        "authority": "fixture_only_not_verified_approval"
+      },
+      "expected": {
+        "freshness": "not_public_as_of",
+        "window": "inside_declared_window",
+        "dateChecks": "within_native_cutoffs"
+      }
+    },
+    {
+      "id": "unknown-terms",
+      "episodeId": "held-contract-sizes",
+      "asOfDate": "2027-03-06",
+      "proposedRollDate": "2027-03-06",
+      "instrumentRecord": {
+        "id": "synthetic-instrument-record-v1",
+        "revision": "v1",
+        "sourceId": "public-synthetic-contract-master-control",
+        "publishedOn": "2027-03-01",
+        "observedOn": "2027-03-01",
+        "validThrough": "2027-03-06",
+        "contracts": [
+          {
+            "contractId": "NEAR",
+            "settlementType": null,
+            "lastEligibleExitSession": null,
+            "deliveryRestriction": null
+          },
+          {
+            "contractId": "FAR",
+            "settlementType": "cash",
+            "lastEligibleExitSession": "2027-05-14",
+            "deliveryRestriction": "Synthetic control: cash settlement; no physical delivery service is asserted."
+          },
+          {
+            "contractId": "NEXT",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-04-14",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-04-17."
+          }
+        ]
+      },
+      "rollWindow": {
+        "id": "synthetic-window-v1",
+        "publishedOn": "2027-03-01",
+        "startDate": "2027-03-05",
+        "endDate": "2027-03-06",
+        "authority": "fixture_only_not_verified_approval"
+      },
+      "expected": {
+        "freshness": "current",
+        "window": "inside_declared_window",
+        "dateChecks": "within_native_cutoffs"
+      }
+    },
+    {
+      "id": "refreshed-record",
+      "episodeId": "held-contract-sizes",
+      "asOfDate": "2027-03-07",
+      "proposedRollDate": "2027-03-06",
+      "instrumentRecord": {
+        "id": "synthetic-instrument-record-v2",
+        "revision": "v2",
+        "sourceId": "public-synthetic-contract-master-control",
+        "publishedOn": "2027-03-07",
+        "observedOn": "2027-03-07",
+        "validThrough": "2027-03-10",
+        "contracts": [
+          {
+            "contractId": "NEAR",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-03-12",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-03-17."
+          },
+          {
+            "contractId": "FAR",
+            "settlementType": "cash",
+            "lastEligibleExitSession": "2027-05-14",
+            "deliveryRestriction": "Synthetic control: cash settlement; no physical delivery service is asserted."
+          },
+          {
+            "contractId": "NEXT",
+            "settlementType": "physical",
+            "lastEligibleExitSession": "2027-04-14",
+            "deliveryRestriction": "Synthetic control: no holding into physical delivery from 2027-04-17."
+          }
+        ]
+      },
+      "rollWindow": {
+        "id": "synthetic-window-v1",
+        "publishedOn": "2027-03-01",
+        "startDate": "2027-03-05",
+        "endDate": "2027-03-06",
+        "authority": "fixture_only_not_verified_approval"
+      },
+      "expected": {
+        "freshness": "current",
+        "window": "inside_declared_window",
+        "dateChecks": "within_native_cutoffs"
+      }
+    }
+  ]
+}

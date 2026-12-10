@@ -15,7 +15,9 @@ export default {
       return reply(404, "not_found");
     }
     if (!env.GITHUB_OAUTH_CLIENT_ID || !env.GITHUB_OAUTH_CLIENT_SECRET || !env.AUTH_USER_AUDIENCE) {
-      return reply(503, "auth_unavailable");
+      // The credential-free private startup probe can diagnose missing bindings.
+      // Credentialed requests retain the ordinary unavailable response.
+      return reply(503, request.headers.has("Authorization") ? "auth_unavailable" : "auth_not_configured");
     }
     const token = /^Bearer (gho_[A-Za-z0-9]+)$/.exec(request.headers.get("Authorization") ?? "")?.[1];
     if (!token) return reply(401, "auth_invalid");

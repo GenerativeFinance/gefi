@@ -1,0 +1,15 @@
+--- a/platform/apps/web/scripts/workspace-session-lifecycle-runner.local.mjs
++++ b/platform/apps/web/scripts/workspace-session-lifecycle-runner.local.mjs
+@@ -2,0 +3 @@
++import { createSessionLifecycle } from "./workspace-session-lifecycle.mjs";
+@@ -91,0 +93,2 @@
++const lifecycle = createSessionLifecycle({ cookieName, userSession, project, organizationId, userId });
++
+@@ -94,0 +98 @@
++    if (lifecycle.handle(incoming, outgoing)) return;
+@@ -104 +108 @@
+-    if (path === "/api/workspace/access" && cookie.includes(`${cookieName}=${userSession}`)) {
++    if (path === "/api/workspace/access" && lifecycle.accepts(cookie)) {
+@@ -246 +250 @@
+-  for (const width of [1440, 390]) checks.push(await verifyBrowser(`http://${localhost}:${ingress.address().port}`, width));
++  for (const width of [1440, 390]) checks.push(await lifecycle.check(browser, `http://${localhost}:${ingress.address().port}`, width));

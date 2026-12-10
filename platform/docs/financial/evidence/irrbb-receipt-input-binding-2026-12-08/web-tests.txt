@@ -1,0 +1,626 @@
+$ node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/*.test.mjs src/lib/site/*.test.mjs
+✔ the three queues are separate and every case names exact resources and a scope (1.7775ms)
+✔ moderation: reason required, appeal by the author only, decided by a different moderator (0.637083ms)
+✔ security: a stale case refuses writes until the latest state is read; the directory can fail and recover (0.230875ms)
+✔ support: access is explained not granted, claims are routed, deletion is never performed (0.274042ms)
+✔ no successful message claims a delivered notice, completed deletion or applied suspension (0.493041ms)
+(node:16600) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/admin-casework.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16600) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ retained result context survives loss of current execution availability and uses recorded units (1.4245ms)
+✔ historical run selection rejects crossed project/model/scenario/version bindings (0.308291ms)
+✔ exact minor units keep sign, grouping and currency without floating point (0.105042ms)
+✔ browser digest matches node and every recorded identity must agree (6.78175ms)
+✔ owner refusals map to actionable recovery states (0.208583ms)
+✔ a refused decision asks for current authority without asserting that read access was revoked (0.067ms)
+✔ review projection rejects an unknown status (0.235583ms)
+✔ RFC 6901 pointers resolve escapes, arrays and misses (1.074042ms)
+✔ first-shortfall citations are checked against the verified bytes, field by field (7.09325ms)
+✔ not-reached explanations and current revisions parse; recorded values are shown as stored (1.8585ms)
+✔ currency entry converts decimal text exactly within the recorded-assumption contract (0.927541ms)
+✔ recalculation uses current scenario bindings and preserves the verified historical input (4.789041ms)
+✔ zero and signed periodic bindings remain distinct and respect the current cash ranges (0.552667ms)
+✔ privacy answers: recorded facts, browser checks and explicit unknowns (1.488459ms)
+✔ privacy answers: a mismatched project, a leaked review value, no datasets and missing owner fields (0.24675ms)
+✔ supporting evidence is checked against the verified bytes, run, manifest and dataset snapshots (1.112208ms)
+(node:16601) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/authorized-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16601) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every capability points at a real route and a real evidence script (0.627333ms)
+✔ observations are tied to a known capability, a commit and a command (0.225542ms)
+✔ a capability without an observation reports none rather than a default pass (0.089208ms)
+(node:16602) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/capability-register.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16602) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:16603) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16603) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/cash-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+✔ accepted domain digest binds actual permitted uses without implying training executed (62.163209ms)
+✔ substituted tenant, project, dataset, provider or snapshot does not disclose terms (74.821833ms)
+✔ tampered permitted uses and forged policy digest fail the accepted digest check (2.862666ms)
+✔ a valid changed policy cannot replace the historical bound version (6.105416ms)
+✔ matching revoked, expired, retention-ended and future policies remain restricted (1.942958ms)
+✔ missing and malformed metadata stay unavailable, then a fresh valid read recovers (1.129792ms)
+✔ reproduced only when the owner passes AND the digest equals the browser-verified receipt (4.30175ms)
+✔ in-progress, blocked, failed, mismatched and re-run receipts never read as reproduced (0.739458ms)
+✔ unknown reasons are shown verbatim rather than guessed (0.173834ms)
+✔ errors without a receipt: lost answers retry with the same key; refusals do not (1.009541ms)
+✔ replayCall keeps receipts on 202/422/503, rejects other statuses and malformed bodies (158.929375ms)
+(node:16604) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/cash-replay.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ declared currency scales zero through six preserve exact tiny and large signed amounts (0.565041ms)
+(node:16605) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16605) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a full link round-trips and partial links keep order (0.946459ms)
+✔ the requested run survives empty/loading result data and supersedes the previous result (0.198292ms)
+✔ malformed parts are refused before any request (0.1475ms)
+✔ unlisted parts get a specific recovery that withholds content (0.095417ms)
+(node:16606) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/cash-review-link.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reported defect: Discussion filled, Remediation empty → the error is on Remediation only (1.848958ms)
+✔ inverse: Remediation filled, Discussion empty → the error is on Discussion only and names the run (0.73575ms)
+✔ a run from another project is not accepted as the source (0.286875ms)
+✔ invitation errors are per field and in on-screen order (35.683917ms)
+✔ expiry converts the chosen timezone to an exact UTC instant (1.724333ms)
+✔ revoked, expired, no access and offline each block, naming the project (2.092709ms)
+✔ a reviewed draft is never kept in a different project, for a different recipient or against a different run (20.072334ms)
+✔ editor state parsing tolerates missing or corrupt storage (7.222708ms)
+(node:16607) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/collaboration-drafts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16607) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a shortfall in one run names its first negative month and the inputs that differ (1.928375ms)
+✔ swapping the runs keeps the same facts with the roles exchanged (0.374875ms)
+✔ comparing a run with itself is stated, not shown as a zero difference (0.199458ms)
+(node:16608) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/comparison-outcome.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16608) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ financial navigation preserves both exact identities without carrying unrelated query data (1.003791ms)
+✔ nonfinancial routes and absent run identity never acquire a financial context (0.227667ms)
+✔ unknown object identities survive for explicit recovery rather than becoming another run (0.192583ms)
+(node:16609) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/contextual-navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ metadata compatibility never establishes execution or an actual grant (1.163584ms)
+✔ metadata registration validates temporal availability, schema and required lineage (1.718042ms)
+✔ valid metadata is a separate immutable pending record, never an approved dataset (2.175084ms)
+✔ malformed, oversized and mismatched evidence stays distinct (0.55375ms)
+✔ forged verified fields cannot become a successful verification result (0.100375ms)
+(node:16610) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16610) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:16611) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16611) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/dataset-versions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+✔ every catalogue record satisfies the shared contracts and its digests reproduce (105.523541ms)
+✔ DS-0102 v3 answers the five questions from recorded terms and never claims current authorization (7.512667ms)
+✔ journey: a corrected version replaces an earlier one (0.719958ms)
+✔ journey: permission expires after a completed run (0.422125ms)
+✔ journey: a schema mismatch prevents a new calculation (0.525292ms)
+✔ journey: a predecessor is inaccessible to the current project (0.475834ms)
+✔ metadata drafts state what is retained and that no raw records are read (2.939541ms)
+✔ a trial for the runnable cash model opens the research workspace and nothing else (14.139125ms)
+✔ entitlement and execution are independent: a licensed version with no runtime cannot run (0.310584ms)
+✔ pause stops use without moving the end date; cancel keeps use until the end (0.282625ms)
+✔ reaching the end expires the entitlement and a second trial is refused (0.541208ms)
+✔ actions outside the current state are refused with the state named (0.066125ms)
+✔ no paid state is reachable and capital is never allocated (2.3295ms)
+(node:16612) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/demo-licence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16612) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ release keeps missing digest/run/receipt distinct from sample approval and target eligibility (4.929209ms)
+✔ reason validation preserves bounds and rejects unknown state/operation (0.387417ms)
+✔ pause simulation binds exact context and never acknowledges a service action (0.395583ms)
+✔ rollback refuses every story and cannot reuse rejected or incompatible target versions (0.316708ms)
+✔ retirement is terminal, denied/unavailable/stale/missing-gate stories cannot issue local acknowledgements (0.2955ms)
+✔ changed state, scope or invalid sequence cannot turn an old review into a receipt (0.206708ms)
+✔ fixture metric arithmetic is exact for freshness and explicit for rounding; unknowns are never zero (0.234292ms)
+(node:16613) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/deployment-preview.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16613) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the committed extract equals what the recorded evidence files produce (3.577625ms)
+✔ GF-M38: 24 hand-derived checks across 7 cases, each matched against the recorded output (0.365541ms)
+✔ a check whose recorded value differs, or is absent, does not match (0.745625ms)
+✔ ENG-28: population, baseline, interval, exclusions, unavailable values and earlier attempts come from the record (0.282708ms)
+✔ recorded results parse with their units and refuse an unrecognised line (0.304875ms)
+✔ checks on the selected run: only the browser reconciliation runs; a changed run says so (0.134791ms)
+✔ #450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC passed, every attempt shown with scope (0.13175ms)
+(node:16614) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/evaluation-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16614) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ healthy hypothetical members cannot replace known failing dataset versions or their rights (1.380667ms)
+✔ unsupported quorum, aggregation and assurance refuse a reviewed configuration (0.208375ms)
+✔ each fixed story has a unique identity, bounded round count and four independent lanes (0.158875ms)
+✔ quorum three permits same-attempt dropout continuation, quorum four refuses it (0.258583ms)
+✔ retry creates a distinct attempt at checkpoint four and preserves the full source snapshot (0.179375ms)
+✔ canceled, partial and quorum records remain immutable; verification and completed cannot bypass or retry (0.133584ms)
+✔ stale and disconnected retain unknown readiness; only the labelled status refresh is possible (0.090709ms)
+✔ unsupported setup, invented progress and invalid sequence cannot create an example transition (0.066875ms)
+(node:16615) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16615) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the fixture run is blocked by quorum, authorization and the unintegrated service, in that order (2.128042ms)
+✔ each participant keeps its exact version, first failing condition, recovery and owner (0.531375ms)
+✔ dropout removes the only eligible participant; restoring it returns to the same blocked state (0.271625ms)
+✔ requiring proof adds a separate unsupported-verification blocker (0.32175ms)
+✔ the policy separates participant-local inputs from what the coordinator receives (0.4845ms)
+(node:16616) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/federation-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16616) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ RUN-2291 baseline matches the values on Builder, Scenario Studio and EXP-0031 (0.432ms)
+✔ RUN-2292 downside runs out of cash in Aug 2028 (19 months) (0.0685ms)
+✔ C-01 reconciliation holds for both runs (0.273542ms)
+✔ PF-01 totals are derived from holdings (0.198ms)
+✔ EVAL-0440 default count matches its rate (0.112667ms)
+(node:16617) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16617) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the example brief is valid and reviews with formatted USD and plain labels (21.013333ms)
+✔ an empty rights field and an invalid budget each get a field-specific message, in form order (0.157417ms)
+✔ amounts parse exactly into cents and respect the demo limit (0.207625ms)
+✔ the same scope and content retains as one brief, whatever the spacing or amount spelling (0.643542ms)
+(node:16619) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/funding-brief.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16619) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ sponsorship amounts are derived from milestones and pledges, and the identities hold (4.12475ms)
+✔ an identity fails when a fixture claims more paid than committed (0.582458ms)
+✔ a repeated pledge identity cannot pass the counted-once check even if its arithmetic reconciles (0.453ms)
+✔ platform totals ignore the filter; a filtered empty list still reports the platform count (0.335458ms)
+✔ sponsor → contributor → reviewer with a change request ends accepted, never paid (18.881ms)
+✔ refusals keep the status and say why: wrong role, ineligible, already claimed, deadline, unreachable artifact (0.372084ms)
+✔ a dispute needs a different reviewer, and only the claimant may submit or dispute (0.123ms)
+✔ withdrawn and deadline-passed fixtures expose no actions (0.065167ms)
+✔ change requests name the selected bounty's actual acceptance, not another task (1.242625ms)
+✔ the declared one-request limit refuses another request without losing submissions or preventing dispute recovery (0.348875ms)
+(node:16620) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/funding-programme.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16620) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ forms follow the record state; stale, blocked and rejected close every action (1.245167ms)
+✔ requests carry exactly the owner API's fields and refuse blank reasons locally (0.636125ms)
+✔ only a confirmed 2xx body is recorded; each refusal code is named (1.177292ms)
+(node:16621) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/governance-actions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16621) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ missing permission to independently authorized research; policy change retains original decision (2.831708ms)
+✔ access loss clears case data and disallows every private transition; restoration starts fresh (0.452292ms)
+✔ profile, organization, assignment and service failures keep distinct recovery owners and clear case contents (0.335417ms)
+(node:16623) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/governance-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16623) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a selected financial run is carried intact instead of becoming the unrelated default governance case (2.013875ms)
+✔ persisted, missing and repeated identities stay unavailable without sample or default-run substitution (0.21075ms)
+(node:16624) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/governance-entry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16624) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ release requests carry the owner fields; retire and rollback need a target (2.637125ms)
+✔ one key per attempt: the same details reuse it, changed details get a new one (0.620167ms)
+✔ authorization outcomes: only a current 202 is authorized; blocked, stale replay and refusals are named (1.641792ms)
+✔ execution outcomes: deployed only on a recorded completion with a reference (1.762541ms)
+✔ execution is offered for a current unexecuted authorization or to continue an unknown outcome (0.25575ms)
+(node:16625) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/governance-release-actions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16625) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:16626) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ current evidence and release state remain separate from submitted scope and retained decisions (8.196709ms)
+(node:16626) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/governance-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+✔ reader rejects cross-review releases, contradictory current grants and independent-authority violations (2.991708ms)
+✔ scope tampering, version mismatch, foreign event and self-review cannot be presented as bound evidence (0.942375ms)
+✔ older responses retain unknown current evidence and unknown release authorization (0.659333ms)
+(node:16628) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/experiment-receipt.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16628) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ bound context keeps EVE full runoff distinct from one-period NII (33.016666ms)
+✔ retained EVE/NII and context survive a refresh without relabeling (31.187334ms)
+✔ editing valuationDate without rebuilding receipt is rejected (5.64725ms)
+✔ editing currency without rebuilding receipt is rejected (3.49175ms)
+✔ editing curveSnapshotId without rebuilding receipt is rejected (4.914167ms)
+✔ editing behavioralPolicyRevision without rebuilding receipt is rejected (1.985166ms)
+✔ wrong currency is unavailable even in a self-consistent manifest (2.526375ms)
+✔ substituted curve digest is unavailable even in a self-consistent manifest (4.121834ms)
+✔ unbound curve revision is unavailable even in a self-consistent manifest (3.324125ms)
+✔ unbound policy digest is unavailable even in a self-consistent manifest (2.16775ms)
+✔ unknown model version is unavailable even in a self-consistent manifest (2.396208ms)
+✔ impossible valuation date is unavailable even in a self-consistent manifest (1.736ms)
+✔ unsupported policy withholds both financial horizon interpretations (3.281167ms)
+✔ unsupported policy withholds both financial horizon interpretations (0.925416ms)
+✔ NII horizon undefined stays unavailable, never zero or EVE runoff (1.296083ms)
+✔ NII horizon null stays unavailable, never zero or EVE runoff (1.656542ms)
+✔ NII horizon 4 stays unavailable, never zero or EVE runoff (2.103125ms)
+✔ legacy study lacks bindings; another model remains untouched (1.845125ms)
+✔ ALM comparison permits a recorded refresh, refusing unsupported or incomparable interpretations (138.453791ms)
+✔ bytes, seconds and cost are readable and null stays 'Not measured' (1.175875ms)
+✔ the next step and actor follow each recorded example (0.626125ms)
+✔ an overrun hidden by rounding is still reported exactly (0.258125ms)
+(node:16631) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/job-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16631) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ documentation search matches all terms across real reading content and recovers from empty results (2.146584ms)
+✔ event state respects UTC boundaries, historical schedules and explicit cancellation/recording limits (0.293625ms)
+✔ displaying user zones preserves the instant across day rollover and DST (30.242542ms)
+(node:16632) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16632) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ an origin round-trips through help, example and return links with the same identity (2.046291ms)
+✔ without an origin the example link carries no return context (0.231208ms)
+✔ malformed or unknown origin fields are ignored, not guessed (0.176709ms)
+✔ an expired session run is reported as lost; a lost comparison is reported separately (0.13525ms)
+(node:16642) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/learning-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16642) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ withdrawal blocks only the exact model/version and preserves the published evidence (0.919875ms)
+✔ redrafting or a refused review cannot erase withdrawal; exact independent publication can (1.063875ms)
+✔ unauthorized withdrawal cannot block discovery and repeated cycles keep one version entry (0.339459ms)
+✔ publishing another version does not reopen the withdrawn version (0.343792ms)
+✔ each version's states come from its own records (0.20975ms)
+✔ v0.5 passes once the unsupported claim is removed and the condition disclosed (0.154ms)
+✔ publisher → reviewer → published → withdrawn, with refusals that change nothing (0.201208ms)
+(node:16643) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/listing-publication.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16643) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every demo descriptor has exactly one listing with a question (1.888083ms)
+✔ only connected capabilities describe an output without marking it planned (0.366167ms)
+✔ an expired entitlement is a dated demo record, separate from price (0.219417ms)
+✔ filters and selection round-trip through the URL (8.686375ms)
+✔ unknown URL values fall back to defaults (0.209417ms)
+✔ facets are orthogonal: one value per descriptor, and no facet repeats model class (0.479583ms)
+✔ each option's count is exactly what choosing it returns, given the other filters (1.678083ms)
+✔ lending and runtime filters combine (0.257417ms)
+(node:16644) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ stored fractions display as percentages with two decimals (0.88025ms)
+✔ an analyst types 3 and the stored fraction is exactly 0.03 (0.675625ms)
+✔ money keeps sign and currency and rounds only for display (26.034833ms)
+✔ cards, chart and table come from the same rows (1.351166ms)
+✔ metric states stay distinct; only zero and measured read as numbers (0.598375ms)
+✔ table amounts drop the currency the heading names, nothing else (2.398833ms)
+✔ one money convention: shared formatters write a true minus and never a hyphen (#96) (2.75175ms)
+(node:16646) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/metric-display.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16646) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ an active activation is the only available state (5.643834ms)
+✔ revoked and superseded activations explain why they grant nothing (1.955959ms)
+✔ the redacted view without evidence:read still parses and shows no evidence (1.40825ms)
+✔ recorded GF-M38 owner responses parse, including revoked and superseded activations (3.564459ms)
+✔ metrics keep unit and population (0.102625ms)
+✔ activation evidence cannot attach to another version, definition or capability (0.782166ms)
+✔ recorded null and zero metrics remain distinct; invalid intervals are withheld (0.999625ms)
+(node:16647) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/model-activation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ persisted and unknown sources cannot fall back to fixtures (11.107583ms)
+✔ registry filters are jointly scoped, searchable and deterministically sorted (0.509917ms)
+✔ blank, non-finite, unsupported rates and margin cannot create a run (0.614666ms)
+✔ zero and negative-growth supported inputs remain valid without NaN (5.708083ms)
+✔ new local revisions preserve historical fixture snapshots and exact calculation lineage (1.245584ms)
+✔ explanation and downloadable report reference the same actual run values and scope (8.780083ms)
+✔ extreme finite inputs cannot publish imprecise monetary outputs (0.306667ms)
+✔ a percentage entry of 3 is shown as 3% and calculated as exactly 0.03 (1.617875ms)
+✔ empty, zero, invalid and fractional percentages (0.897417ms)
+✔ review, comparison and export read rates the same way (1.112333ms)
+✔ an unsubmitted review draft is exported only by explicit choice (15.897833ms)
+✔ swapping base and comparison runs reverses the signed closing difference (0.708709ms)
+(node:16648) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16648) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ funding draft rejects undefined instruments, missing rights and invalid monetary amounts (2.039125ms)
+✔ draft deduplication is independent of field order and preserves exact source scope (22.212542ms)
+✔ guide search matches title or task and an empty query keeps every guide (2.738458ms)
+✔ a selection excluded by the filter is outside the results, never a result (18.585083ms)
+(node:16649) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/module-workflows.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16649) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ local page search supports case, whitespace, multiple terms and recovery (2.409542ms)
+✔ every shared destination resolves to an existing route and anchor (3.046208ms)
+✔ known breadcrumb parents resolve to pages without fabricated hierarchy (0.126375ms)
+(node:16650) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16650) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ period deltas require identical units, numerics, and UTC period boundaries (0.862791ms)
+(node:16652) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/observed-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16652) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every selected deployment state round-trips to review and evidence without invented run or artifact (2.144958ms)
+✔ cancel-pending, recovered and failed jobs preserve their own run and exact example independently of deployment origin (0.389ms)
+✔ tampered identity, unknown state, repeated query and fabricated artifact cannot silently open a different result (0.158709ms)
+(node:16656) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/operation-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16656) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the count states what it covers and what it does not (0.938792ms)
+✔ a case with a mismatch is not counted as fully matched (0.24275ms)
+✔ a criterion that applies to fewer cases says so (0.183166ms)
+✔ availability labels are independent (0.84475ms)
+✔ studies with different units or period basis are incompatible (0.364625ms)
+✔ a match flag without values is an evidence-blocked metadata record (0.54275ms)
+(node:16657) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/owner-evaluation-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ minor-unit presentation keeps zero, negative cents and amounts beyond Number precision exact (1.225041ms)
+✔ invalid amounts and unknown currencies do not silently become money (0.247708ms)
+✔ period rows retain a mismatch and missing observation without inventing a date or zero (1.116542ms)
+✔ dates, missing crossings, invalid leap dates and unbounded static status remain distinct (1.894834ms)
+✔ a missing NAV is never reconstructed from cash and holdings (0.228542ms)
+✔ rational multiples remain exact and undefined denominators never become infinity (0.308375ms)
+✔ all recorded cases remain immutable and unavailable artifact bytes are not synthesized (2.464542ms)
+(node:16658) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/owner-evaluation-values.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16658) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ BND sample fills conserve PF-01 value and cancellation preserves executed fills and fees (2.159333ms)
+✔ invalid or unaffordable sizes produce no sample receipt (0.273083ms)
+(node:16660) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/paper-order-lifecycle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16660) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ 10 bps PF-01 proposal: whole-share changes, fees, ending cash and drift (11.743916ms)
+✔ ending cash + holdings + fees equals the starting value exactly (integer arithmetic, no display rounding) (21.862459ms)
+✔ fee field: empty, 101 bps and non-numeric block with a field error; the raw input is untouched (0.75575ms)
+✔ insufficient cash blocks with the cash figures instead of trimming orders (0.155166ms)
+✔ unavailable price and unsupported asset name the blocking holding and make no proposal (0.134167ms)
+✔ simulated receipt: labelled, sells first, totals match the proposal, id changes with the fee (2.415833ms)
+✔ loading, stale and unrecognised snapshots withhold orders without mutating the request (1.569833ms)
+(node:16661) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a valid registry and version parse; the request is scoped to the project and version (20.595ms)
+✔ each HTTP failure keeps its own meaning (0.498959ms)
+✔ a 200 that breaks the contract is malformed, not shown (0.465583ms)
+✔ a version answered under another id is refused (0.211625ms)
+✔ a network failure is unavailable, while an abort propagates so a stale read is dropped (0.204875ms)
+✔ identifiers that cannot be addressed are rejected before any request (0.187375ms)
+✔ execution is not inferred from a legacy response's active activation or available cash (0.196667ms)
+✔ available execution retains the exact declaration and measured runtime environment without mutating input (0.552ms)
+✔ revoked, superseded and mismatched activation claims cannot render available execution (0.886583ms)
+✔ every declaration identity field must match; missing or malformed execution never claims availability (0.720417ms)
+✔ actual service blocks remain distinct from unauthorized reads and preserve unknown reasons (0.753416ms)
+(node:16662) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/project-model-registry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16662) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a model-evidence report needs a purpose, then generates and exports with pinned versions (2.251375ms)
+✔ editing after generation means the file no longer exists until generated again (0.10025ms)
+✔ a missing source blocks the portfolio report until it is removed (0.15975ms)
+✔ a source change after generation makes the preview stale; regenerating clears it (0.079708ms)
+✔ visibility: public is refused, named needs people (0.146541ms)
+✔ VaR figures are grouped by horizon and confidence and never totalled (0.217041ms)
+(node:16664) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/report-builder.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16664) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a comparison report names both runs, the direction and the inputs that differ (18.327875ms)
+✔ swapping the runs reverses direction and sign but not the magnitude (0.31675ms)
+✔ required fields match for the demo runs; assumption snapshots are recorded, not blocking (0.599584ms)
+✔ a run over a different horizon is not compared and no difference is exported (0.3485ms)
+✔ a run in another currency is not compared (0.134208ms)
+✔ the same run twice is refused, and a single-run file has no comparison (0.162958ms)
+(node:16665) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16665) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ demo fixtures alone offer no local run (0.557667ms)
+✔ the most recent local run is offered, not the first (0.230209ms)
+✔ the 3% growth case summarizes to USD −927,715 and links to its own report (24.936667ms)
+✔ positive amounts carry no sign (0.205167ms)
+(node:16668) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ minor units format exactly, beyond the safe integer range (1.5535ms)
+✔ periods, growth and runway read as a finance lead would say them (0.393583ms)
+✔ the conclusion comes from the fixture's own result (0.39775ms)
+✔ the report states what it contains, ending with provenance (0.148666ms)
+✔ zero and threshold equality never become strict inequalities in report prose (0.327334ms)
+(node:16669) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the 3% export reopens to USD −927,715, 20 months and its own run (16.965834ms)
+✔ a comparison file reproduces the base side and the recorded delta (0.74975ms)
+✔ an edited file is reopened but reported as not reproduced (1.754334ms)
+✔ foreign or broken files are refused with a next step (0.758709ms)
+✔ draft inclusion is reported as recorded (0.382417ms)
+(node:16670) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the downside run carries a critical liquidity finding citing its first negative month (26.042084ms)
+✔ the baseline has no shortfall finding and its percentages read as percentages (0.198ms)
+✔ a conditional approval is blocked until each critical finding is named (0.328125ms)
+✔ a decision on another run of the model is kept and reported, not reused (0.1255ms)
+✔ findings give unassigned next-action roles without inventing a resolution or reviewer (0.262167ms)
+✔ a reconciliation mismatch requires action, rather than inheriting the passing browser status (0.696125ms)
+✔ monthly finding checks the fixed horizon, finite values and strict USD 0.50 tolerance (0.179625ms)
+(node:16672) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16673) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/scenario-controlled-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16673) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ supplied worked bytes and both full input digests verify, preserving not_run scope (11.812666ms)
+✔ complete comparison validation never mutates either input or paths (3.433083ms)
+✔ matching input/history/seed and producer identity cannot be silently reassigned (7.115708ms)
+✔ incomplete, missing, negative and invalid int64 cash records are refused (7.651584ms)
+✔ independent exact cash, nearest-rank and crossing recomputation catch corrupt outputs (7.180708ms)
+✔ calendar cutoffs, reporting boundaries and each input/output condition are bound (4.337583ms)
+✔ rank convention includes zero and negative observations without Number conversion (0.127834ms)
+✔ altered, truncated or reformatted wire bytes fail before publishing any result (1.281458ms)
+✔ the browser artifact preserves the exact int64 seed and every source value with checked digests (10.536125ms)
+✔ 18 exact monetary identities and three nearest-rank quantiles reconcile independently from flows (10.150667ms)
+✔ incomplete, malformed, mismatched, stale-cutoff and non-reconciling records are unavailable (3.297542ms)
+✔ chart geometry refuses unsafe integer conversion while exact money display remains available (0.120125ms)
+✔ request configuration refuses invalid counts, seeds, data/task and assurance without mutation (0.272792ms)
+✔ registered model/baseline comparison keeps unit, method, population and signed minor-unit delta (0.255458ms)
+(node:16675) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/m8/scenario-reference.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16675) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ workspace table wrappers are named, focusable regions (22.373292ms)
+✔ deferred entries still exist, so the list cannot silently go stale (0.214333ms)
+✔ Credit Oracle public summary does not claim real partner-lender training (0.432041ms)
+✔ Credit Oracle research route is discoverable from the model and resources (0.071166ms)
+✔ Credit Oracle method preserves synthetic and inconclusive evidence labels (0.098959ms)
+✔ public inventory keeps all 92 definitions with one availability each (1.459166ms)
+✔ the only runnable entry is the cash-flow & runway calculation (0.238416ms)
+✔ facet counts are derived from the same filtered list (8.82775ms)
+(node:16680) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/site/inventory.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every registry entry has an owner, a dated status and a meanwhile step (1.096833ms)
+✔ pages reference only registered facts, and every registered fact is shown somewhere (1.496583ms)
+✔ no raw placeholders or internal review notes on public pages (0.644125ms)
+✔ the legal page lists every open item and never presents an unpublished policy as a version (0.093834ms)
+(node:16681) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/site/pending-facts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16681) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ public pages link to internal routes (0.387583ms)
+✔ every internal public link opens a defined page (0.680833ms)
+✔ the landing page and workspace shell link to each other (0.105208ms)
+✔ public and social identities use the production origin and retain the page meaning (0.885375ms)
+✔ rejects hosts, private query values, fragments and path normalization tricks (0.273333ms)
+✔ canonicalizes all current public template families without query parameters (0.10675ms)
+✔ every catalogue identity has a supported canonical path, including aliases (0.3005ms)
+✔ omitted descriptions remain unavailable rather than fabricated (0.053709ms)
+(node:16683) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/site/public-metadata.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16683) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ published guides have unique canonical slugs and substantive sourced articles (1.235583ms)
+✔ guide search is case-insensitive and searches article content (1.423583ms)
+✔ public route and index provide working discoverability without announcing new executable models (1.588417ms)
+✔ worked runway comparison delta is scenario minus baseline (0.139333ms)
+(node:16684) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/site/resource-guides.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16684) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the three sample runs give the published results (0.44325ms)
+✔ each check is evaluated and fails on a broken run (1.167375ms)
+✔ the monthly table has one row per month and a column per scenario (0.33225ms)
+✔ no page hard-codes the check count or the hero results (1.7735ms)
+(node:16686) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/site/runway-example.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16686) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ public three-percent input binds the result, explanation and export once (15.7ms)
+✔ public baseline preserves the existing sample and formatted money inputs (1.055167ms)
+✔ decimal percentage text uses the shared exact conversion (0.391584ms)
+✔ invalid, missing and out-of-range public values cannot produce a run (0.511917ms)
+✔ zero and negative growth stay distinct and each monthly balance reconciles (0.767125ms)
+(node:16688) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/site/runway-inputs.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16688) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ five banking use cases map to real reviewed model identities (0.559708ms)
+✔ banking references are HTTPS sources, not arbitrary or untrusted uploads (0.100084ms)
+(node:16689) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16689) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ each use case has a unique canonical route, category and decision context (0.889958ms)
+✔ each model link resolves to a real public model; only runway points to a runnable model (0.546875ms)
+✔ navigation links to the directory while keeping the existing runnable route (0.244833ms)
+(node:16690) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-194-receipt-input-binding-20261208/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:16690) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+ℹ tests 334
+ℹ suites 0
+ℹ pass 334
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2026.683916

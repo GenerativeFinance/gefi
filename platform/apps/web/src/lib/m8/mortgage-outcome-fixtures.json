@@ -1,0 +1,30 @@
+{
+  "mixed": {
+    "horizons": [1, 2, 3],
+    "evidence": {
+      "eventsByHorizon": {
+        "1": { "defaults": 2, "prepays": 1, "censoredBefore": 0, "atRisk": 8 },
+        "2": { "defaults": 2, "prepays": 2, "censoredBefore": 1, "atRisk": 4 }
+      },
+      "byHorizon": {
+        "1": { "observed": { "cumulativeDefault": 0.25, "cumulativePrepay": 0.125, "survival": 0.625 } },
+        "2": { "observed": { "cumulativeDefault": 0.25, "cumulativePrepay": 0.28125, "survival": 0.46875 } }
+      },
+      "censoringSurvival": { "1": 1, "2": 0.8 }
+    }
+  },
+  "terminalDefault": {
+    "horizons": [1, 2],
+    "evidence": {
+      "eventsByHorizon": {
+        "1": { "defaults": 1, "prepays": 0, "censoredBefore": 0, "atRisk": 1 },
+        "2": { "defaults": 1, "prepays": 0, "censoredBefore": 0, "atRisk": 0 }
+      },
+      "byHorizon": {
+        "1": { "observed": { "cumulativeDefault": 1, "cumulativePrepay": 0, "survival": 0 } },
+        "2": { "observed": { "cumulativeDefault": 1, "cumulativePrepay": 0, "survival": 0 } }
+      },
+      "censoringSurvival": { "1": 1, "2": 1 }
+    }
+  }
+}

@@ -1,0 +1,1928 @@
+{
+  "studyId": "GF-M60-FIXED-INCOME-PAPER-STRESS-V1",
+  "attemptId": "fixed-income-stress-001",
+  "registrationCommit": "f5e0744dd366fd0b58c7f520883303355e1763b1",
+  "protocolSha256": "836b53d34948d21993ff7e38af4155f006fc9a2e6358d48f110b2727c4239f02",
+  "declarationSha256": "f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6",
+  "dataClass": "public_synthetic_hand_constructed",
+  "empiricalStatus": "not_run",
+  "unmeasured": [
+    "empirical convergence and executable returns",
+    "funding commitment, margin capacity or forced liquidation",
+    "credit, curve and instrument risks beyond the two declared bonds"
+  ],
+  "status": "passed",
+  "criterionOutcomes": {
+    "scenarios": "passed",
+    "auditedMarks": "passed",
+    "couponCashFlows": "passed",
+    "auditMismatches": "passed",
+    "nonConverged": "passed",
+    "unavailableNet": "passed",
+    "couponResetChecked": "passed",
+    "executionCostIsolated": "passed",
+    "fundingTimingChecked": "passed",
+    "curveTwistWidened": "passed"
+  },
+  "measured": {
+    "scenarios": 7,
+    "auditedMarks": 26,
+    "couponCashFlows": 13,
+    "auditMismatches": 0,
+    "nonConverged": 6,
+    "unavailableNet": 2,
+    "couponResetChecked": 1,
+    "executionCostIsolated": 1,
+    "fundingTimingChecked": 1,
+    "curveTwistWidened": 1
+  },
+  "scenarios": {
+    "coupon-window": {
+      "observed": {
+        "id": "coupon-window",
+        "marks": [
+          {
+            "date": "2026-04-01",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.78379390993679,
+            "dirtyShort": 99.66906858719705,
+            "dirtyValueChange": -933.7658014813205,
+            "couponCashToDate": 0.0,
+            "financingToDate": -402.2381404103944,
+            "cumulativePnl": -3343.075054249014,
+            "marginDemand": 402892.4877377555,
+            "marginCall": 1478.2652662956389,
+            "residualDv01": 22.80804826845906
+          },
+          {
+            "date": "2026-08-14",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 101.47452063275425,
+            "dirtyShort": 99.16995906011314,
+            "dirtyValueChange": 219048.07824282267,
+            "couponCashToDate": -216750.0,
+            "financingToDate": -2212.3097722571983,
+            "cumulativePnl": -1921.302641791831,
+            "marginDemand": 405255.7577481393,
+            "marginCall": 3841.5352766794385,
+            "residualDv01": 27.293684294547347
+          },
+          {
+            "date": "2026-08-15",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.23734076774448,
+            "dirtyShort": 99.18195213294482,
+            "dirtyValueChange": -5893.201686984326,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -2225.7177102708783,
+            "cumulativePnl": -1875.9905096125042,
+            "marginDemand": 400805.8638866964,
+            "marginCall": -608.3585847634822,
+            "residualDv01": 27.270881210570224
+          },
+          {
+            "date": "2026-08-17",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.26241733796049,
+            "dirtyShort": 99.20594262991358,
+            "dirtyValueChange": -5832.575356198191,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -2252.5335862982383,
+            "cumulativePnl": -1842.1800548537287,
+            "marginDemand": 400904.9576409447,
+            "marginCall": -509.2648305151961,
+            "residualDv01": 27.34738911364275
+          }
+        ],
+        "cashFlows": [
+          {
+            "date": "2026-05-15",
+            "leg": "short",
+            "amount": -216750.0
+          },
+          {
+            "date": "2026-08-15",
+            "leg": "long",
+            "amount": 225000.0
+          }
+        ],
+        "decomposition": {
+          "dirtyPriceChange": -5832.575356198191,
+          "couponCarry": 8250.0,
+          "repoFinancing": -2252.5335862982383,
+          "entryCost": -2007.0711123572994,
+          "exitCost": -2004.5247882047233
+        },
+        "netOutcome": -3846.704843058452,
+        "maxDrawdown": 3846.704843058452,
+        "peakMarginDemand": 405255.7577481393,
+        "convergence": "non_convergence_partial",
+        "maxAbsResidualDv01": 27.34738911364275,
+        "netReturnOnGrossEntryDirty": -0.00019165762584966465
+      },
+      "unavailableReason": null,
+      "lastDiagnosticMark": "2026-08-17",
+      "accrualByMark": [
+        {
+          "date": "2026-04-01",
+          "long": {
+            "accruedFraction": {
+              "numerator": "23",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "23",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.20879390993679
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "137",
+              "denominator": "181"
+            },
+            "accruedPer100": {
+              "numerator": "2329",
+              "denominator": "1448"
+            },
+            "cleanPrice": 98.0606431728324
+          }
+        },
+        {
+          "date": "2026-08-14",
+          "long": {
+            "accruedFraction": {
+              "numerator": "179",
+              "denominator": "180"
+            },
+            "accruedPer100": {
+              "numerator": "179",
+              "denominator": "80"
+            },
+            "cleanPrice": 99.23702063275425
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "91",
+              "denominator": "184"
+            },
+            "accruedPer100": {
+              "numerator": "1547",
+              "denominator": "1472"
+            },
+            "cleanPrice": 98.11900797315663
+          }
+        },
+        {
+          "date": "2026-08-15",
+          "long": {
+            "accruedFraction": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "accruedPer100": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "cleanPrice": 99.23734076774448
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "16"
+            },
+            "cleanPrice": 98.11945213294482
+          }
+        },
+        {
+          "date": "2026-08-17",
+          "long": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "1",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.23741733796048
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "47",
+              "denominator": "92"
+            },
+            "accruedPer100": {
+              "numerator": "799",
+              "denominator": "736"
+            },
+            "cleanPrice": 98.12034480382663
+          }
+        }
+      ],
+      "financingIntervals": [
+        {
+          "startExclusive": "2026-03-02",
+          "endInclusive": "2026-04-01",
+          "days": 30,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -32476.839497974248,
+          "shortReverseRepoIncome": 32074.601357563875,
+          "netFinancingToDate": -402.23814041037286
+        },
+        {
+          "startExclusive": "2026-04-01",
+          "endInclusive": "2026-08-14",
+          "days": 135,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -146145.7777408841,
+          "shortReverseRepoIncome": 144335.70610903745,
+          "netFinancingToDate": -2212.309772257051
+        },
+        {
+          "startExclusive": "2026-08-14",
+          "endInclusive": "2026-08-15",
+          "days": 1,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -1082.5613165991415,
+          "shortReverseRepoIncome": 1069.1533785854624,
+          "netFinancingToDate": -2225.71771027073
+        },
+        {
+          "startExclusive": "2026-08-15",
+          "endInclusive": "2026-08-17",
+          "days": 2,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -2165.122633198283,
+          "shortReverseRepoIncome": 2138.306757170925,
+          "netFinancingToDate": -2252.5335862980883
+        }
+      ],
+      "markedDrawdownBeforeExit": 3343.075054249014,
+      "openingGrossDirtyMarketValue": 20070711.123572975,
+      "entry": {
+        "legs": {
+          "long": {
+            "id": "cheap_2036",
+            "face": 10000000.0,
+            "dirtyPrice": 99.41889642237028,
+            "cleanPrice": 99.20639642237028,
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "80"
+            },
+            "accruedFraction": {
+              "numerator": "17",
+              "denominator": "180"
+            },
+            "dv01Per100": 0.07877147207825175,
+            "nextCoupon": "2026-08-15",
+            "cashFlowSign": 1
+          },
+          "short": {
+            "id": "rich_2035",
+            "face": 10200000.0,
+            "exactHedgeFace": 10224802.207098084,
+            "lots": 102,
+            "dirtyPrice": 99.30217138564673,
+            "cleanPrice": 98.04595591603346,
+            "accruedPer100": {
+              "numerator": "1819",
+              "denominator": "1448"
+            },
+            "accruedFraction": {
+              "numerator": "107",
+              "denominator": "181"
+            },
+            "dv01Per100": 0.07703960475985383,
+            "nextCoupon": "2026-05-15",
+            "cashFlowSign": -1
+          }
+        },
+        "hedge": {
+          "method": "dv01_neutral_face",
+          "residualDv01": 19.107522320084172,
+          "lotFace": 100000.0
+        },
+        "initialMarginDemand": 401414.2224714599,
+        "entryCost": 2007.0711123572994,
+        "entrySpreadBps": 10.000000000000009
+      },
+      "audit": {
+        "decimalFieldsChecked": 66,
+        "mismatches": []
+      }
+    },
+    "converged-control": {
+      "observed": {
+        "id": "converged-control",
+        "marks": [
+          {
+            "date": "2026-04-01",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.78379390993679,
+            "dirtyShort": 99.66906858719705,
+            "dirtyValueChange": -933.7658014813205,
+            "couponCashToDate": 0.0,
+            "financingToDate": -402.2381404103944,
+            "cumulativePnl": -3343.075054249014,
+            "marginDemand": 402892.4877377555,
+            "marginCall": 1478.2652662956389,
+            "residualDv01": 22.80804826845906
+          },
+          {
+            "date": "2026-08-14",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 101.47452063275425,
+            "dirtyShort": 99.16995906011314,
+            "dirtyValueChange": 219048.07824282267,
+            "couponCashToDate": -216750.0,
+            "financingToDate": -2212.3097722571983,
+            "cumulativePnl": -1921.302641791831,
+            "marginDemand": 405255.7577481393,
+            "marginCall": 3841.5352766794385,
+            "residualDv01": 27.293684294547347
+          },
+          {
+            "date": "2026-08-15",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.23734076774448,
+            "dirtyShort": 99.18195213294482,
+            "dirtyValueChange": -5893.201686984326,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -2225.7177102708783,
+            "cumulativePnl": -1875.9905096125042,
+            "marginDemand": 400805.8638866964,
+            "marginCall": -608.3585847634822,
+            "residualDv01": 27.270881210570224
+          },
+          {
+            "date": "2026-08-17",
+            "spreadBps": 1.0000000000000286,
+            "dirtyLong": 99.94818180359702,
+            "dirtyShort": 99.20594262991358,
+            "dirtyValueChange": 62743.87120745561,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -2252.5335862982383,
+            "cumulativePnl": 66734.26650880008,
+            "marginDemand": 402276.4865722178,
+            "marginCall": 862.2641007578932,
+            "residualDv01": 89.89170422019197
+          }
+        ],
+        "cashFlows": [
+          {
+            "date": "2026-05-15",
+            "leg": "short",
+            "amount": -216750.0
+          },
+          {
+            "date": "2026-08-15",
+            "leg": "long",
+            "amount": 225000.0
+          }
+        ],
+        "decomposition": {
+          "dirtyPriceChange": 62743.87120745561,
+          "couponCarry": 8250.0,
+          "repoFinancing": -2252.5335862982383,
+          "entryCost": -2007.0711123572994,
+          "exitCost": -2011.3824328610885
+        },
+        "netOutcome": 64722.88407593899,
+        "maxDrawdown": 3343.075054249014,
+        "peakMarginDemand": 405255.7577481393,
+        "convergence": "converged",
+        "maxAbsResidualDv01": 89.89170422019197,
+        "netReturnOnGrossEntryDirty": 0.003224742943956889
+      },
+      "unavailableReason": null,
+      "lastDiagnosticMark": "2026-08-17",
+      "accrualByMark": [
+        {
+          "date": "2026-04-01",
+          "long": {
+            "accruedFraction": {
+              "numerator": "23",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "23",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.20879390993679
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "137",
+              "denominator": "181"
+            },
+            "accruedPer100": {
+              "numerator": "2329",
+              "denominator": "1448"
+            },
+            "cleanPrice": 98.0606431728324
+          }
+        },
+        {
+          "date": "2026-08-14",
+          "long": {
+            "accruedFraction": {
+              "numerator": "179",
+              "denominator": "180"
+            },
+            "accruedPer100": {
+              "numerator": "179",
+              "denominator": "80"
+            },
+            "cleanPrice": 99.23702063275425
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "91",
+              "denominator": "184"
+            },
+            "accruedPer100": {
+              "numerator": "1547",
+              "denominator": "1472"
+            },
+            "cleanPrice": 98.11900797315663
+          }
+        },
+        {
+          "date": "2026-08-15",
+          "long": {
+            "accruedFraction": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "accruedPer100": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "cleanPrice": 99.23734076774448
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "16"
+            },
+            "cleanPrice": 98.11945213294482
+          }
+        },
+        {
+          "date": "2026-08-17",
+          "long": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "1",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.92318180359702
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "47",
+              "denominator": "92"
+            },
+            "accruedPer100": {
+              "numerator": "799",
+              "denominator": "736"
+            },
+            "cleanPrice": 98.12034480382663
+          }
+        }
+      ],
+      "financingIntervals": [
+        {
+          "startExclusive": "2026-03-02",
+          "endInclusive": "2026-04-01",
+          "days": 30,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -32476.839497974248,
+          "shortReverseRepoIncome": 32074.601357563875,
+          "netFinancingToDate": -402.23814041037286
+        },
+        {
+          "startExclusive": "2026-04-01",
+          "endInclusive": "2026-08-14",
+          "days": 135,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -146145.7777408841,
+          "shortReverseRepoIncome": 144335.70610903745,
+          "netFinancingToDate": -2212.309772257051
+        },
+        {
+          "startExclusive": "2026-08-14",
+          "endInclusive": "2026-08-15",
+          "days": 1,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -1082.5613165991415,
+          "shortReverseRepoIncome": 1069.1533785854624,
+          "netFinancingToDate": -2225.71771027073
+        },
+        {
+          "startExclusive": "2026-08-15",
+          "endInclusive": "2026-08-17",
+          "days": 2,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -2165.122633198283,
+          "shortReverseRepoIncome": 2138.306757170925,
+          "netFinancingToDate": -2252.5335862980883
+        }
+      ],
+      "markedDrawdownBeforeExit": 3343.075054249014,
+      "openingGrossDirtyMarketValue": 20070711.123572975,
+      "entry": {
+        "legs": {
+          "long": {
+            "id": "cheap_2036",
+            "face": 10000000.0,
+            "dirtyPrice": 99.41889642237028,
+            "cleanPrice": 99.20639642237028,
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "80"
+            },
+            "accruedFraction": {
+              "numerator": "17",
+              "denominator": "180"
+            },
+            "dv01Per100": 0.07877147207825175,
+            "nextCoupon": "2026-08-15",
+            "cashFlowSign": 1
+          },
+          "short": {
+            "id": "rich_2035",
+            "face": 10200000.0,
+            "exactHedgeFace": 10224802.207098084,
+            "lots": 102,
+            "dirtyPrice": 99.30217138564673,
+            "cleanPrice": 98.04595591603346,
+            "accruedPer100": {
+              "numerator": "1819",
+              "denominator": "1448"
+            },
+            "accruedFraction": {
+              "numerator": "107",
+              "denominator": "181"
+            },
+            "dv01Per100": 0.07703960475985383,
+            "nextCoupon": "2026-05-15",
+            "cashFlowSign": -1
+          }
+        },
+        "hedge": {
+          "method": "dv01_neutral_face",
+          "residualDv01": 19.107522320084172,
+          "lotFace": 100000.0
+        },
+        "initialMarginDemand": 401414.2224714599,
+        "entryCost": 2007.0711123572994,
+        "entrySpreadBps": 10.000000000000009
+      },
+      "audit": {
+        "decimalFieldsChecked": 66,
+        "mismatches": []
+      }
+    },
+    "curve-twist": {
+      "observed": {
+        "id": "curve-twist",
+        "marks": [
+          {
+            "date": "2026-04-01",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.78379390993679,
+            "dirtyShort": 99.66906858719705,
+            "dirtyValueChange": -933.7658014813205,
+            "couponCashToDate": 0.0,
+            "financingToDate": -402.2381404103944,
+            "cumulativePnl": -3343.075054249014,
+            "marginDemand": 402892.4877377555,
+            "marginCall": 1478.2652662956389,
+            "residualDv01": 22.80804826845906
+          },
+          {
+            "date": "2026-08-14",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 101.47452063275425,
+            "dirtyShort": 99.16995906011314,
+            "dirtyValueChange": 219048.07824282267,
+            "couponCashToDate": -216750.0,
+            "financingToDate": -2212.3097722571983,
+            "cumulativePnl": -1921.302641791831,
+            "marginDemand": 405255.7577481393,
+            "marginCall": 3841.5352766794385,
+            "residualDv01": 27.293684294547347
+          },
+          {
+            "date": "2026-08-15",
+            "spreadBps": 25.00000000000002,
+            "dirtyLong": 98.48160678478007,
+            "dirtyShort": 99.55359545623998,
+            "dirtyValueChange": -119374.21895953217,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -2225.7177102708783,
+            "cumulativePnl": -115357.00778216035,
+            "marginDemand": 400052.5483002898,
+            "marginCall": -1361.6741711701034,
+            "residualDv01": -75.5523790682555
+          },
+          {
+            "date": "2026-08-17",
+            "spreadBps": 40.000000000000036,
+            "dirtyLong": 97.75848740354724,
+            "dirtyShort": 99.95054453981676,
+            "dirtyValueChange": -232174.96360764775,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -2252.5335862982383,
+            "cumulativePnl": -228184.5683063033,
+            "marginDemand": 399416.0856683207,
+            "marginCall": -1998.1368031391758,
+            "residualDv01": -177.58470680941264
+          }
+        ],
+        "cashFlows": [
+          {
+            "date": "2026-05-15",
+            "leg": "short",
+            "amount": -216750.0
+          },
+          {
+            "date": "2026-08-15",
+            "leg": "long",
+            "amount": 225000.0
+          }
+        ],
+        "decomposition": {
+          "dirtyPriceChange": -232174.96360764775,
+          "couponCarry": 8250.0,
+          "repoFinancing": -2252.5335862982383,
+          "entryCost": -2007.0711123572994,
+          "exitCost": -1997.0804283416032
+        },
+        "netOutcome": -230181.6487346449,
+        "maxDrawdown": 230181.6487346449,
+        "peakMarginDemand": 405255.7577481393,
+        "convergence": "non_convergence_widened",
+        "maxAbsResidualDv01": 177.58470680941264,
+        "netReturnOnGrossEntryDirty": -0.011468534787703532
+      },
+      "unavailableReason": null,
+      "lastDiagnosticMark": "2026-08-17",
+      "accrualByMark": [
+        {
+          "date": "2026-04-01",
+          "long": {
+            "accruedFraction": {
+              "numerator": "23",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "23",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.20879390993679
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "137",
+              "denominator": "181"
+            },
+            "accruedPer100": {
+              "numerator": "2329",
+              "denominator": "1448"
+            },
+            "cleanPrice": 98.0606431728324
+          }
+        },
+        {
+          "date": "2026-08-14",
+          "long": {
+            "accruedFraction": {
+              "numerator": "179",
+              "denominator": "180"
+            },
+            "accruedPer100": {
+              "numerator": "179",
+              "denominator": "80"
+            },
+            "cleanPrice": 99.23702063275425
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "91",
+              "denominator": "184"
+            },
+            "accruedPer100": {
+              "numerator": "1547",
+              "denominator": "1472"
+            },
+            "cleanPrice": 98.11900797315663
+          }
+        },
+        {
+          "date": "2026-08-15",
+          "long": {
+            "accruedFraction": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "accruedPer100": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "cleanPrice": 98.48160678478007
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "16"
+            },
+            "cleanPrice": 98.49109545623998
+          }
+        },
+        {
+          "date": "2026-08-17",
+          "long": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "1",
+              "denominator": "40"
+            },
+            "cleanPrice": 97.73348740354723
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "47",
+              "denominator": "92"
+            },
+            "accruedPer100": {
+              "numerator": "799",
+              "denominator": "736"
+            },
+            "cleanPrice": 98.86494671372981
+          }
+        }
+      ],
+      "financingIntervals": [
+        {
+          "startExclusive": "2026-03-02",
+          "endInclusive": "2026-04-01",
+          "days": 30,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -32476.839497974248,
+          "shortReverseRepoIncome": 32074.601357563875,
+          "netFinancingToDate": -402.23814041037286
+        },
+        {
+          "startExclusive": "2026-04-01",
+          "endInclusive": "2026-08-14",
+          "days": 135,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -146145.7777408841,
+          "shortReverseRepoIncome": 144335.70610903745,
+          "netFinancingToDate": -2212.309772257051
+        },
+        {
+          "startExclusive": "2026-08-14",
+          "endInclusive": "2026-08-15",
+          "days": 1,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -1082.5613165991415,
+          "shortReverseRepoIncome": 1069.1533785854624,
+          "netFinancingToDate": -2225.71771027073
+        },
+        {
+          "startExclusive": "2026-08-15",
+          "endInclusive": "2026-08-17",
+          "days": 2,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -2165.122633198283,
+          "shortReverseRepoIncome": 2138.306757170925,
+          "netFinancingToDate": -2252.5335862980883
+        }
+      ],
+      "markedDrawdownBeforeExit": 228184.5683063033,
+      "openingGrossDirtyMarketValue": 20070711.123572975,
+      "entry": {
+        "legs": {
+          "long": {
+            "id": "cheap_2036",
+            "face": 10000000.0,
+            "dirtyPrice": 99.41889642237028,
+            "cleanPrice": 99.20639642237028,
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "80"
+            },
+            "accruedFraction": {
+              "numerator": "17",
+              "denominator": "180"
+            },
+            "dv01Per100": 0.07877147207825175,
+            "nextCoupon": "2026-08-15",
+            "cashFlowSign": 1
+          },
+          "short": {
+            "id": "rich_2035",
+            "face": 10200000.0,
+            "exactHedgeFace": 10224802.207098084,
+            "lots": 102,
+            "dirtyPrice": 99.30217138564673,
+            "cleanPrice": 98.04595591603346,
+            "accruedPer100": {
+              "numerator": "1819",
+              "denominator": "1448"
+            },
+            "accruedFraction": {
+              "numerator": "107",
+              "denominator": "181"
+            },
+            "dv01Per100": 0.07703960475985383,
+            "nextCoupon": "2026-05-15",
+            "cashFlowSign": -1
+          }
+        },
+        "hedge": {
+          "method": "dv01_neutral_face",
+          "residualDv01": 19.107522320084172,
+          "lotFace": 100000.0
+        },
+        "initialMarginDemand": 401414.2224714599,
+        "entryCost": 2007.0711123572994,
+        "entrySpreadBps": 10.000000000000009
+      },
+      "audit": {
+        "decimalFieldsChecked": 66,
+        "mismatches": []
+      }
+    },
+    "wide-execution-spread": {
+      "observed": {
+        "id": "wide-execution-spread",
+        "marks": [
+          {
+            "date": "2026-04-01",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.78379390993679,
+            "dirtyShort": 99.66906858719705,
+            "dirtyValueChange": -933.7658014813205,
+            "couponCashToDate": 0.0,
+            "financingToDate": -402.2381404103944,
+            "cumulativePnl": -13378.430616035512,
+            "marginDemand": 402892.4877377555,
+            "marginCall": 1478.2652662956389,
+            "residualDv01": 22.80804826845906
+          },
+          {
+            "date": "2026-08-14",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 101.47452063275425,
+            "dirtyShort": 99.16995906011314,
+            "dirtyValueChange": 219048.07824282267,
+            "couponCashToDate": -216750.0,
+            "financingToDate": -2212.3097722571983,
+            "cumulativePnl": -11956.658203578329,
+            "marginDemand": 405255.7577481393,
+            "marginCall": 3841.5352766794385,
+            "residualDv01": 27.293684294547347
+          },
+          {
+            "date": "2026-08-15",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.23734076774448,
+            "dirtyShort": 99.18195213294482,
+            "dirtyValueChange": -5893.201686984326,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -2225.7177102708783,
+            "cumulativePnl": -11911.346071399003,
+            "marginDemand": 400805.8638866964,
+            "marginCall": -608.3585847634822,
+            "residualDv01": 27.270881210570224
+          },
+          {
+            "date": "2026-08-17",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.26241733796049,
+            "dirtyShort": 99.20594262991358,
+            "dirtyValueChange": -5832.575356198191,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -2252.5335862982383,
+            "cumulativePnl": -11877.535616640227,
+            "marginDemand": 400904.9576409447,
+            "marginCall": -509.2648305151961,
+            "residualDv01": 27.34738911364275
+          }
+        ],
+        "cashFlows": [
+          {
+            "date": "2026-05-15",
+            "leg": "short",
+            "amount": -216750.0
+          },
+          {
+            "date": "2026-08-15",
+            "leg": "long",
+            "amount": 225000.0
+          }
+        ],
+        "decomposition": {
+          "dirtyPriceChange": -5832.575356198191,
+          "couponCarry": 8250.0,
+          "repoFinancing": -2252.5335862982383,
+          "entryCost": -12042.426674143797,
+          "exitCost": -28063.347034866125
+        },
+        "netOutcome": -39940.882651506356,
+        "maxDrawdown": 39940.882651506356,
+        "peakMarginDemand": 405255.7577481393,
+        "convergence": "non_convergence_partial",
+        "maxAbsResidualDv01": 27.34738911364275,
+        "netReturnOnGrossEntryDirty": -0.0019900083462710966
+      },
+      "unavailableReason": null,
+      "lastDiagnosticMark": "2026-08-17",
+      "accrualByMark": [
+        {
+          "date": "2026-04-01",
+          "long": {
+            "accruedFraction": {
+              "numerator": "23",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "23",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.20879390993679
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "137",
+              "denominator": "181"
+            },
+            "accruedPer100": {
+              "numerator": "2329",
+              "denominator": "1448"
+            },
+            "cleanPrice": 98.0606431728324
+          }
+        },
+        {
+          "date": "2026-08-14",
+          "long": {
+            "accruedFraction": {
+              "numerator": "179",
+              "denominator": "180"
+            },
+            "accruedPer100": {
+              "numerator": "179",
+              "denominator": "80"
+            },
+            "cleanPrice": 99.23702063275425
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "91",
+              "denominator": "184"
+            },
+            "accruedPer100": {
+              "numerator": "1547",
+              "denominator": "1472"
+            },
+            "cleanPrice": 98.11900797315663
+          }
+        },
+        {
+          "date": "2026-08-15",
+          "long": {
+            "accruedFraction": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "accruedPer100": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "cleanPrice": 99.23734076774448
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "16"
+            },
+            "cleanPrice": 98.11945213294482
+          }
+        },
+        {
+          "date": "2026-08-17",
+          "long": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "1",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.23741733796048
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "47",
+              "denominator": "92"
+            },
+            "accruedPer100": {
+              "numerator": "799",
+              "denominator": "736"
+            },
+            "cleanPrice": 98.12034480382663
+          }
+        }
+      ],
+      "financingIntervals": [
+        {
+          "startExclusive": "2026-03-02",
+          "endInclusive": "2026-04-01",
+          "days": 30,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -32476.839497974248,
+          "shortReverseRepoIncome": 32074.601357563875,
+          "netFinancingToDate": -402.23814041037286
+        },
+        {
+          "startExclusive": "2026-04-01",
+          "endInclusive": "2026-08-14",
+          "days": 135,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -146145.7777408841,
+          "shortReverseRepoIncome": 144335.70610903745,
+          "netFinancingToDate": -2212.309772257051
+        },
+        {
+          "startExclusive": "2026-08-14",
+          "endInclusive": "2026-08-15",
+          "days": 1,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -1082.5613165991415,
+          "shortReverseRepoIncome": 1069.1533785854624,
+          "netFinancingToDate": -2225.71771027073
+        },
+        {
+          "startExclusive": "2026-08-15",
+          "endInclusive": "2026-08-17",
+          "days": 2,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -2165.122633198283,
+          "shortReverseRepoIncome": 2138.306757170925,
+          "netFinancingToDate": -2252.5335862980883
+        }
+      ],
+      "markedDrawdownBeforeExit": 13378.430616035512,
+      "openingGrossDirtyMarketValue": 20070711.123572975,
+      "entry": {
+        "legs": {
+          "long": {
+            "id": "cheap_2036",
+            "face": 10000000.0,
+            "dirtyPrice": 99.41889642237028,
+            "cleanPrice": 99.20639642237028,
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "80"
+            },
+            "accruedFraction": {
+              "numerator": "17",
+              "denominator": "180"
+            },
+            "dv01Per100": 0.07877147207825175,
+            "nextCoupon": "2026-08-15",
+            "cashFlowSign": 1
+          },
+          "short": {
+            "id": "rich_2035",
+            "face": 10200000.0,
+            "exactHedgeFace": 10224802.207098084,
+            "lots": 102,
+            "dirtyPrice": 99.30217138564673,
+            "cleanPrice": 98.04595591603346,
+            "accruedPer100": {
+              "numerator": "1819",
+              "denominator": "1448"
+            },
+            "accruedFraction": {
+              "numerator": "107",
+              "denominator": "181"
+            },
+            "dv01Per100": 0.07703960475985383,
+            "nextCoupon": "2026-05-15",
+            "cashFlowSign": -1
+          }
+        },
+        "hedge": {
+          "method": "dv01_neutral_face",
+          "residualDv01": 19.107522320084172,
+          "lotFace": 100000.0
+        },
+        "initialMarginDemand": 401414.2224714599,
+        "entryCost": 12042.426674143797,
+        "entrySpreadBps": 10.000000000000009
+      },
+      "audit": {
+        "decimalFieldsChecked": 66,
+        "mismatches": []
+      }
+    },
+    "funding-spike": {
+      "observed": {
+        "id": "funding-spike",
+        "marks": [
+          {
+            "date": "2026-04-01",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.78379390993679,
+            "dirtyShort": 99.66906858719705,
+            "dirtyValueChange": -933.7658014813205,
+            "couponCashToDate": 0.0,
+            "financingToDate": -402.2381404103944,
+            "cumulativePnl": -3343.075054249014,
+            "marginDemand": 1306582.6010741992,
+            "marginCall": 905168.3786027393,
+            "residualDv01": 22.80804826845906
+          },
+          {
+            "date": "2026-08-14",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 101.47452063275425,
+            "dirtyShort": 99.16995906011314,
+            "dirtyValueChange": 219048.07824282267,
+            "couponCashToDate": -216750.0,
+            "financingToDate": -234272.5366698754,
+            "cumulativePnl": -233981.52953941005,
+            "marginDemand": 1317562.9562686111,
+            "marginCall": 916148.7337971512,
+            "residualDv01": 27.293684294547347
+          },
+          {
+            "date": "2026-08-15",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.23734076774448,
+            "dirtyShort": 99.18195213294482,
+            "dirtyValueChange": -5893.201686984326,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -236004.90925157515,
+            "cumulativePnl": -235655.1820509168,
+            "marginDemand": 1299726.6820199746,
+            "marginCall": 898312.4595485147,
+            "residualDv01": 27.270881210570224
+          },
+          {
+            "date": "2026-08-17",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.26241733796049,
+            "dirtyShort": 99.20594262991358,
+            "dirtyValueChange": -5832.575356198191,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -239469.65441497465,
+            "cumulativePnl": -239059.30088353014,
+            "marginDemand": 1300049.6461162432,
+            "marginCall": 898635.4236447833,
+            "residualDv01": 27.34738911364275
+          }
+        ],
+        "cashFlows": [
+          {
+            "date": "2026-05-15",
+            "leg": "short",
+            "amount": -216750.0
+          },
+          {
+            "date": "2026-08-15",
+            "leg": "long",
+            "amount": 225000.0
+          }
+        ],
+        "decomposition": {
+          "dirtyPriceChange": -5832.575356198191,
+          "couponCarry": 8250.0,
+          "repoFinancing": -239469.65441497465,
+          "entryCost": -2007.0711123572994,
+          "exitCost": -2004.5247882047233
+        },
+        "netOutcome": -241063.82567173487,
+        "maxDrawdown": 241063.82567173487,
+        "peakMarginDemand": 1317562.9562686111,
+        "convergence": "non_convergence_partial",
+        "maxAbsResidualDv01": 27.34738911364275,
+        "netReturnOnGrossEntryDirty": -0.01201072668464678
+      },
+      "unavailableReason": null,
+      "lastDiagnosticMark": "2026-08-17",
+      "accrualByMark": [
+        {
+          "date": "2026-04-01",
+          "long": {
+            "accruedFraction": {
+              "numerator": "23",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "23",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.20879390993679
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "137",
+              "denominator": "181"
+            },
+            "accruedPer100": {
+              "numerator": "2329",
+              "denominator": "1448"
+            },
+            "cleanPrice": 98.0606431728324
+          }
+        },
+        {
+          "date": "2026-08-14",
+          "long": {
+            "accruedFraction": {
+              "numerator": "179",
+              "denominator": "180"
+            },
+            "accruedPer100": {
+              "numerator": "179",
+              "denominator": "80"
+            },
+            "cleanPrice": 99.23702063275425
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "91",
+              "denominator": "184"
+            },
+            "accruedPer100": {
+              "numerator": "1547",
+              "denominator": "1472"
+            },
+            "cleanPrice": 98.11900797315663
+          }
+        },
+        {
+          "date": "2026-08-15",
+          "long": {
+            "accruedFraction": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "accruedPer100": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "cleanPrice": 99.23734076774448
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "16"
+            },
+            "cleanPrice": 98.11945213294482
+          }
+        },
+        {
+          "date": "2026-08-17",
+          "long": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "1",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.23741733796048
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "47",
+              "denominator": "92"
+            },
+            "accruedPer100": {
+              "numerator": "799",
+              "denominator": "736"
+            },
+            "cleanPrice": 98.12034480382663
+          }
+        }
+      ],
+      "financingIntervals": [
+        {
+          "startExclusive": "2026-03-02",
+          "endInclusive": "2026-04-01",
+          "days": 30,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -32476.839497974248,
+          "shortReverseRepoIncome": 32074.601357563875,
+          "netFinancingToDate": -402.23814041037286
+        },
+        {
+          "startExclusive": "2026-04-01",
+          "endInclusive": "2026-08-14",
+          "days": 135,
+          "repoRateAtStart": "0.09",
+          "reverseRepoRateAtStart": "0.025",
+          "longRepoExpense": -328827.99991698924,
+          "shortReverseRepoIncome": 94957.70138752463,
+          "netFinancingToDate": -234272.536669875
+        },
+        {
+          "startExclusive": "2026-08-14",
+          "endInclusive": "2026-08-15",
+          "days": 1,
+          "repoRateAtStart": "0.09",
+          "reverseRepoRateAtStart": "0.025",
+          "longRepoExpense": -2435.7629623480684,
+          "shortReverseRepoIncome": 703.3903806483306,
+          "netFinancingToDate": -236004.90925157475
+        },
+        {
+          "startExclusive": "2026-08-15",
+          "endInclusive": "2026-08-17",
+          "days": 2,
+          "repoRateAtStart": "0.09",
+          "reverseRepoRateAtStart": "0.025",
+          "longRepoExpense": -4871.525924696137,
+          "shortReverseRepoIncome": 1406.7807612966612,
+          "netFinancingToDate": -239469.6544149742
+        }
+      ],
+      "markedDrawdownBeforeExit": 239059.30088353014,
+      "openingGrossDirtyMarketValue": 20070711.123572975,
+      "entry": {
+        "legs": {
+          "long": {
+            "id": "cheap_2036",
+            "face": 10000000.0,
+            "dirtyPrice": 99.41889642237028,
+            "cleanPrice": 99.20639642237028,
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "80"
+            },
+            "accruedFraction": {
+              "numerator": "17",
+              "denominator": "180"
+            },
+            "dv01Per100": 0.07877147207825175,
+            "nextCoupon": "2026-08-15",
+            "cashFlowSign": 1
+          },
+          "short": {
+            "id": "rich_2035",
+            "face": 10200000.0,
+            "exactHedgeFace": 10224802.207098084,
+            "lots": 102,
+            "dirtyPrice": 99.30217138564673,
+            "cleanPrice": 98.04595591603346,
+            "accruedPer100": {
+              "numerator": "1819",
+              "denominator": "1448"
+            },
+            "accruedFraction": {
+              "numerator": "107",
+              "denominator": "181"
+            },
+            "dv01Per100": 0.07703960475985383,
+            "nextCoupon": "2026-05-15",
+            "cashFlowSign": -1
+          }
+        },
+        "hedge": {
+          "method": "dv01_neutral_face",
+          "residualDv01": 19.107522320084172,
+          "lotFace": 100000.0
+        },
+        "initialMarginDemand": 401414.2224714599,
+        "entryCost": 2007.0711123572994,
+        "entrySpreadBps": 10.000000000000009
+      },
+      "audit": {
+        "decimalFieldsChecked": 66,
+        "mismatches": []
+      }
+    },
+    "funding-withdrawn": {
+      "observed": {
+        "id": "funding-withdrawn",
+        "marks": [
+          {
+            "date": "2026-04-01",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.78379390993679,
+            "dirtyShort": 99.66906858719705,
+            "dirtyValueChange": -933.7658014813205,
+            "couponCashToDate": 0.0,
+            "financingToDate": -402.2381404103944,
+            "cumulativePnl": -3343.075054249014,
+            "marginDemand": 1306582.6010741992,
+            "marginCall": 905168.3786027393,
+            "residualDv01": 22.80804826845906
+          },
+          {
+            "date": "2026-08-14",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 101.47452063275425,
+            "dirtyShort": 99.16995906011314,
+            "dirtyValueChange": 219048.07824282267,
+            "couponCashToDate": -216750.0,
+            "financingToDate": -234272.5366698754,
+            "cumulativePnl": -233981.52953941005,
+            "marginDemand": 1317562.9562686111,
+            "marginCall": 916148.7337971512,
+            "residualDv01": 27.293684294547347
+          }
+        ],
+        "cashFlows": [
+          {
+            "date": "2026-05-15",
+            "leg": "short",
+            "amount": -216750.0
+          }
+        ],
+        "decomposition": {
+          "dirtyPriceChange": 219048.07824282267,
+          "couponCarry": -216750.0,
+          "repoFinancing": -234272.5366698754,
+          "entryCost": -2007.0711123572994,
+          "exitCost": null
+        },
+        "netOutcome": null,
+        "maxDrawdown": null,
+        "peakMarginDemand": 1317562.9562686111,
+        "convergence": "non_convergence_partial",
+        "maxAbsResidualDv01": 27.293684294547347,
+        "netReturnOnGrossEntryDirty": null
+      },
+      "unavailableReason": "repo_withdrawn_no_replacement_or_exit_quote",
+      "lastDiagnosticMark": "2026-08-14",
+      "accrualByMark": [
+        {
+          "date": "2026-04-01",
+          "long": {
+            "accruedFraction": {
+              "numerator": "23",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "23",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.20879390993679
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "137",
+              "denominator": "181"
+            },
+            "accruedPer100": {
+              "numerator": "2329",
+              "denominator": "1448"
+            },
+            "cleanPrice": 98.0606431728324
+          }
+        },
+        {
+          "date": "2026-08-14",
+          "long": {
+            "accruedFraction": {
+              "numerator": "179",
+              "denominator": "180"
+            },
+            "accruedPer100": {
+              "numerator": "179",
+              "denominator": "80"
+            },
+            "cleanPrice": 99.23702063275425
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "91",
+              "denominator": "184"
+            },
+            "accruedPer100": {
+              "numerator": "1547",
+              "denominator": "1472"
+            },
+            "cleanPrice": 98.11900797315663
+          }
+        }
+      ],
+      "financingIntervals": [
+        {
+          "startExclusive": "2026-03-02",
+          "endInclusive": "2026-04-01",
+          "days": 30,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -32476.839497974248,
+          "shortReverseRepoIncome": 32074.601357563875,
+          "netFinancingToDate": -402.23814041037286
+        },
+        {
+          "startExclusive": "2026-04-01",
+          "endInclusive": "2026-08-14",
+          "days": 135,
+          "repoRateAtStart": "0.09",
+          "reverseRepoRateAtStart": "0.025",
+          "longRepoExpense": -328827.99991698924,
+          "shortReverseRepoIncome": 94957.70138752463,
+          "netFinancingToDate": -234272.536669875
+        }
+      ],
+      "markedDrawdownBeforeExit": 233981.52953941005,
+      "openingGrossDirtyMarketValue": 20070711.123572975,
+      "entry": {
+        "legs": {
+          "long": {
+            "id": "cheap_2036",
+            "face": 10000000.0,
+            "dirtyPrice": 99.41889642237028,
+            "cleanPrice": 99.20639642237028,
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "80"
+            },
+            "accruedFraction": {
+              "numerator": "17",
+              "denominator": "180"
+            },
+            "dv01Per100": 0.07877147207825175,
+            "nextCoupon": "2026-08-15",
+            "cashFlowSign": 1
+          },
+          "short": {
+            "id": "rich_2035",
+            "face": 10200000.0,
+            "exactHedgeFace": 10224802.207098084,
+            "lots": 102,
+            "dirtyPrice": 99.30217138564673,
+            "cleanPrice": 98.04595591603346,
+            "accruedPer100": {
+              "numerator": "1819",
+              "denominator": "1448"
+            },
+            "accruedFraction": {
+              "numerator": "107",
+              "denominator": "181"
+            },
+            "dv01Per100": 0.07703960475985383,
+            "nextCoupon": "2026-05-15",
+            "cashFlowSign": -1
+          }
+        },
+        "hedge": {
+          "method": "dv01_neutral_face",
+          "residualDv01": 19.107522320084172,
+          "lotFace": 100000.0
+        },
+        "initialMarginDemand": 401414.2224714599,
+        "entryCost": 2007.0711123572994,
+        "entrySpreadBps": 10.000000000000009
+      },
+      "audit": {
+        "decimalFieldsChecked": 45,
+        "mismatches": []
+      }
+    },
+    "curve-twist-no-exit": {
+      "observed": {
+        "id": "curve-twist-no-exit",
+        "marks": [
+          {
+            "date": "2026-04-01",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 99.78379390993679,
+            "dirtyShort": 99.66906858719705,
+            "dirtyValueChange": -933.7658014813205,
+            "couponCashToDate": 0.0,
+            "financingToDate": -402.2381404103944,
+            "cumulativePnl": -3343.075054249014,
+            "marginDemand": 402892.4877377555,
+            "marginCall": 1478.2652662956389,
+            "residualDv01": 22.80804826845906
+          },
+          {
+            "date": "2026-08-14",
+            "spreadBps": 10.000000000000009,
+            "dirtyLong": 101.47452063275425,
+            "dirtyShort": 99.16995906011314,
+            "dirtyValueChange": 219048.07824282267,
+            "couponCashToDate": -216750.0,
+            "financingToDate": -2212.3097722571983,
+            "cumulativePnl": -1921.302641791831,
+            "marginDemand": 405255.7577481393,
+            "marginCall": 3841.5352766794385,
+            "residualDv01": 27.293684294547347
+          },
+          {
+            "date": "2026-08-15",
+            "spreadBps": 25.00000000000002,
+            "dirtyLong": 98.48160678478007,
+            "dirtyShort": 99.55359545623998,
+            "dirtyValueChange": -119374.21895953217,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -2225.7177102708783,
+            "cumulativePnl": -115357.00778216035,
+            "marginDemand": 400052.5483002898,
+            "marginCall": -1361.6741711701034,
+            "residualDv01": -75.5523790682555
+          },
+          {
+            "date": "2026-08-17",
+            "spreadBps": 40.000000000000036,
+            "dirtyLong": 97.75848740354724,
+            "dirtyShort": 99.95054453981676,
+            "dirtyValueChange": -232174.96360764775,
+            "couponCashToDate": 8250.0,
+            "financingToDate": -2252.5335862982383,
+            "cumulativePnl": -228184.5683063033,
+            "marginDemand": 399416.0856683207,
+            "marginCall": -1998.1368031391758,
+            "residualDv01": -177.58470680941264
+          }
+        ],
+        "cashFlows": [
+          {
+            "date": "2026-05-15",
+            "leg": "short",
+            "amount": -216750.0
+          },
+          {
+            "date": "2026-08-15",
+            "leg": "long",
+            "amount": 225000.0
+          }
+        ],
+        "decomposition": {
+          "dirtyPriceChange": -232174.96360764775,
+          "couponCarry": 8250.0,
+          "repoFinancing": -2252.5335862982383,
+          "entryCost": -2007.0711123572994,
+          "exitCost": null
+        },
+        "netOutcome": null,
+        "maxDrawdown": null,
+        "peakMarginDemand": 405255.7577481393,
+        "convergence": "non_convergence_widened",
+        "maxAbsResidualDv01": 177.58470680941264,
+        "netReturnOnGrossEntryDirty": null
+      },
+      "unavailableReason": "no_executable_exit_quote",
+      "lastDiagnosticMark": "2026-08-17",
+      "accrualByMark": [
+        {
+          "date": "2026-04-01",
+          "long": {
+            "accruedFraction": {
+              "numerator": "23",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "23",
+              "denominator": "40"
+            },
+            "cleanPrice": 99.20879390993679
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "137",
+              "denominator": "181"
+            },
+            "accruedPer100": {
+              "numerator": "2329",
+              "denominator": "1448"
+            },
+            "cleanPrice": 98.0606431728324
+          }
+        },
+        {
+          "date": "2026-08-14",
+          "long": {
+            "accruedFraction": {
+              "numerator": "179",
+              "denominator": "180"
+            },
+            "accruedPer100": {
+              "numerator": "179",
+              "denominator": "80"
+            },
+            "cleanPrice": 99.23702063275425
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "91",
+              "denominator": "184"
+            },
+            "accruedPer100": {
+              "numerator": "1547",
+              "denominator": "1472"
+            },
+            "cleanPrice": 98.11900797315663
+          }
+        },
+        {
+          "date": "2026-08-15",
+          "long": {
+            "accruedFraction": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "accruedPer100": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "cleanPrice": 98.48160678478007
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "16"
+            },
+            "cleanPrice": 98.49109545623998
+          }
+        },
+        {
+          "date": "2026-08-17",
+          "long": {
+            "accruedFraction": {
+              "numerator": "1",
+              "denominator": "90"
+            },
+            "accruedPer100": {
+              "numerator": "1",
+              "denominator": "40"
+            },
+            "cleanPrice": 97.73348740354723
+          },
+          "short": {
+            "accruedFraction": {
+              "numerator": "47",
+              "denominator": "92"
+            },
+            "accruedPer100": {
+              "numerator": "799",
+              "denominator": "736"
+            },
+            "cleanPrice": 98.86494671372981
+          }
+        }
+      ],
+      "financingIntervals": [
+        {
+          "startExclusive": "2026-03-02",
+          "endInclusive": "2026-04-01",
+          "days": 30,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -32476.839497974248,
+          "shortReverseRepoIncome": 32074.601357563875,
+          "netFinancingToDate": -402.23814041037286
+        },
+        {
+          "startExclusive": "2026-04-01",
+          "endInclusive": "2026-08-14",
+          "days": 135,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -146145.7777408841,
+          "shortReverseRepoIncome": 144335.70610903745,
+          "netFinancingToDate": -2212.309772257051
+        },
+        {
+          "startExclusive": "2026-08-14",
+          "endInclusive": "2026-08-15",
+          "days": 1,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -1082.5613165991415,
+          "shortReverseRepoIncome": 1069.1533785854624,
+          "netFinancingToDate": -2225.71771027073
+        },
+        {
+          "startExclusive": "2026-08-15",
+          "endInclusive": "2026-08-17",
+          "days": 2,
+          "repoRateAtStart": "0.04",
+          "reverseRepoRateAtStart": "0.038",
+          "longRepoExpense": -2165.122633198283,
+          "shortReverseRepoIncome": 2138.306757170925,
+          "netFinancingToDate": -2252.5335862980883
+        }
+      ],
+      "markedDrawdownBeforeExit": 228184.5683063033,
+      "openingGrossDirtyMarketValue": 20070711.123572975,
+      "entry": {
+        "legs": {
+          "long": {
+            "id": "cheap_2036",
+            "face": 10000000.0,
+            "dirtyPrice": 99.41889642237028,
+            "cleanPrice": 99.20639642237028,
+            "accruedPer100": {
+              "numerator": "17",
+              "denominator": "80"
+            },
+            "accruedFraction": {
+              "numerator": "17",
+              "denominator": "180"
+            },
+            "dv01Per100": 0.07877147207825175,
+            "nextCoupon": "2026-08-15",
+            "cashFlowSign": 1
+          },
+          "short": {
+            "id": "rich_2035",
+            "face": 10200000.0,
+            "exactHedgeFace": 10224802.207098084,
+            "lots": 102,
+            "dirtyPrice": 99.30217138564673,
+            "cleanPrice": 98.04595591603346,
+            "accruedPer100": {
+              "numerator": "1819",
+              "denominator": "1448"
+            },
+            "accruedFraction": {
+              "numerator": "107",
+              "denominator": "181"
+            },
+            "dv01Per100": 0.07703960475985383,
+            "nextCoupon": "2026-05-15",
+            "cashFlowSign": -1
+          }
+        },
+        "hedge": {
+          "method": "dv01_neutral_face",
+          "residualDv01": 19.107522320084172,
+          "lotFace": 100000.0
+        },
+        "initialMarginDemand": 401414.2224714599,
+        "entryCost": 2007.0711123572994,
+        "entrySpreadBps": 10.000000000000009
+      },
+      "audit": {
+        "decimalFieldsChecked": 66,
+        "mismatches": []
+      }
+    }
+  }
+}

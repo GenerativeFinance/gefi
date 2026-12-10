@@ -1,0 +1,61 @@
+{
+  "studyId": "GF-M66-EXACT-CLOCK-BENCHMARK-V1",
+  "attemptId": "seed-178-001",
+  "dataClass": "public_synthetic_seeded",
+  "populationRole": "One fixed diagnostic population. No fitting, historical feed, train/validation split, or statistical holdout.",
+  "producer": {
+    "parentPr": 725,
+    "parentHead": "8a0fe3f580bc898b2a0d07e71489c3ea20098864",
+    "version": "l2-replay-exact-clock-1.0.0",
+    "filesSha256": {
+      "hft_exact_clock.py": "80dbbfafdcea36074ada344e3d34b07951e535af5794634a918d39b23808786b",
+      "hft_signal.py": "718c276b9211d5395e4f3bc4593ba554bbe835468edec944a5b1c40ff914aa8e",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    }
+  },
+  "population": {
+    "seed": 178,
+    "prng": "Advance s = (1664525*s + 1013904223) mod 2^32 before each draw. In each block draw price P=100+s%40, then four sizes B,A,U,V=10+s%40.",
+    "clockOriginNs": "9007199254740993",
+    "sequenceOrigin": "9007199254741201",
+    "blocks": 48,
+    "blockStrideNs": 16,
+    "sequenceStride": 8,
+    "eventTemplate": "Capture offsets 0..8, sequence offsets [0,1,1,3,2,4,5,6,7]. Snapshot bid P-1 x B / ask P+1 x A, improve bid P x U, duplicate with adversarial ask P-2 x V, gapped trade, late trade, repairing snapshot, crossed bid P+2 x V, delete crossed bid, improve ask P x V. Snapshot has one level each side. Clock source is synthetic capture time; no clock synchronization claim.",
+    "sampleBlocks": [0, 5, 11, 17, 23, 31, 39, 47],
+    "sampleOffsetsNs": [1, 2, 3, 4, 5, 6, 7, 8],
+    "observationDelaysNs": ["0", "1"],
+    "labelHorizonNs": "2",
+    "coverageEnd": "Capture offset 8 of the last block; caller-declared synthetic coverage only.",
+    "depthLevels": 1,
+    "forecastCoefficient": "0.5",
+    "hawkes": null
+  },
+  "baseline": {
+    "causal": "Independent phase table. Offsets 0/5/7 use base top; 1/2 improved bid; 3/4 unreliable; 6 crossed; >=8 improved ask until next snapshot. Use exact top-level bid/ask, midpoint, spread, imbalance and microprice formulas; labels independently read phase at sample plus horizon. Suppress labels beyond declared coverage.",
+    "partition": "Canonical unpartitioned producer artifact. Serialize and rejoin arrival partitions in order with cyclic widths 1,7,17,63. For separate sample batch widths 1,7,19, replay each with identical whole capture history and coverage, then rejoin by delay and sample. Compare exact rows, diagnostics, counts and weighted losses, excluding request identity and estimated work which vary by batch. This is batch invariance without a streaming checkpoint API."
+  },
+  "metrics": {
+    "accuracy": "Exact per-row state, clock, feature and label agreement and full-stream diagnostics, with zero tolerance. Independent observations and suppression counts fixed before scoring.",
+    "performance": "Run the full exact-clock adapter in three fresh processes. Time only the in-memory call using monotonic wall nanoseconds and retain all durations and the median. Report 432 input events divided by median time as end-to-end replay throughput, including model validation and output construction, without CLI I/O or any claim of per-event market latency.",
+    "memory": "One separate fresh process. Report absolute peak process RSS from getrusage after the adapter returns, including interpreter and input/output. Use Linux KiB to bytes conversion. Performance summaries are descriptive and host-specific.",
+    "workload": "72 samples accepted, 73 refused on the same stream and delays; add offsets 1..8 from block 1, then offset 1 of block 2. Refuse 20001 messages and 20001 total snapshot levels with their typed codes, before entering the legacy replay."
+  },
+  "criteria": {
+    "messageCount": 432,
+    "sampleDelayRows": 128,
+    "emittedRows": 80,
+    "unreliableRows": 32,
+    "crossedRows": 16,
+    "observedLabels": 45,
+    "coverageUnavailableLabels": 3,
+    "accuracyMismatches": 0,
+    "partitionMismatches": 0,
+    "workloadMismatches": 0,
+    "performanceOutputMismatches": 0
+  },
+  "computeBounds": {"totalWallSeconds": 30, "childWallSeconds": 5, "throughputChildren": 3, "memoryChildren": 1, "network": "none"},
+  "unmeasured": ["empirical predictive loss and calibration", "signal decay on permitted data", "network or venue latency", "exchange queue", "actual fill performance"]
+}

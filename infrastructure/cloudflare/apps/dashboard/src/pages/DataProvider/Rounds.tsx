@@ -1,5 +1,5 @@
 import React from "react";
-import { REFERENCE_BUDGET_NOTICE } from "../../assurance.js";
+import { PRIVACY_ACCOUNTING_NOTICE } from "../../assurance.js";
 import { useApi } from "../../hooks/useApi.js";
 import { stubClient } from "../../api/stub-client.js";
 import { Spinner } from "@gefi/ui/Spinner.js";
@@ -13,12 +13,14 @@ export default function DataProviderRounds(): React.ReactElement {
       <div className="page-header">
         <div className="page-header__eyebrow">Data Provider</div>
         <h1 className="page-header__title">Federation Round History</h1>
-        <p className="page-header__sub">All federated training rounds you participated in, with contribution scores and rewards.</p>
-        <p className="page-header__sub">{REFERENCE_BUDGET_NOTICE}</p>
+        <p className="page-header__sub">Example federation rounds from the reference fixture.</p>
+        <p className="page-header__sub">{PRIVACY_ACCOUNTING_NOTICE}</p>
       </div>
 
       {rounds.isLoading && <Spinner />}
-      {rounds.data && (
+      {rounds.error && <p role="alert">Reference rounds are unavailable.</p>}
+      {rounds.data?.length === 0 && <p role="status">No rounds in this reference history.</p>}
+      {!!rounds.data?.length && (
         <div className="gf-card" style={{ padding: 0 }}>
           <table className="gf-table">
             <thead>
@@ -26,7 +28,6 @@ export default function DataProviderRounds(): React.ReactElement {
                 <th>Round</th><th>Model</th><th>Status</th>
                 <th style={{ textAlign:"right" }}>Participants</th>
                 <th style={{ textAlign:"right" }}>Accuracy</th>
-                <th style={{ textAlign:"right" }}>ε Used</th>
                 <th>Completed</th>
                 <th />
               </tr>
@@ -46,7 +47,6 @@ export default function DataProviderRounds(): React.ReactElement {
                   </td>
                   <td className="num" style={{ textAlign:"right" }}>{r.participantCount}</td>
                   <td className="num" style={{ textAlign:"right" }}>{r.accuracy ? `${(r.accuracy*100).toFixed(1)}%` : "—"}</td>
-                  <td className="num" style={{ textAlign:"right" }}>{r.privacyBudgetUsed?.toFixed(2) ?? "—"}</td>
                   <td className="num" style={{ fontSize:"var(--font-size-xs)" }}>
                     {r.completedAt ? r.completedAt.slice(0,10) : "—"}
                   </td>

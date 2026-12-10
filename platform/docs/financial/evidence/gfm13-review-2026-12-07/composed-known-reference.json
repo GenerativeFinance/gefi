@@ -1,0 +1,1074 @@
+{
+  "profile": "trade-document-review-1.0.0",
+  "status": "diagnostic_only",
+  "experimentStatus": "not_run",
+  "scope": "Known synthetic caller-supplied extraction and injected labels; no pixels or independent holdout.",
+  "byDocumentType": {
+    "bill_of_lading": {
+      "labelled": 210,
+      "accepted": 177,
+      "correctAccepted": 173,
+      "wrongAccepted": 4,
+      "abstained": 33,
+      "precision": {
+        "numerator": 173,
+        "denominator": 177
+      },
+      "recall": {
+        "numerator": 173,
+        "denominator": 210
+      }
+    },
+    "commercial_invoice": {
+      "labelled": 252,
+      "accepted": 204,
+      "correctAccepted": 203,
+      "wrongAccepted": 1,
+      "abstained": 48,
+      "precision": {
+        "numerator": 203,
+        "denominator": 204
+      },
+      "recall": {
+        "numerator": 203,
+        "denominator": 252
+      }
+    },
+    "inspection_certificate": {
+      "labelled": 84,
+      "accepted": 81,
+      "correctAccepted": 81,
+      "wrongAccepted": 0,
+      "abstained": 3,
+      "precision": {
+        "numerator": 81,
+        "denominator": 81
+      },
+      "recall": {
+        "numerator": 81,
+        "denominator": 84
+      }
+    },
+    "letter_of_credit": {
+      "labelled": 336,
+      "accepted": 287,
+      "correctAccepted": 286,
+      "wrongAccepted": 1,
+      "abstained": 49,
+      "precision": {
+        "numerator": 286,
+        "denominator": 287
+      },
+      "recall": {
+        "numerator": 286,
+        "denominator": 336
+      }
+    }
+  },
+  "byFieldKind": {
+    "code": {
+      "labelled": 210,
+      "accepted": 179,
+      "correctAccepted": 179,
+      "wrongAccepted": 0,
+      "abstained": 31,
+      "precision": {
+        "numerator": 179,
+        "denominator": 179
+      },
+      "recall": {
+        "numerator": 179,
+        "denominator": 210
+      }
+    },
+    "date": {
+      "labelled": 210,
+      "accepted": 183,
+      "correctAccepted": 181,
+      "wrongAccepted": 2,
+      "abstained": 27,
+      "precision": {
+        "numerator": 181,
+        "denominator": 183
+      },
+      "recall": {
+        "numerator": 181,
+        "denominator": 210
+      }
+    },
+    "money": {
+      "labelled": 84,
+      "accepted": 70,
+      "correctAccepted": 69,
+      "wrongAccepted": 1,
+      "abstained": 14,
+      "precision": {
+        "numerator": 69,
+        "denominator": 70
+      },
+      "recall": {
+        "numerator": 69,
+        "denominator": 84
+      }
+    },
+    "party": {
+      "labelled": 210,
+      "accepted": 172,
+      "correctAccepted": 171,
+      "wrongAccepted": 1,
+      "abstained": 38,
+      "precision": {
+        "numerator": 171,
+        "denominator": 172
+      },
+      "recall": {
+        "numerator": 171,
+        "denominator": 210
+      }
+    },
+    "quantity": {
+      "labelled": 168,
+      "accepted": 145,
+      "correctAccepted": 143,
+      "wrongAccepted": 2,
+      "abstained": 23,
+      "precision": {
+        "numerator": 143,
+        "denominator": 145
+      },
+      "recall": {
+        "numerator": 143,
+        "denominator": 168
+      }
+    }
+  },
+  "discrepancies": {
+    "unlabelled_consistent": 221,
+    "unlabelled_review": 94,
+    "abstained": 6,
+    "caught": 8,
+    "false_discrepancy": 5,
+    "missed": 2
+  },
+  "observations": [
+    {
+      "bundleId": "B01",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B02",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B03",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B04",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B05",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 6,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B06",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_review",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_review",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 5,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B07",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_review",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 8,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B08",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 6,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B09",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_review",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 8,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B10",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_review",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_review",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 11,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B11",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_review",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_review",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 13,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B12",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "abstained",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 6,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B13",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "caught",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B14",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "caught",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B15",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "false_discrepancy",
+        "INSP-BL-QTY": "false_discrepancy",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B16",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_review",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B17",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "caught",
+        "INSP-BL-QTY": "unlabelled_review",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B18",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B19",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "abstained",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B20",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "abstained",
+        "INSP-BL-QTY": "unlabelled_review",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B21",
+      "outcomes": {
+        "INV-LC-AMT": "false_discrepancy",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B22",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "caught",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B23",
+      "outcomes": {
+        "INV-LC-AMT": "caught",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B24",
+      "outcomes": {
+        "INV-LC-AMT": "caught",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_review",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_review",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 5,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B25",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B26",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B27",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B28",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "abstained",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B29",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "caught",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B30",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 6,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B31",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "false_discrepancy",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B32",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B33",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_review",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 8,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B34",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_review",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_review",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 5,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B35",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_review",
+        "INV-BL-QTY": "abstained",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 14,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B36",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "caught",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 1,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B37",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_review",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_review",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 5,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B38",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_review",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 6,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B39",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_review",
+        "INV-LC-BEN": "unlabelled_review",
+        "INV-LC-APP": "unlabelled_review",
+        "BL-LC-SHIPDATE": "abstained",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_review",
+        "BL-LC-REF": "unlabelled_review"
+      },
+      "withheldFields": 8,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B40",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_review",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 2,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B41",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "unlabelled_consistent",
+        "INV-BL-QTY": "missed",
+        "INSP-BL-QTY": "false_discrepancy",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    },
+    {
+      "bundleId": "B42",
+      "outcomes": {
+        "INV-LC-AMT": "unlabelled_consistent",
+        "INV-LC-BEN": "unlabelled_consistent",
+        "INV-LC-APP": "unlabelled_consistent",
+        "BL-LC-SHIPDATE": "missed",
+        "INV-BL-QTY": "unlabelled_consistent",
+        "INSP-BL-QTY": "unlabelled_consistent",
+        "BL-LC-POL": "unlabelled_consistent",
+        "BL-LC-REF": "unlabelled_consistent"
+      },
+      "withheldFields": 0,
+      "unresolved": 0
+    }
+  ],
+  "latency": {
+    "stage": "Python composition only, not OCR",
+    "medianWallNanoseconds": 2179541,
+    "samples": 42,
+    "python": "3.12.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "unavailable": [
+    "OCR accuracy/latency for this composition",
+    "independently labelled representative bundles",
+    "unsupported free-form claim rate",
+    "qualified reviewer false-positive handling time",
+    "new field matching accuracy on real documents"
+  ],
+  "limitations": [
+    "Fingerprint conversion preserves stand-in page IDs; not image byte verification.",
+    "Presentation/deadline outputs are not scored: no independent labels in this corpus.",
+    "Unlabelled reviews are review-load counts, not adjudicated false positives.",
+    "No threshold or empirical pass criterion is selected from this readback."
+  ],
+  "inputCorpusSha256": "ac01ba9c44eed792d9bf0945f4672e316c1220136670fef2ac7d63c738b079db",
+  "unchangedPriorReference": {
+    "sha256": "6a144855c0bb307de29ba3e085f3ba61d2c0846c4f20f5778cfe2dd71825b639",
+    "fields": {
+      "baseline": {
+        "bill_of_lading": {
+          "abstentions": 0,
+          "accepted": 210,
+          "correctAccepted": 205,
+          "fields": 210,
+          "precision": {
+            "denominator": "210",
+            "numerator": "205"
+          },
+          "recall": {
+            "denominator": "210",
+            "numerator": "205"
+          },
+          "unnecessaryReviews": 0,
+          "wrongAccepted": 5
+        },
+        "commercial_invoice": {
+          "abstentions": 6,
+          "accepted": 246,
+          "correctAccepted": 245,
+          "fields": 252,
+          "precision": {
+            "denominator": "246",
+            "numerator": "245"
+          },
+          "recall": {
+            "denominator": "252",
+            "numerator": "245"
+          },
+          "unnecessaryReviews": 0,
+          "wrongAccepted": 1
+        },
+        "inspection_certificate": {
+          "abstentions": 1,
+          "accepted": 83,
+          "correctAccepted": 83,
+          "fields": 84,
+          "precision": {
+            "denominator": "83",
+            "numerator": "83"
+          },
+          "recall": {
+            "denominator": "84",
+            "numerator": "83"
+          },
+          "unnecessaryReviews": 0,
+          "wrongAccepted": 0
+        },
+        "letter_of_credit": {
+          "abstentions": 0,
+          "accepted": 336,
+          "correctAccepted": 335,
+          "fields": 336,
+          "precision": {
+            "denominator": "336",
+            "numerator": "335"
+          },
+          "recall": {
+            "denominator": "336",
+            "numerator": "335"
+          },
+          "unnecessaryReviews": 0,
+          "wrongAccepted": 1
+        }
+      },
+      "model": {
+        "bill_of_lading": {
+          "abstentions": 4,
+          "accepted": 206,
+          "correctAccepted": 202,
+          "fields": 210,
+          "precision": {
+            "denominator": "206",
+            "numerator": "202"
+          },
+          "recall": {
+            "denominator": "210",
+            "numerator": "202"
+          },
+          "unnecessaryReviews": 3,
+          "wrongAccepted": 4
+        },
+        "commercial_invoice": {
+          "abstentions": 7,
+          "accepted": 245,
+          "correctAccepted": 244,
+          "fields": 252,
+          "precision": {
+            "denominator": "245",
+            "numerator": "244"
+          },
+          "recall": {
+            "denominator": "252",
+            "numerator": "244"
+          },
+          "unnecessaryReviews": 1,
+          "wrongAccepted": 1
+        },
+        "inspection_certificate": {
+          "abstentions": 1,
+          "accepted": 83,
+          "correctAccepted": 83,
+          "fields": 84,
+          "precision": {
+            "denominator": "83",
+            "numerator": "83"
+          },
+          "recall": {
+            "denominator": "84",
+            "numerator": "83"
+          },
+          "unnecessaryReviews": 0,
+          "wrongAccepted": 0
+        },
+        "letter_of_credit": {
+          "abstentions": 1,
+          "accepted": 335,
+          "correctAccepted": 334,
+          "fields": 336,
+          "precision": {
+            "denominator": "335",
+            "numerator": "334"
+          },
+          "recall": {
+            "denominator": "336",
+            "numerator": "334"
+          },
+          "unnecessaryReviews": 1,
+          "wrongAccepted": 1
+        }
+      }
+    },
+    "discrepanciesPooled": {
+      "abstained": 3,
+      "caught": 11,
+      "false_discrepancy": 6,
+      "justified_review": 3,
+      "missed": 2,
+      "unnecessary_review": 8
+    },
+    "pages": {
+      "model": {
+        "bill_of_lading": {
+          "documents": 42,
+          "fn": 0,
+          "fp": 1,
+          "precision": {
+            "denominator": "6",
+            "numerator": "5"
+          },
+          "recall": {
+            "denominator": "5",
+            "numerator": "5"
+          },
+          "tn": 36,
+          "tp": 5
+        },
+        "commercial_invoice": {
+          "documents": 42,
+          "fn": 0,
+          "fp": 0,
+          "precision": {
+            "denominator": "7",
+            "numerator": "7"
+          },
+          "recall": {
+            "denominator": "7",
+            "numerator": "7"
+          },
+          "tn": 35,
+          "tp": 7
+        },
+        "inspection_certificate": {
+          "documents": 42,
+          "fn": 0,
+          "fp": 0,
+          "precision": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "recall": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "tn": 41,
+          "tp": 1
+        },
+        "letter_of_credit": {
+          "documents": 42,
+          "fn": 0,
+          "fp": 1,
+          "precision": {
+            "denominator": "6",
+            "numerator": "5"
+          },
+          "recall": {
+            "denominator": "5",
+            "numerator": "5"
+          },
+          "tn": 36,
+          "tp": 5
+        }
+      },
+      "page_count_only": {
+        "bill_of_lading": {
+          "documents": 42,
+          "fn": 2,
+          "fp": 0,
+          "precision": {
+            "denominator": "3",
+            "numerator": "3"
+          },
+          "recall": {
+            "denominator": "5",
+            "numerator": "3"
+          },
+          "tn": 37,
+          "tp": 3
+        },
+        "commercial_invoice": {
+          "documents": 42,
+          "fn": 5,
+          "fp": 0,
+          "precision": {
+            "denominator": "2",
+            "numerator": "2"
+          },
+          "recall": {
+            "denominator": "7",
+            "numerator": "2"
+          },
+          "tn": 35,
+          "tp": 2
+        },
+        "inspection_certificate": {
+          "documents": 42,
+          "fn": 1,
+          "fp": 0,
+          "precision": null,
+          "recall": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "tn": 41,
+          "tp": 0
+        },
+        "letter_of_credit": {
+          "documents": 42,
+          "fn": 3,
+          "fp": 0,
+          "precision": {
+            "denominator": "2",
+            "numerator": "2"
+          },
+          "recall": {
+            "denominator": "5",
+            "numerator": "2"
+          },
+          "tn": 37,
+          "tp": 2
+        }
+      }
+    }
+  }
+}

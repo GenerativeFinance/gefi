@@ -19,6 +19,7 @@ import { registry, version } from "./fixtures/project-model-registry.mjs";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-s05-registry";
 mkdirSync(output, { recursive: true });
 const identity = { organizationId: "10000000-0000-4000-8000-000000000001", userId: "20000000-0000-4000-8000-000000000001", roles: ["analyst"] };
+const viewer = { ...identity, userId: "20000000-0000-4000-8000-000000000002", roles: ["viewer"] };
 const calls = [];
 let mode = "normal";
 let hold = null;
@@ -30,9 +31,9 @@ function json(response, status, body) {
 const upstream = createServer(async (request, response) => {
   const token = request.headers.authorization;
   calls.push(`${request.method} ${request.url}`);
-  if (token !== "Bearer first") return json(response, 401, { error: "unauthorized" });
+  if (token !== "Bearer first" && token !== "Bearer viewer") return json(response, 401, { error: "unauthorized" });
   if (request.method !== "GET") return json(response, 405, { error: "unexpected_write" });
-  if (request.url === "/v1/auth/me") return json(response, 200, identity);
+  if (request.url === "/v1/auth/me") return json(response, 200, token === "Bearer viewer" ? viewer : identity);
   if (request.url === "/v1/projects") return json(response, 200, { organizationId: identity.organizationId, projectIds: ["alpha", "beta"] });
   const match = request.url.match(/^\/v1\/projects\/([^/?]+)\/model-registry(?:\/([^/?]+))?$/);
   if (!match) return json(response, 500, { error: "unexpected_path" });
@@ -91,6 +92,8 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(String(error)));
+  const recovery = page.getByRole("link", { name: "Review workspace access", exact: true });
+  const publicCatalogue = page.getByRole("link", { name: "Browse the public model catalogue", exact: true });
   const status = page.getByTestId("registry-access-status");
   const select = page.getByRole("combobox", { name: "Authorized project" });
   const detail = page.getByTestId("registry-version");
@@ -141,6 +144,7 @@ try {
   await page.goto(`${base}/workspace/models?project=gamma&version=runway-v1`);
   await page.getByTestId("problem-denied").filter({ hasText: "not among this session's current grants" }).waitFor();
   assert.equal(calls.filter((c) => c.includes("gamma")).length, 0);
+  assert.equal(await recovery.getAttribute("href"), "/workspace/access");
   assert.equal(await detail.count(), 0);
   // Deep link to a version that does not exist in a granted project.
   await page.goto(`${base}/workspace/models?project=alpha&version=missing`);
@@ -220,6 +224,35 @@ try {
     await page.screenshot({ path: `${output}/registry-detail-${width}.png`, fullPage: true });
   }
   report.push("1024 and 390 px: detail fits without horizontal scroll");
+
+  for (const [width, currentToken, role] of [[1440, "first", "analyst"], [1024, "first", "analyst"], [390, "viewer", "viewer"]]) {
+    token = currentToken;
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`${base}/workspace/models?project=alpha&version=runway-v1`);
+    await detail.waitFor();
+    await page.reload();
+    await detail.waitFor();
+    assert.equal(await recovery.getAttribute("href"), "/workspace/access?project=alpha");
+    assert.equal(await publicCatalogue.getAttribute("href"), "/explore/models");
+    await recovery.press("Enter");
+    await page.waitForURL(`${base}/workspace/access?project=alpha`);
+    await page.getByRole("status").filter({ hasText: "Active project alpha" }).waitFor();
+    assert.equal(await page.getByText(role, { exact: true }).count(), 1);
+    assert.equal(await page.getByRole("link", { name: "Inspect project model versions" }).getAttribute("href"), "/workspace/models?project=alpha");
+
+    await page.goto(`${base}/workspace/models`);
+    await page.reload();
+    await status.filter({ hasText: "2 authorized projects" }).waitFor();
+    assert.equal(await recovery.getAttribute("href"), "/workspace/access");
+    await recovery.press("Enter");
+    await page.waitForURL(`${base}/workspace/access`);
+    await page.getByRole("status").filter({ hasText: "Choose an authorized project" }).waitFor();
+    assert.equal(await page.getByRole("link", { name: "Inspect project model versions" }).count(), 0);
+    await publicCatalogue.press("Enter");
+    await page.waitForURL(`${base}/explore/models`);
+    await page.getByRole("heading", { name: "Find a model by the question it answers" }).waitFor();
+    report.push(`${width}px ${role}: after reload, granted project retained; missing project reopens chooser; public catalogue is separate`);
+  }
 
   assert.ok(calls.every((c) => c.startsWith("GET ")), "no write was sent upstream");
   assert.deepEqual(errors, []);

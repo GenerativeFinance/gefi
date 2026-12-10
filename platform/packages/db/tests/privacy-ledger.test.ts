@@ -7,6 +7,7 @@ import {canonical} from '../../schemas/src/domain/common';
 import {beforeAll,afterAll,describe,it,expect} from 'vitest';
 import {randomUUID,createHash,randomBytes} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
+import {readFileSync,writeFileSync} from 'node:fs';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
 import {createServer} from 'node:http';
@@ -20,6 +21,8 @@ import type {Principal} from '../../../apps/api/src/authorization';
 import {createTransportDispatch,createTransportGrantIssuer} from '../../../apps/api/src/transport-dispatch';
 import {serveTransportDispatch,transportDispatchApp} from '../../../apps/api/src/fixtures/transport-dispatch-app';
 const url=process.env.TEST_PRIVACY_LEDGER_DATABASE_URL,restore=process.env.RESTORE_PRIVACY_LEDGER_DATABASE_URL;
+const restartReadback = process.env.TEST_PRIVACY_LEDGER_RESTART_READBACK === '1';
+const terminalRecord = process.env.TEST_PRIVACY_LEDGER_TERMINAL_RECORD_FILE;
 const org=randomUUID(),other=randomUUID(),user=randomUUID();let db:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>,account:PureAccountant,oneCost:number,twoCost:number;
 const principal:Principal={userId:user,organizationId:org,subject:'github|401',email:'privacy@example.test',role:'admin'};
 // The transport worker is an ordinary current member; only grants issued to its subject are reachable.
@@ -38,6 +41,65 @@ async function fixture(maxEpsilon=100){
  }return {scope,unit,models};
 }
 const reserve=(f:Awaited<ReturnType<typeof fixture>>,index:number,key:string,instance=ledger())=>instance.reserve(principal,{roundId:f.models[index].round,operationKey:key,artifactDigest:f.models[index].digest});
+function configuredAccountant() {
+  const python = process.env.TEST_ACCOUNTANT_PYTHON;
+  const accountantRoot = process.env.TEST_ACCOUNTANT_ROOT;
+  const expectedSourceRevision = process.env.TEST_ACCOUNTANT_SOURCE_REVISION;
+  if (!python || !accountantRoot || !expectedSourceRevision) throw new Error("actual pinned accountant runtime/source is required");
+  return pythonReferenceAccountant({ python, accountantRoot, expectedSourceRevision });
+}
+
+async function inspectTerminalReleases(repository: ReturnType<typeof postgresRepository>, actor: Principal) {
+  const terminal = await repository.transaction(actor.organizationId, async state => {
+    const disclosed = state.privacyReleases.find(row => row.operationKey === "terminal-readback-disclosed")!;
+    const cancelled = state.privacyReleases.find(row => row.operationKey === "terminal-readback-cancelled")!;
+    expect(disclosed.state).toBe("disclosed");
+    expect(cancelled.state).toBe("cancelled");
+    expect(disclosed.scopeId).toBe(cancelled.scopeId);
+    expect(disclosed.modelId).not.toBe(cancelled.modelId);
+
+    const identity = (release: typeof disclosed, expectedEvents: string[]) => {
+      const round = state.trainingRounds.find(row => row.id === release.roundId)!;
+      const frozen = state.modelPrivacyPolicies.find(row => row.id === release.policyId)!;
+      expect(round.modelId).toBe(release.modelId);
+      expect(round.modelVersionHash).toBe("a".repeat(64));
+      expect(release.contextHash).toBe(hash(canonical({
+        roundId: round.id, modelId: round.modelId, modelVersionHash: round.modelVersionHash, manifest: null,
+      })));
+      expect(frozen).toMatchObject({
+        modelId: release.modelId, scopeId: release.scopeId, version: 1, policyHash: hash(canonical(policy)), policy,
+      });
+      const events = state.privacyReleaseEvents.filter(event => event.releaseId === release.id).map(event => event.kind).sort();
+      expect(events).toEqual(expectedEvents.sort());
+      return {
+        releaseId: release.id, state: release.state, roundId: round.id, modelId: release.modelId,
+        modelVersionHash: round.modelVersionHash, contextHash: release.contextHash, policyId: frozen.id,
+        policyVersion: frozen.version, policyHash: frozen.policyHash, artifactDigest: release.artifactDigest, events,
+      };
+    };
+    const latest = state.modelPrivacyPolicies.find(row => row.modelId === disclosed.modelId && row.version === 2);
+    expect(latest?.policy.noise_multiplier).toBe(3);
+    return {
+      scopeId: disclosed.scopeId,
+      disclosed: identity(disclosed, ["release.reserved", "disclosure.possible", "disclosure.confirmed"]),
+      cancelled: identity(cancelled, ["release.reserved", "reservation.cancelled_before_dispatch"]),
+    };
+  });
+  const owner = privacyExposureLedger(repository, actor.organizationId, { account: configuredAccountant() });
+  const history = await owner.readCompleteProtectedScope(actor, terminal.scopeId);
+  expect(history.actual.map(exposure => exposure.exposure_id)).toEqual([terminal.disclosed.releaseId]);
+  expect(history.actual[0].policy.noise_multiplier).toBe(2);
+  expect(history.reservations).toEqual([]);
+  expect(history.cancelledReleaseIds).toEqual([terminal.cancelled.releaseId]);
+  await expect(owner.cancelBeforeDispatch(actor, terminal.disclosed.releaseId)).rejects.toThrow("possible_exposure_cannot_be_refunded");
+  await expect(owner.markPossible(actor, terminal.cancelled.releaseId)).rejects.toThrow("release_cancelled");
+  const accounting = await owner.accountCurrent(actor, terminal.scopeId);
+  expect(accounting.actual).toMatchObject({ exposure_count: 1, assurance: "conditional_accounting_only", delta: 1e-5 });
+  expect(accounting.includingReservations).toEqual(accounting.actual);
+  expect(accounting.productionRelease).toBe("blocked_sampler_unavailable");
+  return { ...terminal, accounting };
+}
+
 function dispatchProcess(releaseId: string, receiverUrl: string) {
   const api = new URL('../../../apps/api/', import.meta.url);
   const args = JSON.stringify({ principal, releaseId, receiverUrl });
@@ -64,16 +126,34 @@ function transportProcess(fixture: Record<string, unknown>) {
   const exited = once(child, 'close').then(([code, signal]) => ({ code, signal, stdout, stderr }));
   return { child, exited, output: () => stdout };
 }
-describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=>{
+describe.skipIf(!url||!!restore||restartReadback)('durable conditional Gaussian scope ledger',()=>{
  beforeAll(async()=>{
-  if(!new URL(url!).pathname.endsWith('_test'))throw new Error('dedicated *_test database required');const python=process.env.TEST_ACCOUNTANT_PYTHON,accountantRoot=process.env.TEST_ACCOUNTANT_ROOT,expectedSourceRevision=process.env.TEST_ACCOUNTANT_SOURCE_REVISION;if(!python||!accountantRoot||!expectedSourceRevision)throw new Error('actual pinned accountant runtime/source is required');
-  account=pythonReferenceAccountant({python,accountantRoot,expectedSourceRevision});
+  if(!new URL(url!).pathname.endsWith('_test'))throw new Error('dedicated *_test database required');
+  account=configuredAccountant();
   const exposure={exposure_id:'reference-one',protected_scope_id:'public-reference',model_id:'model-a',artifact_digest:hash('public reference'),policy};oneCost=(await account('public-reference',[exposure],1e-5)).epsilon;twoCost=(await account('public-reference',[exposure,{...exposure,exposure_id:'reference-two',model_id:'model-b'}],1e-5)).epsilon;expect(twoCost).toBeGreaterThan(oneCost);
   db=postgres(url!);repo=postgresRepository(url!);await db.unsafe('DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE');await migrate(drizzle(db),{migrationsFolder:fileURLToPath(new URL('../drizzle',import.meta.url))});await db`insert into organizations(id,name,slug) values(${org},'Scope fixtures','scope-fixtures'),(${other},'Other scope fixtures','other-scope-fixtures')`;await db`insert into users(id,email,display_name,identity_subject) values(${user},'privacy@example.test','Privacy','github|401')`;await db`insert into memberships(organization_id,user_id,role) values(${org},${user},'admin')`;await db`insert into users(id,email,display_name,identity_subject) values(${workerUser},'transport@example.test','Transport','github|402')`;await db`insert into memberships(organization_id,user_id,role) values(${org},${workerUser},'viewer')`;
  });
  afterAll(async()=>{await repo?.close();await db?.end();});
  it('composes one complete protected scope across distinct models using the actual pinned accountant',async()=>{
   const f=await fixture(),first=await reserve(f,0,'model-a'),second=await reserve(f,1,'model-b');expect(first.reservedBound).toBeCloseTo(oneCost,10);expect(second.reservedBound).toBeCloseTo(twoCost,10);await ledger().markPossible(principal,first.id);await ledger().markDisclosed(principal,first.id);await ledger().markPossible(principal,second.id);const h=await ledger().readCompleteProtectedScope(principal,f.scope);expect(h.actual).toHaveLength(2);expect(new Set(h.actual.map(e=>e.model_id)).size).toBe(2);const result=await ledger().accountCurrent(principal,f.scope);expect(result.actual.epsilon).toBeCloseTo(twoCost,10);expect(result.actual.assurance).toBe('conditional_accounting_only');expect(result.productionRelease).toBe('blocked_sampler_unavailable');
+ });
+
+ it("retains a disclosed synthetic release and an aborted reservation with their frozen identities", async () => {
+   const f = await fixture();
+   const delivered = await reserve(f, 0, "terminal-readback-disclosed");
+   const aborted = await reserve(f, 1, "terminal-readback-cancelled");
+   expect((await ledger().readCompleteProtectedScope(principal, f.scope)).reservations).toHaveLength(2);
+   await ledger().markPossible(principal, delivered.id);
+   await ledger().markDisclosed(principal, delivered.id);
+   await ledger().cancelBeforeDispatch(principal, aborted.id);
+   const updated = { ...policy, noise_multiplier: 3 };
+   await db`insert into model_privacy_policies (organization_id,scope_id,model_id,version,policy,policy_hash)
+     values (${org},${f.scope},${f.models[0].model},2,${JSON.stringify(updated)}::jsonb,${hash(canonical(updated))})`;
+   const observation = await inspectTerminalReleases(repo, principal);
+   expect(observation.disclosed).toMatchObject({ releaseId: delivered.id, policyId: f.models[0].policyId, artifactDigest: f.models[0].digest });
+   expect(observation.cancelled).toMatchObject({ releaseId: aborted.id, policyId: f.models[1].policyId, artifactDigest: f.models[1].digest });
+   if (terminalRecord) writeFileSync(terminalRecord, JSON.stringify(observation));
+   console.log("terminal-ledger " + JSON.stringify(observation));
  });
 
  it("resolves only possible or disclosed receipts for the trusted job operation", async () => {
@@ -412,6 +492,27 @@ describe.skipIf(!url||!!restore)('durable conditional Gaussian scope ledger',()=
     await Promise.allSettled([killed.exited,retry?.exited,third?.exited,new Promise<void>(r=>receiver.close(()=>r())),new Promise<void>(r=>api.close(()=>r()))]);
    }
   },30_000);
+});
+// #64: defined in every phase so CI counts it: it runs only in the restart phase and is skipped by the seed and restore
+// phases. A restart phase that skips it leaves it unpassed, and the postgres-privacy check fails.
+describe.skipIf(!url || !restartReadback)("restarted terminal privacy ledger", () => {
+  it("reads the same synthetic disclosure and cancellation in a new process", async () => {
+    if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
+    const sql = postgres(url!);
+    const repository = postgresRepository(url!);
+    try {
+      const [organization] = await sql`select id from organizations where slug = 'scope-fixtures'`;
+      const [identity] = await sql`select id, email from users where identity_subject = 'github|401'`;
+      const actor: Principal = { userId: identity.id, organizationId: organization.id, subject: "github|401", email: identity.email, role: "admin" };
+      const observation = await inspectTerminalReleases(repository, actor);
+      if (!terminalRecord) throw new Error("pre-restart terminal record is required");
+      expect(observation).toEqual(JSON.parse(readFileSync(terminalRecord, "utf8")));
+      console.log("terminal-ledger " + JSON.stringify(observation));
+    } finally {
+      await repository.close();
+      await sql.end();
+    }
+  });
 });
 describe.skipIf(!url||!restore)('restored protected scope ledger',()=>{
  it('retains reservations, cancellations, possible disclosures and frozen multi-model scope identity',async()=>{

@@ -63,7 +63,7 @@
 :where(.app) .card{background:var(--s1);border:1px solid var(--ln);border-radius:var(--r);padding:16px 18px;min-width:0}
 :where(.app) .card.flat{background:transparent}
 :where(.app) .ch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px}
-:where(.app) .ch h3{font-size:15px;font-weight:600}
+:where(.app) .ch h3{font-size:15px;font-weight:600}:where(.app) h2.h3s{font-size:15px;font-weight:600}
 :where(.app) .sec{font:500 11px var(--m);letter-spacing:.1em;text-transform:uppercase;color:var(--mu2)}
 :where(.app) .g2,:where(.app) .g3,:where(.app) .g4,:where(.app) .g5{display:grid;gap:14px}
 :where(.app) .g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}

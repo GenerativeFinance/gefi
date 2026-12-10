@@ -1,0 +1,1104 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "experimentId": "GF-M82",
+  "horizon": {
+    "bounds": "0..500 instruments,1..32 increasing inclusive bucket ends; final overflow bucket always visible. Instrument maturity<=maximumPeriod<=120.",
+    "conventions": "Fixed bullet/linear accepted principal schedule; floating full notional in period1; NMD supplied profile with all residual at terminal maturity."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "bucketEnds": {
+        "items": {
+          "maximum": 120,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "type": "array"
+      },
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "instruments": {
+        "items": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "amortisation": {
+                  "enum": [
+                    "bullet",
+                    "linear"
+                  ]
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "kind": {
+                  "enum": [
+                    "fixed",
+                    "floating"
+                  ]
+                },
+                "maturityPeriods": {
+                  "maximum": 120,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "notionalMinor": {
+                  "pattern": "^[1-9][0-9]{0,18}$",
+                  "type": "string"
+                },
+                "runOffProfile": {
+                  "type": "null"
+                },
+                "side": {
+                  "enum": [
+                    "asset",
+                    "liability"
+                  ]
+                },
+                "sourceId": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "sourceId",
+                "side",
+                "notionalMinor",
+                "maturityPeriods",
+                "kind",
+                "amortisation",
+                "runOffProfile"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "amortisation": {
+                  "type": "null"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "kind": {
+                  "const": "nmd"
+                },
+                "maturityPeriods": {
+                  "maximum": 120,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "notionalMinor": {
+                  "pattern": "^[1-9][0-9]{0,18}$",
+                  "type": "string"
+                },
+                "runOffProfile": {
+                  "items": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "maxItems": 120,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "side": {
+                  "enum": [
+                    "asset",
+                    "liability"
+                  ]
+                },
+                "sourceId": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "sourceId",
+                "side",
+                "notionalMinor",
+                "maturityPeriods",
+                "kind",
+                "amortisation",
+                "runOffProfile"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "maxItems": 500,
+        "minItems": 0,
+        "type": "array"
+      },
+      "maximumPeriod": {
+        "maximum": 120,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "minorDigits": {
+        "maximum": 6,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "periodsPerYear": {
+        "enum": [
+          1,
+          2,
+          4,
+          12
+        ],
+        "type": "integer"
+      },
+      "postingPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "effectiveFrom": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "effectiveUntil": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              }
+            ]
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "half_even_sides_then_net",
+              "largest_remainder_sides_then_net"
+            ]
+          },
+          "ownerId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "sourceId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "ownerId",
+          "sourceId",
+          "jurisdiction",
+          "method",
+          "effectiveFrom",
+          "effectiveUntil"
+        ],
+        "type": "object"
+      },
+      "reportingDate": {
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "currency",
+      "minorDigits",
+      "reportingDate",
+      "periodsPerYear",
+      "maximumPeriod",
+      "bucketEnds",
+      "postingPolicy",
+      "instruments"
+    ],
+    "type": "object"
+  },
+  "issue": 194,
+  "limitations": [
+    "Not a supervisory rulepack, IRRBB shock calibration, outlier test, EVE/NII, cash ladder, options/behavioural calibration or off-balance-sheet classification.",
+    "No current authorized project execution, snapshot rights, shared result admission or genuine product availability is created.",
+    "The original six-case/12-execution GF-M82 experiment and separate33-case NMD supplement remain unchanged; their results do not validate this new producer.",
+    "This new supplement experiment is not_run. No FZKML capability or work is included."
+  ],
+  "missingValues": {
+    "emptyBook": "Explicit empty supplied book gives exact zero totals; coverage remains supplied_positions_only, not a complete institution.",
+    "policy": "Missing/unknown posting policy, invalid chronology/shape/side/profile, negative/zero notional or excessive dimensions are errors; no invented zero or policy."
+  },
+  "modelDefinitionId": "model-irrbb-alm-modeler",
+  "operationScope": "supplied_principal_repricing_quotas_and_explicit_minor_unit_allocation_only",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "allocationLevel": {
+        "const": "portfolio_side_bucket_not_instrument_postings"
+      },
+      "buckets": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "afterPeriod": {
+              "maximum": 120,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "exact": {
+              "additionalProperties": false,
+              "properties": {
+                "assetsMinor": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "cumulativeGapMinor": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|-?[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "gapMinor": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|-?[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "liabilitiesMinor": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "assetsMinor",
+                "liabilitiesMinor",
+                "gapMinor",
+                "cumulativeGapMinor"
+              ],
+              "type": "object"
+            },
+            "index": {
+              "maximum": 32,
+              "minimum": 0,
+              "type": "integer"
+            },
+            "posted": {
+              "additionalProperties": false,
+              "properties": {
+                "assetsMinor": {
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "type": "string"
+                },
+                "cumulativeGapMinor": {
+                  "pattern": "^(0|-?[1-9][0-9]*)$",
+                  "type": "string"
+                },
+                "gapMinor": {
+                  "pattern": "^(0|-?[1-9][0-9]*)$",
+                  "type": "string"
+                },
+                "liabilitiesMinor": {
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "assetsMinor",
+                "liabilitiesMinor",
+                "gapMinor",
+                "cumulativeGapMinor"
+              ],
+              "type": "object"
+            },
+            "roundingDelta": {
+              "additionalProperties": false,
+              "properties": {
+                "assetsMinor": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|-?[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "cumulativeGapMinor": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|-?[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "gapMinor": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|-?[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "liabilitiesMinor": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|-?[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                }
+              },
+              "required": [
+                "assetsMinor",
+                "liabilitiesMinor",
+                "gapMinor",
+                "cumulativeGapMinor"
+              ],
+              "type": "object"
+            },
+            "upToPeriod": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "maximum": 120,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              ]
+            }
+          },
+          "required": [
+            "index",
+            "afterPeriod",
+            "upToPeriod",
+            "exact",
+            "posted",
+            "roundingDelta"
+          ],
+          "type": "object"
+        },
+        "maxItems": 33,
+        "minItems": 2,
+        "type": "array"
+      },
+      "computationStatus": {
+        "const": "computed_research"
+      },
+      "configurationSha256": {
+        "pattern": "^[a-f0-9]{64}$",
+        "type": "string"
+      },
+      "coverage": {
+        "const": "supplied_positions_only"
+      },
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "exactPrincipalResidualMinor": {
+        "additionalProperties": false,
+        "properties": {
+          "asset": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "const": "1"
+              },
+              "numerator": {
+                "const": "0"
+              }
+            },
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "type": "object"
+          },
+          "liability": {
+            "additionalProperties": false,
+            "properties": {
+              "denominator": {
+                "const": "1"
+              },
+              "numerator": {
+                "const": "0"
+              }
+            },
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "asset",
+          "liability"
+        ],
+        "type": "object"
+      },
+      "experimentScope": {
+        "const": "unregistered_gap_ledger_supplement"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "input": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "additionalProperties": false,
+        "properties": {
+          "bucketEnds": {
+            "items": {
+              "maximum": 120,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "maxItems": 32,
+            "minItems": 1,
+            "type": "array"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "instruments": {
+            "items": {
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "amortisation": {
+                      "enum": [
+                        "bullet",
+                        "linear"
+                      ]
+                    },
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "fixed",
+                        "floating"
+                      ]
+                    },
+                    "maturityPeriods": {
+                      "maximum": 120,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "notionalMinor": {
+                      "pattern": "^[1-9][0-9]{0,18}$",
+                      "type": "string"
+                    },
+                    "runOffProfile": {
+                      "type": "null"
+                    },
+                    "side": {
+                      "enum": [
+                        "asset",
+                        "liability"
+                      ]
+                    },
+                    "sourceId": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sourceId",
+                    "side",
+                    "notionalMinor",
+                    "maturityPeriods",
+                    "kind",
+                    "amortisation",
+                    "runOffProfile"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "amortisation": {
+                      "type": "null"
+                    },
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "const": "nmd"
+                    },
+                    "maturityPeriods": {
+                      "maximum": 120,
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    "notionalMinor": {
+                      "pattern": "^[1-9][0-9]{0,18}$",
+                      "type": "string"
+                    },
+                    "runOffProfile": {
+                      "items": {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      },
+                      "maxItems": 120,
+                      "minItems": 1,
+                      "type": "array"
+                    },
+                    "side": {
+                      "enum": [
+                        "asset",
+                        "liability"
+                      ]
+                    },
+                    "sourceId": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sourceId",
+                    "side",
+                    "notionalMinor",
+                    "maturityPeriods",
+                    "kind",
+                    "amortisation",
+                    "runOffProfile"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "maxItems": 500,
+            "minItems": 0,
+            "type": "array"
+          },
+          "maximumPeriod": {
+            "maximum": 120,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minorDigits": {
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "periodsPerYear": {
+            "enum": [
+              1,
+              2,
+              4,
+              12
+            ],
+            "type": "integer"
+          },
+          "postingPolicy": {
+            "additionalProperties": false,
+            "properties": {
+              "effectiveFrom": {
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              },
+              "effectiveUntil": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "format": "date",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                    "type": "string"
+                  }
+                ]
+              },
+              "id": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "jurisdiction": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "method": {
+                "enum": [
+                  "half_even_sides_then_net",
+                  "largest_remainder_sides_then_net"
+                ]
+              },
+              "ownerId": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "sourceId": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "version": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "version",
+              "ownerId",
+              "sourceId",
+              "jurisdiction",
+              "method",
+              "effectiveFrom",
+              "effectiveUntil"
+            ],
+            "type": "object"
+          },
+          "reportingDate": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "minorDigits",
+          "reportingDate",
+          "periodsPerYear",
+          "maximumPeriod",
+          "bucketEnds",
+          "postingPolicy",
+          "instruments"
+        ],
+        "type": "object"
+      },
+      "instruments": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "exactBuckets": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              },
+              "maxItems": 33,
+              "minItems": 2,
+              "type": "array"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "notionalMinor": {
+              "pattern": "^[1-9][0-9]{0,18}$",
+              "type": "string"
+            },
+            "side": {
+              "enum": [
+                "asset",
+                "liability"
+              ]
+            },
+            "sourceId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "sourceId",
+            "side",
+            "notionalMinor",
+            "exactBuckets"
+          ],
+          "type": "object"
+        },
+        "maxItems": 500,
+        "minItems": 0,
+        "type": "array"
+      },
+      "largestRemainderTieBreak": {
+        "const": "earlier_bucket_first_including_overflow_last"
+      },
+      "limitations": {
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 20,
+        "minItems": 1,
+        "type": "array"
+      },
+      "minorDigits": {
+        "maximum": 6,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "model": {
+        "const": "GF-M82"
+      },
+      "modelVersion": {
+        "const": "irrbb-gap-ledger-1.0.0"
+      },
+      "opening": {
+        "additionalProperties": false,
+        "properties": {
+          "assetsMinor": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "liabilitiesMinor": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "netMinor": {
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetsMinor",
+          "liabilitiesMinor",
+          "netMinor"
+        ],
+        "type": "object"
+      },
+      "periodsPerYear": {
+        "enum": [
+          1,
+          2,
+          4,
+          12
+        ],
+        "type": "integer"
+      },
+      "policyStatus": {
+        "const": "caller_supplied_not_approved"
+      },
+      "postedTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "assetsMinor": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "liabilitiesMinor": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "netMinor": {
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assetsMinor",
+          "liabilitiesMinor",
+          "netMinor"
+        ],
+        "type": "object"
+      },
+      "postingPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "effectiveFrom": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "effectiveUntil": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              }
+            ]
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "method": {
+            "enum": [
+              "half_even_sides_then_net",
+              "largest_remainder_sides_then_net"
+            ]
+          },
+          "ownerId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "sourceId": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "ownerId",
+          "sourceId",
+          "jurisdiction",
+          "method",
+          "effectiveFrom",
+          "effectiveUntil"
+        ],
+        "type": "object"
+      },
+      "reportingDate": {
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "repricingConvention": {
+        "const": "fixed_runoff_floating_next_period_nmd_supplied_profile_terminal_residual"
+      },
+      "sourceIdentityStatus": {
+        "const": "caller_declared_not_registry_verified"
+      },
+      "totalRoundingDeltaMinor": {
+        "additionalProperties": false,
+        "properties": {
+          "assets": {
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "liabilities": {
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "net": {
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "assets",
+          "liabilities",
+          "net"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "model",
+      "modelVersion",
+      "configurationSha256",
+      "computationStatus",
+      "experimentStatus",
+      "experimentScope",
+      "currency",
+      "minorDigits",
+      "reportingDate",
+      "periodsPerYear",
+      "postingPolicy",
+      "policyStatus",
+      "sourceIdentityStatus",
+      "coverage",
+      "repricingConvention",
+      "allocationLevel",
+      "largestRemainderTieBreak",
+      "opening",
+      "postedTotals",
+      "totalRoundingDeltaMinor",
+      "exactPrincipalResidualMinor",
+      "buckets",
+      "instruments",
+      "input",
+      "limitations"
+    ],
+    "type": "object"
+  },
+  "permittedUse": [
+    "Analytical research under caller-supplied policy only; not approved accounting, financial advice or regulatory certification."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/irrbb.py",
+        "sha256": "89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.irrbb_gap_ledger.irrbb_gap_ledger",
+    "modelVersionId": "irrbb-gap-ledger-1_0_0",
+    "module": "gefi_quant.irrbb_gap_ledger",
+    "path": "services/quant-engine/gefi_quant/irrbb_gap_ledger.py",
+    "sha256": "1d5443be2787db4ebd1e9d2afb5d5de53b3f63bcf88af7c5befec49a724e00e6",
+    "version": "irrbb-gap-ledger-1.0.0"
+  },
+  "references": [
+    {
+      "title": "BCBS SRP98.44 context: repricing gap differs from risk measurement; not authority for our allocation policy",
+      "url": "https://www.bis.org/committees/bcbs/basel-framework/standard/srp/98/inforce/2026-01-01/published/2024-07-16"
+    }
+  ],
+  "rounding": {
+    "halfEven": "Half-even each portfolio-side bucket; net and cumulative derived from posted sides. Total differences vs opening remain visible, never plugged.",
+    "largestRemainder": "Floor each nonnegative portfolio-side bucket quota; apportion remaining known whole minor units by descending fractional remainder, earlier-bucket tie. Side totals exactly match known opening.",
+    "method": "REQUIRED versioned caller policy, no default. Source/owner/jurisdiction/effective dates are caller claims, not approval.",
+    "scope": "Allocation depends on declared bucket partition and aggregates within each side BEFORE rounding; it is not an instrument-level journal or fabricated economic cash.",
+    "wideIntegers": "Each input uses existing signed64-bit amount domain, strictly positive; aggregate posted totals may exceed it and remain exact decimal strings."
+  },
+  "units": {
+    "money": "Input notionals/posted outputs are currency minor-unit integer strings; exact quotas and rounding differences are rational MINOR units.",
+    "side": "Asset and liability quotas nonnegative; gap=assets-liabilities, cumulative=sum gap. No currency conversion.",
+    "time": "1..120 periods, explicitly1/2/4/12 periods per year. No calendar-day mapping or implied reset dates."
+  }
+}

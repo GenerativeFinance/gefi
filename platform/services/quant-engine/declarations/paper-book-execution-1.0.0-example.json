@@ -1,0 +1,1315 @@
+{
+  "population": "Invented two-sided four-bucket paper book with a missing quote; numerical conformance only.",
+  "input": {
+    "order": {
+      "side": "buy",
+      "quantity": 8,
+      "arrivalPriceMinor": "100",
+      "currency": "USD",
+      "minorDigits": 2
+    },
+    "book": [
+      {
+        "marketVolume": 10,
+        "quote": {
+          "bidMinor": "98",
+          "askMinor": "102",
+          "bidShares": 10,
+          "askShares": 3
+        }
+      },
+      {
+        "marketVolume": 20,
+        "quote": null
+      },
+      {
+        "marketVolume": 6,
+        "quote": {
+          "bidMinor": "106",
+          "askMinor": "110",
+          "bidShares": 5,
+          "askShares": 5
+        }
+      },
+      {
+        "marketVolume": 20,
+        "quote": {
+          "bidMinor": "96",
+          "askMinor": "100",
+          "bidShares": 9,
+          "askShares": 9
+        }
+      }
+    ],
+    "schedule": [
+      4,
+      0,
+      4,
+      0
+    ],
+    "forecastVolumes": [
+      1,
+      2,
+      3,
+      2
+    ],
+    "latencyBuckets": [
+      1,
+      0
+    ],
+    "bucketDurationMs": 250,
+    "participationCap": "0.5",
+    "position": {
+      "openingShares": 1,
+      "minimumShares": -7,
+      "maximumShares": 7
+    },
+    "feeBps": "100",
+    "completionPenaltyBps": "500",
+    "terminalReferenceMinor": "98",
+    "requestedAssurance": "none"
+  },
+  "observedOutput": {
+    "model": "GF-M73",
+    "modelVersion": "paper-book-execution-1.0.0",
+    "configurationSha256": "95addbc44c99bc0e95796be6aca257b2cb8b557dc47f625467219c3627a00133",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "routing": "not_supported_simulation_only",
+    "currency": "USD",
+    "minorDigits": 2,
+    "side": "buy",
+    "orderQuantity": 8,
+    "horizonBuckets": 4,
+    "bucketDurationMs": 250,
+    "arrivalPriceMinor": {
+      "numerator": "100",
+      "denominator": "1"
+    },
+    "terminalReferenceMinor": {
+      "numerator": "98",
+      "denominator": "1"
+    },
+    "participationCap": {
+      "numerator": "1",
+      "denominator": "2"
+    },
+    "positionLimits": {
+      "openingShares": 1,
+      "minimumShares": -7,
+      "maximumShares": 7
+    },
+    "feeBps": {
+      "numerator": "100",
+      "denominator": "1"
+    },
+    "completionPenaltyBps": {
+      "numerator": "500",
+      "denominator": "1"
+    },
+    "baselineInformation": "frozen forecast and parent order only",
+    "runs": [
+      {
+        "latencyBuckets": 0,
+        "latencyMs": 0,
+        "schedules": {
+          "supplied": {
+            "executionStatus": "incomplete_unfilled",
+            "schedule": [
+              4,
+              0,
+              4,
+              0
+            ],
+            "buckets": [
+              {
+                "bucket": 0,
+                "arrivingDecisionBucket": 0,
+                "requestedShares": 4,
+                "filledShares": 3,
+                "cancelledIocShares": 1,
+                "fillPriceMinor": {
+                  "numerator": "102",
+                  "denominator": "1"
+                },
+                "marketVolume": 10,
+                "displayedShares": 3,
+                "participation": {
+                  "numerator": "3",
+                  "denominator": "10"
+                },
+                "netCashMinor": {
+                  "numerator": "-15453",
+                  "denominator": "50"
+                },
+                "feeMinor": {
+                  "numerator": "153",
+                  "denominator": "50"
+                },
+                "positionShares": 4,
+                "cumulativeFilledShares": 3,
+                "executionCostMinor": {
+                  "numerator": "453",
+                  "denominator": "50"
+                },
+                "bindingLimits": [
+                  "displayed_depth"
+                ]
+              },
+              {
+                "bucket": 1,
+                "arrivingDecisionBucket": 1,
+                "requestedShares": 0,
+                "filledShares": 0,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": null,
+                "marketVolume": 20,
+                "displayedShares": null,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 4,
+                "cumulativeFilledShares": 3,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 2,
+                "arrivingDecisionBucket": 2,
+                "requestedShares": 4,
+                "filledShares": 3,
+                "cancelledIocShares": 1,
+                "fillPriceMinor": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "marketVolume": 6,
+                "displayedShares": 5,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "netCashMinor": {
+                  "numerator": "-3333",
+                  "denominator": "10"
+                },
+                "feeMinor": {
+                  "numerator": "33",
+                  "denominator": "10"
+                },
+                "positionShares": 7,
+                "cumulativeFilledShares": 6,
+                "executionCostMinor": {
+                  "numerator": "333",
+                  "denominator": "10"
+                },
+                "bindingLimits": [
+                  "participation",
+                  "position"
+                ]
+              },
+              {
+                "bucket": 3,
+                "arrivingDecisionBucket": 3,
+                "requestedShares": 0,
+                "filledShares": 0,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": null,
+                "marketVolume": 20,
+                "displayedShares": 9,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 7,
+                "cumulativeFilledShares": 6,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              }
+            ],
+            "filledShares": 6,
+            "unfilledShares": 2,
+            "expiredInTransitShares": 0,
+            "closingPositionShares": 7,
+            "completion": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "grossNotionalMinor": {
+              "numerator": "636",
+              "denominator": "1"
+            },
+            "averageFillPriceMinor": {
+              "numerator": "106",
+              "denominator": "1"
+            },
+            "netCashMinor": {
+              "numerator": "-16059",
+              "denominator": "25"
+            },
+            "feesMinor": {
+              "numerator": "159",
+              "denominator": "25"
+            },
+            "marketMovementMinor": {
+              "numerator": "24",
+              "denominator": "1"
+            },
+            "quotedSpreadCostMinor": {
+              "numerator": "12",
+              "denominator": "1"
+            },
+            "executionShortfallMinor": {
+              "numerator": "1059",
+              "denominator": "25"
+            },
+            "opportunityCostMinor": {
+              "numerator": "-4",
+              "denominator": "1"
+            },
+            "totalShortfallMinor": {
+              "numerator": "959",
+              "denominator": "25"
+            },
+            "totalShortfallBps": {
+              "numerator": "959",
+              "denominator": "2"
+            },
+            "completionPenaltyMinor": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "rewardBps": {
+              "numerator": "-1209",
+              "denominator": "2"
+            },
+            "penalizedCostBps": {
+              "numerator": "1209",
+              "denominator": "2"
+            }
+          },
+          "twap": {
+            "executionStatus": "incomplete_unfilled",
+            "schedule": [
+              2,
+              2,
+              2,
+              2
+            ],
+            "buckets": [
+              {
+                "bucket": 0,
+                "arrivingDecisionBucket": 0,
+                "requestedShares": 2,
+                "filledShares": 2,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "102",
+                  "denominator": "1"
+                },
+                "marketVolume": 10,
+                "displayedShares": 3,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "netCashMinor": {
+                  "numerator": "-5151",
+                  "denominator": "25"
+                },
+                "feeMinor": {
+                  "numerator": "51",
+                  "denominator": "25"
+                },
+                "positionShares": 3,
+                "cumulativeFilledShares": 2,
+                "executionCostMinor": {
+                  "numerator": "151",
+                  "denominator": "25"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 1,
+                "arrivingDecisionBucket": 1,
+                "requestedShares": 2,
+                "filledShares": 0,
+                "cancelledIocShares": 2,
+                "fillPriceMinor": null,
+                "marketVolume": 20,
+                "displayedShares": null,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 3,
+                "cumulativeFilledShares": 2,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": [
+                  "missing_quote"
+                ]
+              },
+              {
+                "bucket": 2,
+                "arrivingDecisionBucket": 2,
+                "requestedShares": 2,
+                "filledShares": 2,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "marketVolume": 6,
+                "displayedShares": 5,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "3"
+                },
+                "netCashMinor": {
+                  "numerator": "-1111",
+                  "denominator": "5"
+                },
+                "feeMinor": {
+                  "numerator": "11",
+                  "denominator": "5"
+                },
+                "positionShares": 5,
+                "cumulativeFilledShares": 4,
+                "executionCostMinor": {
+                  "numerator": "111",
+                  "denominator": "5"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 3,
+                "arrivingDecisionBucket": 3,
+                "requestedShares": 2,
+                "filledShares": 2,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "marketVolume": 20,
+                "displayedShares": 9,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "netCashMinor": {
+                  "numerator": "-202",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "positionShares": 7,
+                "cumulativeFilledShares": 6,
+                "executionCostMinor": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              }
+            ],
+            "filledShares": 6,
+            "unfilledShares": 2,
+            "expiredInTransitShares": 0,
+            "closingPositionShares": 7,
+            "completion": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "grossNotionalMinor": {
+              "numerator": "624",
+              "denominator": "1"
+            },
+            "averageFillPriceMinor": {
+              "numerator": "104",
+              "denominator": "1"
+            },
+            "netCashMinor": {
+              "numerator": "-15756",
+              "denominator": "25"
+            },
+            "feesMinor": {
+              "numerator": "156",
+              "denominator": "25"
+            },
+            "marketMovementMinor": {
+              "numerator": "12",
+              "denominator": "1"
+            },
+            "quotedSpreadCostMinor": {
+              "numerator": "12",
+              "denominator": "1"
+            },
+            "executionShortfallMinor": {
+              "numerator": "756",
+              "denominator": "25"
+            },
+            "opportunityCostMinor": {
+              "numerator": "-4",
+              "denominator": "1"
+            },
+            "totalShortfallMinor": {
+              "numerator": "656",
+              "denominator": "25"
+            },
+            "totalShortfallBps": {
+              "numerator": "328",
+              "denominator": "1"
+            },
+            "completionPenaltyMinor": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "rewardBps": {
+              "numerator": "-453",
+              "denominator": "1"
+            },
+            "penalizedCostBps": {
+              "numerator": "453",
+              "denominator": "1"
+            }
+          },
+          "vwap": {
+            "executionStatus": "incomplete_unfilled",
+            "schedule": [
+              1,
+              2,
+              3,
+              2
+            ],
+            "buckets": [
+              {
+                "bucket": 0,
+                "arrivingDecisionBucket": 0,
+                "requestedShares": 1,
+                "filledShares": 1,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "102",
+                  "denominator": "1"
+                },
+                "marketVolume": 10,
+                "displayedShares": 3,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "netCashMinor": {
+                  "numerator": "-5151",
+                  "denominator": "50"
+                },
+                "feeMinor": {
+                  "numerator": "51",
+                  "denominator": "50"
+                },
+                "positionShares": 2,
+                "cumulativeFilledShares": 1,
+                "executionCostMinor": {
+                  "numerator": "151",
+                  "denominator": "50"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 1,
+                "arrivingDecisionBucket": 1,
+                "requestedShares": 2,
+                "filledShares": 0,
+                "cancelledIocShares": 2,
+                "fillPriceMinor": null,
+                "marketVolume": 20,
+                "displayedShares": null,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 2,
+                "cumulativeFilledShares": 1,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": [
+                  "missing_quote"
+                ]
+              },
+              {
+                "bucket": 2,
+                "arrivingDecisionBucket": 2,
+                "requestedShares": 3,
+                "filledShares": 3,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "marketVolume": 6,
+                "displayedShares": 5,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "netCashMinor": {
+                  "numerator": "-3333",
+                  "denominator": "10"
+                },
+                "feeMinor": {
+                  "numerator": "33",
+                  "denominator": "10"
+                },
+                "positionShares": 5,
+                "cumulativeFilledShares": 4,
+                "executionCostMinor": {
+                  "numerator": "333",
+                  "denominator": "10"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 3,
+                "arrivingDecisionBucket": 3,
+                "requestedShares": 2,
+                "filledShares": 2,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "marketVolume": 20,
+                "displayedShares": 9,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "netCashMinor": {
+                  "numerator": "-202",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "positionShares": 7,
+                "cumulativeFilledShares": 6,
+                "executionCostMinor": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              }
+            ],
+            "filledShares": 6,
+            "unfilledShares": 2,
+            "expiredInTransitShares": 0,
+            "closingPositionShares": 7,
+            "completion": {
+              "numerator": "3",
+              "denominator": "4"
+            },
+            "grossNotionalMinor": {
+              "numerator": "632",
+              "denominator": "1"
+            },
+            "averageFillPriceMinor": {
+              "numerator": "316",
+              "denominator": "3"
+            },
+            "netCashMinor": {
+              "numerator": "-15958",
+              "denominator": "25"
+            },
+            "feesMinor": {
+              "numerator": "158",
+              "denominator": "25"
+            },
+            "marketMovementMinor": {
+              "numerator": "20",
+              "denominator": "1"
+            },
+            "quotedSpreadCostMinor": {
+              "numerator": "12",
+              "denominator": "1"
+            },
+            "executionShortfallMinor": {
+              "numerator": "958",
+              "denominator": "25"
+            },
+            "opportunityCostMinor": {
+              "numerator": "-4",
+              "denominator": "1"
+            },
+            "totalShortfallMinor": {
+              "numerator": "858",
+              "denominator": "25"
+            },
+            "totalShortfallBps": {
+              "numerator": "429",
+              "denominator": "1"
+            },
+            "completionPenaltyMinor": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "rewardBps": {
+              "numerator": "-554",
+              "denominator": "1"
+            },
+            "penalizedCostBps": {
+              "numerator": "554",
+              "denominator": "1"
+            }
+          }
+        }
+      },
+      {
+        "latencyBuckets": 1,
+        "latencyMs": 250,
+        "schedules": {
+          "supplied": {
+            "executionStatus": "incomplete_unfilled",
+            "schedule": [
+              4,
+              0,
+              4,
+              0
+            ],
+            "buckets": [
+              {
+                "bucket": 0,
+                "arrivingDecisionBucket": null,
+                "requestedShares": 0,
+                "filledShares": 0,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": null,
+                "marketVolume": 10,
+                "displayedShares": 3,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 1,
+                "cumulativeFilledShares": 0,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 1,
+                "arrivingDecisionBucket": 0,
+                "requestedShares": 4,
+                "filledShares": 0,
+                "cancelledIocShares": 4,
+                "fillPriceMinor": null,
+                "marketVolume": 20,
+                "displayedShares": null,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 1,
+                "cumulativeFilledShares": 0,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": [
+                  "missing_quote"
+                ]
+              },
+              {
+                "bucket": 2,
+                "arrivingDecisionBucket": 1,
+                "requestedShares": 0,
+                "filledShares": 0,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": null,
+                "marketVolume": 6,
+                "displayedShares": 5,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 1,
+                "cumulativeFilledShares": 0,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 3,
+                "arrivingDecisionBucket": 2,
+                "requestedShares": 4,
+                "filledShares": 4,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "marketVolume": 20,
+                "displayedShares": 9,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "5"
+                },
+                "netCashMinor": {
+                  "numerator": "-404",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "positionShares": 5,
+                "cumulativeFilledShares": 4,
+                "executionCostMinor": {
+                  "numerator": "4",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              }
+            ],
+            "filledShares": 4,
+            "unfilledShares": 4,
+            "expiredInTransitShares": 0,
+            "closingPositionShares": 5,
+            "completion": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "grossNotionalMinor": {
+              "numerator": "400",
+              "denominator": "1"
+            },
+            "averageFillPriceMinor": {
+              "numerator": "100",
+              "denominator": "1"
+            },
+            "netCashMinor": {
+              "numerator": "-404",
+              "denominator": "1"
+            },
+            "feesMinor": {
+              "numerator": "4",
+              "denominator": "1"
+            },
+            "marketMovementMinor": {
+              "numerator": "-8",
+              "denominator": "1"
+            },
+            "quotedSpreadCostMinor": {
+              "numerator": "8",
+              "denominator": "1"
+            },
+            "executionShortfallMinor": {
+              "numerator": "4",
+              "denominator": "1"
+            },
+            "opportunityCostMinor": {
+              "numerator": "-8",
+              "denominator": "1"
+            },
+            "totalShortfallMinor": {
+              "numerator": "-4",
+              "denominator": "1"
+            },
+            "totalShortfallBps": {
+              "numerator": "-50",
+              "denominator": "1"
+            },
+            "completionPenaltyMinor": {
+              "numerator": "20",
+              "denominator": "1"
+            },
+            "rewardBps": {
+              "numerator": "-200",
+              "denominator": "1"
+            },
+            "penalizedCostBps": {
+              "numerator": "200",
+              "denominator": "1"
+            }
+          },
+          "twap": {
+            "executionStatus": "incomplete_unfilled",
+            "schedule": [
+              2,
+              2,
+              2,
+              2
+            ],
+            "buckets": [
+              {
+                "bucket": 0,
+                "arrivingDecisionBucket": null,
+                "requestedShares": 0,
+                "filledShares": 0,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": null,
+                "marketVolume": 10,
+                "displayedShares": 3,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 1,
+                "cumulativeFilledShares": 0,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 1,
+                "arrivingDecisionBucket": 0,
+                "requestedShares": 2,
+                "filledShares": 0,
+                "cancelledIocShares": 2,
+                "fillPriceMinor": null,
+                "marketVolume": 20,
+                "displayedShares": null,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 1,
+                "cumulativeFilledShares": 0,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": [
+                  "missing_quote"
+                ]
+              },
+              {
+                "bucket": 2,
+                "arrivingDecisionBucket": 1,
+                "requestedShares": 2,
+                "filledShares": 2,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "marketVolume": 6,
+                "displayedShares": 5,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "3"
+                },
+                "netCashMinor": {
+                  "numerator": "-1111",
+                  "denominator": "5"
+                },
+                "feeMinor": {
+                  "numerator": "11",
+                  "denominator": "5"
+                },
+                "positionShares": 3,
+                "cumulativeFilledShares": 2,
+                "executionCostMinor": {
+                  "numerator": "111",
+                  "denominator": "5"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 3,
+                "arrivingDecisionBucket": 2,
+                "requestedShares": 2,
+                "filledShares": 2,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "marketVolume": 20,
+                "displayedShares": 9,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "10"
+                },
+                "netCashMinor": {
+                  "numerator": "-202",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "positionShares": 5,
+                "cumulativeFilledShares": 4,
+                "executionCostMinor": {
+                  "numerator": "2",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              }
+            ],
+            "filledShares": 4,
+            "unfilledShares": 4,
+            "expiredInTransitShares": 2,
+            "closingPositionShares": 5,
+            "completion": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "grossNotionalMinor": {
+              "numerator": "420",
+              "denominator": "1"
+            },
+            "averageFillPriceMinor": {
+              "numerator": "105",
+              "denominator": "1"
+            },
+            "netCashMinor": {
+              "numerator": "-2121",
+              "denominator": "5"
+            },
+            "feesMinor": {
+              "numerator": "21",
+              "denominator": "5"
+            },
+            "marketMovementMinor": {
+              "numerator": "12",
+              "denominator": "1"
+            },
+            "quotedSpreadCostMinor": {
+              "numerator": "8",
+              "denominator": "1"
+            },
+            "executionShortfallMinor": {
+              "numerator": "121",
+              "denominator": "5"
+            },
+            "opportunityCostMinor": {
+              "numerator": "-8",
+              "denominator": "1"
+            },
+            "totalShortfallMinor": {
+              "numerator": "81",
+              "denominator": "5"
+            },
+            "totalShortfallBps": {
+              "numerator": "405",
+              "denominator": "2"
+            },
+            "completionPenaltyMinor": {
+              "numerator": "20",
+              "denominator": "1"
+            },
+            "rewardBps": {
+              "numerator": "-905",
+              "denominator": "2"
+            },
+            "penalizedCostBps": {
+              "numerator": "905",
+              "denominator": "2"
+            }
+          },
+          "vwap": {
+            "executionStatus": "incomplete_unfilled",
+            "schedule": [
+              1,
+              2,
+              3,
+              2
+            ],
+            "buckets": [
+              {
+                "bucket": 0,
+                "arrivingDecisionBucket": null,
+                "requestedShares": 0,
+                "filledShares": 0,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": null,
+                "marketVolume": 10,
+                "displayedShares": 3,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 1,
+                "cumulativeFilledShares": 0,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 1,
+                "arrivingDecisionBucket": 0,
+                "requestedShares": 1,
+                "filledShares": 0,
+                "cancelledIocShares": 1,
+                "fillPriceMinor": null,
+                "marketVolume": 20,
+                "displayedShares": null,
+                "participation": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "netCashMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "positionShares": 1,
+                "cumulativeFilledShares": 0,
+                "executionCostMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "bindingLimits": [
+                  "missing_quote"
+                ]
+              },
+              {
+                "bucket": 2,
+                "arrivingDecisionBucket": 1,
+                "requestedShares": 2,
+                "filledShares": 2,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "110",
+                  "denominator": "1"
+                },
+                "marketVolume": 6,
+                "displayedShares": 5,
+                "participation": {
+                  "numerator": "1",
+                  "denominator": "3"
+                },
+                "netCashMinor": {
+                  "numerator": "-1111",
+                  "denominator": "5"
+                },
+                "feeMinor": {
+                  "numerator": "11",
+                  "denominator": "5"
+                },
+                "positionShares": 3,
+                "cumulativeFilledShares": 2,
+                "executionCostMinor": {
+                  "numerator": "111",
+                  "denominator": "5"
+                },
+                "bindingLimits": []
+              },
+              {
+                "bucket": 3,
+                "arrivingDecisionBucket": 2,
+                "requestedShares": 3,
+                "filledShares": 3,
+                "cancelledIocShares": 0,
+                "fillPriceMinor": {
+                  "numerator": "100",
+                  "denominator": "1"
+                },
+                "marketVolume": 20,
+                "displayedShares": 9,
+                "participation": {
+                  "numerator": "3",
+                  "denominator": "20"
+                },
+                "netCashMinor": {
+                  "numerator": "-303",
+                  "denominator": "1"
+                },
+                "feeMinor": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "positionShares": 6,
+                "cumulativeFilledShares": 5,
+                "executionCostMinor": {
+                  "numerator": "3",
+                  "denominator": "1"
+                },
+                "bindingLimits": []
+              }
+            ],
+            "filledShares": 5,
+            "unfilledShares": 3,
+            "expiredInTransitShares": 2,
+            "closingPositionShares": 6,
+            "completion": {
+              "numerator": "5",
+              "denominator": "8"
+            },
+            "grossNotionalMinor": {
+              "numerator": "520",
+              "denominator": "1"
+            },
+            "averageFillPriceMinor": {
+              "numerator": "104",
+              "denominator": "1"
+            },
+            "netCashMinor": {
+              "numerator": "-2626",
+              "denominator": "5"
+            },
+            "feesMinor": {
+              "numerator": "26",
+              "denominator": "5"
+            },
+            "marketMovementMinor": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "quotedSpreadCostMinor": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "executionShortfallMinor": {
+              "numerator": "126",
+              "denominator": "5"
+            },
+            "opportunityCostMinor": {
+              "numerator": "-6",
+              "denominator": "1"
+            },
+            "totalShortfallMinor": {
+              "numerator": "96",
+              "denominator": "5"
+            },
+            "totalShortfallBps": {
+              "numerator": "240",
+              "denominator": "1"
+            },
+            "completionPenaltyMinor": {
+              "numerator": "15",
+              "denominator": "1"
+            },
+            "rewardBps": {
+              "numerator": "-855",
+              "denominator": "2"
+            },
+            "penalizedCostBps": {
+              "numerator": "855",
+              "denominator": "2"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "independentChecks": {
+    "immediateFilledShares": 6,
+    "delayedFilledShares": 4,
+    "latencyDifferenceMs": 250,
+    "immediateNetCashMinor": "-642.36",
+    "immediateFeesMinor": "6.36",
+    "immediateTotalShortfallMinor": "38.36",
+    "delayedTotalShortfallMinor": "-4",
+    "immediateCompletionPenaltyMinor": "10",
+    "delayedCompletionPenaltyMinor": "20"
+  }
+}

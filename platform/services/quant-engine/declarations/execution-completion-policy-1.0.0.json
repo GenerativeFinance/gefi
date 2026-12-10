@@ -1,0 +1,869 @@
+{
+  "declaration": "model-version-declaration",
+  "issue": 185,
+  "experimentId": "GF-M73",
+  "modelDefinitionId": "model-rl-execution-agent",
+  "capability": "deterministic",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/execution_completion_policy.py",
+    "sha256": "a291937a0050eeb959e67a58b638116018a6a740ca458e59a7b22887739cd4bc",
+    "module": "gefi_quant.execution_completion_policy",
+    "entry": "gefi_quant.execution_completion_policy.train_completion_policy",
+    "version": "execution-completion-policy-1.0.0",
+    "modelVersionId": "execution-completion-policy-1_0_0",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/execution_policy.py",
+        "sha256": "81b2d78f913d9b606ecfc10bee4fa8a05824200a7313ce34ca6bd83d1ec51c81"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/execution_sim.py",
+        "sha256": "fe5b812aab97930b31735801e2165bf4ca76067468bd9828a3899ab9d53537a1"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "operationScope": "bounded_completion_penalized_tabular_execution_simulation",
+  "units": {
+    "shares": "Integer shares.",
+    "money": "Exact reduced ratios in one currency minor unit.",
+    "reward": "Negative exact penalized shortfall in basis points of full parent arrival notional.",
+    "qValues": "IEEE-754 finite tabular value estimates; same-runtime numeric reproducibility.",
+    "seed": "Unsigned 64-bit canonical decimal string."
+  },
+  "horizon": "Two to 50 fixed simulator buckets; early completion ends the fit episode, otherwise terminal bucket closes it.",
+  "rounding": "Legacy simulator allocation uses floored share caps and fixed integer baseline allocations; basis-point metrics are exact.",
+  "missingValues": "Missing liquidity contributes no fill, with residual and opportunity separate. Execution-only basis points are null at zero fills.",
+  "runtimeValidation": [
+    "1..20 scenarios per declared partition, unique IDs, and exact numeric market-volume and midpoint paths disjoint across partitions.",
+    "1..5000 episodes; at most 49 decisions each, 20 remaining-inventory bins and 11 actions.",
+    "The state uses time and own remaining inventory. The final action uses remaining quantity up to forecast cap.",
+    "Validation and test receive immutable Q and visit tables; both use the identical declared completion penalty."
+  ],
+  "permittedUse": [
+    "Deterministic simulated policy research on permitted scenario snapshots."
+  ],
+  "limitations": [
+    "Small tabular simulator and caller-specified penalty. Full execution, learning convergence and empirical performance are unavailable.",
+    "This uses the earlier impact stepper. The separate displayed-liquidity paper book is outside this training environment.",
+    "Exact path checks cannot establish market-cluster independence or data rights. Registry activation, shared admission and an authorized worker remain required."
+  ],
+  "evidence": {
+    "registeredExperimentStatus": "not_run",
+    "productAvailability": "planned",
+    "workedFixture": {
+      "path": "services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json",
+      "sha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+    },
+    "independentNumericalTests": {
+      "path": "services/quant-engine/tests/test_execution_completion_policy.py",
+      "sha256": "312baefff3b276110b3d34d510403d7393f541580551d2d518212b07cde37569"
+    }
+  },
+  "inputSchema": {
+    "$defs": {
+      "scenario": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "temporaryImpact",
+          "permanentImpact",
+          "impactFamily",
+          "buckets"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "temporaryImpact": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "permanentImpact": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "impactFamily": {
+            "enum": [
+              "linear",
+              "square_root"
+            ]
+          },
+          "buckets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "bucket",
+                "marketVolume",
+                "midPriceMinor"
+              ],
+              "properties": {
+                "bucket": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 49
+                },
+                "marketVolume": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000000000000
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "midPriceMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                }
+              }
+            },
+            "minItems": 2,
+            "maxItems": 50
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "order",
+      "participationCap",
+      "forecastVolumes",
+      "completionPenaltyBps",
+      "learning",
+      "trainScenarios",
+      "validationScenarios",
+      "testScenarios",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "order": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "side",
+          "quantity",
+          "arrivalPriceMinor",
+          "currency",
+          "minorDigits"
+        ],
+        "properties": {
+          "side": {
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000000000
+          },
+          "arrivalPriceMinor": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          }
+        }
+      },
+      "participationCap": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+      },
+      "forecastVolumes": {
+        "type": "array",
+        "items": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000000000
+        },
+        "minItems": 2,
+        "maxItems": 50
+      },
+      "completionPenaltyBps": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+      },
+      "learning": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "seed",
+          "episodes",
+          "learningRate",
+          "epsilon",
+          "remainingBins",
+          "actionGrid",
+          "curveChunk"
+        ],
+        "properties": {
+          "seed": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,19})$"
+          },
+          "episodes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+          },
+          "learningRate": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "epsilon": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "remainingBins": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "actionGrid": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+            },
+            "minItems": 1,
+            "maxItems": 11
+          },
+          "curveChunk": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 5000
+          }
+        }
+      },
+      "trainScenarios": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/scenario"
+        },
+        "minItems": 1,
+        "maxItems": 20
+      },
+      "validationScenarios": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/scenario"
+        },
+        "minItems": 1,
+        "maxItems": 20
+      },
+      "testScenarios": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/scenario"
+        },
+        "minItems": 1,
+        "maxItems": 20
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$defs": {
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "run": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "proposedSchedule",
+          "executedSchedule",
+          "executionStatus",
+          "filledShares",
+          "unfilledShares",
+          "quantityResidual",
+          "completion",
+          "executionShortfallBps",
+          "opportunityCostMinor",
+          "totalShortfallMinor",
+          "totalShortfallBps",
+          "violations",
+          "totalViolations",
+          "missingLiquidityBuckets",
+          "completionPenaltyMinor",
+          "penalizedCostBps",
+          "rewardBps"
+        ],
+        "properties": {
+          "proposedSchedule": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "minItems": 2,
+            "maxItems": 50
+          },
+          "executedSchedule": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000000
+            },
+            "minItems": 2,
+            "maxItems": 50
+          },
+          "executionStatus": {
+            "enum": [
+              "complete",
+              "incomplete_unfilled"
+            ]
+          },
+          "filledShares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "unfilledShares": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "quantityResidual": {
+            "const": 0
+          },
+          "completion": {
+            "$ref": "#/$defs/ratio"
+          },
+          "executionShortfallBps": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opportunityCostMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "totalShortfallMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "totalShortfallBps": {
+            "$ref": "#/$defs/ratio"
+          },
+          "violations": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "negative_slice",
+              "over_participation_cap",
+              "exceeds_remaining_quantity",
+              "after_horizon"
+            ],
+            "properties": {
+              "negative_slice": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "over_participation_cap": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "exceeds_remaining_quantity": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              },
+              "after_horizon": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 50
+              }
+            }
+          },
+          "totalViolations": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 250
+          },
+          "missingLiquidityBuckets": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "completionPenaltyMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "penalizedCostBps": {
+            "$ref": "#/$defs/ratio"
+          },
+          "rewardBps": {
+            "$ref": "#/$defs/ratio"
+          }
+        }
+      },
+      "partition": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "scenarioCount",
+          "records",
+          "scenarioAccess",
+          "completeCases",
+          "meanPairedPenalizedCostDifferenceBps"
+        ],
+        "properties": {
+          "scenarioCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "scenarioId",
+                "impactFamily",
+                "unvisitedPolicyDecisions",
+                "schedules"
+              ],
+              "properties": {
+                "scenarioId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "impactFamily": {
+                  "enum": [
+                    "linear",
+                    "square_root"
+                  ]
+                },
+                "unvisitedPolicyDecisions": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 49
+                },
+                "schedules": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "learned",
+                    "twap",
+                    "vwap",
+                    "arrival_front_loaded"
+                  ],
+                  "properties": {
+                    "learned": {
+                      "$ref": "#/$defs/run"
+                    },
+                    "twap": {
+                      "$ref": "#/$defs/run"
+                    },
+                    "vwap": {
+                      "$ref": "#/$defs/run"
+                    },
+                    "arrival_front_loaded": {
+                      "$ref": "#/$defs/run"
+                    }
+                  }
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "scenarioAccess": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5000
+            },
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            }
+          },
+          "completeCases": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "learned",
+              "twap",
+              "vwap",
+              "arrival_front_loaded"
+            ],
+            "properties": {
+              "learned": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "twap": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "vwap": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              },
+              "arrival_front_loaded": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20
+              }
+            }
+          },
+          "meanPairedPenalizedCostDifferenceBps": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "twap",
+              "vwap",
+              "arrival_front_loaded"
+            ],
+            "properties": {
+              "twap": {
+                "$ref": "#/$defs/ratio"
+              },
+              "vwap": {
+                "$ref": "#/$defs/ratio"
+              },
+              "arrival_front_loaded": {
+                "$ref": "#/$defs/ratio"
+              }
+            }
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "routing",
+          "currency",
+          "minorDigits",
+          "horizonBuckets",
+          "orderQuantity",
+          "completionPenaltyRateBps",
+          "training",
+          "baselineSchedules",
+          "validation",
+          "test"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M73"
+          },
+          "modelVersion": {
+            "const": "execution-completion-policy-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "routing": {
+            "const": "not_supported_simulation_only"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "horizonBuckets": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 50
+          },
+          "orderQuantity": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000000
+          },
+          "completionPenaltyRateBps": {
+            "$ref": "#/$defs/ratio"
+          },
+          "training": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seed",
+              "episodes",
+              "decisionSteps",
+              "scenarioAccess",
+              "curve",
+              "rows"
+            ],
+            "properties": {
+              "seed": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]{0,19})$"
+              },
+              "episodes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5000
+              },
+              "decisionSteps": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 245000
+              },
+              "scenarioAccess": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5000
+                },
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                }
+              },
+              "curve": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "episodes",
+                    "meanRewardBps"
+                  ],
+                  "properties": {
+                    "episodes": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 5000
+                    },
+                    "meanRewardBps": {
+                      "$ref": "#/$defs/ratio"
+                    }
+                  }
+                },
+                "minItems": 1,
+                "maxItems": 5000
+              },
+              "rows": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "bucket",
+                    "remainingBin",
+                    "values",
+                    "visits",
+                    "greedyAction"
+                  ],
+                  "properties": {
+                    "bucket": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 48
+                    },
+                    "remainingBin": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 19
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "minItems": 1,
+                      "maxItems": 11
+                    },
+                    "visits": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 5000
+                      },
+                      "minItems": 1,
+                      "maxItems": 11
+                    },
+                    "greedyAction": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    }
+                  }
+                },
+                "minItems": 1,
+                "maxItems": 980
+              }
+            }
+          },
+          "baselineSchedules": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "twap",
+              "vwap",
+              "arrival_front_loaded"
+            ],
+            "properties": {
+              "twap": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000000
+                },
+                "minItems": 2,
+                "maxItems": 50
+              },
+              "vwap": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000000
+                },
+                "minItems": 2,
+                "maxItems": 50
+              },
+              "arrival_front_loaded": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000000000
+                },
+                "minItems": 2,
+                "maxItems": 50
+              }
+            }
+          },
+          "validation": {
+            "$ref": "#/$defs/partition"
+          },
+          "test": {
+            "$ref": "#/$defs/partition"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M73"
+          },
+          "modelVersion": {
+            "const": "execution-completion-policy-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

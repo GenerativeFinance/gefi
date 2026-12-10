@@ -5,6 +5,7 @@ import { PF_01, portfolioValue, usd } from "@/lib/m8/fixtures";
 import type { LocalDraftKind } from "@/lib/m8/module-workflows";
 import { CURRENCY, PRICE_DATE_LABEL, holdingsFor, type DataCondition } from "@/lib/m8/paper-rebalance";
 import { PAPER_ORDER_POLICY, paperAmount, paperOrderExample, type PaperOrderState } from "@/lib/m8/paper-order-lifecycle";
+import { PortfolioAllocationTransition } from "./portfolio-allocation-transition";
 import { PortfolioRebalance } from "./portfolio-rebalance";
 import { StatePanel } from "./state-panel";
 
@@ -23,6 +24,7 @@ export function PortfolioWorkspace({ keep }: { keep: Keep }) {
     : account === "no_holdings" ? "No holdings in this cash-only example"
     : account === "permission_denied" ? "Permission denied · example state" : "Portfolio service disconnected · example state";
   return <div className="col pf">
+    <PortfolioAllocationTransition />
     <section className="card col" aria-labelledby="portfolio-scope-heading">
       <h2 className="b" id="portfolio-scope-heading">Holdings, strategies, licenses and bots</h2>
       <p className="sm"><b>Paper / research examples.</b> PF-01 is a frozen fixture, not a connected brokerage account. Live execution is unavailable; no control on this page sends an order or moves money.</p>

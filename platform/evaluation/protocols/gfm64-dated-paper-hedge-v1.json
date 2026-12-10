@@ -1,0 +1,68 @@
+{
+  "experimentId": "GF-M64-HEDGE",
+  "modelDefinitionId": "model-options-vol-arb-engine",
+  "issue": 176,
+  "version": "v1",
+  "registeredAt": "2026-12-08",
+  "declaredBeforeExecution": true,
+  "attemptId": "final-attempt-1",
+  "purpose": "Reconcile a dated discrete delta hedge and unhedged control on engineered closing paths. Profit signs are descriptive.",
+  "producer": {
+    "entry": "gefi_quant.black76_greeks.black76_greeks",
+    "version": "black76-forward-greeks-1.0.0",
+    "path": "services/quant-engine/gefi_quant/black76_greeks.py",
+    "sha256": "303ba5a355e06927a757bfbe5681217507bc5bde7ca799cfed067399cb65e415"
+  },
+  "population": {
+    "path": "evaluation/fixtures/gfm64-dated-paper-hedge-v1.csv",
+    "sha256": "32806c0b45060ee38e3ef611fb1c22977df0e90630695377c9a6b3a98c78fa06",
+    "rights": "Independently authored synthetic spot and implied-volatility paths, with invented spreads. No market feed, licensed data or actual orders.",
+    "paths": ["quiet", "gap", "gap-wide"],
+    "dates": ["2026-09-16", "2026-09-17", "2026-09-18", "2026-09-21", "2026-09-22"],
+    "split": {"train": [], "calibration": [], "evaluation": ["quiet", "gap", "gap-wide"]},
+    "maximumRows": 15,
+    "informationCutoff": "One synthetic 20:00 UTC close on each declared date. At every close the existing positions first absorb price changes. The new hedge uses only that close and applies to the next interval. No weekend marks, gap fills or future inputs."
+  },
+  "book": {
+    "currency": "USD",
+    "instrument": "European call on dividend-free cash spot",
+    "strike": "100",
+    "expiryDate": "2026-10-16",
+    "quantityContracts": "-1",
+    "underlyingUnitsPerContract": "100",
+    "pricingRateContinuousAnnual": "0.03",
+    "optionMark": "Black-76 forward PV with F = spot × exp(r × remaining ACT/365F years), D = exp(−r × remaining ACT/365F years), and the supplied close's volatility. Derived forward, discount and time inputs use 12 half-even decimal places, the accepted calculator's precision bound.",
+    "initialCash": "0",
+    "hedgeRule": "Sell the call on entry. Target minus signed position forward PV delta × exp(r × remaining ACT/365F years) cash spot units at entry and the next three closes. Fractional spot units are allowed. Buy back the option and sell any hedge at the final close before expiry.",
+    "baseline": "Hold the same short call with no spot trades. Use identical option executions, date grid, starting cash, carry rules, and fees."
+  },
+  "costs": {
+    "optionFeeUsdPerContractPerFill": "0.50",
+    "spotFeeUsdPerUnitPerFill": "0.004",
+    "spreadRule": "Entry, rebalance and exit execute against the side of the mark implied by the signed trade. Buys pay mid plus the supplied half-spread; sells receive mid less it. A market mark alone pays no spread.",
+    "creditAnnualRate": "0.02",
+    "debitAnnualRate": "0.05",
+    "financingRule": "Cash after the previous close accrues simple interest at the credit rate if positive and the debit rate if negative, using elapsed calendar days divided by 365. Apply this cash carry before the current close's trades. Includes the three-day Friday–Monday gap.",
+    "numericConvention": "Retain unrounded fractional quantities and USD values within 40-digit Decimal ledger arithmetic using the binary64 marks and derivatives. No minor-unit posting or cent rounding."
+  },
+  "verification": {
+    "independentReference": "Price and spot delta from a separately coded spot Black–Scholes expression. Execute signed trades directly at bid or ask in a separate balance account, accrue financing on previous cash, and compare marks, quantities, cash and equity at every close.",
+    "attribution": "Each interval reports the option mark change on the previous option position, spot price change on the previous stock position, signed bank carry and fill costs. Reconcile these to change in marked equity. The terminal book has zero option and stock units.",
+    "matchedSpreadControl": "Gap and gap-wide have identical dates, spot, vol and position rules. Compare gross marks and report direct cost and carry effects separately."
+  },
+  "criteria": [
+    {"id": "independent-mark-max", "unit": "USD per underlying unit", "operator": "le", "threshold": 1e-9},
+    {"id": "independent-spot-position-max", "unit": "underlying units", "operator": "le", "threshold": 1e-9},
+    {"id": "independent-cash-equity-max", "unit": "USD", "operator": "le", "threshold": 1e-8},
+    {"id": "independent-attribution-max", "unit": "USD", "operator": "le", "threshold": 1e-8},
+    {"id": "ledger-reconciliation-max", "unit": "USD", "operator": "le", "threshold": 1e-25},
+    {"id": "unclosed-position-max", "unit": "underlying units", "operator": "eq", "threshold": 0},
+    {"id": "matched-gross-difference-max", "unit": "USD", "operator": "le", "threshold": 1e-10},
+    {"id": "matched-spread-cost-increase-min", "unit": "USD", "operator": "gt", "threshold": 0}
+  ],
+  "limitations": [
+    "Three engineered paths and one fictional position. No independent market or option quotes, fit, calibration claim, live orders, funding or fill observation.",
+    "Covers the fixed declared spread, fee and cash conventions. Margin, stock borrow, dividends, slippage, impact, partial fills and assignment are outside the example.",
+    "The separate #790 SVI calibration outcome and retained artifacts are outside this protocol. Statistical uncertainty is unavailable."
+  ]
+}

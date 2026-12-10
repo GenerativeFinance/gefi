@@ -1,0 +1,273 @@
+{
+  "sourceCommit": "d1820673c207b4b050499e1a0a456c20ce104f07",
+  "protocolCommit": "2da8b9983ea6a8e879de3944a3ccb8a6dc69bc73",
+  "sourceTreeCleanAtStart": true,
+  "sourceFilesSha256": {
+    "platform/evaluation/fraud_graph_development_trace.py": "ef224d48fe13bd11b8e80527e88afb9754489cf53767c6df0c4ef19e5db95525",
+    "platform/evaluation/record_fraud_graph_development_trace.py": "7a6c16ed61a6f4f9f126eb9300f1abb2ec4b3abdc601aa237b84519a8c8202b1",
+    "platform/evaluation/tests/test_fraud_graph_development_trace.py": "b4978c4da4971edd0580b812ac7e839795b9d0a60f9a3c99b44cd621800f55b1",
+    "platform/evaluation/protocols/gfm10-development-trace-v1.json": "fda5352fc857ece1bacbc385f9d7bcadb17bc724118e8bee7eb554fef951c5e2",
+    "platform/evaluation/fixtures/gfm10-development-trace-v1.json": "a10cb6d50e6f95a75685317d4c6ae49d70c89cd5b653facc0c47d73791798556",
+    "platform/evaluation/gfm10_fraud_graph_experiment.py": "f8164650c8e8100faeaae1dd7cc315ce213970e3007eeb3859b7da82bf40af45",
+    "platform/evaluation/synthetic_fraud_graph_dgp.py": "90431bcc4517c6ae5bfdc61fce915500ede3483523222e14168be6e19347ce27",
+    "platform/evaluation/cashflow_generator_experiment.py": "2c3dae2fa3261e1f832f585c4d581235b4e7410c559f9b028c2aed52ef2aa1ae",
+    "platform/services/quant-engine/gefi_quant/fraud_graph.py": "0ab2cb204b2b735fbd343d497af39d0faeb6833387d642047c275c3b3dbc05a4",
+    "platform/services/quant-engine/gefi_quant/fraud_graph_eval.py": "3d6085b41435fb27bfaba1ae0261577f026f8b21b1675eedec3abf9739a1a971",
+    "platform/services/quant-engine/gefi_quant/fraud_graph_latency.py": "0b7388cb16cf38c1d2c0e79c510538500eeacaef0cf38f3149fe1950251ff27b",
+    "platform/services/quant-engine/gefi_quant/latency_probe.py": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/tests/test_fraud_graph.py": "542a7d9c8fdeaaefbb3ec5f60a73a211645a9128e1636e1ce8c9cad7f18d0f4d",
+    "platform/services/quant-engine/tests/test_fraud_graph_eval.py": "2f3e293ff85967b74dc55aeb59bcbdcb80ad284a1912bce75bb648da4acdd21b",
+    "platform/services/quant-engine/tests/test_fraud_graph_latency.py": "97ea8f19d5a83ce557dd3fda25ebaae1e0e649e2a81ac1d06d6ac8553f739334",
+    "platform/evaluation/tests/test_gfm10_fraud_graph_experiment.py": "b23dc0ab3af7580c1b25a196f0f9bcf193c4e866997a9cc0cfced571b34f0d8e",
+    "platform/ci/run.py": "b7d633df2c02ea299106c457d1ed8142ce3fa54aab3549fa750e5a9f1b494636",
+    "platform/ci/requirements.lock": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+  },
+  "startedAt": "2026-12-08T02:15:38.577028+00:00",
+  "finishedAt": "2026-12-08T02:15:44.909682+00:00",
+  "runtime": {
+    "python": "3.12.14 (main, Sep 29 2026, 14:50:19) [Clang 22.1.3 ]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wallSecondsObserved": 6.343582250003237,
+    "peakProcessRssBytes": null,
+    "cost": null,
+    "resourceEnforcement": "not_measured"
+  },
+  "resultCanonicalSha256": "981ef2097c7797b0480b621273705d653f04b48a4c2e682d52ab820c4024d8c3",
+  "contract": {
+    "criteria": [
+      {
+        "id": "expected-panel-mismatch",
+        "metricId": "expected-panel-mismatch-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Frozen hand scores/ranks/label/probe/refusal expectations differ."
+      },
+      {
+        "id": "feature-score-mismatch",
+        "metricId": "feature-score-mismatch-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Independent pre-cutoff set/BFS features and point contributions differ from accepted producers."
+      },
+      {
+        "id": "future-evidence-leak",
+        "metricId": "future-evidence-leak-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Reported reason/evidence contains an edge at or after transaction time."
+      },
+      {
+        "id": "workload-mismatch",
+        "metricId": "workload-mismatch-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Independent budget/amount-baseline TP/FP/unknown/value accounting differs."
+      },
+      {
+        "id": "archive-change",
+        "metricId": "archive-change-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Original failed AP reports, seeds, contract or producer pins changed."
+      }
+    ],
+    "metrics": [
+      {
+        "id": "expected-panel-mismatch-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "feature-score-mismatch-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "future-evidence-leak-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "workload-mismatch-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "archive-change-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      }
+    ],
+    "criterionOutcomes": {
+      "expected-panel-mismatch": "passed",
+      "feature-score-mismatch": "passed",
+      "future-evidence-leak": "passed",
+      "workload-mismatch": "passed",
+      "archive-change": "passed"
+    },
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Synthetic development and authored fraud/legit labels; no actual adjudication or real fraud rates.",
+      "Event-only edge schema cannot encode delayed observation/ingestion availability. Shared admission/owner-versioned contract is required.",
+      "Explicit TRAIN identity probe is not a newly evaluated holdout; missing entities remain unseen defaults, not observed history.",
+      "No calibrated risk, automatic escalation, model training, real serving latency, investigator time or human-review result.",
+      "Original final seed123/development12301, AP values, selected profile, criteria and failed outputs remain unchanged."
+    ]
+  },
+  "suites": [
+    {
+      "pattern": "test_fraud_graph_development_trace.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json;sys.path.insert(0,'platform/ci');import run; code,counts=run.run_python_suite(run.ROOT/'evaluation/tests','test_fraud_graph_development_trace.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('GRAPH_COUNTS:'+json.dumps({'exitCode':code,**counts}));sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_all_frozen_hand_expectations_and_exact_population (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_all_frozen_hand_expectations_and_exact_population) ... ok\ntest_baseline_points_and_attribution_are_independently_reconciled (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_baseline_points_and_attribution_are_independently_reconciled) ... ok\ntest_current_amount_changes_value_metric_and_amount_baseline_not_graph_rank (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_current_amount_changes_value_metric_and_amount_baseline_not_graph_rank) ... ok\ntest_delayed_label_keeps_unknown_review_volume_and_denominator_explicit (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_delayed_label_keeps_unknown_review_volume_and_denominator_explicit) ... ok\ntest_disconnection_probe_finds_admitted_identity_join_with_source_path (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_disconnection_probe_finds_admitted_identity_join_with_source_path) ... ok\ntest_edges_at_or_after_decision_are_excluded_from_score_and_reason (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_edges_at_or_after_decision_are_excluded_from_score_and_reason) ... ok\ntest_future_identity_join_is_cutoff_scoped_not_permanent_disconnection (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_future_identity_join_is_cutoff_scoped_not_permanent_disconnection) ... ok\ntest_historical_amount_and_distinct_fanout_are_separate (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_historical_amount_and_distinct_fanout_are_separate) ... ok\ntest_old_and_recent_admitted_history_have_same_points_without_recency_feature (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_old_and_recent_admitted_history_have_same_points_without_recency_feature) ... ok\ntest_original_failed_ap_is_read_only_and_failed_outcome_cannot_be_relabelled (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_original_failed_ap_is_read_only_and_failed_outcome_cannot_be_relabelled) ... ok\ntest_readback_substitution_rejected_and_cli_cannot_overwrite_attempt (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_readback_substitution_rejected_and_cli_cannot_overwrite_attempt) ... ok\ntest_tenant_and_unsupported_observation_timestamp_fail_before_scoring (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_tenant_and_unsupported_observation_timestamp_fail_before_scoring) ... ok\ntest_top_review_changes_are_attributed_to_removed_link_or_device_evidence (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_top_review_changes_are_attributed_to_removed_link_or_device_evidence) ... ok\ntest_unseen_payers_are_defaults_not_observed_zero_history (test_fraud_graph_development_trace.FraudGraphDevelopmentTraceTests.test_unseen_payers_are_defaults_not_observed_zero_history) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.198s\n\nOK\nGRAPH_COUNTS:{\"exitCode\": 0, \"collected\": 14, \"passed\": 14, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_fraud_graph.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json;sys.path.insert(0,'platform/ci');import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_fraud_graph.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('GRAPH_COUNTS:'+json.dumps({'exitCode':code,**counts}));sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_budget_changes_only_cut_point (test_fraud_graph.FraudGraphTests.test_budget_changes_only_cut_point) ... ok\ntest_component_leakage_check_across_split (test_fraud_graph.FraudGraphTests.test_component_leakage_check_across_split) ... ok\ntest_cross_tenant_access_rejected (test_fraud_graph.FraudGraphTests.test_cross_tenant_access_rejected) ... ok\ntest_entity_features_hand_computed (test_fraud_graph.FraudGraphTests.test_entity_features_hand_computed) ... ok\ntest_future_edges_and_labels_withheld_at_cutoff (test_fraud_graph.FraudGraphTests.test_future_edges_and_labels_withheld_at_cutoff) ... ok\ntest_inputs_not_mutated_and_order_independent (test_fraud_graph.FraudGraphTests.test_inputs_not_mutated_and_order_independent) ... ok\ntest_invalid_inputs_raise_specific_codes (test_fraud_graph.FraudGraphTests.test_invalid_inputs_raise_specific_codes) ... ok\ntest_no_future_edge_leakage_into_transaction_scores (test_fraud_graph.FraudGraphTests.test_no_future_edge_leakage_into_transaction_scores) ... ok\ntest_proof_required_blocked (test_fraud_graph.FraudGraphTests.test_proof_required_blocked) ... ok\ntest_rule_score_baseline_hand_computed (test_fraud_graph.FraudGraphTests.test_rule_score_baseline_hand_computed) ... ok\ntest_time_split_precision_recall_at_budget (test_fraud_graph.FraudGraphTests.test_time_split_precision_recall_at_budget) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.009s\n\nOK\nGRAPH_COUNTS:{\"exitCode\": 0, \"collected\": 11, \"passed\": 11, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_fraud_graph_eval.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json;sys.path.insert(0,'platform/ci');import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_fraud_graph_eval.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('GRAPH_COUNTS:'+json.dumps({'exitCode':code,**counts}));sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_average_precision_exact_with_tie_bounds (test_fraud_graph_eval.FraudGraphEvalTests.test_average_precision_exact_with_tie_bounds) ... ok\ntest_curve_matches_slice_one_at_each_budget (test_fraud_graph_eval.FraudGraphEvalTests.test_curve_matches_slice_one_at_each_budget) ... ok\ntest_duplicated_device_injection_and_device_cap (test_fraud_graph_eval.FraudGraphEvalTests.test_duplicated_device_injection_and_device_cap) ... ok\ntest_edge_replay_policies (test_fraud_graph_eval.FraudGraphEvalTests.test_edge_replay_policies) ... ok\ntest_inputs_not_mutated_and_order_independent (test_fraud_graph_eval.FraudGraphEvalTests.test_inputs_not_mutated_and_order_independent) ... ok\ntest_invalid_inputs_raise_specific_codes (test_fraud_graph_eval.FraudGraphEvalTests.test_invalid_inputs_raise_specific_codes) ... ok\ntest_link_confidence_threshold_excludes_and_counts (test_fraud_graph_eval.FraudGraphEvalTests.test_link_confidence_threshold_excludes_and_counts) ... ok\ntest_mule_ring_and_household_evidence_subgraphs (test_fraud_graph_eval.FraudGraphEvalTests.test_mule_ring_and_household_evidence_subgraphs) ... ok\ntest_precision_recall_curve_over_budgets_hand_computed (test_fraud_graph_eval.FraudGraphEvalTests.test_precision_recall_curve_over_budgets_hand_computed) ... ok\ntest_proof_required_blocked (test_fraud_graph_eval.FraudGraphEvalTests.test_proof_required_blocked) ... ok\ntest_subgraph_uses_only_admitted_edges_strictly_before_and_is_bounded (test_fraud_graph_eval.FraudGraphEvalTests.test_subgraph_uses_only_admitted_edges_strictly_before_and_is_bounded) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.023s\n\nOK\nGRAPH_COUNTS:{\"exitCode\": 0, \"collected\": 11, \"passed\": 11, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_fraud_graph_latency.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json;sys.path.insert(0,'platform/ci');import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_fraud_graph_latency.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('GRAPH_COUNTS:'+json.dumps({'exitCode':code,**counts}));sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_compute_bound_and_size_errors (test_fraud_graph_latency.FraudGraphLatencyTests.test_compute_bound_and_size_errors) ... ok\ntest_edge_at_cutoff_not_admitted_and_disconnected_verified (test_fraud_graph_latency.FraudGraphLatencyTests.test_edge_at_cutoff_not_admitted_and_disconnected_verified) ... ok\ntest_holdout_error_codes (test_fraud_graph_latency.FraudGraphLatencyTests.test_holdout_error_codes) ... ok\ntest_holdout_immutable_deterministic_and_order_independent (test_fraud_graph_latency.FraudGraphLatencyTests.test_holdout_immutable_deterministic_and_order_independent) ... ok\ntest_holdout_violation_shortest_paths (test_fraud_graph_latency.FraudGraphLatencyTests.test_holdout_violation_shortest_paths) ... ok\ntest_latency_inputs_not_mutated_and_digests_deterministic (test_fraud_graph_latency.FraudGraphLatencyTests.test_latency_inputs_not_mutated_and_digests_deterministic) ... ok\ntest_latency_structure_without_asserting_timings (test_fraud_graph_latency.FraudGraphLatencyTests.test_latency_structure_without_asserting_timings) ... ok\ntest_measured_call_is_unchanged_slice_one_scoring (test_fraud_graph_latency.FraudGraphLatencyTests.test_measured_call_is_unchanged_slice_one_scoring) ... ok\ntest_proof_required_blocked (test_fraud_graph_latency.FraudGraphLatencyTests.test_proof_required_blocked) ... ok\ntest_shared_and_unseen_entities (test_fraud_graph_latency.FraudGraphLatencyTests.test_shared_and_unseen_entities) ... ok\ntest_synthetic_graph_hand_computed (test_fraud_graph_latency.FraudGraphLatencyTests.test_synthetic_graph_hand_computed) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.150s\n\nOK\nGRAPH_COUNTS:{\"exitCode\": 0, \"collected\": 11, \"passed\": 11, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_gfm10_fraud_graph_experiment.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json;sys.path.insert(0,'platform/ci');import run; code,counts=run.run_python_suite(run.ROOT/'evaluation/tests','test_gfm10_fraud_graph_experiment.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('GRAPH_COUNTS:'+json.dumps({'exitCode':code,**counts}));sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_hand_computed_bounds (test_gfm10_fraud_graph_experiment.AveragePrecision.test_hand_computed_bounds) ... ok\ntest_matches_the_producer_definition (test_gfm10_fraud_graph_experiment.AveragePrecision.test_matches_the_producer_definition) ... ok\ntest_identity_clusters_ignore_payments_and_later_edges (test_gfm10_fraud_graph_experiment.Bootstrap.test_identity_clusters_ignore_payments_and_later_edges) ... ok\ntest_interval_is_deterministic_and_brackets_the_estimate (test_gfm10_fraud_graph_experiment.Bootstrap.test_interval_is_deterministic_and_brackets_the_estimate) ... ok\ntest_too_few_clusters_gives_no_interval (test_gfm10_fraud_graph_experiment.Bootstrap.test_too_few_clusters_gives_no_interval) ... ok\ntest_budget_curve (test_gfm10_fraud_graph_experiment.Curves.test_budget_curve) ... ok\ntest_deterministic_disjoint_and_label_rules (test_gfm10_fraud_graph_experiment.Process.test_deterministic_disjoint_and_label_rules) ... ok\ntest_registered_shape (test_gfm10_fraud_graph_experiment.Protocol.test_registered_shape) ... ok\ntest_stored_attempts_are_consistent (test_gfm10_fraud_graph_experiment.Protocol.test_stored_attempts_are_consistent) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 5.337s\n\nOK\nGRAPH_COUNTS:{\"exitCode\": 0, \"collected\": 9, \"passed\": 9, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    }
+  ],
+  "status": "passed",
+  "scope": "Synthetic paired development conformance, not fraud causality or a new holdout comparison. Original failed AP, seeds and outputs preserved. Original unit tests use bounded development fixtures only."
+}

@@ -18,6 +18,8 @@
     "test:data-browser": "node scripts/data-browser-check.mjs",
     "test:modules-browser": "node scripts/modules-browser-check.mjs",
     "test:registry-browser": "node scripts/project-model-registry-browser-check.mjs",
+    "test:growth-equity-browser": "node scripts/growth-equity-reference-browser-check.mjs",
+    "test:irrbb-receipt-browser": "node --import ./scripts/ts-extension-hook.mjs scripts/irrbb-receipt-browser-check.mjs",
     "test:portfolio-browser": "node scripts/portfolio-browser-check.mjs",
     "test:collaboration-browser": "node scripts/collaboration-browser-check.mjs",
     "test:federation-browser": "node scripts/federation-readiness-browser-check.mjs",
@@ -32,6 +34,9 @@
     "test:funding-programme-browser": "node scripts/funding-programme-browser-check.mjs",
     "test:cash-review-link-browser": "pnpm --dir ../api exec tsx ../web/scripts/cash-review-link-browser-check.mjs",
     "test:cash-replay-browser": "pnpm --dir ../api exec tsx ../web/scripts/cash-replay-browser-check.mjs",
+    "test:fraud-alert-review-browser": "node scripts/fraud-alert-review-browser-check.mjs",
+    "test:admin-security-case-browser": "node scripts/admin-security-case-browser-check.mjs",
+    "test:payment-quote-states-browser": "node scripts/payment-quote-states-browser-check.mjs",
     "test:admin-casework-browser": "node scripts/admin-casework-browser-check.mjs",
     "test:landing-result-browser": "node scripts/landing-result-browser-check.mjs",
     "test:design-system-metrics-browser": "node scripts/design-system-metrics-browser-check.mjs",
@@ -41,7 +46,11 @@
     "test:demo-licence-browser": "node scripts/demo-licence-browser-check.mjs",
     "test:contrast-browser": "node scripts/contrast-browser-check.mjs",
     "test:labels-charts-browser": "node scripts/labels-charts-browser-check.mjs",
-    "test:state-contrast-browser": "node scripts/state-contrast-browser-check.mjs"
+    "test:state-contrast-browser": "node scripts/state-contrast-browser-check.mjs",
+    "test:text-spacing-browser": "node scripts/text-spacing-browser-check.mjs",
+    "test:a11y-structure-browser": "node scripts/a11y-structure-browser-check.mjs",
+    "test:route-recovery-browser": "node scripts/route-recovery-browser-check.mjs",
+    "test:service-recovery-browser": "node scripts/service-recovery-browser-check.mjs"
   },
   "dependencies": {
     "@gefi/schemas": "workspace:*",

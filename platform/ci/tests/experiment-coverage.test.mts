@@ -220,3 +220,38 @@ test("shows a registered study's recorded outcome beside the model it measures, 
   // Without discovery in this run, the view shows no studies rather than guessing.
   assert.deepEqual([experimentCoverage(input).totals.registeredStudies, experimentCoverage(input).studiesOutsideCatalogue.length], [0, 0]);
 });
+
+// #170: the model view shows GF-M58's retained inconclusive outcome exactly as shared discovery reads it, and keeps
+// missing evidence (no attempt) and an unknown outcome (attempt without a recognised status) distinct from it.
+test("shows GF-M58's recorded inconclusive outcome as discovered, apart from missing or unknown outcomes", async () => {
+  const { discoverRegisteredStudies } = await import("../registered-studies.mts");
+  const platform = new URL("../..", import.meta.url).pathname;
+  const discovered = discoverRegisteredStudies({ protocols: `${platform}evaluation/protocols`, results: `${platform}evaluation/results` });
+  const input = await fixture();
+  const coverage = experimentCoverage({ ...input, studies: discovered.studies });
+  const model = coverage.models.find(m => m.experimentId === "GF-M58")!;
+  const pairs = discovered.studies.find(s => s.studyId === "gfm58-frozen-pairs")!;
+  assert.equal(model.registeredStudies.length, 1);
+  const [view] = model.registeredStudies;
+  // Parity: the view carries the discovered outcome, attempt digest, binding, contract check and admission unchanged.
+  // The attempt's #73 contract (attempt-1.contract.json) recomputes the same inconclusive outcome under the shared rule.
+  assert.deepEqual(view.outcome, pairs.outcome);
+  assert.deepEqual(view.outcome, { attempt: "attempt-1.json", recordedStatus: "inconclusive", kind: "single" });
+  assert.deepEqual(view.attempts.map(a => [a.sha256, a.recordedStatus, a.protocolBinding, a.contractVerified]),
+    [["af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9", "inconclusive", "bound", true]]);
+  assert.equal(view.admission, "not_admitted");
+  // A registered study is never an admitted experiment: GF-M58 has no admitted evidence of its own.
+  assert.equal(model.experiment, null);
+  assert.equal(model.evidenceState, "no_admitted_evidence");
+
+  const base = { ...pairs, protocolSha256: "c".repeat(64) };
+  const missing = { ...base, studyId: "gfm58-missing", experimentId: "GF-M58-MISSING", resultsFolder: null, attempts: [], outcome: null };
+  const unknown = { ...base, studyId: "gfm58-unknown", experimentId: "GF-M58-UNKNOWN",
+    attempts: [{ ...pairs.attempts[0], recordedStatus: null }], outcome: { ...pairs.outcome!, recordedStatus: null } };
+  const both = experimentCoverage({ ...input, studies: [pairs, missing, unknown] }).models.find(m => m.experimentId === "GF-M58")!;
+  assert.deepEqual(both.registeredStudies.map(s => [s.experimentId, s.outcome === null ? "no_outcome" : s.outcome.recordedStatus, s.attempts.length]),
+    [["GF-M58", "inconclusive", 1], ["GF-M58-MISSING", "no_outcome", 0], ["GF-M58-UNKNOWN", null, 1]]);
+  // Neither missing nor unknown evidence is shown as inconclusive, passed or failed, and none becomes admitted.
+  assert.ok(both.registeredStudies.every(s => s.admission === "not_admitted"));
+  assert.equal(both.evidenceState, "no_admitted_evidence");
+});

@@ -1,0 +1,35 @@
+{
+  "id": "gfm45-result-readback-v1",
+  "modelId": "GF-M45",
+  "scope": "public_synthetic_retained_result_contract",
+  "dataSplit": "Frozen registered cases and one observed stress path. No training, tuning or fresh holdout.",
+  "informationCutoff": "Previously retained 2026-12-04 core and 2026-12-07 stress evidence only.",
+  "baseline": "Reconcile source units, cost postings and cash/principal rolls with integer arithmetic. Date peak and terminal values to their observed debt periods.",
+  "thresholds": {"unitMismatches": 0, "moneyResidualMinor": 0, "earlySaleCount": 0, "identityMismatches": 0, "availabilityMismatches": 0},
+  "references": {
+    "registeredProtocol": "GF-M45 v1",
+    "coreInputsSha256": "e9d5e234671a421125c63fb0ea5d05c808d0d1ca566817b52b8f8789cb1f315a",
+    "coreObservedSha256": "2a3b5454308a276f8045fa85e44e0e4f6b783df8d44a617293bc515404b96dd8",
+    "stressObservedSha256": "e85dd18f20068afb1efe49714b8442bc7205ed38f6daa5cc2ca581a19f2c5b51",
+    "adequacyResearchHead": "2df830e74a259029d6bf11a8684e4f9a9e479c89",
+    "stressFinalHead": "690591a84e03afda94192e45783732b4eb441929"
+  },
+  "coreCaseIds": [
+    "reference-three-home-scheme", "phase-b-cost-overrun", "slow-absorption-unsold-home",
+    "partial-collection", "doubled-loan-rate", "sale-before-completion", "over-collection"
+  ],
+  "expected": {
+    "referenceCompletedUnitsByFirstClose": {"a": "2", "b": "0"},
+    "referencePeakEquity": {"minor": "523720", "periodEndExclusive": "2026-02-01"},
+    "referencePeakDebtExposure": {"minor": "600000", "periodEndExclusive": "2026-02-01"},
+    "overrunPhaseB": {"spentMinor": "500000", "budgetMinor": "400000", "varianceMinor": "100000"},
+    "slowAbsorptionUnsoldUnits": "1",
+    "partialCollectionReceivableMinor": "400000",
+    "stressScenarioId": "downside",
+    "stressPeakEquity": {"minor": "673720", "periodEndExclusive": "2026-02-01"},
+    "stressDebtTail": {"minor": "603720", "periodEndExclusive": "2026-02-01"},
+    "stressPlannedEndExclusive": "2026-04-01",
+    "stressDeferredContracts": {"a1": "2026-04-01", "a2": "2026-05-01"},
+    "stressDeferredReceipts": {"r1": "2026-04-01", "r2": "2026-05-01"}
+  }
+}

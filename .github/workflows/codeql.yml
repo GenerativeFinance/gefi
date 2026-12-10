@@ -1,0 +1,67 @@
+name: CodeQL
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  security-events: write
+
+# Scheduled and push runs on main use separate groups, so a push cannot cancel the weekly scan. Only pull request
+# runs cancel a superseded run; a newer push to main waits for the running analysis instead of discarding it.
+concurrency:
+  group: codeql-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            runner: ubuntu-24.04
+            build-mode: none
+          - language: javascript-typescript
+            runner: ubuntu-24.04
+            build-mode: none
+          - language: python
+            runner: ubuntu-24.04
+            build-mode: none
+          - language: ruby
+            runner: ubuntu-24.04
+            build-mode: none
+          - language: rust
+            runner: ubuntu-24.04
+            build-mode: none
+          - language: swift
+            runner: macos-15
+            build-mode: manual
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: github/codeql-action/init@bf58c2ac1f8060aa73f1225f461c80391348076a # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+
+      # This evaluation driver is a standalone Swift file that uses Apple frameworks.
+      - name: Compile the Swift OCR evaluation driver
+        if: matrix.language == 'swift'
+        working-directory: platform
+        run: swiftc -O evaluation/tools/gfm13_vision_ocr.swift -o "$RUNNER_TEMP/gfm13-ocr"
+
+      - uses: github/codeql-action/analyze@bf58c2ac1f8060aa73f1225f461c80391348076a # v4
+        with:
+          category: /language:${{ matrix.language }}

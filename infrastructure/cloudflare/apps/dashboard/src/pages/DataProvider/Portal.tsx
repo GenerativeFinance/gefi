@@ -1,10 +1,9 @@
 import React from "react";
-import { REFERENCE_BUDGET_NOTICE } from "../../assurance.js";
+import { PRIVACY_ACCOUNTING_NOTICE } from "../../assurance.js";
 import { Link } from "react-router-dom";
 import { useApi } from "../../hooks/useApi.js";
 import { stubClient } from "../../api/stub-client.js";
 import { MetricCard } from "@gefi/ui/primitives/MetricCard.js";
-import { Gauge } from "@gefi/ui/primitives/Gauge.js";
 import { JurisdictionBadge } from "@gefi/ui/primitives/JurisdictionBadge.js";
 import { Button } from "@gefi/ui/Button.js";
 import { Spinner } from "@gefi/ui/Spinner.js";
@@ -13,35 +12,25 @@ export default function DataProviderPortal(): React.ReactElement {
   const datasets = useApi(() => stubClient.getDatasets());
   const rounds   = useApi(() => stubClient.getFederationRounds(5));
 
-  const totalBudgetUsed = datasets.data?.reduce((s, d) => s + d.privacyBudgetUsed, 0) ?? 0;
-  const totalBudgetMax  = datasets.data?.reduce((s, d) => s + d.privacyBudgetMax, 0) ?? 30;
-
   return (
     <div>
       <div className="page-header">
         <div className="page-header__eyebrow">Data Provider</div>
         <h1 className="page-header__title">Data Provider Portal</h1>
-        <p className="page-header__sub">Register datasets, participate in federated rounds, and track your earnings and privacy budget.</p>
-        <p className="page-header__sub">{REFERENCE_BUDGET_NOTICE}</p>
+        <p className="page-header__sub">Explore example datasets, federation rounds, and earnings from the reference fixture.</p>
+        <p className="page-header__sub">{PRIVACY_ACCOUNTING_NOTICE}</p>
       </div>
 
       <div style={{ display: "flex", gap: "var(--space-3)", marginBottom: "var(--space-8)", flexWrap: "wrap" }}>
         <Button>+ Register dataset</Button>
         <Button variant="secondary" as="a" href="/data-provider/rounds">View fed rounds</Button>
-        <Button variant="ghost" as="a" href="/data-provider/budget">Privacy budget →</Button>
+        <Button variant="ghost" as="a" href="/data-provider/budget">Privacy accounting →</Button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 240px", gap: "var(--space-5)", marginBottom: "var(--space-8)", alignItems: "start" }}>
-        <MetricCard label="Datasets" value={datasets.data?.length ?? 0} sub="Registered" />
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 12rem), 1fr))", gap: "var(--space-5)", marginBottom: "var(--space-8)", alignItems: "start" }}>
+        <MetricCard label="Datasets" value={datasets.data?.length ?? "…"} sub="Reference fixture" />
         <MetricCard label="Fed Rounds (30d)" value="8" sub="Participated" />
         <MetricCard label="Earnings (30d)" value="$4,820" trend={{ value: 12.3, direction: "up" }} />
-        <div className="gf-card" style={{ textAlign: "center" }}>
-          <div style={{ fontSize: "var(--font-size-xs)", textTransform: "uppercase", letterSpacing: "0.06em", color: "var(--color-muted)", marginBottom: "var(--space-3)" }}>Privacy Budget</div>
-          <Gauge value={totalBudgetUsed} max={totalBudgetMax} label="ε used / total" size={100} />
-          <p style={{ margin: "var(--space-2) 0 0", fontSize: "var(--font-size-xs)", color: "var(--color-muted)" }}>
-            {totalBudgetUsed.toFixed(1)} / {totalBudgetMax.toFixed(0)} ε
-          </p>
-        </div>
       </div>
 
       <section className="section">
@@ -54,7 +43,7 @@ export default function DataProviderPortal(): React.ReactElement {
           <div className="gf-card" style={{ padding: 0 }}>
             <table className="gf-table">
               <thead>
-                <tr><th>Name</th><th>Jurisdiction</th><th style={{ textAlign:"right" }}>Rows</th><th>ε Used / Max</th><th /></tr>
+                <tr><th>Name</th><th>Jurisdiction</th><th style={{ textAlign:"right" }}>Rows</th><th /></tr>
               </thead>
               <tbody>
                 {datasets.data.map((d) => (
@@ -62,17 +51,6 @@ export default function DataProviderPortal(): React.ReactElement {
                     <td><strong>{d.name}</strong></td>
                     <td><JurisdictionBadge region={d.jurisdiction} /></td>
                     <td className="num" style={{ textAlign:"right" }}>{d.rowCount.toLocaleString()}</td>
-                    <td style={{ minWidth: 180 }}>
-                      <div style={{ display:"flex", alignItems:"center", gap:"var(--space-3)" }}>
-                        <div className="gf-progress" style={{ flex: 1 }}>
-                          <div className={`gf-progress__fill ${d.privacyBudgetUsed/d.privacyBudgetMax > 0.75 ? "gf-progress__fill--loss" : d.privacyBudgetUsed/d.privacyBudgetMax > 0.5 ? "gf-progress__fill--warn" : ""}`}
-                               style={{ width:`${(d.privacyBudgetUsed/d.privacyBudgetMax)*100}%` }} />
-                        </div>
-                        <span className="num" style={{ fontSize:"var(--font-size-xs)", whiteSpace:"nowrap" }}>
-                          {d.privacyBudgetUsed.toFixed(1)} / {d.privacyBudgetMax}
-                        </span>
-                      </div>
-                    </td>
                     <td><Button size="sm" variant="ghost">Edit</Button></td>
                   </tr>
                 ))}
@@ -88,7 +66,9 @@ export default function DataProviderPortal(): React.ReactElement {
           <Link to="/data-provider/rounds"><Button size="sm" variant="ghost">All rounds →</Button></Link>
         </div>
         {rounds.isLoading && <Spinner />}
-        {rounds.data && (
+        {rounds.error && <p role="alert">Reference rounds are unavailable.</p>}
+        {rounds.data?.length === 0 && <p role="status">No rounds in this reference history.</p>}
+        {!!rounds.data?.length && (
           <div className="gf-card" style={{ padding: 0 }}>
             <table className="gf-table">
               <thead><tr><th>Round</th><th>Model</th><th>Status</th><th style={{ textAlign:"right" }}>Participants</th><th>Accuracy</th></tr></thead>

@@ -33,7 +33,7 @@ The tenant transaction lock and scope revision serialize concurrent API instance
 External accountant execution happens outside SQL and is revalidated before CAS.
 
 `pythonReferenceAccountant` invokes the unchanged Session 04 PR217 implementation
-from an explicitly pinned clean checkout. The latest tested revision is
+from an explicitly pinned clean checkout. The original qualified revision is
 `e780ab03b6529726d7cb94a582537706f6f9591e` with hash-locked Python dependencies.
 The interpreter must contain its pinned dependencies. Source mismatch, missing
 runtime, invalid history or unbound result fails closed; no local approximation.
@@ -41,13 +41,19 @@ The supported result names `dp-accounting/0.6.0:RdpAccountant` and
 `conditional_accounting_only`. JSON policy keys are preserved verbatim in storage;
 SQL column casing must never rewrite signed/hashed domain payloads.
 
-This does not execute clipping or Gaussian noise. The ordinary round path still
-uses a legacy conservative epsilon policy counter, which is not a validated DP
-sampler/accountant. `accountCurrent` explicitly returns
-`productionRelease:blocked_sampler_unavailable`. A production privacy claim and
-actual round integration require Session 04's validated controlled staging/sampler
-adapter and acceptance of the protected-unit enrollment policy. Do not reinterpret
-these conditional accounting tests as a private-data release or DP guarantee.
+The ordinary round API classifies its per-model counter as
+`legacy_reservation_counter` and differential privacy as `not_established`.
+This counter is separate from the conditional accountant over the durable
+protected scope. The ledger tests forecast a bound for a declared continuous
+Gaussian policy and exercise storage and state transitions with public synthetic
+artifacts. They execute neither clipping nor noise. `accountCurrent` returns
+`productionRelease: blocked_sampler_unavailable`.
+
+A production privacy claim requires approved protected-unit-to-slot enrollment,
+an immutable policy for the actual mechanism and parameters, and an authorized
+ordinary-round path that composes the full scope history and invokes the sampler
+and ledger before dispatch. The discrete mechanism uses a separate reviewed
+policy identity. Its component conformance cannot activate an ordinary round.
 
 ## Required actual-runtime verification
 
@@ -63,6 +69,17 @@ missing configuration is an error. It exercises cross-model composition,
 concurrent identical retries, concurrent quota admission, uncertain disclosure,
 revocation, frozen policy, actual-artifact enforcement, restart and dump/restore.
 No private customer data or sampler is used.
+
+The terminal readback case stores one disclosed synthetic release and one
+reservation cancelled before dispatch. It advances the disclosed model's policy
+to v2 and keeps each release pinned to its original v1 policy, model, round and
+artifact. The runner records the terminal state, request context, policy
+identity, append-only events, and conditional accounting before restarting
+PostgreSQL. It compares them with a new Vitest process and repository after the
+restart, before the separate dump and restore. The cancelled reservation
+contributes zero exposures. The disclosed release remains chargeable to the
+declared scope.
+
 
 ## Transport dispatch grants (#79 / #76)
 

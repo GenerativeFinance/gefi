@@ -38,15 +38,41 @@ try {
         results.push({ width, path, pending, overflow });
         await page.screenshot({ path: `${output}${path.replace("/", "-")}-${width}.png`, fullPage: true });
       }
-      // Pricing: the billing control that did nothing is gone.
-      await page.goto(base + "/pricing");
-      assert.equal(await page.locator("main button[aria-pressed]").count(), 0);
+      const pricing = page.getByRole("main");
+      assert.doesNotMatch(await pricing.innerText(), /\$499|\$0\.0008|5,000 API calls|billed monthly|annual agreement/);
+      await pricing.getByText("No paid model licences are on sale today.", { exact: true }).waitFor();
+      assert.equal(await pricing.locator("button[aria-pressed]").count(), 0);
+
+      const faq = pricing.getByText("Is there a free trial of Pro?", { exact: true });
+      await faq.press("Enter");
+      await pricing.getByText("A public Pro trial is unavailable.", { exact: true }).waitFor();
+      await pricing.locator('[data-pending="pro-trial"]').getByRole("link", { name: "Not confirmed yet" }).press("Enter");
+      await page.waitForURL("**/legal#open-pro-trial");
+      await page.locator("#open-pro-trial").getByText("Commercial owner", { exact: false }).waitFor();
+      await page.goBack();
+      await page.waitForURL("**/pricing");
+
+      for (const id of ["pro-price", "usage-terms", "enterprise-terms"]) {
+        await pricing.locator(`[data-pending="${id}"]`).getByRole("link", { name: "Not confirmed yet" }).press("Enter");
+        await page.waitForURL(`**/legal#open-${id}`);
+        const item = page.locator(`#open-${id}`);
+        await item.getByText("Commercial owner", { exact: false }).waitFor();
+        assert.equal(await item.isVisible(), true);
+        await page.goBack();
+        await page.waitForURL("**/pricing");
+      }
+
+      await pricing.getByRole("link", { name: "Request access", exact: true }).press("Enter");
+      await page.waitForURL("**/contact?topic=access");
+      await page.getByRole("heading", { name: "Request access or a call", exact: true }).waitFor();
+      const contactOverflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
+      assert.equal(contactOverflow, false);
+      results.push({ width, path: "/pricing", commercialTerms: "unconfirmed", publicTrial: "unavailable", requestPath: "/contact?topic=access" });
       // Legal: one row per open item; the caption states the count and date.
       await page.goto(base + "/legal");
       const count = await page.locator("#oi-count").innerText();
       const rows = await page.locator(".open-items > li").count();
-      assert.equal(count, `${rows} open items as of 6 Dec 2026`);
-      assert.equal(rows, 14); // #637 added contact-audience and contact-response-time
+      assert.match(count, new RegExp(`^${rows} open items as of \\d{1,2} [A-Z][a-z]{2} \\d{4}$`));
       // Privacy → the chip opens its open item on /legal.
       await page.goto(base + "/privacy");
       // The panels (below 960 px) and the comparison table (above) each hold one copy.

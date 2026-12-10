@@ -8,7 +8,9 @@ import {
   experimentFileLimit,
   type ExperimentReceipt,
 } from "@/lib/m8/experiment-receipt";
+import { RecordedMetric } from "./recorded-metric";
 import styles from "./experiment-receipt.module.css";
+import { irrbbReceiptView } from "@/lib/m8/irrbb-receipt";
 
 function pretty(value: string) {
   return value.replaceAll("_", " ");
@@ -31,12 +33,28 @@ function ReceiptSummary({
 }) {
   const { result, manifest, plan, receipts } = receipt;
   const metrics = result.metrics;
+  const alm = irrbbReceiptView(receipt);
   return (
     <section className="card col" aria-label={label}>
       <h2 id={headingId} tabIndex={-1}>
         {label} · {pretty(result.wire.status)}
       </h2>
       {result.wire.reason && <p>{result.wire.reason}</p>}
+      {alm && <section aria-label="Retained ALM input binding">
+        <h3>Retained ALM inputs</h3>
+        {alm.status === "unavailable" ? <p role="status">{alm.reason}</p> : <>
+          <dl className="kvs">
+            <dt>Valuation date</dt><dd>{alm.valuationDate}</dd>
+            <dt>Currency</dt><dd>{alm.currency}</dd>
+            <dt>Curve revision (snapshot)</dt><dd>{alm.curveSnapshotId} · <code>{alm.curveDigest}</code></dd>
+            <dt>Behavioral policy revision</dt><dd>{alm.behavioralPolicyRevision} · <code>{alm.behavioralPolicyDigest}</code></dd>
+            <dt>Policy support</dt><dd>{alm.policy}</dd>
+            <dt>EVE horizon</dt><dd>{alm.eve} · {alm.periodsPerYear} periods per year</dd>
+            <dt>NII horizon</dt><dd>{alm.nii}</dd>
+          </dl>
+          <p>Recorded manifest binding only. This does not verify artifact contents, source rights, policy approval or new execution availability. Observations below retain their recorded units and scope.</p>
+        </>}
+      </section>}
       <dl className="kvs">
         <dt>Experiment and version</dt>
         <dd>
@@ -87,9 +105,7 @@ function ReceiptSummary({
             <thead>
               <tr>
                 <th scope="col">Metric</th>
-                <th scope="col">Value</th>
-                <th scope="col">Unit</th>
-                <th scope="col">Denominator</th>
+                <th scope="col">Recorded value and population</th>
                 <th scope="col">Interval</th>
               </tr>
             </thead>
@@ -97,9 +113,7 @@ function ReceiptSummary({
               {metrics.map((metric) => (
                 <tr key={metric.id}>
                   <th scope="row">{metric.id}</th>
-                  <td>{metric.value ?? "Unavailable"}</td>
-                  <td>{metric.unit}</td>
-                  <td>{metric.denominator ?? "Unavailable"}</td>
+                  <td><RecordedMetric metric={metric} /></td>
                   <td>
                     {metric.interval
                       ? metric.interval.join(" to ")
@@ -251,9 +265,7 @@ function Comparison({
                     );
                     return (
                       <td key={index}>
-                        {metric?.value == null
-                          ? "Unavailable"
-                          : metric.value + " " + metric.unit}
+                        {metric ? <RecordedMetric metric={metric} /> : "Unavailable"}
                       </td>
                     );
                   })}

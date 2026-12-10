@@ -1,0 +1,295 @@
+{
+  "sourceCommit": "e458f49af7843c63098922e9419c45ae03a444f7",
+  "protocolCommit": "599a51d2d816605e1fa15d4f8848d601a8328627",
+  "sourceTreeCleanAtStart": true,
+  "sourceFilesSha256": {
+    "platform/evaluation/synthetic_claim_image_development.py": "de61b02b254b0e089d264df526d5604b4ffea79d78fb6ee426c67b2d4e53bcb5",
+    "platform/evaluation/claim_image_development_trace.py": "04d094c4bcba07c231c88549a0c79a0a8228104ef0b8e657038bfc62681f1848",
+    "platform/evaluation/record_claim_image_development_trace.py": "96dce34855f9063a66dcffc7fa0a516b595ad66e15db13fde79afe1b4b68895d",
+    "platform/evaluation/tests/test_claim_image_development_trace.py": "4f1727979aa262f9644bfa8d50044df43e35aaf609ffeb6353c2bc0d56bb8d85",
+    "platform/evaluation/protocols/gfm12-development-trace-v1.json": "35e784167bdaaff21491e03268cdd1f84e8e207acb53ec24493a0c52cfb01a34",
+    "platform/evaluation/fixtures/gfm12-development-trace-v1.json": "1f2d6c7e830bebd004e6a13f250a25849ee58fa01f1077e7a96747cf75187d3e",
+    "platform/evaluation/gfm12_claim_image_experiment.py": "b167bee2cabaf037bad122da9e843f703e4840ef97edf942d53e85c4959bff51",
+    "platform/evaluation/synthetic_claim_image_dgp.py": "fa19caae33b766012ab23728ca5b0aeaa23a8bcea710dfadb5275f09bc35b307",
+    "platform/evaluation/cashflow_generator_experiment.py": "2c3dae2fa3261e1f832f585c4d581235b4e7410c559f9b028c2aed52ef2aa1ae",
+    "platform/services/quant-engine/gefi_quant/claim_anomaly.py": "6298bafdb39775c26bf2f50f7e5399d8cee17a5d132ffa51ef68692476d71101",
+    "platform/services/quant-engine/gefi_quant/claim_score_eval.py": "93b3efa08243d9cc8ff1cd7504d7de376d0a3a52e592cd37f96d8f7f5d6dcacd",
+    "platform/services/quant-engine/gefi_quant/claim_image_eval.py": "b42adb170f9aa73d728e84e8d8bd3404858bbd5c46dc88ee1af7d38014c32e3f",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/tests/test_claim_anomaly.py": "ab449899685bdbba0c3d818df645b23ad89a7164af3855929769c0749881f5af",
+    "platform/services/quant-engine/tests/test_claim_score_eval.py": "3f01140fe9952613199a7acef1095d608bc3d6435ff0f902ee0a02a60802b7ea",
+    "platform/services/quant-engine/tests/test_claim_image_eval.py": "0637bd03f365e791d96ede0e96f004386c951f3fb7d8843ef43aefec900facd8",
+    "platform/evaluation/tests/test_gfm12_claim_image_experiment.py": "d06bc41a7ad79fc61d3fa612417e154aedc3805a34c61566be1c9cd721c63cc0",
+    "platform/ci/run.py": "b7d633df2c02ea299106c457d1ed8142ce3fa54aab3549fa750e5a9f1b494636",
+    "platform/ci/requirements.lock": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+  },
+  "startedAt": "2026-12-08T01:58:38.747545+00:00",
+  "finishedAt": "2026-12-08T01:58:43.431448+00:00",
+  "runtime": {
+    "python": "3.12.14 (main, Sep 29 2026, 14:50:19) [Clang 22.1.3 ]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wallSecondsObserved": 4.706228333001491,
+    "peakProcessRssBytes": null,
+    "cost": null,
+    "resourceEnforcement": "not_measured"
+  },
+  "libraries": {
+    "pillow": "13.0.0",
+    "numpy": "2.2.6",
+    "jpegCodec": "6.2",
+    "zlibCodec": "1.3.1.zlib-ng"
+  },
+  "resultCanonicalSha256": "8472984ae5605d0be9c88c1ef9684637983cf9776c3ffb477989dbb3b1025ede",
+  "contract": {
+    "criteria": [
+      {
+        "id": "population-mismatch",
+        "metricId": "population-mismatch-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Fixed family/group/claim/device/transform identities and counts differ."
+      },
+      {
+        "id": "pair-reproduction",
+        "metricId": "pair-reproduction-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Producer pairs/distances differ from independent bit-string distance enumeration."
+      },
+      {
+        "id": "workload-reproduction",
+        "metricId": "workload-reproduction-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Independent claim/pair confusion counts differ from evaluate_screening."
+      },
+      {
+        "id": "missing-metadata-reason",
+        "metricId": "missing-metadata-reason-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Missing hash/timestamps create a reason instead of abstention."
+      },
+      {
+        "id": "copy-identity",
+        "metricId": "copy-identity-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Exact copies have different payloads/pHash or metadata-only device change alters screening."
+      },
+      {
+        "id": "archive-change",
+        "metricId": "archive-change-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Original failed result seed/bytes/contract changed or final computation no longer failed."
+      }
+    ],
+    "metrics": [
+      {
+        "id": "population-mismatch-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "pair-reproduction-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "workload-reproduction-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "missing-metadata-reason-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "copy-identity-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "archive-change-count",
+        "value": 0,
+        "unit": "count",
+        "denominator": null,
+        "interval": null
+      }
+    ],
+    "criterionOutcomes": {
+      "population-mismatch": "passed",
+      "pair-reproduction": "passed",
+      "workload-reproduction": "passed",
+      "missing-metadata-reason": "passed",
+      "copy-identity": "passed",
+      "archive-change": "passed"
+    },
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Synthetic development images and authored labels only; no claim about actual claim fraud, real photographs or physical capture devices.",
+      "Perceptual hash equality is not file equality, identity or fraud evidence. Legitimate edits/sharing may trigger referral.",
+      "No localization, calibrated probabilities, PR-AUC, insurer federation or actual human review is measured.",
+      "JPEG/PNG bytes can depend on codec builds; retain every tested payload and codec/library versions. Pixel generation is independently deterministic, not a patch to the old generator.",
+      "No original final/development population regeneration or rescore. Original final125 and development12501 remain failed."
+    ]
+  },
+  "suites": [
+    {
+      "pattern": "test_claim_image_development_trace.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json;sys.path.insert(0,'platform/ci');import run; code,counts=run.run_python_suite(run.ROOT/'evaluation/tests','test_claim_image_development_trace.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('IMAGE_COUNTS:'+json.dumps({'exitCode':code,**counts}));sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_archive_tamper_cannot_turn_failed_original_into_pass (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_archive_tamper_cannot_turn_failed_original_into_pass) ... ok\ntest_archived_payload_replay_and_result_substitution_detection (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_archived_payload_replay_and_result_substitution_detection) ... ok\ntest_cli_preserves_prior_attempt (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_cli_preserves_prior_attempt) ... ok\ntest_compression_crop_rotation_and_device_transforms_have_real_payloads (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_compression_crop_rotation_and_device_transforms_have_real_payloads) ... ok\ntest_device_metadata_is_not_physical_camera_validation_or_fraud_truth (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_device_metadata_is_not_physical_camera_validation_or_fraud_truth) ... ok\ntest_exact_copy_is_byte_equal_and_perceptual_baseline_is_named_precisely (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_exact_copy_is_byte_equal_and_perceptual_baseline_is_named_precisely) ... ok\ntest_false_investigation_workload_keeps_claim_and_pair_denominators_separate (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_false_investigation_workload_keeps_claim_and_pair_denominators_separate) ... ok\ntest_independent_pairs_and_workload_match_existing_producer_contract (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_independent_pairs_and_workload_match_existing_producer_contract) ... ok\ntest_legitimate_same_claim_edit_is_not_a_cross_claim_referral_reason (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_legitimate_same_claim_edit_is_not_a_cross_claim_referral_reason) ... ok\ntest_missing_hash_and_metadata_abstain_without_creating_reasons (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_missing_hash_and_metadata_abstain_without_creating_reasons) ... ok\ntest_original_failed_study_readback_never_generates_or_scores_final_seed (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_original_failed_study_readback_never_generates_or_scores_final_seed) ... ok\ntest_payloads_reproduce_in_fresh_processes (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_payloads_reproduce_in_fresh_processes) ... ok\ntest_pixel_generation_is_call_order_independent_and_avoids_libc_noise (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_pixel_generation_is_call_order_independent_and_avoids_libc_noise) ... ok\ntest_registered_population_and_separate_development_scope (test_claim_image_development_trace.ClaimImageDevelopmentTraceTests.test_registered_population_and_separate_development_scope) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 1.989s\n\nOK\nIMAGE_COUNTS:{\"exitCode\": 0, \"collected\": 14, \"passed\": 14, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_claim_anomaly.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json;sys.path.insert(0,'platform/ci');import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_claim_anomaly.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('IMAGE_COUNTS:'+json.dumps({'exitCode':code,**counts}));sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_amount_outlier_leave_one_out_median (test_claim_anomaly.ClaimAnomalyTests.test_amount_outlier_leave_one_out_median) ... ok\ntest_evaluate_screening_against_exact_hash_baseline (test_claim_anomaly.ClaimAnomalyTests.test_evaluate_screening_against_exact_hash_baseline) ... ok\ntest_hamming_distance_exact_and_near_duplicate (test_claim_anomaly.ClaimAnomalyTests.test_hamming_distance_exact_and_near_duplicate) ... ok\ntest_image_size_limit_excludes_from_comparison (test_claim_anomaly.ClaimAnomalyTests.test_image_size_limit_excludes_from_comparison) ... ok\ntest_invalid_inputs_raise_specific_codes (test_claim_anomaly.ClaimAnomalyTests.test_invalid_inputs_raise_specific_codes) ... ok\ntest_missing_metadata_never_creates_a_reason (test_claim_anomaly.ClaimAnomalyTests.test_missing_metadata_never_creates_a_reason) ... ok\ntest_point_in_time_admission (test_claim_anomaly.ClaimAnomalyTests.test_point_in_time_admission) ... ok\ntest_proof_required_blocked_and_inputs_not_mutated (test_claim_anomaly.ClaimAnomalyTests.test_proof_required_blocked_and_inputs_not_mutated) ... ok\ntest_referral_queue_order_and_reasons_hand_computed (test_claim_anomaly.ClaimAnomalyTests.test_referral_queue_order_and_reasons_hand_computed) ... ok\ntest_shared_view_omits_claimant_and_hash (test_claim_anomaly.ClaimAnomalyTests.test_shared_view_omits_claimant_and_hash) ... ok\ntest_split_leakage_guard (test_claim_anomaly.ClaimAnomalyTests.test_split_leakage_guard) ... ok\ntest_timeline_rules_and_legitimate_edit (test_claim_anomaly.ClaimAnomalyTests.test_timeline_rules_and_legitimate_edit) ... ok\ntest_within_claim_duplicates_are_informational (test_claim_anomaly.ClaimAnomalyTests.test_within_claim_duplicates_are_informational) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.013s\n\nOK\nIMAGE_COUNTS:{\"exitCode\": 0, \"collected\": 13, \"passed\": 13, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_claim_score_eval.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json;sys.path.insert(0,'platform/ci');import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_claim_score_eval.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('IMAGE_COUNTS:'+json.dumps({'exitCode':code,**counts}));sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_average_precision_and_pr_curve_hand_computed (test_claim_score_eval.ClaimScoreEvalTests.test_average_precision_and_pr_curve_hand_computed) ... ok\ntest_brier_and_train_prevalence_baseline (test_claim_score_eval.ClaimScoreEvalTests.test_brier_and_train_prevalence_baseline) ... ok\ntest_error_codes (test_claim_score_eval.ClaimScoreEvalTests.test_error_codes) ... ok\ntest_fixed_bin_reliability_and_ece (test_claim_score_eval.ClaimScoreEvalTests.test_fixed_bin_reliability_and_ece) ... ok\ntest_immutability_order_independence_and_declarations (test_claim_score_eval.ClaimScoreEvalTests.test_immutability_order_independence_and_declarations) ... ok\ntest_missing_metadata_is_unverified_not_clean (test_claim_score_eval.ClaimScoreEvalTests.test_missing_metadata_is_unverified_not_clean) ... ok\ntest_no_positive_and_no_evaluable_records (test_claim_score_eval.ClaimScoreEvalTests.test_no_positive_and_no_evaluable_records) ... ok\ntest_point_in_time_labels_and_abstentions_counted (test_claim_score_eval.ClaimScoreEvalTests.test_point_in_time_labels_and_abstentions_counted) ... ok\ntest_proof_required_blocked (test_claim_score_eval.ClaimScoreEvalTests.test_proof_required_blocked) ... ok\ntest_referral_budget_precision_recall_with_ties_and_clipping (test_claim_score_eval.ClaimScoreEvalTests.test_referral_budget_precision_recall_with_ties_and_clipping) ... ok\ntest_robustness_strata_by_quality_and_capture_source (test_claim_score_eval.ClaimScoreEvalTests.test_robustness_strata_by_quality_and_capture_source) ... ok\ntest_split_leakage_blocks_metrics (test_claim_score_eval.ClaimScoreEvalTests.test_split_leakage_blocks_metrics) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.013s\n\nOK\nIMAGE_COUNTS:{\"exitCode\": 0, \"collected\": 12, \"passed\": 12, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_claim_image_eval.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json;sys.path.insert(0,'platform/ci');import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_claim_image_eval.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('IMAGE_COUNTS:'+json.dumps({'exitCode':code,**counts}));sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_abstentions_and_point_in_time_references (test_claim_image_eval.ClaimImageEvalTests.test_abstentions_and_point_in_time_references) ... ok\ntest_category_quality_and_cross_strata (test_claim_image_eval.ClaimImageEvalTests.test_category_quality_and_cross_strata) ... ok\ntest_declared_units_rules_and_shared_view (test_claim_image_eval.ClaimImageEvalTests.test_declared_units_rules_and_shared_view) ... ok\ntest_hash_retention_pooled_and_by_type_hand_computed (test_claim_image_eval.ClaimImageEvalTests.test_hash_retention_pooled_and_by_type_hand_computed) ... ok\ntest_immutability_and_order_independence (test_claim_image_eval.ClaimImageEvalTests.test_immutability_and_order_independence) ... ok\ntest_iou_geometry (test_claim_image_eval.ClaimImageEvalTests.test_iou_geometry) ... ok\ntest_localisation_error_codes (test_claim_image_eval.ClaimImageEvalTests.test_localisation_error_codes) ... ok\ntest_localisation_iou_and_hit_rate_hand_computed (test_claim_image_eval.ClaimImageEvalTests.test_localisation_iou_and_hit_rate_hand_computed) ... ok\ntest_proof_required_blocked (test_claim_image_eval.ClaimImageEvalTests.test_proof_required_blocked) ... ok\ntest_robustness_error_codes (test_claim_image_eval.ClaimImageEvalTests.test_robustness_error_codes) ... ok\ntest_slice_one_threshold_semantics (test_claim_image_eval.ClaimImageEvalTests.test_slice_one_threshold_semantics) ... ok\ntest_whole_image_baseline_hand_computed (test_claim_image_eval.ClaimImageEvalTests.test_whole_image_baseline_hand_computed) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.016s\n\nOK\nIMAGE_COUNTS:{\"exitCode\": 0, \"collected\": 12, \"passed\": 12, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_gfm12_claim_image_experiment.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json;sys.path.insert(0,'platform/ci');import run; code,counts=run.run_python_suite(run.ROOT/'evaluation/tests','test_gfm12_claim_image_experiment.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('IMAGE_COUNTS:'+json.dumps({'exitCode':code,**counts}));sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_deterministic_and_ordered (test_gfm12_claim_image_experiment.Bootstrap.test_deterministic_and_ordered) ... ok\ntest_identical_methods_give_zero_interval (test_gfm12_claim_image_experiment.Bootstrap.test_identical_methods_give_zero_interval) ... ok\ntest_too_few_clusters (test_gfm12_claim_image_experiment.Bootstrap.test_too_few_clusters) ... ok\ntest_exact_copy_is_distance_zero_and_transforms_decode (test_gfm12_claim_image_experiment.CallerHash.test_exact_copy_is_distance_zero_and_transforms_decode) ... ok\ntest_format_and_determinism (test_gfm12_claim_image_experiment.CallerHash.test_format_and_determinism) ... ok\ntest_baseline_keeps_distance_zero_and_counts (test_gfm12_claim_image_experiment.Pairs.test_baseline_keeps_distance_zero_and_counts) ... ok\ntest_labelled_pairs_are_cross_claim_group_members (test_gfm12_claim_image_experiment.Pairs.test_labelled_pairs_are_cross_claim_group_members) ... ok\ntest_screened_ids_apply_as_of_and_size_limit (test_gfm12_claim_image_experiment.Pairs.test_screened_ids_apply_as_of_and_size_limit) ... ok\ntest_labels_and_timeline_are_deterministic_in_process (test_gfm12_claim_image_experiment.Population.test_labels_and_timeline_are_deterministic_in_process) ... ok\ntest_photo_bytes_reproduce_in_a_fresh_process (test_gfm12_claim_image_experiment.Population.test_photo_bytes_reproduce_in_a_fresh_process) ... ok\ntest_registered_shape (test_gfm12_claim_image_experiment.Protocol.test_registered_shape) ... ok\ntest_stored_attempts_are_consistent (test_gfm12_claim_image_experiment.Protocol.test_stored_attempts_are_consistent) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 1.558s\n\nOK\nIMAGE_COUNTS:{\"exitCode\": 0, \"collected\": 12, \"passed\": 12, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    }
+  ],
+  "status": "passed",
+  "scope": "Development diagnostic only. Original final125/development12501 archived outcomes remain failed. Existing tests exercise bounded development fixtures; no full original study or final holdout is generated or rescored."
+}

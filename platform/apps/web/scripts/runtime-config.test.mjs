@@ -31,7 +31,11 @@ test("same-origin proxy uses runtime address, retains validation errors, and fai
     assert.equal(response.status, 400);
     assert.deepEqual(await response.json(), { error: "validation_failed" });
     assert.equal((await forwardControlRequest(request(), ["..", "models"], env)).status, 400);
-    assert.equal((await forwardControlRequest(request(), ["v1", "models"], {})).status, 503);
+    for (const unconfiguredEnv of [{}, { GEFI_MODE: "demo", API_INTERNAL_URL: "https://user:fixture-config-secret@api" }]) {
+      const unconfigured = await forwardControlRequest(request(), ["v1", "models"], unconfiguredEnv);
+      assert.equal(unconfigured.status, 503);
+      assert.deepEqual(await unconfigured.json(), { error: "runtime_not_configured" });
+    }
   } finally {
     server.closeAllConnections();
     await new Promise((resolve) => server.close(resolve));

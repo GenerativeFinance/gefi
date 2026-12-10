@@ -17,17 +17,18 @@ export type GovernanceSubject = {
     intendedUse: string;
 };
 /** What a runtime deployment adapter is asked to do: exactly one authorized release, by its execution id. */
-export type DeploymentRequest = {
-    executionId: string;
-    organizationId: string;
-    authorizationId: string;
-    action: 'promote' | 'retire' | 'rollback';
-    environment: 'research' | 'paper';
-    artifactDigest: string;
-    monitoringPolicyDigest: string;
-    targetId: string | null;
-};
-const deploymentReportSchema = z.object({ state: z.enum(['completed', 'failed']), executionId: z.string().uuid(), action: z.enum(['promote', 'retire', 'rollback']), environment: z.enum(['research', 'paper']), artifactDigest: digest, deploymentRef: z.string().regex(/^[A-Za-z0-9:._/-]{1,200}$/).nullable(), detailCode: z.string().regex(/^[a-z0-9_]{1,64}$/) }).strict();
+const deploymentIdentity = z.object({
+    executionId: z.string().uuid(), organizationId: z.string().uuid(), authorizationId: z.string().uuid(),
+    action: z.enum(['promote', 'retire', 'rollback']), environment: z.enum(['research', 'paper']),
+    artifactDigest: digest, monitoringPolicyDigest: digest, targetId: z.string().uuid().nullable(),
+}).strict();
+export type DeploymentRequest = z.infer<typeof deploymentIdentity>;
+const deploymentReference = z.string().regex(/^[A-Za-z0-9:._/-]{1,200}$/);
+export const deploymentReportSchema = deploymentIdentity.extend({
+    state: z.enum(['completed', 'failed']), deploymentRef: deploymentReference.nullable(),
+    monitoring: z.object({ state: z.enum(['active', 'retired']), evidenceRef: deploymentReference }).strict().nullable(),
+    detailCode: z.string().regex(/^[a-z0-9_]{1,64}$/),
+});
 export type DeploymentReport = z.infer<typeof deploymentReportSchema>;
 export interface GovernanceAdapter {
     inspect(state: MemoryStore, subject: GovernanceSubject, actor: Principal): GovernanceObservation;
@@ -46,6 +47,10 @@ const resolutionSchema = z.object({ findingId: z.string().uuid(), action: z.enum
 const releaseSchema = z.object({ reviewId: z.string().uuid(), action: z.enum(['promote', 'retire', 'rollback']), environment: z.enum(['research', 'paper', 'live']), targetId: z.string().uuid().nullable(), reason }).strict();
 const canSubmit = (p: Principal) => ['owner', 'admin', 'analyst', 'developer'].includes(p.role);
 const canReview = (p: Principal) => ['owner', 'admin', 'analyst', 'developer', 'regulator', 'reviewer'].includes(p.role);
+const isScopedDecision = (review: GovernanceReview, event: GovernanceEvent) =>
+    event.kind === 'decision.recorded' && event.actorId !== review.requestedBy && review.reviewerIds.includes(event.actorId) &&
+    event.payload.scopeHash === review.scopeHash && (event.payload.decision === 'approve' || event.payload.decision === 'reject');
+
 export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Repository, tenantId: string | null, adapter: GovernanceAdapter = unavailable) {
     const transaction = <T>(c: Context<AppEnv>, work: (state: MemoryStore, actor: Principal) => Promise<T>) => repository.transaction(tenantId, async (state) => {
         const prior = c.get('principal');
@@ -98,7 +103,7 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         const blocked = !artifact || createHash('sha256').update(artifact.content).digest('hex') !== current.artifactDigest ||
             !current.observation.supported || !current.observation.manifestDigest || [current.observation.proof, current.observation.evaluation].some(e => e.status !== 'passed' || !e.artifactDigest);
         const unresolved = events.filter(e => e.kind === 'finding.opened' && e.payload.severity === 'blocking' && !events.some(r => r.kind === 'finding.resolved' && r.payload.findingId === e.id));
-        const decisions = events.filter(e => e.kind === 'decision.recorded');
+        const decisions = events.filter(e => isScopedDecision(review, e));
         const reviewerCurrent = (id: string) => {
             const user = state.users.find(candidate => candidate.id === id && !candidate.disabledAt);
             const member = state.memberships.find(candidate => candidate.userId === id && candidate.organizationId === review.organizationId);
@@ -189,8 +194,11 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
         if (actor.userId === review.requestedBy || !review.reviewerIds.includes(actor.userId) || !canReview(actor))
             throw new AccessError(403, 'assigned_independent_reviewer_required');
         const assessment = assess(state, review, actor), prior = assessment.events.find(e => e.kind === 'decision.recorded' && e.actorId === actor.userId);
-        if (prior)
+        if (prior) {
+            if (!isScopedDecision(review, prior))
+                return { body: { error: 'review_decision_binding_invalid' }, status: 409 };
             return { body: prior.payload.decision === input.decision ? { decision: prior, effectiveStatus: assessment.status } : { error: 'immutable_decision' }, status: prior.payload.decision === input.decision ? 200 : 409 };
+        }
         if (input.decision === 'approve' && ['blocked', 'stale', 'findings_open', 'rejected'].includes(assessment.status)) {
             const blocked = event(state, review, actor, 'decision.blocked', input.reason, { cause: assessment.status });
             return { body: { error: `review_${assessment.status}`, eventId: blocked.id }, status: assessment.status === 'blocked' ? 503 : 409 };
@@ -295,11 +303,32 @@ export function registerGovernanceRoutes(app: Hono<AppEnv>, repository: Reposito
                 if (!report)
                     return respond({ error: 'deployment_outcome_unknown', authorization, ...recorded }, 503);
                 const r = prepared.request;
-                const matches = report.executionId === r.executionId && report.action === r.action && report.environment === r.environment && report.artifactDigest === r.artifactDigest;
-                const kind: ReleaseExecution['kind'] = !matches ? 'identity_mismatch' : report.state === 'completed' && report.deploymentRef ? 'completed' : 'failed';
-                const row: ReleaseExecution = { id: randomUUID(), organizationId: authorization.organizationId, authorizationId: authorization.id, kind, action: authorization.action, environment: authorization.environment, artifactDigest: authorization.artifactDigest, reportedArtifactDigest: report.artifactDigest, deploymentRef: report.deploymentRef, detailCode: !matches ? 'adapter_identity_mismatch' : kind === 'failed' && report.state === 'completed' ? 'completed_without_deployment_ref' : report.detailCode, recordedBy: actor.userId, createdAt: new Date() };
+                if (report.organizationId !== r.organizationId || report.authorizationId !== r.authorizationId) {
+                    event(state, review, actor, 'release.execution_blocked', 'executor_report_scope_mismatch', {
+                        authorizationId: authorization.id, executionId: r.executionId,
+                    });
+                    return respond({ error: 'deployment_outcome_unknown', authorization, ...recorded }, 503);
+                }
+                const matches = report.executionId === r.executionId && report.action === r.action && report.environment === r.environment &&
+                    report.artifactDigest === r.artifactDigest && report.monitoringPolicyDigest === r.monitoringPolicyDigest && report.targetId === r.targetId;
+                let kind: ReleaseExecution['kind'] = report.state;
+                let detailCode = report.detailCode;
+                if (!matches) {
+                    kind = 'identity_mismatch';
+                    detailCode = 'adapter_identity_mismatch';
+                } else if (kind === 'completed' && !report.deploymentRef) {
+                    kind = 'failed';
+                    detailCode = 'completed_without_deployment_ref';
+                } else if (kind === 'completed' && report.monitoring?.state !== (r.action === 'retire' ? 'retired' : 'active')) {
+                    kind = 'failed';
+                    detailCode = 'monitoring_confirmation_unavailable';
+                }
+                const row: ReleaseExecution = { id: randomUUID(), organizationId: authorization.organizationId, authorizationId: authorization.id, kind, action: authorization.action, environment: authorization.environment, artifactDigest: authorization.artifactDigest, reportedArtifactDigest: report.artifactDigest, deploymentRef: report.deploymentRef, detailCode, recordedBy: actor.userId, createdAt: new Date() };
                 state.releaseExecutions.push(row);
-                event(state, review, actor, `release.${kind}`, row.detailCode, { authorizationId: authorization.id, executionId: r.executionId, outcomeId: row.id });
+                event(state, review, actor, `release.${kind}`, row.detailCode, {
+                    authorizationId: authorization.id, executionId: r.executionId, outcomeId: row.id,
+                    ...(kind === 'completed' && { monitoringPolicyDigest: r.monitoringPolicyDigest, monitoring: report.monitoring }),
+                });
                 return respond({ authorization, ...execution(state, authorization) }, kind === 'completed' ? 201 : kind === 'failed' ? 201 : 502);
             });
         }

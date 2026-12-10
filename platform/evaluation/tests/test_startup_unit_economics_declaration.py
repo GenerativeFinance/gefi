@@ -12,6 +12,7 @@ PLATFORM = Path(__file__).resolve().parents[2]
 QUANT = PLATFORM / "services/quant-engine"
 sys.path.insert(0, str(QUANT))
 
+from gefi_quant.startup import startup_model
 from gefi_quant.startup_unit_economics import project_startup_unit_economics
 
 
@@ -38,3 +39,22 @@ class StartupUnitEconomicsDeclarationTests(unittest.TestCase):
         self.assertEqual(actual, example["output"])
         proof = {**example["input"], "requestedAssurance": "proof_required"}
         outs.validate(project_startup_unit_economics(proof))
+
+    def test_zero_active_customers_leave_lifetime_value_unavailable(self):
+        # Synthetic contract probe derived from the separate unit-economics worked case.
+        example = json.loads((QUANT / "declarations/startup-unit-economics-1.0.0-example.json").read_bytes())
+        config = example["input"]
+        config["startup"]["openingCustomers"] = 0
+        for period in config["startup"]["periods"]:
+            period["leads"] = 0
+        result = project_startup_unit_economics(config)
+        declaration = json.loads((QUANT / "declarations/startup-unit-economics-1.0.0.json").read_bytes())
+        Draft202012Validator(declaration["outputSchema"], format_checker=FormatChecker()).validate(result)
+        self.assertEqual(result["modelVersion"], "startup-unit-economics-1.0.0")
+        self.assertEqual(result["experimentStatus"], "not_run")
+        self.assertEqual(result["startup"], startup_model(config["startup"]))
+        for row in result["periods"]:
+            with self.subTest(period=row["startDate"]):
+                self.assertEqual(row["lifetimeContributionPerCustomerMinor"], {
+                    "status": "unavailable", "value": None, "reason": "no_active_customers",
+                })

@@ -10,14 +10,17 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
   return (
     <Shell project="SME Credit Pilot" active="data" crumbs={["Northwind Analytics", "Data", "Datasets"]} role="Data custodian">
 <div className="ph"><div><h1>Dataset inputs</h1><p>Choose the exact dataset version for a new analysis: its task, permitted output, when permission was evaluated, and what you can do next. Synthetic catalogue; labelled local demo.</p></div></div>
-<p><Link className="btn" href="/data/rights">Check dataset rights</Link></p>
+<nav className="acts" aria-label="Dataset review tools">
+  <Link className="btn" href="/data/rights">Check dataset rights</Link>
+  <Link className="btn" href="/data/provider-proposals">Inspect provider proposal fixture</Link>
+</nav>
 <DataWorkbench key={(selected??"default")+"|"+(compare??"")} view="data" selected={selected} compare={compare}/>
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><h2>Data</h2><p>Registered datasets, immutable versions, connections and the agreements that say where computation may run.</p></div>
 <div className="acts"><span className="btn"  aria-disabled="true" title="Prototype only — this interaction is not connected">Connections 2</span><a className="btn p" href="#reg"><Icon name="plus" size={14} />Register dataset</a></div>
 </div>
 <div className="g4">
-<div className="kpi"><div className="kl">Registered datasets</div><div className="kv">4</div><div className="ks">3 compute-only · 1 downloadable</div></div>
+<div className="kpi"><div className="kl">Registered datasets</div><div className="kv">4</div><div className="ks">4 compute-only · none downloadable</div></div>
 <div className="kpi"><div className="kl">Versions</div><div className="kv">11</div><div className="ks">across 4 datasets · immutable</div></div>
 <div className="kpi"><div className="kl">Active access agreements</div><div className="kv">5</div><div className="ks">1 expiring Dec 6, 2026</div></div>
 <div className="kpi"><div className="kl">Provider earnings</div><div className="kv">—</div><div className="ks">Payments not implemented · illustrative records below</div></div>
@@ -36,7 +39,7 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
 <section className="card wide" id="reg" aria-labelledby="h-reg">
 <div className="ch"><h3 id="h-reg">Register a dataset · step 1 of 4: where does the data stay?</h3><ol className="steps" style={{listStyle: "none", margin: "0", padding: "0"}} aria-label="Registration steps"><li className="stp on" aria-current="step"><b>1</b>Location</li><li className="stp"><b>2</b>Schema</li><li className="stp"><b>3</b>Rights</li><li className="stp"><b>4</b>Approval</li></ol></div>
 <div className="g2">
-<label className="card" style={{background: "#181D33", borderColor: "#B3AAFF", cursor: "pointer"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="loc" defaultChecked /><b>Connect data in place</b><span className="chip ok">Supported in demo</span></div>
+<label className="card" style={{background: "#181D33", borderColor: "#B3AAFF", cursor: "pointer"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="loc" defaultChecked /><b>Connect data in place</b><span className="chip">Not connected</span></div>
 <p className="sm mu" style={{marginTop: "8px"}}>A local connector runs in your environment. Records stay there.</p>
 <dl className="kvs xs" style={{marginTop: "8px"}}><dt>Leaves your site</dt><dd>Schema, row counts, quality summary, and — only during an approved run — model updates</dd><dt>Never leaves</dt><dd>Raw records (design intent only; not a runtime guarantee)</dd></dl></label>
 <label className="card" style={{background: "#0B0E1A", cursor: "pointer"}}><div className="row"><input disabled title="Prototype input — not connected" type="radio" name="loc" /><b>Upload permitted data</b><span className="chip">Planned</span></div>
@@ -85,7 +88,7 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
 <div className="st"><span className="chip">Empty catalog</span><h4>No datasets registered</h4><p>Connect data in place, or browse public reference data.</p><a className="btn s p" href="#reg">Register dataset</a></div>
 <div className="st"><span className="chip">No matches</span><h4>No datasets match “ESG”</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Clear search</span></div>
 <div className="st err"><span className="chip bad">Connection offline</span><h4>CN-11 (Meridian) unreachable</h4><p>Last success Nov 30, 09:12. Runs using DS-0115 are paused.</p></div>
-<div className="st warn"><span className="chip wa">Credential expired</span><h4>CN-07 token expired</h4><p>Ask the custodian to re-authorise. Nothing is shown from cache.</p></div>
+<div className="st warn"><span className="chip wa">Credential expired</span><h4>CN-07 token expired</h4><p>Ask the custodian to re-authorise. Nothing is shown from cache.</p><Link className="btn s" href="/data/connector-recovery">Try the synthetic recovery fixture</Link></div>
 <div className="st err"><span className="chip bad">Schema mismatch</span><h4>v3 dropped column <span className="mono">sector_code</span></h4><p>MDL-0012 needs it. Map or keep using v2.</p></div>
 <div className="st warn"><span className="chip wa">Incomplete rights</span><h4>Permitted purpose missing</h4><p>Can&apos;t be selected for any run until set.</p></div>
 <div className="st"><span className="chip wa">Pending approval</span><h4>DS-0119 awaiting custodian sign-off</h4></div>

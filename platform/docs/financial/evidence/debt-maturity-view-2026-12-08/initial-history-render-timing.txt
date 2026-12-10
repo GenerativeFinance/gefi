@@ -1,0 +1,21 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ 'USD 0.00'
+- 'USD 10.00'
+       ^
+
+    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-160-debt-maturity-view-20261208/platform/apps/web/scripts/debt-maturity-browser-check.mjs:25:72 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'USD 0.00',
+  expected: 'USD 10.00',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

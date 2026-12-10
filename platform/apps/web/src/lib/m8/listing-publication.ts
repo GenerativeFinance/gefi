@@ -71,7 +71,10 @@ export const CLAIMS: readonly Claim[] = [
 export const versionOf = (id: VersionId) => VERSIONS.find((v) => v.version === id)!;
 
 export function claimText(claim: Claim, version: ModelVersion) {
-  return claim.basis === "evaluation" && version.evaluation ? `${version.evaluation.result} (${version.evaluation.id})` : claim.text;
+  const evaluation = version.evaluation;
+  return claim.basis === "evaluation" && evaluation?.evaluates === version.version
+    ? `${evaluation.result} (${evaluation.id})`
+    : claim.text;
 }
 
 export type Draft = Readonly<{ version: VersionId; claims: readonly string[]; disclosed: boolean }>;
@@ -224,7 +227,7 @@ export function snapshotOf(draft: Draft): Snapshot {
   const v = versionOf(draft.version);
   return {
     version: draft.version,
-    evaluation: v.evaluation ? `${v.evaluation.id} · ${v.evaluation.result}` : null,
+    evaluation: v.evaluation?.evaluates === v.version ? `${v.evaluation.id} · ${v.evaluation.result}` : null,
     claims: CLAIMS.filter((c) => draft.claims.includes(c.id)).map((c) => claimText(c, v)),
     disclosure: draft.disclosed ? v.review?.conditions ?? [] : [],
   };
@@ -260,9 +263,15 @@ export function act(p: Publication, actorId: string, action: Action, today = DEM
         return refuse(`Not submitted: ${blocked.length} check${blocked.length === 1 ? "" : "s"} must pass first (${blocked.map((c) => c.label.toLowerCase()).join("; ")}).`);
       return done({ status: "in_review", submitted: snapshotOf(p.draft), reviewNote: undefined }, `v${p.draft.version} submitted to the marketplace reviewer.`);
     }
-    case "approve":
-      return done({ status: "published", published: p.submitted,
-        withdrawnVersions: p.withdrawnVersions.filter((version) => version !== p.submitted!.version) }, `Approved. v${p.submitted!.version} is demo-published in this tab; no listing service was called.`);
+    case "approve": {
+      const submitted = p.submitted;
+      if (!submitted || submitted.version !== p.draft.version) return refuse("Not published: the submitted version is unavailable.");
+      const blocked = failing(p.draft, today);
+      if (blocked.length) return refuse(`Not published: ${blocked.map((check) => check.detail).join(" ")}`);
+      return done({ status: "published", published: submitted,
+        withdrawnVersions: p.withdrawnVersions.filter((version) => version !== submitted.version) },
+        `Approved. v${submitted.version} is demo-published in this tab; no listing service was called.`);
+    }
     case "request_changes": {
       const reason = action.reason.trim();
       if (!reason) return refuse("Say what must change before requesting changes.");

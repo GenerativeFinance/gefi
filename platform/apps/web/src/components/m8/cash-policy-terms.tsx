@@ -50,6 +50,8 @@ export function CashPolicyTerms({ expected }: { expected: ExpectedCashPolicy }) 
       </div>
       {policy && <>
         <dl className="kvs xs">
+          <dt>Reported dataset storage boundary</dt>
+          <dd>{"storageBoundary" in reading && reading.storageBoundary === "participant_local" ? "Participant-local" : "Tenant"}</dd>
           <dt>Provider / policy version</dt><dd>{policy.providerId} · {policy.id} v{policy.version}</dd>
           <dt>Recorded permitted uses</dt><dd>{policy.permittedUses.join(", ") || "None recorded"}</dd>
           <dt>Recorded training term</dt><dd>{policy.permittedUses.includes("training") ? "Listed as permitted" : "Not listed as permitted"}. This records permission, not whether training occurred.</dd>

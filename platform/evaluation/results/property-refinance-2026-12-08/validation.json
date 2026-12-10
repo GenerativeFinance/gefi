@@ -1,0 +1,139 @@
+{
+  "scope": "public_synthetic_refinance_conformance_not_production_receipts_or_lender_approval",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "registeredPlanRevision": "949000f7",
+  "testedRevision": "4d8e8086d8782bc0ee50eb5896e18798f0bf9c8f",
+  "productionBuildRevision": "a21250c8818d037c1225dc663b10d4ea8eca7d73",
+  "laterChange": "Only browser test keyboard sequence changed after build; application sources unchanged.",
+  "sourcePins": {
+    "platform/apps/web/src/app/(workspace)/models/[slug]/page.tsx": {
+      "sha256": "5dc7d57ef07ffa89e236c3522e8a0bd88c10c377d3104a6ed4934d2e19c19c0c",
+      "bytes": 2980
+    },
+    "platform/apps/web/src/app/(workspace)/models/re-acquisition-underwriter/refinance/page.tsx": {
+      "sha256": "70a0025cac828a8713970b6c9917f49fc145bcfa7fe4263f152b46b8645257c7",
+      "bytes": 671
+    },
+    "platform/apps/web/src/components/m8/property-refinance-reader.tsx": {
+      "sha256": "c2df1f4ffb86745a46d509d61d6601dd6da10d1722504251f35179dc33263953",
+      "bytes": 8727
+    },
+    "platform/apps/web/src/components/m8/property-refinance-reader.module.css": {
+      "sha256": "ab3170727a333975ea8ee73d947e871ceb1531652d5368fee364e11a8060eab3",
+      "bytes": 563
+    },
+    "platform/apps/web/src/lib/m8/property-refinance.ts": {
+      "sha256": "9c2f3147bd0562f6a1ceffea4b98fe17680fa094a4c206e19188603c8e01a47c",
+      "bytes": 7374
+    },
+    "platform/apps/web/src/lib/m8/property-refinance.test.mjs": {
+      "sha256": "85df9faacb7b762f56d45314b79cc107a234df408b978b7d399f61dc4e40392c",
+      "bytes": 5710
+    },
+    "platform/apps/web/src/lib/m8/property-refinance.json": {
+      "sha256": "b372d28eaacfffa85a9e6fab6eb82fa658c92c8431b3e7e04baa601e0bfe0b46",
+      "bytes": 51356
+    },
+    "platform/apps/web/scripts/build-property-refinance.mjs": {
+      "sha256": "aa10f336e289a8137ae0ec0a89634e061193b5ba8dee9e522b6d5affd239ec75",
+      "bytes": 900
+    },
+    "platform/apps/web/scripts/property-refinance-browser-check.mjs": {
+      "sha256": "293707e053f2adcbd63c519bcebc6a0e916eb2c7cfbe42591760d9be1b977f4e",
+      "bytes": 5826
+    },
+    "platform/evaluation/property_refinance.py": {
+      "sha256": "e73f0650b80d4d70f0300ae4292581e95e98e330d71bd8826bcdde5954da3a6e",
+      "bytes": 4355
+    },
+    "platform/evaluation/tests/test_property_refinance.py": {
+      "sha256": "5ba99dc11a898ab912fd1a9f75f2242cfc04eea8614e37e6afc4fff2c8824beb",
+      "bytes": 1298
+    },
+    "platform/evaluation/fixtures/property-refinance-context-v1.json": {
+      "sha256": "122e1f0320830f13e564d6d688fe42f53ea606ab5220e415945919af14e9c03b",
+      "bytes": 14897
+    },
+    "platform/services/quant-engine/gefi_quant/real_estate.py": {
+      "sha256": "4995dd4635da06900af4b61dc2e6c86c180b475a8a6d93e9a0e0be5a574223cc",
+      "bytes": 14444
+    },
+    "platform/services/quant-engine/gefi_quant/debt.py": {
+      "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+      "bytes": 17670
+    },
+    "platform/services/quant-engine/tests/real-estate-observed.json": {
+      "sha256": "c0d5164540e7458d89e0a68de4f581878d2f1fae987551d9985977e5b0cae8b6",
+      "bytes": 75362
+    },
+    "platform/services/quant-engine/tests/reference_studies/real-estate-2026-12-04-inputs.json": {
+      "sha256": "be86cce4ff62f1ebbf89eb426c51cae108c728a706d3e55a1039a7d7dc201b87",
+      "bytes": 27239
+    },
+    "platform/services/quant-engine/tests/reference_studies/real-estate-2026-12-04-observed.json": {
+      "sha256": "8b5bfbfe2f91853f493cbc4b07bfa63f0c0d54e99a4ffbc814601c1b6acf8175",
+      "bytes": 86595
+    },
+    "platform/services/quant-engine/gefi_quant/real_estate_comparables.py": {
+      "sha256": "ec0b7c7d525fa13280e5c2f54b2c8f3c5652026a707ca82ad956b5455227d1eb",
+      "bytes": 5757
+    },
+    "platform/services/quant-engine/tests/reference_studies/real-estate-comparables-2026-12-07-observed.json": {
+      "sha256": "7599ad380abda054b94fb579ca535e7e18ec254de87421f0b4cd9beb34503728",
+      "bytes": 32223
+    },
+    "platform/evaluation/gfm_protocols/GF-M46.json": {
+      "sha256": "76010bc594ede091efe6333526685a327188c6b43fbdb681440a557563797ae0",
+      "bytes": 9325
+    }
+  },
+  "environment": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "next": "15.5.29",
+    "pnpm": "11.25.0",
+    "declaredPnpm": "10.33.3",
+    "browser": "158.0.8127.108",
+    "mode": "local production Next build; GEFI_MODE=demo; no API activated"
+  },
+  "checks": {
+    "web": {
+      "collected": 325,
+      "passed": 325,
+      "skips": 0,
+      "newMethods": 10
+    },
+    "pythonControls": {
+      "collected": 3,
+      "passed": 3
+    },
+    "originalUnderwriting": {
+      "collected": 5,
+      "passed": 5
+    },
+    "originalComparables": {
+      "collected": 5,
+      "passed": 5
+    },
+    "originalDebt": {
+      "collected": 7,
+      "passed": 7
+    },
+    "webTypecheck": "passed",
+    "focusedEslint": "passed",
+    "productionBuild": "passed",
+    "browser": "15 success/recovery groups at1440/1024/390;0page errors"
+  },
+  "retainedFailures": [
+    "Initial browser arrow-key sequence left native select unchanged, so unavailable-state assertion timed out. Raw failure/screenshot retained. Focused actual Chrome probe confirmed native s type-ahead selects first Synthetic option; final test uses that keyboard action with unchanged financial/availability assertions.",
+    "Initial extract command used web-relative hook from repository root and failed module resolution before extraction. Correct root-relative command succeeded; no numerical rerun or observation overwrite."
+  ],
+  "limitations": [
+    "Historical numerical records are not authorized project receipts or lender approvals.",
+    "Annual365-day window: new draws at start and old service at end; not atomic same-day refinancing.",
+    "Outside-horizon proposal is a synthetic annotation bound to an input with zero replacement draws. It cannot erase the560 mandatory funding gap or establish investor IRR.",
+    "New replacement rate0 is supplied synthetic assumption, not a market quote.",
+    "No producer/debt/comparables or base/downside calculations changed; no statistical holdout or predictive evaluation.",
+    "Ordinary API allowlist/registry/current-rights/durable artifacts and reviewed finance/exit assumptions remain owner gates."
+  ]
+}

@@ -1,0 +1,48 @@
+test_all_frozen_cases_reconcile_and_do_not_mutate_inputs (test_gfm56_carry_paper.CarryPaperTests.test_all_frozen_cases_reconcile_and_do_not_mutate_inputs) ... ok
+test_coordinated_zero_residual_corruption_is_still_rejected (test_gfm56_carry_paper.CarryPaperTests.test_coordinated_zero_residual_corruption_is_still_rejected) ... ok
+test_freshness_leverage_boundaries_and_truncated_horizon (test_gfm56_carry_paper.CarryPaperTests.test_freshness_leverage_boundaries_and_truncated_horizon) ... ok
+test_frozen_forward_does_not_remove_future_funding_or_interest_risk (test_gfm56_carry_paper.CarryPaperTests.test_frozen_forward_does_not_remove_future_funding_or_interest_risk) ... ok
+test_independent_drawdown_keeps_immediate_and_exit_cost_debits (test_gfm56_carry_paper.CarryPaperTests.test_independent_drawdown_keeps_immediate_and_exit_cost_debits) ... ok
+test_independent_exact_flat_cip_and_fee_baseline (test_gfm56_carry_paper.CarryPaperTests.test_independent_exact_flat_cip_and_fee_baseline) ... ok
+test_independent_posting_half_even_and_currency_conversion (test_gfm56_carry_paper.CarryPaperTests.test_independent_posting_half_even_and_currency_conversion) ... ok
+test_leap_day_interval_conventions_and_negative_funding (test_gfm56_carry_paper.CarryPaperTests.test_leap_day_interval_conventions_and_negative_funding) ... ok
+test_tail_only_spike_is_not_a_forecast_or_cashflow_change (test_gfm56_carry_paper.CarryPaperTests.test_tail_only_spike_is_not_a_forecast_or_cashflow_change) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.022s
+
+OK
+test_exact_day_counts_and_cip_forward (test_carry_trade.CarryTradeTests.test_exact_day_counts_and_cip_forward) ... ok
+test_expected_carry_separates_deposit_and_funding (test_carry_trade.CarryTradeTests.test_expected_carry_separates_deposit_and_funding) ... ok
+test_hedged_case_pays_basis_and_cost_not_free (test_carry_trade.CarryTradeTests.test_hedged_case_pays_basis_and_cost_not_free) ... ok
+test_independent_versioned_reference_outputs (test_carry_trade.CarryTradeTests.test_independent_versioned_reference_outputs) ... ok
+test_preregistered_stress_scenarios_and_tail (test_carry_trade.CarryTradeTests.test_preregistered_stress_scenarios_and_tail) ... ok
+test_realised_path_currency_conversion_identity (test_carry_trade.CarryTradeTests.test_realised_path_currency_conversion_identity) ... ok
+test_stale_quote_leverage_bound_invalid_and_proof (test_carry_trade.CarryTradeTests.test_stale_quote_leverage_bound_invalid_and_proof) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.004s
+
+OK
+[
+  {
+    "name": "carry-paper",
+    "exitCode": 0,
+    "counts": {
+      "collected": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "name": "accepted-carry",
+    "exitCode": 0,
+    "counts": {
+      "collected": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    }
+  }
+]

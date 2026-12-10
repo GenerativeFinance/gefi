@@ -15,6 +15,15 @@ unresolved findings and independent proof/evaluation outcomes. Earlier decisions
 remain visible when a model, dataset, policy or required evidence changes, but
 become stale and cannot authorize a release.
 
+Migration `0028_governance_decision_binding` requires each newly recorded
+decision to name the submitted scope and an assigned independent reviewer.
+Release writes also require the exact scope approvals and the submitted
+monitoring policy; promotion and retirement require the reviewed model version
+to still be current. Historical rollback is evaluated by the API against the
+original review and the current policy, evidence and target. Retained decision
+events with an invalid scope binding stay in audit history and carry no approval.
+If such an event occupies a reviewer's decision slot, submit a new review.
+
 Known organization roles retain their existing policies. The `reviewer` role can
 access only assigned reviews and the exact reviewed artifact through
 `GET /v1/governance/reviews/:id/artifacts/:artifactId`; unrelated models, artifacts
@@ -47,10 +56,9 @@ approval or release can retain truthful blocked history without committing an
 unrelated mutation.
 
 Migration `0024_release_executions` adds append-only dispatch and outcome records.
-The configured executor must return the same execution ID, action, environment
-and artifact digest it received. An interrupted dispatch retains
-`outcome_unknown`. Migration `0025_grounded_records` adds grounded draft and
-review history and follows release executions in the journal.
+An interrupted dispatch retains `outcome_unknown`. Migration
+`0025_grounded_records` adds grounded draft and review history and follows
+release executions in the journal.
 
 ## Durable review evidence
 
@@ -71,10 +79,7 @@ Independent proof approval requires a trusted verifier outcome for the full
 workload and distinct, stored bytes bound to the same admitted attempt. The
 genuine v2 numeric-only verifier cannot satisfy this requirement. The operator
 must supply the independently authorized proof source to enable approval.
-The configured evidence reader has no full-workload verifier or deployment
-service credentials. It leaves proof blocked. An approved release
-authorization still returns `executionState: "not_executed"` until an authorized
-executor records an outcome.
+Without that source, the configured evidence reader leaves proof blocked.
 
 After a model advances, use the original review and its promotion authorization
 as `targetId` for rollback in that promotion's environment. The API rechecks the
@@ -84,8 +89,40 @@ The review stays stale for new promotion. Historical rollback execution
 requires a completed outcome on the target promotion. The executor uses that
 previously confirmed promotion as its recovery target.
 
+## Private executor and monitoring confirmation
+
+Set `GEFI_RELEASE_EXECUTOR_SOCKET` to the absolute path of a Unix socket in an
+operator-controlled private directory, with access limited to the API and the
+executor. The authenticated PostgreSQL API also requires a governance policy.
+Use a dedicated socket distinct from the identity relay. Without the executor
+binding, an execution request returns `deployment_adapter_unavailable`.
+
+The API posts the authorized operation to `/v1/releases/execute` over the
+socket. The request contains `executionId`, `organizationId`, `authorizationId`,
+`action`, `environment`, `artifactDigest`, `monitoringPolicyDigest`, and
+`targetId`. The `Idempotency-Key` header is the execution ID. The operator must
+provide an executor that resolves the exact authorized bytes by digest, applies
+the action to its provisioned research or paper environment and durably deduplicates
+or retrieves the operation by that ID. The relay receives no user bearer.
+
+Return HTTP 200 with a JSON report that echoes all request fields and adds
+`state` (`completed` or `failed`), `deploymentRef` (string or null), `detailCode`,
+and `monitoring` (null or `{ "state": "active" | "retired", "evidenceRef": "..." }`).
+For completion, supply a durable deployment reference and a durable monitoring
+confirmation for the authorized policy. Promotion and rollback require `active`.
+Retirement requires `retired`. The API stores the confirmation and policy digest
+in the append-only completion event. The reference identifies the executor's
+monitoring record. Ongoing telemetry and alerting remain the operator's responsibility.
+
+If the report is missing, malformed, larger than 16 KiB, or unavailable within
+five seconds, the dispatch remains `outcome_unknown`. A report for a different
+organization or authorization also leaves the outcome unknown, and its references
+are discarded. A retry uses the same ID. Other reported identity mismatches
+produce `identity_mismatch`. A completion report without the required monitoring
+confirmation records a failed outcome.
+
 The PostgreSQL tests use an explicitly seeded independent proof receipt and
-trusted fixture outcome to exercise the approval path. They also exercise
-numeric-only evidence, an independent proof failure, missing evaluation,
-policy revocation, reviewer separation, stale evidence and immutable
-decision history. No deployment is performed.
+controlled executor to exercise the approval path, including real local socket
+transport. They also exercise numeric-only evidence, an independent proof failure,
+missing evaluation, policy revocation, reviewer separation, stale evidence and
+immutable decision history. The executor fixture runs without deploying a workload.

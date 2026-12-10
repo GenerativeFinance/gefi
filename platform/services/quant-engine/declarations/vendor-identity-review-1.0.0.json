@@ -1,0 +1,246 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-vendor-risk-aiops",
+  "experimentId": "GF-M09",
+  "issue": 122,
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/vendor_identity_review.py",
+    "sha256": "9250488ec9dec90b5dde32cc5c56c273dff8b673bf6402f2378554297701ed36",
+    "version": "vendor-identity-review-1.0.0",
+    "modelVersionId": "vendor-identity-review-1_0_0",
+    "module": "gefi_quant.vendor_identity_review",
+    "entry": "gefi_quant.vendor_identity_review.build_identity_review",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/vendor_identity_eval.py",
+        "sha256": "77611c13aedec6be825ea536773d9a1539db42542321c088ae5c6bdd8ff3f8ff"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/vendor_risk.py",
+        "sha256": "a5129619eb0de15ab01e0bd5ef99acff9aed728abc2dd80c45ff37692ce7257b"
+      }
+    ]
+  },
+  "capability": "deterministic",
+  "operationScope": "bounded_candidate_identity_review_inventory",
+  "units": {
+    "counts": "Unique unordered proposed vendor pairs; records and incidents are never merged.",
+    "coverage": "Exact ratio of labelled candidate pairs to all candidate pairs; null when no candidates.",
+    "metrics": "Precision/recall/false-merge proposal rates on caller-labelled pairs only; null denominators remain null."
+  },
+  "horizon": {
+    "scope": "One caller-supplied record snapshot;200vendors/19900possible unordered pairs,2MiB input."
+  },
+  "rounding": {
+    "rates": "Exact numerator/denominator strings; no display rounding."
+  },
+  "missingValues": {
+    "labels": "Unlabelled is unknown, never correct/negative.",
+    "identities": "Empty normalized identifiers and conflicts stay visible for manual review.",
+    "reviewerTime": "Unavailable/null; no reviewer timing performed."
+  },
+  "permittedUse": [
+    "Research and private inventory/review of permitted vendor identity records."
+  ],
+  "limitations": [
+    "Caller-supplied records/labels; identity truth and source rights are not verified by this model.",
+    "Unknown pairs are not false negatives or true negatives; label coverage is explicit.",
+    "No score fitting, incident replay, certification, reviewer decision or supplier merge is performed.",
+    "Existing GF-M09 incident-study inconclusive outcomes are separate and unchanged.",
+    "Current authorized source ingestion and durable case/review adoption remain service-owner requirements."
+  ],
+  "evidence": {
+    "productAvailability": "planned",
+    "reviewInventory": {
+      "experimentStatus": "not_run"
+    },
+    "historicalIncidentStudy": {
+      "disposition": "Separate final GF-M09 incident experiment remains inconclusive; never rescored by this function.",
+      "path": "evaluation/results/gfm09-vendor-incident-replay/final-attempt-1.json",
+      "sha256": "a119a084e5f63d697537654e20057cfdc73564e739b41a05a75edd19864c0356"
+    }
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "vendors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "legalName": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "taxId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "country": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "category": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "approvalStatus": {
+              "enum": [
+                "approved",
+                "pending",
+                "rejected"
+              ]
+            },
+            "annualSpendMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]*)$"
+            }
+          },
+          "required": [
+            "id",
+            "legalName",
+            "taxId",
+            "country",
+            "category",
+            "approvalStatus",
+            "annualSpendMinor"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 200
+      },
+      "labelledPairs": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "vendorIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "label": {
+              "enum": [
+                "same_supplier",
+                "different_supplier"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "vendorIds",
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 20000
+      },
+      "maxReviewPairs": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 19900
+      }
+    },
+    "required": [
+      "vendors",
+      "labelledPairs",
+      "maxReviewPairs"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "model": {
+        "const": "GF-M09"
+      },
+      "modelVersion": {
+        "const": "vendor-identity-review-1.0.0"
+      },
+      "configurationSha256": {
+        "type": "string"
+      },
+      "operationStatus": {
+        "const": "bounded_candidate_review_inventory"
+      },
+      "reviewState": {
+        "const": "draft"
+      },
+      "mergesApplied": {
+        "type": "integer"
+      },
+      "casesRecorded": {
+        "type": "integer"
+      },
+      "reviewerTime": {
+        "type": "null"
+      },
+      "incidentPrediction": {
+        "const": "not_run"
+      },
+      "maxReviewPairs": {
+        "type": "integer"
+      },
+      "vendors": {
+        "type": "integer"
+      },
+      "labelledPairs": {
+        "type": "integer"
+      },
+      "policies": {
+        "type": "object"
+      },
+      "limitations": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "model",
+      "modelVersion",
+      "configurationSha256",
+      "operationStatus",
+      "reviewState",
+      "mergesApplied",
+      "casesRecorded",
+      "reviewerTime",
+      "incidentPrediction",
+      "maxReviewPairs",
+      "vendors",
+      "labelledPairs",
+      "policies",
+      "limitations"
+    ],
+    "additionalProperties": false
+  }
+}

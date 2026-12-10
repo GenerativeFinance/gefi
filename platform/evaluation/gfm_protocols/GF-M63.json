@@ -1,0 +1,308 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-09",
+  "registeredBy": "Session 04 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic calendar-spread valuation from supplied carry and volatility assumptions: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed contract terms, prices and carry assumptions; no licensed market, customer or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded: zero mismatches against an independent exact-rational (futures economics, roll schedule) or independent closed-form (carry exponentials, Black76) recomputation from the inputs, zero structural violations (parity, carry monotonicity, unit-balanced parallel shifts, position homogeneity, controlled refusals) and the study's registered reference-check count. Observed-minus-fair spreads, values and Greeks are descriptive. Market fair-spread error, roll P&L and out-of-sample spread stability have no permitted data and are registered unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M63",
+  "issue": 175,
+  "modelDefinitionId": "model-calendar-spread-optimizer",
+  "engine": "gefi_quant.calendar_spread",
+  "population": {
+    "study": "calendar-spread-2026-12-04",
+    "inputSha256": "d85f863c1be1ced3de8adecce6b16e1951c3a7f84f02f2478d3204a57e8a39af",
+    "caseIds": [
+      "futures-carry",
+      "contract-size-balanced",
+      "contract-size-mismatch",
+      "expiry-order",
+      "delivery-overlap",
+      "continuous-series-rejected",
+      "seasonal-reversal",
+      "option-calendar",
+      "option-strike-mismatch"
+    ],
+    "perturbationGrid": {
+      "futuresBase": "futures-carry",
+      "optionBase": "option-calendar",
+      "valuationDates": [
+        "2027-03-09",
+        "2027-03-10",
+        "2027-03-11"
+      ],
+      "rollDaysBeforeDelivery": [
+        0,
+        5,
+        74
+      ],
+      "financingRates": [
+        "-0.05",
+        "0",
+        "0.05",
+        "0.10"
+      ],
+      "quantityScales": [
+        1,
+        2,
+        7
+      ],
+      "futuresScenarios": [
+        {
+          "id": "parallel-up",
+          "nearPriceChange": "5",
+          "farPriceChange": "5"
+        },
+        {
+          "id": "parallel-down",
+          "nearPriceChange": "-5",
+          "farPriceChange": "-5"
+        },
+        {
+          "id": "steepen",
+          "nearPriceChange": "1",
+          "farPriceChange": "3"
+        },
+        {
+          "id": "flatten",
+          "nearPriceChange": "3",
+          "farPriceChange": "1"
+        }
+      ],
+      "optionScenarioAxes": {
+        "forwardShift": [
+          "-0.1",
+          "0",
+          "0.1"
+        ],
+        "volShift": [
+          "-0.05",
+          "0",
+          "0.05"
+        ],
+        "daysForward": [
+          0,
+          73,
+          74
+        ]
+      },
+      "parityStrikes": [
+        "90",
+        "100",
+        "110"
+      ],
+      "refusals": [
+        {
+          "id": "valuation-on-near-expiry",
+          "base": "futures",
+          "mutation": "valuationDate 2027-03-15",
+          "expectedErrorCode": "EXPIRY_NOT_AFTER_VALUATION"
+        },
+        {
+          "id": "duplicate-contract-id",
+          "base": "futures",
+          "mutation": "far contractId CLH7",
+          "expectedErrorCode": "DUPLICATE_ID"
+        },
+        {
+          "id": "delivery-before-expiry",
+          "base": "futures",
+          "mutation": "near deliveryStart 2027-03-14",
+          "expectedErrorCode": "DELIVERY_WINDOW"
+        },
+        {
+          "id": "zero-futures-price",
+          "base": "futures",
+          "mutation": "near price 0",
+          "expectedErrorCode": "LEG_DOMAIN"
+        },
+        {
+          "id": "carry-rate-out-of-domain",
+          "base": "futures",
+          "mutation": "carry financingRate 1.5",
+          "expectedErrorCode": "CARRY_DOMAIN"
+        },
+        {
+          "id": "option-with-carry",
+          "base": "option",
+          "mutation": "carry set to the futures base carry",
+          "expectedErrorCode": "CARRY_NOT_APPLICABLE"
+        },
+        {
+          "id": "zero-volatility",
+          "base": "option",
+          "mutation": "near volatility 0",
+          "expectedErrorCode": "OPTION_DOMAIN"
+        },
+        {
+          "id": "forward-shift-minus-one",
+          "base": "option",
+          "mutation": "one scenario forwardShift -1",
+          "expectedErrorCode": "SCENARIO_DOMAIN"
+        },
+        {
+          "id": "proof-required",
+          "base": "futures",
+          "mutation": "requestedAssurance proof_required",
+          "expectedErrorCode": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "appliesTo": "futures executions derived from futures-carry: valuationDate set to each valuationDates value; rollDaysBeforeDelivery set to each value; carry financingRate set to each financingRates value; both leg quantities multiplied by each quantityScales value; scenarios replaced by futuresScenarios in every one of these executions. Option executions derived from option-calendar: scenarios replaced by the 27-row product of optionScenarioAxes; and for each parityStrikes value both legs set to that strike, once as calls and once as puts. The study's own refusal cases plus each refusal mutation applied alone; proof-required must return computationStatus blocked with code UNSUPPORTED_CAPABILITY."
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational and closed-form recomputation",
+    "source": "input-by-input recomputation in gfm_measures/gf_m63.py from the declared conventions of calendar-spread-1.0.1 (ACT/365F year fractions; spread = far minus near price; position = sum of quantity x multiplier x price; net carry = financing + storage - convenience; fair price = spot x exp(net carry x years) + seasonal adjustment; implied carry = ln(far/near) / (far years - near years); roll date = near delivery start (futures) or near expiry (options) minus rollDaysBeforeDelivery, roll_window_passed when before valuation; Black76 with N from math.erf and analytic delta and vega, written independently of gefi_quant.quote_iv); the reference study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 20,
+      "description": "Every hand-derived check of the frozen calendar-spread-2026-12-04 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "futures-exact-mismatch-count",
+      "metricId": "futures-exact-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed futures execution: spreadPerUnit, spreadUnits, positionValue, contracts, carry.netCarryRate, carry.seasonalAdjustmentSpread and each scenario's pnl and spreadChangePerUnit, compared as exact rationals with the recomputation"
+    },
+    {
+      "id": "futures-carry-mismatch-count",
+      "metricId": "futures-carry-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed futures execution: fairNearPrice, fairFarPrice, fairSpreadPerUnit, observedMinusFairSpreadPerUnit, impliedCarryRateBetweenExpiries, spotDeltaCurrencyPerSpotUnit and carryRateDeltaCurrencyPerUnitRate differing from the closed-form recomputation by more than 1e-12 x max(1, |expected|)"
+    },
+    {
+      "id": "roll-schedule-mismatch-count",
+      "metricId": "roll-schedule-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Computed executions whose rollSchedule rollDate, anchor, status or daysUntilRoll differ from the recomputation"
+    },
+    {
+      "id": "option-valuation-mismatch-count",
+      "metricId": "option-valuation-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over every computed option execution: modelLegValuesPerUnit near and far, modelPositionValue, observedMinusModelPositionValue, each scenario's pnl and nearExpired, and thetaPerCalendarDay, differing from the independent Black76 revaluation by more than 1e-9 x max(1, |expected|) (nearExpired exactly)"
+    },
+    {
+      "id": "option-sensitivity-mismatch-count",
+      "metricId": "option-sensitivity-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Option executions whose central-difference deltaPerUnitRelativeForward or vegaPerVolPoint differ from the analytic Black76 position delta (sum q m DF F N(d1), put -N(-d1)) or vega (sum q m DF F phi(d1) sqrt(T) / 100) by more than 1e-6 x max(1, |analytic|)"
+    },
+    {
+      "id": "put-call-parity-violation-count",
+      "metricId": "put-call-parity-violation-count",
+      "unit": "legs",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per parity strike and leg: call value minus put value differing from DF x (F - K) by more than 1e-9 x max(1, F)"
+    },
+    {
+      "id": "carry-monotonicity-violation-count",
+      "metricId": "carry-monotonicity-violation-count",
+      "unit": "grid steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Consecutive financingRates grid points at which fairSpreadPerUnit or carryRateDeltaCurrencyPerUnitRate does not strictly increase, or impliedCarryRateBetweenExpiries or spreadPerUnit changes (observed prices are carry-independent)"
+    },
+    {
+      "id": "parallel-shift-pnl-violation-count",
+      "metricId": "parallel-shift-pnl-violation-count",
+      "unit": "scenarios",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Unit-balanced futures executions whose parallel-up or parallel-down scenario pnl is not exactly zero"
+    },
+    {
+      "id": "position-homogeneity-violation-count",
+      "metricId": "position-homogeneity-violation-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per quantityScales value k: positionValue and every scenario pnl not exactly k times the k = 1 value, or spot and carry deltas differing from k times by more than 1e-12 x max(1, |expected|)"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "The study's five refusal cases and each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "reference-observed-minus-fair-spread",
+      "unit": "price per underlying unit",
+      "method": "observedMinusFairSpreadPerUnit of futures-carry"
+    },
+    {
+      "metricId": "reference-option-observed-minus-model",
+      "unit": "currency per spread position",
+      "method": "observedMinusModelPositionValue of option-calendar"
+    },
+    {
+      "metricId": "carry-grid-fair-spread-range",
+      "unit": "price per underlying unit",
+      "method": "fairSpreadPerUnit at the largest minus at the smallest financingRates value"
+    },
+    {
+      "metricId": "reference-option-position-vega",
+      "unit": "currency per vol point",
+      "method": "vegaPerVolPoint of option-calendar"
+    },
+    {
+      "metricId": "market-fair-spread-error",
+      "unit": "price per underlying unit",
+      "availability": "unavailable: no permitted futures settlement history with contract rules exists (#85); the population is hand-built synthetic prices and supplied carry assumptions"
+    },
+    {
+      "metricId": "market-roll-pnl",
+      "unit": "currency",
+      "availability": "unavailable: no permitted contract history or authorized run path (#82) to realise rolls; scenario P&L is deterministic revaluation under supplied shocks"
+    },
+    {
+      "metricId": "out-of-sample-spread-stability",
+      "unit": "ratio",
+      "availability": "unavailable: no preregistered market study or holdout exists; nothing is fitted, so there is no out-of-sample claim"
+    }
+  ]
+}

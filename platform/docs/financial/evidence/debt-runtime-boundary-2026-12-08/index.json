@@ -1,0 +1,131 @@
+{
+  "schema": "gefi.debt-runtime-boundary-evidence.v1",
+  "baseRevision": "30a57b04b3b7045d7fe30e714bc4148eb21fdf20",
+  "testedRevision": "52de8329651fa1718206dbe01b136d9a642075e3",
+  "scope": "synthetic_contract_conformance_no_new_holdout",
+  "runtime": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "python": "3.12.14",
+    "postgres": "18.6",
+    "system": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "artifacts": {
+    "admission-tests.txt": {
+      "sha256": "9d182d68576aaf28bbd9f348f750241dfb57c4fd2f848520ac70eff11c42a85d",
+      "bytes": 670
+    },
+    "db-typecheck.txt": {
+      "sha256": "0a091b0775e73878e5596c97f8e2b03c65bc3343a33371b248796c8e31eb4188",
+      "bytes": 167
+    },
+    "debt-tests.txt": {
+      "sha256": "550cb7105b2ec85dc3b3b7be604ab9dcf2e666f0f04ec309ab3dc3f09eac99ff",
+      "bytes": 2993
+    },
+    "declaration-tests.txt": {
+      "sha256": "948f945bbbefc8eec8d84728a5176481598f47478fa7a990b123a2cdb27964dd",
+      "bytes": 559
+    },
+    "fixture-typecheck.txt": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "initial-credential-failure.txt": {
+      "sha256": "7b2402577aff36aa950478d88206bb8c741488c194fbf122d44b07df06ce2502",
+      "bytes": 2839
+    },
+    "initial-tsx-ipc-failure.txt": {
+      "sha256": "483830a76da3d229dd5cffeaedd3ddd6b547da98fc99ae1d0e64e1632787dedb",
+      "bytes": 1331
+    },
+    "initial-types-failure.txt": {
+      "sha256": "b44e42429e163a2f242dc805697bfae308b3f8ad3a3a4541c3edbd7e2b4f8a0c",
+      "bytes": 3084
+    },
+    "ordinary-db-tests.txt": {
+      "sha256": "efbdcb3ca502ff45e188e4e7bec13ed45561e2b53be00b723785a2a190a1e421",
+      "bytes": 499
+    },
+    "runtime-configured-observed.json": {
+      "sha256": "eca5988bcc87528dc9bf8a7fbf71da12711c4d23d7670f2e0ed8a067f9e85233",
+      "bytes": 2163
+    },
+    "runtime-configured-tests.txt": {
+      "sha256": "4955cb01d64e04e66003988250668182951ef6dbb5d99232f101ba51882d05f4",
+      "bytes": 307
+    },
+    "runtime-unconfigured-observed.json": {
+      "sha256": "8d051869aca7b6871270781cc4ce3435cd9d6ac2ce2a3cb8c1bcc237ad001e1c",
+      "bytes": 1697
+    },
+    "runtime-unconfigured-tests.txt": {
+      "sha256": "960b89c06f4105f0b1ffaaff7ac2ebead13a77ff267559158b049d1b2c6c336b",
+      "bytes": 307
+    },
+    "v1-replay.json": {
+      "sha256": "4a6cc2b22f88fca779f577f3ac0f17cf11cb43a03e380e6210b3c72d559acbd9",
+      "bytes": 9052
+    },
+    "venture-tests.txt": {
+      "sha256": "a0e8d462ca713f9970ab71d8c9e0b40048a33def3fd31a05f0dc0a10aaf46d94",
+      "bytes": 426
+    }
+  },
+  "sources": {
+    "platform/services/quant-engine/gefi_quant/debt.py": {
+      "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+      "bytes": 17670
+    },
+    "platform/services/quant-engine/gefi_quant/debt_construction.py": {
+      "sha256": "230183f76f1dcbe349478ad783cc4ee548b4ff358d07ab876f9b42eececa2865",
+      "bytes": 5452
+    },
+    "platform/services/quant-engine/tests/test_debt_result_contract.py": {
+      "sha256": "01a9a0d42aa2582134f2f64e1f02fc36ac38ec1c6c55e5e7526a717422839504",
+      "bytes": 12157
+    },
+    "platform/services/quant-engine/tests/reference_studies/debt-construction-capitalization-2026-12-07-observed.json": {
+      "sha256": "46e3eec2db70dad408453ff681f9d1f73a7bbe3f20d800d9be08793bde5f02fe",
+      "bytes": 10685
+    },
+    "platform/ci/fixtures/gfm-admission-GF-M48.json": {
+      "sha256": "68b4c2ff8b33667ba4e14570bdb3133ec03c709d9dde752dbefdc4a23fa1be33",
+      "bytes": 33233
+    },
+    "platform/ci/tests/gfm-admission-bundle.test.mts": {
+      "sha256": "a8ec9f1d9d350628d15d7915f79e96676390d348aeddefb8dc023a2f03aad3f7",
+      "bytes": 7296
+    },
+    "platform/apps/api/src/valuation-producer.ts": {
+      "sha256": "c333ae3062fddfcd167b9be223de131279968facdf7e884822f69f9f4667183c",
+      "bytes": 7199
+    },
+    "platform/apps/api/src/valuation-runs.ts": {
+      "sha256": "6a328b94e7aa711459407567ea00340336961345ea0e0b32eaac17ccba3e08fc",
+      "bytes": 14138
+    },
+    "platform/apps/api/src/registry-model-versions.ts": {
+      "sha256": "6e1be175fcb59a7d8f9176ebd3b5ab9526d4a62308522c81e7fec650aa1088a4",
+      "bytes": 8733
+    },
+    "platform/apps/api/src/project-model-routes.ts": {
+      "sha256": "0da0df535cffbb37a681fe3f72164bad0c18bce1ebed1ca4f32dac6431f99eeb",
+      "bytes": 11545
+    },
+    "platform/packages/db/tests/debt-runtime-boundary.test.ts": {
+      "sha256": "a0a0b9cafd43a1e36b6ad875f460ab0cd17c46402fec11d9aac62c04f0bca4be",
+      "bytes": 12034
+    }
+  },
+  "ownerCoordination": "https://github.com/GenerativeFinance/gefi/issues/81#issuecomment-7532639881",
+  "newServiceReceipt": "unavailable",
+  "priorOutcome": "GF-M48 v1 passed preserved",
+  "limits": [
+    "Actual PostgreSQL with fixture identity; Hono Request dispatch, no HTTP listener/browser/deployed identity.",
+    "Independent repository connections, not PostgreSQL restart/restore.",
+    "Configured runtime identity checked; no debt execution because registry/eligibility refused.",
+    "Ordinary DB suite 13 passed/327 environment-gated skipped; live debt gate separately 2 passed/0 skipped."
+  ],
+  "logNormalization": "Trailing blank lines removed from four successful command logs; diagnostic content unchanged."
+}

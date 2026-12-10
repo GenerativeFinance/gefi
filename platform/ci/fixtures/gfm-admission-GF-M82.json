@@ -1,0 +1,533 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M82",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-irrbb-alm-modeler",
+    "modelVersionId": "irrbb-1_0_0",
+    "module": "gefi_quant.irrbb",
+    "path": "services/quant-engine/gefi_quant/irrbb.py",
+    "version": "irrbb-1.0.0",
+    "entry": "gefi_quant.irrbb.irrbb",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-irrbb",
+      "sha256": "89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099",
+      "mediaType": "text/x-python",
+      "bytes": 12712
+    }
+  },
+  "source": {
+    "revision": "6550255391fa1dfb028922fa719eb03f7cf1b032",
+    "digest": "375bc551aad046c1034a4f21f322ea9fb20e3c5f7794f8c541c68e477ba595c0"
+  },
+  "environment": {
+    "digest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.13.18",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "9e540922169f1216549999fbb509bfee8c855eec2b38f0f02aa95359ae0548d2",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-irrbb-alm-modeler",
+      "modelVersionId": "irrbb-1_0_0",
+      "sourceRevision": "6550255391fa1dfb028922fa719eb03f7cf1b032",
+      "sourceDigest": "375bc551aad046c1034a4f21f322ea9fb20e3c5f7794f8c541c68e477ba595c0",
+      "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+      "engine": {
+        "id": "gefi_quant-irrbb",
+        "sha256": "89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099",
+        "mediaType": "text/x-python",
+        "bytes": 12712
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M82",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M82",
+        "experimentVersion": "v1",
+        "protocolSha256": "3fd9b195f5629a7329b71347562e880517159590e55a197d6d0484d7b7f33741",
+        "populationInputSha256": "81adacb2af098ab53451431c104405ae08e6692865a94cf97662b815e3a66c9a",
+        "population": [
+          "reference-parallel-shocks",
+          "constant-balance-sheet-nii",
+          "zero-spread-floater-par",
+          "floored-down-shock",
+          "unknown-balance-sheet-treatment",
+          "proof-required-blocked"
+        ],
+        "referencePlanId": "irrbb-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.irrbb",
+          "path": "services/quant-engine/gefi_quant/irrbb.py",
+          "version": "irrbb-1.0.0",
+          "entry": "gefi_quant.irrbb.irrbb",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_banking.py",
+          "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M82",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "9e540922169f1216549999fbb509bfee8c855eec2b38f0f02aa95359ae0548d2",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 22,
+        "description": "Every hand-derived check of the frozen irrbb reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "shock-unit-violation-count",
+        "metricId": "shock-unit-violation-count",
+        "unit": "tenor points",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "tenor points of every shock result of every computed execution (reference cases and grid points) where shockedCurvePpm differs from baseCurvePpm_t + 100 * bps_t (bps from the input shock, parallel bps repeated, 0 for base), raised to floorPpm for non-base shocks when floorPpm is not null; a result of the wrong length counts every tenor"
+      },
+      {
+        "id": "valuation-residual-max",
+        "metricId": "valuation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every shock result of every computed execution of |instrument presentValue - PV|, |eve - sum of PV| and |eveMinor - half-even(sum of PV)|, |deltaEveMinor - half-even(EVE - base EVE)|, where PV is priced independently from the input with exact rationals on the shocked curve: DF_t = (1 + r_t/(1e6 m))^-t, forward f_t = DF_t-1/DF_t - 1; fixed coupon couponPpm/(1e6 m), floating couponPpm/(1e6 m) in period 1 then f_t + spreadPpm/(1e6 m); behavioural NMD rate max(0, ratePpm + passThroughBeta * 100 * bps_1)/(1e6 m) with principal runOffProfile share * notional (remainder in the last profile period); bullet or linear principal; PV = sign * sum_t (interest on opening balance + principal_t) * DF_t, sign +1 asset, -1 liability"
+      },
+      {
+        "id": "earnings-residual-max",
+        "metricId": "earnings-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every shock result of every computed execution of |instrument horizonInterest - I|, |nii - sum of I|, |niiMinor - half-even(sum of I)| and |deltaNiiMinor - half-even(NII - base NII)|, where I = sign * undiscounted interest for periods 1..min(niiHorizonPeriods, maturity) on the same independent cash flows as valuation-residual-max, plus for constant_balance_sheet the repaid principal from earlier periods earning, in each horizon period t, the deposit rate (nmd), f_t + spreadPpm/(1e6 m) (floating) or f_t + replacementSpreadPpm/(1e6 m) (fixed)"
+      },
+      {
+        "id": "measure-separation-violation-count",
+        "metricId": "measure-separation-violation-count",
+        "unit": "shock results",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "shock results of the 5 niiSettings executions whose eve or any instrument presentValue differs from the same shock result of the source case: EVE is a discounted run-off value and must not depend on the NII horizon or balance-sheet treatment"
+      },
+      {
+        "id": "repricing-gap-reconciliation-residual-max",
+        "metricId": "repricing-gap-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |sum over buckets of assetsMinor - sum of asset notionals|, |sum of liabilitiesMinor - sum of liability notionals|, per bucket |gapMinor - (assetsMinor - liabilitiesMinor)| and |cumulativeGapMinor - running sum of gapMinor|, and per bucket |assetsMinor or liabilitiesMinor - independently bucketed behavioural principal| (floating notional in period 1, fixed and NMD principal in its repayment period); every principal flow in this population is a whole number of minor units"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "ad98faa8ae5f68df557f7afe366850fa23a0c751b878431b65aa6b21eced2f3e",
+  "attempt": {
+    "id": "GF-M82-attempt-1",
+    "runId": "GF-M82",
+    "manifestId": "9e540922169f1216549999fbb509bfee8c855eec2b38f0f02aa95359ae0548d2",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-09T00:27:41.100Z"
+  },
+  "receipt": {
+    "id": "GF-M82-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M82",
+    "attemptId": "GF-M82-attempt-1",
+    "manifestId": "9e540922169f1216549999fbb509bfee8c855eec2b38f0f02aa95359ae0548d2",
+    "modelVersionId": "irrbb-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M82",
+      "sha256": "9f9749555144732c38a71a577ea5df9445cb637e83c8605591e2549855318e37",
+      "mediaType": "application/json",
+      "bytes": 7951
+    },
+    "createdAt": "2026-12-09T00:27:50.381Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M82-result-1",
+    "experimentId": "GF-M82",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M82",
+      "status": "passed",
+      "sourceRevision": "6550255391fa1dfb028922fa719eb03f7cf1b032"
+    },
+    "attemptId": "GF-M82-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "9e540922169f1216549999fbb509bfee8c855eec2b38f0f02aa95359ae0548d2",
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "5073b65b921a3a97e67c9efba49fec743caaec78b0cd8f09ea625c1072daa303",
+    "criteriaDigest": "ad98faa8ae5f68df557f7afe366850fa23a0c751b878431b65aa6b21eced2f3e",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 22,
+        "unit": "checks",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "shock-unit-violation-count",
+        "value": 0,
+        "unit": "tenor points",
+        "denominator": 66,
+        "interval": null
+      },
+      {
+        "id": "valuation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "earnings-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "measure-separation-violation-count",
+        "value": 0,
+        "unit": "shock results",
+        "denominator": 11,
+        "interval": null
+      },
+      {
+        "id": "repricing-gap-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "eve-sensitivity-up200",
+        "value": -49501.02933580098,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "nii-sensitivity-up200",
+        "value": -6400,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "eve-worst-shock-delta",
+        "value": -49501.02933580098,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "floor-optionality-eve",
+        "value": -52587.82480089078,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "behavioural-switch-eve-effect",
+        "value": -1063,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 12,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M82-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-09T00:27:41.100Z",
+    "completedAt": "2026-12-09T00:27:50.381Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M82",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M82-attempt-1",
+    "status": "passed",
+    "sourceRevision": "6550255391fa1dfb028922fa719eb03f7cf1b032",
+    "manifestId": "9e540922169f1216549999fbb509bfee8c855eec2b38f0f02aa95359ae0548d2",
+    "parentAttemptId": null,
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "5073b65b921a3a97e67c9efba49fec743caaec78b0cd8f09ea625c1072daa303",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 22,
+        "description": "Every hand-derived check of the frozen irrbb reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "shock-unit-violation-count",
+        "metricId": "shock-unit-violation-count",
+        "unit": "tenor points",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "tenor points of every shock result of every computed execution (reference cases and grid points) where shockedCurvePpm differs from baseCurvePpm_t + 100 * bps_t (bps from the input shock, parallel bps repeated, 0 for base), raised to floorPpm for non-base shocks when floorPpm is not null; a result of the wrong length counts every tenor"
+      },
+      {
+        "id": "valuation-residual-max",
+        "metricId": "valuation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every shock result of every computed execution of |instrument presentValue - PV|, |eve - sum of PV| and |eveMinor - half-even(sum of PV)|, |deltaEveMinor - half-even(EVE - base EVE)|, where PV is priced independently from the input with exact rationals on the shocked curve: DF_t = (1 + r_t/(1e6 m))^-t, forward f_t = DF_t-1/DF_t - 1; fixed coupon couponPpm/(1e6 m), floating couponPpm/(1e6 m) in period 1 then f_t + spreadPpm/(1e6 m); behavioural NMD rate max(0, ratePpm + passThroughBeta * 100 * bps_1)/(1e6 m) with principal runOffProfile share * notional (remainder in the last profile period); bullet or linear principal; PV = sign * sum_t (interest on opening balance + principal_t) * DF_t, sign +1 asset, -1 liability"
+      },
+      {
+        "id": "earnings-residual-max",
+        "metricId": "earnings-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every shock result of every computed execution of |instrument horizonInterest - I|, |nii - sum of I|, |niiMinor - half-even(sum of I)| and |deltaNiiMinor - half-even(NII - base NII)|, where I = sign * undiscounted interest for periods 1..min(niiHorizonPeriods, maturity) on the same independent cash flows as valuation-residual-max, plus for constant_balance_sheet the repaid principal from earlier periods earning, in each horizon period t, the deposit rate (nmd), f_t + spreadPpm/(1e6 m) (floating) or f_t + replacementSpreadPpm/(1e6 m) (fixed)"
+      },
+      {
+        "id": "measure-separation-violation-count",
+        "metricId": "measure-separation-violation-count",
+        "unit": "shock results",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "shock results of the 5 niiSettings executions whose eve or any instrument presentValue differs from the same shock result of the source case: EVE is a discounted run-off value and must not depend on the NII horizon or balance-sheet treatment"
+      },
+      {
+        "id": "repricing-gap-reconciliation-residual-max",
+        "metricId": "repricing-gap-reconciliation-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions of |sum over buckets of assetsMinor - sum of asset notionals|, |sum of liabilitiesMinor - sum of liability notionals|, per bucket |gapMinor - (assetsMinor - liabilitiesMinor)| and |cumulativeGapMinor - running sum of gapMinor|, and per bucket |assetsMinor or liabilitiesMinor - independently bucketed behavioural principal| (floating notional in period 1, fixed and NMD principal in its repayment period); every principal flow in this population is a whole number of minor units"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 22,
+        "unit": "checks",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "shock-unit-violation-count",
+        "value": 0,
+        "unit": "tenor points",
+        "denominator": 66,
+        "interval": null
+      },
+      {
+        "id": "valuation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "earnings-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 22,
+        "interval": null
+      },
+      {
+        "id": "measure-separation-violation-count",
+        "value": 0,
+        "unit": "shock results",
+        "denominator": 11,
+        "interval": null
+      },
+      {
+        "id": "repricing-gap-reconciliation-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "eve-sensitivity-up200",
+        "value": -49501.02933580098,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "nii-sensitivity-up200",
+        "value": -6400,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "eve-worst-shock-delta",
+        "value": -49501.02933580098,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "floor-optionality-eve",
+        "value": -52587.82480089078,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "behavioural-switch-eve-effect",
+        "value": -1063,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 12,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "9f9749555144732c38a71a577ea5df9445cb637e83c8605591e2549855318e37"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M82.json",
+    "sha256": "9f9749555144732c38a71a577ea5df9445cb637e83c8605591e2549855318e37",
+    "bytes": 7951,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M82\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 194,\n  \"modelDefinitionId\": \"model-irrbb-alm-modeler\",\n  \"protocolSha256\": \"3fd9b195f5629a7329b71347562e880517159590e55a197d6d0484d7b7f33741\",\n  \"population\": {\n    \"study\": \"irrbb-2026-12-04\",\n    \"inputSha256\": \"81adacb2af098ab53451431c104405ae08e6692865a94cf97662b815e3a66c9a\",\n    \"referenceCases\": 6,\n    \"modelExecutions\": 12\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of irrbb-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 22,\n      \"description\": \"Every hand-derived check of the frozen irrbb reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"shock-unit-violation-count\",\n      \"metricId\": \"shock-unit-violation-count\",\n      \"unit\": \"tenor points\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"tenor points of every shock result of every computed execution (reference cases and grid points) where shockedCurvePpm differs from baseCurvePpm_t + 100 * bps_t (bps from the input shock, parallel bps repeated, 0 for base), raised to floorPpm for non-base shocks when floorPpm is not null; a result of the wrong length counts every tenor\"\n    },\n    {\n      \"id\": \"valuation-residual-max\",\n      \"metricId\": \"valuation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every shock result of every computed execution of |instrument presentValue - PV|, |eve - sum of PV| and |eveMinor - half-even(sum of PV)|, |deltaEveMinor - half-even(EVE - base EVE)|, where PV is priced independently from the input with exact rationals on the shocked curve: DF_t = (1 + r_t/(1e6 m))^-t, forward f_t = DF_t-1/DF_t - 1; fixed coupon couponPpm/(1e6 m), floating couponPpm/(1e6 m) in period 1 then f_t + spreadPpm/(1e6 m); behavioural NMD rate max(0, ratePpm + passThroughBeta * 100 * bps_1)/(1e6 m) with principal runOffProfile share * notional (remainder in the last profile period); bullet or linear principal; PV = sign * sum_t (interest on opening balance + principal_t) * DF_t, sign +1 asset, -1 liability\"\n    },\n    {\n      \"id\": \"earnings-residual-max\",\n      \"metricId\": \"earnings-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every shock result of every computed execution of |instrument horizonInterest - I|, |nii - sum of I|, |niiMinor - half-even(sum of I)| and |deltaNiiMinor - half-even(NII - base NII)|, where I = sign * undiscounted interest for periods 1..min(niiHorizonPeriods, maturity) on the same independent cash flows as valuation-residual-max, plus for constant_balance_sheet the repaid principal from earlier periods earning, in each horizon period t, the deposit rate (nmd), f_t + spreadPpm/(1e6 m) (floating) or f_t + replacementSpreadPpm/(1e6 m) (fixed)\"\n    },\n    {\n      \"id\": \"measure-separation-violation-count\",\n      \"metricId\": \"measure-separation-violation-count\",\n      \"unit\": \"shock results\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"shock results of the 5 niiSettings executions whose eve or any instrument presentValue differs from the same shock result of the source case: EVE is a discounted run-off value and must not depend on the NII horizon or balance-sheet treatment\"\n    },\n    {\n      \"id\": \"repricing-gap-reconciliation-residual-max\",\n      \"metricId\": \"repricing-gap-reconciliation-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed executions of |sum over buckets of assetsMinor - sum of asset notionals|, |sum of liabilitiesMinor - sum of liability notionals|, per bucket |gapMinor - (assetsMinor - liabilitiesMinor)| and |cumulativeGapMinor - running sum of gapMinor|, and per bucket |assetsMinor or liabilitiesMinor - independently bucketed behavioural principal| (floating notional in period 1, fixed and NMD principal in its repayment period); every principal flow in this population is a whole number of minor units\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"shock-unit-violation-count\": \"passed\",\n    \"valuation-residual-max\": \"passed\",\n    \"earnings-residual-max\": \"passed\",\n    \"measure-separation-violation-count\": \"passed\",\n    \"repricing-gap-reconciliation-residual-max\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_banking.py\",\n    \"sha256\": \"5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 22.0,\n      \"unit\": \"checks\",\n      \"denominator\": 22,\n      \"interval\": null\n    },\n    {\n      \"id\": \"shock-unit-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"tenor points\",\n      \"denominator\": 66,\n      \"interval\": null\n    },\n    {\n      \"id\": \"valuation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 22,\n      \"interval\": null\n    },\n    {\n      \"id\": \"earnings-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 22,\n      \"interval\": null\n    },\n    {\n      \"id\": \"measure-separation-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"shock results\",\n      \"denominator\": 11,\n      \"interval\": null\n    },\n    {\n      \"id\": \"repricing-gap-reconciliation-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 10,\n      \"interval\": null\n    },\n    {\n      \"id\": \"eve-sensitivity-up200\",\n      \"value\": -49501.02933580098,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"nii-sensitivity-up200\",\n      \"value\": -6400.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"eve-worst-shock-delta\",\n      \"value\": -49501.02933580098,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"floor-optionality-eve\",\n      \"value\": -52587.82480089078,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"behavioural-switch-eve-effect\",\n      \"value\": -1063.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 12,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.13.18\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

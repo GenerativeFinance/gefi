@@ -7,7 +7,7 @@
 import type {
   ApiClient,
   AuditEntry,
-  Contributor,
+  ContributionScore,
   Dataset,
   FederationRound,
   ModelDraft,
@@ -17,6 +17,10 @@ import type {
   ComplianceEvent,
   TickerQuote,
 } from "./client.js";
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 export class ApiError extends Error {
   constructor(
@@ -47,7 +51,7 @@ export function createLiveClient(
       const body = await res.json().catch(() => ({})) as Record<string, unknown>;
       throw new ApiError(
         res.status,
-        typeof body["code"] === "string" ? body["code"] : "unknown",
+        typeof body["code"] === "string" ? body["code"] : typeof body["error"] === "string" ? body["error"] : "unknown",
         typeof body["message"] === "string" ? body["message"] : res.statusText,
       );
     }
@@ -66,8 +70,17 @@ export function createLiveClient(
     getAuditEntry: (id) => req<AuditEntry>(`/v1/compliance/audit/${id}`),
     getFederationRounds: (limit = 10) =>
       req<FederationRound[]>(`/v1/federation/rounds?limit=${limit}`),
-    getContributors: (roundId) =>
-      req<Contributor[]>(`/v1/federation/contributions/${roundId}`),
+    async getTenantContributions(tenantId) {
+      const payload = await req<unknown>(`/v1/federation/contributions/${encodeURIComponent(tenantId)}`);
+      if (!isRecord(payload) || payload["ok"] !== true || payload["tenant_id"] !== tenantId ||
+          !Array.isArray(payload["contributions"]) ||
+          !payload["contributions"].every((row): row is ContributionScore => isRecord(row) &&
+            row["tenantId"] === tenantId && typeof row["roundId"] === "string" && row["roundId"].length > 0 &&
+            typeof row["score"] === "number" && Number.isFinite(row["score"]))) {
+        throw new ApiError(502, "invalid_contributions_response", "Invalid tenant contribution response");
+      }
+      return payload["contributions"];
+    },
     getDatasets: () => req<Dataset[]>("/v1/datasets"),
     getPlatformMetrics: () => req<PlatformMetrics>("/v1/admin/metrics"),
     createModelDraft: (draft: ModelDraft) =>

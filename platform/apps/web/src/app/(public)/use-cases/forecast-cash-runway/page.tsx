@@ -2,11 +2,17 @@ import { publicPageMetadata } from "@/lib/site/public-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
+import { initialRuns } from "@/lib/m8/model-workspace";
+import { EXAMPLE_NAME, money, pct, runFor, runwayText } from "@/lib/site/runway-example";
 
 export const metadata: Metadata = publicPageMetadata("/use-cases/forecast-cash-runway", { title: "Forecast cash runway", description: "See how many months your cash lasts under three growth scenarios, and which assumption moves it most." });
 
 // Design source: canvas "GeFi public website — results & privacy" · UseCase
 export default function ForecastCashRunwayPage() {
+  const [baselineFixture] = initialRuns();
+  const baseline = runFor("baseline");
+  const downside = runFor("downside");
+
   return (
     <>
 <section className="sec" style={{paddingTop: "56px"}}>
@@ -17,14 +23,21 @@ export default function ForecastCashRunwayPage() {
 <p className="lead" style={{marginTop: "14px", maxWidth: "620px"}}>For finance leads and analysts at early-stage and growing companies who need to show a board or lender the runway and what would change it.</p>
 <div className="row" style={{marginTop: "24px"}}><Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway example</Link><Link href="/explore/models/cash-flow-runway">See the worked result</Link></div>
 </div>
-<div className="b card dark" style={{background: "#0B0E1A", padding: "22px"}}>
-<p className="xs" style={{color: "#A3AAC2"}}>What you leave with</p>
-<ul className="sm" style={{listStyle: "none", padding: "0", marginTop: "10px", display: "flex", flexDirection: "column", gap: "10px"}}>
-<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><span style={{color: "#B3AAFF"}}><SiteIcon name="chart" size={16} /></span>Monthly cash, burn and runway for 24 months</li>
-<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><span style={{color: "#B3AAFF"}}><SiteIcon name="table" size={16} /></span>Baseline vs downside vs upside, side by side</li>
-<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><span style={{color: "#B3AAFF"}}><SiteIcon name="doc" size={16} /></span>A plain-English explanation citing the exact values</li>
-<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><span style={{color: "#B3AAFF"}}><SiteIcon name="dl" size={16} /></span>A downloadable file with inputs and results</li></ul>
-</div>
+<section className="b card dark" aria-labelledby="runway-worked-example" style={{padding: "22px"}}>
+  <h2 id="runway-worked-example" className="h3">{EXAMPLE_NAME}</h2>
+  <p className="xs mu" style={{marginTop: "6px"}}>
+    Fictional sample · Cash-flow &amp; runway v{baselineFixture.modelVersion}<br />
+    USD · {baseline.periods[0].label} to {baseline.closing.label}
+  </p>
+  <p className="sm" style={{marginTop: "14px"}}>
+    Monthly revenue growth falls from <strong>{pct(baseline.inputs["A-03"])} to {pct(downside.inputs["A-03"])}</strong>. The other five inputs stay fixed.
+  </p>
+  <p className="sm" style={{marginTop: "8px"}}>
+    Closing cash in {baseline.closing.label} goes from <strong className="num">{money(baseline.closing.cash)}</strong> to <strong className="num">{money(downside.closing.cash)}</strong>.
+    {" "}Runway goes from {runwayText(baseline.runway)} to {runwayText(downside.runway)}.
+  </p>
+  <Link className="btn" href="/explore/models/cash-flow-runway#checks" style={{marginTop: "14px"}}>Inspect the sample checks</Link>
+</section>
 </div>
 </section>
 

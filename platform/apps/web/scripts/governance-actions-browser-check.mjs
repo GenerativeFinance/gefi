@@ -76,14 +76,25 @@ const eventsOf = (id) => state.governanceEvents.filter((event) => event.reviewId
 // The upstream forwards method, headers and body. `loseNextPost` forwards the
 // action to the owner and then fails the response, as a dropped reply would.
 let loseNextPost = false;
+// `holdNextPost` lets the owner record the action, then holds its reply until released.
+let holdNextPost = null;
+const deferred = () => { let resolve; const promise = new Promise((done) => { resolve = done; }); return { promise, resolve }; };
 const posts = [];
+const gets = [];
 const upstream = createServer(async (request, response) => {
   try {
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
     const body = chunks.length ? Buffer.concat(chunks) : undefined;
     if (request.method === "POST") posts.push({ url: request.url, body: body?.toString() });
+    else gets.push(request.url);
     const proxied = await api.request(request.url, { method: request.method, headers: request.headers, body });
+    if (request.method === "POST" && holdNextPost) {
+      const hold = holdNextPost;
+      holdNextPost = null;
+      hold.recorded.resolve();
+      await hold.release.promise;
+    }
     if (request.method === "POST" && loseNextPost) {
       loseNextPost = false;
       response.writeHead(502, { "content-type": "application/json" });
@@ -228,12 +239,58 @@ try {
     assert.deepEqual(decided.map((e) => e.reason), ["Independent approval for research"], "the recorded reason is exactly what was typed");
     assert.ok(eventsOf(reviewId).some((e) => e.reason === "Advisory: document the fee model"));
 
-    // 6. Layout: no horizontal overflow at this width.
+    // 6. A reply that arrives after the selection changed (A→B, then A→B→A) is recorded by the
+    //    owner but neither re-reads nor announces into the record now selected.
+    const otherId = await submitReview();
+    for (const sequence of [[otherId], [otherId, reviewId]]) {
+      if ((await idInput.inputValue()) !== reviewId) {
+        await idInput.focus();
+        await page.keyboard.press("ControlOrMeta+A");
+        await page.keyboard.type(reviewId);
+        await page.keyboard.press("Enter");
+        await record.getByRole("heading", { name: "Approved by the assigned reviewers" }).waitFor();
+      }
+      await newFinding().getByLabel(/Advisory/).check();
+      const hold = { recorded: deferred(), release: deferred() };
+      holdNextPost = hold;
+      const reason = `Delayed finding ${sequence.length} at ${width}`;
+      await newFinding().getByRole("textbox").focus();
+      await page.keyboard.press("ControlOrMeta+A");
+      await page.keyboard.press("Delete");
+      await page.keyboard.type(reason);
+      await newFinding().getByRole("button", { name: "Record finding" }).focus();
+      await page.keyboard.press("Enter");
+      await hold.recorded.promise;
+      for (const id of sequence) {
+        await idInput.focus();
+        await page.keyboard.press("ControlOrMeta+A");
+        await page.keyboard.type(id);
+        await page.keyboard.press("Enter");
+        await record.locator("code", { hasText: id }).first().waitFor({ state: "attached" });
+      }
+      const selectedId = sequence.at(-1);
+      const staleReadsBefore = gets.filter((url) => url.endsWith("/" + reviewId)).length;
+      hold.release.resolve();
+      await wait(1500);
+      assert.equal(await idInput.inputValue(), selectedId, "the selected Review ID is kept");
+      assert.equal(await record.locator("code", { hasText: selectedId }).count() > 0, true, "the selected record stays displayed");
+      assert.equal(await outcome.count() ? (await outcome.textContent()) ?? "" : "", "", "no notice from the earlier selection");
+      if (sequence.length === 1)
+        assert.equal(gets.filter((url) => url.endsWith("/" + reviewId)).length, staleReadsBefore, "no re-read of the earlier review");
+      assert.ok(eventsOf(reviewId).some((event) => event.reason === reason), "the owner still recorded the delayed action");
+    }
+    await idInput.focus();
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.type(reviewId);
+    await page.keyboard.press("Enter");
+    await record.getByRole("heading", { name: "Approved by the assigned reviewers" }).waitFor();
+
+    // 7. Layout: no horizontal overflow at this width.
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(overflow <= 0, `no horizontal overflow at ${width} (${overflow}px)`);
     await page.screenshot({ path: `/tmp/claude-0/s/168136186287/scratchpad/governance-actions-${width}.png`, fullPage: true });
 
-    // 7. A reader outside the review cannot load it, so no forms appear.
+    // 8. A reader outside the review cannot load it, so no forms appear.
     actor = actors.viewer;
     await idInput.focus();
     await page.keyboard.press("Enter");

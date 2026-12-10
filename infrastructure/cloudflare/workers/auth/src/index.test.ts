@@ -33,8 +33,27 @@ describe("Private GitHub identity verifier", () => {
     }
     expect(fetcher).not.toHaveBeenCalled();
   });
-  it("missing provider secret is unavailable", async () => {
-    expect((await worker.fetch(request(), { ...env, GITHUB_OAUTH_CLIENT_SECRET: undefined })).status).toBe(503);
+  it("diagnoses missing bindings only on the credential-free probe", async () => {
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    const probe = new Request(request().url, { method: "POST" });
+    for (const missing of ["GITHUB_OAUTH_CLIENT_ID", "GITHUB_OAUTH_CLIENT_SECRET", "AUTH_USER_AUDIENCE"] as const) {
+      const config = { ...env, [missing]: "" };
+      const startup = await worker.fetch(probe, config);
+      expect(startup.status).toBe(503);
+      expect(await startup.json()).toEqual({ ok: false, error: "auth_not_configured" });
+      const userRequest = await worker.fetch(request(), config);
+      expect(userRequest.status).toBe(503);
+      expect(await userRequest.json()).toEqual({ ok: false, error: "auth_unavailable" });
+    }
+    expect((await worker.fetch(probe, env)).status).toBe(401);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it("reports upstream unavailability without echoing a credential-bearing failure", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("fixture provider-secret", { status: 503 })));
+    const result = await worker.fetch(request(), env);
+    expect(result.status).toBe(503);
+    expect(await result.json()).toEqual({ ok: false, error: "auth_unavailable" });
   });
   it("malformed provider JSON is unavailable", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("bad-json")));

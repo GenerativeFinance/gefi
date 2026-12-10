@@ -1,0 +1,19 @@
+{
+  "schema": "gefi.debt-maturity-view-plan.v1",
+  "scope": "public_synthetic_reference_only",
+  "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "population": "Four existing known-output cases, no new financial producer or statistical evaluation",
+  "cases": [
+    {"id":"reference-two-facility-waterfall","source":"services/quant-engine/tests/reference_studies/debt-2026-12-04-observed.json","label":"Registered two-facility reference","expectedOpeningTotalMinor":"400000","expectedClosingTotalMinor":"393993","expectedBuckets":{"2028-01-01":"50000","2030-01-01":"343993"}},
+    {"id":"maturity-balloon","source":"services/quant-engine/tests/debt-observed.json","label":"Balloon repayment at boundary","expectedOpeningTotalMinor":"1000","expectedClosingTotalMinor":"0","expectedBuckets":{"2026-02-01":"0"}},
+    {"id":"undrawn-and-fixed-fees","source":"services/quant-engine/tests/debt-observed.json","label":"Undrawn commitment · no principal exposure","expectedOpeningTotalMinor":"0","expectedClosingTotalMinor":"0","expectedBuckets":{"2030-01-01":"0"}},
+    {"id":"mandatory-priority-shortfall","source":"services/quant-engine/tests/debt-observed.json","label":"Mandatory-service shortfall","expectedOpeningTotalMinor":"2000","expectedClosingTotalMinor":"1500","expectedBuckets":{"2030-01-01":"1500"}}
+  ],
+  "observationDates": "Opening input before first-period actions; each actual output period end after its modeled payments. Only recorded dates selectable; no interpolation or extrapolation.",
+  "windowRule": "Maturity-review window (observation date, selected window end] inclusive of end; maturity <= observation with remaining balance is due/overdue. Beyond-window balances retained in separate bucket and denominator.",
+  "concentration": "Principal in each exact maturity-date bucket divided by all remaining principal at the same observation date and currency. Zero denominator yields not_applicable, never zero percent or a pass. Exact fraction plus half-even two-decimal percent display.",
+  "independentChecks": ["Reference closing total393993=50000+343993; largest date share343993/393993; before360000/400000=90%", "Window ending2028-01-01 includes50000 and retains343993 outside; ending2026-12-31 retains all393993 outside", "Balloon1000 due/paid at2026-02-01; opening exposure1000, after-boundary exposure0, concentration not applicable", "Undrawn1000 is not principal exposure; modeled fixed/undrawn fees still exist", "Shortfall case preserves1500 debt and300 unpaid mandatory service; no covenant compliance claim"],
+  "thresholds": "Exact integer/date/rational agreement; zero mismatch. Existing sources, #802 v1 admission and producer bytes unchanged. Unknown/duplicate case, observation or invalid window and substituted artifacts fail closed.",
+  "units": "USD integer minor units (2 decimals for display); exact ISO calendar dates, no timezone shifts or currency conversion",
+  "limitations": "Maturity principal view excludes undrawn commitment, fees/interest arrears and contractual covenant interpretation; no credit-risk, refinancing-feasibility or investment-utility claim. Public fixtures are not authorized project results. Construction capitalization is a separate version and is not adapted into debt-1.0.0."
+}

@@ -1,0 +1,1940 @@
+{
+  "scope": "public_authored_synthetic_release_calendar_not_market_data",
+  "series": [
+    {
+      "id": "inflation",
+      "theme": "inflation",
+      "sign": 1,
+      "scale": "0.1"
+    },
+    {
+      "id": "employment",
+      "theme": "growth",
+      "sign": 1,
+      "scale": "50"
+    },
+    {
+      "id": "output",
+      "theme": "growth",
+      "sign": 1,
+      "scale": "0.2"
+    },
+    {
+      "id": "policy",
+      "theme": "policy",
+      "sign": 1,
+      "scale": "0.25"
+    }
+  ],
+  "assets": [
+    {
+      "id": "usd",
+      "exposures": {
+        "inflation": "1",
+        "growth": "0.5",
+        "policy": "1"
+      }
+    },
+    {
+      "id": "rates",
+      "exposures": {
+        "inflation": "-1",
+        "growth": "-0.5",
+        "policy": "-1"
+      }
+    },
+    {
+      "id": "equity",
+      "exposures": {
+        "inflation": "-0.5",
+        "growth": "1",
+        "policy": "-0.75"
+      }
+    },
+    {
+      "id": "gold",
+      "exposures": {
+        "inflation": "0.5",
+        "growth": "-0.25",
+        "policy": "-0.25"
+      }
+    }
+  ],
+  "releases": [
+    {
+      "id": "inflation-2027-12-first",
+      "series": "inflation",
+      "period": "2027-12",
+      "value": "3.1",
+      "kind": "first",
+      "publishedAt": "2028-01-10T13:30:00Z",
+      "availableAt": "2028-01-10T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2027-12-first"
+      },
+      "sha256": "2ba55d0c056455dc00e6b70e3fa3af30a9cf54ee199eed07122bee02db9bccc0"
+    },
+    {
+      "id": "inflation-2027-12-revision",
+      "series": "inflation",
+      "period": "2027-12",
+      "value": "2.9",
+      "kind": "revision",
+      "publishedAt": "2028-01-21T13:30:00Z",
+      "availableAt": "2028-01-21T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2027-12-revision"
+      },
+      "sha256": "a1d6df2395c6694c0d49766d8044d6ab71907d372b667646ac6a674b1f379b35"
+    },
+    {
+      "id": "employment-2027-12-first",
+      "series": "employment",
+      "period": "2027-12",
+      "value": "250",
+      "kind": "first",
+      "publishedAt": "2028-01-05T08:30:00Z",
+      "availableAt": "2028-01-05T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2027-12-first"
+      },
+      "sha256": "c23ac9389977103357c7ca588b8e270df1e9ff043bb55bd688664107d55fb14c"
+    },
+    {
+      "id": "employment-2027-12-revision",
+      "series": "employment",
+      "period": "2027-12",
+      "value": "150",
+      "kind": "revision",
+      "publishedAt": "2028-01-20T08:30:00Z",
+      "availableAt": "2028-01-20T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2027-12-revision"
+      },
+      "sha256": "2395527ae9e84c5c166e106c25cd8274fbfc0a96963975e107e294f354568d0a"
+    },
+    {
+      "id": "output-2027-12-first",
+      "series": "output",
+      "period": "2027-12",
+      "value": "0.7",
+      "kind": "first",
+      "publishedAt": "2028-01-12T15:00:00Z",
+      "availableAt": "2028-01-12T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2027-12-first"
+      },
+      "sha256": "3b450182d6e6f7881c5022f70014ec201ed2184f0ef2dc5644fd11ddfb852569"
+    },
+    {
+      "id": "output-2027-12-revision",
+      "series": "output",
+      "period": "2027-12",
+      "value": "0.3",
+      "kind": "revision",
+      "publishedAt": "2028-01-26T15:00:00Z",
+      "availableAt": "2028-01-26T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2027-12-revision"
+      },
+      "sha256": "1240cacfe0a54a4d9aa9c36bfa5d2920c11cb4d8ce6c34c41bd2b38c1b8f84cd"
+    },
+    {
+      "id": "policy-2027-12-first",
+      "series": "policy",
+      "period": "2027-12",
+      "value": "2",
+      "kind": "first",
+      "publishedAt": "2028-01-18T18:00:00Z",
+      "availableAt": "2028-01-18T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2027-12-first"
+      },
+      "sha256": "934610248269159811a90fd1ee9b4706e61bc6f82b92fbf021138f9c9a356bdc"
+    },
+    {
+      "id": "policy-2027-12-revision",
+      "series": "policy",
+      "period": "2027-12",
+      "value": "1.5",
+      "kind": "revision",
+      "publishedAt": "2028-01-28T18:00:00Z",
+      "availableAt": "2028-01-28T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2027-12-revision"
+      },
+      "sha256": "321b10ca5bdf20d58b3b29c1740da2f611583abd4117417b8b37acf88a16ae77"
+    },
+    {
+      "id": "inflation-2028-01-first",
+      "series": "inflation",
+      "period": "2028-01",
+      "value": "3.2",
+      "kind": "first",
+      "publishedAt": "2028-02-10T13:30:00Z",
+      "availableAt": "2028-02-10T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-01-first"
+      },
+      "sha256": "1d12e0484dbf70fe447495deadb32eaa7d93e71f25862a9dbb1bd73bbd993e41"
+    },
+    {
+      "id": "inflation-2028-01-revision",
+      "series": "inflation",
+      "period": "2028-01",
+      "value": "3.4",
+      "kind": "revision",
+      "publishedAt": "2028-02-21T13:30:00Z",
+      "availableAt": "2028-02-21T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-01-revision"
+      },
+      "sha256": "7e9a7d62378586971772cca3a12149362853407e7ce264218ba1c70f769ec97c"
+    },
+    {
+      "id": "employment-2028-01-first",
+      "series": "employment",
+      "period": "2028-01",
+      "value": "300",
+      "kind": "first",
+      "publishedAt": "2028-02-05T08:30:00Z",
+      "availableAt": "2028-02-05T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-01-first"
+      },
+      "sha256": "52f2a5fd283c66053274998848bca47913302030103db9c1099707ca2e39bd86"
+    },
+    {
+      "id": "employment-2028-01-revision",
+      "series": "employment",
+      "period": "2028-01",
+      "value": "400",
+      "kind": "revision",
+      "publishedAt": "2028-02-20T08:30:00Z",
+      "availableAt": "2028-02-20T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-01-revision"
+      },
+      "sha256": "1d2b2ab8ffbede4ad55fea8476d498983a2af18e2bfa6381884bb7c498cc2310"
+    },
+    {
+      "id": "output-2028-01-first",
+      "series": "output",
+      "period": "2028-01",
+      "value": "0.6",
+      "kind": "first",
+      "publishedAt": "2028-02-12T15:00:00Z",
+      "availableAt": "2028-02-12T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-01-first"
+      },
+      "sha256": "b8cf22a17305b19d197eafab03f23f992d2f9cca1dfe67f37f1552c3c5bf1f06"
+    },
+    {
+      "id": "output-2028-01-revision",
+      "series": "output",
+      "period": "2028-01",
+      "value": "1",
+      "kind": "revision",
+      "publishedAt": "2028-02-26T15:00:00Z",
+      "availableAt": "2028-02-26T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-01-revision"
+      },
+      "sha256": "600a57bc9312b9863fde52778c5138ba6fa6c188c1a758b99466d563a78f7c40"
+    },
+    {
+      "id": "policy-2028-01-first",
+      "series": "policy",
+      "period": "2028-01",
+      "value": "2.25",
+      "kind": "first",
+      "publishedAt": "2028-02-18T18:00:00Z",
+      "availableAt": "2028-02-18T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-01-first"
+      },
+      "sha256": "9af201cbf07f959d653dd02f58046455ff058408f5ebe1176c337b43eaa7ef58"
+    },
+    {
+      "id": "policy-2028-01-revision",
+      "series": "policy",
+      "period": "2028-01",
+      "value": "2.75",
+      "kind": "revision",
+      "publishedAt": "2028-02-28T18:00:00Z",
+      "availableAt": "2028-02-28T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-01-revision"
+      },
+      "sha256": "f5b93c77544a5c83c370ed1fe9e096e1db724c1d328bae7635bb3d998ac83db3"
+    },
+    {
+      "id": "inflation-2028-02-first",
+      "series": "inflation",
+      "period": "2028-02",
+      "value": "3",
+      "kind": "first",
+      "publishedAt": "2028-03-10T13:30:00Z",
+      "availableAt": "2028-03-10T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-02-first"
+      },
+      "sha256": "5f0e5d68e354fa3008e4417623f493724e38b014850bbdab62b26a14eb8670b2"
+    },
+    {
+      "id": "inflation-2028-02-revision",
+      "series": "inflation",
+      "period": "2028-02",
+      "value": "2.8",
+      "kind": "revision",
+      "publishedAt": "2028-03-21T13:30:00Z",
+      "availableAt": "2028-03-21T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-02-revision"
+      },
+      "sha256": "2d5b5f59a1cd7909151336bd4763c210c29bc6f6ed4a274f9b94b4af06cb2b50"
+    },
+    {
+      "id": "employment-2028-02-first",
+      "series": "employment",
+      "period": "2028-02",
+      "value": "225",
+      "kind": "first",
+      "publishedAt": "2028-03-05T08:30:00Z",
+      "availableAt": "2028-03-05T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-02-first"
+      },
+      "sha256": "e4573fbf35b6d491f48c8017e30c057310a80818f00e5845ddec91f146a83a42"
+    },
+    {
+      "id": "employment-2028-02-revision",
+      "series": "employment",
+      "period": "2028-02",
+      "value": "125",
+      "kind": "revision",
+      "publishedAt": "2028-03-20T08:30:00Z",
+      "availableAt": "2028-03-20T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-02-revision"
+      },
+      "sha256": "b0395614319351887022bf3d56511ce027f1dccddec28553ab7f46ec3f16c98f"
+    },
+    {
+      "id": "output-2028-02-first",
+      "series": "output",
+      "period": "2028-02",
+      "value": "0.8",
+      "kind": "first",
+      "publishedAt": "2028-03-12T15:00:00Z",
+      "availableAt": "2028-03-12T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-02-first"
+      },
+      "sha256": "f12dbe94da918bb61bf73d30017e548426ba691a931611f6793e59340f7d6e50"
+    },
+    {
+      "id": "output-2028-02-revision",
+      "series": "output",
+      "period": "2028-02",
+      "value": "0.4",
+      "kind": "revision",
+      "publishedAt": "2028-03-26T15:00:00Z",
+      "availableAt": "2028-03-26T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-02-revision"
+      },
+      "sha256": "5e2d1a5c1f1a4efdc99220e2b5051368d5c601c2fc0906e88bdc6b2d899554e4"
+    },
+    {
+      "id": "policy-2028-02-first",
+      "series": "policy",
+      "period": "2028-02",
+      "value": "2",
+      "kind": "first",
+      "publishedAt": "2028-03-18T18:00:00Z",
+      "availableAt": "2028-03-18T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-02-first"
+      },
+      "sha256": "4ba6225bcf3e38133f5224266414b8794ea1a0004fc237dc7ea6c5143d75beb0"
+    },
+    {
+      "id": "policy-2028-02-revision",
+      "series": "policy",
+      "period": "2028-02",
+      "value": "1.5",
+      "kind": "revision",
+      "publishedAt": "2028-03-28T18:00:00Z",
+      "availableAt": "2028-03-28T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-02-revision"
+      },
+      "sha256": "74254461909615bb9a81db48faf8580eada9d0054e00e62a8915d0dfda387f9b"
+    },
+    {
+      "id": "inflation-2028-03-first",
+      "series": "inflation",
+      "period": "2028-03",
+      "value": "3.4",
+      "kind": "first",
+      "publishedAt": "2028-04-10T13:30:00Z",
+      "availableAt": "2028-04-10T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-03-first"
+      },
+      "sha256": "70b22846920f8911b511bda132330796699797a7f9a9031cc5be529c6649820d"
+    },
+    {
+      "id": "inflation-2028-03-revision",
+      "series": "inflation",
+      "period": "2028-03",
+      "value": "3.6",
+      "kind": "revision",
+      "publishedAt": "2028-04-21T13:30:00Z",
+      "availableAt": "2028-04-26T14:00:00Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-03-revision"
+      },
+      "sha256": "c8746c7cd1af385d9a745799772367db0a6d04d42a53cdfcbef3da28e4d21136"
+    },
+    {
+      "id": "employment-2028-03-first",
+      "series": "employment",
+      "period": "2028-03",
+      "value": "150",
+      "kind": "first",
+      "publishedAt": "2028-04-05T08:30:00Z",
+      "availableAt": "2028-04-05T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-03-first"
+      },
+      "sha256": "2d6ed866f390d45e1c2d00958dfbd709bed453811a3a688e8659b6f1550205a9"
+    },
+    {
+      "id": "employment-2028-03-revision",
+      "series": "employment",
+      "period": "2028-03",
+      "value": "250",
+      "kind": "revision",
+      "publishedAt": "2028-04-20T08:30:00Z",
+      "availableAt": "2028-04-20T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-03-revision"
+      },
+      "sha256": "f89cbfe94212ccca631aaa38f038ce251a3ba5f27c8ebc544dc8f90485c64e45"
+    },
+    {
+      "id": "output-2028-03-first",
+      "series": "output",
+      "period": "2028-03",
+      "value": "0.1",
+      "kind": "first",
+      "publishedAt": "2028-04-12T15:00:00Z",
+      "availableAt": "2028-04-12T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-03-first"
+      },
+      "sha256": "91ec5ee7a15cf7dbf5cb1d4ae990aca39efe5c3bb097d1ffa762c523eb6ef89e"
+    },
+    {
+      "id": "output-2028-03-revision",
+      "series": "output",
+      "period": "2028-03",
+      "value": "0.5",
+      "kind": "revision",
+      "publishedAt": "2028-04-26T15:00:00Z",
+      "availableAt": "2028-04-26T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-03-revision"
+      },
+      "sha256": "506eba98ef8c415364eccc4b0b59abc36c63cb04d02150a41b156cb0c8a309fe"
+    },
+    {
+      "id": "policy-2028-03-first",
+      "series": "policy",
+      "period": "2028-03",
+      "value": "2.5",
+      "kind": "first",
+      "publishedAt": "2028-04-18T18:00:00Z",
+      "availableAt": "2028-04-18T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-03-first"
+      },
+      "sha256": "db6adb716e8e8017a3328a0e0693e3c87b0ecf23a57af7e285ea7912053940b8"
+    },
+    {
+      "id": "policy-2028-03-revision",
+      "series": "policy",
+      "period": "2028-03",
+      "value": "3",
+      "kind": "revision",
+      "publishedAt": "2028-04-28T18:00:00Z",
+      "availableAt": "2028-04-28T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-03-revision"
+      },
+      "sha256": "a8d50cf616f1b0a619345df40958ebfc2fdfa3b8cd0708e795b702d276337af1"
+    },
+    {
+      "id": "inflation-2028-04-first",
+      "series": "inflation",
+      "period": "2028-04",
+      "value": "3.6",
+      "kind": "first",
+      "publishedAt": "2028-05-10T13:30:00Z",
+      "availableAt": "2028-05-10T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-04-first"
+      },
+      "sha256": "f47885ad9bf3a8c426b9779270b50a26c9b60d3b56d235a805939b9451ac2a3f"
+    },
+    {
+      "id": "inflation-2028-04-revision",
+      "series": "inflation",
+      "period": "2028-04",
+      "value": "3.4",
+      "kind": "revision",
+      "publishedAt": "2028-05-21T13:30:00Z",
+      "availableAt": "2028-05-21T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-04-revision"
+      },
+      "sha256": "81e5f7f745abf05963fb804b7a95d724605adf5b96a209425e9aff25fd7c9016"
+    },
+    {
+      "id": "employment-2028-04-first",
+      "series": "employment",
+      "period": "2028-04",
+      "value": "100",
+      "kind": "first",
+      "publishedAt": "2028-05-05T08:30:00Z",
+      "availableAt": "2028-05-14T08:30:00Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-04-first"
+      },
+      "sha256": "31c78ac56e176819bf6d8d3cefae822f34d26b544720ce410e13e73170192859"
+    },
+    {
+      "id": "employment-2028-04-revision",
+      "series": "employment",
+      "period": "2028-04",
+      "value": "0",
+      "kind": "revision",
+      "publishedAt": "2028-05-20T08:30:00Z",
+      "availableAt": "2028-05-20T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-04-revision"
+      },
+      "sha256": "0491cf18625c7ccba7eb0bc7df360d5663ea2735a6945a5c96c95ecb99cefd3b"
+    },
+    {
+      "id": "output-2028-04-first",
+      "series": "output",
+      "period": "2028-04",
+      "value": "0.3",
+      "kind": "first",
+      "publishedAt": "2028-05-12T15:00:00Z",
+      "availableAt": "2028-05-12T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-04-first"
+      },
+      "sha256": "9d25d1d1e58c8b31918ca99b51bcdddb4f8b318ae15e24475da8e856c2bcd8b0"
+    },
+    {
+      "id": "output-2028-04-revision",
+      "series": "output",
+      "period": "2028-04",
+      "value": "-0.1",
+      "kind": "revision",
+      "publishedAt": "2028-05-26T15:00:00Z",
+      "availableAt": "2028-05-26T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-04-revision"
+      },
+      "sha256": "fd44977f2baeadd0e5f3aae06bae6cadb160cbcc33731c670a6ac30581958910"
+    },
+    {
+      "id": "policy-2028-04-first",
+      "series": "policy",
+      "period": "2028-04",
+      "value": "2.75",
+      "kind": "first",
+      "publishedAt": "2028-05-18T18:00:00Z",
+      "availableAt": "2028-05-18T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-04-first"
+      },
+      "sha256": "e0e332443cd4ea3f8671239d72e8e97bbf9ed9c073c297263a120974f225ee07"
+    },
+    {
+      "id": "policy-2028-04-revision",
+      "series": "policy",
+      "period": "2028-04",
+      "value": "2.25",
+      "kind": "revision",
+      "publishedAt": "2028-05-28T18:00:00Z",
+      "availableAt": "2028-05-28T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-04-revision"
+      },
+      "sha256": "11fcaf71cf109c0969434835138c4d2f9c66ef08ba39b615e25262c4f2abd5fd"
+    },
+    {
+      "id": "inflation-2028-05-first",
+      "series": "inflation",
+      "period": "2028-05",
+      "value": "3.3",
+      "kind": "first",
+      "publishedAt": "2028-06-10T13:30:00Z",
+      "availableAt": "2028-06-10T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-05-first"
+      },
+      "sha256": "37eeb794e4f751469c748adcaeae7f4dd28ce7917f7c17da5d978bbfdaefdde5"
+    },
+    {
+      "id": "inflation-2028-05-revision",
+      "series": "inflation",
+      "period": "2028-05",
+      "value": "3.5",
+      "kind": "revision",
+      "publishedAt": "2028-06-21T13:30:00Z",
+      "availableAt": "2028-06-21T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-05-revision"
+      },
+      "sha256": "a744419642cfc7dd59c7cabf405130c53ca9132747d43b7c3892cec76a8e3b59"
+    },
+    {
+      "id": "employment-2028-05-first",
+      "series": "employment",
+      "period": "2028-05",
+      "value": "175",
+      "kind": "first",
+      "publishedAt": "2028-06-05T08:30:00Z",
+      "availableAt": "2028-06-05T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-05-first"
+      },
+      "sha256": "82b46fcfa68fe950b785a865ac4c6a2fbafdab288b50a768029c9c5ad30e04e7"
+    },
+    {
+      "id": "employment-2028-05-revision",
+      "series": "employment",
+      "period": "2028-05",
+      "value": "275",
+      "kind": "revision",
+      "publishedAt": "2028-06-20T08:30:00Z",
+      "availableAt": "2028-06-20T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-05-revision"
+      },
+      "sha256": "30dbc05fef4f4a0b54124b25a03bac3745aa4d5c9856d9ae40d8858072e5f980"
+    },
+    {
+      "id": "output-2028-05-first",
+      "series": "output",
+      "period": "2028-05",
+      "value": "0.4",
+      "kind": "first",
+      "publishedAt": "2028-06-27T15:00:00Z",
+      "availableAt": "2028-06-27T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-05-first"
+      },
+      "sha256": "99c2a94828a7cafb6bbf282312ebd5a1a52a38693776bc56ce9f3df646b1de44"
+    },
+    {
+      "id": "output-2028-05-revision",
+      "series": "output",
+      "period": "2028-05",
+      "value": "0.8",
+      "kind": "revision",
+      "publishedAt": "2028-07-11T15:00:00Z",
+      "availableAt": "2028-07-11T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-05-revision"
+      },
+      "sha256": "eaad537678001586f2887f0a432f7e949862180b50eeb9e70db5fe1d8a949017"
+    },
+    {
+      "id": "policy-2028-05-first",
+      "series": "policy",
+      "period": "2028-05",
+      "value": "2.25",
+      "kind": "first",
+      "publishedAt": "2028-06-18T18:00:00Z",
+      "availableAt": "2028-06-18T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-05-first"
+      },
+      "sha256": "b2b8369984ac8cd9d93c1a1969583c84e3b62d6fbad5870608c29c053d9b91c9"
+    },
+    {
+      "id": "policy-2028-05-revision",
+      "series": "policy",
+      "period": "2028-05",
+      "value": "2.75",
+      "kind": "revision",
+      "publishedAt": "2028-06-28T18:00:00Z",
+      "availableAt": "2028-06-28T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-05-revision"
+      },
+      "sha256": "b550d732619a351b494248d02fa602ef2d90459a593a9e5f5dc1758ab68b18a4"
+    },
+    {
+      "id": "inflation-2028-06-first",
+      "series": "inflation",
+      "period": "2028-06",
+      "value": "2.8",
+      "kind": "first",
+      "publishedAt": "2028-07-10T13:30:00Z",
+      "availableAt": "2028-07-10T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-06-first"
+      },
+      "sha256": "78b18a2f00a7871e8da1c572c6e40440e859c1765df71f67bee9e72fbcda3a87"
+    },
+    {
+      "id": "inflation-2028-06-revision",
+      "series": "inflation",
+      "period": "2028-06",
+      "value": "2.6",
+      "kind": "revision",
+      "publishedAt": "2028-07-21T13:30:00Z",
+      "availableAt": "2028-07-21T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-06-revision"
+      },
+      "sha256": "276df27b6c6995dc03154e9b98f566d989145af404833e479d6ed6cf13fd60f7"
+    },
+    {
+      "id": "employment-2028-06-first",
+      "series": "employment",
+      "period": "2028-06",
+      "value": "275",
+      "kind": "first",
+      "publishedAt": "2028-07-05T08:30:00Z",
+      "availableAt": "2028-07-05T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-06-first"
+      },
+      "sha256": "1d3cef1c0f3c403fe93ebb10feb051438922ad0ca11d1102ab8faf8c69f1fa65"
+    },
+    {
+      "id": "employment-2028-06-revision",
+      "series": "employment",
+      "period": "2028-06",
+      "value": "175",
+      "kind": "revision",
+      "publishedAt": "2028-07-20T08:30:00Z",
+      "availableAt": "2028-07-20T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-06-revision"
+      },
+      "sha256": "333d8adb764d67702ca00125fbab815a94197adf4b124830e2763f5c493f4c87"
+    },
+    {
+      "id": "output-2028-06-first",
+      "series": "output",
+      "period": "2028-06",
+      "value": "0.5",
+      "kind": "first",
+      "publishedAt": "2028-07-12T15:00:00Z",
+      "availableAt": "2028-07-12T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-06-first"
+      },
+      "sha256": "667a003796f309044a26e9058bff33f23c158e746bf96879e050305fc9e3660b"
+    },
+    {
+      "id": "output-2028-06-revision",
+      "series": "output",
+      "period": "2028-06",
+      "value": "0.1",
+      "kind": "revision",
+      "publishedAt": "2028-07-26T15:00:00Z",
+      "availableAt": "2028-07-26T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-06-revision"
+      },
+      "sha256": "520311fda3a681423b670d87ff82f9d4d38df7d3aafe8906d3cb7c5bbf309326"
+    },
+    {
+      "id": "policy-2028-06-first",
+      "series": "policy",
+      "period": "2028-06",
+      "value": "1.5",
+      "kind": "first",
+      "publishedAt": "2028-07-18T18:00:00Z",
+      "availableAt": "2028-07-18T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-06-first"
+      },
+      "sha256": "5f4688e25393cc87709fdbe578066177e41b58cc830f0a3cc026b084f513ec65"
+    },
+    {
+      "id": "policy-2028-06-revision",
+      "series": "policy",
+      "period": "2028-06",
+      "value": "1",
+      "kind": "revision",
+      "publishedAt": "2028-07-28T18:00:00Z",
+      "availableAt": "2028-07-28T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-06-revision"
+      },
+      "sha256": "39ad8d07c8d68a54edddc2566ac1b75d254264c6f87889c085c4f59b14831469"
+    },
+    {
+      "id": "inflation-2028-07-first",
+      "series": "inflation",
+      "period": "2028-07",
+      "value": "2.7",
+      "kind": "first",
+      "publishedAt": "2028-08-10T13:30:00Z",
+      "availableAt": "2028-08-10T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-07-first"
+      },
+      "sha256": "99ba89a9782d30f3f9fadb259b04884e94a958f984b43c9333b94d7f04dbafab"
+    },
+    {
+      "id": "inflation-2028-07-revision",
+      "series": "inflation",
+      "period": "2028-07",
+      "value": "2.9",
+      "kind": "revision",
+      "publishedAt": "2028-08-21T13:30:00Z",
+      "availableAt": "2028-08-21T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-07-revision"
+      },
+      "sha256": "a1eebc131b65b25a0ca154098bcebdf79af86f97b6ab006076e1340d8cad5c2f"
+    },
+    {
+      "id": "employment-2028-07-first",
+      "series": "employment",
+      "period": "2028-07",
+      "value": "200",
+      "kind": "first",
+      "publishedAt": "2028-08-05T08:30:00Z",
+      "availableAt": "2028-08-05T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-07-first"
+      },
+      "sha256": "dfc692da4d1c89128c334a40cf5c6c31c83253b35e496ef3bdff26df34559fc2"
+    },
+    {
+      "id": "employment-2028-07-revision",
+      "series": "employment",
+      "period": "2028-07",
+      "value": "300",
+      "kind": "revision",
+      "publishedAt": "2028-08-20T08:30:00Z",
+      "availableAt": "2028-08-20T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-07-revision"
+      },
+      "sha256": "681058d7b7c562c5a911c49db2765b75fed10890488ca59b656a1005d1cd1c21"
+    },
+    {
+      "id": "output-2028-07-first",
+      "series": "output",
+      "period": "2028-07",
+      "value": "0.7",
+      "kind": "first",
+      "publishedAt": "2028-08-12T15:00:00Z",
+      "availableAt": "2028-08-12T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-07-first"
+      },
+      "sha256": "d4f148ddf83ddb13985b520acb2ef821949893867c0c1fd0a6b922a8837fd7f3"
+    },
+    {
+      "id": "output-2028-07-revision",
+      "series": "output",
+      "period": "2028-07",
+      "value": "1.1",
+      "kind": "revision",
+      "publishedAt": "2028-08-26T15:00:00Z",
+      "availableAt": "2028-08-26T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-07-revision"
+      },
+      "sha256": "a2915a3e02d1e9b87d8b06f7f9f3d1d25707f38bdbbbcd1d5aedf91707c00f0e"
+    },
+    {
+      "id": "policy-2028-07-first",
+      "series": "policy",
+      "period": "2028-07",
+      "value": "1.75",
+      "kind": "first",
+      "publishedAt": "2028-08-18T18:00:00Z",
+      "availableAt": "2028-08-18T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-07-first"
+      },
+      "sha256": "8e1cbf13a750e0c409e3f43b86b12b78dd7ad04a779b1d357441a5b42a6f617d"
+    },
+    {
+      "id": "policy-2028-07-revision",
+      "series": "policy",
+      "period": "2028-07",
+      "value": "2.25",
+      "kind": "revision",
+      "publishedAt": "2028-08-28T18:00:00Z",
+      "availableAt": "2028-08-28T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-07-revision"
+      },
+      "sha256": "f722e57659d81182323afa1867d0ea26a78f5b6c774283ec867a276e87eba2e2"
+    },
+    {
+      "id": "inflation-2028-08-first",
+      "series": "inflation",
+      "period": "2028-08",
+      "value": "2.9",
+      "kind": "first",
+      "publishedAt": "2028-09-10T13:30:00Z",
+      "availableAt": "2028-09-10T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-08-first"
+      },
+      "sha256": "b2882c72f53467ab242dd0a2d857ef024b1af2ebf04bb3ebde87d329148ec0ae"
+    },
+    {
+      "id": "inflation-2028-08-revision",
+      "series": "inflation",
+      "period": "2028-08",
+      "value": "2.7",
+      "kind": "revision",
+      "publishedAt": "2028-09-21T13:30:00Z",
+      "availableAt": "2028-09-21T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-08-revision"
+      },
+      "sha256": "9b00919cb9abb8c9bc476172a2b1f1c2a7f9aabe6b0d1d24876a82552779c1ff"
+    },
+    {
+      "id": "employment-2028-08-first",
+      "series": "employment",
+      "period": "2028-08",
+      "value": "125",
+      "kind": "first",
+      "publishedAt": "2028-09-05T08:30:00Z",
+      "availableAt": "2028-09-05T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-08-first"
+      },
+      "sha256": "d3b851b1cb44490357a59c03ff0ce2401839511df7ddbbd3c8d497c9f8dfa7f6"
+    },
+    {
+      "id": "employment-2028-08-revision",
+      "series": "employment",
+      "period": "2028-08",
+      "value": "25",
+      "kind": "revision",
+      "publishedAt": "2028-09-20T08:30:00Z",
+      "availableAt": "2028-09-20T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-08-revision"
+      },
+      "sha256": "d8a76d05f24aab09a7e34dda9ff4d67456be183e23a18c12dd2e3dca0f0b26e8"
+    },
+    {
+      "id": "output-2028-08-first",
+      "series": "output",
+      "period": "2028-08",
+      "value": "0.3",
+      "kind": "first",
+      "publishedAt": "2028-09-12T15:00:00Z",
+      "availableAt": "2028-09-12T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-08-first"
+      },
+      "sha256": "61fd0ae10d80e04ed7aefaa81fc581950d99230e8734d04e30f611ebe59a448a"
+    },
+    {
+      "id": "output-2028-08-revision",
+      "series": "output",
+      "period": "2028-08",
+      "value": "-0.1",
+      "kind": "revision",
+      "publishedAt": "2028-09-26T15:00:00Z",
+      "availableAt": "2028-09-26T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-08-revision"
+      },
+      "sha256": "97dc9240bc412eaba9c5e01f0695350749e4c6b507e2e6c8d901a1ee80e4161d"
+    },
+    {
+      "id": "policy-2028-08-first",
+      "series": "policy",
+      "period": "2028-08",
+      "value": "1.75",
+      "kind": "first",
+      "publishedAt": "2028-09-18T18:00:00Z",
+      "availableAt": "2028-09-18T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-08-first"
+      },
+      "sha256": "b10798b17133fc42bb582b3d385f5a4a06880aa38dbfde8c8d67c6d9706945b2"
+    },
+    {
+      "id": "policy-2028-08-revision",
+      "series": "policy",
+      "period": "2028-08",
+      "value": "1.25",
+      "kind": "revision",
+      "publishedAt": "2028-09-28T18:00:00Z",
+      "availableAt": "2028-09-28T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-08-revision"
+      },
+      "sha256": "ba27b0ca4b74e46c40eaf1a3e3eda477c6ef4e2233810b87d5e8985dd381a516"
+    }
+  ],
+  "consensus": [
+    {
+      "id": "inflation-2027-12-consensus",
+      "series": "inflation",
+      "period": "2027-12",
+      "value": "3",
+      "snapshotAt": "2028-01-09T13:30:00Z",
+      "availableAt": "2028-01-09T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2027-12-consensus"
+      },
+      "sha256": "24b989a56391c8c898921358318ae6428cf21e66cfdea4b268ecfd39e6318ed4"
+    },
+    {
+      "id": "employment-2027-12-consensus",
+      "series": "employment",
+      "period": "2027-12",
+      "value": "200",
+      "snapshotAt": "2028-01-04T08:30:00Z",
+      "availableAt": "2028-01-04T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2027-12-consensus"
+      },
+      "sha256": "0c6495f7e8fd8edf311d875cb8c59dbe3ac6803ad9694d0255244619ba615052"
+    },
+    {
+      "id": "output-2027-12-consensus",
+      "series": "output",
+      "period": "2027-12",
+      "value": "0.5",
+      "snapshotAt": "2028-01-11T15:00:00Z",
+      "availableAt": "2028-01-11T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2027-12-consensus"
+      },
+      "sha256": "16ade39850a8aa2da25f0bbc65dc9249fa1fc9e5342d332bfb9b7b195ba775f2"
+    },
+    {
+      "id": "policy-2027-12-consensus",
+      "series": "policy",
+      "period": "2027-12",
+      "value": "2",
+      "snapshotAt": "2028-01-17T18:00:00Z",
+      "availableAt": "2028-01-17T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2027-12-consensus"
+      },
+      "sha256": "04db35ae125f937da16d8fa4ccfa5d560f163d1a6009f680af35117775d255a0"
+    },
+    {
+      "id": "inflation-2028-01-consensus",
+      "series": "inflation",
+      "period": "2028-01",
+      "value": "3",
+      "snapshotAt": "2028-02-09T13:30:00Z",
+      "availableAt": "2028-02-09T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-01-consensus"
+      },
+      "sha256": "b474978fada64fc8239fa727d72a0afdff865026b9b62a67aab62b2142bfcce7"
+    },
+    {
+      "id": "employment-2028-01-consensus",
+      "series": "employment",
+      "period": "2028-01",
+      "value": "200",
+      "snapshotAt": "2028-02-04T08:30:00Z",
+      "availableAt": "2028-02-04T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-01-consensus"
+      },
+      "sha256": "041f6f838331283d77984bcacdb5bc44db331d0819582601d3ad1f83cdd7391e"
+    },
+    {
+      "id": "output-2028-01-consensus",
+      "series": "output",
+      "period": "2028-01",
+      "value": "0.5",
+      "snapshotAt": "2028-02-11T15:00:00Z",
+      "availableAt": "2028-02-11T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-01-consensus"
+      },
+      "sha256": "9a384169bb5418852243195d4615bd6b20e009ac4ba43e5f670b9c3b11f1f1d0"
+    },
+    {
+      "id": "policy-2028-01-consensus",
+      "series": "policy",
+      "period": "2028-01",
+      "value": "2",
+      "snapshotAt": "2028-02-17T18:00:00Z",
+      "availableAt": "2028-02-17T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-01-consensus"
+      },
+      "sha256": "cb397f1949cb47050837dfb835bffa496e674e02da9518f1d07dcefdc254cc57"
+    },
+    {
+      "id": "inflation-2028-02-consensus",
+      "series": "inflation",
+      "period": "2028-02",
+      "value": "3",
+      "snapshotAt": "2028-03-09T13:30:00Z",
+      "availableAt": "2028-03-09T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-02-consensus"
+      },
+      "sha256": "370c5cd1a89eee7503816908b82c2cc6ae0d89cfd294d1cc3d421596644ebd41"
+    },
+    {
+      "id": "employment-2028-02-consensus",
+      "series": "employment",
+      "period": "2028-02",
+      "value": "200",
+      "snapshotAt": "2028-03-04T08:30:00Z",
+      "availableAt": "2028-03-04T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-02-consensus"
+      },
+      "sha256": "aa899b1ab89f746d7896bacec23aa855a419c4d63789b38e16b5cc3a945c6ea1"
+    },
+    {
+      "id": "output-2028-02-consensus",
+      "series": "output",
+      "period": "2028-02",
+      "value": "0.5",
+      "snapshotAt": "2028-03-11T15:00:00Z",
+      "availableAt": "2028-03-11T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-02-consensus"
+      },
+      "sha256": "0e28b64cc6b65bd52d79fd8013b4f8d5ca40cca63126b7373b1bfbb6a782e454"
+    },
+    {
+      "id": "policy-2028-02-consensus",
+      "series": "policy",
+      "period": "2028-02",
+      "value": "2",
+      "snapshotAt": "2028-03-17T18:00:00Z",
+      "availableAt": "2028-03-17T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-02-consensus"
+      },
+      "sha256": "17361ae37f476aa83352b387f4122b7fe02139d3b6264662f3dbede0d238647d"
+    },
+    {
+      "id": "inflation-2028-03-consensus",
+      "series": "inflation",
+      "period": "2028-03",
+      "value": "3",
+      "snapshotAt": "2028-04-09T13:30:00Z",
+      "availableAt": "2028-04-09T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-03-consensus"
+      },
+      "sha256": "c6f0acb3db6ee93fd0cb1564a668a04202462cc9719ac42e06d837d6f90b2718"
+    },
+    {
+      "id": "employment-2028-03-consensus",
+      "series": "employment",
+      "period": "2028-03",
+      "value": "200",
+      "snapshotAt": "2028-04-04T08:30:00Z",
+      "availableAt": "2028-04-04T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-03-consensus"
+      },
+      "sha256": "05de85acc3b085294eddb1906673f7627644b8bee3bf6ddba2b7e669631264ae"
+    },
+    {
+      "id": "output-2028-03-consensus",
+      "series": "output",
+      "period": "2028-03",
+      "value": "0.5",
+      "snapshotAt": "2028-04-11T15:00:00Z",
+      "availableAt": "2028-04-11T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-03-consensus"
+      },
+      "sha256": "a080faca3524838f092a3f55bc16186fbd20113ca4ae6c4be88c56d20dbf0432"
+    },
+    {
+      "id": "policy-2028-03-consensus",
+      "series": "policy",
+      "period": "2028-03",
+      "value": "2",
+      "snapshotAt": "2028-04-17T18:00:00Z",
+      "availableAt": "2028-04-17T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-03-consensus"
+      },
+      "sha256": "7092b0cc067928296710ab6c5e9d1dabb6f92624f8edf903a5da7998d3e9eebb"
+    },
+    {
+      "id": "inflation-2028-04-consensus",
+      "series": "inflation",
+      "period": "2028-04",
+      "value": "3",
+      "snapshotAt": "2028-05-09T13:30:00Z",
+      "availableAt": "2028-05-09T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-04-consensus"
+      },
+      "sha256": "94b39f5123446dde8f4bc949feaba3bfb956e793571434f2381842e9a028f290"
+    },
+    {
+      "id": "employment-2028-04-consensus",
+      "series": "employment",
+      "period": "2028-04",
+      "value": "200",
+      "snapshotAt": "2028-05-04T08:30:00Z",
+      "availableAt": "2028-05-04T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-04-consensus"
+      },
+      "sha256": "d84f6d3ffce1e013441299b9be61d3af9f216b1574cb8a25752a73c31a5dfc86"
+    },
+    {
+      "id": "output-2028-04-consensus",
+      "series": "output",
+      "period": "2028-04",
+      "value": "0.5",
+      "snapshotAt": "2028-05-11T15:00:00Z",
+      "availableAt": "2028-05-11T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-04-consensus"
+      },
+      "sha256": "a6569fd747a22a062fbf799607095c57a1871601583fcf4c4d688cf7fe5f95f3"
+    },
+    {
+      "id": "policy-2028-04-consensus",
+      "series": "policy",
+      "period": "2028-04",
+      "value": "2",
+      "snapshotAt": "2028-05-17T18:00:00Z",
+      "availableAt": "2028-05-17T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-04-consensus"
+      },
+      "sha256": "f558946d2b79f158225b1e37e8be5e826c99cbbbb55d3eba037afc9f9134829e"
+    },
+    {
+      "id": "inflation-2028-05-consensus",
+      "series": "inflation",
+      "period": "2028-05",
+      "value": "3",
+      "snapshotAt": "2028-06-09T13:30:00Z",
+      "availableAt": "2028-06-09T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-05-consensus"
+      },
+      "sha256": "66058ed816dfd487cb4dbc3004a5265f085855d6271e1210b038bd51f4919993"
+    },
+    {
+      "id": "employment-2028-05-consensus",
+      "series": "employment",
+      "period": "2028-05",
+      "value": "200",
+      "snapshotAt": "2028-06-04T08:30:00Z",
+      "availableAt": "2028-06-04T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-05-consensus"
+      },
+      "sha256": "76c3204a9bbc8665715be2ad6556c6add09f254340ce7c36b97a0a4e06e1eff4"
+    },
+    {
+      "id": "output-2028-05-consensus",
+      "series": "output",
+      "period": "2028-05",
+      "value": "0.5",
+      "snapshotAt": "2028-06-26T15:00:00Z",
+      "availableAt": "2028-06-26T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-05-consensus"
+      },
+      "sha256": "cbf96116ad184d22d181fe771f30707e37849222492be82c6d0799e99561e9af"
+    },
+    {
+      "id": "policy-2028-05-consensus",
+      "series": "policy",
+      "period": "2028-05",
+      "value": "2",
+      "snapshotAt": "2028-06-17T18:00:00Z",
+      "availableAt": "2028-06-17T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-05-consensus"
+      },
+      "sha256": "197c54ca86bb5b41d44895c298c5b3ee4c9886c5ff9c5664a97ccf12a38c4345"
+    },
+    {
+      "id": "inflation-2028-06-consensus",
+      "series": "inflation",
+      "period": "2028-06",
+      "value": "3",
+      "snapshotAt": "2028-07-09T13:30:00Z",
+      "availableAt": "2028-07-09T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-06-consensus"
+      },
+      "sha256": "7a55a9c7101d3f97cf99c74054294c3e45d03fc913579f18249340d405c084b2"
+    },
+    {
+      "id": "employment-2028-06-consensus",
+      "series": "employment",
+      "period": "2028-06",
+      "value": "200",
+      "snapshotAt": "2028-07-04T08:30:00Z",
+      "availableAt": "2028-07-04T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-06-consensus"
+      },
+      "sha256": "fd3ebb9d3cd1cba528915856419ee0685d55c658d9d51fedb4e42d4f2d686a81"
+    },
+    {
+      "id": "output-2028-06-consensus",
+      "series": "output",
+      "period": "2028-06",
+      "value": "0.5",
+      "snapshotAt": "2028-07-11T15:00:00Z",
+      "availableAt": "2028-07-11T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-06-consensus"
+      },
+      "sha256": "9d2d420337f91f162f3d9468078370ffedf7187a117b1aefa4f37610da207fa0"
+    },
+    {
+      "id": "policy-2028-06-consensus",
+      "series": "policy",
+      "period": "2028-06",
+      "value": "2",
+      "snapshotAt": "2028-07-17T18:00:00Z",
+      "availableAt": "2028-07-17T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-06-consensus"
+      },
+      "sha256": "d6fd826099e9296f76bad565bf9dc2430b45152a0cd75b2230ecc6a775f53b3e"
+    },
+    {
+      "id": "inflation-2028-07-consensus",
+      "series": "inflation",
+      "period": "2028-07",
+      "value": "3",
+      "snapshotAt": "2028-08-09T13:30:00Z",
+      "availableAt": "2028-08-09T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-07-consensus"
+      },
+      "sha256": "67cbdec66b3a232c8af1743a917946ea5fd59caece50800a7e1474b949749f76"
+    },
+    {
+      "id": "employment-2028-07-consensus",
+      "series": "employment",
+      "period": "2028-07",
+      "value": "200",
+      "snapshotAt": "2028-08-04T08:30:00Z",
+      "availableAt": "2028-08-04T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-07-consensus"
+      },
+      "sha256": "49c69edb0b83abbedc697db1842730fcfee3ed34aa39b327560b9bf30cc97b35"
+    },
+    {
+      "id": "output-2028-07-consensus",
+      "series": "output",
+      "period": "2028-07",
+      "value": "0.5",
+      "snapshotAt": "2028-08-11T15:00:00Z",
+      "availableAt": "2028-08-11T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-07-consensus"
+      },
+      "sha256": "b0cd548cc89fbed953908e66538bd7dcd913dfaa856c4bfc2984a7e5cbb3ade2"
+    },
+    {
+      "id": "policy-2028-07-consensus",
+      "series": "policy",
+      "period": "2028-07",
+      "value": "2",
+      "snapshotAt": "2028-08-17T18:00:00Z",
+      "availableAt": "2028-08-17T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-07-consensus"
+      },
+      "sha256": "c359a2d1d7fe8c1314cb1c0be4a1a9b09e193df995b73f251783df19b8e2f3ea"
+    },
+    {
+      "id": "inflation-2028-08-consensus",
+      "series": "inflation",
+      "period": "2028-08",
+      "value": "3",
+      "snapshotAt": "2028-09-09T13:30:00Z",
+      "availableAt": "2028-09-09T13:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/inflation-2028-08-consensus"
+      },
+      "sha256": "19166a8aaa0177aea3ccc5dd82b4861df35dfab087ccf8851adbc5456d2eb672"
+    },
+    {
+      "id": "employment-2028-08-consensus",
+      "series": "employment",
+      "period": "2028-08",
+      "value": "200",
+      "snapshotAt": "2028-09-04T08:30:00Z",
+      "availableAt": "2028-09-04T08:30:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/employment-2028-08-consensus"
+      },
+      "sha256": "4e7c2b22f590b5856fc1b8d672148851858294e0133030d88f0a8bbe8bc85c08"
+    },
+    {
+      "id": "output-2028-08-consensus",
+      "series": "output",
+      "period": "2028-08",
+      "value": "0.5",
+      "snapshotAt": "2028-09-11T15:00:00Z",
+      "availableAt": "2028-09-11T15:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/output-2028-08-consensus"
+      },
+      "sha256": "bd1347a65894a49c63e6f314a2be0df33720fb0b7f7c9c6f1df2368ebba4aac9"
+    },
+    {
+      "id": "policy-2028-08-consensus",
+      "series": "policy",
+      "period": "2028-08",
+      "value": "2",
+      "snapshotAt": "2028-09-17T18:00:00Z",
+      "availableAt": "2028-09-17T18:00:10Z",
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/policy-2028-08-consensus"
+      },
+      "sha256": "1149537bdbd5ff02777208180a4d323ac83fc940287e1535acd2f853d32df6e0"
+    }
+  ],
+  "events": [
+    {
+      "id": "2028-01-12",
+      "signalAt": "2028-01-12T12:00:00Z",
+      "tradeAt": "2028-01-14T12:00:00Z",
+      "returnEndAt": "2028-01-22T12:00:00Z",
+      "returnAvailableAt": "2028-01-22T12:00:10Z",
+      "fold": 0,
+      "regime": "expansion",
+      "forwardReturns": {
+        "usd": "0.01",
+        "rates": "-0.015",
+        "equity": "0.02",
+        "gold": "0.005"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-01-12"
+      },
+      "sha256": "8273671594ef624b144fe14e9fa1901fb924c5d6a323c29b594b687ea6947fae"
+    },
+    {
+      "id": "2028-01-24",
+      "signalAt": "2028-01-24T12:00:00Z",
+      "tradeAt": "2028-01-26T12:00:00Z",
+      "returnEndAt": "2028-02-03T12:00:00Z",
+      "returnAvailableAt": "2028-02-03T12:00:10Z",
+      "fold": 0,
+      "regime": "expansion",
+      "forwardReturns": {
+        "usd": "0.005",
+        "rates": "-0.005",
+        "equity": "0.015",
+        "gold": "-0.002"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-01-24"
+      },
+      "sha256": "32bea9b5b3375a66fb46d4ecd6539573ca38859eaf17664672a707c3cfbad465"
+    },
+    {
+      "id": "2028-02-12",
+      "signalAt": "2028-02-12T12:00:00Z",
+      "tradeAt": "2028-02-14T12:00:00Z",
+      "returnEndAt": "2028-02-22T12:00:00Z",
+      "returnAvailableAt": "2028-02-22T12:00:10Z",
+      "fold": 0,
+      "regime": "expansion",
+      "forwardReturns": {
+        "usd": "-0.01",
+        "rates": "0.01",
+        "equity": "-0.015",
+        "gold": "0.005"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-02-12"
+      },
+      "sha256": "fc71fd6f2af99f327af9e54dd28ccc947f22928132b0557c6003154015484f97"
+    },
+    {
+      "id": "2028-02-24",
+      "signalAt": "2028-02-24T12:00:00Z",
+      "tradeAt": "2028-02-26T12:00:00Z",
+      "returnEndAt": "2028-03-05T12:00:00Z",
+      "returnAvailableAt": "2028-03-05T12:00:10Z",
+      "fold": 0,
+      "regime": "expansion",
+      "forwardReturns": {
+        "usd": "0.008",
+        "rates": "-0.012",
+        "equity": "0.018",
+        "gold": "-0.005"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-02-24"
+      },
+      "sha256": "54def48a525995a2204cff7c63b51a1e48174611bb9fc7d78644cbdf4f16fe59"
+    },
+    {
+      "id": "2028-03-12",
+      "signalAt": "2028-03-12T12:00:00Z",
+      "tradeAt": "2028-03-14T12:00:00Z",
+      "returnEndAt": "2028-03-22T12:00:00Z",
+      "returnAvailableAt": "2028-03-22T12:00:10Z",
+      "fold": 0,
+      "regime": "expansion",
+      "forwardReturns": {
+        "usd": "0",
+        "rates": "0.005",
+        "equity": "-0.01",
+        "gold": "0.01"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-03-12"
+      },
+      "sha256": "ba808af73fc5cae5fb142de539adae3e9529112a905e5d11b845a392d087f715"
+    },
+    {
+      "id": "2028-03-24",
+      "signalAt": "2028-03-24T12:00:00Z",
+      "tradeAt": "2028-03-26T12:00:00Z",
+      "returnEndAt": "2028-04-03T12:00:00Z",
+      "returnAvailableAt": "2028-04-03T12:00:10Z",
+      "fold": 0,
+      "regime": "expansion",
+      "forwardReturns": {
+        "usd": "0.01",
+        "rates": "-0.02",
+        "equity": "0.02",
+        "gold": "0"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-03-24"
+      },
+      "sha256": "d221cae8202a169c39bb5306e6b07838e67d61052099b63b75a4903e058dd49f"
+    },
+    {
+      "id": "2028-04-12",
+      "signalAt": "2028-04-12T12:00:00Z",
+      "tradeAt": "2028-04-14T12:00:00Z",
+      "returnEndAt": "2028-04-22T12:00:00Z",
+      "returnAvailableAt": "2028-04-22T12:00:10Z",
+      "fold": 1,
+      "regime": "inflation_stress",
+      "forwardReturns": {
+        "usd": "-0.005",
+        "rates": "0.01",
+        "equity": "-0.02",
+        "gold": "0.015"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-04-12"
+      },
+      "sha256": "fed7e76ac586dc72ff402f1d72934671d732aeae0b34495d204cec624fda023f"
+    },
+    {
+      "id": "2028-04-24",
+      "signalAt": "2028-04-24T12:00:00Z",
+      "tradeAt": "2028-04-26T12:00:00Z",
+      "returnEndAt": "2028-05-04T12:00:00Z",
+      "returnAvailableAt": "2028-05-04T12:00:10Z",
+      "fold": 1,
+      "regime": "inflation_stress",
+      "forwardReturns": {
+        "usd": "0.02",
+        "rates": "-0.03",
+        "equity": "-0.04",
+        "gold": "0.025"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-04-24"
+      },
+      "sha256": "bb215c9e2c29a1bb623923a0f5112e85d0c3050eb23d555810f2e940b0c872fd"
+    },
+    {
+      "id": "2028-05-12",
+      "signalAt": "2028-05-12T12:00:00Z",
+      "tradeAt": "2028-05-14T12:00:00Z",
+      "returnEndAt": "2028-05-22T12:00:00Z",
+      "returnAvailableAt": "2028-05-22T12:00:10Z",
+      "fold": 1,
+      "regime": "inflation_stress",
+      "forwardReturns": {
+        "usd": "0.015",
+        "rates": "-0.01",
+        "equity": "-0.03",
+        "gold": "0.02"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-05-12"
+      },
+      "sha256": "162a27d3d103ccc26c840164b9ac4608ac0c479c023973c570d2a4ddc045f7ed"
+    },
+    {
+      "id": "2028-05-24",
+      "signalAt": "2028-05-24T12:00:00Z",
+      "tradeAt": "2028-05-26T12:00:00Z",
+      "returnEndAt": "2028-06-03T12:00:00Z",
+      "returnAvailableAt": "2028-06-03T12:00:10Z",
+      "fold": 1,
+      "regime": "inflation_stress",
+      "forwardReturns": {
+        "usd": "-0.02",
+        "rates": "0.025",
+        "equity": "0.01",
+        "gold": "-0.015"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-05-24"
+      },
+      "sha256": "c963be5ae9dae89682af4d62b885e67433d8b8bc66c897afdee61c838a885370"
+    },
+    {
+      "id": "2028-06-12",
+      "signalAt": "2028-06-12T12:00:00Z",
+      "tradeAt": "2028-06-14T12:00:00Z",
+      "returnEndAt": "2028-06-22T12:00:00Z",
+      "returnAvailableAt": "2028-06-22T12:00:10Z",
+      "fold": 1,
+      "regime": "inflation_stress",
+      "forwardReturns": {
+        "usd": "0.01",
+        "rates": "-0.005",
+        "equity": "-0.015",
+        "gold": "0.03"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-06-12"
+      },
+      "sha256": "13f4c8c676b270e7fb73f7f0722c34ca2df71700bc68462c35580bf2a5912ce1"
+    },
+    {
+      "id": "2028-06-24",
+      "signalAt": "2028-06-24T12:00:00Z",
+      "tradeAt": "2028-06-26T12:00:00Z",
+      "returnEndAt": "2028-07-04T12:00:00Z",
+      "returnAvailableAt": "2028-07-04T12:00:10Z",
+      "fold": 1,
+      "regime": "inflation_stress",
+      "forwardReturns": {
+        "usd": "-0.015",
+        "rates": "0.02",
+        "equity": "0.02",
+        "gold": "-0.01"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-06-24"
+      },
+      "sha256": "5395473345b7361326dc9827bcd992639ccd77ec477a64f3c4a4954c135219e3"
+    },
+    {
+      "id": "2028-07-12",
+      "signalAt": "2028-07-12T12:00:00Z",
+      "tradeAt": "2028-07-14T12:00:00Z",
+      "returnEndAt": "2028-07-22T12:00:00Z",
+      "returnAvailableAt": "2028-07-22T12:00:10Z",
+      "fold": 2,
+      "regime": "reversal",
+      "forwardReturns": {
+        "usd": "-0.02",
+        "rates": "0.025",
+        "equity": "0.03",
+        "gold": "0.01"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-07-12"
+      },
+      "sha256": "3dc7d5ad9e2c8152a96c4f727ca1858ced0d9548a6e43216e99040181734836b"
+    },
+    {
+      "id": "2028-07-24",
+      "signalAt": "2028-07-24T12:00:00Z",
+      "tradeAt": "2028-07-26T12:00:00Z",
+      "returnEndAt": "2028-08-03T12:00:00Z",
+      "returnAvailableAt": "2028-08-03T12:00:10Z",
+      "fold": 2,
+      "regime": "reversal",
+      "forwardReturns": {
+        "usd": "0.015",
+        "rates": "-0.02",
+        "equity": "-0.025",
+        "gold": "0.005"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-07-24"
+      },
+      "sha256": "32df1d67f6882add9aac3ddf68c66ae6ec5c220bdff9b3d9d97289948c07667b"
+    },
+    {
+      "id": "2028-08-12",
+      "signalAt": "2028-08-12T12:00:00Z",
+      "tradeAt": "2028-08-14T12:00:00Z",
+      "returnEndAt": "2028-08-22T12:00:00Z",
+      "returnAvailableAt": "2028-08-22T12:00:10Z",
+      "fold": 2,
+      "regime": "reversal",
+      "forwardReturns": {
+        "usd": "0.005",
+        "rates": "0.01",
+        "equity": "-0.015",
+        "gold": "-0.005"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-08-12"
+      },
+      "sha256": "d7306e8ea66794aa5e3f3213f72055ad861c52493f2f4876e244d4708b5df6a1"
+    },
+    {
+      "id": "2028-08-24",
+      "signalAt": "2028-08-24T12:00:00Z",
+      "tradeAt": "2028-08-26T12:00:00Z",
+      "returnEndAt": "2028-09-03T12:00:00Z",
+      "returnAvailableAt": "2028-09-03T12:00:10Z",
+      "fold": 2,
+      "regime": "reversal",
+      "forwardReturns": {
+        "usd": "-0.01",
+        "rates": "0.015",
+        "equity": "0.02",
+        "gold": "0.01"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-08-24"
+      },
+      "sha256": "5eddeef443245cc56c506f4ea31df050e528e0360ba6880c449fd3fad9253686"
+    },
+    {
+      "id": "2028-09-12",
+      "signalAt": "2028-09-12T12:00:00Z",
+      "tradeAt": "2028-09-14T12:00:00Z",
+      "returnEndAt": "2028-09-22T12:00:00Z",
+      "returnAvailableAt": "2028-09-22T12:00:10Z",
+      "fold": 2,
+      "regime": "reversal",
+      "forwardReturns": {
+        "usd": "0.02",
+        "rates": "-0.025",
+        "equity": "-0.03",
+        "gold": "0.015"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-09-12"
+      },
+      "sha256": "e49b9860859c9ee10d1a4c834c5e7b335cc33bf684bdf498cb51f6a3cc0e5a8a"
+    },
+    {
+      "id": "2028-09-24",
+      "signalAt": "2028-09-24T12:00:00Z",
+      "tradeAt": "2028-09-26T12:00:00Z",
+      "returnEndAt": "2028-10-04T12:00:00Z",
+      "returnAvailableAt": "2028-10-04T12:00:10Z",
+      "fold": 2,
+      "regime": "reversal",
+      "forwardReturns": {
+        "usd": "-0.015",
+        "rates": "0.02",
+        "equity": "0.025",
+        "gold": "-0.01"
+      },
+      "source": {
+        "datasetVersion": "synthetic-macro-calendar-1.0.0",
+        "uri": "fixture://gfm55-release-replay-v1/2028-09-24"
+      },
+      "sha256": "78e78635e886b26f2da57ad6e9d5edf18a072e1027cc4178ec846fed0582ad61"
+    }
+  ],
+  "policy": {
+    "tradeLagDays": 2,
+    "maxStalenessDays": 40,
+    "positionScale": "0.15",
+    "maxGrossPosition": "1",
+    "costPerUnitTurnover": "0.001"
+  },
+  "baselines": {
+    "unchangedExposure": {
+      "usd": "0.25",
+      "rates": "0.25",
+      "equity": "0.25",
+      "gold": "0.25"
+    },
+    "simpleSurpriseSeries": "inflation"
+  },
+  "manualFirstEvent": {
+    "coverage": "0.5",
+    "positions": {
+      "usd": "0.225",
+      "rates": "-0.225",
+      "equity": "0.075",
+      "gold": "0.0375"
+    },
+    "grossReturn": "0.0073125",
+    "turnover": "0.5625",
+    "cost": "0.0005625",
+    "netReturn": "0.00675",
+    "themeAttribution": {
+      "growth": "0.0046875",
+      "inflation": "0.002625",
+      "policy": "0"
+    },
+    "informationCoefficient": "0.8"
+  }
+}

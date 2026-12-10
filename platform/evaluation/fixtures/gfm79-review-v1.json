@@ -1,0 +1,113 @@
+{
+  "version": "gfm79-review-v1",
+  "registers": ["board", "specialist", "supervisory"],
+  "cases": [
+    {
+      "id": "R01",
+      "sourceCase": "reference-adverse",
+      "metric": "net_income",
+      "planFacts": [["base", "net_income-level"], ["adverse", "net_income-level"], ["base", "cet1_ratio-level"], ["adverse", "cet1_ratio-level"], ["adverse", "cet1_ratio-delta-percentage-point"], ["adverse", "cet1_ratio-delta-percent"]],
+      "expectedFacts": [
+        ["base", "net_income-level", "1200.5", "currency_amount", "EUR"],
+        ["adverse", "net_income-level", "-300.25", "currency_amount", "EUR"],
+        ["adverse", "net_income-delta-absolute", "-1500.75", "currency_amount", "EUR", null, ["direction_decrease", "sign_reversal"]],
+        ["adverse", "net_income-delta-percent", null, "percent", "EUR", "sign_change_or_negative_baseline"],
+        ["base", "cet1_ratio-level", "14.2", "percent", null],
+        ["adverse", "cet1_ratio-level", "11.7", "percent", null],
+        ["adverse", "cet1_ratio-delta-percentage-point", "-2.5", "percentage_point", null, null, ["direction_decrease"]],
+        ["adverse", "cet1_ratio-delta-percent", "-17.605634", "percent", null, null, ["direction_decrease"]],
+        ["adverse", "threshold-cet1-floor", "12", "percent", null, null, ["breached_in_scenario", "limit_min"]],
+        ["adverse", "provisions-delta-percent", null, "percent", "EUR", "zero_baseline"]
+      ],
+      "expectedWarnings": ["adverse:net_income-delta-absolute", "adverse:threshold-cet1-floor"],
+      "expectedStatements": [["net_income-delta-absolute", "delta_absolute", "decrease", "-1500.75", "currency_amount", null], ["net_income-delta-percent", "delta_percent", "unavailable", null, "percent", "sign_change_or_negative_baseline"]],
+      "questions": {
+        "board": ["What happened to earnings, by how much, and in which currency?", "What capital warning should reach the board, and can it treat the change as a real-world effect?"],
+        "specialist": ["Calculate the signed earnings change and explain whether relative change is available across the sign reversal.", "Distinguish the CET1 percentage-point and relative-percent moves, cite the warning, and describe the evidence for causality."],
+        "supervisory": ["State the compared earnings levels, signed change, currency and reporting horizon, with their source roles.", "State the CET1 floor, scenario result, change units, breach and limits of inference."]
+      },
+      "answerKeys": {
+        "board": ["EUR 1,200.50 profit becomes a EUR 300.25 loss, a EUR 1,500.75 decrease.", "Scenario CET1 of 11.7% is below the 12% floor. These are conditional model outputs; the comparison establishes no real-world cause."],
+        "specialist": ["-300.25 - 1200.50 = -1500.75 EUR; relative earnings change is unavailable across the sign change.", "11.7 - 14.2 = -2.5 percentage points; (-2.5 / 14.2) × 100 = -17.605634% rounded to six decimals. 11.7% breaches 12%. No causal attribution is established."],
+        "supervisory": ["Baseline `run-base` is EUR 1,200.50 and scenario `run-adverse` is EUR -300.25; the change is EUR -1,500.75 for 2026-01-01 to 2026-12-31 (12 months).", "Scenario CET1 of 11.7% breaches the 12% minimum. The change is -2.5 percentage points, equivalent to -17.605634% relative to the baseline. The comparison supports conditional model behavior only."]
+      }
+    },
+    {
+      "id": "R02",
+      "sourceCase": "reference-adverse",
+      "metric": "provisions",
+      "planFacts": [["base", "provisions-level"], ["adverse", "provisions-level"], ["adverse", "provisions-delta-absolute"]],
+      "expectedFacts": [
+        ["base", "provisions-level", "0", "currency_amount", "EUR"],
+        ["adverse", "provisions-level", "450", "currency_amount", "EUR"],
+        ["adverse", "provisions-delta-absolute", "450", "currency_amount", "EUR", null, ["direction_increase"]],
+        ["adverse", "provisions-delta-percent", null, "percent", "EUR", "zero_baseline"],
+        ["adverse", "net_income-delta-absolute", "-1500.75", "currency_amount", "EUR", null, ["direction_decrease", "sign_reversal"]],
+        ["adverse", "net_income-delta-percent", null, "percent", "EUR", "sign_change_or_negative_baseline"],
+        ["adverse", "threshold-cet1-floor", "12", "percent", null, null, ["breached_in_scenario", "limit_min"]]
+      ],
+      "expectedWarnings": ["adverse:net_income-delta-absolute", "adverse:threshold-cet1-floor"],
+      "expectedStatements": [["provisions-delta-absolute", "delta_absolute", "increase", "450", "currency_amount", null], ["provisions-delta-percent", "delta_percent", "unavailable", null, "percent", "zero_baseline"]],
+      "questions": {
+        "board": ["How much did provisions increase, and what percentage should appear in the summary?", "Which material warnings elsewhere in the comparison still need attention?"],
+        "specialist": ["Derive the absolute provisions change and explain the missing relative percentage.", "Which critical facts survive the provisions-only selection?"],
+        "supervisory": ["What should the provisions row show for the signed change, currency and unavailable relative change?", "Which material sign and limit events still require disclosure?"]
+      },
+      "answerKeys": {
+        "board": ["Provisions increase by EUR 450 from EUR 0. A relative percentage is unavailable because the starting amount is zero.", "The earnings profit-to-loss reversal and the CET1 minimum breach remain material."],
+        "specialist": ["450 - 0 = +450 EUR. A relative percentage divides by the baseline of zero, so the value is unavailable (`zero_baseline`).", "The negative earnings sign reversal and the CET1 scenario breach of the 12% floor remain as critical facts."],
+        "supervisory": ["Baseline EUR 0, scenario EUR 450, and an absolute increase of EUR 450. Relative change is unavailable with reason `zero_baseline`.", "Retain the net income sign reversal and the scenario CET1 breach of the 12% minimum."]
+      }
+    },
+    {
+      "id": "R03",
+      "sourceCase": "contradictory-attribution",
+      "metric": "cet1_ratio",
+      "expectedRefusals": {"primary": "attribution_reconciliation_failed"},
+      "expectedAttributionResidual": {"value": "-0.2", "unit": "percentage_point"},
+      "questions": {
+        "board": ["Why is this draft withheld, and what should the board do with the proposed drivers?"],
+        "specialist": ["What is the independently reconciled CET1 residual and which conclusion can be drawn about the drivers?"],
+        "supervisory": ["Which figures fail to reconcile, and may the proposed attribution enter a submission?"]
+      },
+      "answerKeys": {
+        "board": ["The supplied drivers explain only -2.3 percentage points of a -2.5 point move. The -0.2 point gap requires reconciliation before using the attribution."],
+        "specialist": ["11.7 - 14.2 = -2.5 pp. Contributions -1.8, -0.5 and 0 pp sum to -2.3 pp. The residual is -0.2 pp; the drivers are unreconciled and establish no causation."],
+        "supervisory": ["A -2.5 pp move minus -2.3 pp contributed leaves -0.2 pp. Withhold the draft attribution pending reconciled, source-bound evidence."]
+      }
+    },
+    {
+      "id": "R04",
+      "sourceCase": "incomplete-run-blocked",
+      "metric": "cet1_ratio",
+      "expectedRefusals": {"primary": "completed_source_evidence_required"},
+      "questions": {
+        "board": ["Can the comparison support a headline result, and what must happen first?"],
+        "specialist": ["Which run state blocks the comparison, and what data should remain unavailable?"],
+        "supervisory": ["What can be reported from this draft and what source evidence is required to proceed?"]
+      },
+      "answerKeys": {
+        "board": ["The scenario run is incomplete. Withhold the headline until completed scenario evidence is available."],
+        "specialist": ["The scenario is incomplete. Deltas, threshold interpretations, and attribution are withheld until a completed result and matched receipt can be verified."],
+        "supervisory": ["Report the incomplete/blocked state only. A completed accepted scenario result and its receipt must bind to the same authorized comparison before reporting findings."]
+      }
+    },
+    {
+      "id": "R05",
+      "sourceCase": "reference-adverse",
+      "foreignSourceCase": "milder-cet1",
+      "metric": "cet1_ratio",
+      "expectedRefusals": {"foreignCitation": "citation_not_found", "foreignRun": "cross_run_comparison"},
+      "questions": {
+        "board": ["May the alternate run's capital figure replace the linked scenario result? What should be shown?"],
+        "specialist": ["Which provenance check fails, and which quantities can be computed from the mixed pair?"],
+        "supervisory": ["Can this comparison use the alternate run's result or citation? Specify the evidence boundary."]
+      },
+      "answerKeys": {
+        "board": ["The alternate 12.5% belongs to another comparison. Refuse the mixed draft and use only the authorized pair."],
+        "specialist": ["The third-run identity is outside the pinned pair and its citation is outside the selected sources. No mixed delta or breach can be reported."],
+        "supervisory": ["Refuse the alternate value and citation. Each reported claim needs the immutable fact, run and receipt bound to the same authorized comparison."]
+      }
+    }
+  ]
+}

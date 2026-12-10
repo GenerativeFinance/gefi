@@ -1,0 +1,51 @@
+{
+  "studyId": "GF-M60-FIXED-INCOME-PAPER-STRESS-V1",
+  "attemptId": "fixed-income-stress-001",
+  "dataClass": "public_synthetic_hand_constructed",
+  "split": "Seven registered paper paths. No fitting, statistical holdout or empirical execution evidence. Preserve the #389 and #730 references and receipts without replacing them.",
+  "informationCutoff": "Entry starts on the pinned example settlement date. Each funding rate applies only after its declared mark time, over the next (previous, current] ACT/360 interval. A withdrawal stops the financed path at its recorded mark. Quotes and funding are scenario assumptions.",
+  "producer": {
+    "version": "fixed-income-arb-1.0.0",
+    "declarationPr": 730,
+    "declarationHead": "2fef6a805ea18e43814181f0db9a089ee23f9196",
+    "declarationSha256": "f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6",
+    "workedExampleSha256": "9e047fad860b7cd8bb34bef3fb82814bdd6c9d70d83b0830bbb1bc71d130a3bc",
+    "decimalReferenceSha256": "cb8c4a7cbe7c65ebe69928dd4dfe7717e8661535f1808c71f184484bf528bf19",
+    "filesSha256": {
+      "fixed_income_arb.py": "be96cc8151ebf5951fb79c577fcbaa2d5cc1973e2d56fb809138e3c39e479f03",
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+    },
+    "legacyInputsSha256": "1df66f4cfe1aeb5dd60f16bc21f04fea8ff6b4ba434a1e83a95e16661b316bec",
+    "legacyObservedSha256": "e4a5228b05799e97f0628be63012d404093b2770ede127e9336bce29ae7e4b2a"
+  },
+  "baseline": {
+    "control": "Use the pinned #730 bonds, settlement, face, hedge lot, entry yield, repo, haircut and spread target. Replace its paths with the declared marks. The coupon-window control keeps yields, rates, haircuts and the example's 1/1 bps entry/exit costs. Compare other paths against the same calendar and hold the initial hedge fixed.",
+    "oracle": "Use the pinned independent #730 60-digit Decimal implementation for dirty and clean marks, symmetric-bump DV01, half-even hedge lots, financing, costs, margin and P&L. Verify exact coupon accrual and cash-flow dates against the hand calendar in this protocol. Floating bounds are absolute 1e-10 for per-100 prices and DV01, 1e-3 for unrounded hedge face and 1e-6 for other amounts; discrete values and rational accrual match exactly."
+  },
+  "markDates": ["2026-04-01", "2026-08-14", "2026-08-15", "2026-08-17"],
+  "handCalendar": {
+    "entryAccrualFractions": {"long": "17/180", "short": "107/181"},
+    "couponDates": {"long": "2026-08-15", "short": "2026-05-15"},
+    "couponWindowLongAccruedPer100": {"2026-08-14": "179/80", "2026-08-15": "0", "2026-08-17": "1/40"}
+  },
+  "metrics": {
+    "reconciliation": "Independently audit accrued interest, clean/dirty prices, coupon cash signs and dates, repo and reverse repo interval cash, marked price change, and fixed hedge in face units and currency per bp. Mark-to-mid drawdown starts at zero before entry costs.",
+    "financingAndMargin": "Use entry long dirty value times one minus entry haircut as repo principal and entry short dirty value as reverse-repo principal. Changing haircut affects margin demand only. Margin call is relative to opening margin, not booked as P&L.",
+    "exitAndReturn": "Paper net is dirty mark change plus coupon cash and financing less entry and exit costs, divided by gross opening dirty market value for return. Availability is independent of convergence. If financing is withdrawn or an exit quote is absent, retain mark/coupon/margin/non-convergence diagnostics, leave exit cost, net outcome and net return null, and omit any producer-only hypothetical liquidation value."
+  },
+  "criteria": {"scenarios": 7, "auditedMarks": 26, "couponCashFlows": 13, "auditMismatches": 0, "nonConverged": 6, "unavailableNet": 2, "couponResetChecked": 1, "executionCostIsolated": 1, "fundingTimingChecked": 1, "curveTwistWidened": 1},
+  "computeBounds": {"wallSeconds": 20, "paths": 7, "marksPerPathMax": 4, "network": "none"},
+  "unmeasured": ["empirical convergence and executable returns", "funding commitment, margin capacity or forced liquidation", "credit, curve and instrument risks beyond the two declared bonds"],
+  "scenarios": [
+    {"id": "coupon-window"},
+    {"id": "converged-control", "marks": {"2026-08-17": {"longYield": "0.0451"}}},
+    {"id": "curve-twist", "marks": {"2026-08-15": {"longYield": "0.047", "shortYield": "0.0445"}, "2026-08-17": {"longYield": "0.048", "shortYield": "0.044"}}},
+    {"id": "wide-execution-spread", "costs": {"entryBpsOfPrice": "6", "exitBpsOfPrice": "14"}},
+    {"id": "funding-spike", "fundingFromFirstMark": {"repoRate": "0.09", "reverseRepoRate": "0.025", "longHaircut": "0.08", "shortHaircut": "0.05"}},
+    {"id": "funding-withdrawn", "reuseMarksFrom": "funding-spike", "stopAt": "2026-08-14", "unavailableExit": "repo_withdrawn_no_replacement_or_exit_quote"},
+    {"id": "curve-twist-no-exit", "reuseMarksFrom": "curve-twist", "unavailableExit": "no_executable_exit_quote"}
+  ]
+}

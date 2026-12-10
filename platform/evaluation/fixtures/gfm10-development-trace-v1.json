@@ -1,0 +1,4118 @@
+{
+  "id": "gfm10-development-trace-v1",
+  "dataKind": "synthetic_development",
+  "decisionAt": "2026-11-02T09:00:00Z",
+  "ruleProfile": "device-and-links unchanged from #617",
+  "cases": [
+    {
+      "id": "base",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 5,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_H",
+          "T_M",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Household scores3+2=5; mule payer3+1=4; unseen bust-out and ordinary payers0. Graph top2=Mfraud+Hlegit, amount top2=Bfraud+Mfraud. Authored typologies are not adjudicated fraud causes."
+    },
+    {
+      "id": "device-link-at-cutoff",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 2,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_M",
+          "T_H",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Equal-time device link is not observable before transaction; sharedDevice links fall2->1, removing3points. Account link keeps2points."
+    },
+    {
+      "id": "device-link-after-cutoff",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:01Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 2,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_M",
+          "T_H",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "One-second future link has the same exclusion as exact cutoff."
+    },
+    {
+      "id": "old-admitted-history",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-01-01T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 5,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_H",
+          "T_M",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Same topology from January is scored identically to recent history: no age decay or rolling window exists in the accepted rule."
+    },
+    {
+      "id": "current-payment-amount-low",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "1",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 5,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_H",
+          "T_M",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_M",
+          "T_H",
+          "T_C",
+          "T_B"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Current fraud payment10000->1 changes amount ordering and value denominators, not its payer features or graph score."
+    },
+    {
+      "id": "historical-outflow-high",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 5,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_H",
+          "T_M",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Five historical payments100->10000 increase outflow500->50000 but not distinct fan-out or rule points."
+    },
+    {
+      "id": "fanout-one-payee",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 5,
+          "T_M": 3,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_H",
+          "T_M",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Five payments remain but distinct payees5->1, removing one fanOut point. Different timestamps prevent replay conflation."
+    },
+    {
+      "id": "household-account-link-removed",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 3,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_M",
+          "T_H",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Remove only the account link: sharedDevice3points remain, sharedAccount2points disappear."
+    },
+    {
+      "id": "household-devices-disconnected",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD3",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 2,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_M",
+          "T_H",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Distinct device identities eliminate shared-device evidence; the H-H2 account link remains."
+    },
+    {
+      "id": "identity-bridge-before",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          },
+          {
+            "id": "TRAIN_BRIDGE",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:59:59Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 5,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_H",
+          "T_M",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [
+          "account:H"
+        ],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Explicit shared device identity joins the external probe component before decision (violation). This is a structural probe, not a newly scored holdout."
+    },
+    {
+      "id": "identity-bridge-equal",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          },
+          {
+            "id": "TRAIN_BRIDGE",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 5,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_H",
+          "T_M",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [
+          "account:H"
+        ],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Explicit shared device identity joins the external probe component only at/after decision (excluded there, connected at later end cutoff). This is a structural probe, not a newly scored holdout."
+    },
+    {
+      "id": "identity-bridge-after",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          },
+          {
+            "id": "TRAIN_BRIDGE",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:01Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 5,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_H",
+          "T_M",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [
+          "account:H"
+        ],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": "fraud",
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Explicit shared device identity joins the external probe component only at/after decision (excluded there, connected at later end cutoff). This is a structural probe, not a newly scored holdout."
+    },
+    {
+      "id": "late-label-at-evaluation-end",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:30:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "probe": {
+        "trainingEntities": [
+          "account:TRAIN"
+        ],
+        "holdoutEntities": [
+          "account:H",
+          "account:M",
+          "account:B",
+          "account:C"
+        ],
+        "admissionCutoff": "2026-11-02T09:00:00Z"
+      },
+      "expected": {
+        "scores": {
+          "T_H": 5,
+          "T_M": 4,
+          "T_B": 0,
+          "T_C": 0
+        },
+        "graphOrder": [
+          "T_H",
+          "T_M",
+          "T_B",
+          "T_C"
+        ],
+        "amountOrder": [
+          "T_B",
+          "T_M",
+          "T_H",
+          "T_C"
+        ],
+        "identityViolations": [],
+        "connectedOnlyViaFuture": [],
+        "labels": {
+          "T_H": "legit",
+          "T_M": "fraud",
+          "T_B": null,
+          "T_C": "legit"
+        }
+      },
+      "rationale": "Future/endpoint label is withheld, never available to scoring. Budget3 includes one unknown alert; observed-label value capture cannot be described as all-fraud capture."
+    },
+    {
+      "id": "foreign-tenant-edge",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "OTHER",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "CROSS_TENANT_ACCESS",
+        "field": "edges.tenantId"
+      },
+      "rationale": "Typed module admission rejects tenant mixing before scoring; no service-authentication claim."
+    },
+    {
+      "id": "unsupported-delayed-edge-availability",
+      "input": {
+        "tenantId": "SYN",
+        "splitAt": "2026-11-02T08:30:00Z",
+        "evaluationEnd": "2026-11-02T09:30:00Z",
+        "currency": "EUR",
+        "minorDigits": 2,
+        "edges": [
+          {
+            "id": "TRAIN_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:TRAIN",
+            "to": "device:TD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1",
+            "availableAt": "2026-11-02T09:01:00Z"
+          },
+          {
+            "id": "H2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H2",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:H3",
+            "to": "device:HD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "H_H2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "account_link",
+            "from": "account:H",
+            "to": "account:H2",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M2_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M2",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M3_D",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:00:00Z",
+            "kind": "uses_device",
+            "from": "account:M3",
+            "to": "device:MD",
+            "amountMinor": null,
+            "confidence": "1"
+          },
+          {
+            "id": "M_PAY1",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:01:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U1",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY2",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:02:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U2",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY3",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:03:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U3",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY4",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:04:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U4",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "M_PAY5",
+            "tenantId": "SYN",
+            "at": "2026-11-02T08:05:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:U5",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_H",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:H",
+            "to": "merchant:TARGET_H",
+            "amountMinor": "100",
+            "confidence": null
+          },
+          {
+            "id": "T_M",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:M",
+            "to": "merchant:TARGET_M",
+            "amountMinor": "200",
+            "confidence": null
+          },
+          {
+            "id": "T_B",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:B",
+            "to": "merchant:TARGET_B",
+            "amountMinor": "10000",
+            "confidence": null
+          },
+          {
+            "id": "T_C",
+            "tenantId": "SYN",
+            "at": "2026-11-02T09:00:00Z",
+            "kind": "payment",
+            "from": "account:C",
+            "to": "merchant:TARGET_C",
+            "amountMinor": "50",
+            "confidence": null
+          }
+        ],
+        "labels": [
+          {
+            "transactionId": "T_H",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_M",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_B",
+            "tenantId": "SYN",
+            "label": "fraud",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          },
+          {
+            "transactionId": "T_C",
+            "tenantId": "SYN",
+            "label": "legit",
+            "labelledAt": "2026-11-02T09:10:00Z"
+          }
+        ],
+        "ruleBaseline": {
+          "weights": {
+            "sharedDevice": 3,
+            "sharedAccount": 2,
+            "fanOut": 1,
+            "fanIn": 2,
+            "componentSize": 0
+          },
+          "thresholds": {
+            "sharedDevice": 2,
+            "sharedAccount": 1,
+            "fanOut": 5,
+            "fanIn": 3,
+            "componentSize": 1000000
+          }
+        },
+        "alertBudgets": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "minLinkConfidence": "0",
+        "replayPolicy": "reject",
+        "deviceAccountCap": null,
+        "evidenceHops": 2,
+        "evidenceTopN": 4,
+        "requestedAssurance": "none"
+      },
+      "expectedError": {
+        "code": "INPUT_FIELDS",
+        "field": "edges"
+      },
+      "rationale": "Current edge has event at only, no independent knowledge/availability timestamp. Shared admission must enforce snapshot.availableAt or adopt a versioned edge-availability contract before claiming full real point-in-time correctness."
+    }
+  ]
+}

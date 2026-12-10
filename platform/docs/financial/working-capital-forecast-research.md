@@ -14,6 +14,24 @@ GF-M49 is intended to answer two treasury questions. How much operating cash wil
 
 The scheduler applies an entity's historical median lateness to contractual due dates. If the resulting date has passed, it leaves the item unresolved. In the synthetic holdout, that affected 23.7% of open receivables and 11.0% of open payables by value. The largest misses occurred when overdue supplier bills settled after a disruption ended. Their absence from the forecast made the minimum cumulative cash balance too optimistic. Evaluate the cumulative cash path alongside its components. The [deterministic handoff](../../packages/calc/WORKING-CAPITAL-HANDOFF.md) defines the current numerical contract. The methods below are proposed research.
 
+## Overdue settlement candidate
+
+The [development diagnosis](https://github.com/GenerativeFinance/gefi/pull/798) traced its largest miss to bills that remained in ageing while the schedule omitted their cash payments. [`working-capital-overdue-0.1.0`](../../services/quant-engine/gefi_quant/working_capital_overdue.py) is a separate research entry point over the existing schedule. It applies to open items whose due-date-plus-delay estimate already elapsed. Each call covers one ledger snapshot, currency and stream over a half-open horizon of up to 91 days. Values are exact minor-unit strings and dates are ISO calendar dates. The existing 10,000-item bound applies.
+
+Supply one current estimate per item ID from the opening snapshot. Receivables accept a `payment_promise` and payables accept an `approved_payment_run`. Each estimate carries `sourceRevision`, `snapshotVersion`, `availableDate`, `expectedSettlementDate`, `coveredMinor`, and `currency`. `availableDate` is the first calendar date at whose opening cutoff the downstream source had the revision. The caller must materialize the correct as-of vintage and remove expired approvals, withdrawn promises and revisions unavailable at that opening cutoff. The candidate checks the supplied date and references, source kind, exact currency, and full open amount before using the estimate. It schedules in-horizon estimates and puts estimates on or after the exclusive end in `deferred`. The output retains the baseline status and baseline assumed date alongside accepted source evidence. `collectionDate` is the inherited schedule field for the dated cash movement in either stream.
+
+Abstention leaves the full amount in `overdue_unresolved` and assigns an explicit `timingBasis` for absent, incomplete, invalid, late, elapsed, or incompatible evidence. A missing contractual due date remains `missing_due_date`. Amounts excluded from the dated schedule can still affect funding needs. The method assumes the full eligible amount moves on one date and has no partial-settlement, uncertainty, or source-authentication model. Its current use is limited to development with permitted snapshots.
+
+The [independent development checks](../../services/quant-engine/tests/test_working_capital_overdue.py) include a two-week cash case with opening cash of 1,000 minor units, a 2,000 receipt in week one and a 6,000 payment in week two. The resulting closes are 3,000 and −3,000. The tests also check exact wide amounts, the exclusive horizon end and a later revision that is unusable at the earlier cutoff. Run from `platform/`:
+
+```sh
+PYTHONPATH=services/quant-engine python3 -m unittest discover -s services/quant-engine/tests -p 'test_working_capital*.py'
+```
+
+Candidate accuracy remains `not_run`. The retained synthetic generator records issue dates, due dates, amounts and actual paid dates. It has no versioned promises or approved payment runs observable at the forecast origin. A fresh evaluation needs an authorized and disjoint population with open snapshots, independently captured point-in-time estimate revisions (including missing, cancelled and revised estimates), and separately observed matured settlement outcomes. Freeze the candidate, contractual due-date comparator, rolling-origin split, and cash-gap and breach thresholds before accessing that holdout. The original failed GF-M49-FA attempt and the accounting study retain their evidence identities. Authorized execution, shared attempt admission and workspace availability for the candidate remain open.
+
+The [registration readiness report and checks](../../evaluation/GFM49-OVERDUE-READINESS.md) document the as-of source boundaries, missing dated records, and scope needed for a fresh evaluation.
+
 ## Accounting and cash definitions
 
 Use the same period, entity, currency and population for each ratio's numerator and denominator. Use actual calendar days in the period, represented by `d`. The current GeFi convention uses the arithmetic mean of opening and closing balances. If a future reporting view uses daily average balances to reduce month-end distortion, identify that convention in its output.
