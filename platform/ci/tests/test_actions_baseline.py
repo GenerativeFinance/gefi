@@ -126,6 +126,21 @@ class AllocationTests(unittest.TestCase):
         self.assertEqual((row["job_min"], row["allocation_unknown_jobs"], row["unallocated_jobs"]), (5.0, 1, 0))
         self.assertIn("unknown (1 jobs)", baseline.render({"platform-ci.yml": {"push": row}}))
 
+    def test_a_rerun_is_counted_at_its_latest_attempt_and_says_so(self):
+        # Session 03's review of #1180: jobs are read with filter=latest, so an earlier attempt's allocated minutes are
+        # not in job-min. The row counts such runs and the table names them instead of implying full coverage.
+        first = dict(ALLOCATION["cancelled-run"][0], run_attempt=1)
+        rerun = dict(first, id=first["id"] + 1, run_attempt=2)
+        row = baseline.summarize([first, rerun])
+        self.assertEqual((row["rerun_runs"], row["attempt_unknown_runs"]), (1, 0))
+        self.assertEqual(row["job_min"], round(2 * 79 / 60, 1))  # the latest attempt's jobs only, once per run
+        self.assertIn("platform-ci.yml push: 1 re-run runs; their figures cover the latest attempt only.",
+                      baseline.render({"platform-ci.yml": {"push": row}}))
+        clean = baseline.summarize([first])
+        self.assertEqual(clean["rerun_runs"], 0)
+        self.assertNotIn("re-run", baseline.render({"platform-ci.yml": {"push": clean}}))
+        self.assertEqual(baseline.summarize(ALLOCATION["legacy"])["attempt_unknown_runs"], len(ALLOCATION["legacy"]))
+
     def test_fetch_keeps_the_runner_fields(self):
         api_jobs = [{"id": 1, "name": "Platform / Rust", "conclusion": "cancelled", "created_at": "2026-12-09T12:18:35Z",
                      "started_at": "2026-12-09T12:18:35Z", "completed_at": "2026-12-09T12:18:47Z", "runner_id": 0, "runner_name": "",

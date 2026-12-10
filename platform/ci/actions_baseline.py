@@ -15,6 +15,10 @@ latest-attempt jobs, and reports, in minutes:
   column), failure in such a run (`required_failure_n`, a failed assertion), and Required in a cancelled run
   (`required_in_cancelled_runs`, which reports failure because of the cancellation, not an assertion).
 
+Jobs are read with `filter=latest`, so a re-run run's job-min, queue and to-Required figures cover only its
+latest attempt; earlier attempts' runner time is not counted. `rerun_runs` counts such runs (`run_attempt` > 1) and
+the table says so under the row; `attempt_unknown_runs` counts runs saved without `run_attempt`.
+
 Percentiles are nearest-rank. Billing (`/timing`) is not used: it reports 0 ms for these runs.
 
 Each GET is retried, within a hard cap, on transient failures: 5xx, network errors and timeouts get exponential
@@ -98,6 +102,8 @@ def summarize(runs):
     wall, queue, required, active, cancelled_minutes, cancelled = [], [], [], 0.0, 0.0, 0
     required_success, required_failure_concluded, required_in_cancelled = [], 0, 0
     unallocated, unallocated_wall, unknown, blank = 0, 0.0, 0, 0
+    reruns = sum(1 for run in runs if (run.get("run_attempt") or 1) > 1)
+    attempt_unknown = sum(1 for run in runs if "run_attempt" not in run)
     first = min((run["created_at"] for run in runs), default=None)
     for run in runs:
         wall.append(minutes(run["created_at"], run["updated_at"]))
@@ -140,7 +146,8 @@ def summarize(runs):
             "required_success_n": len(required_success), "required_failure_n": required_failure_concluded,
             "required_in_cancelled_runs": required_in_cancelled,
             "unallocated_jobs": unallocated, "unallocated_wall_min": round(unallocated_wall, 1),
-            "allocation_unknown_jobs": unknown, "blank_time_jobs": blank}
+            "allocation_unknown_jobs": unknown, "blank_time_jobs": blank,
+            "rerun_runs": reruns, "attempt_unknown_runs": attempt_unknown}
 
 
 def baseline(data):
@@ -241,7 +248,9 @@ def render(table):
             out.append(f"| {workflow} | {event} | {row['runs']} | {row['wall_p50']}/{row['wall_p95']} | {row['job_min']} | "
                        f"{row['cancelled_runs']} ({row['cancelled_job_min']}) | {row['queue_p50']}/{row['queue_p95']} | {required} | "
                        f"{unallocated} |")
-    return "\n".join(out)
+    notes = [f"- {workflow} {event}: {row['rerun_runs']} re-run runs; their figures cover the latest attempt only."
+             for workflow, events in table.items() for event, row in events.items() if row.get("rerun_runs")]
+    return "\n".join(out + ([""] + notes if notes else []))
 
 
 def main(argv=None):
