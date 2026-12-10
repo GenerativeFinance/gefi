@@ -1,0 +1,93 @@
+{
+  "components": [
+    {
+      "componentId": "image-quant-fixture",
+      "copyright": null,
+      "copyrightLicenseNames": [],
+      "name": "quant-fixture",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "sha256:e229b52bd8da681d08c4c5046e3f236ab9b262b1abb8e74fbaee17b5c41c6799"
+    },
+    {
+      "architecture": "amd64",
+      "componentId": "deb-76adea239754dc74",
+      "copyright": "usr/share/doc/libfixture1/copyright",
+      "copyrightLicenseNames": [
+        "MIT"
+      ],
+      "name": "libfixture1",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "1.2-3"
+    },
+    {
+      "componentId": "py-a51c578372950c57",
+      "declaredLicenseMetadata": {
+        "classifiers": [],
+        "license": "UNKNOWN",
+        "licenseExpression": null
+      },
+      "distInfo": "usr/local/lib/python3.12/site-packages/fixture_unlicensed-2.0.dist-info",
+      "licenseTexts": [],
+      "name": "fixture-unlicensed",
+      "recordFilesAbsent": [
+        "usr/local/lib/python3.12/site-packages/__pycache__/fixture_unlicensed.cpython-312.pyc"
+      ],
+      "unresolvedInterpretation": [
+        "software_license_not_declared",
+        "required_notice_unavailable",
+        "python_record_file_absent"
+      ],
+      "version": "2.0"
+    },
+    {
+      "componentId": "py-5442892c9b463ef0",
+      "declaredLicenseMetadata": {
+        "classifiers": [
+          "License :: OSI Approved :: MIT License"
+        ],
+        "license": null,
+        "licenseExpression": "MIT"
+      },
+      "distInfo": "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info",
+      "licenseTexts": [
+        "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/licenses/LICENSE"
+      ],
+      "name": "fixture-web",
+      "recordFilesAbsent": [],
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "1.4.0"
+    }
+  ],
+  "findings": [
+    {
+      "component": "image-quant-fixture",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "deb-76adea239754dc74",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "py-a51c578372950c57",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "py-a51c578372950c57",
+      "reason": "required_notice_unavailable"
+    },
+    {
+      "component": "py-a51c578372950c57",
+      "reason": "python_record_file_absent"
+    },
+    {
+      "component": "py-5442892c9b463ef0",
+      "reason": "software_license_not_declared"
+    }
+  ]
+}

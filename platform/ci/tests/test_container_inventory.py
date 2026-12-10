@@ -234,5 +234,116 @@ class CommandLine(unittest.TestCase):
         self.assertEqual(json.loads(refused.stdout)["reason"], "oci_layout_invalid")
 
 
+QUANT = FIXTURE/"quant"
+QUANT_ARGS = dict(source_revision=REVISION, image_name="quant-fixture", dockerfile="platform/infra/docker/Dockerfile.quant")
+
+
+class QuantImage(unittest.TestCase):
+    """A second platform image, shaped like Dockerfile.quant: Debian base, pip distributions, application files."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def layout(self, **layers):
+        return build_layout.write_quant_layout(Path(self.tmp.name)/f"layout-{len(list(Path(self.tmp.name).iterdir()))}", **layers)
+
+    def refused(self, reason, **layers):
+        with self.assertRaises(inventory.InventoryRefused) as caught:
+            inventory.build(self.layout(**layers), **QUANT_ARGS)
+        self.assertEqual(caught.exception.reason, reason, str(caught.exception))
+
+    def pip(self, path, data):
+        return [(name, kind, data if name == path else value) for name, kind, value in build_layout.QUANT_PIP]
+
+    def test_committed_layout_and_inventory_are_deterministic(self):
+        rebuilt = self.layout()
+        self.assertEqual({p.relative_to(rebuilt): p.read_bytes() for p in rebuilt.rglob("*") if p.is_file()},
+                         {p.relative_to(QUANT/"layout"): p.read_bytes() for p in (QUANT/"layout").rglob("*") if p.is_file()})
+        first, second = (inventory.render(*inventory.build(QUANT/"layout", **QUANT_ARGS)) for _ in range(2))
+        self.assertEqual(first, second)
+        inventory.check(QUANT/"expected", first)
+
+    def test_counts_digests_and_scanner_binding(self):
+        archive = (QUANT/"expected"/"rootfs.tar").read_bytes()
+        declared = json.loads((QUANT/"expected"/"inventory.json").read_text())
+        binding = json.loads((QUANT/"expected"/"image-binding.json").read_text())
+        index = json.loads((QUANT/"layout"/"index.json").read_text())
+        scan = scan_release.scan_bytes(archive)
+        self.assertEqual((scan["artifactDigest"], scan["artifactBytes"]), (declared["candidate"]["sha256"], declared["candidate"]["bytes"]))
+        self.assertEqual(scan["files"], [{k: f[k] for k in ("path", "sha256", "bytes")} for f in declared["files"]])
+        self.assertEqual((binding["manifestDigest"], binding["rootfsSha256"], len(binding["layers"])),
+                         (index["manifests"][0]["digest"], scan["artifactDigest"], 3))
+        self.assertEqual((len(declared["files"]), binding["regularFiles"], len(declared["components"])), (18, 18, 4))
+        self.assertEqual(binding["excluded"], [{"path": "usr/local/bin/python3", "kind": "symlink"}])
+        kinds = [(c["kind"], c["name"], c["version"], c["embeddedIn"]) for c in declared["components"]]
+        self.assertEqual(kinds, [("native_package", "quant-fixture", binding["manifestDigest"], None),
+                                 ("dependency", "libfixture1", "1.2-3", "image-quant-fixture"),
+                                 ("dependency", "fixture-unlicensed", "2.0", "image-quant-fixture"),
+                                 ("dependency", "fixture-web", "1.4.0", "image-quant-fixture")])
+        for component in declared["components"]:
+            self.assertIsNone(component["softwareLicenseExpression"])
+            self.assertIsNone(component["rightsDecisionId"])
+
+    def test_record_rows_bind_paths_to_their_distribution(self):
+        declared = json.loads((QUANT/"expected"/"inventory.json").read_text())
+        ids = {c["name"]: c["id"] for c in declared["components"]}
+        owner = {f["path"]: f["componentIds"] for f in declared["files"]}
+        site = build_layout.SITE
+        self.assertEqual(owner["usr/local/bin/fixture-web"], [ids["fixture-web"]])  # ../../../bin in RECORD
+        self.assertEqual(owner[f"{site}/fixture_web/__pycache__/__init__.cpython-312.pyc"], [ids["fixture-web"]])
+        self.assertEqual(owner[f"{site}/fixture_unlicensed.py"], [ids["fixture-unlicensed"]])
+        for path in ("usr/local/bin/python3.12", "app/main.py", "app/requirements.txt"):
+            self.assertEqual(owner[path], [ids["quant-fixture"]])
+        web = next(c for c in declared["components"] if c["name"] == "fixture-web")
+        self.assertEqual(web["requiredTexts"], [{"path": f"{build_layout.WEB_INFO}/licenses/LICENSE", "role": "license",
+                                                 "sha256": hashlib.sha256(build_layout.WEB_LICENSE).hexdigest()}])
+        self.assertNotIn(f"{build_layout.WEB_INFO}/licenses/LICENSE", web["payloadPaths"])
+
+    def test_missing_notice_and_absent_record_file_are_findings_and_metadata_is_evidence_only(self):
+        evidence = json.loads((QUANT/"expected"/"license-evidence.json").read_text())
+        declared = json.loads((QUANT/"expected"/"inventory.json").read_text())
+        ids = {c["name"]: c["id"] for c in declared["components"]}
+        reasons = {(f["component"], f["reason"]) for f in evidence["findings"]}
+        self.assertIn((ids["fixture-unlicensed"], "required_notice_unavailable"), reasons)
+        self.assertIn((ids["fixture-unlicensed"], "python_record_file_absent"), reasons)
+        self.assertNotIn((ids["fixture-web"], "required_notice_unavailable"), reasons)
+        self.assertEqual({c for c, r in reasons if r == "software_license_not_declared"}, set(ids.values()))
+        web = next(e for e in evidence["components"] if e["name"] == "fixture-web")
+        self.assertEqual(web["declaredLicenseMetadata"], {"licenseExpression": "MIT", "license": None,
+                                                         "classifiers": ["License :: OSI Approved :: MIT License"]})
+
+    def test_a_record_digest_that_differs_from_the_packaged_bytes_is_refused(self):
+        self.refused("python_record_digest_mismatch", pip=self.pip(f"{build_layout.SITE}/fixture_web/__init__.py", b"VERSION = '9.9.9'\n"))
+
+    def test_a_later_layer_that_changes_a_recorded_file_is_refused(self):
+        app = build_layout.QUANT_APP + [("usr/local/bin/fixture-web", "file", b"#!/bin/sh\nreplaced\n")]
+        self.refused("python_record_digest_mismatch", app=app)
+
+    def test_a_record_size_that_differs_is_refused(self):
+        record = build_layout.WEB_RECORD.replace(b",18\n", b",19\n", 1)
+        self.assertNotEqual(record, build_layout.WEB_RECORD)
+        self.refused("python_record_size_mismatch", pip=self.pip(f"{build_layout.WEB_INFO}/RECORD", record))
+
+    def test_a_record_path_escaping_the_root_or_using_another_hash_is_refused(self):
+        escape = build_layout.WEB_RECORD + b"../../../../../../../etc/passwd,,\n"
+        self.refused("python_record_path_unsafe", pip=self.pip(f"{build_layout.WEB_INFO}/RECORD", escape))
+        md5 = build_layout.WEB_RECORD.replace(b"sha256=", b"md5=", 1)
+        self.refused("python_record_hash_unsupported", pip=self.pip(f"{build_layout.WEB_INFO}/RECORD", md5))
+        self.refused("python_record_invalid", pip=self.pip(f"{build_layout.WEB_INFO}/RECORD", b"only,two\n"))
+
+    def test_metadata_without_name_or_version_is_refused(self):
+        self.refused("python_metadata_invalid", pip=self.pip(f"{build_layout.UNLICENSED_INFO}/METADATA", b"Metadata-Version: 2.1\nName: x\n"))
+
+    def test_the_quant_check_command_passes_on_the_committed_fixture(self):
+        result = subprocess.run([sys.executable, str(CI/"container_inventory.py"), str(QUANT/"layout"), "--source-revision", REVISION,
+                                 "--image", "quant-fixture", "--dockerfile", QUANT_ARGS["dockerfile"], "--out", str(QUANT/"expected"), "--check"],
+                                capture_output=True, text=True, timeout=60)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)["components"], 4)
+
+
 if __name__ == "__main__":
     unittest.main()
