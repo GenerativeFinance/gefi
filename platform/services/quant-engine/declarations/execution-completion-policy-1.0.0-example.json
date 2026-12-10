@@ -1,0 +1,669 @@
+{
+  "population": "Three invented two-bucket paths for arithmetic conformance; one in each named partition.",
+  "input": {
+    "order": {
+      "side": "buy",
+      "quantity": 10,
+      "arrivalPriceMinor": "100",
+      "currency": "USD",
+      "minorDigits": 2
+    },
+    "participationCap": "0.5",
+    "forecastVolumes": [
+      20,
+      10
+    ],
+    "requestedAssurance": "none",
+    "completionPenaltyBps": "5000",
+    "trainScenarios": [
+      {
+        "id": "synthetic-fit",
+        "temporaryImpact": "0",
+        "permanentImpact": "0",
+        "impactFamily": "linear",
+        "buckets": [
+          {
+            "bucket": 0,
+            "marketVolume": 20,
+            "midPriceMinor": "100"
+          },
+          {
+            "bucket": 1,
+            "marketVolume": 10,
+            "midPriceMinor": "80"
+          }
+        ]
+      }
+    ],
+    "validationScenarios": [
+      {
+        "id": "synthetic-validation",
+        "temporaryImpact": "0",
+        "permanentImpact": "0",
+        "impactFamily": "linear",
+        "buckets": [
+          {
+            "bucket": 0,
+            "marketVolume": 20,
+            "midPriceMinor": "101"
+          },
+          {
+            "bucket": 1,
+            "marketVolume": 10,
+            "midPriceMinor": "81"
+          }
+        ]
+      }
+    ],
+    "testScenarios": [
+      {
+        "id": "synthetic-test",
+        "temporaryImpact": "0",
+        "permanentImpact": "0",
+        "impactFamily": "square_root",
+        "buckets": [
+          {
+            "bucket": 0,
+            "marketVolume": 4,
+            "midPriceMinor": "110"
+          },
+          {
+            "bucket": 1,
+            "marketVolume": 10,
+            "midPriceMinor": "80"
+          }
+        ]
+      }
+    ],
+    "learning": {
+      "seed": "17",
+      "episodes": 20,
+      "learningRate": "1",
+      "epsilon": "1",
+      "remainingBins": 1,
+      "actionGrid": [
+        "0",
+        "1"
+      ],
+      "curveChunk": 20
+    }
+  },
+  "observedOutput": {
+    "model": "GF-M73",
+    "modelVersion": "execution-completion-policy-1.0.0",
+    "configurationSha256": "738fd554f6abe6faa8839e0142d31b3c8a437ee99091fe169f3414d55119ded4",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "routing": "not_supported_simulation_only",
+    "currency": "USD",
+    "minorDigits": 2,
+    "horizonBuckets": 2,
+    "orderQuantity": 10,
+    "completionPenaltyRateBps": {
+      "numerator": "5000",
+      "denominator": "1"
+    },
+    "training": {
+      "seed": "17",
+      "episodes": 20,
+      "scenarioAccess": {
+        "synthetic-fit": 20
+      },
+      "decisionSteps": 20,
+      "curve": [
+        {
+          "episodes": 20,
+          "meanRewardBps": {
+            "numerator": "-300",
+            "denominator": "1"
+          }
+        }
+      ],
+      "rows": [
+        {
+          "bucket": 0,
+          "remainingBin": 0,
+          "values": [
+            -500.0,
+            0.0
+          ],
+          "visits": [
+            12,
+            8
+          ],
+          "greedyAction": "1"
+        }
+      ]
+    },
+    "baselineSchedules": {
+      "twap": [
+        5,
+        5
+      ],
+      "vwap": [
+        7,
+        3
+      ],
+      "arrival_front_loaded": [
+        10,
+        0
+      ]
+    },
+    "validation": {
+      "scenarioCount": 1,
+      "records": [
+        {
+          "scenarioId": "synthetic-validation",
+          "impactFamily": "linear",
+          "unvisitedPolicyDecisions": 0,
+          "schedules": {
+            "learned": {
+              "proposedSchedule": [
+                10,
+                0
+              ],
+              "executedSchedule": [
+                10,
+                0
+              ],
+              "executionStatus": "complete",
+              "filledShares": 10,
+              "unfilledShares": 0,
+              "quantityResidual": 0,
+              "completion": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "executionShortfallBps": {
+                "numerator": "100",
+                "denominator": "1"
+              },
+              "opportunityCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "totalShortfallMinor": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "totalShortfallBps": {
+                "numerator": "100",
+                "denominator": "1"
+              },
+              "violations": {
+                "negative_slice": 0,
+                "over_participation_cap": 0,
+                "exceeds_remaining_quantity": 0,
+                "after_horizon": 0
+              },
+              "totalViolations": 0,
+              "missingLiquidityBuckets": 0,
+              "completionPenaltyMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "penalizedCostBps": {
+                "numerator": "100",
+                "denominator": "1"
+              },
+              "rewardBps": {
+                "numerator": "-100",
+                "denominator": "1"
+              }
+            },
+            "twap": {
+              "proposedSchedule": [
+                5,
+                5
+              ],
+              "executedSchedule": [
+                5,
+                5
+              ],
+              "executionStatus": "complete",
+              "filledShares": 10,
+              "unfilledShares": 0,
+              "quantityResidual": 0,
+              "completion": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "executionShortfallBps": {
+                "numerator": "-900",
+                "denominator": "1"
+              },
+              "opportunityCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "totalShortfallMinor": {
+                "numerator": "-90",
+                "denominator": "1"
+              },
+              "totalShortfallBps": {
+                "numerator": "-900",
+                "denominator": "1"
+              },
+              "violations": {
+                "negative_slice": 0,
+                "over_participation_cap": 0,
+                "exceeds_remaining_quantity": 0,
+                "after_horizon": 0
+              },
+              "totalViolations": 0,
+              "missingLiquidityBuckets": 0,
+              "completionPenaltyMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "penalizedCostBps": {
+                "numerator": "-900",
+                "denominator": "1"
+              },
+              "rewardBps": {
+                "numerator": "900",
+                "denominator": "1"
+              }
+            },
+            "vwap": {
+              "proposedSchedule": [
+                7,
+                3
+              ],
+              "executedSchedule": [
+                7,
+                3
+              ],
+              "executionStatus": "complete",
+              "filledShares": 10,
+              "unfilledShares": 0,
+              "quantityResidual": 0,
+              "completion": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "executionShortfallBps": {
+                "numerator": "-500",
+                "denominator": "1"
+              },
+              "opportunityCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "totalShortfallMinor": {
+                "numerator": "-50",
+                "denominator": "1"
+              },
+              "totalShortfallBps": {
+                "numerator": "-500",
+                "denominator": "1"
+              },
+              "violations": {
+                "negative_slice": 0,
+                "over_participation_cap": 0,
+                "exceeds_remaining_quantity": 0,
+                "after_horizon": 0
+              },
+              "totalViolations": 0,
+              "missingLiquidityBuckets": 0,
+              "completionPenaltyMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "penalizedCostBps": {
+                "numerator": "-500",
+                "denominator": "1"
+              },
+              "rewardBps": {
+                "numerator": "500",
+                "denominator": "1"
+              }
+            },
+            "arrival_front_loaded": {
+              "proposedSchedule": [
+                10,
+                0
+              ],
+              "executedSchedule": [
+                10,
+                0
+              ],
+              "executionStatus": "complete",
+              "filledShares": 10,
+              "unfilledShares": 0,
+              "quantityResidual": 0,
+              "completion": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "executionShortfallBps": {
+                "numerator": "100",
+                "denominator": "1"
+              },
+              "opportunityCostMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "totalShortfallMinor": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "totalShortfallBps": {
+                "numerator": "100",
+                "denominator": "1"
+              },
+              "violations": {
+                "negative_slice": 0,
+                "over_participation_cap": 0,
+                "exceeds_remaining_quantity": 0,
+                "after_horizon": 0
+              },
+              "totalViolations": 0,
+              "missingLiquidityBuckets": 0,
+              "completionPenaltyMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "penalizedCostBps": {
+                "numerator": "100",
+                "denominator": "1"
+              },
+              "rewardBps": {
+                "numerator": "-100",
+                "denominator": "1"
+              }
+            }
+          }
+        }
+      ],
+      "scenarioAccess": {
+        "synthetic-validation": 4
+      },
+      "completeCases": {
+        "learned": 1,
+        "twap": 1,
+        "vwap": 1,
+        "arrival_front_loaded": 1
+      },
+      "meanPairedPenalizedCostDifferenceBps": {
+        "twap": {
+          "numerator": "1000",
+          "denominator": "1"
+        },
+        "vwap": {
+          "numerator": "600",
+          "denominator": "1"
+        },
+        "arrival_front_loaded": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      }
+    },
+    "test": {
+      "scenarioCount": 1,
+      "records": [
+        {
+          "scenarioId": "synthetic-test",
+          "impactFamily": "square_root",
+          "unvisitedPolicyDecisions": 0,
+          "schedules": {
+            "learned": {
+              "proposedSchedule": [
+                10,
+                5
+              ],
+              "executedSchedule": [
+                2,
+                5
+              ],
+              "executionStatus": "incomplete_unfilled",
+              "filledShares": 7,
+              "unfilledShares": 3,
+              "quantityResidual": 0,
+              "completion": {
+                "numerator": "7",
+                "denominator": "10"
+              },
+              "executionShortfallBps": {
+                "numerator": "-8000",
+                "denominator": "7"
+              },
+              "opportunityCostMinor": {
+                "numerator": "-60",
+                "denominator": "1"
+              },
+              "totalShortfallMinor": {
+                "numerator": "-140",
+                "denominator": "1"
+              },
+              "totalShortfallBps": {
+                "numerator": "-1400",
+                "denominator": "1"
+              },
+              "violations": {
+                "negative_slice": 0,
+                "over_participation_cap": 1,
+                "exceeds_remaining_quantity": 0,
+                "after_horizon": 0
+              },
+              "totalViolations": 1,
+              "missingLiquidityBuckets": 0,
+              "completionPenaltyMinor": {
+                "numerator": "150",
+                "denominator": "1"
+              },
+              "penalizedCostBps": {
+                "numerator": "100",
+                "denominator": "1"
+              },
+              "rewardBps": {
+                "numerator": "-100",
+                "denominator": "1"
+              }
+            },
+            "twap": {
+              "proposedSchedule": [
+                5,
+                5
+              ],
+              "executedSchedule": [
+                2,
+                5
+              ],
+              "executionStatus": "incomplete_unfilled",
+              "filledShares": 7,
+              "unfilledShares": 3,
+              "quantityResidual": 0,
+              "completion": {
+                "numerator": "7",
+                "denominator": "10"
+              },
+              "executionShortfallBps": {
+                "numerator": "-8000",
+                "denominator": "7"
+              },
+              "opportunityCostMinor": {
+                "numerator": "-60",
+                "denominator": "1"
+              },
+              "totalShortfallMinor": {
+                "numerator": "-140",
+                "denominator": "1"
+              },
+              "totalShortfallBps": {
+                "numerator": "-1400",
+                "denominator": "1"
+              },
+              "violations": {
+                "negative_slice": 0,
+                "over_participation_cap": 1,
+                "exceeds_remaining_quantity": 0,
+                "after_horizon": 0
+              },
+              "totalViolations": 1,
+              "missingLiquidityBuckets": 0,
+              "completionPenaltyMinor": {
+                "numerator": "150",
+                "denominator": "1"
+              },
+              "penalizedCostBps": {
+                "numerator": "100",
+                "denominator": "1"
+              },
+              "rewardBps": {
+                "numerator": "-100",
+                "denominator": "1"
+              }
+            },
+            "vwap": {
+              "proposedSchedule": [
+                7,
+                3
+              ],
+              "executedSchedule": [
+                2,
+                3
+              ],
+              "executionStatus": "incomplete_unfilled",
+              "filledShares": 5,
+              "unfilledShares": 5,
+              "quantityResidual": 0,
+              "completion": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "executionShortfallBps": {
+                "numerator": "-800",
+                "denominator": "1"
+              },
+              "opportunityCostMinor": {
+                "numerator": "-100",
+                "denominator": "1"
+              },
+              "totalShortfallMinor": {
+                "numerator": "-140",
+                "denominator": "1"
+              },
+              "totalShortfallBps": {
+                "numerator": "-1400",
+                "denominator": "1"
+              },
+              "violations": {
+                "negative_slice": 0,
+                "over_participation_cap": 1,
+                "exceeds_remaining_quantity": 0,
+                "after_horizon": 0
+              },
+              "totalViolations": 1,
+              "missingLiquidityBuckets": 0,
+              "completionPenaltyMinor": {
+                "numerator": "250",
+                "denominator": "1"
+              },
+              "penalizedCostBps": {
+                "numerator": "1100",
+                "denominator": "1"
+              },
+              "rewardBps": {
+                "numerator": "-1100",
+                "denominator": "1"
+              }
+            },
+            "arrival_front_loaded": {
+              "proposedSchedule": [
+                10,
+                0
+              ],
+              "executedSchedule": [
+                2,
+                0
+              ],
+              "executionStatus": "incomplete_unfilled",
+              "filledShares": 2,
+              "unfilledShares": 8,
+              "quantityResidual": 0,
+              "completion": {
+                "numerator": "1",
+                "denominator": "5"
+              },
+              "executionShortfallBps": {
+                "numerator": "1000",
+                "denominator": "1"
+              },
+              "opportunityCostMinor": {
+                "numerator": "-160",
+                "denominator": "1"
+              },
+              "totalShortfallMinor": {
+                "numerator": "-140",
+                "denominator": "1"
+              },
+              "totalShortfallBps": {
+                "numerator": "-1400",
+                "denominator": "1"
+              },
+              "violations": {
+                "negative_slice": 0,
+                "over_participation_cap": 1,
+                "exceeds_remaining_quantity": 0,
+                "after_horizon": 0
+              },
+              "totalViolations": 1,
+              "missingLiquidityBuckets": 0,
+              "completionPenaltyMinor": {
+                "numerator": "400",
+                "denominator": "1"
+              },
+              "penalizedCostBps": {
+                "numerator": "2600",
+                "denominator": "1"
+              },
+              "rewardBps": {
+                "numerator": "-2600",
+                "denominator": "1"
+              }
+            }
+          }
+        }
+      ],
+      "scenarioAccess": {
+        "synthetic-test": 4
+      },
+      "completeCases": {
+        "learned": 0,
+        "twap": 0,
+        "vwap": 0,
+        "arrival_front_loaded": 0
+      },
+      "meanPairedPenalizedCostDifferenceBps": {
+        "twap": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "vwap": {
+          "numerator": "-1000",
+          "denominator": "1"
+        },
+        "arrival_front_loaded": {
+          "numerator": "-2500",
+          "denominator": "1"
+        }
+      }
+    }
+  },
+  "independentChecks": {
+    "fitGreedyAction": "1",
+    "fitActionValuesBps": [
+      -500,
+      0
+    ],
+    "testFilledShares": 7,
+    "testUnfilledShares": 3,
+    "testShortfallMinor": "-140",
+    "testCompletionPenaltyMinor": "150",
+    "testRewardBps": "-100"
+  }
+}

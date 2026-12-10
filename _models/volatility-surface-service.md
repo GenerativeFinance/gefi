@@ -4,38 +4,38 @@ slug: volatility-surface-service
 category: Primitives / Volatility
 featured: false
 risk: medium
-maturity: GA
+maturity: Research
 federated: false
 price: 199
 jurisdictions: [US, UK, EU]
-lead: Fitted implied-volatility surfaces with SABR, Heston, and GARCH-family toggles, term-structure and skew slices, and per-model fit quality.
+lead: Research-stage option implied-volatility surfaces with strike and maturity diagnostics. Black-76 and flat-strike variance have synthetic reference evidence; SSVI, SABR, Heston and separate GARCH forecasting are not live.
 metrics:
-  - { label: "Models",          value: "SABR, Heston, GARCH" }
-  - { label: "Fit quality",     value: "Per underlying" }
-  - { label: "Refit trigger",   value: "On degradation" }
-  - { label: "Export",          value: "API" }
+  - { label: "Availability", value: "Research specification" }
+  - { label: "Numerical evidence", value: "Synthetic GF-M89" }
+  - { label: "Market accuracy", value: "Not evaluated" }
+  - { label: "API export", value: "Not available" }
 analytics: true
 demo:
   output: curve
-  cta: Fit the surface
-  lead: Pick an underlying and a model. The slice below is one cut through the fitted surface — fit quality is reported per model per underlying, because no single model wins everywhere.
-  series_label: Implied vol
-  chart_label: Volatility term structure
+  cta: Preview a hypothetical surface
+  lead: Design-only workflow showing an intended term-structure or skew slice. No live quote feed, supported calibration toggle, measured accuracy, validated tradable edge or functioning API export is implied.
+  series_label: Illustrative implied vol
+  chart_label: Illustrative volatility term structure
   x_labels: [1w, 2y]
   fields:
     - name: underlying
       type: text
-      label: Underlying
+      label: Illustrative underlying
       value: SPX
       placeholder: Ticker
     - name: model
       type: select
-      label: Model
-      options: [SABR, Heston, GARCH-family]
-      value: SABR
+      label: Proposed model
+      options: [Black-76 baseline, SSVI research, SABR research, Heston research]
+      value: Black-76 baseline
     - name: slice
       type: select
-      label: Slice
+      label: Intended view
       options: [Term structure, Skew, Full surface]
       value: Term structure
     - name: moneyness
@@ -47,44 +47,93 @@ demo:
       unit: "%"
 ---
 
-## What it does
+> **Research specification — not a runnable or market-validated volatility-surface service.**
+> The illustrative controls and proposed $199/month catalogue metadata are not
+> a live subscription, model selection, API export or calibrated market result.
+> The GeFi public model page correctly shows this model as not runnable.
 
-Renders the fitted implied-volatility surface for an underlying, with model
-toggles across **SABR**, **Heston**, and **GARCH-family** fits, term-structure
-and skew slices, and API export.
+## Research and mathematical methods
 
-These are the same surfaces the Options Vol-Arb Engine and Strategy
-Construction Engine consume internally.
+The [GF-M89 volatility-surface research dossier](../platform/docs/financial/volatility-surface-service-research.md)
+reviews market-data conventions, Black-76 option pricing and implied-volatility
+inversion, SVI/SSVI/eSSVI, SABR, Heston, GARCH, static-arbitrage constraints,
+forward and discount inputs, quote-quality exclusions, validation, uncertainty
+and immutable consumer versioning. Its bibliography includes primary
+mathematical publications and provider methodology. It proposes experiments
+and release gates, not empirical model performance.
 
-## No single model wins everywhere
+A fitted **option-implied** volatility surface represents European option
+prices across strike and maturity, usually through
+total implied variance w(k,T) = sigma_imp(k,T)^2 T, with
+k = ln(K/F_T) and an explicitly supplied forward F_T.
+Model prices must respect their documented contract and carry assumptions.
+Smooth implied volatility alone is not proof of arbitrage-free prices.
 
-SABR fits skew well at a given expiry and is a poor description of term
-structure. Heston is a genuine stochastic-volatility process with dynamics
-across the whole surface, and pays for it in calibration stability.
-GARCH-family models describe realized-volatility dynamics rather than the
-implied surface directly.
+**GARCH-family forecasts are separate:** conditional historical-return variance
+is a physical-measure forecasting problem, not a substitute for risk-neutral
+implied-volatility calibration. Future realized volatility and a fitted options
+smile must never be reported as interchangeable estimates.
 
-They are different tools, so the surface is offered under all three with
-**fit quality reported per model per underlying**. Choosing a model without
-seeing how it fits *this* underlying is choosing on reputation.
+## What is implemented and measured
 
-## Calibration degrades between refits
+- The [Black-76 quote/IV numerical handoff](../platform/services/quant-engine/QUOTE-IV-HANDOFF.md)
+  documents bounded **European** option inversion, supplied forward/discount,
+  put/call bid/ask parity, price bounds, root conditioning and explicit exclusions.
+  It does not cover American exercise or a calibrated cross-strike smile.
+- The [flat-strike term-variance handoff](../platform/services/quant-engine/BLACK-VARIANCE-CURVE-HANDOFF.md)
+  documents a monotone total-variance fit and bounded interpolation, not
+  a fitted SABR, Heston, SSVI or eSSVI surface.
+- Raw SVI is separately implemented under **GF-M64** as an expiry-by-expiry
+  research diagnostic with finite-grid butterfly/calendar flags. Detected
+  violations are reported, not automatically repaired. It is not itself an
+  activated GF-M89 production surface.
+- The [pre-registered GF-M89 experiment](../platform/evaluation/gfm_protocols/GF-M89.json)
+  and [experiment report](../platform/evaluation/GFM-EXPERIMENTS.md)
+  document **11/11 passed constructed-data criteria over 43 synthetic
+  executions**, as reported in [PR #414](https://github.com/GenerativeFinance/gefi/pull/414).
+  This verifies selected numerical/reference behaviors **only**.
+  Real-market held-out calibration error and realized-volatility forecast error
+  remain unavailable. These are not claims of tradable alpha or predictive accuracy.
 
-A fitted surface is a snapshot. Markets move, and a surface calibrated this
-morning may describe this afternoon poorly — especially through an event.
+## Proposed surface workflow and evaluation
 
-Calibration runs on a schedule and **refits are triggered by fit
-degradation** rather than only by the clock, because the moments when a
-surface goes stale fastest are exactly the moments when someone is most likely
-to be trading on it.
+A future usable service must reconcile time-stamped option bid/ask and
+contract identity with forwards, dividends, discounts, settlement,
+day-count and source rights; exclude invalid or stale quotes; commit the
+calibration/holdout split; fit a declared representation; and return
+annualized implied volatility, total variance, option prices and quote
+residuals with units and exclusions.
 
-## Knowing who consumes a surface
+Any accepted curve must pass *applicable* parity, price bounds, strike
+monotonicity/convexity and calendar checks and publish the tested maturity,
+strike, interpolation and wing support. A finite diagnostic grid does not
+prove arbitrage freedom over the continuous domain. Calibration sensitivity,
+holdout fit, parameter uncertainty (or an unavailable reason), optimizer
+status, provenance and license restrictions must remain visible. An
+out-of-support query must fail explicitly, not silently extrapolate.
 
-A **consumer registry** records which models and tenants subscribe to which
-surfaces. A primitive with unknown consumers cannot be changed safely, and a
-recalibration that silently alters a downstream model's pricing is a failure
-mode worth engineering against.
+The research dossier proposes constrained SSVI/eSSVI for a cross-expiry
+implied-volatility representation, with SABR/Heston evaluated against
+asset-specific conventions and separate realized-variance forecasting tests.
+Neither model comparison nor price residuals prove executable arbitrage.
 
-## Pricing
+## Model version and consumer protections
 
-**Pro** plan and above, at $199/month.
+Every future approved surface needs immutable quote/source, configuration,
+model, numerical environment and artifact identities. Downstream consumers
+must explicitly pin an authorized version rather than silently receive a
+refitted curve. Degradation-triggered recalibration is a proposed monitored
+workflow, **not an existing operating promise**. A passing synthetic
+experiment does not authorize a project run: use the
+[existing project activation policy](../platform/docs/financial/model-capabilities.md).
+
+Complete-workload proof remains **unsupported**; proof-required attempts
+must block rather than assert a cryptographic assurance that has not been
+implemented or reviewed.
+
+## Price and availability
+
+A $199/month Pro-tier figure appears in the historical catalogue as
+**proposed pricing**, not an active purchasable or callable surface service.
+The current public model is a research specification and cannot be run by
+customers. No live source data, performance figure or SLA is claimed.

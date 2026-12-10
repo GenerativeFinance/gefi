@@ -1,0 +1,260 @@
+{
+  "fixtureSha256": "2b2385a95fe686c42f8bb15892ae7c83d9d1084e0d5f5db2f767cccf3b8d0e2b",
+  "output": {
+    "assurance": "unsupported_complete_workload",
+    "baseline": {
+      "defaults": 1,
+      "id": "frozen-mature-training-prevalence",
+      "loans": 2,
+      "pd": "0.500000000000"
+    },
+    "dataAsOf": "2024-01-01",
+    "defaultDefinition": "90-dpd",
+    "evaluationVersion": "credit-cohort-validation-1.0.0",
+    "evidenceStatus": "caller_supplied_rows_not_registered_dataset",
+    "experimentStatus": "not_run",
+    "heldOutLenders": [
+      "held"
+    ],
+    "holdouts": {
+      "heldOutLender": {
+        "averagePrecision": "0.500000000000",
+        "baselineBrier": "0.250000000000",
+        "brier": "0.250000000000",
+        "bySubgroup": {
+          "standard": {
+            "averagePrecision": "0.500000000000",
+            "baselineBrier": "0.250000000000",
+            "brier": "0.250000000000",
+            "calibration": [
+              {
+                "count": 0,
+                "lower": "0.000000000000",
+                "meanPd": null,
+                "observedRate": null,
+                "upper": "0.500000000000"
+              },
+              {
+                "count": 2,
+                "lower": "0.500000000000",
+                "meanPd": "0.500000000000",
+                "observedRate": "0.500000000000",
+                "upper": "1.000000000000"
+              }
+            ],
+            "calibrationGap": "0.000000000000",
+            "count": 2,
+            "defaults": 1,
+            "meanPd": "0.500000000000",
+            "observedRate": "0.500000000000",
+            "positiveNegativePairs": 1,
+            "rocAuc": "0.500000000000"
+          }
+        },
+        "calibration": [
+          {
+            "count": 0,
+            "lower": "0.000000000000",
+            "meanPd": null,
+            "observedRate": null,
+            "upper": "0.500000000000"
+          },
+          {
+            "count": 2,
+            "lower": "0.500000000000",
+            "meanPd": "0.500000000000",
+            "observedRate": "0.500000000000",
+            "upper": "1.000000000000"
+          }
+        ],
+        "calibrationGap": "0.000000000000",
+        "count": 2,
+        "defaults": 1,
+        "meanPd": "0.500000000000",
+        "observedRate": "0.500000000000",
+        "positiveNegativePairs": 1,
+        "rocAuc": "0.500000000000"
+      },
+      "laterHeldOutLender": {
+        "averagePrecision": null,
+        "baselineBrier": "0.250000000000",
+        "brier": "0.010000000000",
+        "bySubgroup": {
+          "standard": {
+            "averagePrecision": null,
+            "baselineBrier": "0.250000000000",
+            "brier": "0.010000000000",
+            "calibration": [
+              {
+                "count": 1,
+                "lower": "0.000000000000",
+                "meanPd": "0.100000000000",
+                "observedRate": "0.000000000000",
+                "upper": "0.500000000000"
+              },
+              {
+                "count": 0,
+                "lower": "0.500000000000",
+                "meanPd": null,
+                "observedRate": null,
+                "upper": "1.000000000000"
+              }
+            ],
+            "calibrationGap": "0.100000000000",
+            "count": 1,
+            "defaults": 0,
+            "meanPd": "0.100000000000",
+            "observedRate": "0.000000000000",
+            "positiveNegativePairs": 0,
+            "rocAuc": null
+          }
+        },
+        "calibration": [
+          {
+            "count": 1,
+            "lower": "0.000000000000",
+            "meanPd": "0.100000000000",
+            "observedRate": "0.000000000000",
+            "upper": "0.500000000000"
+          },
+          {
+            "count": 0,
+            "lower": "0.500000000000",
+            "meanPd": null,
+            "observedRate": null,
+            "upper": "1.000000000000"
+          }
+        ],
+        "calibrationGap": "0.100000000000",
+        "count": 1,
+        "defaults": 0,
+        "meanPd": "0.100000000000",
+        "observedRate": "0.000000000000",
+        "positiveNegativePairs": 0,
+        "rocAuc": null
+      },
+      "laterOrigination": {
+        "averagePrecision": "0.750000000000",
+        "baselineBrier": "0.250000000000",
+        "brier": "0.190000000000",
+        "bySubgroup": {
+          "standard": {
+            "averagePrecision": "1.000000000000",
+            "baselineBrier": "0.250000000000",
+            "brier": "0.040000000000",
+            "calibration": [
+              {
+                "count": 1,
+                "lower": "0.000000000000",
+                "meanPd": "0.200000000000",
+                "observedRate": "0.000000000000",
+                "upper": "0.500000000000"
+              },
+              {
+                "count": 1,
+                "lower": "0.500000000000",
+                "meanPd": "0.800000000000",
+                "observedRate": "1.000000000000",
+                "upper": "1.000000000000"
+              }
+            ],
+            "calibrationGap": "0.000000000000",
+            "count": 2,
+            "defaults": 1,
+            "meanPd": "0.500000000000",
+            "observedRate": "0.500000000000",
+            "positiveNegativePairs": 1,
+            "rocAuc": "1.000000000000"
+          },
+          "thin": {
+            "averagePrecision": "0.500000000000",
+            "baselineBrier": "0.250000000000",
+            "brier": "0.340000000000",
+            "calibration": [
+              {
+                "count": 2,
+                "lower": "0.000000000000",
+                "meanPd": "0.200000000000",
+                "observedRate": "0.500000000000",
+                "upper": "0.500000000000"
+              },
+              {
+                "count": 0,
+                "lower": "0.500000000000",
+                "meanPd": null,
+                "observedRate": null,
+                "upper": "1.000000000000"
+              }
+            ],
+            "calibrationGap": "-0.300000000000",
+            "count": 2,
+            "defaults": 1,
+            "meanPd": "0.200000000000",
+            "observedRate": "0.500000000000",
+            "positiveNegativePairs": 1,
+            "rocAuc": "0.500000000000"
+          }
+        },
+        "calibration": [
+          {
+            "count": 3,
+            "lower": "0.000000000000",
+            "meanPd": "0.200000000000",
+            "observedRate": "0.333333333333",
+            "upper": "0.500000000000"
+          },
+          {
+            "count": 1,
+            "lower": "0.500000000000",
+            "meanPd": "0.800000000000",
+            "observedRate": "1.000000000000",
+            "upper": "1.000000000000"
+          }
+        ],
+        "calibrationGap": "-0.150000000000",
+        "count": 4,
+        "defaults": 2,
+        "meanPd": "0.350000000000",
+        "observedRate": "0.500000000000",
+        "positiveNegativePairs": 4,
+        "rocAuc": "0.750000000000"
+      }
+    },
+    "horizonMonths": 12,
+    "model": "GF-M06",
+    "population": {
+      "heldOutLender": {
+        "censored": 0,
+        "immature": 0,
+        "observed": 2,
+        "originated": 2,
+        "unavailablePd": 0
+      },
+      "laterHeldOutLender": {
+        "censored": 0,
+        "immature": 0,
+        "observed": 1,
+        "originated": 1,
+        "unavailablePd": 0
+      },
+      "laterOrigination": {
+        "censored": 1,
+        "immature": 1,
+        "observed": 4,
+        "originated": 7,
+        "unavailablePd": 1
+      },
+      "training": {
+        "censored": 0,
+        "immature": 1,
+        "observed": 2,
+        "originated": 3,
+        "unavailablePd": 0
+      }
+    },
+    "trainingCutoff": "2022-01-01"
+  },
+  "python": "3.12.14",
+  "scope": "hand-worked synthetic fixture",
+  "sourceRevision": "7ef2794fb57b347c4a6868351cd7144d32eef2af"
+}

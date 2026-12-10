@@ -5,6 +5,7 @@ import { PF_01, portfolioValue, usd } from "@/lib/m8/fixtures";
 import type { LocalDraftKind } from "@/lib/m8/module-workflows";
 import { CURRENCY, PRICE_DATE_LABEL, holdingsFor, type DataCondition } from "@/lib/m8/paper-rebalance";
 import { PAPER_ORDER_POLICY, paperAmount, paperOrderExample, type PaperOrderState } from "@/lib/m8/paper-order-lifecycle";
+import { PortfolioAllocationTransition } from "./portfolio-allocation-transition";
 import { PortfolioRebalance } from "./portfolio-rebalance";
 import { StatePanel } from "./state-panel";
 
@@ -23,6 +24,7 @@ export function PortfolioWorkspace({ keep }: { keep: Keep }) {
     : account === "no_holdings" ? "No holdings in this cash-only example"
     : account === "permission_denied" ? "Permission denied · example state" : "Portfolio service disconnected · example state";
   return <div className="col pf">
+    <PortfolioAllocationTransition />
     <section className="card col" aria-labelledby="portfolio-scope-heading">
       <h2 className="b" id="portfolio-scope-heading">Holdings, strategies, licenses and bots</h2>
       <p className="sm"><b>Paper / research examples.</b> PF-01 is a frozen fixture, not a connected brokerage account. Live execution is unavailable; no control on this page sends an order or moves money.</p>
@@ -40,17 +42,17 @@ export function PortfolioWorkspace({ keep }: { keep: Keep }) {
       </StatePanel> : <>
         <dl className="kvs sm"><dt>Account / currency</dt><dd>PF-01 fixture · {CURRENCY}</dd><dt>Valuation</dt><dd>{PRICE_DATE_LABEL}, frozen sample prices, not current quotes. No live buying-power check.</dd><dt>Transaction fees</dt><dd>Enter the explicit basis-point assumption in the proposal below. License/subscription costs and taxes are not silently assumed to be zero.</dd></dl>
         <div className="g4">
-          <div className="kpi"><div className="kl">Cash</div><div className="kv">{usd(PF_01.cash, 2)} USD</div></div>
-          <div className="kpi"><div className="kl">Holdings value</div><div className="kv">{complete ? `${usd(snapshot.holdings, 2)} USD` : "Unavailable"}</div></div>
-          <div className="kpi"><div className="kl">Total valuation</div><div className="kv">{complete ? `${usd(snapshot.total, 2)} USD` : "Unavailable"}</div></div>
-          <div className="kpi"><div className="kl">Unrealised vs fixture cost</div><div className="kv">{complete ? `${usd(snapshot.unrealised, 2)} USD` : "Unavailable"}</div></div>
+          <div className="kpi"><div className="kl">Cash</div><div className="kv">USD {usd(PF_01.cash, 2)}</div></div>
+          <div className="kpi"><div className="kl">Holdings value</div><div className="kv">{complete ? `USD ${usd(snapshot.holdings, 2)}` : "Unavailable"}</div></div>
+          <div className="kpi"><div className="kl">Total valuation</div><div className="kv">{complete ? `USD ${usd(snapshot.total, 2)}` : "Unavailable"}</div></div>
+          <div className="kpi"><div className="kl">Unrealised vs fixture cost</div><div className="kv">{complete ? `USD ${usd(snapshot.unrealised, 2)}` : "Unavailable"}</div></div>
         </div>
         {!complete && <p className="st warn sm" role="status">The selected proposal snapshot has a missing price or unsupported holding. Whole-portfolio values and weights are withheld; no partial total is presented as complete.</p>}
         <div className="tw" role="region" aria-label="PF-01 holdings and exposure" tabIndex={0}><table className="tbl pf-tbl" style={{ tableLayout: "fixed", minWidth: 780 }}><caption>PF-01 · shares, {CURRENCY} and portfolio weights at the frozen price date</caption><colgroup><col style={{ width: 180 }} />{Array.from({ length: 5 }, (_, index) => <col key={index} style={{ width: 120 }} />)}</colgroup><thead><tr><th scope="col">Holding</th><th scope="col">Shares</th><th scope="col">Price USD</th><th scope="col">Value USD</th><th scope="col">Weight</th><th scope="col">Target</th></tr></thead>
           <tbody>{holdings.map(h => <tr key={h.symbol}><th scope="row" style={{ whiteSpace: "normal" }}>{h.symbol} · {h.name}{!h.supported ? " · unsupported" : ""}</th><td>{h.qty}</td><td>{h.price === null ? "Unavailable" : usd(h.price, 2)}</td><td>{h.price === null ? "Unavailable" : usd(h.qty * h.price, 2)}</td><td>{complete && h.price !== null ? `${(h.qty * h.price / snapshot.total * 100).toFixed(2)}%` : "Not calculated"}</td><td>{(h.target * 100).toFixed(0)}%</td></tr>)}
             <tr><th scope="row">Cash</th><td>—</td><td>—</td><td>{usd(PF_01.cash, 2)}</td><td>{complete ? `${(PF_01.cash / snapshot.total * 100).toFixed(2)}%` : "Not calculated"}</td><td>{((1 - PF_01.holdings.reduce((sum, h) => sum + h.target, 0)) * 100).toFixed(0)}%</td></tr>
           </tbody><tfoot><tr><th scope="row">Total</th><td>—</td><td>—</td><td>{complete ? usd(snapshot.total, 2) : "Unavailable"}</td><td>{complete ? "100%" : "Not calculated"}</td><td>100%</td></tr></tfoot></table></div>
-        <p className="sm mu">Fixture net deposits {usd(PF_01.netDeposits, 2)} USD and reported income {usd(PF_01.income, 2)} USD are not a dated cash-flow history. Realised P&amp;L is not supplied. The unrealised cost difference is not a period return.</p>
+        <p className="sm mu">Fixture net deposits USD {usd(PF_01.netDeposits, 2)} and reported income USD {usd(PF_01.income, 2)} are not a dated cash-flow history. Realised P&amp;L is not supplied. The unrealised cost difference is not a period return.</p>
       </>}
     </section>
     {account === "available" && <>

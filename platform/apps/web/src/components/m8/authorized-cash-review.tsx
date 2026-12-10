@@ -35,10 +35,13 @@ import {
   type CitationCheck,
   type Recovery,
 } from "@/lib/m8/authorized-cash";
+import { approvedCashExport, hasCashExportScope } from "@/lib/m8/cash-approved-export";
 import { API_BASE } from "@/lib/utils";
+import { notListedRecovery, parseReviewLink, reviewLinkFor, type ReviewLink } from "@/lib/m8/cash-review-link";
 import { ModelActivationPanel } from "./model-activation-panel";
 import { StatePanel } from "./state-panel";
 import { AuthorizedCashEditor } from "./authorized-cash-editor";
+import { CashReplayPanel } from "./cash-replay-panel";
 
 type Context = z.infer<typeof contextsResponse>["contexts"][number];
 type Version = z.infer<typeof registryResponse>["versions"][number];
@@ -53,6 +56,7 @@ type OpenRun = {
   modelVersion: number;
   manifestId: string;
   receiptSha: string;
+  byteLength: number;
   periods: CashPeriod[];
   artifactVerified: boolean;
   revision: CashRevision | null;
@@ -91,13 +95,17 @@ export function AuthorizedCashReview() {
   /** The run the analyst most recently asked to open; a slower response for any other run is discarded. */
   const opening = useRef("");
   const selection = useRef(0);
+  /** A reload or shared link still being restored; cleared when it completes, fails or the analyst chooses. */
+  const pending = useRef<ReviewLink | null>(null);
+  const [loadedProject, setLoadedProject] = useState("");
+  const [loadedVersion, setLoadedVersion] = useState("");
 
   useEffect(() => { if (recovery) recoveryRegion.current?.focus(); }, [recovery]);
 
-  const fail = useCallback((status: number, error: string, clear = false) => {
-    const next = recoveryFor(status, error, projectId || undefined);
+  const fail = useCallback((status: number, error: string, clear = false, operation: "read" | "decision" = "read") => {
+    const next = recoveryFor(status, error, projectId || undefined, operation);
     // A refused read means the user is no longer authorized to see the values shown earlier.
-    if (clear || next.kind === "access_revoked" || next.kind === "sign_in") {
+    if (clear || next.kind === "access_revoked" || next.kind === "decision_not_authorized" || next.kind === "sign_in") {
       selection.current++; opening.current = ""; setLoadingRun(""); setBusy(false);
       setRun(null); setReview(null); setActivations(null); setVersions([]); setContexts([]); setRuns([]); setExactCash(null); setVersionId("");
     }
@@ -112,10 +120,55 @@ export function AuthorizedCashReview() {
   }, [fail]);
   useEffect(() => { void loadProjects(); }, [loadProjects]);
 
+  // Restore a reload or shared link one step at a time, each step re-read from the owner.
+  useEffect(() => {
+    const parsed = parseReviewLink(window.location.search);
+    if (!parsed.ok) return setRecovery(parsed.recovery);
+    if (parsed.link.project) pending.current = parsed.link;
+  }, []);
+  useEffect(() => { if (recovery) pending.current = null; }, [recovery]);
+  useEffect(() => {
+    const link = pending.current;
+    if (!projects || !link?.project || projectId) return;
+    if (!projects.includes(link.project)) return setRecovery(notListedRecovery("project", link.project));
+    void chooseProject(link.project);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs when the authorized project list arrives
+  }, [projects]);
+  useEffect(() => {
+    const link = pending.current;
+    if (!link || !loadedProject || link.project !== loadedProject) return;
+    if (link.version) {
+      if (!versions.some((version) => version.id === link.version))
+        return setRecovery(notListedRecovery("version", link.version, loadedProject));
+      void chooseVersion(link.version);
+      return;
+    }
+    restoreRun(link);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once the linked project's lists are loaded
+  }, [loadedProject]);
+  useEffect(() => {
+    const link = pending.current;
+    if (!link || !loadedVersion || link.version !== loadedVersion) return;
+    restoreRun(link);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once the linked version is loaded
+  }, [loadedVersion]);
+  function restoreRun(link: ReviewLink) {
+    pending.current = null;
+    if (!link.run) return;
+    if (!runs.some((candidate) => candidate.runId === link.run)) return setRecovery(notListedRecovery("run", link.run, projectId));
+    void openRun(link.run);
+  }
+  // Keep the address in step with what is selected, so a reload reopens the same objects.
+  useEffect(() => {
+    if (pending.current) return;
+    const query = reviewLinkFor({ project: projectId, version: versionId, run: run?.runId }, opening.current);
+    if (window.location.search !== query) window.history.replaceState(window.history.state, "", window.location.pathname + query);
+  }, [projectId, versionId, loadingRun, run?.runId]);
+
   async function chooseProject(id: string) {
     const epoch = ++selection.current;
     setLoadingRun(""); setBusy(false);
-    opening.current = ""; setProjectId(id); setVersionId(""); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
+    opening.current = ""; setLoadedProject(""); setLoadedVersion(""); setProjectId(id); setVersionId(""); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null); setRuns([]);
     setVersions([]); setContexts([]);
     if (!id) return;
     const [registry, found, listed] = await Promise.all([
@@ -130,12 +183,13 @@ export function AuthorizedCashReview() {
     setVersions(registry.data.versions);
     setContexts(found.data.contexts);
     setRuns(listed.data.runs);
+    setLoadedProject(id);
   }
 
   async function chooseVersion(id: string) {
     const epoch = ++selection.current;
     setLoadingRun(""); setBusy(false);
-    opening.current = ""; setVersionId(id); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null);
+    opening.current = ""; setLoadedVersion(""); setVersionId(id); setExactCash(null); setActivations(null); setRun(null); setReview(null); setRecovery(null);
     if (!id) return;
     const detail = await cashCall(`/v1/projects/${encodeURIComponent(projectId)}/model-registry/${encodeURIComponent(id)}`, versionResponse);
     if (selection.current !== epoch) return;
@@ -143,6 +197,7 @@ export function AuthorizedCashReview() {
     if (detail.data.version.id !== id) return fail(502, "unexpected_response_shape", true);
     setExactCash(detail.data.exactCash);
     setActivations(detail.data.activations);
+    setLoadedVersion(id);
   }
 
   async function readReview(runId: string, reviewId: string, epoch = selection.current) {
@@ -152,9 +207,11 @@ export function AuthorizedCashReview() {
     if (current.data.runId !== runId || current.data.reviewId !== reviewId || current.data.projectId !== projectId)
       return fail(502, "unexpected_response_shape", true);
     setReview(current.data);
+    return current.data;
   }
 
   async function openRun(runId: string, availableContexts = contexts, availableRuns = runs) {
+    pending.current = null;
     const epoch = ++selection.current;
     opening.current = runId;
     setLoadingRun(runId); setBusy(false);
@@ -223,7 +280,7 @@ export function AuthorizedCashReview() {
           explanation.data.manifestId === record.data.manifest.manifestId;
         explained = { state: bound && checks.every((check) => check.ok) ? "verified" : "mismatch", data: explanation.data, checks };
       }
-      setRun({ runId, context, manifestId: record.data.manifest.manifestId, receiptSha: receipt.artifact.sha256,
+      setRun({ runId, context, manifestId: record.data.manifest.manifestId, receiptSha: receipt.artifact.sha256, byteLength: bytes.byteLength,
         modelVersion: record.data.revision?.used.modelVersion ?? record.data.input?.modelVersion ?? context.modelVersion,
         periods: parsed.data.result.periods, artifactVerified: true, revision: record.data.revision ?? null, explained,
         record: record.data, text: new TextDecoder().decode(bytes), document });
@@ -297,23 +354,43 @@ export function AuthorizedCashReview() {
     });
     if (selection.current !== epoch || opening.current !== run.runId) return;
     setBusy(false);
-    if (!decided.ok) return fail(decided.status, decided.error);
+    if (!decided.ok) return fail(decided.status, decided.error, false, "decision");
     if (decided.data.runId !== run.runId || decided.data.reviewId !== review.reviewId || decided.data.projectId !== projectId)
       return fail(502, "unexpected_response_shape", true);
     setReview(decided.data);
     setMessage(`Decision recorded. Current status: ${decided.data.effectiveStatus}.`);
   }
 
+  async function checkExportApproval() {
+    if (!run || !review) return;
+    const epoch = selection.current;
+    setBusy(true); setRecovery(null); setMessage("");
+    try {
+      const current = await readReview(run.runId, review.reviewId, epoch);
+      if (current?.effectiveStatus === "pending") fail(403, "cash_review_not_approved");
+    } finally {
+      if (selection.current === epoch) setBusy(false);
+    }
+  }
+
   async function download() {
     if (!run || !review) return;
+    const selected = { projectId, runId: run.runId, receiptSha: run.receiptSha };
+    const offered = approvedCashExport(review, selected);
+    if (!offered) return;
     const epoch = selection.current;
     const superseded = () => selection.current !== epoch || opening.current !== run.runId;
     setBusy(true); setRecovery(null); setMessage("");
     try {
-      const response = await fetch(`${API_BASE}/v1/financial/cash-runs/${run.runId}/reviews/${review.reviewId}/export`, { cache: "no-store" });
+      const response = await fetch(`${API_BASE}${offered.path}`, { cache: "no-store" });
       if (superseded()) return;
       if (!response.ok) {
         const body = await response.json().catch(() => null);
+        if (superseded()) return;
+        if (body?.error === "cash_review_not_approved") {
+          const fresh = await readReview(run.runId, review.reviewId, epoch);
+          if (superseded() || !fresh) return;
+        }
         return fail(response.status, body?.error ?? "unknown");
       }
       const bytes = await response.arrayBuffer();
@@ -326,8 +403,15 @@ export function AuthorizedCashReview() {
       if (current.data.runId !== run.runId || current.data.reviewId !== review.reviewId || current.data.projectId !== projectId)
         return fail(502, "unexpected_response_shape", true);
       setReview(current.data);
+      if (current.data.effectiveStatus === "pending") return fail(403, "cash_review_not_approved");
+      const approved = approvedCashExport(current.data, selected);
+      if (!approved || !hasCashExportScope(response.headers, approved)) {
+        return setRecovery({ kind: "integrity", title: "Download scope could not be confirmed",
+          detail: "The response, current approval and selected result must identify the same run, review and binding. No file was saved.",
+          action: "Recheck export" });
+      }
       const mismatch = exportMismatch(computed, {
-        header: response.headers.get("x-content-sha256"), review: current.data.export?.sha256, receipt: run.receiptSha,
+        header: response.headers.get("x-content-sha256"), review: approved.sha256, receipt: run.receiptSha,
       });
       if (mismatch)
         return setRecovery({ kind: "integrity", title: "Downloaded bytes failed verification · not saved",
@@ -355,7 +439,7 @@ export function AuthorizedCashReview() {
       setRecovery(null);
       return readReview(run.runId, review.reviewId);
     }
-    if (recovery.kind === "access_revoked" || recovery.kind === "sign_in" || recovery.kind === "not_found" || recovery.kind === "unavailable") {
+    if (recovery.kind === "access_revoked" || recovery.kind === "decision_not_authorized" || recovery.kind === "sign_in" || recovery.kind === "not_found" || recovery.kind === "unavailable") {
       // Re-read current authority from the start; the project is reopened only if it is still granted.
       const result = await cashCall("/v1/financial/cash-projects", projectsResponse);
       if (!result.ok) return fail(result.status, result.error, true);
@@ -375,6 +459,7 @@ export function AuthorizedCashReview() {
   }
 
   const closing = run?.periods.at(-1);
+  const exportAvailable = run && review && approvedCashExport(review, { projectId, runId: run.runId, receiptSha: run.receiptSha });
   const counted = review?.decisions.filter((decision) => decision.counted && decision.decision === "approve").length ?? 0;
 
   return (
@@ -401,7 +486,7 @@ export function AuthorizedCashReview() {
         {!!projects?.length && (
           <label className="col sm">
             Authorized project
-            <select ref={projectPicker} className="btn" value={projectId} onChange={(event) => void chooseProject(event.target.value)}>
+            <select ref={projectPicker} className="btn" value={projectId} onChange={(event) => { pending.current = null; void chooseProject(event.target.value); }}>
               <option value="">Choose a project</option>
               {projects.map((id) => <option key={id} value={id}>{id}</option>)}
             </select>
@@ -410,7 +495,7 @@ export function AuthorizedCashReview() {
         {projectId && (
           <label className="col sm">
             Returned model version
-            <select className="btn" value={versionId} onChange={(event) => void chooseVersion(event.target.value)}>
+            <select className="btn" value={versionId} onChange={(event) => { pending.current = null; void chooseVersion(event.target.value); }}>
               <option value="">Choose a version</option>
               {versions.map((version) => (
                 <option key={version.id} value={version.id}>{version.definitionId} · v{version.version} · {version.id}</option>
@@ -490,13 +575,15 @@ export function AuthorizedCashReview() {
       {run && (
         <ShortfallPanel run={run} />
       )}
-      {run && <PrivacyPanel run={run} projectId={projectId} review={review} />}
+      {run && <PrivacyPanel key={`${projectId}:${run.runId}:${run.receiptSha}`} run={run} projectId={projectId} review={review} />}
       {run && (
         <section className="card col" aria-label="Review of this result">
           <h2 className="b">6 · Review and approved export</h2>
+          <p className="sm">Project <b>{projectId}</b> · run <code>{run.runId}</code> · model version {run.modelVersion}.</p>
+          <p className="sm">The approved JSON includes every field listed under <a href="#privacy-heading">What does the export contain?</a> Field selection is fixed to the recorded result. A separate supporting-evidence export is unavailable.</p>
           {loadingRun ? <p className="sm" role="status">Reading the current review before enabling review actions…</p> : !review ? (
             <form className="col" onSubmit={(event) => void requestReview(event)}>
-              <p className="sm">No review exists for this run. Request one from independent project reviewers.</p>
+              <p className="sm">Approved export unavailable. Request a review from independent project reviewers.</p>
               <label className="col sm">
                 Reviewer member IDs (comma or space separated)
                 <input className="btn" name="reviewers" required />
@@ -536,15 +623,25 @@ export function AuthorizedCashReview() {
               )}
               {review.effectiveStatus === "stale" || review.effectiveStatus === "rejected" ? (
                 <button type="button" className="btn" onClick={() => setReview(null)}>Request a new review</button>
-              ) : (
+              ) : exportAvailable ? (
                 <button type="button" className="btn p" disabled={busy} onClick={() => void download()}>
                   Download approved bytes
                 </button>
+              ) : review.effectiveStatus === "pending" ? (
+                <>
+                  <p className="sm">Approved export unavailable while review is pending.</p>
+                  <button type="button" className="btn" disabled={busy} onClick={() => void checkExportApproval()}>
+                    Check approval for export
+                  </button>
+                </>
+              ) : (
+                <p className="sm">Approved export unavailable. The owner has supplied no matching export contract for this result.</p>
               )}
             </>
           )}
         </section>
       )}
+      {run && !loadingRun && <CashReplayPanel runId={run.runId} receiptSha={run.receiptSha} />}
       {message && <p role="status" className="sm">{message}</p>}
     </section>
   );
@@ -666,28 +763,37 @@ function PrivacyPanel({ run, projectId, review }: { run: OpenRun; projectId: str
   const [supporting, setSupporting] = useState<Supporting>({ state: "idle" });
   const opener = useRef<HTMLButtonElement>(null);
   const result = useRef<HTMLElement>(null);
-  useEffect(() => setSupporting({ state: "idle" }), [run.runId]);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
   useEffect(() => { if (supporting.state === "loaded" || supporting.state === "unavailable") result.current?.focus(); }, [supporting.state]);
   async function inspect() {
     const receiptId = run.record.receipt?.id;
     const evidenceId = run.record.evidenceId;
     if (!receiptId || !evidenceId)
       return setSupporting({ state: "unavailable", reason: "The owner did not return a receipt or evidence identity for this run." });
+    request.current?.abort();
+    const active = new AbortController();
+    request.current = active;
     setSupporting({ state: "loading" });
     const base = `/v1/projects/${encodeURIComponent(projectId)}`;
     const [receipt, evidence] = await Promise.all([
-      cashCall(`${base}/receipts/${encodeURIComponent(receiptId)}`, receiptRecord),
-      cashCall(`${base}/evidence/${encodeURIComponent(evidenceId)}`, evidenceRecord),
+      cashCall(`${base}/receipts/${encodeURIComponent(receiptId)}`, receiptRecord, { signal: active.signal }),
+      cashCall(`${base}/evidence/${encodeURIComponent(evidenceId)}`, evidenceRecord, { signal: active.signal }),
     ]);
+    if (active.signal.aborted) return;
     if (!receipt.ok || !evidence.ok) {
       const failed = !receipt.ok ? receipt : evidence;
       if (failed.ok) return;
       return setSupporting({ state: "unavailable", reason: failed.status === 403 || failed.status === 401
         ? "Your current access does not allow reading this evidence. The answers above are unchanged; nothing was exported."
         : failed.status === 404 ? "The owner returned no evidence record for you. It answers \u201cnot found\u201d both when a record does not exist and when your access no longer covers it. The answers above are unchanged and nothing was exported; reload the project to recheck your access."
+        : failed.error === "unexpected_response_shape" ? "The owner returned malformed or incomplete evidence. No supporting outcome is available."
         : `The owner did not return the evidence (${failed.error}).` });
     }
-    setSupporting({ state: "loaded", result: checkSupportingEvidence({ run: run.record, receiptSha: run.receiptSha, receipt: receipt.data, evidence: evidence.data }) });
+    setSupporting({ state: "loaded", result: checkSupportingEvidence({
+      projectId, run: run.record, receiptSha: run.receiptSha, bytes: run.byteLength, document: run.document,
+      receipt: receipt.data, evidence: evidence.data,
+    }) });
   }
   return (
     <section className="card col" aria-labelledby="privacy-heading" data-testid="privacy-panel" style={{ minWidth: 0 }}>
@@ -722,7 +828,10 @@ function PrivacyPanel({ run, projectId, review }: { run: OpenRun; projectId: str
           style={{ minWidth: 0, gap: 6 }}>
           <h3 className="sm b" id="supporting-heading">
             {supporting.state === "unavailable" ? "Supporting evidence unavailable"
-              : supporting.result.ok ? "Supporting evidence matches this result" : "Supporting evidence does not match this result"}
+              : supporting.result.state === "mismatch" ? "Supporting evidence does not match this result"
+              : supporting.result.state === "simulated" ? "Simulated assurance context"
+              : supporting.result.revision === "stale" ? "Supporting evidence matches this historical result"
+              : "Supporting evidence matches this result"}
           </h3>
           {supporting.state === "unavailable" ? (
             <p className="sm">{supporting.reason}</p>
@@ -733,10 +842,25 @@ function PrivacyPanel({ run, projectId, review }: { run: OpenRun; projectId: str
                   <li key={check.id} data-testid={`supporting-${check.id}`}>{check.ok ? "Matches" : "Does not match"} · {check.label}</li>
                 ))}
               </ul>
-              <p className="xs mu">
-                Evidence states recorded by the owner: computation {supporting.result.states.computation}, proof {supporting.result.states.proof},
-                privacy {supporting.result.states.privacy}, review {supporting.result.states.review}. Records read:{" "}
-                <code>/v1/projects/{projectId}/receipts/{run.record.receipt?.id}</code> and <code>/v1/projects/{projectId}/evidence/{run.record.evidenceId}</code>.
+              {supporting.result.state === "matched" ? (
+                <p className="xs mu" data-testid="supporting-outcomes">
+                  {supporting.result.revision === "stale" ? "Recorded for the historical artifact. The selected model revision is stale. "
+                    : supporting.result.revision === "unknown" ? "The owner did not report whether this revision is current. " : ""}
+                  Owner-recorded outcomes · computation {supporting.result.states.computation.replaceAll("_", " ")},
+                  proof {supporting.result.states.proof.replaceAll("_", " ")},
+                  privacy {supporting.result.states.privacy.replaceAll("_", " ")},
+                  review {supporting.result.states.review}.
+                </p>
+              ) : (
+                <p className="xs mu">
+                  {supporting.result.state === "simulated"
+                    ? "The selected manifest requests simulation. This receipt establishes no formal privacy or proof assurance."
+                    : "The returned outcomes were withheld because the records could not be bound to this result."}
+                </p>
+              )}
+              <p className="xs mu" style={{ overflowWrap: "anywhere" }}>
+                Selected run <code>{run.runId}</code> · artifact <code>{run.record.receipt?.artifact.id ?? "unknown"}</code>.
+                Output receipt <code>{run.record.receipt?.id}</code> · execution evidence <code>{run.record.evidenceId}</code>.
               </p>
             </>
           )}

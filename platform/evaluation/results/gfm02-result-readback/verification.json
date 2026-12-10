@@ -1,0 +1,70 @@
+{
+  "commands": [
+    {
+      "command": "platform/ci/run.py run_python_suite",
+      "cwd": "repository root",
+      "failed": 0,
+      "patterns": {
+        "test_gfm02_portfolio_experiment.py": 11,
+        "test_portfolio_liquidity_declarations.py": 3,
+        "test_portfolio_optimiser.py": 8,
+        "test_portfolio_optimiser_reference.py": 2,
+        "test_portfolio_result_readback.py": 7
+      },
+      "skipped": 0
+    },
+    {
+      "collected": 13,
+      "command": "npm test -- src/model-results/portfolio-readback.test.ts",
+      "cwd": "platform/apps/api",
+      "failed": 0,
+      "passed": 13,
+      "skipped": 0
+    },
+    {
+      "command": "npm run typecheck",
+      "cwd": "platform/apps/api",
+      "exitCode": 0
+    }
+  ],
+  "fileDigests": {
+    "analytic.json": "1fba9d1e1a09d6a3ba53864e888d383abcf9c8c55e5b52a08485052ff9ac0278",
+    "api-tests.log": "a7e54bf7a105707fb41b2c2d6af3223993c64a200141af8e411fa6e8f3422264",
+    "infeasible.json": "6b9555f7b92867f87e31db9bf9e1c0a10f454f4f174d679164916c4f27bec4df",
+    "near_singular.json": "4250a5038a414ffd99b9c3179bd36dfe82c2e6aef954b2a757bb6c88fc199a23",
+    "producer-export.json": "f0c992b7b351a0a81eb217a82177527bd44a6af711e5849f131f02aa6e4762ba",
+    "python-tests.log": "9eaa10cbe480f4676b7fc37a846a44e4ffca3ef4cae06b03712c9588cacbdc10",
+    "registered-study-readback.json": "e966e530fb3c0c325f7567726d7a2db48beb1f82bc071eafd9ccd5fbed07c009",
+    "validation-source.json": "319088452a7c117164d35e3812daff0c6f499927d3a576dd5e40f22657dd48aa"
+  },
+  "observed": [
+    {
+      "artifactBytesMatch": true,
+      "availability": "retained_result_only_not_activation",
+      "budget": "1",
+      "capitalMinor": "1300",
+      "id": "analytic",
+      "objective": "9/325",
+      "state": "optimal",
+      "variance": "9/325"
+    },
+    {
+      "artifactBytesMatch": true,
+      "availability": "retained_result_only_not_activation",
+      "id": "infeasible",
+      "state": "infeasible"
+    },
+    {
+      "artifactBytesMatch": true,
+      "availability": "retained_result_only_not_activation",
+      "budget": "1",
+      "capitalMinor": "1300",
+      "id": "near_singular",
+      "objective": "60000000001/1500000000000",
+      "state": "optimal",
+      "variance": "60000000001/1500000000000"
+    }
+  ],
+  "scope": "independent_retained_artifact_reconciliation",
+  "testedSource": "19e5cf18da4f7eb81d6cf4eafd0edf13e1ddbfd5"
+}

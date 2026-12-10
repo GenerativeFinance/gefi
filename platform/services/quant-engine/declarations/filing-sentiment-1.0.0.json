@@ -1,0 +1,1108 @@
+{
+  "declaration": "model-version-declaration",
+  "issue": 116,
+  "experimentId": "GF-M03",
+  "modelDefinitionId": "model-sentiment-from-filings",
+  "capability": "deterministic",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/filing_sentiment.py",
+    "sha256": "f01d4fe03546bf66e92eec0f997a6f0ee81d4fe34f65ad3d8542b1286d2cc06b",
+    "module": "gefi_quant.filing_sentiment",
+    "entry": "gefi_quant.filing_sentiment.analyse_filing",
+    "version": "filing-sentiment-1.0.0",
+    "modelVersionId": "filing-sentiment-1_0_0",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/forecast_common.py",
+        "sha256": "ef8438dcbc7be2adc02c7bb952f5ee4d3058a35b41af9f8ef7192551f1590fb9"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "operationScope": "supplied_plain_text_English_lexicon_sentence_evidence_not_trained_classifier",
+  "units": {
+    "offsets": "Zero-based half-open Python Unicode CODE POINT indices in each original section text, NOT UTF-16 code units or bytes.",
+    "counts": "Integer non-overlapping longest-token lexicon hits; sentence spans may repeat for different labels, so do not sum duplicate evidence as independent hits.",
+    "netTone": "(positive-negative)/(positive+negative) in [-1,+1]; null when no tone hit. Not a probability.",
+    "per1000Words": "1000*category hit count/ASCII-token count; null if no token.",
+    "sourceCoverage": "Measured section character count/all supplied section character count; null for zero total characters. Not annotation or source correctness."
+  },
+  "horizon": "Document measurement as of supplied filing publication timestamp; prior comparator must be strictly earlier and same issuer. No future-return horizon.",
+  "rounding": "Exact Fraction counts/ratios; fixed12-place half-even decimal strings; no binary64 estimates.",
+  "missingValues": "Unsupported language/empty/malformed/low-quality OCR sections abstain with reasons. No tone, zero words or zero total chars yields null ratios where defined. No prior comparator yields null; no zero-success substitution.",
+  "runtimeValidation": [
+    "Bounded wire subset: at most8 sections/32768codepoints each,512title characters,5 prior filings, English lexicon with single-token negations. Legacy producer permits larger inputs and other lexicon languages; those are outside this declared interface.",
+    "Schema validation alone does not establish a valid calendar, unique section IDs, trimmed single-spaced/unambiguous terms, exact quote/offset correspondence, content identity, lexical appropriateness or tenant authority. Always execute the pinned producer and validate its result.",
+    "Lexicon tokens are ASCII, matching case-insensitively; punctuation and sentence boundaries do not reset token-stream matching/negation. A cross-sentence term can affect aggregates without belonging to one evidence span. This limitation is preserved, not claimed as linguistic correctness.",
+    "Earlier-publication comparator tie-breaks by supplied version then input order. Same filing ID is named amendment but is not a verified monotone version chain; S06 must authorize and bind immutable source versions."
+  ],
+  "permittedUse": [
+    "Authorized source-language research measurement with a caller-permitted lexicon; no trading, trained probability or return signal claim.",
+    "Worked passages and lexicon are invented public fixtures, not a licensed third-party dictionary or actual filings."
+  ],
+  "limitations": [
+    "Unscored deterministic lexicon only; no learned classifier, generated explanation or calibrated probability.",
+    "No corpus/data licence, SEC ingestion, OCR execution, immutable amendment chain or customer authentication is established.",
+    "No empirical span F1/macro-F1/calibration or predictive investment utility. Issuer-separated time-ordered permitted manually annotated filings remain required.",
+    "Unsupported complete NLP proof; proof-required blocks. Experiment not_run; no shared admitted result, authorized service run or UI release."
+  ],
+  "evidence": {
+    "productAvailability": "planned",
+    "registeredExperimentStatus": "not_run",
+    "referenceTests": {
+      "path": "services/quant-engine/tests/test_filing_sentiment.py",
+      "sha256": "1d70b35ac82148519622c3f4cfa4b6b703d31eb61a065aaa9d4daaf3a8de3843"
+    }
+  },
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "filing",
+      "lexicon",
+      "previousFilings",
+      "negationWindow",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "filing": {
+        "type": "object",
+        "required": [
+          "id",
+          "issuerId",
+          "version",
+          "language",
+          "publishedAt",
+          "sourceFormat",
+          "sections"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "issuerId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "sourceFormat": {
+            "enum": [
+              "text",
+              "html_text",
+              "ocr_text"
+            ]
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "title",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "title": {
+                  "type": "string",
+                  "maxLength": 512
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 32768
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        },
+        "additionalProperties": false
+      },
+      "lexicon": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "language",
+          "categories",
+          "negations"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "language": {
+            "const": "en"
+          },
+          "categories": {
+            "type": "object",
+            "required": [
+              "positive",
+              "negative",
+              "uncertainty",
+              "litigious",
+              "forward_looking"
+            ],
+            "properties": {
+              "positive": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z' -]{0,63}$"
+                },
+                "minItems": 0,
+                "maxItems": 2000
+              },
+              "negative": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z' -]{0,63}$"
+                },
+                "minItems": 0,
+                "maxItems": 2000
+              },
+              "uncertainty": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z' -]{0,63}$"
+                },
+                "minItems": 0,
+                "maxItems": 2000
+              },
+              "litigious": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z' -]{0,63}$"
+                },
+                "minItems": 0,
+                "maxItems": 2000
+              },
+              "forward_looking": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z' -]{0,63}$"
+                },
+                "minItems": 0,
+                "maxItems": 2000
+              }
+            },
+            "additionalProperties": false
+          },
+          "negations": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z'-]{0,63}$"
+            },
+            "minItems": 0,
+            "maxItems": 2000
+          }
+        },
+        "additionalProperties": false
+      },
+      "previousFilings": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "issuerId",
+            "version",
+            "language",
+            "publishedAt",
+            "sourceFormat",
+            "sections"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "issuerId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            },
+            "language": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "publishedAt": {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+            },
+            "sourceFormat": {
+              "enum": [
+                "text",
+                "html_text",
+                "ocr_text"
+              ]
+            },
+            "sections": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "id",
+                  "title",
+                  "text"
+                ],
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "title": {
+                    "type": "string",
+                    "maxLength": 512
+                  },
+                  "text": {
+                    "type": "string",
+                    "maxLength": 32768
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 8
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 5
+      },
+      "negationWindow": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 10
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "measurementStatus",
+          "filing",
+          "lexicon",
+          "sections",
+          "spans",
+          "aggregates",
+          "classProbabilities",
+          "calibrationStatus",
+          "previousComparison",
+          "previousExcluded",
+          "limitations"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M03"
+          },
+          "modelVersion": {
+            "const": "filing-sentiment-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "completed"
+          },
+          "measurementStatus": {
+            "enum": [
+              "measured",
+              "abstained"
+            ]
+          },
+          "filing": {
+            "type": "object",
+            "required": [
+              "id",
+              "issuerId",
+              "version",
+              "language",
+              "publishedAt",
+              "sourceFormat"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "issuerId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000
+              },
+              "language": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "publishedAt": {
+                "type": "string",
+                "format": "date-time",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+              },
+              "sourceFormat": {
+                "enum": [
+                  "text",
+                  "html_text",
+                  "ocr_text"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "lexicon": {
+            "type": "object",
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": [
+                    "sectionId",
+                    "status",
+                    "words",
+                    "spans"
+                  ],
+                  "properties": {
+                    "sectionId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "status": {
+                      "const": "measured"
+                    },
+                    "words": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000
+                    },
+                    "spans": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000000
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "required": [
+                    "sectionId",
+                    "status",
+                    "reason"
+                  ],
+                  "properties": {
+                    "sectionId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "status": {
+                      "const": "abstained"
+                    },
+                    "reason": {
+                      "enum": [
+                        "UNSUPPORTED_LANGUAGE",
+                        "EMPTY_TEXT",
+                        "MALFORMED_TEXT",
+                        "LOW_QUALITY_SCAN"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 8
+          },
+          "spans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "sectionId",
+                "start",
+                "end",
+                "label",
+                "quote",
+                "evidence"
+              ],
+              "properties": {
+                "sectionId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "start": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "end": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "label": {
+                  "enum": [
+                    "tone_positive",
+                    "tone_negative",
+                    "risk",
+                    "forward_looking"
+                  ]
+                },
+                "quote": {
+                  "type": "string"
+                },
+                "evidence": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "start",
+                      "end",
+                      "term",
+                      "category",
+                      "negated",
+                      "quote"
+                    ],
+                    "properties": {
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "term": {
+                        "type": "string"
+                      },
+                      "category": {
+                        "enum": [
+                          "positive",
+                          "negative",
+                          "uncertainty",
+                          "litigious",
+                          "forward_looking"
+                        ]
+                      },
+                      "negated": {
+                        "type": "boolean"
+                      },
+                      "quote": {
+                        "type": "string"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 32768
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 1048576
+          },
+          "aggregates": {
+            "type": "object",
+            "required": [
+              "termCounts",
+              "words",
+              "netTone",
+              "per1000Words",
+              "sourceCoverage"
+            ],
+            "properties": {
+              "termCounts": {
+                "type": "object",
+                "required": [
+                  "positive",
+                  "negative",
+                  "uncertainty",
+                  "litigious",
+                  "forward_looking"
+                ],
+                "properties": {
+                  "positive": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "negative": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "uncertainty": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "litigious": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "forward_looking": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "words": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000
+              },
+              "netTone": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "per1000Words": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": [
+                      "positive",
+                      "negative",
+                      "uncertainty",
+                      "litigious",
+                      "forward_looking"
+                    ],
+                    "properties": {
+                      "positive": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      "negative": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      "uncertainty": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      "litigious": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      "forward_looking": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sourceCoverage": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "classProbabilities": {
+            "const": null
+          },
+          "calibrationStatus": {
+            "const": "unavailable_unscored_lexicon"
+          },
+          "previousComparison": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "filingId",
+                  "version",
+                  "publishedAt",
+                  "relation",
+                  "status",
+                  "termCountChange",
+                  "netToneChange"
+                ],
+                "properties": {
+                  "filingId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  "publishedAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                  },
+                  "relation": {
+                    "enum": [
+                      "amendment",
+                      "prior_filing"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "measured",
+                      "abstained"
+                    ]
+                  },
+                  "termCountChange": {
+                    "type": "object",
+                    "required": [
+                      "positive",
+                      "negative",
+                      "uncertainty",
+                      "litigious",
+                      "forward_looking"
+                    ],
+                    "properties": {
+                      "positive": {
+                        "type": "integer",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      "negative": {
+                        "type": "integer",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      "uncertainty": {
+                        "type": "integer",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      "litigious": {
+                        "type": "integer",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      },
+                      "forward_looking": {
+                        "type": "integer",
+                        "minimum": -1000000,
+                        "maximum": 1000000
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "netToneChange": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "previousExcluded": {
+            "type": "object",
+            "required": [
+              "futureOrSimultaneous",
+              "otherIssuer"
+            ],
+            "properties": {
+              "futureOrSimultaneous": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              },
+              "otherIssuer": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 5
+              }
+            },
+            "additionalProperties": false
+          },
+          "limitations": {
+            "const": [
+              "lexicon counts, not a validated classifier",
+              "no generated explanations",
+              "no return prediction"
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "measurementStatus": {
+                  "const": "abstained"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "sectionId",
+                      "status",
+                      "reason"
+                    ],
+                    "properties": {
+                      "sectionId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "status": {
+                        "const": "abstained"
+                      },
+                      "reason": {
+                        "enum": [
+                          "UNSUPPORTED_LANGUAGE",
+                          "EMPTY_TEXT",
+                          "MALFORMED_TEXT",
+                          "LOW_QUALITY_SCAN"
+                        ]
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "maxItems": 8
+                },
+                "spans": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "sectionId",
+                      "start",
+                      "end",
+                      "label",
+                      "quote",
+                      "evidence"
+                    ],
+                    "properties": {
+                      "sectionId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "start": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "end": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "label": {
+                        "enum": [
+                          "tone_positive",
+                          "tone_negative",
+                          "risk",
+                          "forward_looking"
+                        ]
+                      },
+                      "quote": {
+                        "type": "string"
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "start",
+                            "end",
+                            "term",
+                            "category",
+                            "negated",
+                            "quote"
+                          ],
+                          "properties": {
+                            "start": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "end": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "maximum": 1000000
+                            },
+                            "term": {
+                              "type": "string"
+                            },
+                            "category": {
+                              "enum": [
+                                "positive",
+                                "negative",
+                                "uncertainty",
+                                "litigious",
+                                "forward_looking"
+                              ]
+                            },
+                            "negated": {
+                              "type": "boolean"
+                            },
+                            "quote": {
+                              "type": "string"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "minItems": 0,
+                        "maxItems": 32768
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 0
+                },
+                "aggregates": {
+                  "properties": {
+                    "termCounts": {
+                      "type": "object",
+                      "required": [
+                        "positive",
+                        "negative",
+                        "uncertainty",
+                        "litigious",
+                        "forward_looking"
+                      ],
+                      "properties": {
+                        "positive": {
+                          "const": 0
+                        },
+                        "negative": {
+                          "const": 0
+                        },
+                        "uncertainty": {
+                          "const": 0
+                        },
+                        "litigious": {
+                          "const": 0
+                        },
+                        "forward_looking": {
+                          "const": 0
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "words": {
+                      "const": 0
+                    },
+                    "netTone": {
+                      "const": null
+                    },
+                    "per1000Words": {
+                      "const": null
+                    }
+                  }
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "sections": {
+                  "contains": {
+                    "type": "object",
+                    "required": [
+                      "sectionId",
+                      "status",
+                      "words",
+                      "spans"
+                    ],
+                    "properties": {
+                      "sectionId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "status": {
+                        "const": "measured"
+                      },
+                      "words": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "spans": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M03"
+          },
+          "modelVersion": {
+            "const": "filing-sentiment-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  }
+}

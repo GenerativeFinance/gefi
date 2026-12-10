@@ -1,0 +1,150 @@
+{
+  "sourceTested": "716946c9c5024b2c5ac87ab488cfec08dd4e174e",
+  "baseMain": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "priorPR": 806,
+  "preservedHead": "e05c627063c43a4806f27f50ee186c600620f028",
+  "planCommit": "2c2ecab4df701fa47ba1dd823266795a6a3d3d8b",
+  "scope": "public_synthetic_retained_assumption_identity_and_unsubmitted_review_candidates",
+  "route": "/models/renewable-project-modeler/results",
+  "originalManifestSha256": "1cb58955a6b8b72128930f1bdd18cb0b87463de7006de0030231bdd971b0af3b",
+  "counts": {
+    "web": {
+      "collected": 334,
+      "passed": 334,
+      "failed": 0,
+      "skipped": 0,
+      "new": 6
+    },
+    "renewableEvaluation": {
+      "collected": 9,
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "new": 4
+    },
+    "unchangedProducers": {
+      "collected": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0
+    },
+    "registeredProjectGroup": {
+      "collected": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checks": {
+    "typecheck": "passed",
+    "lint": "passed_existing_unrelated_warning_only",
+    "productionBuild": "passed",
+    "oldPublicAssetsAndManifest": "git_diff_empty_against_e05c6270",
+    "allQuantAndProtocols": "git_diff_empty_against_main",
+    "originalBrowser": {
+      "observations": 28,
+      "screenshots": 9,
+      "errors": [],
+      "revision": "716946c9c5024b2c5ac87ab488cfec08dd4e174e"
+    },
+    "assumptionBrowserWidths": [
+      1440,
+      1024,
+      390
+    ]
+  },
+  "retainedInitialFailure": {
+    "description": "Parsed-record validation accepted changed/missing input outage paired with old output; whole-asset manifest hash remained enforced. Regression expected exception failed before input/output binding fix.",
+    "passed": 5,
+    "failed": 1,
+    "scope": "no demonstrated HTTP integrity bypass"
+  },
+  "actualObservations": {
+    "retainedCapacityMilliMw": 1000,
+    "candidateCapacityMilliMw": 2000,
+    "retainedGenerationMwh": [
+      "0",
+      "720"
+    ],
+    "offlineCandidateGenerationMwh": [
+      "0",
+      "1440"
+    ],
+    "annualDegradationPpm": 100000,
+    "completedDegradationYears": [
+      0,
+      0
+    ],
+    "retainedCapacityFractions": [
+      "1",
+      "1"
+    ],
+    "periodDays": [
+      30,
+      30
+    ],
+    "missingOperationalInput": "/input/intervals/1/outageHours",
+    "nativeMissingRejection": {
+      "errorCode": "INPUT_FIELDS",
+      "field": "interval"
+    },
+    "ppaPhysicalInputs": "unavailable_supplied_settlement_blocks_only",
+    "uiCandidateExecution": "not_requested",
+    "originalCostCoveragePresentation": "unchanged"
+  },
+  "toolchain": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "next": "15.5.29",
+    "pnpmActual": "11.25.0",
+    "pnpmDeclared": "10.33.3",
+    "browser": "Installed Google Chrome headless via Playwright1.63.0"
+  },
+  "commands": [
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run typecheck",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run lint",
+    "PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p 'test_renewable*.py' -v",
+    "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest test_renewable test_m44_renewable_acceptance test_renewable_ppa_project test_m44_ppa_settlement test_project_finance -v",
+    "PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p test_gfm_s03_project.py -v",
+    "CHROMIUM_EXECUTABLE_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome node platform/apps/web/scripts/renewable-assumptions-browser-check.mjs",
+    "WEB_TEST_URL=http://127.0.0.1:3254 WEB_TEST_EVIDENCE=/private/tmp/gefi-156-original-browser CHROMIUM_EXECUTABLE_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome node platform/apps/web/scripts/renewable-result-browser-check.mjs",
+    "GEFI_MODE=demo NEXT_PUBLIC_GEFI_MODE=demo pnpm --config.verify-deps-before-run=false --dir platform/apps/web run build"
+  ],
+  "limitations": [
+    "Review candidate is not an approved/saved model revision, current financial result or admitted project execution.",
+    "Offline capacity probe tests scaling only, not capacity expansion capex/financing viability.",
+    "No physical operational assumptions are inferred for PPA supplied-block profile.",
+    "Original asset manifest is a public build pin, not private dataset/attempt/receipt authorization.",
+    "No calibrated yield/P50/P90/weather-price or project legal/default/tax review.",
+    "Native popup/screen-reader and exact deployed preview remain unverified."
+  ],
+  "logNormalization": "Trailing progress-line whitespace and terminal blank lines removed; message content retained.",
+  "files": {
+    "evaluation-tests.txt": "2838255e192394089672128588f9dba8331f8f1298c51c850086d04f946cc0d9",
+    "capacity-and-missing-probe.json": "2ee1ca9e19c6cd81aec243b837ea47588474372fbfa92a86d73fc2926eb3e544",
+    "build.txt": "b83af92e5df6341d601c2cb44a8ce6ac3d0fbdb2d20c5f62871e5b3f152245ba",
+    "web-tests.txt": "e76f4d1f4fde7d9e144f19be828492d844299fe721314cee8b12af8e3413eaa9",
+    "capacity-review-1024.png": "4227206c4001a5d8ed20e08ba3eaaab2e4755daa90f7d23aa84e2509d4f58896",
+    "initial-binding-regression.txt": "bfad6e63ef2820265fc01edc64d585452f4dd593ee411295be17fc2673cc8113",
+    "registered-tests.txt": "515a87f2b1ee587457961e52f5a04599fca0f3f8083896011dbd8eb5631b8ffd",
+    "original-browser.txt": "c424d916a9a95a39127dcb10ee259b14203b2bf3a5e33e81bf34c1c89ecbc17f",
+    "lint.txt": "4c63738376c9ddf7420c66d2c743af7efe16bdfa87de63092edd44b0f5e8f1ea",
+    "producer-tests.txt": "08b8ca449e39e54a1b2a1c09cc0987691a7b696b6bc30c64535935287e064714",
+    "missing-outage-390.png": "4b9802dd356de41583a55611429bcc9415f9bf999953ec36c80bda82647b99fc",
+    "typecheck.txt": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+    "capacity-review-1440.png": "0a6ad5c821dcabb2f02a28efdbe766cf5c44f1954d68a109e060c08cf53e8eb2",
+    "capacity-review-390.png": "d36212d81de2830b07c8fa7ce57caa429840de3a307f2eabdd529d9b66e483fa",
+    "browser.json": "19211300ecb40b658707bfc9f36ff02f60acc2d794212066ce58232847881dd3",
+    "original-browser/negative-price-1024.jpg": "f8c9c5a4ae026f32c71de4cb30b955fecd32260a8924555be2a711f57e449783",
+    "original-browser/negative-price-1440.jpg": "10f1c3b5d98e9420eeae524dc517009ad8196817e987d3ab6d395f127df5cc71",
+    "original-browser/ppa-cash-390.jpg": "6d00386f877e77a03291960ffbd14c581745d5902aaaaf71c4c26e6e160dc6d8",
+    "original-browser/negative-price-390.jpg": "cdbbdd7fa85fea4190e8a3515fd97b3507739e010ec089658cdb1927f368bb01",
+    "original-browser/blocked-interest-1440.jpg": "65e34380d8b8efbb54690db17b6752e4177cff090962d58680f3a2e2a4f33da4",
+    "original-browser/blocked-interest-390.jpg": "f773d1f7b70eb57364b9fb38e1c764878f4c407547fa899834fae5f5522e6a70",
+    "original-browser/ppa-cash-1440.jpg": "5395e9a8ffe6ea1775a7b2b4fdc3132d3bd3e06e0a94158ed4949c0f9eb9beba",
+    "original-browser/browser-results.json": "ca0fa0330ee0284915ea5926037d6900b322a1e0a6f8cd79ada2f775496a7100",
+    "original-browser/blocked-interest-1024.jpg": "5aed94d9ad5d065e9c6ea5f416c2303ce9462df92aae7cb6482d3cf64303dbb4",
+    "original-browser/ppa-cash-1024.jpg": "3705ace45c909213cfb6e2521171d5228db2a8df4956b1c0fd64e6ace47fe7c6"
+  }
+}

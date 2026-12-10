@@ -1,0 +1,700 @@
+{
+  "protocol": {
+    "id": "gefi.public-synthetic-legacy-allocation-stability.v1",
+    "registration": "c0ac5908567104e426edaee39cdd81e565c2b941",
+    "sha256": "58bbae14da6039a60aba0d0013ba4b5be977be04dea29441b1c464ac629bd944",
+    "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f"
+  },
+  "implementation": {
+    "revision": "6c4c6e63da9fd6ac067cd9bd2716fb1a9fa98e8e",
+    "runnerSha256": "dfbd6913edfd30a3da6ef85753d65982d1fff745a97fd7c6bfd8a823cb7ee84e",
+    "node": "v24.22.3",
+    "sourceDigests": {
+      "infrastructure/cloudflare/packages/federation/src/shapley.ts": "67a08c2ef603fb69c131ca3b0f01b169c7c1146aaaf4323b17128d4c659400c5",
+      "infrastructure/cloudflare/packages/federation/src/aggregator.ts": "32e068281cd5a71be064d320d2d11bbcad318876f7f1e4dc7da71e55c73f5116",
+      "infrastructure/cloudflare/packages/federation/src/prng.ts": "8b02ebbc5a0c48d3b14192822002efacf00b082e8756fc021472def148045400",
+      "infrastructure/cloudflare/packages/federation/src/types.ts": "bc339246ef5e9bdbe1e0ab80a842c236666d70a8518f7c758cabed0154c676ca",
+      "infrastructure/cloudflare/workers/api/src/handlers/federation/rounds.ts": "9e0f8f79796f1ea4d779d58857792fb60397b6bc7eb85f80914743664f281db6",
+      "infrastructure/cloudflare/workers/api/src/handlers/federation/score-evidence.ts": "589ab9856a369c01e2fa84e1cc27e0a2dfb69453d598c9c1708de4266813754c"
+    }
+  },
+  "scope": "All vectors, counts and comparison outcomes are invented and fixed in this protocol. The reference predicts known toy labels only. There is no financial dataset, trained model, empirical quality estimate, causal economic value, or private disclosure. Payout eligibility is outside this study. Private epsilon is unavailable.",
+  "methods": {
+    "count": "legacy-worker-declared-sample-count-share",
+    "consensus": "legacy-worker-tmc-shapley-consensus-alignment",
+    "reference": "fixed two-row synthetic squared prediction error with a zero-predictor baseline"
+  },
+  "status": "passed",
+  "checkedMetrics": 57,
+  "failedChecks": 0,
+  "observedModelValue": {
+    "scope": "fixed_synthetic_predictor_only",
+    "baselineMse": 4,
+    "standaloneMseGain": {
+      "a": 4,
+      "b": 0,
+      "c": -12,
+      "a1": 4,
+      "a2": 4
+    },
+    "financialOrDeployedModelValue": "not_measured"
+  },
+  "privateEpsilon": null,
+  "defaultCalls": 12,
+  "explicitScheduleCalls": 2,
+  "permutationsSampled": 84,
+  "cohorts": [
+    {
+      "name": "baseline",
+      "ids": [
+        "a",
+        "b"
+      ],
+      "coefficient": 1,
+      "referenceMseGain": 3,
+      "ownerCountShares": {
+        "alice": 0.5,
+        "bob": 0.5
+      },
+      "ownerConsensusScores": {
+        "alice": -0.5,
+        "bob": 1.5
+      },
+      "consensusScoreSum": 1,
+      "repeatDrift": {
+        "count": 0,
+        "consensus": 0
+      },
+      "repeats": [
+        {
+          "count": {
+            "a": 0.5,
+            "b": 0.5
+          },
+          "consensus": {
+            "a": -0.5,
+            "b": 1.5
+          },
+          "permutationsSampled": 6
+        },
+        {
+          "count": {
+            "a": 0.5,
+            "b": 0.5
+          },
+          "consensus": {
+            "a": -0.5,
+            "b": 1.5
+          },
+          "permutationsSampled": 6
+        },
+        {
+          "count": {
+            "a": 0.5,
+            "b": 0.5
+          },
+          "consensus": {
+            "a": -0.5,
+            "b": 1.5
+          },
+          "permutationsSampled": 6
+        }
+      ],
+      "stress": [
+        {
+          "order": [
+            0,
+            1
+          ],
+          "consensus": {
+            "a": -1,
+            "b": 2
+          },
+          "permutationsSampled": 6
+        },
+        {
+          "order": [
+            1,
+            0
+          ],
+          "consensus": {
+            "a": 2,
+            "b": -1
+          },
+          "permutationsSampled": 6
+        }
+      ],
+      "changeFromBaseline": {
+        "ownerCountShares": {
+          "alice": 0,
+          "bob": 0
+        },
+        "ownerConsensusScores": {
+          "alice": 0,
+          "bob": 0
+        },
+        "referenceMseGain": 0
+      }
+    },
+    {
+      "name": "remove_zero_update",
+      "ids": [
+        "a"
+      ],
+      "coefficient": 2,
+      "referenceMseGain": 4,
+      "ownerCountShares": {
+        "alice": 1
+      },
+      "ownerConsensusScores": {
+        "alice": 0
+      },
+      "consensusScoreSum": 0,
+      "repeatDrift": {
+        "count": 0,
+        "consensus": 0
+      },
+      "repeats": [
+        {
+          "count": {
+            "a": 1
+          },
+          "consensus": {
+            "a": 0
+          },
+          "permutationsSampled": 6
+        },
+        {
+          "count": {
+            "a": 1
+          },
+          "consensus": {
+            "a": 0
+          },
+          "permutationsSampled": 6
+        },
+        {
+          "count": {
+            "a": 1
+          },
+          "consensus": {
+            "a": 0
+          },
+          "permutationsSampled": 6
+        }
+      ],
+      "stress": [],
+      "changeFromBaseline": {
+        "ownerCountShares": {
+          "alice": 0.5,
+          "bob": -0.5
+        },
+        "ownerConsensusScores": {
+          "alice": 0.5,
+          "bob": -1.5
+        },
+        "referenceMseGain": 1
+      }
+    },
+    {
+      "name": "add_opposing_update",
+      "ids": [
+        "a",
+        "b",
+        "c"
+      ],
+      "coefficient": 0,
+      "referenceMseGain": 0,
+      "ownerCountShares": {
+        "alice": 0.3333333333333333,
+        "bob": 0.3333333333333333,
+        "carol": 0.3333333333333333
+      },
+      "ownerConsensusScores": {
+        "alice": 0,
+        "bob": 0,
+        "carol": 0
+      },
+      "consensusScoreSum": 0,
+      "repeatDrift": {
+        "count": 0,
+        "consensus": 0
+      },
+      "repeats": [
+        {
+          "count": {
+            "a": 0.3333333333333333,
+            "b": 0.3333333333333333,
+            "c": 0.3333333333333333
+          },
+          "consensus": {
+            "a": 0,
+            "b": 0,
+            "c": 0
+          },
+          "permutationsSampled": 6
+        },
+        {
+          "count": {
+            "a": 0.3333333333333333,
+            "b": 0.3333333333333333,
+            "c": 0.3333333333333333
+          },
+          "consensus": {
+            "a": 0,
+            "b": 0,
+            "c": 0
+          },
+          "permutationsSampled": 6
+        },
+        {
+          "count": {
+            "a": 0.3333333333333333,
+            "b": 0.3333333333333333,
+            "c": 0.3333333333333333
+          },
+          "consensus": {
+            "a": 0,
+            "b": 0,
+            "c": 0
+          },
+          "permutationsSampled": 6
+        }
+      ],
+      "stress": [],
+      "changeFromBaseline": {
+        "ownerCountShares": {
+          "alice": -0.16666666666666669,
+          "bob": -0.16666666666666669,
+          "carol": 0.3333333333333333
+        },
+        "ownerConsensusScores": {
+          "alice": 0.5,
+          "bob": -1.5,
+          "carol": 0
+        },
+        "referenceMseGain": -3
+      }
+    },
+    {
+      "name": "split_same_count_and_update",
+      "ids": [
+        "a1",
+        "a2",
+        "b"
+      ],
+      "coefficient": 1,
+      "referenceMseGain": 3,
+      "ownerCountShares": {
+        "alice": 0.5,
+        "bob": 0.5
+      },
+      "ownerConsensusScores": {
+        "alice": -0.19753086419753085,
+        "bob": 1.0864197530864197
+      },
+      "consensusScoreSum": 0.8888888888888888,
+      "repeatDrift": {
+        "count": 0,
+        "consensus": 0
+      },
+      "repeats": [
+        {
+          "count": {
+            "a1": 0.25,
+            "a2": 0.25,
+            "b": 0.5
+          },
+          "consensus": {
+            "a1": -0.09876543209876543,
+            "a2": -0.09876543209876543,
+            "b": 1.0864197530864197
+          },
+          "permutationsSampled": 6
+        },
+        {
+          "count": {
+            "a1": 0.25,
+            "a2": 0.25,
+            "b": 0.5
+          },
+          "consensus": {
+            "a1": -0.09876543209876543,
+            "a2": -0.09876543209876543,
+            "b": 1.0864197530864197
+          },
+          "permutationsSampled": 6
+        },
+        {
+          "count": {
+            "a1": 0.25,
+            "a2": 0.25,
+            "b": 0.5
+          },
+          "consensus": {
+            "a1": -0.09876543209876543,
+            "a2": -0.09876543209876543,
+            "b": 1.0864197530864197
+          },
+          "permutationsSampled": 6
+        }
+      ],
+      "stress": [],
+      "changeFromBaseline": {
+        "ownerCountShares": {
+          "alice": 0,
+          "bob": 0
+        },
+        "ownerConsensusScores": {
+          "alice": 0.30246913580246915,
+          "bob": -0.4135802469135803
+        },
+        "referenceMseGain": 0
+      }
+    }
+  ],
+  "checks": [
+    {
+      "metric": "reference.zeroPredictorMse",
+      "expected": 4,
+      "observed": 4,
+      "passed": true
+    },
+    {
+      "metric": "reference.standalone.a",
+      "expected": 4,
+      "observed": 4,
+      "passed": true
+    },
+    {
+      "metric": "reference.standalone.b",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "reference.standalone.c",
+      "expected": -12,
+      "observed": -12,
+      "passed": true
+    },
+    {
+      "metric": "reference.standalone.a1",
+      "expected": 4,
+      "observed": 4,
+      "passed": true
+    },
+    {
+      "metric": "reference.standalone.a2",
+      "expected": 4,
+      "observed": 4,
+      "passed": true
+    },
+    {
+      "metric": "baseline.aggregate",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "metric": "baseline.referenceMseGain",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "metric": "baseline.consensusScoreSum",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "metric": "baseline.countRepeatDrift",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "baseline.consensusRepeatDrift",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "baseline.ownerCountShare.alice",
+      "expected": 0.5,
+      "observed": 0.5,
+      "passed": true
+    },
+    {
+      "metric": "baseline.ownerCountShare.bob",
+      "expected": 0.5,
+      "observed": 0.5,
+      "passed": true
+    },
+    {
+      "metric": "baseline.repeat.0.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "baseline.repeat.1.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "baseline.repeat.2.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "baseline.schedule.0.a",
+      "expected": -1,
+      "observed": -1,
+      "passed": true
+    },
+    {
+      "metric": "baseline.schedule.0.b",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "metric": "baseline.schedule.0.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "baseline.schedule.1.a",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "metric": "baseline.schedule.1.b",
+      "expected": -1,
+      "observed": -1,
+      "passed": true
+    },
+    {
+      "metric": "baseline.schedule.1.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "baseline.aliceScheduleSpread",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "metric": "remove_zero_update.aggregate",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "metric": "remove_zero_update.referenceMseGain",
+      "expected": 4,
+      "observed": 4,
+      "passed": true
+    },
+    {
+      "metric": "remove_zero_update.consensusScoreSum",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "remove_zero_update.countRepeatDrift",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "remove_zero_update.consensusRepeatDrift",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "remove_zero_update.ownerCountShare.alice",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "metric": "remove_zero_update.repeat.0.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "remove_zero_update.repeat.1.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "remove_zero_update.repeat.2.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "remove_zero_update.zeroConsensus.a",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.aggregate",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.referenceMseGain",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.consensusScoreSum",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.countRepeatDrift",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.consensusRepeatDrift",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.ownerCountShare.alice",
+      "expected": 0.3333333333333333,
+      "observed": 0.3333333333333333,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.ownerCountShare.bob",
+      "expected": 0.3333333333333333,
+      "observed": 0.3333333333333333,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.ownerCountShare.carol",
+      "expected": 0.3333333333333333,
+      "observed": 0.3333333333333333,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.repeat.0.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.repeat.1.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.repeat.2.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.zeroConsensus.a",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.zeroConsensus.b",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "add_opposing_update.zeroConsensus.c",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "split_same_count_and_update.aggregate",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "metric": "split_same_count_and_update.referenceMseGain",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "metric": "split_same_count_and_update.consensusScoreSum",
+      "expected": 0.888888888888889,
+      "observed": 0.8888888888888888,
+      "passed": true
+    },
+    {
+      "metric": "split_same_count_and_update.countRepeatDrift",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "split_same_count_and_update.consensusRepeatDrift",
+      "expected": 0,
+      "observed": 0,
+      "passed": true
+    },
+    {
+      "metric": "split_same_count_and_update.ownerCountShare.alice",
+      "expected": 0.5,
+      "observed": 0.5,
+      "passed": true
+    },
+    {
+      "metric": "split_same_count_and_update.ownerCountShare.bob",
+      "expected": 0.5,
+      "observed": 0.5,
+      "passed": true
+    },
+    {
+      "metric": "split_same_count_and_update.repeat.0.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "split_same_count_and_update.repeat.1.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    },
+    {
+      "metric": "split_same_count_and_update.repeat.2.permutations",
+      "expected": 6,
+      "observed": 6,
+      "passed": true
+    }
+  ]
+}

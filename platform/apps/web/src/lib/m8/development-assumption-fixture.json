@@ -1,0 +1,197 @@
+{
+  "datedReadback": {
+    "revision": "bcde63060d56c71f3f3ba452bc7e61080e9dde1b",
+    "path": "platform/evaluation/results/gfm45-result-readback/dated-readback-v1.json",
+    "sha256": "d956071e406b75dd24c7d109cf0df4000f8ccf14221cd61c5adb0d02891d3f58"
+  },
+  "scenarios": [
+    {
+      "id": "reference-three-home-scheme",
+      "title": "Original retained scenario",
+      "phaseSchedule": [
+        {
+          "id": "a",
+          "completionDate": "2026-02-01"
+        },
+        {
+          "id": "b",
+          "completionDate": "2026-03-01"
+        }
+      ],
+      "phaseRevision": "8ab79de53f7dc370956809f08763434a70018338f1a22d667b6dfdf6848ec893",
+      "sales": {
+        "policy": "completed_units_only_no_presales_no_terminal_inventory_value",
+        "baseContracts": [
+          {
+            "id": "a1",
+            "baseMonth": "2026-02-01",
+            "phaseId": "a"
+          },
+          {
+            "id": "a2",
+            "baseMonth": "2026-03-01",
+            "phaseId": "a"
+          },
+          {
+            "id": "b1",
+            "baseMonth": "2026-03-01",
+            "phaseId": "b"
+          }
+        ],
+        "shiftedPhase": null,
+        "completionDelayMonths": 0,
+        "absorptionDelayMonths": 0
+      },
+      "salesRevision": "0979d999996720a17870b6c3276f18ba432a078996c9399694a50efb924ddefe",
+      "funding": {
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "sweepPpm": 0,
+        "facilities": [
+          {
+            "id": "loan",
+            "drawPolicy": "up_to_commitment",
+            "arrearsPolicy": "stop_on_missed_mandatory",
+            "maturityDate": "2026-04-01"
+          }
+        ]
+      },
+      "fundingRevision": "5f8f79a549c2b9578c8a9044a21d0f8681b7cc46ce8d574d1a18a6cf8746e3e0",
+      "forecastStart": "2026-01-01",
+      "forecastEndExclusive": "2026-04-01",
+      "assumptionsRevision": "64ec0ff655c5e8c7a177a61d29996ef8f609db74fc2dfc5c91f288bc09c51a58",
+      "result": {
+        "source": {
+          "revision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+          "path": "platform/services/quant-engine/tests/reference_studies/re-development-2026-12-04-observed.json",
+          "sha256": "2a3b5454308a276f8045fa85e44e0e4f6b783df8d44a617293bc515404b96dd8"
+        },
+        "sha256": "06d33c201efb787cc140add277884d1b264e3ffe69d483165010745d04d27a18",
+        "status": "computed",
+        "modelVersion": "re-development-1.0.0",
+        "financingEndExclusive": "2026-04-01"
+      }
+    },
+    {
+      "id": "downside",
+      "title": "Retained completion delay",
+      "phaseSchedule": [
+        {
+          "id": "a",
+          "completionDate": "2026-03-01"
+        },
+        {
+          "id": "b",
+          "completionDate": "2026-03-01"
+        }
+      ],
+      "phaseRevision": "6d91dcdd5b87c696f39ac4d44c28accc97d8e9b7a21176c5ac0478ef9d32a527",
+      "sales": {
+        "policy": "completed_units_only_no_presales_no_terminal_inventory_value",
+        "baseContracts": [
+          {
+            "id": "a1",
+            "baseMonth": "2026-02-01",
+            "phaseId": "a"
+          },
+          {
+            "id": "a2",
+            "baseMonth": "2026-03-01",
+            "phaseId": "a"
+          },
+          {
+            "id": "b1",
+            "baseMonth": "2026-03-01",
+            "phaseId": "b"
+          }
+        ],
+        "shiftedPhase": "a",
+        "completionDelayMonths": 1,
+        "absorptionDelayMonths": 1
+      },
+      "salesRevision": "c9e0206a39f644a8003c43e3acfa104900c36b66215cddf8724cacb5596f93d1",
+      "funding": {
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "sweepPpm": 0,
+        "facilities": [
+          {
+            "id": "loan",
+            "drawPolicy": "up_to_commitment",
+            "arrearsPolicy": "stop_on_missed_mandatory",
+            "maturityDate": "2026-04-01"
+          }
+        ]
+      },
+      "fundingRevision": "5f8f79a549c2b9578c8a9044a21d0f8681b7cc46ce8d574d1a18a6cf8746e3e0",
+      "forecastStart": "2026-01-01",
+      "forecastEndExclusive": "2026-04-01",
+      "assumptionsRevision": "fa56ae3d5e78ac51ae5583caaabaa4e766b0326fd72d2c069b07a47e367586f4",
+      "result": {
+        "source": {
+          "revision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+          "path": "platform/services/quant-engine/tests/reference_studies/re-development-phase-stress-2026-12-07-observed.json",
+          "sha256": "e85dd18f20068afb1efe49714b8442bc7205ed38f6daa5cc2ca581a19f2c5b51"
+        },
+        "sha256": "81ad556fe4bf804ce0918978aaf28f8c36c85b87dd2d76128733a01614125c81",
+        "status": "blocked_funding",
+        "modelVersion": "re-development-1.0.0",
+        "financingEndExclusive": "2026-02-01"
+      }
+    },
+    {
+      "id": "extended-horizon-draft",
+      "title": "Extended horizon draft",
+      "phaseSchedule": [
+        {
+          "id": "a",
+          "completionDate": "2026-03-01"
+        },
+        {
+          "id": "b",
+          "completionDate": "2026-03-01"
+        }
+      ],
+      "phaseRevision": "6d91dcdd5b87c696f39ac4d44c28accc97d8e9b7a21176c5ac0478ef9d32a527",
+      "sales": {
+        "policy": "completed_units_only_no_presales_no_terminal_inventory_value",
+        "baseContracts": [
+          {
+            "id": "a1",
+            "baseMonth": "2026-02-01",
+            "phaseId": "a"
+          },
+          {
+            "id": "a2",
+            "baseMonth": "2026-03-01",
+            "phaseId": "a"
+          },
+          {
+            "id": "b1",
+            "baseMonth": "2026-03-01",
+            "phaseId": "b"
+          }
+        ],
+        "shiftedPhase": "a",
+        "completionDelayMonths": 1,
+        "absorptionDelayMonths": 1
+      },
+      "salesRevision": "c9e0206a39f644a8003c43e3acfa104900c36b66215cddf8724cacb5596f93d1",
+      "funding": {
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "sweepPpm": 0,
+        "facilities": [
+          {
+            "id": "loan",
+            "drawPolicy": "up_to_commitment",
+            "arrearsPolicy": "stop_on_missed_mandatory",
+            "maturityDate": "2026-04-01"
+          }
+        ]
+      },
+      "fundingRevision": "5f8f79a549c2b9578c8a9044a21d0f8681b7cc46ce8d574d1a18a6cf8746e3e0",
+      "forecastStart": "2026-01-01",
+      "forecastEndExclusive": "2026-05-01",
+      "assumptionsRevision": "dc257e64b9f83dce1ce9ebe80fbc6ee0f350c17e1330795da54b204ec6fa2265",
+      "result": null
+    }
+  ]
+}

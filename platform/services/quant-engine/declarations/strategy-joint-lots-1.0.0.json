@@ -1,0 +1,2274 @@
+{
+  "declaration": "model-version-declaration",
+  "issue": 187,
+  "experimentId": "GF-M75",
+  "modelDefinitionId": "model-strategy-construction-engine",
+  "capability": "deterministic",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/strategy_joint_lots.py",
+    "sha256": "0b62741056429ad7bc7e6e0e110754bc5b96a585eba3197670b98c9316b10329",
+    "module": "gefi_quant.strategy_joint_lots",
+    "entry": "gefi_quant.strategy_joint_lots.construct_joint_lots",
+    "version": "strategy-joint-lots-1.0.0",
+    "modelVersionId": "strategy-joint-lots-1_0_0",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/portfolio_math.py",
+        "sha256": "c4e6a30f885ef5b8a05f5504730c5af1666bee880b0ca8c6ad8dfd0555fc51fc"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_construction.py",
+        "sha256": "44cc482db23082de5290df61bbfa84f1336bf8f63fbe093420542780e1227b16"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_nonlinear_costs.py",
+        "sha256": "8377de2812ff2bec9769719930d3caf97d0b347a8088598b38770632a1a2003c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_outcomes.py",
+        "sha256": "71d8ab995cde84839c4f6611baf0c524e045005e560516daaeeee0db233e6b4a"
+      }
+    ]
+  },
+  "operationScope": "bounded_exact_joint_hold_or_lot_portfolio_proposals_no_execution",
+  "units": {
+    "shares": "JSON integers bounded to abs1e9 for positions,2e9 for trades; liquidity limits supplied as canonical integer strings.",
+    "counts": "Exact candidate/domain counts and lot endpoints are integer strings; executed counts <=20000 are JSON integers.",
+    "money": "Existing exact reduced rational integer-string minor currency units, one declared currency, no FX.",
+    "risk": "riskAversion*w_transpose*supplied_annualised_PSD_covariance*w, including frozen excluded positions; caller-declared penalty, not a horizon risk forecast.",
+    "alpha": "alphaScale*sum(eligible_weight*supplied_score), declared signal-horizon composite, not calibrated returns.",
+    "turnover": "sum(abs(tradeShares)*priceMinor)/(2*NAV); one-way fraction.",
+    "budget": "sum(targetExposureMinor)+postCostCashMinor+costChargedMinor=NAV. Objective cost term is evaluation of that SAME charge, not another debit."
+  },
+  "horizon": "Same dated/horizon/age signal rules as legacy. Covariance asOf cannot exceed decisionDate. No future prices or outcomes consumed.",
+  "rounding": "Exact Fraction arithmetic throughout; all holdings or signed whole-lot target points are explicitly enumerated. No continuous optimum rounding; no floating money or approximate square root.",
+  "missingValues": "Freeze stale/incompatible/missing-signal/missing-vol positions at current shares, retaining their covariance/cash/exposure. No eligible signal => unavailable. Zero scores are valid. Empty finite domain => infeasible; resource/share-domain refusal => unavailable, never a fabricated infeasibility certificate.",
+  "runtimeValidation": [
+    "1\u20133 assets, held/target shares abs<=1e9, configurable maxJointCandidates1..20000. Grid counts are computed before allocation; zero-dimensional and over-budget grids cause no cost/search evaluation.",
+    "Boundaries/asset-key equality, exact PSD principal minors, true dates, signed64 minor-unit inputs, cost convexity, nonnegative liquidity/turnover and canonical numeric magnitudes are runtime checks beyond shape schemas.",
+    "Only quadratic exponent2 is supported; convex tier rates and quadratic cost primitives are reused unchanged. Baseline proportionalRate/impactCoefficient must both be0; that object supplies ADV, not an additional fee.",
+    "TargetGross is a hard gross ceiling together with maxGross. It does not require full investment; minNet/maxNet and minPostCostCashMinor express actual exposure/cash requirements.",
+    "Finite domain includes current holdings (even odd lots) and every signed whole-lot target satisfying per-asset bounds/liquidity; excluded assets have only the held point. Tie: maximum exact objective, minimum turnover, then lexicographically smallest target vector by sorted asset ID.",
+    "Rejected candidate diagnostics are exclusive first-failed-rule counts, not marginal attribution. All original final-study data and legacy modules remain unchanged."
+  ],
+  "permittedUse": [
+    "Authorized numerical research proposals on caller-permitted inputs; no order routing, investment advice or production activation."
+  ],
+  "limitations": [
+    "Optimality and exhaustion only cover the declared small finite hold-or-lot domain, not continuous optimization or larger universes.",
+    "No covariance estimation, shrinkage, probabilistic forecast, financing model or calibrated alpha/cost/liquidity/source truth.",
+    "Candidate count is an algorithmic work bound, not OS CPU/RSS enforcement or a deployment resource-conformance result.",
+    "No re-execution of retained final study; no claimed repair of its8 final heuristic rejections or new investment performance.",
+    "Shared result admission, authenticated snapshots/current rights, approved service dispatch/receipts and product UI remain owner integration requirements."
+  ],
+  "evidence": {
+    "registeredExperimentStatus": "not_run",
+    "productAvailability": "planned",
+    "independentNumericalTests": {
+      "path": "services/quant-engine/tests/test_strategy_joint_lots.py",
+      "sha256": "e756bc27cc1d0b099e2e40e6acc292fcd0fcb8fa52d7302b524f6b2bcca7f4d0"
+    },
+    "historical": {
+      "version": "strategy-nonlinear-costs-1.0.0",
+      "path": "services/quant-engine/gefi_quant/strategy_nonlinear_costs.py",
+      "sha256": "8377de2812ff2bec9769719930d3caf97d0b347a8088598b38770632a1a2003c"
+    }
+  },
+  "inputSchema": {
+    "type": "object",
+    "required": [
+      "construction",
+      "convexCostModel",
+      "covarianceModel",
+      "jointPolicy",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "construction": {
+        "type": "object",
+        "required": [
+          "decisionDate",
+          "signalPolicy",
+          "signals",
+          "portfolio",
+          "riskModel",
+          "targetGross",
+          "constraints",
+          "costModel",
+          "objective",
+          "requestedAssurance"
+        ],
+        "properties": {
+          "decisionDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "signalPolicy": {
+            "type": "object",
+            "required": [
+              "horizonDays",
+              "maxSignalAgeDays"
+            ],
+            "properties": {
+              "horizonDays": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3660
+              },
+              "maxSignalAgeDays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3660
+              }
+            },
+            "additionalProperties": false
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "assetId",
+                "score",
+                "asOf",
+                "horizonDays"
+              ],
+              "properties": {
+                "assetId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "score": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                },
+                "asOf": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "horizonDays": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3660
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 500
+          },
+          "portfolio": {
+            "type": "object",
+            "required": [
+              "currency",
+              "navMinor",
+              "positions"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "navMinor": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]{0,18}$"
+              },
+              "positions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "assetId",
+                    "priceMinor",
+                    "lotSize",
+                    "currentShares"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "priceMinor": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    },
+                    "lotSize": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 1000000000
+                    },
+                    "currentShares": {
+                      "type": "string",
+                      "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 3
+              }
+            },
+            "additionalProperties": false
+          },
+          "riskModel": {
+            "type": "object",
+            "required": [
+              "modelId",
+              "version",
+              "annualisedVol"
+            ],
+            "properties": {
+              "modelId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "annualisedVol": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                },
+                "maxProperties": 500
+              }
+            },
+            "additionalProperties": false
+          },
+          "targetGross": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "constraints": {
+            "type": "object",
+            "required": [
+              "lower",
+              "upper",
+              "maxGross",
+              "minNet",
+              "maxNet"
+            ],
+            "properties": {
+              "lower": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                },
+                "maxProperties": 500
+              },
+              "upper": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                },
+                "maxProperties": 500
+              },
+              "maxGross": {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+              },
+              "minNet": {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+              },
+              "maxNet": {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "costModel": {
+            "type": "object",
+            "required": [
+              "modelId",
+              "version",
+              "proportionalRate",
+              "impactCoefficient",
+              "advShares"
+            ],
+            "properties": {
+              "modelId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "proportionalRate": {
+                "const": "0"
+              },
+              "impactCoefficient": {
+                "const": "0"
+              },
+              "advShares": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]{0,18}$"
+                },
+                "maxProperties": 500
+              }
+            },
+            "additionalProperties": false
+          },
+          "objective": {
+            "type": "object",
+            "required": [
+              "alphaScale",
+              "riskAversion"
+            ],
+            "properties": {
+              "alphaScale": {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+              },
+              "riskAversion": {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "requestedAssurance": {
+            "const": "none"
+          }
+        },
+        "additionalProperties": false
+      },
+      "convexCostModel": {
+        "type": "object",
+        "required": [
+          "modelId",
+          "version",
+          "tiers",
+          "impactCoefficient",
+          "impactExponent"
+        ],
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "upToParticipation",
+                "marginalRate"
+              ],
+              "properties": {
+                "upToParticipation": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "marginalRate": {
+                  "type": "string",
+                  "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 20
+          },
+          "impactCoefficient": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "impactExponent": {
+            "const": "2"
+          }
+        },
+        "additionalProperties": false
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "covarianceModel": {
+        "type": "object",
+        "required": [
+          "modelId",
+          "version",
+          "asOf",
+          "assetIds",
+          "covariance"
+        ],
+        "properties": {
+          "modelId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "version": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          },
+          "assetIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "covariance": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+              },
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        },
+        "additionalProperties": false
+      },
+      "jointPolicy": {
+        "type": "object",
+        "required": [
+          "maxJointCandidates",
+          "maxOneWayTurnover",
+          "maxTradeShares",
+          "minPostCostCashMinor"
+        ],
+        "properties": {
+          "maxJointCandidates": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20000
+          },
+          "maxOneWayTurnover": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "maxTradeShares": {
+            "type": "object",
+            "patternProperties": {
+              "^[A-Za-z0-9_.:-]{1,128}$": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              }
+            },
+            "additionalProperties": false,
+            "minProperties": 1,
+            "maxProperties": 3
+          },
+          "minPostCostCashMinor": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "additionalProperties": false,
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "navMinor",
+          "executionStatus",
+          "stageVersions",
+          "profile",
+          "certificateScope",
+          "tieBreak",
+          "limitations",
+          "grossBudget",
+          "signalEligibility",
+          "riskModel",
+          "computationStatus",
+          "reason",
+          "search",
+          "targets",
+          "objective",
+          "constraints",
+          "costs"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M75"
+          },
+          "modelVersion": {
+            "const": "strategy-joint-lots-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "navMinor": {
+            "type": "object",
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^(?:0|-?[1-9][0-9]*)$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "executionStatus": {
+            "const": "proposal_only_no_orders"
+          },
+          "stageVersions": {
+            "const": {
+              "signalValidation": "joint-signal-eligibility-1.0.0",
+              "search": "exact-joint-hold-or-lot-grid-1.0.0",
+              "constraints": "joint-covariance-cash-limits-1.0.0",
+              "costs": "exact-tier-quadratic-costs-1.0.0"
+            }
+          },
+          "profile": {
+            "const": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid"
+          },
+          "certificateScope": {
+            "const": "declared_finite_grid_only_not_continuous_or_larger_universe"
+          },
+          "tieBreak": {
+            "const": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order"
+          },
+          "limitations": {
+            "const": [
+              "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+              "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+              "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+              "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+              "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+            ]
+          },
+          "grossBudget": {
+            "type": "object",
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^(?:0|-?[1-9][0-9]*)$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "signalEligibility": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "assetId",
+                "status",
+                "excludedPositionPolicy"
+              ],
+              "properties": {
+                "assetId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "status": {
+                  "enum": [
+                    "eligible",
+                    "missing_signal",
+                    "incompatible_horizon",
+                    "stale_signal",
+                    "missing_risk_estimate"
+                  ]
+                },
+                "excludedPositionPolicy": {
+                  "enum": [
+                    null,
+                    "freeze_current_no_trade"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "riskModel": {
+            "type": "object",
+            "required": [
+              "modelId",
+              "version",
+              "scope"
+            ],
+            "properties": {
+              "modelId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "scope": {
+                "const": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+              }
+            },
+            "additionalProperties": false
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "reason": {
+            "const": null
+          },
+          "search": {
+            "type": "object",
+            "required": [
+              "version",
+              "candidateCount",
+              "maxJointCandidates",
+              "enumeratedCandidates",
+              "feasibleCandidates",
+              "domainByAsset",
+              "costChargedMinor",
+              "rejections",
+              "rejectionCountRule"
+            ],
+            "properties": {
+              "version": {
+                "const": "exact-joint-hold-or-lot-grid-1.0.0"
+              },
+              "candidateCount": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "maxJointCandidates": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20000
+              },
+              "enumeratedCandidates": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "feasibleCandidates": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "domainByAsset": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "assetId",
+                    "firstLot",
+                    "lastLot",
+                    "includeHeld",
+                    "count"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "firstLot": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lastLot": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "includeHeld": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]*)$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 3
+              },
+              "costChargedMinor": {
+                "const": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "rejections": {
+                "type": "object",
+                "required": [
+                  "gross",
+                  "net",
+                  "turnover",
+                  "post_cost_cash"
+                ],
+                "properties": {
+                  "gross": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "net": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "turnover": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "post_cost_cash": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rejectionCountRule": {
+                "const": "exclusive_first_failed_constraint_in_declared_order"
+              }
+            },
+            "additionalProperties": false
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "assetId",
+                "currentShares",
+                "targetShares",
+                "tradeShares",
+                "finalWeight",
+                "targetExposureMinor",
+                "deltaFromCurrentWeight"
+              ],
+              "properties": {
+                "assetId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "currentShares": {
+                  "type": "integer",
+                  "minimum": -1000000000,
+                  "maximum": 1000000000
+                },
+                "targetShares": {
+                  "type": "integer",
+                  "minimum": -1000000000,
+                  "maximum": 1000000000
+                },
+                "tradeShares": {
+                  "type": "integer",
+                  "minimum": -2000000000,
+                  "maximum": 2000000000
+                },
+                "finalWeight": {
+                  "type": "object",
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "properties": {
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "targetExposureMinor": {
+                  "type": "object",
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "properties": {
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "deltaFromCurrentWeight": {
+                  "type": "object",
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "properties": {
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "objective": {
+            "type": "object",
+            "required": [
+              "expectedAlpha",
+              "annualisedVariance",
+              "riskTerm",
+              "costTerm",
+              "net",
+              "oneWayTurnover",
+              "preCostCashMinor",
+              "postCostCashMinor",
+              "certificate"
+            ],
+            "properties": {
+              "expectedAlpha": {
+                "type": "object",
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "annualisedVariance": {
+                "type": "object",
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "riskTerm": {
+                "type": "object",
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "costTerm": {
+                "type": "object",
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "net": {
+                "type": "object",
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "oneWayTurnover": {
+                "type": "object",
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "preCostCashMinor": {
+                "type": "object",
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "postCostCashMinor": {
+                "type": "object",
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "certificate": {
+                "const": "maximum_declared_objective_over_all_feasible_grid_points"
+              }
+            },
+            "additionalProperties": false
+          },
+          "constraints": {
+            "type": "object",
+            "required": [
+              "version",
+              "certificate",
+              "costChargedMinor",
+              "residuals"
+            ],
+            "properties": {
+              "version": {
+                "const": "joint-covariance-cash-limits-1.0.0"
+              },
+              "certificate": {
+                "const": "all_declared_limits_checked"
+              },
+              "costChargedMinor": {
+                "const": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "residuals": {
+                "type": "object",
+                "required": [
+                  "grossSlack",
+                  "netLowerSlack",
+                  "netUpperSlack",
+                  "turnoverSlack",
+                  "postCostCashSlackMinor",
+                  "budgetIdentityResidualMinor",
+                  "byAsset"
+                ],
+                "properties": {
+                  "grossSlack": {
+                    "type": "object",
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "netLowerSlack": {
+                    "type": "object",
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "netUpperSlack": {
+                    "type": "object",
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "turnoverSlack": {
+                    "type": "object",
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "postCostCashSlackMinor": {
+                    "type": "object",
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "budgetIdentityResidualMinor": {
+                    "type": "object",
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "byAsset": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "assetId",
+                        "lowerSlack",
+                        "upperSlack",
+                        "liquiditySlackShares"
+                      ],
+                      "properties": {
+                        "assetId": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "lowerSlack": {
+                          "type": "object",
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "upperSlack": {
+                          "type": "object",
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "string",
+                              "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                            },
+                            "denominator": {
+                              "type": "string",
+                              "pattern": "^[1-9][0-9]*$"
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "liquiditySlackShares": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 1000000000
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 3
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "costs": {
+            "type": "object",
+            "required": [
+              "version",
+              "status",
+              "costChargedMinor",
+              "assets"
+            ],
+            "properties": {
+              "version": {
+                "const": "exact-tier-quadratic-costs-1.0.0"
+              },
+              "status": {
+                "const": "computed"
+              },
+              "costChargedMinor": {
+                "type": "object",
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "properties": {
+                  "numerator": {
+                    "type": "string",
+                    "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                  },
+                  "denominator": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]*$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "assets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "assetId",
+                    "currentShares",
+                    "targetShares",
+                    "tradeShares",
+                    "participation",
+                    "tradeNotionalMinor",
+                    "tierCostMinor",
+                    "impactCostMinor",
+                    "costMinor",
+                    "impactEnclosureMinor",
+                    "impactExactness"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "currentShares": {
+                      "type": "integer",
+                      "minimum": -1000000000,
+                      "maximum": 1000000000
+                    },
+                    "targetShares": {
+                      "type": "integer",
+                      "minimum": -1000000000,
+                      "maximum": 1000000000
+                    },
+                    "tradeShares": {
+                      "type": "integer",
+                      "minimum": -2000000000,
+                      "maximum": 2000000000
+                    },
+                    "participation": {
+                      "type": "object",
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "tradeNotionalMinor": {
+                      "type": "object",
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "tierCostMinor": {
+                      "type": "object",
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "impactCostMinor": {
+                      "type": "object",
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "costMinor": {
+                      "type": "object",
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "impactEnclosureMinor": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "properties": {
+                          "numerator": {
+                            "type": "string",
+                            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                          },
+                          "denominator": {
+                            "type": "string",
+                            "pattern": "^[1-9][0-9]*$"
+                          }
+                        },
+                        "additionalProperties": false
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "impactExactness": {
+                      "const": "exact_rational"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 3
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "navMinor",
+          "executionStatus",
+          "stageVersions",
+          "profile",
+          "certificateScope",
+          "tieBreak",
+          "limitations",
+          "grossBudget",
+          "signalEligibility",
+          "riskModel",
+          "computationStatus",
+          "reason",
+          "search",
+          "targets",
+          "objective",
+          "constraints",
+          "costs"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M75"
+          },
+          "modelVersion": {
+            "const": "strategy-joint-lots-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "navMinor": {
+            "type": "object",
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^(?:0|-?[1-9][0-9]*)$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "executionStatus": {
+            "const": "proposal_only_no_orders"
+          },
+          "stageVersions": {
+            "const": {
+              "signalValidation": "joint-signal-eligibility-1.0.0",
+              "search": "exact-joint-hold-or-lot-grid-1.0.0",
+              "constraints": "joint-covariance-cash-limits-1.0.0",
+              "costs": "exact-tier-quadratic-costs-1.0.0"
+            }
+          },
+          "profile": {
+            "const": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid"
+          },
+          "certificateScope": {
+            "const": "declared_finite_grid_only_not_continuous_or_larger_universe"
+          },
+          "tieBreak": {
+            "const": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order"
+          },
+          "limitations": {
+            "const": [
+              "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+              "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+              "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+              "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+              "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+            ]
+          },
+          "grossBudget": {
+            "type": "object",
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^(?:0|-?[1-9][0-9]*)$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "signalEligibility": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "assetId",
+                "status",
+                "excludedPositionPolicy"
+              ],
+              "properties": {
+                "assetId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "status": {
+                  "enum": [
+                    "eligible",
+                    "missing_signal",
+                    "incompatible_horizon",
+                    "stale_signal",
+                    "missing_risk_estimate"
+                  ]
+                },
+                "excludedPositionPolicy": {
+                  "enum": [
+                    null,
+                    "freeze_current_no_trade"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "riskModel": {
+            "type": "object",
+            "required": [
+              "modelId",
+              "version",
+              "scope"
+            ],
+            "properties": {
+              "modelId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "scope": {
+                "const": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+              }
+            },
+            "additionalProperties": false
+          },
+          "computationStatus": {
+            "const": "infeasible"
+          },
+          "reason": {
+            "const": "NO_FEASIBLE_DECLARED_GRID_POINT"
+          },
+          "search": {
+            "type": "object",
+            "required": [
+              "version",
+              "candidateCount",
+              "maxJointCandidates",
+              "enumeratedCandidates",
+              "feasibleCandidates",
+              "domainByAsset",
+              "costChargedMinor",
+              "rejections",
+              "rejectionCountRule"
+            ],
+            "properties": {
+              "version": {
+                "const": "exact-joint-hold-or-lot-grid-1.0.0"
+              },
+              "candidateCount": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "maxJointCandidates": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20000
+              },
+              "enumeratedCandidates": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "feasibleCandidates": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "domainByAsset": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "assetId",
+                    "firstLot",
+                    "lastLot",
+                    "includeHeld",
+                    "count"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "firstLot": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lastLot": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "includeHeld": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]*)$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 3
+              },
+              "costChargedMinor": {
+                "const": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "rejections": {
+                "type": "object",
+                "required": [
+                  "gross",
+                  "net",
+                  "turnover",
+                  "post_cost_cash"
+                ],
+                "properties": {
+                  "gross": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "net": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "turnover": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "post_cost_cash": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rejectionCountRule": {
+                "const": "exclusive_first_failed_constraint_in_declared_order"
+              }
+            },
+            "additionalProperties": false
+          },
+          "targets": {
+            "const": null
+          },
+          "objective": {
+            "const": null
+          },
+          "constraints": {
+            "type": "object",
+            "required": [
+              "version",
+              "certificate",
+              "costChargedMinor",
+              "residuals"
+            ],
+            "properties": {
+              "version": {
+                "const": "joint-covariance-cash-limits-1.0.0"
+              },
+              "certificate": {
+                "const": "finite_domain_exhausted"
+              },
+              "costChargedMinor": {
+                "const": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "residuals": {
+                "const": null
+              }
+            },
+            "additionalProperties": false
+          },
+          "costs": {
+            "type": "object",
+            "required": [
+              "version",
+              "status",
+              "costChargedMinor",
+              "assets"
+            ],
+            "properties": {
+              "version": {
+                "const": "exact-tier-quadratic-costs-1.0.0"
+              },
+              "status": {
+                "const": "not_run"
+              },
+              "costChargedMinor": {
+                "const": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "assets": {
+                "const": null
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "navMinor",
+          "executionStatus",
+          "stageVersions",
+          "profile",
+          "certificateScope",
+          "tieBreak",
+          "limitations",
+          "grossBudget",
+          "signalEligibility",
+          "riskModel",
+          "computationStatus",
+          "reason",
+          "search",
+          "targets",
+          "objective",
+          "constraints",
+          "costs"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M75"
+          },
+          "modelVersion": {
+            "const": "strategy-joint-lots-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "navMinor": {
+            "type": "object",
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^(?:0|-?[1-9][0-9]*)$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "executionStatus": {
+            "const": "proposal_only_no_orders"
+          },
+          "stageVersions": {
+            "const": {
+              "signalValidation": "joint-signal-eligibility-1.0.0",
+              "search": "exact-joint-hold-or-lot-grid-1.0.0",
+              "constraints": "joint-covariance-cash-limits-1.0.0",
+              "costs": "exact-tier-quadratic-costs-1.0.0"
+            }
+          },
+          "profile": {
+            "const": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid"
+          },
+          "certificateScope": {
+            "const": "declared_finite_grid_only_not_continuous_or_larger_universe"
+          },
+          "tieBreak": {
+            "const": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order"
+          },
+          "limitations": {
+            "const": [
+              "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+              "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+              "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+              "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+              "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+            ]
+          },
+          "grossBudget": {
+            "type": "object",
+            "required": [
+              "numerator",
+              "denominator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^(?:0|-?[1-9][0-9]*)$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            },
+            "additionalProperties": false
+          },
+          "signalEligibility": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "assetId",
+                "status",
+                "excludedPositionPolicy"
+              ],
+              "properties": {
+                "assetId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "status": {
+                  "enum": [
+                    "eligible",
+                    "missing_signal",
+                    "incompatible_horizon",
+                    "stale_signal",
+                    "missing_risk_estimate"
+                  ]
+                },
+                "excludedPositionPolicy": {
+                  "enum": [
+                    null,
+                    "freeze_current_no_trade"
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "riskModel": {
+            "type": "object",
+            "required": [
+              "modelId",
+              "version",
+              "scope"
+            ],
+            "properties": {
+              "modelId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "scope": {
+                "const": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+              }
+            },
+            "additionalProperties": false
+          },
+          "computationStatus": {
+            "const": "unavailable"
+          },
+          "reason": {
+            "enum": [
+              "NO_ELIGIBLE_SIGNAL",
+              "JOINT_CANDIDATE_LIMIT",
+              "JOINT_TARGET_SHARE_DOMAIN"
+            ]
+          },
+          "search": {
+            "type": "object",
+            "required": [
+              "version",
+              "candidateCount",
+              "maxJointCandidates",
+              "enumeratedCandidates",
+              "feasibleCandidates",
+              "domainByAsset",
+              "costChargedMinor",
+              "rejections",
+              "rejectionCountRule"
+            ],
+            "properties": {
+              "version": {
+                "const": "exact-joint-hold-or-lot-grid-1.0.0"
+              },
+              "candidateCount": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "maxJointCandidates": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 20000
+              },
+              "enumeratedCandidates": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "feasibleCandidates": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20000
+              },
+              "domainByAsset": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "assetId",
+                    "firstLot",
+                    "lastLot",
+                    "includeHeld",
+                    "count"
+                  ],
+                  "properties": {
+                    "assetId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "firstLot": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "lastLot": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]*)$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "includeHeld": {
+                      "type": "boolean"
+                    },
+                    "count": {
+                      "type": "string",
+                      "pattern": "^(?:0|[1-9][0-9]*)$"
+                    }
+                  },
+                  "additionalProperties": false
+                },
+                "minItems": 1,
+                "maxItems": 3
+              },
+              "costChargedMinor": {
+                "const": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "rejections": {
+                "type": "object",
+                "required": [
+                  "gross",
+                  "net",
+                  "turnover",
+                  "post_cost_cash"
+                ],
+                "properties": {
+                  "gross": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "net": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "turnover": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  },
+                  "post_cost_cash": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20000
+                  }
+                },
+                "additionalProperties": false
+              },
+              "rejectionCountRule": {
+                "const": "exclusive_first_failed_constraint_in_declared_order"
+              }
+            },
+            "additionalProperties": false
+          },
+          "targets": {
+            "const": null
+          },
+          "objective": {
+            "const": null
+          },
+          "constraints": {
+            "const": null
+          },
+          "costs": {
+            "type": "object",
+            "required": [
+              "version",
+              "status",
+              "costChargedMinor",
+              "assets"
+            ],
+            "properties": {
+              "version": {
+                "const": "exact-tier-quadratic-costs-1.0.0"
+              },
+              "status": {
+                "const": "not_run"
+              },
+              "costChargedMinor": {
+                "const": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              },
+              "assets": {
+                "const": null
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M75"
+          },
+          "modelVersion": {
+            "const": "strategy-joint-lots-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  }
+}

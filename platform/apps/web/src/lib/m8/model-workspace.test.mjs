@@ -174,7 +174,7 @@ test("swapping base and comparison runs reverses the signed closing difference",
   assert.equal(swapped.closingDifference, -forward.closingDifference);
   assert.equal(signedUsd(forward.closingDifference).slice(1), signedUsd(swapped.closingDifference).slice(1));
   assert.equal(signedUsd(forward.closingDifference)[0], "+");
-  assert.equal(signedUsd(swapped.closingDifference)[0], "-");
+  assert.equal(signedUsd(swapped.closingDifference)[0], "−");
   assert.equal(signedUsd(0.4), "0");
   const bundle = reportBundle(downside, baseline);
   assert.deepEqual(bundle.comparison, swapped);

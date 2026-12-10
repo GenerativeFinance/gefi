@@ -1,0 +1,259 @@
+{
+  "allocationLevel": "portfolio_side_bucket_not_instrument_postings",
+  "buckets": [
+    {
+      "afterPeriod": 0,
+      "exact": {
+        "assetsMinor": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "cumulativeGapMinor": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "gapMinor": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "liabilitiesMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "index": 0,
+      "posted": {
+        "assetsMinor": "1",
+        "cumulativeGapMinor": "1",
+        "gapMinor": "1",
+        "liabilitiesMinor": "0"
+      },
+      "roundingDelta": {
+        "assetsMinor": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "cumulativeGapMinor": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "gapMinor": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "liabilitiesMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "upToPeriod": 1
+    },
+    {
+      "afterPeriod": 1,
+      "exact": {
+        "assetsMinor": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "cumulativeGapMinor": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "gapMinor": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "liabilitiesMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "index": 1,
+      "posted": {
+        "assetsMinor": "0",
+        "cumulativeGapMinor": "1",
+        "gapMinor": "0",
+        "liabilitiesMinor": "0"
+      },
+      "roundingDelta": {
+        "assetsMinor": {
+          "denominator": "2",
+          "numerator": "-1"
+        },
+        "cumulativeGapMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "gapMinor": {
+          "denominator": "2",
+          "numerator": "-1"
+        },
+        "liabilitiesMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "upToPeriod": 2
+    },
+    {
+      "afterPeriod": 2,
+      "exact": {
+        "assetsMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "cumulativeGapMinor": {
+          "denominator": "1",
+          "numerator": "1"
+        },
+        "gapMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "liabilitiesMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "index": 2,
+      "posted": {
+        "assetsMinor": "0",
+        "cumulativeGapMinor": "1",
+        "gapMinor": "0",
+        "liabilitiesMinor": "0"
+      },
+      "roundingDelta": {
+        "assetsMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "cumulativeGapMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "gapMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        },
+        "liabilitiesMinor": {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      },
+      "upToPeriod": null
+    }
+  ],
+  "computationStatus": "computed_research",
+  "configurationSha256": "d843a053053bf164bcc7bca3affbba689d8fdd6324dc44aaaa1391a2e331ee4d",
+  "coverage": "supplied_positions_only",
+  "currency": "USD",
+  "exactPrincipalResidualMinor": {
+    "asset": {
+      "denominator": "1",
+      "numerator": "0"
+    },
+    "liability": {
+      "denominator": "1",
+      "numerator": "0"
+    }
+  },
+  "experimentScope": "unregistered_gap_ledger_supplement",
+  "experimentStatus": "not_run",
+  "input": {
+    "bucketEnds": [
+      1,
+      2
+    ],
+    "currency": "USD",
+    "instruments": [
+      {
+        "amortisation": "linear",
+        "id": "a",
+        "kind": "fixed",
+        "maturityPeriods": 2,
+        "notionalMinor": "1",
+        "runOffProfile": null,
+        "side": "asset",
+        "sourceId": "synthetic-a"
+      }
+    ],
+    "maximumPeriod": 3,
+    "minorDigits": 2,
+    "periodsPerYear": 12,
+    "postingPolicy": {
+      "effectiveFrom": "2026-01-01",
+      "effectiveUntil": null,
+      "id": "synthetic-gap-posting",
+      "jurisdiction": "research-only",
+      "method": "largest_remainder_sides_then_net",
+      "ownerId": "synthetic-owner",
+      "sourceId": "synthetic-policy",
+      "version": "1"
+    },
+    "reportingDate": "2026-12-07"
+  },
+  "instruments": [
+    {
+      "exactBuckets": [
+        {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        {
+          "denominator": "1",
+          "numerator": "0"
+        }
+      ],
+      "id": "a",
+      "notionalMinor": "1",
+      "side": "asset",
+      "sourceId": "synthetic-a"
+    }
+  ],
+  "largestRemainderTieBreak": "earlier_bucket_first_including_overflow_last",
+  "limitations": [
+    "Analytical repricing principal only; not EVE, NII, contractual cash or a supervisory outlier test",
+    "Policy, source, jurisdiction and behavioural schedules are caller supplied, not verified or approved",
+    "No calendar-day mapping, reset lags, embedded optionality, basis-risk or automatic off-balance-sheet classification",
+    "Half-even side posting may leave visible portfolio rounding differences; no balancing adjustment is applied",
+    "Largest remainder apportions known whole minor units over exact quotas; no missing economic amount is inferred",
+    "No authorized service activation, empirical validation or regulatory certification is established"
+  ],
+  "minorDigits": 2,
+  "model": "GF-M82",
+  "modelVersion": "irrbb-gap-ledger-1.0.0",
+  "opening": {
+    "assetsMinor": "1",
+    "liabilitiesMinor": "0",
+    "netMinor": "1"
+  },
+  "periodsPerYear": 12,
+  "policyStatus": "caller_supplied_not_approved",
+  "postedTotals": {
+    "assetsMinor": "1",
+    "liabilitiesMinor": "0",
+    "netMinor": "1"
+  },
+  "postingPolicy": {
+    "effectiveFrom": "2026-01-01",
+    "effectiveUntil": null,
+    "id": "synthetic-gap-posting",
+    "jurisdiction": "research-only",
+    "method": "largest_remainder_sides_then_net",
+    "ownerId": "synthetic-owner",
+    "sourceId": "synthetic-policy",
+    "version": "1"
+  },
+  "reportingDate": "2026-12-07",
+  "repricingConvention": "fixed_runoff_floating_next_period_nmd_supplied_profile_terminal_residual",
+  "sourceIdentityStatus": "caller_declared_not_registry_verified",
+  "totalRoundingDeltaMinor": {
+    "assets": "0",
+    "liabilities": "0",
+    "net": "0"
+  }
+}

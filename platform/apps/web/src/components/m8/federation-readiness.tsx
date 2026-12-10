@@ -10,7 +10,7 @@ import styles from "./federation-example.module.css";
 
 const CONDITION_LABEL: Record<Condition, string> = {
   ready: "Metadata passes (fixture)",
-  authorization: "Missing authorization",
+  authorization: "Awaiting authorization (fixture)",
   incompatible: "Incompatible data",
   connectivity: "Not connected",
 };
@@ -22,6 +22,8 @@ export function FederationReadiness({ selected }: { selected?: string }) {
   const [step, setStep] = useState<Step>("baseline");
   const [proofRequired, setProofRequired] = useState(false);
   const state = federationState({ dropped: step === "dropped" ? ["DS-0102"] : [], proofRequired });
+
+  const participant = state.participants.find((item) => item.key === selected);
 
   const consequence =
     step === "dropped"
@@ -36,6 +38,27 @@ export function FederationReadiness({ selected }: { selected?: string }) {
         <h2 id="fed-blocked-heading" className="b">Why {POLICY.run} cannot start</h2>
         <span className="chip sim">Fixture readiness · nothing contacted</span>
       </div>
+      <div className="col" data-testid="federation-selected-participant">
+        <h3 id="fed-selected-participant" tabIndex={-1} className="sm b">Selected participant</h3>
+        {participant ? (
+          <>
+            <p className="sm">{participant.owner} · {participant.dataset.id} v{participant.dataset.version} · {CONDITION_LABEL[participant.condition]}</p>
+            {participant.failing.length > 0 && <ul className="sm">{participant.failing.map((reason) => <li key={reason}>{reason}</li>)}</ul>}
+            <p className="xs mu">{participant.nextOwner !== "None" && `Next: ${participant.nextOwner}. `}{participant.recovery}</p>
+          </>
+        ) : (
+          <p className="sm">{selected ? "This dataset version is outside the fixture roster." : "Choose a participant below to inspect the exact dataset version and its readiness."}</p>
+        )}
+      </div>
+
+      <div className="col">
+        <div><button type="button" className="btn" aria-disabled="true" aria-describedby="fed-start-reason">Start run</button></div>
+        <p id="fed-start-reason" className="sm" role="status">
+          Start unavailable. {state.eligible} of {state.participants.length} participants eligible in the fixture, {POLICY.quorum} required.
+          {proofRequired && " Required classifier verification is unsupported."} No live start service is connected.
+        </p>
+      </div>
+
       <ol className="col" aria-label="Blocking reasons, most actionable first" data-testid="federation-blockers">
         {state.blockers.map((blocker) => (
           <li key={blocker.kind} className="st warn" data-kind={blocker.kind}>
@@ -84,7 +107,11 @@ export function FederationReadiness({ selected }: { selected?: string }) {
           <tbody>
             {state.participants.map((p) => (
               <tr key={p.key} data-testid={`participant-${p.dataset.id}`}>
-                <th scope="row">{p.owner}</th>
+                <th scope="row">
+                  <Link href={`/federations?dataset=${encodeURIComponent(p.key)}#fed-selected-participant`} aria-current={participant?.key === p.key ? "true" : undefined}>
+                    {p.owner}
+                  </Link>
+                </th>
                 <td className="mono"><Link href={`/data?dataset=${encodeURIComponent(p.key)}`}>{p.dataset.id} v{p.dataset.version}</Link></td>
                 <td><span className={`chip ${CONDITION_CHIP[p.condition]}`}>{CONDITION_LABEL[p.condition]}</span></td>
                 <td className="sm">{p.failing.length ? <ul>{p.failing.map((reason) => <li key={reason}>{reason}</li>)}</ul> : "None in fixture metadata"}</td>
@@ -107,7 +134,7 @@ export function FederationReadiness({ selected }: { selected?: string }) {
 
       <nav className="row" aria-label="Return to the originating work">
         <Link className="btn s" href="/models?source=demo&q=MDL-0012">Back to {POLICY.model} in the model registry</Link>
-        {selected && <Link className="btn s" href={`/data?dataset=${encodeURIComponent(selected)}`}>Back to dataset {selected.replace("@", " v")}</Link>}
+        {participant && <Link className="btn s" href={`/data?dataset=${encodeURIComponent(participant.key)}`}>Back to dataset {participant.dataset.id} v{participant.dataset.version}</Link>}
       </nav>
     </section>
   );

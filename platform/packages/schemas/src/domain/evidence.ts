@@ -4,7 +4,7 @@ import { DOMAIN_VERSION, Digest, Id, Scope, Status, Timestamp, authorize, digest
 import { ManifestRepository } from "./manifests";
 import { NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId } from "./numerical-evidence";
 
-export const Criterion = z.object({ id: Id, metricId: Id, unit: z.string().min(1), operator: z.enum(["gte", "lte", "eq"]), threshold: z.number().finite(), description: z.string().min(1) }).strict();
+export const Criterion = z.object({ id: Id, metricId: Id, unit: z.string().min(1), operator: z.enum(["gte", "lte", "eq", "lt", "gt"]), threshold: z.number().finite(), description: z.string().min(1) }).strict();
 export const ExperimentPlan = z.object({ schemaVersion: z.literal(DOMAIN_VERSION), id: Id, version: Id, scope: Scope, manifestId: Digest, criteria: z.array(Criterion).min(1), requiredArtifactRoles: z.array(Id).min(1), requiredSuite: z.boolean() }).strict().superRefine((p, ctx) => {
   if (new Set(p.criteria.map((c) => c.id)).size !== p.criteria.length || new Set(p.requiredArtifactRoles).size !== p.requiredArtifactRoles.length) ctx.addIssue({ code: "custom", message: "duplicate plan criterion or artifact role" });
 });
@@ -38,6 +38,15 @@ export const ExperimentResult = z.object({
 });
 export type ExperimentResult = z.infer<typeof ExperimentResult>;
 
+/**
+ * The shared criteria rule. A metric's interval (or its point value) is compared with each criterion's threshold:
+ * - `gte`/`lte`: inclusive. `lte t` passes when the whole interval is at or below t and fails when it is wholly above t.
+ * - `lt`/`gt`: strict. `lt t` passes when the whole interval is below t, fails when it is wholly above t, and is
+ *   inconclusive when the interval reaches t (so `[-0.2, 0]` is inconclusive). These are the registered
+ *   `interval_below_zero`/`interval_above_zero` rules at t = 0, stated exactly: no epsilon or adjacent-double threshold.
+ * - `eq`: passes only on an exact point at t; fails when t is outside the interval.
+ * Adding `lt`/`gt` changed no existing criterion: `gte`/`lte`/`eq` outcomes and criteria digests are unchanged.
+ */
 export function evaluate(plan: ExperimentPlan, metrics: ExperimentResult["metrics"]): "passed" | "failed" | "inconclusive" {
   const outcomes = plan.criteria.map((criterion) => {
     const m = metrics.find((metric) => metric.id === criterion.metricId);
@@ -45,6 +54,8 @@ export function evaluate(plan: ExperimentPlan, metrics: ExperimentResult["metric
     const [low, high] = m.interval ?? [m.value, m.value];
     if (criterion.operator === "gte") return low >= criterion.threshold ? "passed" : high < criterion.threshold ? "failed" : "inconclusive";
     if (criterion.operator === "lte") return high <= criterion.threshold ? "passed" : low > criterion.threshold ? "failed" : "inconclusive";
+    if (criterion.operator === "lt") return high < criterion.threshold ? "passed" : low > criterion.threshold ? "failed" : "inconclusive";
+    if (criterion.operator === "gt") return low > criterion.threshold ? "passed" : high < criterion.threshold ? "failed" : "inconclusive";
     return low === high && low === criterion.threshold ? "passed" : criterion.threshold < low || criterion.threshold > high ? "failed" : "inconclusive";
   });
   return outcomes.includes("failed") ? "failed" : outcomes.includes("inconclusive") ? "inconclusive" : "passed";

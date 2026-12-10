@@ -25,10 +25,10 @@ test("an analyst types 3 and the stored fraction is exactly 0.03", () => {
 
 test("money keeps sign and currency and rounds only for display", () => {
   assert.equal(moneyText(1196312.6), "USD 1,196,313");
-  assert.equal(moneyText(-258661.5), "−USD 258,662");
+  assert.equal(moneyText(-258661.5), "USD −258,662");
   assert.equal(moneyText(0), "USD 0");
   assert.equal(moneyText(-0.4), "USD 0");
-  assert.equal(moneyText(1234, "de-DE"), "1.234 USD");
+  assert.equal(moneyText(-1234, "de-DE"), "USD −1.234");
   assert.throws(() => moneyText(NaN));
 });
 
@@ -58,5 +58,19 @@ test("metric states stay distinct; only zero and measured read as numbers", () =
 
 test("table amounts drop the currency the heading names, nothing else", async () => {
   const { amountText } = await import("./metric-display.ts");
-  for (const n of [1196312.6, -927714.5, -258661.5, 0, -0.4, 42]) assert.equal(`${amountText(n).startsWith("−") ? "−" : ""}USD ${amountText(n).replace("−", "")}`, moneyText(n), String(n));
+  for (const n of [1196312.6, -927714.5, -258661.5, 0, -0.4, 42]) assert.equal(`USD ${amountText(n)}`, moneyText(n), String(n));
+});
+
+test("one money convention: shared formatters write a true minus and never a hyphen (#96)", async () => {
+  const { usd } = await import("./fixtures.ts");
+  const { signedUsd } = await import("./model-workspace.ts");
+  assert.equal(usd(-1446713.2), "\u22121,446,713");
+  assert.equal(usd(-0.4), "0");
+  assert.equal(usd(-0.004, 2), "0.00");
+  assert.equal(usd(-12.5, 2), "\u221212.50");
+  assert.equal(usd(1196312.6), "1,196,313");
+  assert.equal(signedUsd(-2643025.4), "\u22122,643,025");
+  assert.equal(signedUsd(2643025.4), "+2,643,025");
+  assert.equal(moneyText(-1446713.2), `USD ${usd(-1446713.2)}`);
+  for (const text of [usd(-927715), signedUsd(-927715), moneyText(-927715)]) assert.ok(!text.includes("-"), text);
 });

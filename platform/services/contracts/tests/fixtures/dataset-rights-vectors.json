@@ -1,0 +1,3869 @@
+{
+ "generatedBy": "packages/schemas/src/domain/dataset-rights-python-parity.test.ts",
+ "limitation": "Synthetic metadata only; no provider, record or data right is real.",
+ "nows": [
+  "2026-12-15T00:00:00Z",
+  "2027-06-01T00:00:00.9999Z",
+  "2025-12-31T23:59:59.999Z"
+ ],
+ "canonical": {
+  "accepted": [
+   {
+    "value": {
+     "b": 1,
+     "a": [
+      true,
+      null,
+      "é \n\t\"\\\u0001"
+     ],
+     "😀": 1,
+     "￿": 2,
+     "": {}
+    },
+    "canonical": "{\"\":{},\"a\":[true,null,\"é \\n\\t\\\"\\\\\\u0001\"],\"b\":1,\"😀\":1,\"￿\":2}",
+    "digest": "9b73a168717845b2675d6e1006bcaa7fb80d22b27dfd367c8c2e68b96d8cb7de"
+   },
+   {
+    "value": [
+     0,
+     -1,
+     9007199254740991,
+     -9007199254740991,
+     0.1,
+     1e-7,
+     1.23e-18,
+     5e-324,
+     1.5e-300,
+     123.456,
+     -0.000001,
+     2.5,
+     0.000001,
+     0.000001234,
+     30000000000
+    ],
+    "canonical": "[0,-1,9007199254740991,-9007199254740991,0.1,1e-7,1.23e-18,5e-324,1.5e-300,123.456,-0.000001,2.5,0.000001,0.000001234,30000000000]",
+    "digest": "1d6d6ef3b9a454ac15d7d4f71992bcd1bc5f45bccbcfe923305821253440329e"
+   },
+   {
+    "value": {
+     "9": "nine",
+     "10": "ten",
+     "a": [],
+     "Z": "z"
+    },
+    "canonical": "{\"10\":\"ten\",\"9\":\"nine\",\"Z\":\"z\",\"a\":[]}",
+    "digest": "15d5b6422b307d3448c74b9c651d8f4a1e1282b4afa39766a18876d363f46490"
+   }
+  ],
+  "rejected": [
+   "9007199254740992",
+   "1e21",
+   "1.5e300",
+   "[123456789012345680000]",
+   "{\"a\":-9007199254740992}"
+  ]
+ },
+ "shapes": [
+  {
+   "name": "valid policy",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": true
+  },
+  {
+   "name": "policy extra key",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine",
+    "note": "x"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy version zero",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 0,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy version float",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1.5,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy empty interval",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2026-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy retention before start",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2025-12-31T23:59:59Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy duplicate use",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "evaluation"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy unknown output",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "raw_record"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy offset timestamp",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00+00:00",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy timestamp without seconds",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy non-leap Feb 29",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-02-29T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy leap Feb 29",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2024-02-29T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": true
+  },
+  {
+   "name": "policy wrong schema version",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v2",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy bad id",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "has space",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "policy revoked string",
+   "kind": "policy",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds-policy-1",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "version": 1,
+    "validFrom": "2026-01-01T00:00:00Z",
+    "expiresAt": "2027-01-01T00:00:00Z",
+    "retentionUntil": "2027-03-01T00:00:00Z",
+    "revoked": "false",
+    "permittedUses": [
+     "evaluation",
+     "derived_artifact"
+    ],
+    "permittedOutputs": [
+     "commitment",
+     "aggregate_metrics",
+     "derived_artifact",
+     "raw_records"
+    ],
+    "existingArtifactAction": "quarantine"
+   },
+   "valid": false
+  },
+  {
+   "name": "valid dataset",
+   "kind": "dataset",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "name": "Synthetic ledger shape-ds",
+    "storageBoundary": "tenant",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "booked_at",
+      "type": "timestamp",
+      "unit": "UTC"
+     },
+     {
+      "name": "currency",
+      "type": "string",
+      "unit": "ISO 4217"
+     }
+    ]
+   },
+   "valid": true
+  },
+  {
+   "name": "dataset duplicate field",
+   "kind": "dataset",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "name": "Synthetic ledger shape-ds",
+    "storageBoundary": "tenant",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     }
+    ]
+   },
+   "valid": false
+  },
+  {
+   "name": "dataset no fields",
+   "kind": "dataset",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "name": "Synthetic ledger shape-ds",
+    "storageBoundary": "tenant",
+    "fields": []
+   },
+   "valid": false
+  },
+  {
+   "name": "dataset empty unit",
+   "kind": "dataset",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "name": "Synthetic ledger shape-ds",
+    "storageBoundary": "tenant",
+    "fields": [
+     {
+      "name": "x",
+      "type": "number",
+      "unit": ""
+     }
+    ]
+   },
+   "valid": false
+  },
+  {
+   "name": "dataset unknown boundary",
+   "kind": "dataset",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "name": "Synthetic ledger shape-ds",
+    "storageBoundary": "provider",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "booked_at",
+      "type": "timestamp",
+      "unit": "UTC"
+     },
+     {
+      "name": "currency",
+      "type": "string",
+      "unit": "ISO 4217"
+     }
+    ]
+   },
+   "valid": false
+  },
+  {
+   "name": "dataset long id",
+   "kind": "dataset",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "name": "Synthetic ledger shape-ds",
+    "storageBoundary": "tenant",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "booked_at",
+      "type": "timestamp",
+      "unit": "UTC"
+     },
+     {
+      "name": "currency",
+      "type": "string",
+      "unit": "ISO 4217"
+     }
+    ]
+   },
+   "valid": false
+  },
+  {
+   "name": "valid snapshot",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-03T00:00:00.5Z",
+      "vintageId": "v1"
+     },
+     {
+      "id": "r-2",
+      "eventTime": "2026-11-30T23:59:59.999Z",
+      "availableAt": "2026-12-01T00:00:00Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": null
+   },
+   "valid": true
+  },
+  {
+   "name": "snapshot private values",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-03T00:00:00.5Z",
+      "vintageId": "v1"
+     },
+     {
+      "id": "r-2",
+      "eventTime": "2026-11-30T23:59:59.999Z",
+      "availableAt": "2026-12-01T00:00:00Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": null,
+    "rawRecords": [
+     123
+    ]
+   },
+   "valid": false
+  },
+  {
+   "name": "snapshot parent without reason",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-03T00:00:00.5Z",
+      "vintageId": "v1"
+     },
+     {
+      "id": "r-2",
+      "eventTime": "2026-11-30T23:59:59.999Z",
+      "availableAt": "2026-12-01T00:00:00Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": "p",
+    "correctionReason": null
+   },
+   "valid": false
+  },
+  {
+   "name": "snapshot reason without parent",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-03T00:00:00.5Z",
+      "vintageId": "v1"
+     },
+     {
+      "id": "r-2",
+      "eventTime": "2026-11-30T23:59:59.999Z",
+      "availableAt": "2026-12-01T00:00:00Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": "r"
+   },
+   "valid": false
+  },
+  {
+   "name": "snapshot empty interval",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-12-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-03T00:00:00.5Z",
+      "vintageId": "v1"
+     },
+     {
+      "id": "r-2",
+      "eventTime": "2026-11-30T23:59:59.999Z",
+      "availableAt": "2026-12-01T00:00:00Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": null
+   },
+   "valid": false
+  },
+  {
+   "name": "snapshot duplicate record",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-03T00:00:00.5Z",
+      "vintageId": "v1"
+     },
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-03T00:00:00.5Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": null
+   },
+   "valid": false
+  },
+  {
+   "name": "snapshot available after asOf",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-12-01T00:00:00.001Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": null
+   },
+   "valid": false
+  },
+  {
+   "name": "snapshot available at asOf (sub-ms truncation)",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-12-01T00:00:00.0009Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": null
+   },
+   "valid": true
+  },
+  {
+   "name": "snapshot event at interval end",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-12-01T00:00:00Z",
+      "availableAt": "2026-12-01T00:00:00Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": null
+   },
+   "valid": false
+  },
+  {
+   "name": "snapshot event after availability",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-01T12:00:00Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": null
+   },
+   "valid": false
+  },
+  {
+   "name": "snapshot uppercase digest",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-03T00:00:00.5Z",
+      "vintageId": "v1"
+     },
+     {
+      "id": "r-2",
+      "eventTime": "2026-11-30T23:59:59.999Z",
+      "availableAt": "2026-12-01T00:00:00Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "synthetic-structure",
+      "status": "passed",
+      "limitation": "Synthetic fixture; no real provider records"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": null
+   },
+   "valid": false
+  },
+  {
+   "name": "snapshot no quality",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-03T00:00:00.5Z",
+      "vintageId": "v1"
+     },
+     {
+      "id": "r-2",
+      "eventTime": "2026-11-30T23:59:59.999Z",
+      "availableAt": "2026-12-01T00:00:00Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [],
+    "parentSnapshotId": null,
+    "correctionReason": null
+   },
+   "valid": false
+  },
+  {
+   "name": "snapshot unknown quality status",
+   "kind": "snapshot",
+   "value": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "shape-snap",
+    "datasetId": "shape-ds",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+    "schemaDigest": "4444444444444444444444444444444444444444444444444444444444444444",
+    "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "asOf": "2026-12-01T00:00:00Z",
+    "interval": {
+     "start": "2026-11-01T00:00:00Z",
+     "end": "2026-12-01T00:00:00Z"
+    },
+    "records": [
+     {
+      "id": "r-1",
+      "eventTime": "2026-11-02T00:00:00Z",
+      "availableAt": "2026-11-03T00:00:00.5Z",
+      "vintageId": "v1"
+     },
+     {
+      "id": "r-2",
+      "eventTime": "2026-11-30T23:59:59.999Z",
+      "availableAt": "2026-12-01T00:00:00Z",
+      "vintageId": "v1"
+     }
+    ],
+    "quality": [
+     {
+      "checkId": "q",
+      "status": "ok",
+      "limitation": "x"
+     }
+    ],
+    "parentSnapshotId": null,
+    "correctionReason": null
+   },
+   "valid": false
+  }
+ ],
+ "scenarios": [
+  {
+   "scope": {
+    "tenantId": "tenant-a",
+    "projectId": "project-a"
+   },
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "ledger",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "name": "Synthetic ledger ledger",
+    "storageBoundary": "tenant",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "booked_at",
+      "type": "timestamp",
+      "unit": "UTC"
+     },
+     {
+      "name": "currency",
+      "type": "string",
+      "unit": "ISO 4217"
+     }
+    ]
+   },
+   "policies": [
+    {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "ledger-policy-1",
+     "datasetId": "ledger",
+     "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+     },
+     "providerId": "provider-1",
+     "version": 1,
+     "validFrom": "2026-01-01T00:00:00Z",
+     "expiresAt": "2027-01-01T00:00:00Z",
+     "retentionUntil": "2027-03-01T00:00:00Z",
+     "revoked": false,
+     "permittedUses": [
+      "evaluation",
+      "derived_artifact"
+     ],
+     "permittedOutputs": [
+      "commitment",
+      "aggregate_metrics",
+      "derived_artifact",
+      "raw_records"
+     ],
+     "existingArtifactAction": "quarantine"
+    },
+    {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "ledger-policy-2",
+     "datasetId": "ledger",
+     "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+     },
+     "providerId": "provider-1",
+     "version": 2,
+     "validFrom": "2026-01-01T00:00:00Z",
+     "expiresAt": "2027-01-01T00:00:00Z",
+     "retentionUntil": "2027-03-01T00:00:00Z",
+     "revoked": false,
+     "permittedUses": [
+      "training",
+      "evaluation",
+      "derived_artifact"
+     ],
+     "permittedOutputs": [
+      "commitment",
+      "aggregate_metrics",
+      "derived_artifact"
+     ],
+     "existingArtifactAction": "require_review"
+    },
+    {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "ledger-policy-3",
+     "datasetId": "ledger",
+     "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+     },
+     "providerId": "provider-1",
+     "version": 3,
+     "validFrom": "2026-01-01T00:00:00Z",
+     "expiresAt": "2027-01-01T00:00:00Z",
+     "retentionUntil": "2027-03-01T00:00:00Z",
+     "revoked": true,
+     "permittedUses": [
+      "training",
+      "evaluation",
+      "derived_artifact"
+     ],
+     "permittedOutputs": [
+      "commitment",
+      "aggregate_metrics",
+      "derived_artifact"
+     ],
+     "existingArtifactAction": "require_review"
+    }
+   ],
+   "snapshots": [
+    {
+     "snapshotDigest": "16d4e9f5c6d91677fb9e16eae3272cb634cbbacbd74ab4769440b1a1dbeb0318",
+     "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "snap-original",
+      "datasetId": "ledger",
+      "scope": {
+       "tenantId": "tenant-a",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "165d5cab64f06c6db4ef028665f2f079fd287df69154cd97edc80a233db43fe1",
+      "asOf": "2026-12-01T00:00:00Z",
+      "interval": {
+       "start": "2026-11-01T00:00:00Z",
+       "end": "2026-12-01T00:00:00Z"
+      },
+      "records": [
+       {
+        "id": "r-1",
+        "eventTime": "2026-11-02T00:00:00Z",
+        "availableAt": "2026-11-03T00:00:00.5Z",
+        "vintageId": "v1"
+       },
+       {
+        "id": "r-2",
+        "eventTime": "2026-11-30T23:59:59.999Z",
+        "availableAt": "2026-12-01T00:00:00Z",
+        "vintageId": "v1"
+       }
+      ],
+      "quality": [
+       {
+        "checkId": "synthetic-structure",
+        "status": "passed",
+        "limitation": "Synthetic fixture; no real provider records"
+       }
+      ],
+      "parentSnapshotId": null,
+      "correctionReason": null
+     },
+     "admittedPolicyVersion": 1,
+     "binding": {
+      "datasetId": "ledger",
+      "snapshotId": "snap-original",
+      "snapshotDigest": "16d4e9f5c6d91677fb9e16eae3272cb634cbbacbd74ab4769440b1a1dbeb0318",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "165d5cab64f06c6db4ef028665f2f079fd287df69154cd97edc80a233db43fe1"
+     }
+    },
+    {
+     "snapshotDigest": "1cc2288b17cdf4f6ba2c281c63f79ffa761113cc2ed9f05bfe4c2d0ed75d4883",
+     "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "snap-inconclusive",
+      "datasetId": "ledger",
+      "scope": {
+       "tenantId": "tenant-a",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "165d5cab64f06c6db4ef028665f2f079fd287df69154cd97edc80a233db43fe1",
+      "asOf": "2026-12-01T00:00:00Z",
+      "interval": {
+       "start": "2026-11-01T00:00:00Z",
+       "end": "2026-12-01T00:00:00Z"
+      },
+      "records": [
+       {
+        "id": "r-1",
+        "eventTime": "2026-11-02T00:00:00Z",
+        "availableAt": "2026-11-03T00:00:00.5Z",
+        "vintageId": "v1"
+       },
+       {
+        "id": "r-2",
+        "eventTime": "2026-11-30T23:59:59.999Z",
+        "availableAt": "2026-12-01T00:00:00Z",
+        "vintageId": "v1"
+       }
+      ],
+      "quality": [
+       {
+        "checkId": "synthetic-structure",
+        "status": "passed",
+        "limitation": "Synthetic fixture"
+       },
+       {
+        "checkId": "provider-reconciliation",
+        "status": "inconclusive",
+        "limitation": "Not reconciled"
+       }
+      ],
+      "parentSnapshotId": null,
+      "correctionReason": null
+     },
+     "admittedPolicyVersion": 1,
+     "binding": {
+      "datasetId": "ledger",
+      "snapshotId": "snap-inconclusive",
+      "snapshotDigest": "1cc2288b17cdf4f6ba2c281c63f79ffa761113cc2ed9f05bfe4c2d0ed75d4883",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "165d5cab64f06c6db4ef028665f2f079fd287df69154cd97edc80a233db43fe1"
+     }
+    },
+    {
+     "snapshotDigest": "0abdf44be370387525111466a1be60796e0577079240b20343bfa8530766b2dd",
+     "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "snap-corrected",
+      "datasetId": "ledger",
+      "scope": {
+       "tenantId": "tenant-a",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "contentDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "4ea2bafa320bbdb0c5042575a252b50a76151241cff86298e7d5b308b1d12d88",
+      "asOf": "2026-12-02T00:00:00Z",
+      "interval": {
+       "start": "2026-11-01T00:00:00Z",
+       "end": "2026-12-01T00:00:00Z"
+      },
+      "records": [
+       {
+        "id": "r-1",
+        "eventTime": "2026-11-02T00:00:00Z",
+        "availableAt": "2026-11-03T00:00:00.5Z",
+        "vintageId": "v1"
+       },
+       {
+        "id": "r-2",
+        "eventTime": "2026-11-30T23:59:59.999Z",
+        "availableAt": "2026-12-01T00:00:00Z",
+        "vintageId": "v1"
+       }
+      ],
+      "quality": [
+       {
+        "checkId": "synthetic-structure",
+        "status": "passed",
+        "limitation": "Synthetic fixture; no real provider records"
+       }
+      ],
+      "parentSnapshotId": "snap-original",
+      "correctionReason": "Synthetic restatement of r-2"
+     },
+     "admittedPolicyVersion": 2,
+     "binding": {
+      "datasetId": "ledger",
+      "snapshotId": "snap-corrected",
+      "snapshotDigest": "0abdf44be370387525111466a1be60796e0577079240b20343bfa8530766b2dd",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "4ea2bafa320bbdb0c5042575a252b50a76151241cff86298e7d5b308b1d12d88"
+     }
+    }
+   ],
+   "policyDigests": [
+    "165d5cab64f06c6db4ef028665f2f079fd287df69154cd97edc80a233db43fe1",
+    "4ea2bafa320bbdb0c5042575a252b50a76151241cff86298e7d5b308b1d12d88",
+    "86d3f9206f2f624232356bd90cfa6f0086823a35c953f2794f7a71e77b5e33e8"
+   ],
+   "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+   "stages": [
+    {
+     "current": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "ledger-policy-2",
+      "datasetId": "ledger",
+      "scope": {
+       "tenantId": "tenant-a",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "version": 2,
+      "validFrom": "2026-01-01T00:00:00Z",
+      "expiresAt": "2027-01-01T00:00:00Z",
+      "retentionUntil": "2027-03-01T00:00:00Z",
+      "revoked": false,
+      "permittedUses": [
+       "training",
+       "evaluation",
+       "derived_artifact"
+      ],
+      "permittedOutputs": [
+       "commitment",
+       "aggregate_metrics",
+       "derived_artifact"
+      ],
+      "existingArtifactAction": "require_review"
+     },
+     "decisions": [
+      {
+       "status": "permitted",
+       "snapshotDigest": "16d4e9f5c6d91677fb9e16eae3272cb634cbbacbd74ab4769440b1a1dbeb0318",
+       "currentPolicyDigest": "4ea2bafa320bbdb0c5042575a252b50a76151241cff86298e7d5b308b1d12d88",
+       "boundary": "tenant",
+       "permittedOutput": "commitment",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "blocked",
+       "existingArtifactAction": "require_review",
+       "reason": "rights_expired_revoked_or_incompatible"
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "16d4e9f5c6d91677fb9e16eae3272cb634cbbacbd74ab4769440b1a1dbeb0318",
+       "currentPolicyDigest": "4ea2bafa320bbdb0c5042575a252b50a76151241cff86298e7d5b308b1d12d88",
+       "boundary": "tenant",
+       "permittedOutput": "aggregate_metrics",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "blocked",
+       "existingArtifactAction": null,
+       "reason": "rights_expired_revoked_or_incompatible"
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "16d4e9f5c6d91677fb9e16eae3272cb634cbbacbd74ab4769440b1a1dbeb0318",
+       "currentPolicyDigest": "4ea2bafa320bbdb0c5042575a252b50a76151241cff86298e7d5b308b1d12d88",
+       "boundary": "tenant",
+       "permittedOutput": "derived_artifact",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "blocked",
+       "reason": "quality_not_accepted"
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "0abdf44be370387525111466a1be60796e0577079240b20343bfa8530766b2dd",
+       "currentPolicyDigest": "4ea2bafa320bbdb0c5042575a252b50a76151241cff86298e7d5b308b1d12d88",
+       "boundary": "tenant",
+       "permittedOutput": "commitment",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "0abdf44be370387525111466a1be60796e0577079240b20343bfa8530766b2dd",
+       "currentPolicyDigest": "4ea2bafa320bbdb0c5042575a252b50a76151241cff86298e7d5b308b1d12d88",
+       "boundary": "tenant",
+       "permittedOutput": "aggregate_metrics",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "0abdf44be370387525111466a1be60796e0577079240b20343bfa8530766b2dd",
+       "currentPolicyDigest": "4ea2bafa320bbdb0c5042575a252b50a76151241cff86298e7d5b308b1d12d88",
+       "boundary": "tenant",
+       "permittedOutput": "derived_artifact",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      }
+     ],
+     "matrix": [
+      "snap-original|training|commitment|0|0",
+      "snap-original|training|commitment|1|1",
+      "snap-original|training|commitment|2|1",
+      "snap-original|training|aggregate_metrics|0|2",
+      "snap-original|training|aggregate_metrics|1|1",
+      "snap-original|training|aggregate_metrics|2|1",
+      "snap-original|training|synthetic_records|0|3",
+      "snap-original|training|synthetic_records|1|1",
+      "snap-original|training|synthetic_records|2|1",
+      "snap-original|training|derived_artifact|0|4",
+      "snap-original|training|derived_artifact|1|1",
+      "snap-original|training|derived_artifact|2|1",
+      "snap-original|training|raw_records|0|3",
+      "snap-original|training|raw_records|1|1",
+      "snap-original|training|raw_records|2|1",
+      "snap-original|evaluation|commitment|0|0",
+      "snap-original|evaluation|commitment|1|1",
+      "snap-original|evaluation|commitment|2|1",
+      "snap-original|evaluation|aggregate_metrics|0|2",
+      "snap-original|evaluation|aggregate_metrics|1|1",
+      "snap-original|evaluation|aggregate_metrics|2|1",
+      "snap-original|evaluation|synthetic_records|0|3",
+      "snap-original|evaluation|synthetic_records|1|1",
+      "snap-original|evaluation|synthetic_records|2|1",
+      "snap-original|evaluation|derived_artifact|0|4",
+      "snap-original|evaluation|derived_artifact|1|1",
+      "snap-original|evaluation|derived_artifact|2|1",
+      "snap-original|evaluation|raw_records|0|3",
+      "snap-original|evaluation|raw_records|1|1",
+      "snap-original|evaluation|raw_records|2|1",
+      "snap-original|synthetic_release|commitment|0|3",
+      "snap-original|synthetic_release|commitment|1|1",
+      "snap-original|synthetic_release|commitment|2|1",
+      "snap-original|synthetic_release|aggregate_metrics|0|3",
+      "snap-original|synthetic_release|aggregate_metrics|1|1",
+      "snap-original|synthetic_release|aggregate_metrics|2|1",
+      "snap-original|synthetic_release|synthetic_records|0|3",
+      "snap-original|synthetic_release|synthetic_records|1|1",
+      "snap-original|synthetic_release|synthetic_records|2|1",
+      "snap-original|synthetic_release|derived_artifact|0|3",
+      "snap-original|synthetic_release|derived_artifact|1|1",
+      "snap-original|synthetic_release|derived_artifact|2|1",
+      "snap-original|synthetic_release|raw_records|0|3",
+      "snap-original|synthetic_release|raw_records|1|1",
+      "snap-original|synthetic_release|raw_records|2|1",
+      "snap-original|derived_artifact|commitment|0|0",
+      "snap-original|derived_artifact|commitment|1|1",
+      "snap-original|derived_artifact|commitment|2|1",
+      "snap-original|derived_artifact|aggregate_metrics|0|2",
+      "snap-original|derived_artifact|aggregate_metrics|1|1",
+      "snap-original|derived_artifact|aggregate_metrics|2|1",
+      "snap-original|derived_artifact|synthetic_records|0|3",
+      "snap-original|derived_artifact|synthetic_records|1|1",
+      "snap-original|derived_artifact|synthetic_records|2|1",
+      "snap-original|derived_artifact|derived_artifact|0|4",
+      "snap-original|derived_artifact|derived_artifact|1|1",
+      "snap-original|derived_artifact|derived_artifact|2|1",
+      "snap-original|derived_artifact|raw_records|0|3",
+      "snap-original|derived_artifact|raw_records|1|1",
+      "snap-original|derived_artifact|raw_records|2|1",
+      "snap-original|marketplace_redistribution|commitment|0|3",
+      "snap-original|marketplace_redistribution|commitment|1|1",
+      "snap-original|marketplace_redistribution|commitment|2|1",
+      "snap-original|marketplace_redistribution|aggregate_metrics|0|3",
+      "snap-original|marketplace_redistribution|aggregate_metrics|1|1",
+      "snap-original|marketplace_redistribution|aggregate_metrics|2|1",
+      "snap-original|marketplace_redistribution|synthetic_records|0|3",
+      "snap-original|marketplace_redistribution|synthetic_records|1|1",
+      "snap-original|marketplace_redistribution|synthetic_records|2|1",
+      "snap-original|marketplace_redistribution|derived_artifact|0|3",
+      "snap-original|marketplace_redistribution|derived_artifact|1|1",
+      "snap-original|marketplace_redistribution|derived_artifact|2|1",
+      "snap-original|marketplace_redistribution|raw_records|0|3",
+      "snap-original|marketplace_redistribution|raw_records|1|1",
+      "snap-original|marketplace_redistribution|raw_records|2|1",
+      "snap-inconclusive|training|commitment|0|5",
+      "snap-inconclusive|training|commitment|1|1",
+      "snap-inconclusive|training|commitment|2|1",
+      "snap-inconclusive|training|aggregate_metrics|0|5",
+      "snap-inconclusive|training|aggregate_metrics|1|1",
+      "snap-inconclusive|training|aggregate_metrics|2|1",
+      "snap-inconclusive|training|synthetic_records|0|3",
+      "snap-inconclusive|training|synthetic_records|1|1",
+      "snap-inconclusive|training|synthetic_records|2|1",
+      "snap-inconclusive|training|derived_artifact|0|5",
+      "snap-inconclusive|training|derived_artifact|1|1",
+      "snap-inconclusive|training|derived_artifact|2|1",
+      "snap-inconclusive|training|raw_records|0|3",
+      "snap-inconclusive|training|raw_records|1|1",
+      "snap-inconclusive|training|raw_records|2|1",
+      "snap-inconclusive|evaluation|commitment|0|5",
+      "snap-inconclusive|evaluation|commitment|1|1",
+      "snap-inconclusive|evaluation|commitment|2|1",
+      "snap-inconclusive|evaluation|aggregate_metrics|0|5",
+      "snap-inconclusive|evaluation|aggregate_metrics|1|1",
+      "snap-inconclusive|evaluation|aggregate_metrics|2|1",
+      "snap-inconclusive|evaluation|synthetic_records|0|3",
+      "snap-inconclusive|evaluation|synthetic_records|1|1",
+      "snap-inconclusive|evaluation|synthetic_records|2|1",
+      "snap-inconclusive|evaluation|derived_artifact|0|5",
+      "snap-inconclusive|evaluation|derived_artifact|1|1",
+      "snap-inconclusive|evaluation|derived_artifact|2|1",
+      "snap-inconclusive|evaluation|raw_records|0|3",
+      "snap-inconclusive|evaluation|raw_records|1|1",
+      "snap-inconclusive|evaluation|raw_records|2|1",
+      "snap-inconclusive|synthetic_release|commitment|0|3",
+      "snap-inconclusive|synthetic_release|commitment|1|1",
+      "snap-inconclusive|synthetic_release|commitment|2|1",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|0|3",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|1|1",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|2|1",
+      "snap-inconclusive|synthetic_release|synthetic_records|0|3",
+      "snap-inconclusive|synthetic_release|synthetic_records|1|1",
+      "snap-inconclusive|synthetic_release|synthetic_records|2|1",
+      "snap-inconclusive|synthetic_release|derived_artifact|0|3",
+      "snap-inconclusive|synthetic_release|derived_artifact|1|1",
+      "snap-inconclusive|synthetic_release|derived_artifact|2|1",
+      "snap-inconclusive|synthetic_release|raw_records|0|3",
+      "snap-inconclusive|synthetic_release|raw_records|1|1",
+      "snap-inconclusive|synthetic_release|raw_records|2|1",
+      "snap-inconclusive|derived_artifact|commitment|0|5",
+      "snap-inconclusive|derived_artifact|commitment|1|1",
+      "snap-inconclusive|derived_artifact|commitment|2|1",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|0|5",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|1|1",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|2|1",
+      "snap-inconclusive|derived_artifact|synthetic_records|0|3",
+      "snap-inconclusive|derived_artifact|synthetic_records|1|1",
+      "snap-inconclusive|derived_artifact|synthetic_records|2|1",
+      "snap-inconclusive|derived_artifact|derived_artifact|0|5",
+      "snap-inconclusive|derived_artifact|derived_artifact|1|1",
+      "snap-inconclusive|derived_artifact|derived_artifact|2|1",
+      "snap-inconclusive|derived_artifact|raw_records|0|3",
+      "snap-inconclusive|derived_artifact|raw_records|1|1",
+      "snap-inconclusive|derived_artifact|raw_records|2|1",
+      "snap-inconclusive|marketplace_redistribution|commitment|0|3",
+      "snap-inconclusive|marketplace_redistribution|commitment|1|1",
+      "snap-inconclusive|marketplace_redistribution|commitment|2|1",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|0|3",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|1|1",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|2|1",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|0|3",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|1|1",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|2|1",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|0|3",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|1|1",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|2|1",
+      "snap-inconclusive|marketplace_redistribution|raw_records|0|3",
+      "snap-inconclusive|marketplace_redistribution|raw_records|1|1",
+      "snap-inconclusive|marketplace_redistribution|raw_records|2|1",
+      "snap-corrected|training|commitment|0|6",
+      "snap-corrected|training|commitment|1|1",
+      "snap-corrected|training|commitment|2|1",
+      "snap-corrected|training|aggregate_metrics|0|7",
+      "snap-corrected|training|aggregate_metrics|1|1",
+      "snap-corrected|training|aggregate_metrics|2|1",
+      "snap-corrected|training|synthetic_records|0|3",
+      "snap-corrected|training|synthetic_records|1|1",
+      "snap-corrected|training|synthetic_records|2|1",
+      "snap-corrected|training|derived_artifact|0|8",
+      "snap-corrected|training|derived_artifact|1|1",
+      "snap-corrected|training|derived_artifact|2|1",
+      "snap-corrected|training|raw_records|0|3",
+      "snap-corrected|training|raw_records|1|1",
+      "snap-corrected|training|raw_records|2|1",
+      "snap-corrected|evaluation|commitment|0|6",
+      "snap-corrected|evaluation|commitment|1|1",
+      "snap-corrected|evaluation|commitment|2|1",
+      "snap-corrected|evaluation|aggregate_metrics|0|7",
+      "snap-corrected|evaluation|aggregate_metrics|1|1",
+      "snap-corrected|evaluation|aggregate_metrics|2|1",
+      "snap-corrected|evaluation|synthetic_records|0|3",
+      "snap-corrected|evaluation|synthetic_records|1|1",
+      "snap-corrected|evaluation|synthetic_records|2|1",
+      "snap-corrected|evaluation|derived_artifact|0|8",
+      "snap-corrected|evaluation|derived_artifact|1|1",
+      "snap-corrected|evaluation|derived_artifact|2|1",
+      "snap-corrected|evaluation|raw_records|0|3",
+      "snap-corrected|evaluation|raw_records|1|1",
+      "snap-corrected|evaluation|raw_records|2|1",
+      "snap-corrected|synthetic_release|commitment|0|3",
+      "snap-corrected|synthetic_release|commitment|1|1",
+      "snap-corrected|synthetic_release|commitment|2|1",
+      "snap-corrected|synthetic_release|aggregate_metrics|0|3",
+      "snap-corrected|synthetic_release|aggregate_metrics|1|1",
+      "snap-corrected|synthetic_release|aggregate_metrics|2|1",
+      "snap-corrected|synthetic_release|synthetic_records|0|3",
+      "snap-corrected|synthetic_release|synthetic_records|1|1",
+      "snap-corrected|synthetic_release|synthetic_records|2|1",
+      "snap-corrected|synthetic_release|derived_artifact|0|3",
+      "snap-corrected|synthetic_release|derived_artifact|1|1",
+      "snap-corrected|synthetic_release|derived_artifact|2|1",
+      "snap-corrected|synthetic_release|raw_records|0|3",
+      "snap-corrected|synthetic_release|raw_records|1|1",
+      "snap-corrected|synthetic_release|raw_records|2|1",
+      "snap-corrected|derived_artifact|commitment|0|6",
+      "snap-corrected|derived_artifact|commitment|1|1",
+      "snap-corrected|derived_artifact|commitment|2|1",
+      "snap-corrected|derived_artifact|aggregate_metrics|0|7",
+      "snap-corrected|derived_artifact|aggregate_metrics|1|1",
+      "snap-corrected|derived_artifact|aggregate_metrics|2|1",
+      "snap-corrected|derived_artifact|synthetic_records|0|3",
+      "snap-corrected|derived_artifact|synthetic_records|1|1",
+      "snap-corrected|derived_artifact|synthetic_records|2|1",
+      "snap-corrected|derived_artifact|derived_artifact|0|8",
+      "snap-corrected|derived_artifact|derived_artifact|1|1",
+      "snap-corrected|derived_artifact|derived_artifact|2|1",
+      "snap-corrected|derived_artifact|raw_records|0|3",
+      "snap-corrected|derived_artifact|raw_records|1|1",
+      "snap-corrected|derived_artifact|raw_records|2|1",
+      "snap-corrected|marketplace_redistribution|commitment|0|3",
+      "snap-corrected|marketplace_redistribution|commitment|1|1",
+      "snap-corrected|marketplace_redistribution|commitment|2|1",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|0|3",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|1|1",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|2|1",
+      "snap-corrected|marketplace_redistribution|synthetic_records|0|3",
+      "snap-corrected|marketplace_redistribution|synthetic_records|1|1",
+      "snap-corrected|marketplace_redistribution|synthetic_records|2|1",
+      "snap-corrected|marketplace_redistribution|derived_artifact|0|3",
+      "snap-corrected|marketplace_redistribution|derived_artifact|1|1",
+      "snap-corrected|marketplace_redistribution|derived_artifact|2|1",
+      "snap-corrected|marketplace_redistribution|raw_records|0|3",
+      "snap-corrected|marketplace_redistribution|raw_records|1|1",
+      "snap-corrected|marketplace_redistribution|raw_records|2|1"
+     ]
+    },
+    {
+     "current": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "ledger-policy-3",
+      "datasetId": "ledger",
+      "scope": {
+       "tenantId": "tenant-a",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "version": 3,
+      "validFrom": "2026-01-01T00:00:00Z",
+      "expiresAt": "2027-01-01T00:00:00Z",
+      "retentionUntil": "2027-03-01T00:00:00Z",
+      "revoked": true,
+      "permittedUses": [
+       "training",
+       "evaluation",
+       "derived_artifact"
+      ],
+      "permittedOutputs": [
+       "commitment",
+       "aggregate_metrics",
+       "derived_artifact"
+      ],
+      "existingArtifactAction": "require_review"
+     },
+     "decisions": [
+      {
+       "status": "blocked",
+       "existingArtifactAction": "require_review",
+       "reason": "rights_expired_revoked_or_incompatible"
+      }
+     ],
+     "matrix": [
+      "snap-original|training|commitment|0|0",
+      "snap-original|training|commitment|1|0",
+      "snap-original|training|commitment|2|0",
+      "snap-original|training|aggregate_metrics|0|0",
+      "snap-original|training|aggregate_metrics|1|0",
+      "snap-original|training|aggregate_metrics|2|0",
+      "snap-original|training|synthetic_records|0|0",
+      "snap-original|training|synthetic_records|1|0",
+      "snap-original|training|synthetic_records|2|0",
+      "snap-original|training|derived_artifact|0|0",
+      "snap-original|training|derived_artifact|1|0",
+      "snap-original|training|derived_artifact|2|0",
+      "snap-original|training|raw_records|0|0",
+      "snap-original|training|raw_records|1|0",
+      "snap-original|training|raw_records|2|0",
+      "snap-original|evaluation|commitment|0|0",
+      "snap-original|evaluation|commitment|1|0",
+      "snap-original|evaluation|commitment|2|0",
+      "snap-original|evaluation|aggregate_metrics|0|0",
+      "snap-original|evaluation|aggregate_metrics|1|0",
+      "snap-original|evaluation|aggregate_metrics|2|0",
+      "snap-original|evaluation|synthetic_records|0|0",
+      "snap-original|evaluation|synthetic_records|1|0",
+      "snap-original|evaluation|synthetic_records|2|0",
+      "snap-original|evaluation|derived_artifact|0|0",
+      "snap-original|evaluation|derived_artifact|1|0",
+      "snap-original|evaluation|derived_artifact|2|0",
+      "snap-original|evaluation|raw_records|0|0",
+      "snap-original|evaluation|raw_records|1|0",
+      "snap-original|evaluation|raw_records|2|0",
+      "snap-original|synthetic_release|commitment|0|0",
+      "snap-original|synthetic_release|commitment|1|0",
+      "snap-original|synthetic_release|commitment|2|0",
+      "snap-original|synthetic_release|aggregate_metrics|0|0",
+      "snap-original|synthetic_release|aggregate_metrics|1|0",
+      "snap-original|synthetic_release|aggregate_metrics|2|0",
+      "snap-original|synthetic_release|synthetic_records|0|0",
+      "snap-original|synthetic_release|synthetic_records|1|0",
+      "snap-original|synthetic_release|synthetic_records|2|0",
+      "snap-original|synthetic_release|derived_artifact|0|0",
+      "snap-original|synthetic_release|derived_artifact|1|0",
+      "snap-original|synthetic_release|derived_artifact|2|0",
+      "snap-original|synthetic_release|raw_records|0|0",
+      "snap-original|synthetic_release|raw_records|1|0",
+      "snap-original|synthetic_release|raw_records|2|0",
+      "snap-original|derived_artifact|commitment|0|0",
+      "snap-original|derived_artifact|commitment|1|0",
+      "snap-original|derived_artifact|commitment|2|0",
+      "snap-original|derived_artifact|aggregate_metrics|0|0",
+      "snap-original|derived_artifact|aggregate_metrics|1|0",
+      "snap-original|derived_artifact|aggregate_metrics|2|0",
+      "snap-original|derived_artifact|synthetic_records|0|0",
+      "snap-original|derived_artifact|synthetic_records|1|0",
+      "snap-original|derived_artifact|synthetic_records|2|0",
+      "snap-original|derived_artifact|derived_artifact|0|0",
+      "snap-original|derived_artifact|derived_artifact|1|0",
+      "snap-original|derived_artifact|derived_artifact|2|0",
+      "snap-original|derived_artifact|raw_records|0|0",
+      "snap-original|derived_artifact|raw_records|1|0",
+      "snap-original|derived_artifact|raw_records|2|0",
+      "snap-original|marketplace_redistribution|commitment|0|0",
+      "snap-original|marketplace_redistribution|commitment|1|0",
+      "snap-original|marketplace_redistribution|commitment|2|0",
+      "snap-original|marketplace_redistribution|aggregate_metrics|0|0",
+      "snap-original|marketplace_redistribution|aggregate_metrics|1|0",
+      "snap-original|marketplace_redistribution|aggregate_metrics|2|0",
+      "snap-original|marketplace_redistribution|synthetic_records|0|0",
+      "snap-original|marketplace_redistribution|synthetic_records|1|0",
+      "snap-original|marketplace_redistribution|synthetic_records|2|0",
+      "snap-original|marketplace_redistribution|derived_artifact|0|0",
+      "snap-original|marketplace_redistribution|derived_artifact|1|0",
+      "snap-original|marketplace_redistribution|derived_artifact|2|0",
+      "snap-original|marketplace_redistribution|raw_records|0|0",
+      "snap-original|marketplace_redistribution|raw_records|1|0",
+      "snap-original|marketplace_redistribution|raw_records|2|0",
+      "snap-inconclusive|training|commitment|0|0",
+      "snap-inconclusive|training|commitment|1|0",
+      "snap-inconclusive|training|commitment|2|0",
+      "snap-inconclusive|training|aggregate_metrics|0|0",
+      "snap-inconclusive|training|aggregate_metrics|1|0",
+      "snap-inconclusive|training|aggregate_metrics|2|0",
+      "snap-inconclusive|training|synthetic_records|0|0",
+      "snap-inconclusive|training|synthetic_records|1|0",
+      "snap-inconclusive|training|synthetic_records|2|0",
+      "snap-inconclusive|training|derived_artifact|0|0",
+      "snap-inconclusive|training|derived_artifact|1|0",
+      "snap-inconclusive|training|derived_artifact|2|0",
+      "snap-inconclusive|training|raw_records|0|0",
+      "snap-inconclusive|training|raw_records|1|0",
+      "snap-inconclusive|training|raw_records|2|0",
+      "snap-inconclusive|evaluation|commitment|0|0",
+      "snap-inconclusive|evaluation|commitment|1|0",
+      "snap-inconclusive|evaluation|commitment|2|0",
+      "snap-inconclusive|evaluation|aggregate_metrics|0|0",
+      "snap-inconclusive|evaluation|aggregate_metrics|1|0",
+      "snap-inconclusive|evaluation|aggregate_metrics|2|0",
+      "snap-inconclusive|evaluation|synthetic_records|0|0",
+      "snap-inconclusive|evaluation|synthetic_records|1|0",
+      "snap-inconclusive|evaluation|synthetic_records|2|0",
+      "snap-inconclusive|evaluation|derived_artifact|0|0",
+      "snap-inconclusive|evaluation|derived_artifact|1|0",
+      "snap-inconclusive|evaluation|derived_artifact|2|0",
+      "snap-inconclusive|evaluation|raw_records|0|0",
+      "snap-inconclusive|evaluation|raw_records|1|0",
+      "snap-inconclusive|evaluation|raw_records|2|0",
+      "snap-inconclusive|synthetic_release|commitment|0|0",
+      "snap-inconclusive|synthetic_release|commitment|1|0",
+      "snap-inconclusive|synthetic_release|commitment|2|0",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|0|0",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|1|0",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|2|0",
+      "snap-inconclusive|synthetic_release|synthetic_records|0|0",
+      "snap-inconclusive|synthetic_release|synthetic_records|1|0",
+      "snap-inconclusive|synthetic_release|synthetic_records|2|0",
+      "snap-inconclusive|synthetic_release|derived_artifact|0|0",
+      "snap-inconclusive|synthetic_release|derived_artifact|1|0",
+      "snap-inconclusive|synthetic_release|derived_artifact|2|0",
+      "snap-inconclusive|synthetic_release|raw_records|0|0",
+      "snap-inconclusive|synthetic_release|raw_records|1|0",
+      "snap-inconclusive|synthetic_release|raw_records|2|0",
+      "snap-inconclusive|derived_artifact|commitment|0|0",
+      "snap-inconclusive|derived_artifact|commitment|1|0",
+      "snap-inconclusive|derived_artifact|commitment|2|0",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|0|0",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|1|0",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|2|0",
+      "snap-inconclusive|derived_artifact|synthetic_records|0|0",
+      "snap-inconclusive|derived_artifact|synthetic_records|1|0",
+      "snap-inconclusive|derived_artifact|synthetic_records|2|0",
+      "snap-inconclusive|derived_artifact|derived_artifact|0|0",
+      "snap-inconclusive|derived_artifact|derived_artifact|1|0",
+      "snap-inconclusive|derived_artifact|derived_artifact|2|0",
+      "snap-inconclusive|derived_artifact|raw_records|0|0",
+      "snap-inconclusive|derived_artifact|raw_records|1|0",
+      "snap-inconclusive|derived_artifact|raw_records|2|0",
+      "snap-inconclusive|marketplace_redistribution|commitment|0|0",
+      "snap-inconclusive|marketplace_redistribution|commitment|1|0",
+      "snap-inconclusive|marketplace_redistribution|commitment|2|0",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|0|0",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|1|0",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|2|0",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|0|0",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|1|0",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|2|0",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|0|0",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|1|0",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|2|0",
+      "snap-inconclusive|marketplace_redistribution|raw_records|0|0",
+      "snap-inconclusive|marketplace_redistribution|raw_records|1|0",
+      "snap-inconclusive|marketplace_redistribution|raw_records|2|0",
+      "snap-corrected|training|commitment|0|0",
+      "snap-corrected|training|commitment|1|0",
+      "snap-corrected|training|commitment|2|0",
+      "snap-corrected|training|aggregate_metrics|0|0",
+      "snap-corrected|training|aggregate_metrics|1|0",
+      "snap-corrected|training|aggregate_metrics|2|0",
+      "snap-corrected|training|synthetic_records|0|0",
+      "snap-corrected|training|synthetic_records|1|0",
+      "snap-corrected|training|synthetic_records|2|0",
+      "snap-corrected|training|derived_artifact|0|0",
+      "snap-corrected|training|derived_artifact|1|0",
+      "snap-corrected|training|derived_artifact|2|0",
+      "snap-corrected|training|raw_records|0|0",
+      "snap-corrected|training|raw_records|1|0",
+      "snap-corrected|training|raw_records|2|0",
+      "snap-corrected|evaluation|commitment|0|0",
+      "snap-corrected|evaluation|commitment|1|0",
+      "snap-corrected|evaluation|commitment|2|0",
+      "snap-corrected|evaluation|aggregate_metrics|0|0",
+      "snap-corrected|evaluation|aggregate_metrics|1|0",
+      "snap-corrected|evaluation|aggregate_metrics|2|0",
+      "snap-corrected|evaluation|synthetic_records|0|0",
+      "snap-corrected|evaluation|synthetic_records|1|0",
+      "snap-corrected|evaluation|synthetic_records|2|0",
+      "snap-corrected|evaluation|derived_artifact|0|0",
+      "snap-corrected|evaluation|derived_artifact|1|0",
+      "snap-corrected|evaluation|derived_artifact|2|0",
+      "snap-corrected|evaluation|raw_records|0|0",
+      "snap-corrected|evaluation|raw_records|1|0",
+      "snap-corrected|evaluation|raw_records|2|0",
+      "snap-corrected|synthetic_release|commitment|0|0",
+      "snap-corrected|synthetic_release|commitment|1|0",
+      "snap-corrected|synthetic_release|commitment|2|0",
+      "snap-corrected|synthetic_release|aggregate_metrics|0|0",
+      "snap-corrected|synthetic_release|aggregate_metrics|1|0",
+      "snap-corrected|synthetic_release|aggregate_metrics|2|0",
+      "snap-corrected|synthetic_release|synthetic_records|0|0",
+      "snap-corrected|synthetic_release|synthetic_records|1|0",
+      "snap-corrected|synthetic_release|synthetic_records|2|0",
+      "snap-corrected|synthetic_release|derived_artifact|0|0",
+      "snap-corrected|synthetic_release|derived_artifact|1|0",
+      "snap-corrected|synthetic_release|derived_artifact|2|0",
+      "snap-corrected|synthetic_release|raw_records|0|0",
+      "snap-corrected|synthetic_release|raw_records|1|0",
+      "snap-corrected|synthetic_release|raw_records|2|0",
+      "snap-corrected|derived_artifact|commitment|0|0",
+      "snap-corrected|derived_artifact|commitment|1|0",
+      "snap-corrected|derived_artifact|commitment|2|0",
+      "snap-corrected|derived_artifact|aggregate_metrics|0|0",
+      "snap-corrected|derived_artifact|aggregate_metrics|1|0",
+      "snap-corrected|derived_artifact|aggregate_metrics|2|0",
+      "snap-corrected|derived_artifact|synthetic_records|0|0",
+      "snap-corrected|derived_artifact|synthetic_records|1|0",
+      "snap-corrected|derived_artifact|synthetic_records|2|0",
+      "snap-corrected|derived_artifact|derived_artifact|0|0",
+      "snap-corrected|derived_artifact|derived_artifact|1|0",
+      "snap-corrected|derived_artifact|derived_artifact|2|0",
+      "snap-corrected|derived_artifact|raw_records|0|0",
+      "snap-corrected|derived_artifact|raw_records|1|0",
+      "snap-corrected|derived_artifact|raw_records|2|0",
+      "snap-corrected|marketplace_redistribution|commitment|0|0",
+      "snap-corrected|marketplace_redistribution|commitment|1|0",
+      "snap-corrected|marketplace_redistribution|commitment|2|0",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|0|0",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|1|0",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|2|0",
+      "snap-corrected|marketplace_redistribution|synthetic_records|0|0",
+      "snap-corrected|marketplace_redistribution|synthetic_records|1|0",
+      "snap-corrected|marketplace_redistribution|synthetic_records|2|0",
+      "snap-corrected|marketplace_redistribution|derived_artifact|0|0",
+      "snap-corrected|marketplace_redistribution|derived_artifact|1|0",
+      "snap-corrected|marketplace_redistribution|derived_artifact|2|0",
+      "snap-corrected|marketplace_redistribution|raw_records|0|0",
+      "snap-corrected|marketplace_redistribution|raw_records|1|0",
+      "snap-corrected|marketplace_redistribution|raw_records|2|0"
+     ]
+    }
+   ]
+  },
+  {
+   "scope": {
+    "tenantId": "tenant-a",
+    "projectId": "project-a"
+   },
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "local-ledger",
+    "scope": {
+     "tenantId": "tenant-a",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "name": "Synthetic ledger local-ledger",
+    "storageBoundary": "participant_local",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "booked_at",
+      "type": "timestamp",
+      "unit": "UTC"
+     },
+     {
+      "name": "currency",
+      "type": "string",
+      "unit": "ISO 4217"
+     }
+    ]
+   },
+   "policies": [
+    {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "local-ledger-policy-1",
+     "datasetId": "local-ledger",
+     "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+     },
+     "providerId": "provider-1",
+     "version": 1,
+     "validFrom": "2026-01-01T00:00:00Z",
+     "expiresAt": "2027-01-01T00:00:00Z",
+     "retentionUntil": "2027-03-01T00:00:00Z",
+     "revoked": false,
+     "permittedUses": [
+      "evaluation",
+      "derived_artifact"
+     ],
+     "permittedOutputs": [
+      "commitment",
+      "aggregate_metrics",
+      "derived_artifact",
+      "raw_records"
+     ],
+     "existingArtifactAction": "quarantine"
+    },
+    {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "local-ledger-policy-2",
+     "datasetId": "local-ledger",
+     "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+     },
+     "providerId": "provider-1",
+     "version": 2,
+     "validFrom": "2026-01-01T00:00:00Z",
+     "expiresAt": "2027-01-01T00:00:00Z",
+     "retentionUntil": "2027-03-01T00:00:00Z",
+     "revoked": false,
+     "permittedUses": [
+      "training",
+      "evaluation",
+      "derived_artifact"
+     ],
+     "permittedOutputs": [
+      "commitment",
+      "aggregate_metrics",
+      "derived_artifact"
+     ],
+     "existingArtifactAction": "require_review"
+    },
+    {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "local-ledger-policy-3",
+     "datasetId": "local-ledger",
+     "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+     },
+     "providerId": "provider-1",
+     "version": 3,
+     "validFrom": "2026-01-01T00:00:00Z",
+     "expiresAt": "2027-01-01T00:00:00Z",
+     "retentionUntil": "2027-03-01T00:00:00Z",
+     "revoked": true,
+     "permittedUses": [
+      "training",
+      "evaluation",
+      "derived_artifact"
+     ],
+     "permittedOutputs": [
+      "commitment",
+      "aggregate_metrics",
+      "derived_artifact"
+     ],
+     "existingArtifactAction": "require_review"
+    }
+   ],
+   "snapshots": [
+    {
+     "snapshotDigest": "96058be185a26e0b326c5e09b78e5cfcae312cb62774f731e8887bfdb7fe837d",
+     "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "snap-original",
+      "datasetId": "local-ledger",
+      "scope": {
+       "tenantId": "tenant-a",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "9701b404b1e18f5ec78aa6962a6a1a778ca0cbde7f19122651934ba9d697e9bc",
+      "asOf": "2026-12-01T00:00:00Z",
+      "interval": {
+       "start": "2026-11-01T00:00:00Z",
+       "end": "2026-12-01T00:00:00Z"
+      },
+      "records": [
+       {
+        "id": "r-1",
+        "eventTime": "2026-11-02T00:00:00Z",
+        "availableAt": "2026-11-03T00:00:00.5Z",
+        "vintageId": "v1"
+       },
+       {
+        "id": "r-2",
+        "eventTime": "2026-11-30T23:59:59.999Z",
+        "availableAt": "2026-12-01T00:00:00Z",
+        "vintageId": "v1"
+       }
+      ],
+      "quality": [
+       {
+        "checkId": "synthetic-structure",
+        "status": "passed",
+        "limitation": "Synthetic fixture; no real provider records"
+       }
+      ],
+      "parentSnapshotId": null,
+      "correctionReason": null
+     },
+     "admittedPolicyVersion": 1,
+     "binding": {
+      "datasetId": "local-ledger",
+      "snapshotId": "snap-original",
+      "snapshotDigest": "96058be185a26e0b326c5e09b78e5cfcae312cb62774f731e8887bfdb7fe837d",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "9701b404b1e18f5ec78aa6962a6a1a778ca0cbde7f19122651934ba9d697e9bc"
+     }
+    },
+    {
+     "snapshotDigest": "4dcd63c3f658535e06c3d05d2f990a18b11d3623023c5209ececffa513018ab5",
+     "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "snap-inconclusive",
+      "datasetId": "local-ledger",
+      "scope": {
+       "tenantId": "tenant-a",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "9701b404b1e18f5ec78aa6962a6a1a778ca0cbde7f19122651934ba9d697e9bc",
+      "asOf": "2026-12-01T00:00:00Z",
+      "interval": {
+       "start": "2026-11-01T00:00:00Z",
+       "end": "2026-12-01T00:00:00Z"
+      },
+      "records": [
+       {
+        "id": "r-1",
+        "eventTime": "2026-11-02T00:00:00Z",
+        "availableAt": "2026-11-03T00:00:00.5Z",
+        "vintageId": "v1"
+       },
+       {
+        "id": "r-2",
+        "eventTime": "2026-11-30T23:59:59.999Z",
+        "availableAt": "2026-12-01T00:00:00Z",
+        "vintageId": "v1"
+       }
+      ],
+      "quality": [
+       {
+        "checkId": "synthetic-structure",
+        "status": "passed",
+        "limitation": "Synthetic fixture"
+       },
+       {
+        "checkId": "provider-reconciliation",
+        "status": "inconclusive",
+        "limitation": "Not reconciled"
+       }
+      ],
+      "parentSnapshotId": null,
+      "correctionReason": null
+     },
+     "admittedPolicyVersion": 1,
+     "binding": {
+      "datasetId": "local-ledger",
+      "snapshotId": "snap-inconclusive",
+      "snapshotDigest": "4dcd63c3f658535e06c3d05d2f990a18b11d3623023c5209ececffa513018ab5",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "9701b404b1e18f5ec78aa6962a6a1a778ca0cbde7f19122651934ba9d697e9bc"
+     }
+    },
+    {
+     "snapshotDigest": "4834b4ad0722036f28ebf41bf772de1fc9462220534b6f2993d6538f28c84552",
+     "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "snap-corrected",
+      "datasetId": "local-ledger",
+      "scope": {
+       "tenantId": "tenant-a",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "contentDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "c81aae9b2acc9c30f55e61fecae9097831f8704da15a47e3035d7acdbea19ea2",
+      "asOf": "2026-12-02T00:00:00Z",
+      "interval": {
+       "start": "2026-11-01T00:00:00Z",
+       "end": "2026-12-01T00:00:00Z"
+      },
+      "records": [
+       {
+        "id": "r-1",
+        "eventTime": "2026-11-02T00:00:00Z",
+        "availableAt": "2026-11-03T00:00:00.5Z",
+        "vintageId": "v1"
+       },
+       {
+        "id": "r-2",
+        "eventTime": "2026-11-30T23:59:59.999Z",
+        "availableAt": "2026-12-01T00:00:00Z",
+        "vintageId": "v1"
+       }
+      ],
+      "quality": [
+       {
+        "checkId": "synthetic-structure",
+        "status": "passed",
+        "limitation": "Synthetic fixture; no real provider records"
+       }
+      ],
+      "parentSnapshotId": "snap-original",
+      "correctionReason": "Synthetic restatement of r-2"
+     },
+     "admittedPolicyVersion": 2,
+     "binding": {
+      "datasetId": "local-ledger",
+      "snapshotId": "snap-corrected",
+      "snapshotDigest": "4834b4ad0722036f28ebf41bf772de1fc9462220534b6f2993d6538f28c84552",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "c81aae9b2acc9c30f55e61fecae9097831f8704da15a47e3035d7acdbea19ea2"
+     }
+    }
+   ],
+   "policyDigests": [
+    "9701b404b1e18f5ec78aa6962a6a1a778ca0cbde7f19122651934ba9d697e9bc",
+    "c81aae9b2acc9c30f55e61fecae9097831f8704da15a47e3035d7acdbea19ea2",
+    "e8f1fe0cdbd6f73fe2c35d5ce45aa33a4b8e72bc182a2b9a427848a7005721e5"
+   ],
+   "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+   "stages": [
+    {
+     "current": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "local-ledger-policy-2",
+      "datasetId": "local-ledger",
+      "scope": {
+       "tenantId": "tenant-a",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "version": 2,
+      "validFrom": "2026-01-01T00:00:00Z",
+      "expiresAt": "2027-01-01T00:00:00Z",
+      "retentionUntil": "2027-03-01T00:00:00Z",
+      "revoked": false,
+      "permittedUses": [
+       "training",
+       "evaluation",
+       "derived_artifact"
+      ],
+      "permittedOutputs": [
+       "commitment",
+       "aggregate_metrics",
+       "derived_artifact"
+      ],
+      "existingArtifactAction": "require_review"
+     },
+     "decisions": [
+      {
+       "status": "permitted",
+       "snapshotDigest": "96058be185a26e0b326c5e09b78e5cfcae312cb62774f731e8887bfdb7fe837d",
+       "currentPolicyDigest": "c81aae9b2acc9c30f55e61fecae9097831f8704da15a47e3035d7acdbea19ea2",
+       "boundary": "participant_local",
+       "permittedOutput": "commitment",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "blocked",
+       "existingArtifactAction": "require_review",
+       "reason": "rights_expired_revoked_or_incompatible"
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "96058be185a26e0b326c5e09b78e5cfcae312cb62774f731e8887bfdb7fe837d",
+       "currentPolicyDigest": "c81aae9b2acc9c30f55e61fecae9097831f8704da15a47e3035d7acdbea19ea2",
+       "boundary": "participant_local",
+       "permittedOutput": "aggregate_metrics",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "blocked",
+       "existingArtifactAction": null,
+       "reason": "rights_expired_revoked_or_incompatible"
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "96058be185a26e0b326c5e09b78e5cfcae312cb62774f731e8887bfdb7fe837d",
+       "currentPolicyDigest": "c81aae9b2acc9c30f55e61fecae9097831f8704da15a47e3035d7acdbea19ea2",
+       "boundary": "participant_local",
+       "permittedOutput": "derived_artifact",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "blocked",
+       "reason": "quality_not_accepted"
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "4834b4ad0722036f28ebf41bf772de1fc9462220534b6f2993d6538f28c84552",
+       "currentPolicyDigest": "c81aae9b2acc9c30f55e61fecae9097831f8704da15a47e3035d7acdbea19ea2",
+       "boundary": "participant_local",
+       "permittedOutput": "commitment",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "4834b4ad0722036f28ebf41bf772de1fc9462220534b6f2993d6538f28c84552",
+       "currentPolicyDigest": "c81aae9b2acc9c30f55e61fecae9097831f8704da15a47e3035d7acdbea19ea2",
+       "boundary": "participant_local",
+       "permittedOutput": "aggregate_metrics",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "4834b4ad0722036f28ebf41bf772de1fc9462220534b6f2993d6538f28c84552",
+       "currentPolicyDigest": "c81aae9b2acc9c30f55e61fecae9097831f8704da15a47e3035d7acdbea19ea2",
+       "boundary": "participant_local",
+       "permittedOutput": "derived_artifact",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      }
+     ],
+     "matrix": [
+      "snap-original|training|commitment|0|0",
+      "snap-original|training|commitment|1|1",
+      "snap-original|training|commitment|2|1",
+      "snap-original|training|aggregate_metrics|0|2",
+      "snap-original|training|aggregate_metrics|1|1",
+      "snap-original|training|aggregate_metrics|2|1",
+      "snap-original|training|synthetic_records|0|3",
+      "snap-original|training|synthetic_records|1|1",
+      "snap-original|training|synthetic_records|2|1",
+      "snap-original|training|derived_artifact|0|4",
+      "snap-original|training|derived_artifact|1|1",
+      "snap-original|training|derived_artifact|2|1",
+      "snap-original|training|raw_records|0|3",
+      "snap-original|training|raw_records|1|1",
+      "snap-original|training|raw_records|2|1",
+      "snap-original|evaluation|commitment|0|0",
+      "snap-original|evaluation|commitment|1|1",
+      "snap-original|evaluation|commitment|2|1",
+      "snap-original|evaluation|aggregate_metrics|0|2",
+      "snap-original|evaluation|aggregate_metrics|1|1",
+      "snap-original|evaluation|aggregate_metrics|2|1",
+      "snap-original|evaluation|synthetic_records|0|3",
+      "snap-original|evaluation|synthetic_records|1|1",
+      "snap-original|evaluation|synthetic_records|2|1",
+      "snap-original|evaluation|derived_artifact|0|4",
+      "snap-original|evaluation|derived_artifact|1|1",
+      "snap-original|evaluation|derived_artifact|2|1",
+      "snap-original|evaluation|raw_records|0|3",
+      "snap-original|evaluation|raw_records|1|1",
+      "snap-original|evaluation|raw_records|2|1",
+      "snap-original|synthetic_release|commitment|0|3",
+      "snap-original|synthetic_release|commitment|1|1",
+      "snap-original|synthetic_release|commitment|2|1",
+      "snap-original|synthetic_release|aggregate_metrics|0|3",
+      "snap-original|synthetic_release|aggregate_metrics|1|1",
+      "snap-original|synthetic_release|aggregate_metrics|2|1",
+      "snap-original|synthetic_release|synthetic_records|0|3",
+      "snap-original|synthetic_release|synthetic_records|1|1",
+      "snap-original|synthetic_release|synthetic_records|2|1",
+      "snap-original|synthetic_release|derived_artifact|0|3",
+      "snap-original|synthetic_release|derived_artifact|1|1",
+      "snap-original|synthetic_release|derived_artifact|2|1",
+      "snap-original|synthetic_release|raw_records|0|3",
+      "snap-original|synthetic_release|raw_records|1|1",
+      "snap-original|synthetic_release|raw_records|2|1",
+      "snap-original|derived_artifact|commitment|0|0",
+      "snap-original|derived_artifact|commitment|1|1",
+      "snap-original|derived_artifact|commitment|2|1",
+      "snap-original|derived_artifact|aggregate_metrics|0|2",
+      "snap-original|derived_artifact|aggregate_metrics|1|1",
+      "snap-original|derived_artifact|aggregate_metrics|2|1",
+      "snap-original|derived_artifact|synthetic_records|0|3",
+      "snap-original|derived_artifact|synthetic_records|1|1",
+      "snap-original|derived_artifact|synthetic_records|2|1",
+      "snap-original|derived_artifact|derived_artifact|0|4",
+      "snap-original|derived_artifact|derived_artifact|1|1",
+      "snap-original|derived_artifact|derived_artifact|2|1",
+      "snap-original|derived_artifact|raw_records|0|3",
+      "snap-original|derived_artifact|raw_records|1|1",
+      "snap-original|derived_artifact|raw_records|2|1",
+      "snap-original|marketplace_redistribution|commitment|0|3",
+      "snap-original|marketplace_redistribution|commitment|1|1",
+      "snap-original|marketplace_redistribution|commitment|2|1",
+      "snap-original|marketplace_redistribution|aggregate_metrics|0|3",
+      "snap-original|marketplace_redistribution|aggregate_metrics|1|1",
+      "snap-original|marketplace_redistribution|aggregate_metrics|2|1",
+      "snap-original|marketplace_redistribution|synthetic_records|0|3",
+      "snap-original|marketplace_redistribution|synthetic_records|1|1",
+      "snap-original|marketplace_redistribution|synthetic_records|2|1",
+      "snap-original|marketplace_redistribution|derived_artifact|0|3",
+      "snap-original|marketplace_redistribution|derived_artifact|1|1",
+      "snap-original|marketplace_redistribution|derived_artifact|2|1",
+      "snap-original|marketplace_redistribution|raw_records|0|3",
+      "snap-original|marketplace_redistribution|raw_records|1|1",
+      "snap-original|marketplace_redistribution|raw_records|2|1",
+      "snap-inconclusive|training|commitment|0|5",
+      "snap-inconclusive|training|commitment|1|1",
+      "snap-inconclusive|training|commitment|2|1",
+      "snap-inconclusive|training|aggregate_metrics|0|5",
+      "snap-inconclusive|training|aggregate_metrics|1|1",
+      "snap-inconclusive|training|aggregate_metrics|2|1",
+      "snap-inconclusive|training|synthetic_records|0|3",
+      "snap-inconclusive|training|synthetic_records|1|1",
+      "snap-inconclusive|training|synthetic_records|2|1",
+      "snap-inconclusive|training|derived_artifact|0|5",
+      "snap-inconclusive|training|derived_artifact|1|1",
+      "snap-inconclusive|training|derived_artifact|2|1",
+      "snap-inconclusive|training|raw_records|0|3",
+      "snap-inconclusive|training|raw_records|1|1",
+      "snap-inconclusive|training|raw_records|2|1",
+      "snap-inconclusive|evaluation|commitment|0|5",
+      "snap-inconclusive|evaluation|commitment|1|1",
+      "snap-inconclusive|evaluation|commitment|2|1",
+      "snap-inconclusive|evaluation|aggregate_metrics|0|5",
+      "snap-inconclusive|evaluation|aggregate_metrics|1|1",
+      "snap-inconclusive|evaluation|aggregate_metrics|2|1",
+      "snap-inconclusive|evaluation|synthetic_records|0|3",
+      "snap-inconclusive|evaluation|synthetic_records|1|1",
+      "snap-inconclusive|evaluation|synthetic_records|2|1",
+      "snap-inconclusive|evaluation|derived_artifact|0|5",
+      "snap-inconclusive|evaluation|derived_artifact|1|1",
+      "snap-inconclusive|evaluation|derived_artifact|2|1",
+      "snap-inconclusive|evaluation|raw_records|0|3",
+      "snap-inconclusive|evaluation|raw_records|1|1",
+      "snap-inconclusive|evaluation|raw_records|2|1",
+      "snap-inconclusive|synthetic_release|commitment|0|3",
+      "snap-inconclusive|synthetic_release|commitment|1|1",
+      "snap-inconclusive|synthetic_release|commitment|2|1",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|0|3",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|1|1",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|2|1",
+      "snap-inconclusive|synthetic_release|synthetic_records|0|3",
+      "snap-inconclusive|synthetic_release|synthetic_records|1|1",
+      "snap-inconclusive|synthetic_release|synthetic_records|2|1",
+      "snap-inconclusive|synthetic_release|derived_artifact|0|3",
+      "snap-inconclusive|synthetic_release|derived_artifact|1|1",
+      "snap-inconclusive|synthetic_release|derived_artifact|2|1",
+      "snap-inconclusive|synthetic_release|raw_records|0|3",
+      "snap-inconclusive|synthetic_release|raw_records|1|1",
+      "snap-inconclusive|synthetic_release|raw_records|2|1",
+      "snap-inconclusive|derived_artifact|commitment|0|5",
+      "snap-inconclusive|derived_artifact|commitment|1|1",
+      "snap-inconclusive|derived_artifact|commitment|2|1",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|0|5",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|1|1",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|2|1",
+      "snap-inconclusive|derived_artifact|synthetic_records|0|3",
+      "snap-inconclusive|derived_artifact|synthetic_records|1|1",
+      "snap-inconclusive|derived_artifact|synthetic_records|2|1",
+      "snap-inconclusive|derived_artifact|derived_artifact|0|5",
+      "snap-inconclusive|derived_artifact|derived_artifact|1|1",
+      "snap-inconclusive|derived_artifact|derived_artifact|2|1",
+      "snap-inconclusive|derived_artifact|raw_records|0|3",
+      "snap-inconclusive|derived_artifact|raw_records|1|1",
+      "snap-inconclusive|derived_artifact|raw_records|2|1",
+      "snap-inconclusive|marketplace_redistribution|commitment|0|3",
+      "snap-inconclusive|marketplace_redistribution|commitment|1|1",
+      "snap-inconclusive|marketplace_redistribution|commitment|2|1",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|0|3",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|1|1",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|2|1",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|0|3",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|1|1",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|2|1",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|0|3",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|1|1",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|2|1",
+      "snap-inconclusive|marketplace_redistribution|raw_records|0|3",
+      "snap-inconclusive|marketplace_redistribution|raw_records|1|1",
+      "snap-inconclusive|marketplace_redistribution|raw_records|2|1",
+      "snap-corrected|training|commitment|0|6",
+      "snap-corrected|training|commitment|1|1",
+      "snap-corrected|training|commitment|2|1",
+      "snap-corrected|training|aggregate_metrics|0|7",
+      "snap-corrected|training|aggregate_metrics|1|1",
+      "snap-corrected|training|aggregate_metrics|2|1",
+      "snap-corrected|training|synthetic_records|0|3",
+      "snap-corrected|training|synthetic_records|1|1",
+      "snap-corrected|training|synthetic_records|2|1",
+      "snap-corrected|training|derived_artifact|0|8",
+      "snap-corrected|training|derived_artifact|1|1",
+      "snap-corrected|training|derived_artifact|2|1",
+      "snap-corrected|training|raw_records|0|3",
+      "snap-corrected|training|raw_records|1|1",
+      "snap-corrected|training|raw_records|2|1",
+      "snap-corrected|evaluation|commitment|0|6",
+      "snap-corrected|evaluation|commitment|1|1",
+      "snap-corrected|evaluation|commitment|2|1",
+      "snap-corrected|evaluation|aggregate_metrics|0|7",
+      "snap-corrected|evaluation|aggregate_metrics|1|1",
+      "snap-corrected|evaluation|aggregate_metrics|2|1",
+      "snap-corrected|evaluation|synthetic_records|0|3",
+      "snap-corrected|evaluation|synthetic_records|1|1",
+      "snap-corrected|evaluation|synthetic_records|2|1",
+      "snap-corrected|evaluation|derived_artifact|0|8",
+      "snap-corrected|evaluation|derived_artifact|1|1",
+      "snap-corrected|evaluation|derived_artifact|2|1",
+      "snap-corrected|evaluation|raw_records|0|3",
+      "snap-corrected|evaluation|raw_records|1|1",
+      "snap-corrected|evaluation|raw_records|2|1",
+      "snap-corrected|synthetic_release|commitment|0|3",
+      "snap-corrected|synthetic_release|commitment|1|1",
+      "snap-corrected|synthetic_release|commitment|2|1",
+      "snap-corrected|synthetic_release|aggregate_metrics|0|3",
+      "snap-corrected|synthetic_release|aggregate_metrics|1|1",
+      "snap-corrected|synthetic_release|aggregate_metrics|2|1",
+      "snap-corrected|synthetic_release|synthetic_records|0|3",
+      "snap-corrected|synthetic_release|synthetic_records|1|1",
+      "snap-corrected|synthetic_release|synthetic_records|2|1",
+      "snap-corrected|synthetic_release|derived_artifact|0|3",
+      "snap-corrected|synthetic_release|derived_artifact|1|1",
+      "snap-corrected|synthetic_release|derived_artifact|2|1",
+      "snap-corrected|synthetic_release|raw_records|0|3",
+      "snap-corrected|synthetic_release|raw_records|1|1",
+      "snap-corrected|synthetic_release|raw_records|2|1",
+      "snap-corrected|derived_artifact|commitment|0|6",
+      "snap-corrected|derived_artifact|commitment|1|1",
+      "snap-corrected|derived_artifact|commitment|2|1",
+      "snap-corrected|derived_artifact|aggregate_metrics|0|7",
+      "snap-corrected|derived_artifact|aggregate_metrics|1|1",
+      "snap-corrected|derived_artifact|aggregate_metrics|2|1",
+      "snap-corrected|derived_artifact|synthetic_records|0|3",
+      "snap-corrected|derived_artifact|synthetic_records|1|1",
+      "snap-corrected|derived_artifact|synthetic_records|2|1",
+      "snap-corrected|derived_artifact|derived_artifact|0|8",
+      "snap-corrected|derived_artifact|derived_artifact|1|1",
+      "snap-corrected|derived_artifact|derived_artifact|2|1",
+      "snap-corrected|derived_artifact|raw_records|0|3",
+      "snap-corrected|derived_artifact|raw_records|1|1",
+      "snap-corrected|derived_artifact|raw_records|2|1",
+      "snap-corrected|marketplace_redistribution|commitment|0|3",
+      "snap-corrected|marketplace_redistribution|commitment|1|1",
+      "snap-corrected|marketplace_redistribution|commitment|2|1",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|0|3",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|1|1",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|2|1",
+      "snap-corrected|marketplace_redistribution|synthetic_records|0|3",
+      "snap-corrected|marketplace_redistribution|synthetic_records|1|1",
+      "snap-corrected|marketplace_redistribution|synthetic_records|2|1",
+      "snap-corrected|marketplace_redistribution|derived_artifact|0|3",
+      "snap-corrected|marketplace_redistribution|derived_artifact|1|1",
+      "snap-corrected|marketplace_redistribution|derived_artifact|2|1",
+      "snap-corrected|marketplace_redistribution|raw_records|0|3",
+      "snap-corrected|marketplace_redistribution|raw_records|1|1",
+      "snap-corrected|marketplace_redistribution|raw_records|2|1"
+     ]
+    },
+    {
+     "current": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "local-ledger-policy-3",
+      "datasetId": "local-ledger",
+      "scope": {
+       "tenantId": "tenant-a",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "version": 3,
+      "validFrom": "2026-01-01T00:00:00Z",
+      "expiresAt": "2027-01-01T00:00:00Z",
+      "retentionUntil": "2027-03-01T00:00:00Z",
+      "revoked": true,
+      "permittedUses": [
+       "training",
+       "evaluation",
+       "derived_artifact"
+      ],
+      "permittedOutputs": [
+       "commitment",
+       "aggregate_metrics",
+       "derived_artifact"
+      ],
+      "existingArtifactAction": "require_review"
+     },
+     "decisions": [
+      {
+       "status": "blocked",
+       "existingArtifactAction": "require_review",
+       "reason": "rights_expired_revoked_or_incompatible"
+      }
+     ],
+     "matrix": [
+      "snap-original|training|commitment|0|0",
+      "snap-original|training|commitment|1|0",
+      "snap-original|training|commitment|2|0",
+      "snap-original|training|aggregate_metrics|0|0",
+      "snap-original|training|aggregate_metrics|1|0",
+      "snap-original|training|aggregate_metrics|2|0",
+      "snap-original|training|synthetic_records|0|0",
+      "snap-original|training|synthetic_records|1|0",
+      "snap-original|training|synthetic_records|2|0",
+      "snap-original|training|derived_artifact|0|0",
+      "snap-original|training|derived_artifact|1|0",
+      "snap-original|training|derived_artifact|2|0",
+      "snap-original|training|raw_records|0|0",
+      "snap-original|training|raw_records|1|0",
+      "snap-original|training|raw_records|2|0",
+      "snap-original|evaluation|commitment|0|0",
+      "snap-original|evaluation|commitment|1|0",
+      "snap-original|evaluation|commitment|2|0",
+      "snap-original|evaluation|aggregate_metrics|0|0",
+      "snap-original|evaluation|aggregate_metrics|1|0",
+      "snap-original|evaluation|aggregate_metrics|2|0",
+      "snap-original|evaluation|synthetic_records|0|0",
+      "snap-original|evaluation|synthetic_records|1|0",
+      "snap-original|evaluation|synthetic_records|2|0",
+      "snap-original|evaluation|derived_artifact|0|0",
+      "snap-original|evaluation|derived_artifact|1|0",
+      "snap-original|evaluation|derived_artifact|2|0",
+      "snap-original|evaluation|raw_records|0|0",
+      "snap-original|evaluation|raw_records|1|0",
+      "snap-original|evaluation|raw_records|2|0",
+      "snap-original|synthetic_release|commitment|0|0",
+      "snap-original|synthetic_release|commitment|1|0",
+      "snap-original|synthetic_release|commitment|2|0",
+      "snap-original|synthetic_release|aggregate_metrics|0|0",
+      "snap-original|synthetic_release|aggregate_metrics|1|0",
+      "snap-original|synthetic_release|aggregate_metrics|2|0",
+      "snap-original|synthetic_release|synthetic_records|0|0",
+      "snap-original|synthetic_release|synthetic_records|1|0",
+      "snap-original|synthetic_release|synthetic_records|2|0",
+      "snap-original|synthetic_release|derived_artifact|0|0",
+      "snap-original|synthetic_release|derived_artifact|1|0",
+      "snap-original|synthetic_release|derived_artifact|2|0",
+      "snap-original|synthetic_release|raw_records|0|0",
+      "snap-original|synthetic_release|raw_records|1|0",
+      "snap-original|synthetic_release|raw_records|2|0",
+      "snap-original|derived_artifact|commitment|0|0",
+      "snap-original|derived_artifact|commitment|1|0",
+      "snap-original|derived_artifact|commitment|2|0",
+      "snap-original|derived_artifact|aggregate_metrics|0|0",
+      "snap-original|derived_artifact|aggregate_metrics|1|0",
+      "snap-original|derived_artifact|aggregate_metrics|2|0",
+      "snap-original|derived_artifact|synthetic_records|0|0",
+      "snap-original|derived_artifact|synthetic_records|1|0",
+      "snap-original|derived_artifact|synthetic_records|2|0",
+      "snap-original|derived_artifact|derived_artifact|0|0",
+      "snap-original|derived_artifact|derived_artifact|1|0",
+      "snap-original|derived_artifact|derived_artifact|2|0",
+      "snap-original|derived_artifact|raw_records|0|0",
+      "snap-original|derived_artifact|raw_records|1|0",
+      "snap-original|derived_artifact|raw_records|2|0",
+      "snap-original|marketplace_redistribution|commitment|0|0",
+      "snap-original|marketplace_redistribution|commitment|1|0",
+      "snap-original|marketplace_redistribution|commitment|2|0",
+      "snap-original|marketplace_redistribution|aggregate_metrics|0|0",
+      "snap-original|marketplace_redistribution|aggregate_metrics|1|0",
+      "snap-original|marketplace_redistribution|aggregate_metrics|2|0",
+      "snap-original|marketplace_redistribution|synthetic_records|0|0",
+      "snap-original|marketplace_redistribution|synthetic_records|1|0",
+      "snap-original|marketplace_redistribution|synthetic_records|2|0",
+      "snap-original|marketplace_redistribution|derived_artifact|0|0",
+      "snap-original|marketplace_redistribution|derived_artifact|1|0",
+      "snap-original|marketplace_redistribution|derived_artifact|2|0",
+      "snap-original|marketplace_redistribution|raw_records|0|0",
+      "snap-original|marketplace_redistribution|raw_records|1|0",
+      "snap-original|marketplace_redistribution|raw_records|2|0",
+      "snap-inconclusive|training|commitment|0|0",
+      "snap-inconclusive|training|commitment|1|0",
+      "snap-inconclusive|training|commitment|2|0",
+      "snap-inconclusive|training|aggregate_metrics|0|0",
+      "snap-inconclusive|training|aggregate_metrics|1|0",
+      "snap-inconclusive|training|aggregate_metrics|2|0",
+      "snap-inconclusive|training|synthetic_records|0|0",
+      "snap-inconclusive|training|synthetic_records|1|0",
+      "snap-inconclusive|training|synthetic_records|2|0",
+      "snap-inconclusive|training|derived_artifact|0|0",
+      "snap-inconclusive|training|derived_artifact|1|0",
+      "snap-inconclusive|training|derived_artifact|2|0",
+      "snap-inconclusive|training|raw_records|0|0",
+      "snap-inconclusive|training|raw_records|1|0",
+      "snap-inconclusive|training|raw_records|2|0",
+      "snap-inconclusive|evaluation|commitment|0|0",
+      "snap-inconclusive|evaluation|commitment|1|0",
+      "snap-inconclusive|evaluation|commitment|2|0",
+      "snap-inconclusive|evaluation|aggregate_metrics|0|0",
+      "snap-inconclusive|evaluation|aggregate_metrics|1|0",
+      "snap-inconclusive|evaluation|aggregate_metrics|2|0",
+      "snap-inconclusive|evaluation|synthetic_records|0|0",
+      "snap-inconclusive|evaluation|synthetic_records|1|0",
+      "snap-inconclusive|evaluation|synthetic_records|2|0",
+      "snap-inconclusive|evaluation|derived_artifact|0|0",
+      "snap-inconclusive|evaluation|derived_artifact|1|0",
+      "snap-inconclusive|evaluation|derived_artifact|2|0",
+      "snap-inconclusive|evaluation|raw_records|0|0",
+      "snap-inconclusive|evaluation|raw_records|1|0",
+      "snap-inconclusive|evaluation|raw_records|2|0",
+      "snap-inconclusive|synthetic_release|commitment|0|0",
+      "snap-inconclusive|synthetic_release|commitment|1|0",
+      "snap-inconclusive|synthetic_release|commitment|2|0",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|0|0",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|1|0",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|2|0",
+      "snap-inconclusive|synthetic_release|synthetic_records|0|0",
+      "snap-inconclusive|synthetic_release|synthetic_records|1|0",
+      "snap-inconclusive|synthetic_release|synthetic_records|2|0",
+      "snap-inconclusive|synthetic_release|derived_artifact|0|0",
+      "snap-inconclusive|synthetic_release|derived_artifact|1|0",
+      "snap-inconclusive|synthetic_release|derived_artifact|2|0",
+      "snap-inconclusive|synthetic_release|raw_records|0|0",
+      "snap-inconclusive|synthetic_release|raw_records|1|0",
+      "snap-inconclusive|synthetic_release|raw_records|2|0",
+      "snap-inconclusive|derived_artifact|commitment|0|0",
+      "snap-inconclusive|derived_artifact|commitment|1|0",
+      "snap-inconclusive|derived_artifact|commitment|2|0",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|0|0",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|1|0",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|2|0",
+      "snap-inconclusive|derived_artifact|synthetic_records|0|0",
+      "snap-inconclusive|derived_artifact|synthetic_records|1|0",
+      "snap-inconclusive|derived_artifact|synthetic_records|2|0",
+      "snap-inconclusive|derived_artifact|derived_artifact|0|0",
+      "snap-inconclusive|derived_artifact|derived_artifact|1|0",
+      "snap-inconclusive|derived_artifact|derived_artifact|2|0",
+      "snap-inconclusive|derived_artifact|raw_records|0|0",
+      "snap-inconclusive|derived_artifact|raw_records|1|0",
+      "snap-inconclusive|derived_artifact|raw_records|2|0",
+      "snap-inconclusive|marketplace_redistribution|commitment|0|0",
+      "snap-inconclusive|marketplace_redistribution|commitment|1|0",
+      "snap-inconclusive|marketplace_redistribution|commitment|2|0",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|0|0",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|1|0",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|2|0",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|0|0",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|1|0",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|2|0",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|0|0",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|1|0",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|2|0",
+      "snap-inconclusive|marketplace_redistribution|raw_records|0|0",
+      "snap-inconclusive|marketplace_redistribution|raw_records|1|0",
+      "snap-inconclusive|marketplace_redistribution|raw_records|2|0",
+      "snap-corrected|training|commitment|0|0",
+      "snap-corrected|training|commitment|1|0",
+      "snap-corrected|training|commitment|2|0",
+      "snap-corrected|training|aggregate_metrics|0|0",
+      "snap-corrected|training|aggregate_metrics|1|0",
+      "snap-corrected|training|aggregate_metrics|2|0",
+      "snap-corrected|training|synthetic_records|0|0",
+      "snap-corrected|training|synthetic_records|1|0",
+      "snap-corrected|training|synthetic_records|2|0",
+      "snap-corrected|training|derived_artifact|0|0",
+      "snap-corrected|training|derived_artifact|1|0",
+      "snap-corrected|training|derived_artifact|2|0",
+      "snap-corrected|training|raw_records|0|0",
+      "snap-corrected|training|raw_records|1|0",
+      "snap-corrected|training|raw_records|2|0",
+      "snap-corrected|evaluation|commitment|0|0",
+      "snap-corrected|evaluation|commitment|1|0",
+      "snap-corrected|evaluation|commitment|2|0",
+      "snap-corrected|evaluation|aggregate_metrics|0|0",
+      "snap-corrected|evaluation|aggregate_metrics|1|0",
+      "snap-corrected|evaluation|aggregate_metrics|2|0",
+      "snap-corrected|evaluation|synthetic_records|0|0",
+      "snap-corrected|evaluation|synthetic_records|1|0",
+      "snap-corrected|evaluation|synthetic_records|2|0",
+      "snap-corrected|evaluation|derived_artifact|0|0",
+      "snap-corrected|evaluation|derived_artifact|1|0",
+      "snap-corrected|evaluation|derived_artifact|2|0",
+      "snap-corrected|evaluation|raw_records|0|0",
+      "snap-corrected|evaluation|raw_records|1|0",
+      "snap-corrected|evaluation|raw_records|2|0",
+      "snap-corrected|synthetic_release|commitment|0|0",
+      "snap-corrected|synthetic_release|commitment|1|0",
+      "snap-corrected|synthetic_release|commitment|2|0",
+      "snap-corrected|synthetic_release|aggregate_metrics|0|0",
+      "snap-corrected|synthetic_release|aggregate_metrics|1|0",
+      "snap-corrected|synthetic_release|aggregate_metrics|2|0",
+      "snap-corrected|synthetic_release|synthetic_records|0|0",
+      "snap-corrected|synthetic_release|synthetic_records|1|0",
+      "snap-corrected|synthetic_release|synthetic_records|2|0",
+      "snap-corrected|synthetic_release|derived_artifact|0|0",
+      "snap-corrected|synthetic_release|derived_artifact|1|0",
+      "snap-corrected|synthetic_release|derived_artifact|2|0",
+      "snap-corrected|synthetic_release|raw_records|0|0",
+      "snap-corrected|synthetic_release|raw_records|1|0",
+      "snap-corrected|synthetic_release|raw_records|2|0",
+      "snap-corrected|derived_artifact|commitment|0|0",
+      "snap-corrected|derived_artifact|commitment|1|0",
+      "snap-corrected|derived_artifact|commitment|2|0",
+      "snap-corrected|derived_artifact|aggregate_metrics|0|0",
+      "snap-corrected|derived_artifact|aggregate_metrics|1|0",
+      "snap-corrected|derived_artifact|aggregate_metrics|2|0",
+      "snap-corrected|derived_artifact|synthetic_records|0|0",
+      "snap-corrected|derived_artifact|synthetic_records|1|0",
+      "snap-corrected|derived_artifact|synthetic_records|2|0",
+      "snap-corrected|derived_artifact|derived_artifact|0|0",
+      "snap-corrected|derived_artifact|derived_artifact|1|0",
+      "snap-corrected|derived_artifact|derived_artifact|2|0",
+      "snap-corrected|derived_artifact|raw_records|0|0",
+      "snap-corrected|derived_artifact|raw_records|1|0",
+      "snap-corrected|derived_artifact|raw_records|2|0",
+      "snap-corrected|marketplace_redistribution|commitment|0|0",
+      "snap-corrected|marketplace_redistribution|commitment|1|0",
+      "snap-corrected|marketplace_redistribution|commitment|2|0",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|0|0",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|1|0",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|2|0",
+      "snap-corrected|marketplace_redistribution|synthetic_records|0|0",
+      "snap-corrected|marketplace_redistribution|synthetic_records|1|0",
+      "snap-corrected|marketplace_redistribution|synthetic_records|2|0",
+      "snap-corrected|marketplace_redistribution|derived_artifact|0|0",
+      "snap-corrected|marketplace_redistribution|derived_artifact|1|0",
+      "snap-corrected|marketplace_redistribution|derived_artifact|2|0",
+      "snap-corrected|marketplace_redistribution|raw_records|0|0",
+      "snap-corrected|marketplace_redistribution|raw_records|1|0",
+      "snap-corrected|marketplace_redistribution|raw_records|2|0"
+     ]
+    }
+   ]
+  },
+  {
+   "scope": {
+    "tenantId": "tenant-b",
+    "projectId": "project-a"
+   },
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "ledger",
+    "scope": {
+     "tenantId": "tenant-b",
+     "projectId": "project-a"
+    },
+    "providerId": "provider-1",
+    "name": "Synthetic ledger ledger",
+    "storageBoundary": "tenant",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "booked_at",
+      "type": "timestamp",
+      "unit": "UTC"
+     },
+     {
+      "name": "currency",
+      "type": "string",
+      "unit": "ISO 4217"
+     }
+    ]
+   },
+   "policies": [
+    {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "ledger-policy-1",
+     "datasetId": "ledger",
+     "scope": {
+      "tenantId": "tenant-b",
+      "projectId": "project-a"
+     },
+     "providerId": "provider-1",
+     "version": 1,
+     "validFrom": "2026-01-01T00:00:00Z",
+     "expiresAt": "2027-01-01T00:00:00Z",
+     "retentionUntil": "2027-03-01T00:00:00Z",
+     "revoked": false,
+     "permittedUses": [
+      "evaluation",
+      "derived_artifact"
+     ],
+     "permittedOutputs": [
+      "commitment",
+      "aggregate_metrics",
+      "derived_artifact",
+      "raw_records"
+     ],
+     "existingArtifactAction": "quarantine"
+    },
+    {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "ledger-policy-2",
+     "datasetId": "ledger",
+     "scope": {
+      "tenantId": "tenant-b",
+      "projectId": "project-a"
+     },
+     "providerId": "provider-1",
+     "version": 2,
+     "validFrom": "2026-01-01T00:00:00Z",
+     "expiresAt": "2027-01-01T00:00:00Z",
+     "retentionUntil": "2027-03-01T00:00:00Z",
+     "revoked": false,
+     "permittedUses": [
+      "training",
+      "evaluation",
+      "derived_artifact"
+     ],
+     "permittedOutputs": [
+      "commitment",
+      "aggregate_metrics",
+      "derived_artifact"
+     ],
+     "existingArtifactAction": "require_review"
+    },
+    {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "ledger-policy-3",
+     "datasetId": "ledger",
+     "scope": {
+      "tenantId": "tenant-b",
+      "projectId": "project-a"
+     },
+     "providerId": "provider-1",
+     "version": 3,
+     "validFrom": "2026-01-01T00:00:00Z",
+     "expiresAt": "2027-01-01T00:00:00Z",
+     "retentionUntil": "2027-03-01T00:00:00Z",
+     "revoked": true,
+     "permittedUses": [
+      "training",
+      "evaluation",
+      "derived_artifact"
+     ],
+     "permittedOutputs": [
+      "commitment",
+      "aggregate_metrics",
+      "derived_artifact"
+     ],
+     "existingArtifactAction": "require_review"
+    }
+   ],
+   "snapshots": [
+    {
+     "snapshotDigest": "fafe7cf73aa7a6ec90deb59a07f51021334fe50a54157df2e0f58a8cba11d8e3",
+     "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "snap-original",
+      "datasetId": "ledger",
+      "scope": {
+       "tenantId": "tenant-b",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "ae1de352051b27bbfaf416ac09d590514a2bf3bdc3013db4cf7905bd3438d3a5",
+      "asOf": "2026-12-01T00:00:00Z",
+      "interval": {
+       "start": "2026-11-01T00:00:00Z",
+       "end": "2026-12-01T00:00:00Z"
+      },
+      "records": [
+       {
+        "id": "r-1",
+        "eventTime": "2026-11-02T00:00:00Z",
+        "availableAt": "2026-11-03T00:00:00.5Z",
+        "vintageId": "v1"
+       },
+       {
+        "id": "r-2",
+        "eventTime": "2026-11-30T23:59:59.999Z",
+        "availableAt": "2026-12-01T00:00:00Z",
+        "vintageId": "v1"
+       }
+      ],
+      "quality": [
+       {
+        "checkId": "synthetic-structure",
+        "status": "passed",
+        "limitation": "Synthetic fixture; no real provider records"
+       }
+      ],
+      "parentSnapshotId": null,
+      "correctionReason": null
+     },
+     "admittedPolicyVersion": 1,
+     "binding": {
+      "datasetId": "ledger",
+      "snapshotId": "snap-original",
+      "snapshotDigest": "fafe7cf73aa7a6ec90deb59a07f51021334fe50a54157df2e0f58a8cba11d8e3",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "ae1de352051b27bbfaf416ac09d590514a2bf3bdc3013db4cf7905bd3438d3a5"
+     }
+    },
+    {
+     "snapshotDigest": "b987c1102cf9eea93096951603562149b19e6ede3f7709d463fdcf3824f9689c",
+     "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "snap-inconclusive",
+      "datasetId": "ledger",
+      "scope": {
+       "tenantId": "tenant-b",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "contentDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "ae1de352051b27bbfaf416ac09d590514a2bf3bdc3013db4cf7905bd3438d3a5",
+      "asOf": "2026-12-01T00:00:00Z",
+      "interval": {
+       "start": "2026-11-01T00:00:00Z",
+       "end": "2026-12-01T00:00:00Z"
+      },
+      "records": [
+       {
+        "id": "r-1",
+        "eventTime": "2026-11-02T00:00:00Z",
+        "availableAt": "2026-11-03T00:00:00.5Z",
+        "vintageId": "v1"
+       },
+       {
+        "id": "r-2",
+        "eventTime": "2026-11-30T23:59:59.999Z",
+        "availableAt": "2026-12-01T00:00:00Z",
+        "vintageId": "v1"
+       }
+      ],
+      "quality": [
+       {
+        "checkId": "synthetic-structure",
+        "status": "passed",
+        "limitation": "Synthetic fixture"
+       },
+       {
+        "checkId": "provider-reconciliation",
+        "status": "inconclusive",
+        "limitation": "Not reconciled"
+       }
+      ],
+      "parentSnapshotId": null,
+      "correctionReason": null
+     },
+     "admittedPolicyVersion": 1,
+     "binding": {
+      "datasetId": "ledger",
+      "snapshotId": "snap-inconclusive",
+      "snapshotDigest": "b987c1102cf9eea93096951603562149b19e6ede3f7709d463fdcf3824f9689c",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "ae1de352051b27bbfaf416ac09d590514a2bf3bdc3013db4cf7905bd3438d3a5"
+     }
+    },
+    {
+     "snapshotDigest": "d14d638ca3aa5963b34ad60a2205255ec40dc7961a1cca8b538edaa9e13b5b69",
+     "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "snap-corrected",
+      "datasetId": "ledger",
+      "scope": {
+       "tenantId": "tenant-b",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "contentDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "829cd888ed7731ce2d32d57cd07bc2632902f1f3992f28b11618d9c73db2e907",
+      "asOf": "2026-12-02T00:00:00Z",
+      "interval": {
+       "start": "2026-11-01T00:00:00Z",
+       "end": "2026-12-01T00:00:00Z"
+      },
+      "records": [
+       {
+        "id": "r-1",
+        "eventTime": "2026-11-02T00:00:00Z",
+        "availableAt": "2026-11-03T00:00:00.5Z",
+        "vintageId": "v1"
+       },
+       {
+        "id": "r-2",
+        "eventTime": "2026-11-30T23:59:59.999Z",
+        "availableAt": "2026-12-01T00:00:00Z",
+        "vintageId": "v1"
+       }
+      ],
+      "quality": [
+       {
+        "checkId": "synthetic-structure",
+        "status": "passed",
+        "limitation": "Synthetic fixture; no real provider records"
+       }
+      ],
+      "parentSnapshotId": "snap-original",
+      "correctionReason": "Synthetic restatement of r-2"
+     },
+     "admittedPolicyVersion": 2,
+     "binding": {
+      "datasetId": "ledger",
+      "snapshotId": "snap-corrected",
+      "snapshotDigest": "d14d638ca3aa5963b34ad60a2205255ec40dc7961a1cca8b538edaa9e13b5b69",
+      "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+      "policyDigest": "829cd888ed7731ce2d32d57cd07bc2632902f1f3992f28b11618d9c73db2e907"
+     }
+    }
+   ],
+   "policyDigests": [
+    "ae1de352051b27bbfaf416ac09d590514a2bf3bdc3013db4cf7905bd3438d3a5",
+    "829cd888ed7731ce2d32d57cd07bc2632902f1f3992f28b11618d9c73db2e907",
+    "4ca8e998664d4afc0b4bf84a6f07d9b4f876fb6966fd046a549050100034d08b"
+   ],
+   "schemaDigest": "da9a5fecb497bb77928795596898980d87092aa3506a41f3cfd84af7a18bb329",
+   "stages": [
+    {
+     "current": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "ledger-policy-2",
+      "datasetId": "ledger",
+      "scope": {
+       "tenantId": "tenant-b",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "version": 2,
+      "validFrom": "2026-01-01T00:00:00Z",
+      "expiresAt": "2027-01-01T00:00:00Z",
+      "retentionUntil": "2027-03-01T00:00:00Z",
+      "revoked": false,
+      "permittedUses": [
+       "training",
+       "evaluation",
+       "derived_artifact"
+      ],
+      "permittedOutputs": [
+       "commitment",
+       "aggregate_metrics",
+       "derived_artifact"
+      ],
+      "existingArtifactAction": "require_review"
+     },
+     "decisions": [
+      {
+       "status": "permitted",
+       "snapshotDigest": "fafe7cf73aa7a6ec90deb59a07f51021334fe50a54157df2e0f58a8cba11d8e3",
+       "currentPolicyDigest": "829cd888ed7731ce2d32d57cd07bc2632902f1f3992f28b11618d9c73db2e907",
+       "boundary": "tenant",
+       "permittedOutput": "commitment",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "blocked",
+       "existingArtifactAction": "require_review",
+       "reason": "rights_expired_revoked_or_incompatible"
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "fafe7cf73aa7a6ec90deb59a07f51021334fe50a54157df2e0f58a8cba11d8e3",
+       "currentPolicyDigest": "829cd888ed7731ce2d32d57cd07bc2632902f1f3992f28b11618d9c73db2e907",
+       "boundary": "tenant",
+       "permittedOutput": "aggregate_metrics",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "blocked",
+       "existingArtifactAction": null,
+       "reason": "rights_expired_revoked_or_incompatible"
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "fafe7cf73aa7a6ec90deb59a07f51021334fe50a54157df2e0f58a8cba11d8e3",
+       "currentPolicyDigest": "829cd888ed7731ce2d32d57cd07bc2632902f1f3992f28b11618d9c73db2e907",
+       "boundary": "tenant",
+       "permittedOutput": "derived_artifact",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "blocked",
+       "reason": "quality_not_accepted"
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "d14d638ca3aa5963b34ad60a2205255ec40dc7961a1cca8b538edaa9e13b5b69",
+       "currentPolicyDigest": "829cd888ed7731ce2d32d57cd07bc2632902f1f3992f28b11618d9c73db2e907",
+       "boundary": "tenant",
+       "permittedOutput": "commitment",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "d14d638ca3aa5963b34ad60a2205255ec40dc7961a1cca8b538edaa9e13b5b69",
+       "currentPolicyDigest": "829cd888ed7731ce2d32d57cd07bc2632902f1f3992f28b11618d9c73db2e907",
+       "boundary": "tenant",
+       "permittedOutput": "aggregate_metrics",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      },
+      {
+       "status": "permitted",
+       "snapshotDigest": "d14d638ca3aa5963b34ad60a2205255ec40dc7961a1cca8b538edaa9e13b5b69",
+       "currentPolicyDigest": "829cd888ed7731ce2d32d57cd07bc2632902f1f3992f28b11618d9c73db2e907",
+       "boundary": "tenant",
+       "permittedOutput": "derived_artifact",
+       "limitation": "Provider metadata/quality declarations are not evidence of truthful records or lawful rights."
+      }
+     ],
+     "matrix": [
+      "snap-original|training|commitment|0|0",
+      "snap-original|training|commitment|1|1",
+      "snap-original|training|commitment|2|1",
+      "snap-original|training|aggregate_metrics|0|2",
+      "snap-original|training|aggregate_metrics|1|1",
+      "snap-original|training|aggregate_metrics|2|1",
+      "snap-original|training|synthetic_records|0|3",
+      "snap-original|training|synthetic_records|1|1",
+      "snap-original|training|synthetic_records|2|1",
+      "snap-original|training|derived_artifact|0|4",
+      "snap-original|training|derived_artifact|1|1",
+      "snap-original|training|derived_artifact|2|1",
+      "snap-original|training|raw_records|0|3",
+      "snap-original|training|raw_records|1|1",
+      "snap-original|training|raw_records|2|1",
+      "snap-original|evaluation|commitment|0|0",
+      "snap-original|evaluation|commitment|1|1",
+      "snap-original|evaluation|commitment|2|1",
+      "snap-original|evaluation|aggregate_metrics|0|2",
+      "snap-original|evaluation|aggregate_metrics|1|1",
+      "snap-original|evaluation|aggregate_metrics|2|1",
+      "snap-original|evaluation|synthetic_records|0|3",
+      "snap-original|evaluation|synthetic_records|1|1",
+      "snap-original|evaluation|synthetic_records|2|1",
+      "snap-original|evaluation|derived_artifact|0|4",
+      "snap-original|evaluation|derived_artifact|1|1",
+      "snap-original|evaluation|derived_artifact|2|1",
+      "snap-original|evaluation|raw_records|0|3",
+      "snap-original|evaluation|raw_records|1|1",
+      "snap-original|evaluation|raw_records|2|1",
+      "snap-original|synthetic_release|commitment|0|3",
+      "snap-original|synthetic_release|commitment|1|1",
+      "snap-original|synthetic_release|commitment|2|1",
+      "snap-original|synthetic_release|aggregate_metrics|0|3",
+      "snap-original|synthetic_release|aggregate_metrics|1|1",
+      "snap-original|synthetic_release|aggregate_metrics|2|1",
+      "snap-original|synthetic_release|synthetic_records|0|3",
+      "snap-original|synthetic_release|synthetic_records|1|1",
+      "snap-original|synthetic_release|synthetic_records|2|1",
+      "snap-original|synthetic_release|derived_artifact|0|3",
+      "snap-original|synthetic_release|derived_artifact|1|1",
+      "snap-original|synthetic_release|derived_artifact|2|1",
+      "snap-original|synthetic_release|raw_records|0|3",
+      "snap-original|synthetic_release|raw_records|1|1",
+      "snap-original|synthetic_release|raw_records|2|1",
+      "snap-original|derived_artifact|commitment|0|0",
+      "snap-original|derived_artifact|commitment|1|1",
+      "snap-original|derived_artifact|commitment|2|1",
+      "snap-original|derived_artifact|aggregate_metrics|0|2",
+      "snap-original|derived_artifact|aggregate_metrics|1|1",
+      "snap-original|derived_artifact|aggregate_metrics|2|1",
+      "snap-original|derived_artifact|synthetic_records|0|3",
+      "snap-original|derived_artifact|synthetic_records|1|1",
+      "snap-original|derived_artifact|synthetic_records|2|1",
+      "snap-original|derived_artifact|derived_artifact|0|4",
+      "snap-original|derived_artifact|derived_artifact|1|1",
+      "snap-original|derived_artifact|derived_artifact|2|1",
+      "snap-original|derived_artifact|raw_records|0|3",
+      "snap-original|derived_artifact|raw_records|1|1",
+      "snap-original|derived_artifact|raw_records|2|1",
+      "snap-original|marketplace_redistribution|commitment|0|3",
+      "snap-original|marketplace_redistribution|commitment|1|1",
+      "snap-original|marketplace_redistribution|commitment|2|1",
+      "snap-original|marketplace_redistribution|aggregate_metrics|0|3",
+      "snap-original|marketplace_redistribution|aggregate_metrics|1|1",
+      "snap-original|marketplace_redistribution|aggregate_metrics|2|1",
+      "snap-original|marketplace_redistribution|synthetic_records|0|3",
+      "snap-original|marketplace_redistribution|synthetic_records|1|1",
+      "snap-original|marketplace_redistribution|synthetic_records|2|1",
+      "snap-original|marketplace_redistribution|derived_artifact|0|3",
+      "snap-original|marketplace_redistribution|derived_artifact|1|1",
+      "snap-original|marketplace_redistribution|derived_artifact|2|1",
+      "snap-original|marketplace_redistribution|raw_records|0|3",
+      "snap-original|marketplace_redistribution|raw_records|1|1",
+      "snap-original|marketplace_redistribution|raw_records|2|1",
+      "snap-inconclusive|training|commitment|0|5",
+      "snap-inconclusive|training|commitment|1|1",
+      "snap-inconclusive|training|commitment|2|1",
+      "snap-inconclusive|training|aggregate_metrics|0|5",
+      "snap-inconclusive|training|aggregate_metrics|1|1",
+      "snap-inconclusive|training|aggregate_metrics|2|1",
+      "snap-inconclusive|training|synthetic_records|0|3",
+      "snap-inconclusive|training|synthetic_records|1|1",
+      "snap-inconclusive|training|synthetic_records|2|1",
+      "snap-inconclusive|training|derived_artifact|0|5",
+      "snap-inconclusive|training|derived_artifact|1|1",
+      "snap-inconclusive|training|derived_artifact|2|1",
+      "snap-inconclusive|training|raw_records|0|3",
+      "snap-inconclusive|training|raw_records|1|1",
+      "snap-inconclusive|training|raw_records|2|1",
+      "snap-inconclusive|evaluation|commitment|0|5",
+      "snap-inconclusive|evaluation|commitment|1|1",
+      "snap-inconclusive|evaluation|commitment|2|1",
+      "snap-inconclusive|evaluation|aggregate_metrics|0|5",
+      "snap-inconclusive|evaluation|aggregate_metrics|1|1",
+      "snap-inconclusive|evaluation|aggregate_metrics|2|1",
+      "snap-inconclusive|evaluation|synthetic_records|0|3",
+      "snap-inconclusive|evaluation|synthetic_records|1|1",
+      "snap-inconclusive|evaluation|synthetic_records|2|1",
+      "snap-inconclusive|evaluation|derived_artifact|0|5",
+      "snap-inconclusive|evaluation|derived_artifact|1|1",
+      "snap-inconclusive|evaluation|derived_artifact|2|1",
+      "snap-inconclusive|evaluation|raw_records|0|3",
+      "snap-inconclusive|evaluation|raw_records|1|1",
+      "snap-inconclusive|evaluation|raw_records|2|1",
+      "snap-inconclusive|synthetic_release|commitment|0|3",
+      "snap-inconclusive|synthetic_release|commitment|1|1",
+      "snap-inconclusive|synthetic_release|commitment|2|1",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|0|3",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|1|1",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|2|1",
+      "snap-inconclusive|synthetic_release|synthetic_records|0|3",
+      "snap-inconclusive|synthetic_release|synthetic_records|1|1",
+      "snap-inconclusive|synthetic_release|synthetic_records|2|1",
+      "snap-inconclusive|synthetic_release|derived_artifact|0|3",
+      "snap-inconclusive|synthetic_release|derived_artifact|1|1",
+      "snap-inconclusive|synthetic_release|derived_artifact|2|1",
+      "snap-inconclusive|synthetic_release|raw_records|0|3",
+      "snap-inconclusive|synthetic_release|raw_records|1|1",
+      "snap-inconclusive|synthetic_release|raw_records|2|1",
+      "snap-inconclusive|derived_artifact|commitment|0|5",
+      "snap-inconclusive|derived_artifact|commitment|1|1",
+      "snap-inconclusive|derived_artifact|commitment|2|1",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|0|5",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|1|1",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|2|1",
+      "snap-inconclusive|derived_artifact|synthetic_records|0|3",
+      "snap-inconclusive|derived_artifact|synthetic_records|1|1",
+      "snap-inconclusive|derived_artifact|synthetic_records|2|1",
+      "snap-inconclusive|derived_artifact|derived_artifact|0|5",
+      "snap-inconclusive|derived_artifact|derived_artifact|1|1",
+      "snap-inconclusive|derived_artifact|derived_artifact|2|1",
+      "snap-inconclusive|derived_artifact|raw_records|0|3",
+      "snap-inconclusive|derived_artifact|raw_records|1|1",
+      "snap-inconclusive|derived_artifact|raw_records|2|1",
+      "snap-inconclusive|marketplace_redistribution|commitment|0|3",
+      "snap-inconclusive|marketplace_redistribution|commitment|1|1",
+      "snap-inconclusive|marketplace_redistribution|commitment|2|1",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|0|3",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|1|1",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|2|1",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|0|3",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|1|1",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|2|1",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|0|3",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|1|1",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|2|1",
+      "snap-inconclusive|marketplace_redistribution|raw_records|0|3",
+      "snap-inconclusive|marketplace_redistribution|raw_records|1|1",
+      "snap-inconclusive|marketplace_redistribution|raw_records|2|1",
+      "snap-corrected|training|commitment|0|6",
+      "snap-corrected|training|commitment|1|1",
+      "snap-corrected|training|commitment|2|1",
+      "snap-corrected|training|aggregate_metrics|0|7",
+      "snap-corrected|training|aggregate_metrics|1|1",
+      "snap-corrected|training|aggregate_metrics|2|1",
+      "snap-corrected|training|synthetic_records|0|3",
+      "snap-corrected|training|synthetic_records|1|1",
+      "snap-corrected|training|synthetic_records|2|1",
+      "snap-corrected|training|derived_artifact|0|8",
+      "snap-corrected|training|derived_artifact|1|1",
+      "snap-corrected|training|derived_artifact|2|1",
+      "snap-corrected|training|raw_records|0|3",
+      "snap-corrected|training|raw_records|1|1",
+      "snap-corrected|training|raw_records|2|1",
+      "snap-corrected|evaluation|commitment|0|6",
+      "snap-corrected|evaluation|commitment|1|1",
+      "snap-corrected|evaluation|commitment|2|1",
+      "snap-corrected|evaluation|aggregate_metrics|0|7",
+      "snap-corrected|evaluation|aggregate_metrics|1|1",
+      "snap-corrected|evaluation|aggregate_metrics|2|1",
+      "snap-corrected|evaluation|synthetic_records|0|3",
+      "snap-corrected|evaluation|synthetic_records|1|1",
+      "snap-corrected|evaluation|synthetic_records|2|1",
+      "snap-corrected|evaluation|derived_artifact|0|8",
+      "snap-corrected|evaluation|derived_artifact|1|1",
+      "snap-corrected|evaluation|derived_artifact|2|1",
+      "snap-corrected|evaluation|raw_records|0|3",
+      "snap-corrected|evaluation|raw_records|1|1",
+      "snap-corrected|evaluation|raw_records|2|1",
+      "snap-corrected|synthetic_release|commitment|0|3",
+      "snap-corrected|synthetic_release|commitment|1|1",
+      "snap-corrected|synthetic_release|commitment|2|1",
+      "snap-corrected|synthetic_release|aggregate_metrics|0|3",
+      "snap-corrected|synthetic_release|aggregate_metrics|1|1",
+      "snap-corrected|synthetic_release|aggregate_metrics|2|1",
+      "snap-corrected|synthetic_release|synthetic_records|0|3",
+      "snap-corrected|synthetic_release|synthetic_records|1|1",
+      "snap-corrected|synthetic_release|synthetic_records|2|1",
+      "snap-corrected|synthetic_release|derived_artifact|0|3",
+      "snap-corrected|synthetic_release|derived_artifact|1|1",
+      "snap-corrected|synthetic_release|derived_artifact|2|1",
+      "snap-corrected|synthetic_release|raw_records|0|3",
+      "snap-corrected|synthetic_release|raw_records|1|1",
+      "snap-corrected|synthetic_release|raw_records|2|1",
+      "snap-corrected|derived_artifact|commitment|0|6",
+      "snap-corrected|derived_artifact|commitment|1|1",
+      "snap-corrected|derived_artifact|commitment|2|1",
+      "snap-corrected|derived_artifact|aggregate_metrics|0|7",
+      "snap-corrected|derived_artifact|aggregate_metrics|1|1",
+      "snap-corrected|derived_artifact|aggregate_metrics|2|1",
+      "snap-corrected|derived_artifact|synthetic_records|0|3",
+      "snap-corrected|derived_artifact|synthetic_records|1|1",
+      "snap-corrected|derived_artifact|synthetic_records|2|1",
+      "snap-corrected|derived_artifact|derived_artifact|0|8",
+      "snap-corrected|derived_artifact|derived_artifact|1|1",
+      "snap-corrected|derived_artifact|derived_artifact|2|1",
+      "snap-corrected|derived_artifact|raw_records|0|3",
+      "snap-corrected|derived_artifact|raw_records|1|1",
+      "snap-corrected|derived_artifact|raw_records|2|1",
+      "snap-corrected|marketplace_redistribution|commitment|0|3",
+      "snap-corrected|marketplace_redistribution|commitment|1|1",
+      "snap-corrected|marketplace_redistribution|commitment|2|1",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|0|3",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|1|1",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|2|1",
+      "snap-corrected|marketplace_redistribution|synthetic_records|0|3",
+      "snap-corrected|marketplace_redistribution|synthetic_records|1|1",
+      "snap-corrected|marketplace_redistribution|synthetic_records|2|1",
+      "snap-corrected|marketplace_redistribution|derived_artifact|0|3",
+      "snap-corrected|marketplace_redistribution|derived_artifact|1|1",
+      "snap-corrected|marketplace_redistribution|derived_artifact|2|1",
+      "snap-corrected|marketplace_redistribution|raw_records|0|3",
+      "snap-corrected|marketplace_redistribution|raw_records|1|1",
+      "snap-corrected|marketplace_redistribution|raw_records|2|1"
+     ]
+    },
+    {
+     "current": {
+      "schemaVersion": "gefi.domain.v1",
+      "id": "ledger-policy-3",
+      "datasetId": "ledger",
+      "scope": {
+       "tenantId": "tenant-b",
+       "projectId": "project-a"
+      },
+      "providerId": "provider-1",
+      "version": 3,
+      "validFrom": "2026-01-01T00:00:00Z",
+      "expiresAt": "2027-01-01T00:00:00Z",
+      "retentionUntil": "2027-03-01T00:00:00Z",
+      "revoked": true,
+      "permittedUses": [
+       "training",
+       "evaluation",
+       "derived_artifact"
+      ],
+      "permittedOutputs": [
+       "commitment",
+       "aggregate_metrics",
+       "derived_artifact"
+      ],
+      "existingArtifactAction": "require_review"
+     },
+     "decisions": [
+      {
+       "status": "blocked",
+       "existingArtifactAction": "require_review",
+       "reason": "rights_expired_revoked_or_incompatible"
+      }
+     ],
+     "matrix": [
+      "snap-original|training|commitment|0|0",
+      "snap-original|training|commitment|1|0",
+      "snap-original|training|commitment|2|0",
+      "snap-original|training|aggregate_metrics|0|0",
+      "snap-original|training|aggregate_metrics|1|0",
+      "snap-original|training|aggregate_metrics|2|0",
+      "snap-original|training|synthetic_records|0|0",
+      "snap-original|training|synthetic_records|1|0",
+      "snap-original|training|synthetic_records|2|0",
+      "snap-original|training|derived_artifact|0|0",
+      "snap-original|training|derived_artifact|1|0",
+      "snap-original|training|derived_artifact|2|0",
+      "snap-original|training|raw_records|0|0",
+      "snap-original|training|raw_records|1|0",
+      "snap-original|training|raw_records|2|0",
+      "snap-original|evaluation|commitment|0|0",
+      "snap-original|evaluation|commitment|1|0",
+      "snap-original|evaluation|commitment|2|0",
+      "snap-original|evaluation|aggregate_metrics|0|0",
+      "snap-original|evaluation|aggregate_metrics|1|0",
+      "snap-original|evaluation|aggregate_metrics|2|0",
+      "snap-original|evaluation|synthetic_records|0|0",
+      "snap-original|evaluation|synthetic_records|1|0",
+      "snap-original|evaluation|synthetic_records|2|0",
+      "snap-original|evaluation|derived_artifact|0|0",
+      "snap-original|evaluation|derived_artifact|1|0",
+      "snap-original|evaluation|derived_artifact|2|0",
+      "snap-original|evaluation|raw_records|0|0",
+      "snap-original|evaluation|raw_records|1|0",
+      "snap-original|evaluation|raw_records|2|0",
+      "snap-original|synthetic_release|commitment|0|0",
+      "snap-original|synthetic_release|commitment|1|0",
+      "snap-original|synthetic_release|commitment|2|0",
+      "snap-original|synthetic_release|aggregate_metrics|0|0",
+      "snap-original|synthetic_release|aggregate_metrics|1|0",
+      "snap-original|synthetic_release|aggregate_metrics|2|0",
+      "snap-original|synthetic_release|synthetic_records|0|0",
+      "snap-original|synthetic_release|synthetic_records|1|0",
+      "snap-original|synthetic_release|synthetic_records|2|0",
+      "snap-original|synthetic_release|derived_artifact|0|0",
+      "snap-original|synthetic_release|derived_artifact|1|0",
+      "snap-original|synthetic_release|derived_artifact|2|0",
+      "snap-original|synthetic_release|raw_records|0|0",
+      "snap-original|synthetic_release|raw_records|1|0",
+      "snap-original|synthetic_release|raw_records|2|0",
+      "snap-original|derived_artifact|commitment|0|0",
+      "snap-original|derived_artifact|commitment|1|0",
+      "snap-original|derived_artifact|commitment|2|0",
+      "snap-original|derived_artifact|aggregate_metrics|0|0",
+      "snap-original|derived_artifact|aggregate_metrics|1|0",
+      "snap-original|derived_artifact|aggregate_metrics|2|0",
+      "snap-original|derived_artifact|synthetic_records|0|0",
+      "snap-original|derived_artifact|synthetic_records|1|0",
+      "snap-original|derived_artifact|synthetic_records|2|0",
+      "snap-original|derived_artifact|derived_artifact|0|0",
+      "snap-original|derived_artifact|derived_artifact|1|0",
+      "snap-original|derived_artifact|derived_artifact|2|0",
+      "snap-original|derived_artifact|raw_records|0|0",
+      "snap-original|derived_artifact|raw_records|1|0",
+      "snap-original|derived_artifact|raw_records|2|0",
+      "snap-original|marketplace_redistribution|commitment|0|0",
+      "snap-original|marketplace_redistribution|commitment|1|0",
+      "snap-original|marketplace_redistribution|commitment|2|0",
+      "snap-original|marketplace_redistribution|aggregate_metrics|0|0",
+      "snap-original|marketplace_redistribution|aggregate_metrics|1|0",
+      "snap-original|marketplace_redistribution|aggregate_metrics|2|0",
+      "snap-original|marketplace_redistribution|synthetic_records|0|0",
+      "snap-original|marketplace_redistribution|synthetic_records|1|0",
+      "snap-original|marketplace_redistribution|synthetic_records|2|0",
+      "snap-original|marketplace_redistribution|derived_artifact|0|0",
+      "snap-original|marketplace_redistribution|derived_artifact|1|0",
+      "snap-original|marketplace_redistribution|derived_artifact|2|0",
+      "snap-original|marketplace_redistribution|raw_records|0|0",
+      "snap-original|marketplace_redistribution|raw_records|1|0",
+      "snap-original|marketplace_redistribution|raw_records|2|0",
+      "snap-inconclusive|training|commitment|0|0",
+      "snap-inconclusive|training|commitment|1|0",
+      "snap-inconclusive|training|commitment|2|0",
+      "snap-inconclusive|training|aggregate_metrics|0|0",
+      "snap-inconclusive|training|aggregate_metrics|1|0",
+      "snap-inconclusive|training|aggregate_metrics|2|0",
+      "snap-inconclusive|training|synthetic_records|0|0",
+      "snap-inconclusive|training|synthetic_records|1|0",
+      "snap-inconclusive|training|synthetic_records|2|0",
+      "snap-inconclusive|training|derived_artifact|0|0",
+      "snap-inconclusive|training|derived_artifact|1|0",
+      "snap-inconclusive|training|derived_artifact|2|0",
+      "snap-inconclusive|training|raw_records|0|0",
+      "snap-inconclusive|training|raw_records|1|0",
+      "snap-inconclusive|training|raw_records|2|0",
+      "snap-inconclusive|evaluation|commitment|0|0",
+      "snap-inconclusive|evaluation|commitment|1|0",
+      "snap-inconclusive|evaluation|commitment|2|0",
+      "snap-inconclusive|evaluation|aggregate_metrics|0|0",
+      "snap-inconclusive|evaluation|aggregate_metrics|1|0",
+      "snap-inconclusive|evaluation|aggregate_metrics|2|0",
+      "snap-inconclusive|evaluation|synthetic_records|0|0",
+      "snap-inconclusive|evaluation|synthetic_records|1|0",
+      "snap-inconclusive|evaluation|synthetic_records|2|0",
+      "snap-inconclusive|evaluation|derived_artifact|0|0",
+      "snap-inconclusive|evaluation|derived_artifact|1|0",
+      "snap-inconclusive|evaluation|derived_artifact|2|0",
+      "snap-inconclusive|evaluation|raw_records|0|0",
+      "snap-inconclusive|evaluation|raw_records|1|0",
+      "snap-inconclusive|evaluation|raw_records|2|0",
+      "snap-inconclusive|synthetic_release|commitment|0|0",
+      "snap-inconclusive|synthetic_release|commitment|1|0",
+      "snap-inconclusive|synthetic_release|commitment|2|0",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|0|0",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|1|0",
+      "snap-inconclusive|synthetic_release|aggregate_metrics|2|0",
+      "snap-inconclusive|synthetic_release|synthetic_records|0|0",
+      "snap-inconclusive|synthetic_release|synthetic_records|1|0",
+      "snap-inconclusive|synthetic_release|synthetic_records|2|0",
+      "snap-inconclusive|synthetic_release|derived_artifact|0|0",
+      "snap-inconclusive|synthetic_release|derived_artifact|1|0",
+      "snap-inconclusive|synthetic_release|derived_artifact|2|0",
+      "snap-inconclusive|synthetic_release|raw_records|0|0",
+      "snap-inconclusive|synthetic_release|raw_records|1|0",
+      "snap-inconclusive|synthetic_release|raw_records|2|0",
+      "snap-inconclusive|derived_artifact|commitment|0|0",
+      "snap-inconclusive|derived_artifact|commitment|1|0",
+      "snap-inconclusive|derived_artifact|commitment|2|0",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|0|0",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|1|0",
+      "snap-inconclusive|derived_artifact|aggregate_metrics|2|0",
+      "snap-inconclusive|derived_artifact|synthetic_records|0|0",
+      "snap-inconclusive|derived_artifact|synthetic_records|1|0",
+      "snap-inconclusive|derived_artifact|synthetic_records|2|0",
+      "snap-inconclusive|derived_artifact|derived_artifact|0|0",
+      "snap-inconclusive|derived_artifact|derived_artifact|1|0",
+      "snap-inconclusive|derived_artifact|derived_artifact|2|0",
+      "snap-inconclusive|derived_artifact|raw_records|0|0",
+      "snap-inconclusive|derived_artifact|raw_records|1|0",
+      "snap-inconclusive|derived_artifact|raw_records|2|0",
+      "snap-inconclusive|marketplace_redistribution|commitment|0|0",
+      "snap-inconclusive|marketplace_redistribution|commitment|1|0",
+      "snap-inconclusive|marketplace_redistribution|commitment|2|0",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|0|0",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|1|0",
+      "snap-inconclusive|marketplace_redistribution|aggregate_metrics|2|0",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|0|0",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|1|0",
+      "snap-inconclusive|marketplace_redistribution|synthetic_records|2|0",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|0|0",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|1|0",
+      "snap-inconclusive|marketplace_redistribution|derived_artifact|2|0",
+      "snap-inconclusive|marketplace_redistribution|raw_records|0|0",
+      "snap-inconclusive|marketplace_redistribution|raw_records|1|0",
+      "snap-inconclusive|marketplace_redistribution|raw_records|2|0",
+      "snap-corrected|training|commitment|0|0",
+      "snap-corrected|training|commitment|1|0",
+      "snap-corrected|training|commitment|2|0",
+      "snap-corrected|training|aggregate_metrics|0|0",
+      "snap-corrected|training|aggregate_metrics|1|0",
+      "snap-corrected|training|aggregate_metrics|2|0",
+      "snap-corrected|training|synthetic_records|0|0",
+      "snap-corrected|training|synthetic_records|1|0",
+      "snap-corrected|training|synthetic_records|2|0",
+      "snap-corrected|training|derived_artifact|0|0",
+      "snap-corrected|training|derived_artifact|1|0",
+      "snap-corrected|training|derived_artifact|2|0",
+      "snap-corrected|training|raw_records|0|0",
+      "snap-corrected|training|raw_records|1|0",
+      "snap-corrected|training|raw_records|2|0",
+      "snap-corrected|evaluation|commitment|0|0",
+      "snap-corrected|evaluation|commitment|1|0",
+      "snap-corrected|evaluation|commitment|2|0",
+      "snap-corrected|evaluation|aggregate_metrics|0|0",
+      "snap-corrected|evaluation|aggregate_metrics|1|0",
+      "snap-corrected|evaluation|aggregate_metrics|2|0",
+      "snap-corrected|evaluation|synthetic_records|0|0",
+      "snap-corrected|evaluation|synthetic_records|1|0",
+      "snap-corrected|evaluation|synthetic_records|2|0",
+      "snap-corrected|evaluation|derived_artifact|0|0",
+      "snap-corrected|evaluation|derived_artifact|1|0",
+      "snap-corrected|evaluation|derived_artifact|2|0",
+      "snap-corrected|evaluation|raw_records|0|0",
+      "snap-corrected|evaluation|raw_records|1|0",
+      "snap-corrected|evaluation|raw_records|2|0",
+      "snap-corrected|synthetic_release|commitment|0|0",
+      "snap-corrected|synthetic_release|commitment|1|0",
+      "snap-corrected|synthetic_release|commitment|2|0",
+      "snap-corrected|synthetic_release|aggregate_metrics|0|0",
+      "snap-corrected|synthetic_release|aggregate_metrics|1|0",
+      "snap-corrected|synthetic_release|aggregate_metrics|2|0",
+      "snap-corrected|synthetic_release|synthetic_records|0|0",
+      "snap-corrected|synthetic_release|synthetic_records|1|0",
+      "snap-corrected|synthetic_release|synthetic_records|2|0",
+      "snap-corrected|synthetic_release|derived_artifact|0|0",
+      "snap-corrected|synthetic_release|derived_artifact|1|0",
+      "snap-corrected|synthetic_release|derived_artifact|2|0",
+      "snap-corrected|synthetic_release|raw_records|0|0",
+      "snap-corrected|synthetic_release|raw_records|1|0",
+      "snap-corrected|synthetic_release|raw_records|2|0",
+      "snap-corrected|derived_artifact|commitment|0|0",
+      "snap-corrected|derived_artifact|commitment|1|0",
+      "snap-corrected|derived_artifact|commitment|2|0",
+      "snap-corrected|derived_artifact|aggregate_metrics|0|0",
+      "snap-corrected|derived_artifact|aggregate_metrics|1|0",
+      "snap-corrected|derived_artifact|aggregate_metrics|2|0",
+      "snap-corrected|derived_artifact|synthetic_records|0|0",
+      "snap-corrected|derived_artifact|synthetic_records|1|0",
+      "snap-corrected|derived_artifact|synthetic_records|2|0",
+      "snap-corrected|derived_artifact|derived_artifact|0|0",
+      "snap-corrected|derived_artifact|derived_artifact|1|0",
+      "snap-corrected|derived_artifact|derived_artifact|2|0",
+      "snap-corrected|derived_artifact|raw_records|0|0",
+      "snap-corrected|derived_artifact|raw_records|1|0",
+      "snap-corrected|derived_artifact|raw_records|2|0",
+      "snap-corrected|marketplace_redistribution|commitment|0|0",
+      "snap-corrected|marketplace_redistribution|commitment|1|0",
+      "snap-corrected|marketplace_redistribution|commitment|2|0",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|0|0",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|1|0",
+      "snap-corrected|marketplace_redistribution|aggregate_metrics|2|0",
+      "snap-corrected|marketplace_redistribution|synthetic_records|0|0",
+      "snap-corrected|marketplace_redistribution|synthetic_records|1|0",
+      "snap-corrected|marketplace_redistribution|synthetic_records|2|0",
+      "snap-corrected|marketplace_redistribution|derived_artifact|0|0",
+      "snap-corrected|marketplace_redistribution|derived_artifact|1|0",
+      "snap-corrected|marketplace_redistribution|derived_artifact|2|0",
+      "snap-corrected|marketplace_redistribution|raw_records|0|0",
+      "snap-corrected|marketplace_redistribution|raw_records|1|0",
+      "snap-corrected|marketplace_redistribution|raw_records|2|0"
+     ]
+    }
+   ]
+  }
+ ]
+}

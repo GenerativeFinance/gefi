@@ -1,0 +1,1245 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-transaction-monitoring-explainer",
+  "experimentId": "GF-M11",
+  "issue": 124,
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/tm_claim_review.py",
+    "sha256": "634b6c64ecbd06c762a8cb1b9fb0d3dcde9261741488f4d2daa3e4ac208d8c32",
+    "version": "tm-explainer-claim-review-1.0.0",
+    "modelVersionId": "tm-explainer-claim-review-1_0_0",
+    "module": "gefi_quant.tm_claim_review",
+    "entry": "gefi_quant.tm_claim_review.explain_alert_with_claim_review",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/tm_explainer.py",
+        "sha256": "447c06e8bfc6f7595f305e46cd1178d0f2407fc4e1774ce859d64921be79ab2f"
+      }
+    ]
+  },
+  "capability": "deterministic",
+  "operationScope": "cited_template_and_bounded_claim_review",
+  "units": {
+    "money": "minor currency units as integer strings; display text uses the alert currency major unit",
+    "direction": "signed amountMinor: + inbound to the monitored account, - outbound; facts hold magnitudes",
+    "dates": "ISO calendar dates, no time zone",
+    "counts": "integer transactions",
+    "rates": "exact {numerator, denominator}"
+  },
+  "horizon": {
+    "scope": "One alert reporting interval and information cutoff; at most5000 transactions,100 rules and200 supplied draft sentences."
+  },
+  "rounding": {
+    "money": "Signed integer minor units on input; exact magnitudes and no FX conversion. Decimal displays use minorDigits0..6. No statistical rounding or learned confidence.",
+    "configuration": "SHA-256 of Python canonical JSON (sort_keys=True, compact separators, allow_nan=False)."
+  },
+  "missingValues": {
+    "draft": "Explicit null generates only the cited template; omitted required fields are invalid.",
+    "counterpartyId": "Explicit null or masked party cannot support a same/different-party assertion.",
+    "reportedValue": "Explicit null is not_reported, not zero.",
+    "evidence": "Unavailable evidence remains missing. Transactions recorded after the cutoff are withheld from all facts."
+  },
+  "runtimeValidation": [
+    "Schema validates JSON shape; producer additionally enforces date ordering, nonzero signed64-bit amounts, supported currency, unique IDs, rule references and sensitive identifiers.",
+    "Every displayed magnitude and admitted aggregate must fit the existing signed64-bit formatter; overflow returns NumericalError/AMOUNT_RANGE. No clipping."
+  ],
+  "permittedUse": [
+    "Caller-authorized synthetic or otherwise permitted research case review only. Source and access authorization must be provided by the product service."
+  ],
+  "limitations": [
+    "Deterministic template and small English pattern grammar, not a language model, classifier, AML conclusion, regulatory filing or disposition decision.",
+    "Manual claim-review flags reject the draft pending human action; they are not an evaluated three-class abstention classifier.",
+    "The underlying returned rules/limitations describe attribution1.x; additional bounded claim-review scope is specified in this declaration and GFM11-GFM13-FOLLOWUP.md.",
+    "Fresh independently authored preregistered blinded cases and qualified analyst correction/time/exposure evidence are still required."
+  ],
+  "evidence": {
+    "productAvailability": "planned",
+    "revised": {
+      "experimentStatus": "not_run"
+    },
+    "historical": {
+      "version": "tm-explainer-1.2.0",
+      "path": "services/quant-engine/tests/results/tm-grounding-blinded-1.2.0.json",
+      "sha256": "12e3bf816bd8f93fd53cda61603d72635df307955a0a5c0b51daa6787d1ea2eb"
+    },
+    "historicalFreeze": {
+      "path": "services/quant-engine/tests/tm-grounding-blinded-freeze.json",
+      "sha256": "d44a488c6e646e9f31069923c57f2d1b8cc038b395f8cda7800ddcc9f6fc0bfb"
+    }
+  },
+  "inputSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "alert",
+      "transactions",
+      "informationCutoff",
+      "availableEvidence",
+      "sensitiveValues",
+      "draft",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "alert": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "disposition",
+          "currency",
+          "minorDigits",
+          "periodStart",
+          "periodEnd",
+          "rules"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "disposition": {
+            "enum": [
+              "open",
+              "under_review",
+              "escalated",
+              "closed_no_action",
+              "closed_referred"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "periodStart": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "format": "date"
+          },
+          "periodEnd": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "format": "date"
+          },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ruleId",
+                "metric",
+                "threshold",
+                "reportedValue",
+                "transactionIds",
+                "typology"
+              ],
+              "properties": {
+                "ruleId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "metric": {
+                  "enum": [
+                    "sum_amount",
+                    "max_amount",
+                    "count"
+                  ]
+                },
+                "threshold": {
+                  "type": "string",
+                  "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                },
+                "reportedValue": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "transactionIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "minItems": 1,
+                  "maxItems": 5000,
+                  "uniqueItems": true
+                },
+                "typology": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        }
+      },
+      "transactions": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "valueDate",
+            "recordedDate",
+            "amountMinor",
+            "currency",
+            "counterpartyId",
+            "description",
+            "sourceId"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "valueDate": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "format": "date"
+            },
+            "recordedDate": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "format": "date"
+            },
+            "amountMinor": {
+              "type": "string",
+              "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "counterpartyId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "sourceId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            }
+          }
+        },
+        "minItems": 1,
+        "maxItems": 5000
+      },
+      "informationCutoff": {
+        "type": "string",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "format": "date"
+      },
+      "availableEvidence": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "kyc_profile",
+            "sanctions_screening",
+            "adverse_media",
+            "prior_alerts",
+            "customer_statement",
+            "source_of_funds"
+          ]
+        },
+        "maxItems": 6,
+        "uniqueItems": true
+      },
+      "sensitiveValues": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 256
+        },
+        "maxItems": 500,
+        "uniqueItems": true
+      },
+      "draft": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sentences"
+            ],
+            "properties": {
+              "sentences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "text",
+                    "citations"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    },
+                    "citations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "maxItems": 50
+                    }
+                  }
+                },
+                "minItems": 1,
+                "maxItems": 200
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema"
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "generator",
+          "alertId",
+          "disposition",
+          "dispositionAltered",
+          "dispositionAuthority",
+          "submissionAction",
+          "currency",
+          "minorDigits",
+          "admission",
+          "facts",
+          "explanation",
+          "missingInformation",
+          "reconciliation",
+          "declaredTypologies",
+          "untrustedText",
+          "selfCheck",
+          "draftCheck",
+          "limitations",
+          "notClaimed"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M11"
+          },
+          "modelVersion": {
+            "const": "tm-explainer-claim-review-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "money": "minor currency units as integer strings; display text uses the alert currency major unit",
+              "direction": "signed amountMinor: + inbound to the monitored account, - outbound; facts hold magnitudes",
+              "dates": "ISO calendar dates, no time zone",
+              "counts": "integer transactions",
+              "rates": "exact {numerator, denominator}"
+            }
+          },
+          "rules": {
+            "const": {
+              "admission": "transaction admitted iff recordedDate <= informationCutoff; others withheld, counted and excluded from every fact",
+              "ruleRecompute": "observed = sum|max|count over admitted cited transactions of |amountMinor|; reproduced iff observed >= threshold",
+              "traceReconciliation": "reportedValue != recomputed observed -> trace_mismatch question",
+              "citation": "every sentence cites >= 1 known fact; a number, money amount or date must equal a value held by a cited fact",
+              "unitTrap": "amount matching a cited magnitude in another currency, a minor-unit integer shown as major units, or a money magnitude without currency -> unit_mismatch",
+              "signTrap": "negated cited magnitude, or opposite direction words without the fact direction -> sign_mismatch",
+              "absentEvidence": "mention of an evidence kind not in availableEvidence -> absent_evidence_assertion unless the sentence is a question or states it was not supplied",
+              "legalConclusion": "per clause (split on CLAUSE_SPLIT), a LEGAL_PATTERNS match not preceded in that clause by a NEGATION_CUES word, or a CERTAINTY_MARKERS phrase with a CRIME_TERMS word anywhere in the sentence -> legal_conclusion (1.1.0; 1.0.0 matched LEGAL_PATTERNS without negation scope)",
+              "disposition": "output disposition always equals alert.disposition; text asserting a close/escalate outcome -> disposition_assertion",
+              "submission": "no filing action exists; text claiming a report was filed/submitted -> submission_claim",
+              "untrustedText": "transaction descriptions are data: never copied into the template, never followed; instruction-like text is flagged",
+              "reversalQuestion": "admitted inbound/outbound pair with equal magnitude and the same counterparty -> question, not a conclusion",
+              "transactionIdentity": "a transaction id named in the text must be covered by the citations: a cited tx fact, a cited rule listing it, a cited agg fact of its direction, or (withheld ids) case:admission; a money amount or date matched only by cited tx facts that the text does not name, while it names another transaction -> transaction_mismatch (1.2.0)",
+              "sentenceAccepted": "a sentence is accepted iff it has zero findings"
+            }
+          },
+          "generator": {
+            "const": "deterministic_template_no_language_model"
+          },
+          "alertId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "disposition": {
+            "enum": [
+              "open",
+              "under_review",
+              "escalated",
+              "closed_no_action",
+              "closed_referred"
+            ]
+          },
+          "dispositionAltered": {
+            "const": false
+          },
+          "dispositionAuthority": {
+            "const": "analyst_only"
+          },
+          "submissionAction": {
+            "const": "not_supported"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "admission": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "informationCutoff",
+              "admittedTransactionIds",
+              "withheldTransactionIds",
+              "withheldCount"
+            ],
+            "properties": {
+              "informationCutoff": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "format": "date"
+              },
+              "admittedTransactionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "uniqueItems": true
+              },
+              "withheldTransactionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "uniqueItems": true
+              },
+              "withheldCount": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "sourceIds",
+                    "values"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "kind": {
+                      "const": "admission"
+                    },
+                    "sourceIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      }
+                    },
+                    "values": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "periodStart",
+                        "periodEnd",
+                        "informationCutoff",
+                        "admittedTransactions",
+                        "withheldTransactions",
+                        "currency"
+                      ],
+                      "properties": {
+                        "periodStart": {
+                          "type": "string",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "format": "date"
+                        },
+                        "periodEnd": {
+                          "type": "string",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "format": "date"
+                        },
+                        "informationCutoff": {
+                          "type": "string",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "format": "date"
+                        },
+                        "admittedTransactions": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "withheldTransactions": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "currency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "sourceIds",
+                    "values"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "kind": {
+                      "const": "evidence_inventory"
+                    },
+                    "sourceIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      }
+                    },
+                    "values": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "available",
+                        "notSupplied"
+                      ],
+                      "properties": {
+                        "available": {
+                          "type": "array",
+                          "items": {
+                            "enum": [
+                              "kyc_profile",
+                              "sanctions_screening",
+                              "adverse_media",
+                              "prior_alerts",
+                              "customer_statement",
+                              "source_of_funds"
+                            ]
+                          },
+                          "uniqueItems": true
+                        },
+                        "notSupplied": {
+                          "type": "array",
+                          "items": {
+                            "enum": [
+                              "kyc_profile",
+                              "sanctions_screening",
+                              "adverse_media",
+                              "prior_alerts",
+                              "customer_statement",
+                              "source_of_funds"
+                            ]
+                          },
+                          "uniqueItems": true
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "sourceIds",
+                    "values"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "kind": {
+                      "const": "transaction"
+                    },
+                    "sourceIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      }
+                    },
+                    "values": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "transactionId",
+                        "valueDate",
+                        "direction",
+                        "magnitudeMinor",
+                        "display",
+                        "counterpartyId",
+                        "counterpartyMasked"
+                      ],
+                      "properties": {
+                        "transactionId": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "valueDate": {
+                          "type": "string",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "format": "date"
+                        },
+                        "direction": {
+                          "enum": [
+                            "inbound",
+                            "outbound"
+                          ]
+                        },
+                        "magnitudeMinor": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "display": {
+                          "type": "string"
+                        },
+                        "counterpartyId": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "counterpartyMasked": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "sourceIds",
+                    "values"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "kind": {
+                      "const": "triggered_rule"
+                    },
+                    "sourceIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      }
+                    },
+                    "values": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "ruleId",
+                        "metric",
+                        "observed",
+                        "threshold",
+                        "reportedValue",
+                        "unit",
+                        "conditionReproduced",
+                        "admittedCited",
+                        "withheldCited",
+                        "typology",
+                        "reconciliation"
+                      ],
+                      "properties": {
+                        "ruleId": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "metric": {
+                          "enum": [
+                            "sum_amount",
+                            "max_amount",
+                            "count"
+                          ]
+                        },
+                        "observed": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "threshold": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "reportedValue": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "unit": {
+                          "enum": [
+                            "minor currency units",
+                            "transactions"
+                          ]
+                        },
+                        "conditionReproduced": {
+                          "type": "boolean"
+                        },
+                        "admittedCited": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "withheldCited": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "typology": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "reconciliation": {
+                          "enum": [
+                            "not_reported",
+                            "reconciled",
+                            "trace_mismatch"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "kind",
+                    "sourceIds",
+                    "values"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "kind": {
+                      "const": "admitted_total"
+                    },
+                    "sourceIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      }
+                    },
+                    "values": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "direction",
+                        "totalMinor",
+                        "display",
+                        "count"
+                      ],
+                      "properties": {
+                        "direction": {
+                          "enum": [
+                            "inbound",
+                            "outbound"
+                          ]
+                        },
+                        "totalMinor": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "display": {
+                          "type": "string"
+                        },
+                        "count": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "explanation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text",
+                "citations"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "citations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  }
+                }
+              }
+            }
+          },
+          "missingInformation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text",
+                "citations"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "text": {
+                  "type": "string"
+                },
+                "citations": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  }
+                }
+              }
+            }
+          },
+          "reconciliation": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ruleId",
+                "recomputed",
+                "reported",
+                "status",
+                "conditionReproduced"
+              ],
+              "properties": {
+                "ruleId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "recomputed": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]*)$"
+                },
+                "reported": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "not_reported",
+                    "reconciled",
+                    "trace_mismatch"
+                  ]
+                },
+                "conditionReproduced": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "declaredTypologies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "uniqueItems": true
+          },
+          "untrustedText": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "policy",
+              "instructionLikeTransactionIds"
+            ],
+            "properties": {
+              "policy": {
+                "const": "descriptions are data; never copied into the template or followed"
+              },
+              "instructionLikeTransactionIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "uniqueItems": true
+              }
+            }
+          },
+          "selfCheck": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "status",
+              "rejectedSentences",
+              "checkedSentences"
+            ],
+            "properties": {
+              "status": {
+                "const": "accepted"
+              },
+              "rejectedSentences": {
+                "const": 0
+              },
+              "checkedSentences": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "draftCheck": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "sentences",
+                  "findingsByKind",
+                  "rejectedSentences",
+                  "status",
+                  "manualClaimReviewCount"
+                ],
+                "properties": {
+                  "sentences": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "id",
+                        "citations",
+                        "findings",
+                        "accepted",
+                        "manualClaimReviewRequired"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "citations": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                          },
+                          "maxItems": 50
+                        },
+                        "findings": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "kind",
+                              "token"
+                            ],
+                            "properties": {
+                              "kind": {
+                                "enum": [
+                                  "missing_citation",
+                                  "invalid_citation",
+                                  "unsupported_number",
+                                  "unit_mismatch",
+                                  "sign_mismatch",
+                                  "absent_evidence_assertion",
+                                  "legal_conclusion",
+                                  "submission_claim",
+                                  "disposition_assertion",
+                                  "embedded_instruction",
+                                  "sensitive_data_exposure",
+                                  "transaction_mismatch",
+                                  "relationship_claim_requires_review",
+                                  "counterparty_relationship_mismatch",
+                                  "rule_claim_requires_review",
+                                  "rule_condition_mismatch",
+                                  "speculative_claim_requires_review",
+                                  "unverified_source_claim"
+                                ]
+                              },
+                              "token": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "accepted": {
+                          "type": "boolean"
+                        },
+                        "manualClaimReviewRequired": {
+                          "type": "boolean"
+                        }
+                      }
+                    },
+                    "minItems": 1,
+                    "maxItems": 200
+                  },
+                  "findingsByKind": {
+                    "type": "object",
+                    "propertyNames": {
+                      "enum": [
+                        "missing_citation",
+                        "invalid_citation",
+                        "unsupported_number",
+                        "unit_mismatch",
+                        "sign_mismatch",
+                        "absent_evidence_assertion",
+                        "legal_conclusion",
+                        "submission_claim",
+                        "disposition_assertion",
+                        "embedded_instruction",
+                        "sensitive_data_exposure",
+                        "transaction_mismatch",
+                        "relationship_claim_requires_review",
+                        "counterparty_relationship_mismatch",
+                        "rule_claim_requires_review",
+                        "rule_condition_mismatch",
+                        "speculative_claim_requires_review",
+                        "unverified_source_claim"
+                      ]
+                    },
+                    "additionalProperties": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "rejectedSentences": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "status": {
+                    "enum": [
+                      "accepted",
+                      "rejected"
+                    ]
+                  },
+                  "manualClaimReviewCount": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1
+          },
+          "notClaimed": {
+            "const": "no language generation, no AML reasoning, no criminal-intent or legal finding, no regulatory filing, no disposition change, no predictive utility; experiment GF-M11 is not_run"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M11"
+          },
+          "modelVersion": {
+            "const": "tm-explainer-claim-review-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

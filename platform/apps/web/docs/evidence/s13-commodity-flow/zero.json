@@ -1,0 +1,43 @@
+{
+  "experimentId": "GF-M05-MQ",
+  "stage": "final",
+  "sourceRevision": "bb9498753b8f9ada226dd467158493ebbb7ea130",
+  "protocolSha256": "4fa98b754fb4bb2a1e7bc2fc81892e88d26488ed58ce9fa0cd94c25a9158e94a",
+  "consumerTestFixture": {
+    "kind": "zero",
+    "scope": "synthetic UI mutation; not a scored study attempt"
+  },
+  "observations": [
+    {
+      "origin": {
+        "port": "final-small",
+        "reportedCount": 5,
+        "weekStart": "2025-01-06"
+      },
+      "knownManifestCount": 8,
+      "asOfObserved": {
+        "corridorId": "lane",
+        "week": "2025-W02",
+        "cargoClass": "oil",
+        "unit": "barrels",
+        "coverage": "0.625000000000",
+        "coverageFlag": "sufficient",
+        "observedQuantity": "0.000000000000",
+        "voyages": 5,
+        "estimate": "0.000000000000",
+        "interval": {
+          "lower": "2085.000000000000",
+          "upper": "2085.000000000000",
+          "method": "linear sum of source-declared relative errors"
+        }
+      },
+      "samples": {
+        "conditional": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

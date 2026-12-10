@@ -1,0 +1,98 @@
+{
+  "sourceTested": "64440b76df7a1b7ec23b2e3c5e05113d82db32b5",
+  "base": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "scope": "public_synthetic_lifecycle_conformance_not_activated_run",
+  "route": "/evaluation/infrastructure-reference",
+  "identity": {
+    "assetSha256": "50269b555d16147443076724ccbd20d1f993cddbce8aa69c964d54158b65b5f7",
+    "originalStudySha256": "5ab348bcee39f5b8accc0e3437dec550b1f190029214d633aef0a6c4c78fcfa0",
+    "modelSourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f"
+  },
+  "prior809Head": "aa2585a8d15020d92c93a51f7e8de44281226db3",
+  "preregistration": "26ba8d192bcdcc1fac550b98c21123bff039c3ee",
+  "counts": {
+    "web": {
+      "collected": 322,
+      "passed": 322,
+      "failed": 0,
+      "skipped": 0,
+      "new": 7
+    },
+    "newPython": {
+      "collected": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "registeredProjectGroup": {
+      "collected": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "unchangedQuantProducers": {
+      "collected": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    "pinned809Compatibility": {
+      "collected": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checks": {
+    "webTypecheck": "passed",
+    "webLint": "passed_one_existing_unused_var_warning_in_state_contrast_browser_check",
+    "same_environment_replay": "exact_raw_bytes_equal",
+    "originalReceipt": "unchanged_complete_reference_equal"
+  },
+  "tools": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "next": "15.5.29",
+    "pnpmActual": "11.25.0",
+    "pnpmDeclared": "10.33.3",
+    "browser": "installed Google Chrome via Playwright 1.63.0, headless local macOS"
+  },
+  "commands": [
+    "PYTHONPATH=platform/evaluation /private/tmp/gefi-s04-model-validation/bin/python -m unittest discover -s platform/evaluation/tests -p test_infrastructure_lifecycle_reference.py -v",
+    "/private/tmp/gefi-s04-model-validation/bin/python platform/evaluation/infrastructure_lifecycle_reference.py --output /private/tmp/gefi-155-replay.json",
+    "cmp /private/tmp/gefi-155-replay.json platform/apps/web/public/infrastructure-lifecycle-reference.json",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run typecheck",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run lint",
+    "PYTHONPATH=platform/evaluation /private/tmp/gefi-s04-model-validation/bin/python -m unittest discover -s platform/evaluation/tests -p test_gfm_s03_project.py -v",
+    "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests /private/tmp/gefi-s04-model-validation/bin/python -m unittest test_infrastructure test_infrastructure_indexed_tariffs test_m43_tariff_escalation test_project_finance -v",
+    "git show refs/remotes/origin/pr-809-readback:platform/evaluation/tests/test_infrastructure_result_readback.py > /private/tmp/test_infrastructure_result_readback_809.py",
+    "PYTHONPATH=platform/evaluation:platform/services/quant-engine:platform/services/quant-engine/tests:/private/tmp /private/tmp/gefi-s04-model-validation/bin/python -m unittest test_infrastructure_result_readback_809 -v",
+    "CHROMIUM_EXECUTABLE_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome node platform/apps/web/scripts/infrastructure-lifecycle-browser-check.mjs"
+  ],
+  "limitations": [
+    "Local demo / public reference only; no activated authorized model or shared tenant receipt.",
+    "Native select popup arrow selection unverified in headless macOS; Tab/table/disclosure and browser-selected cases executed.",
+    "Production/deployed/Pages acceptance and authorized session expiry not exercised.",
+    "Contractual/accounting accrual, invoice settlement and paid status unavailable in current producer.",
+    "Hosted checks are separate; no predictive validation or new holdout scored."
+  ],
+  "retainedFiles": {
+    "python-tests.txt": "1483772e1b3d60c570689b69de0bf25f6cc984da8669059d6e01b72dfde6d3d6",
+    "maintenance-1024.png": "884a4022fb052190060c3e90228fcae1bebae47cb461652e99ba4d0dcada43f4",
+    "default-before-handback-390.png": "544e0a76bdf4a7d7841647d40c8853ddc6ea4929528ecb64861c5815703264b5",
+    "maintenance-1440.png": "56fe62dccaaed5a4ab2caf16991a390912e7111dd05239bba498ede6067ecbb2",
+    "early-termination-390.png": "b99a4fca04446bb502b10ddef7f2fcfcbee9b74023fa91620b622da6b87d68dd",
+    "web-tests.txt": "ef0f8e92eda2ca87d20ee4d471218fd041bff34f16c4420df4eecb1b82f25ac2",
+    "809-compatibility-tests.txt": "63bb5a007fb445261f01d88ecfabec0c338d1e2d90fd0c523856549ae3265ad2",
+    "registered-tests.txt": "8b5bec864eacff31e9d425d53201d6da2be034c5bf1da46672c569d33f6f9d47",
+    "lint.txt": "8e30e7027106ae8ce100922b40129b82d74106e436548340098923194d4aed9a",
+    "producer-tests.txt": "75190adc1cd6ebfff3db5fedaf204c7a870f6faf4a39a46521fa250cfc304556",
+    "typecheck.txt": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+    "maintenance-390.png": "ef22b3a7dbebb837919798b96e6b493e855bcf64f4182ff1f51fbd230241e3ad",
+    "browser.json": "39ca953a6e854073b535f70c24efd40bc05d912cdb64547c871c7510f610fc3a"
+  },
+  "logNormalization": {
+    "lint.txt": "Trailing blank terminal line removed; warning text retained."
+  }
+}

@@ -1,0 +1,20 @@
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-193-result-validation/platform/apps/api
+
+ ✓ src/model-results/ecl-readback.test.ts > round-trips all five accepted frozen computed outputs through shared admission and readback 117ms
+ ✓ src/model-results/ecl-readback.test.ts > preserves IFRS 9 stage, reason, default horizon and measurement including stage 3 26ms
+ ✓ src/model-results/ecl-readback.test.ts > refuses either framework substitution and a wrong selected version 37ms
+ ✓ src/model-results/ecl-readback.test.ts > preserves both frameworks' 9007199254740993 minor units exactly, including bridge and stage total 39ms
+ ✓ src/model-results/ecl-readback.test.ts > retains monthly default horizons and per-exposure half-even postings 16ms
+ ✓ src/model-results/ecl-readback.test.ts > rejects altered stages, horizons and framework-specific nullability even with fresh valid receipts 109ms
+ ✓ src/model-results/ecl-readback.test.ts > rejects altered monetary totals, movement attribution and stage amounts instead of trusting residual=0 101ms
+ ✓ src/model-results/ecl-readback.test.ts > rejects missing output provenance, version or configuration while preserving shared envelope checks 99ms
+ ✓ src/model-results/ecl-readback.test.ts > rejects byte, receipt, input and engine substitutions through the actual shared bindings 97ms
+ ✓ src/model-results/ecl-readback.test.ts > rechecks read permission after delayed bytes and refuses cross-project/tenant selection 15ms
+ ✓ src/model-results/ecl-readback.test.ts > retains the original producer/declaration/frozen hashes and separate registered outcome 1ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  01:21:26
+   Duration  990ms (transform 113ms, setup 0ms, import 170ms, tests 729ms, environment 0ms)
+

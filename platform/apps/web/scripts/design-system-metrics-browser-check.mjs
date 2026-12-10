@@ -67,10 +67,10 @@ try {
   assert.equal(await error.count(), 0);
   assert.equal(await field.getAttribute("aria-invalid"), null);
   const status = await text('[data-testid="growth-status"]');
-  assert.equal(status, "Recalculated with 3.00% monthly revenue growth (stored 0.03). Closing cash −USD 927,715; runway 20 months.");
+  assert.equal(status, "Recalculated with 3.00% monthly revenue growth (stored 0.03). Closing cash USD −927,715; runway 20 months.");
   assert.equal(await section.locator('[data-rate="A-03"] [data-displayed]').innerText(), "3.00% per month");
   assert.equal(await section.locator('[data-rate="A-03"] [data-stored]').innerText(), "0.03");
-  assert.equal(await text('[data-metric="closing"] .kv'), "−USD 927,715");
+  assert.equal(await text('[data-metric="closing"] .kv'), "USD −927,715");
   assert.equal(await text('[data-metric="runway"] .kv'), "20 months");
 
   // Engineer inspects the exact representation from the keyboard.
@@ -89,8 +89,8 @@ try {
   const tablePairs = table.map(([m, full]) => [m, full]);
   assert.equal(chart.length, 24);
   assert.deepEqual(chart, tablePairs);
-  assert.ok(table.every(([, full, shown]) => full === `${shown.startsWith("−") ? "−" : ""}USD ${shown.replace("−", "")}`), "cell text is the same amount as the chart value");
-  assert.deepEqual(chart[23], ["Dec 2028", "−USD 927,715"]);
+  assert.ok(table.every(([, full, shown]) => full === `USD ${shown}`), "cell text is the same amount as the chart value");
+  assert.deepEqual(chart[23], ["Dec 2028", "USD −927,715"]);
   assert.equal(await section.locator('[data-testid="cash-chart"] rect[fill="var(--bad)"]').count(), 4);
   assert.match(await section.locator('[data-testid="cash-chart"] desc').textContent(), /first goes below zero in Sep 2028/);
   const region = section.locator('[data-testid="cash-table"] [role="region"]');

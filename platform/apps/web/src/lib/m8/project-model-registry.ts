@@ -2,8 +2,8 @@
 //   GET /api/control/v1/projects/:projectId/model-registry             → definitions, stored versions, activations
 //   GET /api/control/v1/projects/:projectId/model-registry/:versionId  → exact version, bound source, activations
 // Every response is parsed before use; each failure keeps its own meaning so the page can say what to do next.
-import { Id } from "@gefi/schemas/domain/common";
-import { ModelVersion } from "@gefi/schemas/domain/models";
+import { Digest, Id } from "@gefi/schemas/domain/common";
+import { ArtifactIdentity, ModelVersion } from "@gefi/schemas/domain/models";
 import { z } from "zod";
 
 const Availability = z.enum(["planned", "implemented"]);
@@ -26,6 +26,14 @@ const activation = z.object({
   createdAt: z.string().min(1),
 });
 
+// #510's execution decision is separate from both catalogue availability and activation.
+// Missing fields from an older service are unreported, never inferred to be available.
+const execution = z.discriminatedUnion("status", [
+  z.object({ status: z.literal("blocked"), reason: z.string().min(1) }),
+  z.object({ status: z.literal("available"), activationId: z.string().min(1), activationDigest: Digest,
+    configuration: ArtifactIdentity, runtimeEnvironmentDigest: Digest }),
+]);
+
 export const projectModelVersion = z.object({
   version: ModelVersion,
   source: z.object({ sourceRevision: z.string(), sourceDigest: z.string(), environmentDigest: z.string() }).nullable(),
@@ -35,10 +43,34 @@ export const projectModelVersion = z.object({
     z.object({ status: z.literal("available"), profile: z.string() }),
     z.object({ status: z.literal("blocked"), reason: z.string() }),
   ]),
+  execution: execution.optional(),
+}).superRefine((detail, ctx) => {
+  const ready = detail.execution;
+  if (ready?.status !== "available") return;
+  const configuration = detail.version.configuration;
+  const sameConfiguration = (Object.keys(configuration) as (keyof typeof configuration)[])
+    .every((key) => configuration[key] === ready.configuration[key]);
+  const active = detail.activations.some((item) => item.activationId === ready.activationId &&
+    item.recordDigest === ready.activationDigest && item.status === "active" && item.capability === "deterministic");
+  if (!sameConfiguration || !active || !detail.version.capabilities.includes("deterministic"))
+    ctx.addIssue({ code: "custom", message: "Execution does not match this version and current activation" });
 });
 
 export type ProjectRegistry = z.infer<typeof projectRegistry>;
 export type ProjectModelVersion = z.infer<typeof projectModelVersion>;
+
+const EXECUTION_REASONS: Record<string, string> = {
+  valuation_runtime_unavailable: "The valuation runtime is not configured for this service. Ask its operator to configure the reviewed runtime, then check again.",
+  valuation_activation_unavailable: "There is no current deterministic activation for this version. Inspect the activation below; a revoked or superseded approval cannot authorize a new run.",
+  valuation_version_binding_mismatch: "The runtime does not match this version's engine or configuration. The operator must reconcile the exact declaration before a new run.",
+  valuation_version_unsupported: "The service does not support valuation execution for this version.",
+};
+
+export function executionSummary(value: ProjectModelVersion["execution"]) {
+  if (!value) return { title: "Valuation execution not reported", detail: "This response does not report a valuation execution decision. An activation or an available cash calculation does not establish valuation execution." };
+  if (value.status === "available") return { title: "Valuation execution available in the service", detail: "The owner service reports a matching runtime, declaration and current deterministic activation on this read. This is permission to request a run, not a financial result or proof of execution." };
+  return { title: "Valuation execution blocked", detail: EXECUTION_REASONS[value.reason] ?? "The owner service blocked valuation execution. Inspect its reason and check current access and availability again." };
+}
 
 export type Failure =
   | "signed_out" // 401: no current browser session

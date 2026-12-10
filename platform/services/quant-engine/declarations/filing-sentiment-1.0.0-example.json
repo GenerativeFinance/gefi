@@ -1,0 +1,4457 @@
+{
+  "input": {
+    "filing": {
+      "id": "synthetic-filing",
+      "issuerId": "synthetic-acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2040-03-01T12:00:00Z",
+      "sourceFormat": "text",
+      "sections": [
+        {
+          "id": "mdna",
+          "title": "Synthetic discussion",
+          "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+        }
+      ]
+    },
+    "lexicon": {
+      "id": "synthetic-terms",
+      "version": "1.0.0",
+      "language": "en",
+      "negations": [
+        "not",
+        "no"
+      ],
+      "categories": {
+        "positive": [
+          "improved"
+        ],
+        "negative": [
+          "adversely"
+        ],
+        "uncertainty": [
+          "may"
+        ],
+        "litigious": [
+          "litigation"
+        ],
+        "forward_looking": [
+          "expect",
+          "we expect"
+        ]
+      }
+    },
+    "previousFilings": [
+      {
+        "id": "prior",
+        "issuerId": "synthetic-acme",
+        "version": 1,
+        "language": "en",
+        "publishedAt": "2039-03-01T12:00:00Z",
+        "sourceFormat": "text",
+        "sections": [
+          {
+            "id": "mdna",
+            "title": "Synthetic discussion",
+            "text": "Revenue improved."
+          }
+        ]
+      },
+      {
+        "id": "future",
+        "issuerId": "synthetic-acme",
+        "version": 1,
+        "language": "en",
+        "publishedAt": "2041-03-01T12:00:00Z",
+        "sourceFormat": "text",
+        "sections": [
+          {
+            "id": "mdna",
+            "title": "Synthetic discussion",
+            "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+          }
+        ]
+      },
+      {
+        "id": "other",
+        "issuerId": "synthetic-beta",
+        "version": 1,
+        "language": "en",
+        "publishedAt": "2039-01-01T00:00:00Z",
+        "sourceFormat": "text",
+        "sections": [
+          {
+            "id": "mdna",
+            "title": "Synthetic discussion",
+            "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+          }
+        ]
+      }
+    ],
+    "negationWindow": 3,
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M03",
+    "modelVersion": "filing-sentiment-1.0.0",
+    "configurationSha256": "1c916dd49087b01e64f5aaa31d92c2e2f876278e9c67219648fd11afef3f9b63",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "completed",
+    "measurementStatus": "measured",
+    "filing": {
+      "id": "synthetic-filing",
+      "issuerId": "synthetic-acme",
+      "version": 1,
+      "language": "en",
+      "publishedAt": "2040-03-01T12:00:00Z",
+      "sourceFormat": "text"
+    },
+    "lexicon": {
+      "id": "synthetic-terms",
+      "version": "1.0.0"
+    },
+    "sections": [
+      {
+        "sectionId": "mdna",
+        "status": "measured",
+        "words": 14,
+        "spans": 5
+      }
+    ],
+    "spans": [
+      {
+        "sectionId": "mdna",
+        "start": 0,
+        "end": 26,
+        "label": "tone_positive",
+        "quote": "Revenue improved strongly.",
+        "evidence": [
+          {
+            "start": 8,
+            "end": 16,
+            "term": "improved",
+            "category": "positive",
+            "negated": false,
+            "quote": "improved"
+          }
+        ]
+      },
+      {
+        "sectionId": "mdna",
+        "start": 27,
+        "end": 61,
+        "label": "tone_negative",
+        "quote": "We do not expect improved margins.",
+        "evidence": [
+          {
+            "start": 37,
+            "end": 43,
+            "term": "expect",
+            "category": "forward_looking",
+            "negated": false,
+            "quote": "expect"
+          },
+          {
+            "start": 44,
+            "end": 52,
+            "term": "improved",
+            "category": "negative",
+            "negated": true,
+            "quote": "improved"
+          }
+        ]
+      },
+      {
+        "sectionId": "mdna",
+        "start": 27,
+        "end": 61,
+        "label": "forward_looking",
+        "quote": "We do not expect improved margins.",
+        "evidence": [
+          {
+            "start": 37,
+            "end": 43,
+            "term": "expect",
+            "category": "forward_looking",
+            "negated": false,
+            "quote": "expect"
+          },
+          {
+            "start": 44,
+            "end": 52,
+            "term": "improved",
+            "category": "negative",
+            "negated": true,
+            "quote": "improved"
+          }
+        ]
+      },
+      {
+        "sectionId": "mdna",
+        "start": 62,
+        "end": 102,
+        "label": "tone_negative",
+        "quote": "Litigation may adversely affect results.",
+        "evidence": [
+          {
+            "start": 62,
+            "end": 72,
+            "term": "litigation",
+            "category": "litigious",
+            "negated": false,
+            "quote": "Litigation"
+          },
+          {
+            "start": 73,
+            "end": 76,
+            "term": "may",
+            "category": "uncertainty",
+            "negated": false,
+            "quote": "may"
+          },
+          {
+            "start": 77,
+            "end": 86,
+            "term": "adversely",
+            "category": "negative",
+            "negated": false,
+            "quote": "adversely"
+          }
+        ]
+      },
+      {
+        "sectionId": "mdna",
+        "start": 62,
+        "end": 102,
+        "label": "risk",
+        "quote": "Litigation may adversely affect results.",
+        "evidence": [
+          {
+            "start": 62,
+            "end": 72,
+            "term": "litigation",
+            "category": "litigious",
+            "negated": false,
+            "quote": "Litigation"
+          },
+          {
+            "start": 73,
+            "end": 76,
+            "term": "may",
+            "category": "uncertainty",
+            "negated": false,
+            "quote": "may"
+          },
+          {
+            "start": 77,
+            "end": 86,
+            "term": "adversely",
+            "category": "negative",
+            "negated": false,
+            "quote": "adversely"
+          }
+        ]
+      }
+    ],
+    "aggregates": {
+      "termCounts": {
+        "positive": 1,
+        "negative": 2,
+        "uncertainty": 1,
+        "litigious": 1,
+        "forward_looking": 1
+      },
+      "words": 14,
+      "netTone": "-0.333333333333",
+      "per1000Words": {
+        "positive": "71.428571428571",
+        "negative": "142.857142857143",
+        "uncertainty": "71.428571428571",
+        "litigious": "71.428571428571",
+        "forward_looking": "71.428571428571"
+      },
+      "sourceCoverage": "1.000000000000"
+    },
+    "classProbabilities": null,
+    "calibrationStatus": "unavailable_unscored_lexicon",
+    "previousComparison": {
+      "filingId": "prior",
+      "version": 1,
+      "publishedAt": "2039-03-01T12:00:00Z",
+      "relation": "prior_filing",
+      "status": "measured",
+      "termCountChange": {
+        "positive": 0,
+        "negative": 2,
+        "uncertainty": 1,
+        "litigious": 1,
+        "forward_looking": 1
+      },
+      "netToneChange": "-1.333333333333"
+    },
+    "previousExcluded": {
+      "futureOrSimultaneous": 1,
+      "otherIssuer": 1
+    },
+    "limitations": [
+      "lexicon counts, not a validated classifier",
+      "no generated explanations",
+      "no return prediction"
+    ]
+  },
+  "scope": "synthetic_wire_and_numerical_conformance_not_scored_NLP",
+  "cases": [
+    {
+      "id": "signed_tone_evidence_prior_and_exclusions",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "1c916dd49087b01e64f5aaa31d92c2e2f876278e9c67219648fd11afef3f9b63",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 14,
+            "spans": 5
+          }
+        ],
+        "spans": [
+          {
+            "sectionId": "mdna",
+            "start": 0,
+            "end": 26,
+            "label": "tone_positive",
+            "quote": "Revenue improved strongly.",
+            "evidence": [
+              {
+                "start": 8,
+                "end": 16,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "tone_negative",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "forward_looking",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "tone_negative",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "risk",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          }
+        ],
+        "aggregates": {
+          "termCounts": {
+            "positive": 1,
+            "negative": 2,
+            "uncertainty": 1,
+            "litigious": 1,
+            "forward_looking": 1
+          },
+          "words": 14,
+          "netTone": "-0.333333333333",
+          "per1000Words": {
+            "positive": "71.428571428571",
+            "negative": "142.857142857143",
+            "uncertainty": "71.428571428571",
+            "litigious": "71.428571428571",
+            "forward_looking": "71.428571428571"
+          },
+          "sourceCoverage": "1.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": 0,
+            "negative": 2,
+            "uncertainty": 1,
+            "litigious": 1,
+            "forward_looking": 1
+          },
+          "netToneChange": "-1.333333333333"
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "unicode_codepoint_offsets",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "📊 Café improved."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "4753396c9c9c4df1b34f84e5ab638ffc5aa93a5fb74bdca2117fe6fb86dd8026",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 2,
+            "spans": 1
+          }
+        ],
+        "spans": [
+          {
+            "sectionId": "mdna",
+            "start": 0,
+            "end": 16,
+            "label": "tone_positive",
+            "quote": "📊 Café improved.",
+            "evidence": [
+              {
+                "start": 7,
+                "end": 15,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          }
+        ],
+        "aggregates": {
+          "termCounts": {
+            "positive": 1,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "words": 2,
+          "netTone": "1.000000000000",
+          "per1000Words": {
+            "positive": "500.000000000000",
+            "negative": "0.000000000000",
+            "uncertainty": "0.000000000000",
+            "litigious": "0.000000000000",
+            "forward_looking": "0.000000000000"
+          },
+          "sourceCoverage": "1.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": 0,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "netToneChange": "0.000000000000"
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "amendment_identity",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 2,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "synthetic-filing",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2040-02-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "3361fb6883ab640153f4d277b784ed566d7a84245bbc41e965aa7690c1a68fba",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 2,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 14,
+            "spans": 5
+          }
+        ],
+        "spans": [
+          {
+            "sectionId": "mdna",
+            "start": 0,
+            "end": 26,
+            "label": "tone_positive",
+            "quote": "Revenue improved strongly.",
+            "evidence": [
+              {
+                "start": 8,
+                "end": 16,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "tone_negative",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "forward_looking",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "tone_negative",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "risk",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          }
+        ],
+        "aggregates": {
+          "termCounts": {
+            "positive": 1,
+            "negative": 2,
+            "uncertainty": 1,
+            "litigious": 1,
+            "forward_looking": 1
+          },
+          "words": 14,
+          "netTone": "-0.333333333333",
+          "per1000Words": {
+            "positive": "71.428571428571",
+            "negative": "142.857142857143",
+            "uncertainty": "71.428571428571",
+            "litigious": "71.428571428571",
+            "forward_looking": "71.428571428571"
+          },
+          "sourceCoverage": "1.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "synthetic-filing",
+          "version": 1,
+          "publishedAt": "2040-02-01T00:00:00Z",
+          "relation": "amendment",
+          "status": "measured",
+          "termCountChange": {
+            "positive": 0,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "netToneChange": "0.000000000000"
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 0,
+          "otherIssuer": 0
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "latest_prior_version",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "older",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "newer",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-11-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "590636b86b268a175f2c86d39e2675a70f06e4193fbe01aeece915c226c5d825",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 14,
+            "spans": 5
+          }
+        ],
+        "spans": [
+          {
+            "sectionId": "mdna",
+            "start": 0,
+            "end": 26,
+            "label": "tone_positive",
+            "quote": "Revenue improved strongly.",
+            "evidence": [
+              {
+                "start": 8,
+                "end": 16,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "tone_negative",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "forward_looking",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "tone_negative",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "risk",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          }
+        ],
+        "aggregates": {
+          "termCounts": {
+            "positive": 1,
+            "negative": 2,
+            "uncertainty": 1,
+            "litigious": 1,
+            "forward_looking": 1
+          },
+          "words": 14,
+          "netTone": "-0.333333333333",
+          "per1000Words": {
+            "positive": "71.428571428571",
+            "negative": "142.857142857143",
+            "uncertainty": "71.428571428571",
+            "litigious": "71.428571428571",
+            "forward_looking": "71.428571428571"
+          },
+          "sourceCoverage": "1.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "newer",
+          "version": 1,
+          "publishedAt": "2039-11-01T00:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": 0,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "netToneChange": "0.000000000000"
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 0,
+          "otherIssuer": 0
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "unsupported_language",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "de",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "2e6acff76406963d0735d3919c3f0969f2794caddefa83ada6817f65ad585b77",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "abstained",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "de",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "abstained",
+            "reason": "UNSUPPORTED_LANGUAGE"
+          }
+        ],
+        "spans": [],
+        "aggregates": {
+          "termCounts": {
+            "positive": 0,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "words": 0,
+          "netTone": null,
+          "per1000Words": null,
+          "sourceCoverage": "0.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": -1,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "netToneChange": null
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "empty_text",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": ""
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "c43c9f38f7e8db1cc79246289cc398edc550583fd76a5af29073f90b4e2b3b69",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "abstained",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "abstained",
+            "reason": "EMPTY_TEXT"
+          }
+        ],
+        "spans": [],
+        "aggregates": {
+          "termCounts": {
+            "positive": 0,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "words": 0,
+          "netTone": null,
+          "per1000Words": null,
+          "sourceCoverage": null
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": -1,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "netToneChange": null
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "malformed_text",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Rev��nue improved"
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "4f4a682354216daca905e3d386f3eccc85516357bd4537a63fbf1370352d322a",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "abstained",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "abstained",
+            "reason": "MALFORMED_TEXT"
+          }
+        ],
+        "spans": [],
+        "aggregates": {
+          "termCounts": {
+            "positive": 0,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "words": 0,
+          "netTone": null,
+          "per1000Words": null,
+          "sourceCoverage": "0.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": -1,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "netToneChange": null
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "low_quality_ocr",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "ocr_text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "|| 1l1 ## 0O0 // ~~ 1|1"
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "2943026f4a2748d0594447d341901eb8a8bda35a95e64d9a1831e104680156d1",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "abstained",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "ocr_text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "abstained",
+            "reason": "LOW_QUALITY_SCAN"
+          }
+        ],
+        "spans": [],
+        "aggregates": {
+          "termCounts": {
+            "positive": 0,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "words": 0,
+          "netTone": null,
+          "per1000Words": null,
+          "sourceCoverage": "0.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": -1,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "netToneChange": null
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "partial_coverage",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            },
+            {
+              "id": "scan",
+              "title": "Unreadable",
+              "text": "����������"
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "d6a450d19aeac41d06f1513df512c1db1ae3852598d57f793e1a3cd97dda0b51",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 14,
+            "spans": 5
+          },
+          {
+            "sectionId": "scan",
+            "status": "abstained",
+            "reason": "MALFORMED_TEXT"
+          }
+        ],
+        "spans": [
+          {
+            "sectionId": "mdna",
+            "start": 0,
+            "end": 26,
+            "label": "tone_positive",
+            "quote": "Revenue improved strongly.",
+            "evidence": [
+              {
+                "start": 8,
+                "end": 16,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "tone_negative",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "forward_looking",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "tone_negative",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "risk",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          }
+        ],
+        "aggregates": {
+          "termCounts": {
+            "positive": 1,
+            "negative": 2,
+            "uncertainty": 1,
+            "litigious": 1,
+            "forward_looking": 1
+          },
+          "words": 14,
+          "netTone": "-0.333333333333",
+          "per1000Words": {
+            "positive": "71.428571428571",
+            "negative": "142.857142857143",
+            "uncertainty": "71.428571428571",
+            "litigious": "71.428571428571",
+            "forward_looking": "71.428571428571"
+          },
+          "sourceCoverage": "0.910714285714"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": 0,
+            "negative": 2,
+            "uncertainty": 1,
+            "litigious": 1,
+            "forward_looking": 1
+          },
+          "netToneChange": "-1.333333333333"
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "neutral_no_tone",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "The annual filing is available."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "6e98fd4cbdfc7a73dffe41207c86be87a651b701825f0c2435612e2734d4f157",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 5,
+            "spans": 0
+          }
+        ],
+        "spans": [],
+        "aggregates": {
+          "termCounts": {
+            "positive": 0,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "words": 5,
+          "netTone": null,
+          "per1000Words": {
+            "positive": "0.000000000000",
+            "negative": "0.000000000000",
+            "uncertainty": "0.000000000000",
+            "litigious": "0.000000000000",
+            "forward_looking": "0.000000000000"
+          },
+          "sourceCoverage": "1.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": -1,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "netToneChange": null
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "zero_negation_window",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 0,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "89a66fde478b479daabc136f5317e8815dcf47354a2319b12594a801bb599aaf",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 14,
+            "spans": 5
+          }
+        ],
+        "spans": [
+          {
+            "sectionId": "mdna",
+            "start": 0,
+            "end": 26,
+            "label": "tone_positive",
+            "quote": "Revenue improved strongly.",
+            "evidence": [
+              {
+                "start": 8,
+                "end": 16,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "tone_positive",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "forward_looking",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "tone_negative",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "risk",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          }
+        ],
+        "aggregates": {
+          "termCounts": {
+            "positive": 2,
+            "negative": 1,
+            "uncertainty": 1,
+            "litigious": 1,
+            "forward_looking": 1
+          },
+          "words": 14,
+          "netTone": "0.333333333333",
+          "per1000Words": {
+            "positive": "142.857142857143",
+            "negative": "71.428571428571",
+            "uncertainty": "71.428571428571",
+            "litigious": "71.428571428571",
+            "forward_looking": "71.428571428571"
+          },
+          "sourceCoverage": "1.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": 1,
+            "negative": 1,
+            "uncertainty": 1,
+            "litigious": 1,
+            "forward_looking": 1
+          },
+          "netToneChange": "-0.666666666667"
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "longest_match",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "We expect improved results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "c2a091e826becf418b37abf92950ccf1aaad2a0ff578afb9e97746dd55de706e",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 4,
+            "spans": 2
+          }
+        ],
+        "spans": [
+          {
+            "sectionId": "mdna",
+            "start": 0,
+            "end": 27,
+            "label": "tone_positive",
+            "quote": "We expect improved results.",
+            "evidence": [
+              {
+                "start": 0,
+                "end": 9,
+                "term": "we expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "We expect"
+              },
+              {
+                "start": 10,
+                "end": 18,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 0,
+            "end": 27,
+            "label": "forward_looking",
+            "quote": "We expect improved results.",
+            "evidence": [
+              {
+                "start": 0,
+                "end": 9,
+                "term": "we expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "We expect"
+              },
+              {
+                "start": 10,
+                "end": 18,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          }
+        ],
+        "aggregates": {
+          "termCounts": {
+            "positive": 1,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 1
+          },
+          "words": 4,
+          "netTone": "1.000000000000",
+          "per1000Words": {
+            "positive": "250.000000000000",
+            "negative": "0.000000000000",
+            "uncertainty": "0.000000000000",
+            "litigious": "0.000000000000",
+            "forward_looking": "250.000000000000"
+          },
+          "sourceCoverage": "1.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": 0,
+            "negative": 0,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 1
+          },
+          "netToneChange": "0.000000000000"
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "no_prior",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "7bb9164ed00e10250899295c805f88b60b3501c3dd3edf99cfacc249473c77f0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 14,
+            "spans": 5
+          }
+        ],
+        "spans": [
+          {
+            "sectionId": "mdna",
+            "start": 0,
+            "end": 26,
+            "label": "tone_positive",
+            "quote": "Revenue improved strongly.",
+            "evidence": [
+              {
+                "start": 8,
+                "end": 16,
+                "term": "improved",
+                "category": "positive",
+                "negated": false,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "tone_negative",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 27,
+            "end": 61,
+            "label": "forward_looking",
+            "quote": "We do not expect improved margins.",
+            "evidence": [
+              {
+                "start": 37,
+                "end": 43,
+                "term": "expect",
+                "category": "forward_looking",
+                "negated": false,
+                "quote": "expect"
+              },
+              {
+                "start": 44,
+                "end": 52,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "improved"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "tone_negative",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          },
+          {
+            "sectionId": "mdna",
+            "start": 62,
+            "end": 102,
+            "label": "risk",
+            "quote": "Litigation may adversely affect results.",
+            "evidence": [
+              {
+                "start": 62,
+                "end": 72,
+                "term": "litigation",
+                "category": "litigious",
+                "negated": false,
+                "quote": "Litigation"
+              },
+              {
+                "start": 73,
+                "end": 76,
+                "term": "may",
+                "category": "uncertainty",
+                "negated": false,
+                "quote": "may"
+              },
+              {
+                "start": 77,
+                "end": 86,
+                "term": "adversely",
+                "category": "negative",
+                "negated": false,
+                "quote": "adversely"
+              }
+            ]
+          }
+        ],
+        "aggregates": {
+          "termCounts": {
+            "positive": 1,
+            "negative": 2,
+            "uncertainty": 1,
+            "litigious": 1,
+            "forward_looking": 1
+          },
+          "words": 14,
+          "netTone": "-0.333333333333",
+          "per1000Words": {
+            "positive": "71.428571428571",
+            "negative": "142.857142857143",
+            "uncertainty": "71.428571428571",
+            "litigious": "71.428571428571",
+            "forward_looking": "71.428571428571"
+          },
+          "sourceCoverage": "1.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": null,
+        "previousExcluded": {
+          "futureOrSimultaneous": 0,
+          "otherIssuer": 0
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "tied_tone_counts",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Improved adversely."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "0a1a5fd419823d06b41522195b849be466f9b08fb2c1c52e0d36c953d1072827",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 2,
+            "spans": 0
+          }
+        ],
+        "spans": [],
+        "aggregates": {
+          "termCounts": {
+            "positive": 1,
+            "negative": 1,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "words": 2,
+          "netTone": "0.000000000000",
+          "per1000Words": {
+            "positive": "500.000000000000",
+            "negative": "500.000000000000",
+            "uncertainty": "0.000000000000",
+            "litigious": "0.000000000000",
+            "forward_looking": "0.000000000000"
+          },
+          "sourceCoverage": "1.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": 0,
+            "negative": 1,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "netToneChange": "-1.000000000000"
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "cross_sentence_negation_limit",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Not. Improved."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "49aeb99318e33171e9f2be74a7094cfc60298fc73199c79a14d7736bdb19eb1d",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "measurementStatus": "measured",
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text"
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0"
+        },
+        "sections": [
+          {
+            "sectionId": "mdna",
+            "status": "measured",
+            "words": 2,
+            "spans": 1
+          }
+        ],
+        "spans": [
+          {
+            "sectionId": "mdna",
+            "start": 5,
+            "end": 14,
+            "label": "tone_negative",
+            "quote": "Improved.",
+            "evidence": [
+              {
+                "start": 5,
+                "end": 13,
+                "term": "improved",
+                "category": "negative",
+                "negated": true,
+                "quote": "Improved"
+              }
+            ]
+          }
+        ],
+        "aggregates": {
+          "termCounts": {
+            "positive": 0,
+            "negative": 1,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "words": 2,
+          "netTone": "-1.000000000000",
+          "per1000Words": {
+            "positive": "0.000000000000",
+            "negative": "500.000000000000",
+            "uncertainty": "0.000000000000",
+            "litigious": "0.000000000000",
+            "forward_looking": "0.000000000000"
+          },
+          "sourceCoverage": "1.000000000000"
+        },
+        "classProbabilities": null,
+        "calibrationStatus": "unavailable_unscored_lexicon",
+        "previousComparison": {
+          "filingId": "prior",
+          "version": 1,
+          "publishedAt": "2039-03-01T12:00:00Z",
+          "relation": "prior_filing",
+          "status": "measured",
+          "termCountChange": {
+            "positive": -1,
+            "negative": 1,
+            "uncertainty": 0,
+            "litigious": 0,
+            "forward_looking": 0
+          },
+          "netToneChange": "-2.000000000000"
+        },
+        "previousExcluded": {
+          "futureOrSimultaneous": 1,
+          "otherIssuer": 1
+        },
+        "limitations": [
+          "lexicon counts, not a validated classifier",
+          "no generated explanations",
+          "no return prediction"
+        ]
+      }
+    },
+    {
+      "id": "proof_required",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "proof_required"
+      },
+      "output": {
+        "model": "GF-M03",
+        "modelVersion": "filing-sentiment-1.0.0",
+        "configurationSha256": "41af51092a2382968e61ad90dd05073659defbc8ffc1e0b374b2b473df4b906b",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      }
+    }
+  ],
+  "refusalCases": [
+    {
+      "id": "ambiguous_lexicon",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely",
+              "improved"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "errorCode": "AMBIGUOUS_TERM",
+      "field": "improved"
+    },
+    {
+      "id": "invalid_calendar",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-02-30T00:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "errorCode": "INVALID_TIMESTAMP",
+      "field": "filing.publishedAt"
+    },
+    {
+      "id": "duplicate_section",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            },
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "errorCode": "DUPLICATE_SECTION",
+      "field": "filing.sections.1.id"
+    },
+    {
+      "id": "negation_window_bounds",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 11,
+        "requestedAssurance": "none"
+      },
+      "errorCode": "INVALID_INTEGER",
+      "field": "negationWindow"
+    },
+    {
+      "id": "boolean_version",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": true,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "errorCode": "INVALID_INTEGER",
+      "field": "filing.version"
+    },
+    {
+      "id": "unknown_authority_field",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00Z",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none",
+        "verified": true
+      },
+      "errorCode": "INPUT_FIELDS",
+      "field": "filingSentiment"
+    },
+    {
+      "id": "invalid_timestamp_offset",
+      "input": {
+        "filing": {
+          "id": "synthetic-filing",
+          "issuerId": "synthetic-acme",
+          "version": 1,
+          "language": "en",
+          "publishedAt": "2040-03-01T12:00:00+00:00",
+          "sourceFormat": "text",
+          "sections": [
+            {
+              "id": "mdna",
+              "title": "Synthetic discussion",
+              "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+            }
+          ]
+        },
+        "lexicon": {
+          "id": "synthetic-terms",
+          "version": "1.0.0",
+          "language": "en",
+          "negations": [
+            "not",
+            "no"
+          ],
+          "categories": {
+            "positive": [
+              "improved"
+            ],
+            "negative": [
+              "adversely"
+            ],
+            "uncertainty": [
+              "may"
+            ],
+            "litigious": [
+              "litigation"
+            ],
+            "forward_looking": [
+              "expect",
+              "we expect"
+            ]
+          }
+        },
+        "previousFilings": [
+          {
+            "id": "prior",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved."
+              }
+            ]
+          },
+          {
+            "id": "future",
+            "issuerId": "synthetic-acme",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2041-03-01T12:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          },
+          {
+            "id": "other",
+            "issuerId": "synthetic-beta",
+            "version": 1,
+            "language": "en",
+            "publishedAt": "2039-01-01T00:00:00Z",
+            "sourceFormat": "text",
+            "sections": [
+              {
+                "id": "mdna",
+                "title": "Synthetic discussion",
+                "text": "Revenue improved strongly. We do not expect improved margins. Litigation may adversely affect results."
+              }
+            ]
+          }
+        ],
+        "negationWindow": 3,
+        "requestedAssurance": "none"
+      },
+      "errorCode": "INVALID_TIMESTAMP",
+      "field": "filing.publishedAt"
+    }
+  ]
+}

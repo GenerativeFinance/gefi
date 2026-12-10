@@ -1,0 +1,241 @@
+{
+  "scope": "public_coverage_explanation_not_live_port_map_or_source_admission",
+  "fictionalStudy": {
+    "experimentId": "GF-M05-MQ",
+    "phases": [
+      {
+        "phase": "train",
+        "firstWeekStart": "2024-01-01",
+        "weeks": 30,
+        "ports": [
+          "train-small",
+          "train-large"
+        ]
+      },
+      {
+        "phase": "development",
+        "firstWeekStart": "2024-09-02",
+        "weeks": 12,
+        "ports": [
+          "dev-small",
+          "dev-large"
+        ]
+      },
+      {
+        "phase": "final",
+        "firstWeekStart": "2025-01-06",
+        "weeks": 24,
+        "ports": [
+          "final-small",
+          "final-large"
+        ]
+      }
+    ],
+    "finalPorts": [
+      "final-small",
+      "final-large"
+    ],
+    "cargoClasses": [
+      "oil"
+    ],
+    "finalWeekStarts": {
+      "first": "2025-01-06",
+      "last": "2025-06-16"
+    },
+    "finalTargetMaturityDates": {
+      "first": "2025-01-16",
+      "last": "2025-06-26"
+    },
+    "finalIsoWeeks": {
+      "first": "2025-W02",
+      "last": "2025-W25"
+    }
+  },
+  "fictionalProbes": {
+    "partitions": [
+      {
+        "corridorId": "north",
+        "week": "2024-W08",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-north",
+        "cutoffs": [
+          "2024-02-25T00:00:00Z"
+        ]
+      },
+      {
+        "corridorId": "south",
+        "week": "2024-W11",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south",
+        "cutoffs": [
+          "2024-03-18T07:59:59Z",
+          "2024-03-18T08:00:00Z",
+          "2024-03-19T11:59:59Z",
+          "2024-03-19T12:00:00Z"
+        ]
+      }
+    ],
+    "sourceLabels": [
+      {
+        "sourceId": "synthetic-ais",
+        "recordKind": "voyage"
+      },
+      {
+        "sourceId": "synthetic-customs",
+        "recordKind": "voyage"
+      },
+      {
+        "sourceId": "synthetic-ais-roster",
+        "recordKind": "coverage"
+      },
+      {
+        "sourceId": "synthetic-restricted-satellite",
+        "recordKind": "voyage"
+      }
+    ]
+  },
+  "noaa": {
+    "observationPeriod": {
+      "from": "2024-01-01",
+      "through": "2024-12-31"
+    },
+    "cataloguePublicationDate": "2025-02-25",
+    "scopeNote": "One-minute U.S. coastal broadcast samples, with Alaska filtered out of this edition. Some vessel attributes are supplemented from AVID.",
+    "dictionaryUpdated": "2026-07-31",
+    "measuredCargoQuantity": null,
+    "historicalDeliveryClocks": null,
+    "verifiedPortList": null
+  },
+  "usdaMetadata": {
+    "fields": [
+      "date",
+      "cert_date",
+      "week",
+      "month",
+      "quarter",
+      "year",
+      "type_shipm",
+      "type_carrier",
+      "type_carrier_text",
+      "carrier_name",
+      "grain",
+      "grade",
+      "class",
+      "subclass",
+      "destination",
+      "port",
+      "ams_reg",
+      "fgis_reg",
+      "state",
+      "mt",
+      "pounds",
+      "field_office"
+    ],
+    "qualifiedReference": "inspection quantity at export port or region, by reporting week",
+    "utcDischargeTime": null,
+    "stableVoyageId": null
+  },
+  "inspections": {
+    "historical": {
+      "weekEnding": "2024-03-21",
+      "editions": [
+        {
+          "editionDate": "2024-03-28",
+          "availableAt": null
+        },
+        {
+          "editionDate": "2024-04-04",
+          "availableAt": null
+        }
+      ],
+      "categories": [
+        {
+          "portRegion": "Pacific Northwest",
+          "commodity": "Wheat"
+        },
+        {
+          "portRegion": "Mississippi Gulf",
+          "commodity": "Corn"
+        },
+        {
+          "portRegion": "Mississippi Gulf",
+          "commodity": "Wheat"
+        }
+      ]
+    },
+    "captured": {
+      "weekEnding": "2026-11-26",
+      "editionDate": "2026-12-03",
+      "availableAt": "2026-12-06T10:27:15Z",
+      "categories": [
+        {
+          "portRegion": "Pacific Northwest",
+          "commodity": "Wheat"
+        },
+        {
+          "portRegion": "Mississippi Gulf",
+          "commodity": "Soybeans"
+        }
+      ]
+    }
+  },
+  "recordedAdmittedSourcesForEmpiricalReplay": [],
+  "sources": [
+    {
+      "id": "studyProtocol",
+      "label": "Fictional port-week population and split",
+      "revision": "6fa0c47724ce9fd8c89939b7d92f4a115f08b992",
+      "path": "evaluation/protocols/gfm05-missing-quantity-v1.json",
+      "sha256": "4fa98b754fb4bb2a1e7bc2fc81892e88d26488ed58ce9fa0cd94c25a9158e94a",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/6fa0c47724ce9fd8c89939b7d92f4a115f08b992/platform/evaluation/protocols/gfm05-missing-quantity-v1.json"
+    },
+    {
+      "id": "studyRecord",
+      "label": "Retained synthetic port-week experiment record",
+      "revision": "6fa0c47724ce9fd8c89939b7d92f4a115f08b992",
+      "path": "evaluation/results/gfm05-missing-quantity/final-attempt-1.json",
+      "sha256": "b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/6fa0c47724ce9fd8c89939b7d92f4a115f08b992/platform/evaluation/results/gfm05-missing-quantity/final-attempt-1.json"
+    },
+    {
+      "id": "probeRecord",
+      "label": "Fictional source-vintage probes and UTC cutoffs",
+      "revision": "afece1c7b997d0d60df6f30970e215c17c90454f",
+      "path": "evaluation/results/gfm05-source-vintage/attempt-1.json",
+      "sha256": "16aece87e7740a00f23f0afe688b7f0b87a02e147c357c14454654e2316307ee",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/afece1c7b997d0d60df6f30970e215c17c90454f/platform/evaluation/results/gfm05-source-vintage/attempt-1.json"
+    },
+    {
+      "id": "metadata",
+      "label": "Archived official NOAA and USDA metadata inventory",
+      "revision": "afece1c7b997d0d60df6f30970e215c17c90454f",
+      "path": "evaluation/results/gfm05-source-vintage/provider-metadata.json",
+      "sha256": "a7ca4c05f6f950f050af9b6bb760f4260f78ef84334826d1c85e08f4526d6d8b",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/afece1c7b997d0d60df6f30970e215c17c90454f/platform/evaluation/results/gfm05-source-vintage/provider-metadata.json"
+    },
+    {
+      "id": "probeFixture",
+      "label": "Invented ports, source labels and receiver-roster controls",
+      "revision": "afece1c7b997d0d60df6f30970e215c17c90454f",
+      "path": "evaluation/fixtures/gfm05-source-vintage-v1.json",
+      "sha256": "8eb7c7253c5c0c2f4bd40bd8fa27dfc1e21c483c2f5e5a23dd4333e430fffdeb",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/afece1c7b997d0d60df6f30970e215c17c90454f/platform/evaluation/fixtures/gfm05-source-vintage-v1.json"
+    },
+    {
+      "id": "inspectionRecord",
+      "label": "Published USDA inspection reference: regions, editions and capture date",
+      "revision": "afece1c7b997d0d60df6f30970e215c17c90454f",
+      "path": "evaluation/results/point-in-time-source-qualification/usda-grain-inspections.json",
+      "sha256": "4baf4066fe8d894c2ba78e2dfc4ec50c43d292c7e3e69d6fb253a1ae36d7c815",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/afece1c7b997d0d60df6f30970e215c17c90454f/platform/evaluation/results/point-in-time-source-qualification/usda-grain-inspections.json"
+    },
+    {
+      "id": "probeProtocol",
+      "label": "Source-vintage conformance protocol",
+      "revision": "afece1c7b997d0d60df6f30970e215c17c90454f",
+      "path": "evaluation/protocols/gfm05-source-vintage-v1.json",
+      "sha256": "1c6ccac3b5ff8589226b3debcec45ecd11fcb269cb5049542ef1387e0e14a34b",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/afece1c7b997d0d60df6f30970e215c17c90454f/platform/evaluation/protocols/gfm05-source-vintage-v1.json"
+    }
+  ]
+}

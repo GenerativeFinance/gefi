@@ -1,0 +1,533 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M31",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-startup-financial-model",
+    "modelVersionId": "startup-1_0_0",
+    "module": "gefi_quant.startup",
+    "path": "services/quant-engine/gefi_quant/startup.py",
+    "version": "startup-1.0.0",
+    "entry": "gefi_quant.startup.startup_model",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-startup",
+      "sha256": "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
+      "mediaType": "text/x-python",
+      "bytes": 10976
+    }
+  },
+  "source": {
+    "revision": "ac5087c21e6fbf78836c7ead0456873f24692007",
+    "digest": "375bc551aad046c1034a4f21f322ea9fb20e3c5f7794f8c541c68e477ba595c0"
+  },
+  "environment": {
+    "digest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.13.18",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "f1e9e62674b0adb7c275835a1f9b9fd9788352c2119c363f3bbee68717b5b8d4",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-startup-financial-model",
+      "modelVersionId": "startup-1_0_0",
+      "sourceRevision": "ac5087c21e6fbf78836c7ead0456873f24692007",
+      "sourceDigest": "375bc551aad046c1034a4f21f322ea9fb20e3c5f7794f8c541c68e477ba595c0",
+      "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+      "engine": {
+        "id": "gefi_quant-startup",
+        "sha256": "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
+        "mediaType": "text/x-python",
+        "bytes": 10976
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M31",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M31",
+        "experimentVersion": "v1",
+        "protocolSha256": "8ea056179de86bfc23e6fa1e47404d34213e67ab8618230850d1ba7be349d4cb",
+        "populationInputSha256": "75453c834d37f59fd3fa396c0b91a64dfdc16f3d7f39e03bcd984b0ffb36ccae",
+        "population": [
+          "reference-cohorts-hire-equity",
+          "no-hire",
+          "higher-churn",
+          "raised-threshold",
+          "stale-source-blocked",
+          "debt-policy-unsupported"
+        ],
+        "referencePlanId": "startup-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.startup",
+          "path": "services/quant-engine/gefi_quant/startup.py",
+          "version": "startup-1.0.0",
+          "entry": "gefi_quant.startup.startup_model",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_venture.py",
+          "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M31",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "f1e9e62674b0adb7c275835a1f9b9fd9788352c2119c363f3bbee68717b5b8d4",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 19,
+        "description": "Every hand-derived check of the frozen startup reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "cash-roll-forward-residual-max",
+        "metricId": "cash-roll-forward-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every computed execution (output without errorCode; reference cases and grid points) and period i of |C(i-1) + receiptsMinor(i) + F(i) - costOfRevenueMinor(i) - operatingExpenseMinor(i) - hiringCostMinor(i) - closingCashMinor(i)|, where C(-1) is the input openingCashMinor, C(i) is periods[i].closingCashMinor and F(i) is the sum of input funding amountMinor dated in [periods[i].startDate, periods[i].endExclusive); together with |openingMinor + inflowsMinor - outflowsMinor - closingMinor| of every projection.points entry, |openingMinor(k) - closingMinor(k-1)| between consecutive points, |points[0].closingMinor - input openingCashMinor| and |last point closingMinor - last period closingCashMinor|; integers, never reading the engine's residual fields"
+      },
+      {
+        "id": "statement-linkage-residual-max",
+        "metricId": "statement-linkage-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions and periods i of |recognizedRevenueMinor - costOfRevenueMinor - operatingExpenseMinor - hiringCostMinor - netIncomeMinor|; |AR(i-1) + recognizedRevenueMinor - receiptsMinor - closingReceivablesMinor| and |openingReceivablesMinor - AR(i-1)|, with AR(i) = periods[i].closingReceivablesMinor and AR(-1) = sum of input openingInvoices unpaidMinor; |E(i-1) + netIncomeMinor + F(i) - closingEquityMinor| with E(-1) = input openingCashMinor + AR(-1) and F(i) as in cash-roll-forward-residual-max; and |closingCashMinor + closingReceivablesMinor - closingEquityMinor|; integers, never reading the engine's residual fields"
+      },
+      {
+        "id": "cohort-retention-violation-count",
+        "metricId": "cohort-retention-violation-count",
+        "unit": "periods",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "computed-execution periods i where newCustomers != half-even(leads x conversionPpm / 1e6); or the cohort list is not the previous period's cohorts (the opening cohort equal to input openingCustomers in period 0) followed by one new cohort labelled str(i) holding newCustomers; or, for i > 0, a carried cohort's customers != half-even(previous customers x (1e6 - churnPpm) / 1e6) (no churn in period 0); or activeCustomers != sum of cohort customers; or recognizedRevenueMinor != activeCustomers x monthlyPriceMinor; or costOfRevenueMinor != half-even(recognizedRevenueMinor x (1e6 - grossMarginPpm) / 1e6); covers every computed case and grid point, including the zero-revenue points"
+      },
+      {
+        "id": "hiring-proration-residual-max",
+        "metricId": "hiring-proration-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions and periods i of |hiringCostMinor(i) - sum over input hires of half-even(monthlyCostMinor x activeDays / monthDays)|, activeDays = max(0, min(endExclusive(i), hire endExclusive or the horizon end) - max(startDate(i), hire startDate)) in calendar days and monthDays = calendar days of month i (leap years included); covers reference-cohorts-hire-equity, higher-churn, raised-threshold and the hire-start grid (cases without hires expect 0)"
+      },
+      {
+        "id": "funding-gap-violation-count",
+        "metricId": "funding-gap-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "computed executions where additionalFundingToThresholdMinor != max(0, input thresholdMinor - min closingMinor over projection.points), or projection.thresholdCrossing (status, date, pointIndex) differs from the first projection.points entry with closingMinor < thresholdMinor (strict; status not_reached with null date and pointIndex when none), or projection.zeroCashCrossing differs from the first entry with closingMinor <= 0"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "5cb9d48047783889b4177f7ac62b4b21e0221cdc8350c71e54c4b10dd53d11b3",
+  "attempt": {
+    "id": "GF-M31-attempt-1",
+    "runId": "GF-M31",
+    "manifestId": "f1e9e62674b0adb7c275835a1f9b9fd9788352c2119c363f3bbee68717b5b8d4",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-09T00:33:55.164Z"
+  },
+  "receipt": {
+    "id": "GF-M31-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M31",
+    "attemptId": "GF-M31-attempt-1",
+    "manifestId": "f1e9e62674b0adb7c275835a1f9b9fd9788352c2119c363f3bbee68717b5b8d4",
+    "modelVersionId": "startup-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M31",
+      "sha256": "4abed2bc94cc1706b94541996670fd7068f4011955adf651a734a03352897066",
+      "mediaType": "application/json",
+      "bytes": 8529
+    },
+    "createdAt": "2026-12-09T00:34:02.085Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M31-result-1",
+    "experimentId": "GF-M31",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M31",
+      "status": "passed",
+      "sourceRevision": "ac5087c21e6fbf78836c7ead0456873f24692007"
+    },
+    "attemptId": "GF-M31-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "f1e9e62674b0adb7c275835a1f9b9fd9788352c2119c363f3bbee68717b5b8d4",
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "c4bd71f275a7bea3dc0d84a3e402cace9c0d3014ba5cf52f3e46d8efd4bb7b1a",
+    "criteriaDigest": "5cb9d48047783889b4177f7ac62b4b21e0221cdc8350c71e54c4b10dd53d11b3",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 19,
+        "unit": "checks",
+        "denominator": 19,
+        "interval": null
+      },
+      {
+        "id": "cash-roll-forward-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "statement-linkage-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "cohort-retention-violation-count",
+        "value": 0,
+        "unit": "periods",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "hiring-proration-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "funding-gap-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "static-runway-reference",
+        "value": 1.7857142857142858,
+        "unit": "months",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "static-runway-zero-revenue",
+        "value": 3.8461538461538463,
+        "unit": "months",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "funding-gap-max",
+        "value": 60,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "threshold-crossing-count",
+        "value": 1,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "hire-start-sensitivity",
+        "value": 310,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 12,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M31-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-09T00:33:55.164Z",
+    "completedAt": "2026-12-09T00:34:02.085Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M31",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M31-attempt-1",
+    "status": "passed",
+    "sourceRevision": "ac5087c21e6fbf78836c7ead0456873f24692007",
+    "manifestId": "f1e9e62674b0adb7c275835a1f9b9fd9788352c2119c363f3bbee68717b5b8d4",
+    "parentAttemptId": null,
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "c4bd71f275a7bea3dc0d84a3e402cace9c0d3014ba5cf52f3e46d8efd4bb7b1a",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 19,
+        "description": "Every hand-derived check of the frozen startup reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "cash-roll-forward-residual-max",
+        "metricId": "cash-roll-forward-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over every computed execution (output without errorCode; reference cases and grid points) and period i of |C(i-1) + receiptsMinor(i) + F(i) - costOfRevenueMinor(i) - operatingExpenseMinor(i) - hiringCostMinor(i) - closingCashMinor(i)|, where C(-1) is the input openingCashMinor, C(i) is periods[i].closingCashMinor and F(i) is the sum of input funding amountMinor dated in [periods[i].startDate, periods[i].endExclusive); together with |openingMinor + inflowsMinor - outflowsMinor - closingMinor| of every projection.points entry, |openingMinor(k) - closingMinor(k-1)| between consecutive points, |points[0].closingMinor - input openingCashMinor| and |last point closingMinor - last period closingCashMinor|; integers, never reading the engine's residual fields"
+      },
+      {
+        "id": "statement-linkage-residual-max",
+        "metricId": "statement-linkage-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions and periods i of |recognizedRevenueMinor - costOfRevenueMinor - operatingExpenseMinor - hiringCostMinor - netIncomeMinor|; |AR(i-1) + recognizedRevenueMinor - receiptsMinor - closingReceivablesMinor| and |openingReceivablesMinor - AR(i-1)|, with AR(i) = periods[i].closingReceivablesMinor and AR(-1) = sum of input openingInvoices unpaidMinor; |E(i-1) + netIncomeMinor + F(i) - closingEquityMinor| with E(-1) = input openingCashMinor + AR(-1) and F(i) as in cash-roll-forward-residual-max; and |closingCashMinor + closingReceivablesMinor - closingEquityMinor|; integers, never reading the engine's residual fields"
+      },
+      {
+        "id": "cohort-retention-violation-count",
+        "metricId": "cohort-retention-violation-count",
+        "unit": "periods",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "computed-execution periods i where newCustomers != half-even(leads x conversionPpm / 1e6); or the cohort list is not the previous period's cohorts (the opening cohort equal to input openingCustomers in period 0) followed by one new cohort labelled str(i) holding newCustomers; or, for i > 0, a carried cohort's customers != half-even(previous customers x (1e6 - churnPpm) / 1e6) (no churn in period 0); or activeCustomers != sum of cohort customers; or recognizedRevenueMinor != activeCustomers x monthlyPriceMinor; or costOfRevenueMinor != half-even(recognizedRevenueMinor x (1e6 - grossMarginPpm) / 1e6); covers every computed case and grid point, including the zero-revenue points"
+      },
+      {
+        "id": "hiring-proration-residual-max",
+        "metricId": "hiring-proration-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over computed executions and periods i of |hiringCostMinor(i) - sum over input hires of half-even(monthlyCostMinor x activeDays / monthDays)|, activeDays = max(0, min(endExclusive(i), hire endExclusive or the horizon end) - max(startDate(i), hire startDate)) in calendar days and monthDays = calendar days of month i (leap years included); covers reference-cohorts-hire-equity, higher-churn, raised-threshold and the hire-start grid (cases without hires expect 0)"
+      },
+      {
+        "id": "funding-gap-violation-count",
+        "metricId": "funding-gap-violation-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "computed executions where additionalFundingToThresholdMinor != max(0, input thresholdMinor - min closingMinor over projection.points), or projection.thresholdCrossing (status, date, pointIndex) differs from the first projection.points entry with closingMinor < thresholdMinor (strict; status not_reached with null date and pointIndex when none), or projection.zeroCashCrossing differs from the first entry with closingMinor <= 0"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 19,
+        "unit": "checks",
+        "denominator": 19,
+        "interval": null
+      },
+      {
+        "id": "cash-roll-forward-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "statement-linkage-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "cohort-retention-violation-count",
+        "value": 0,
+        "unit": "periods",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "hiring-proration-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 20,
+        "interval": null
+      },
+      {
+        "id": "funding-gap-violation-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 10,
+        "interval": null
+      },
+      {
+        "id": "static-runway-reference",
+        "value": 1.7857142857142858,
+        "unit": "months",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "static-runway-zero-revenue",
+        "value": 3.8461538461538463,
+        "unit": "months",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "funding-gap-max",
+        "value": 60,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "threshold-crossing-count",
+        "value": 1,
+        "unit": "executions",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "hire-start-sensitivity",
+        "value": 310,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 12,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "4abed2bc94cc1706b94541996670fd7068f4011955adf651a734a03352897066"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M31.json",
+    "sha256": "4abed2bc94cc1706b94541996670fd7068f4011955adf651a734a03352897066",
+    "bytes": 8529,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M31\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 144,\n  \"modelDefinitionId\": \"model-startup-financial-model\",\n  \"protocolSha256\": \"8ea056179de86bfc23e6fa1e47404d34213e67ab8618230850d1ba7be349d4cb\",\n  \"population\": {\n    \"study\": \"startup-2026-12-04\",\n    \"inputSha256\": \"75453c834d37f59fd3fa396c0b91a64dfdc16f3d7f39e03bcd984b0ffb36ccae\",\n    \"referenceCases\": 6,\n    \"modelExecutions\": 12\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of startup-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 19,\n      \"description\": \"Every hand-derived check of the frozen startup reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"cash-roll-forward-residual-max\",\n      \"metricId\": \"cash-roll-forward-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over every computed execution (output without errorCode; reference cases and grid points) and period i of |C(i-1) + receiptsMinor(i) + F(i) - costOfRevenueMinor(i) - operatingExpenseMinor(i) - hiringCostMinor(i) - closingCashMinor(i)|, where C(-1) is the input openingCashMinor, C(i) is periods[i].closingCashMinor and F(i) is the sum of input funding amountMinor dated in [periods[i].startDate, periods[i].endExclusive); together with |openingMinor + inflowsMinor - outflowsMinor - closingMinor| of every projection.points entry, |openingMinor(k) - closingMinor(k-1)| between consecutive points, |points[0].closingMinor - input openingCashMinor| and |last point closingMinor - last period closingCashMinor|; integers, never reading the engine's residual fields\"\n    },\n    {\n      \"id\": \"statement-linkage-residual-max\",\n      \"metricId\": \"statement-linkage-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed executions and periods i of |recognizedRevenueMinor - costOfRevenueMinor - operatingExpenseMinor - hiringCostMinor - netIncomeMinor|; |AR(i-1) + recognizedRevenueMinor - receiptsMinor - closingReceivablesMinor| and |openingReceivablesMinor - AR(i-1)|, with AR(i) = periods[i].closingReceivablesMinor and AR(-1) = sum of input openingInvoices unpaidMinor; |E(i-1) + netIncomeMinor + F(i) - closingEquityMinor| with E(-1) = input openingCashMinor + AR(-1) and F(i) as in cash-roll-forward-residual-max; and |closingCashMinor + closingReceivablesMinor - closingEquityMinor|; integers, never reading the engine's residual fields\"\n    },\n    {\n      \"id\": \"cohort-retention-violation-count\",\n      \"metricId\": \"cohort-retention-violation-count\",\n      \"unit\": \"periods\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"computed-execution periods i where newCustomers != half-even(leads x conversionPpm / 1e6); or the cohort list is not the previous period's cohorts (the opening cohort equal to input openingCustomers in period 0) followed by one new cohort labelled str(i) holding newCustomers; or, for i > 0, a carried cohort's customers != half-even(previous customers x (1e6 - churnPpm) / 1e6) (no churn in period 0); or activeCustomers != sum of cohort customers; or recognizedRevenueMinor != activeCustomers x monthlyPriceMinor; or costOfRevenueMinor != half-even(recognizedRevenueMinor x (1e6 - grossMarginPpm) / 1e6); covers every computed case and grid point, including the zero-revenue points\"\n    },\n    {\n      \"id\": \"hiring-proration-residual-max\",\n      \"metricId\": \"hiring-proration-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over computed executions and periods i of |hiringCostMinor(i) - sum over input hires of half-even(monthlyCostMinor x activeDays / monthDays)|, activeDays = max(0, min(endExclusive(i), hire endExclusive or the horizon end) - max(startDate(i), hire startDate)) in calendar days and monthDays = calendar days of month i (leap years included); covers reference-cohorts-hire-equity, higher-churn, raised-threshold and the hire-start grid (cases without hires expect 0)\"\n    },\n    {\n      \"id\": \"funding-gap-violation-count\",\n      \"metricId\": \"funding-gap-violation-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"computed executions where additionalFundingToThresholdMinor != max(0, input thresholdMinor - min closingMinor over projection.points), or projection.thresholdCrossing (status, date, pointIndex) differs from the first projection.points entry with closingMinor < thresholdMinor (strict; status not_reached with null date and pointIndex when none), or projection.zeroCashCrossing differs from the first entry with closingMinor <= 0\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"cash-roll-forward-residual-max\": \"passed\",\n    \"statement-linkage-residual-max\": \"passed\",\n    \"cohort-retention-violation-count\": \"passed\",\n    \"hiring-proration-residual-max\": \"passed\",\n    \"funding-gap-violation-count\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_venture.py\",\n    \"sha256\": \"226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 19.0,\n      \"unit\": \"checks\",\n      \"denominator\": 19,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cash-roll-forward-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 10,\n      \"interval\": null\n    },\n    {\n      \"id\": \"statement-linkage-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 20,\n      \"interval\": null\n    },\n    {\n      \"id\": \"cohort-retention-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"periods\",\n      \"denominator\": 20,\n      \"interval\": null\n    },\n    {\n      \"id\": \"hiring-proration-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 20,\n      \"interval\": null\n    },\n    {\n      \"id\": \"funding-gap-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 10,\n      \"interval\": null\n    },\n    {\n      \"id\": \"static-runway-reference\",\n      \"value\": 1.7857142857142858,\n      \"unit\": \"months\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"static-runway-zero-revenue\",\n      \"value\": 3.8461538461538463,\n      \"unit\": \"months\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"funding-gap-max\",\n      \"value\": 60.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"threshold-crossing-count\",\n      \"value\": 1.0,\n      \"unit\": \"executions\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"hire-start-sensitivity\",\n      \"value\": 310.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 12,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.13.18\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

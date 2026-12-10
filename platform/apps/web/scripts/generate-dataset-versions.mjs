@@ -78,6 +78,15 @@ const s0120v1 = await snapshot(ds0120atlas, p0120atlas, "DS-0120-v1", "2026-09-1
 const s0120v2 = await snapshot(ds0120, p0120, "DS-0120-v2", "2026-11-10T00:00:00Z",
   { start: "2025-09-01T00:00:00Z", end: "2026-11-01T00:00:00Z" },
   [rec("receivables-2026q2", "2026-06-30T00:00:00Z", "2026-11-09T00:00:00Z", "corrected")]);
+// DS-0124 v1: the provider revokes the recorded policy after a completed run (journey: revocation impact).
+// Revocation is a later DataPolicy version with revoked: true. The snapshot keeps the policy it was created under;
+// the catalogue records the later version beside it, with the date this synthetic catalogue learned of it.
+const ds0124 = dataset("DS-0124", "Cedar merchant receivables", "cedar-merchant-services", [AMOUNT, STATUS]);
+const p0124 = policy(ds0124, "LIC-D-0124", 1,
+  terms(["training", "evaluation"], ["aggregate_metrics"], "2026-03-01T00:00:00Z", "2027-12-31T00:00:00Z", "2028-06-30T00:00:00Z"));
+const p0124revoked = DataPolicy.parse({ ...p0124, version: 2, revoked: true, existingArtifactAction: "quarantine" });
+const s0124v1 = await snapshot(ds0124, p0124, "DS-0124-v1", "2026-10-20T00:00:00Z",
+  { start: "2025-10-01T00:00:00Z", end: "2026-10-01T00:00:00Z" }, [rec("merchant-receivables-2026q3", "2026-09-30T00:00:00Z", "2026-10-18T00:00:00Z")]);
 // SnapshotBody requires a parent id and reason together; v2's parent lives in ATLAS, so the lineage edge is recorded
 // beside the body rather than inside it (a body's parent must be resolvable in its own project).
 
@@ -101,6 +110,9 @@ const catalogue = {
     await version("DS-0120@1", ds0120atlas, p0120atlas, s0120v1, { supersededBy: "DS-0120@2" }),
     await version("DS-0120@2", ds0120, p0120, s0120v2,
       { predecessor: { key: "DS-0120@1", snapshotId: "DS-0120-v1", correctionReason: "Treasury reclassified 41 disputed receivables" } }),
+    await version("DS-0124@1", ds0124, p0124, s0124v1, {
+      revocation: { policy: p0124revoked, policyDigest: await pd(p0124revoked), recordedAt: "2026-12-03T00:00:00Z",
+        reason: "Cedar Merchant Services withdrew the evaluation and training permission for this snapshot" } }),
   ],
   // Completed results with the exact binding each recorded (Session 01's DatasetBinding shape).
   results: await Promise.all([
@@ -108,6 +120,7 @@ const catalogue = {
     ["FR-112", "MDL-0012 v0.5 evaluation", "2026-11-24T00:00:00Z", ds0108, s0108v5, p0108, PILOT],
     ["FR-104", "MDL-0012 v0.5 evaluation", "2026-10-02T00:00:00Z", ds0111v1, s0111v1, p0111, PILOT],
     ["FR-117", "MDL-0012 v0.5 evaluation", "2026-10-15T00:00:00Z", ds0120atlas, s0120v1, p0120atlas, PILOT],
+    ["FR-121", "MDL-0012 v0.5 evaluation", "2026-11-12T00:00:00Z", ds0124, s0124v1, p0124, PILOT],
   ].map(async ([id, label, completedAt, ds, snap, pol, project]) => ({
     id, label, completedAt, projectId: project.projectId, use: "evaluation", output: "aggregate_metrics",
     binding: { datasetId: ds.id, snapshotId: snap.body.id, snapshotDigest: snap.snapshotDigest,

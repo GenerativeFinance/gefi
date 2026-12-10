@@ -1,0 +1,403 @@
+{
+  "scope": "public_authored_synthetic_numerical_conformance",
+  "cases": [
+    {
+      "id": "primary-only",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "20",
+        "secondaryUnits": "0",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "1200",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "issuerClosingCashMinor": "250",
+        "secondarySellerProceedsMinor": "0",
+        "postRoundUnits": "120",
+        "investorExitProceedsMinor": "200",
+        "fundingResidualMinor": "0",
+        "issuerGrossPrimaryMinor": "200",
+        "investorAsConvertedOwnership": {
+          "numerator": "1",
+          "denominator": "6"
+        },
+        "investorMoic": {
+          "numerator": "1",
+          "denominator": "1"
+        }
+      },
+      "classPayouts": {
+        "remainingCommon": "1000",
+        "investorPrimary": "200"
+      },
+      "reference": "Accepted primary/secondary fixture; company cash opening+new primary-price-fees; sellers receive transferred units*price, and only primary issuance changes denominator."
+    },
+    {
+      "id": "secondary-only",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "0",
+        "secondaryUnits": "20",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "none",
+          "preferenceMultiplePpm": 0,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "not_applicable"
+        },
+        "exitEquityProceedsMinor": "1200",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "issuerClosingCashMinor": "50",
+        "secondarySellerProceedsMinor": "200",
+        "postRoundUnits": "100",
+        "investorExitProceedsMinor": "240",
+        "issuerGrossPrimaryMinor": "0",
+        "investorAsConvertedOwnership": {
+          "numerator": "1",
+          "denominator": "5"
+        },
+        "investorMoic": {
+          "numerator": "6",
+          "denominator": "5"
+        }
+      },
+      "classPayouts": {
+        "remainingCommon": "960",
+        "investorSecondary": "240"
+      },
+      "reference": "Accepted primary/secondary fixture; company cash opening+new primary-price-fees; sellers receive transferred units*price, and only primary issuance changes denominator."
+    },
+    {
+      "id": "mixed",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "1100",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "issuerClosingCashMinor": "150",
+        "secondarySellerProceedsMinor": "100",
+        "postRoundUnits": "110",
+        "investorExitProceedsMinor": "200",
+        "investorAsConvertedOwnership": {
+          "numerator": "2",
+          "denominator": "11"
+        },
+        "issuerGrossPrimaryMinor": "100",
+        "investorMoic": {
+          "numerator": "1",
+          "denominator": "1"
+        }
+      },
+      "classPayouts": {
+        "remainingCommon": "900",
+        "investorPrimary": "100",
+        "investorSecondary": "100"
+      },
+      "reference": "Accepted primary/secondary fixture; company cash opening+new primary-price-fees; sellers receive transferred units*price, and only primary issuance changes denominator."
+    },
+    {
+      "id": "primary-below-breakpoint",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "20",
+        "secondaryUnits": "0",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "600",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "issuerGrossPrimaryMinor": "200",
+        "issuerClosingCashMinor": "250",
+        "secondarySellerProceedsMinor": "0",
+        "postRoundUnits": "120",
+        "investorExitProceedsMinor": "200"
+      },
+      "classPayouts": {
+        "investorPrimary": "200",
+        "remainingCommon": "400"
+      },
+      "reference": "1x claim200 beats conversion100; residual600-200=400 stays common."
+    },
+    {
+      "id": "mixed-preference-shortfall",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "50",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "issuerClosingCashMinor": "150",
+        "secondarySellerProceedsMinor": "100",
+        "investorExitProceedsMinor": "50",
+        "investorMoic": {
+          "numerator": "1",
+          "denominator": "4"
+        }
+      },
+      "classPayouts": {
+        "investorPrimary": "50",
+        "investorSecondary": "0",
+        "remainingCommon": "0"
+      },
+      "reference": "Only primary has preference100. Available50 is all preferred; purchased secondary common gets zero, unlike treating both checks as preferred."
+    },
+    {
+      "id": "primary-converts",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "20",
+        "secondaryUnits": "0",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "2400",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "investorExitProceedsMinor": "400",
+        "investorMoic": {
+          "numerator": "2",
+          "denominator": "1"
+        }
+      },
+      "classPayouts": {
+        "investorPrimary": "400",
+        "remainingCommon": "2000"
+      },
+      "reference": "Conversion20/120*2400=400 exceeds claim200."
+    },
+    {
+      "id": "separate-fees",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "25",
+        "investorFeesMinor": "5",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "600",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "issuerGrossPrimaryMinor": "100",
+        "secondarySellerProceedsMinor": "100",
+        "issuerClosingCashMinor": "125",
+        "investorExitProceedsMinor": "150",
+        "investorMoic": {
+          "numerator": "30",
+          "denominator": "41"
+        }
+      },
+      "classPayouts": {
+        "investorPrimary": "100",
+        "investorSecondary": "50",
+        "remainingCommon": "450"
+      },
+      "reference": "Company50+100-25=125; seller100 unaffected by investor fee5; investor pays205, receives100 preferred + (600-100)*10/100=150; MOIC150/205."
+    },
+    {
+      "id": "zero-exit",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "10",
+        "secondaryUnits": "10",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "non_participating",
+          "preferenceMultiplePpm": 1000000,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "elect_common"
+        },
+        "exitEquityProceedsMinor": "0",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "investorExitProceedsMinor": "0",
+        "investorMoic": {
+          "numerator": "0",
+          "denominator": "1"
+        }
+      },
+      "classPayouts": {
+        "investorPrimary": "0",
+        "investorSecondary": "0",
+        "remainingCommon": "0"
+      },
+      "reference": "Zero proceeds is resolved zero recovery; preference cannot create cash."
+    },
+    {
+      "id": "secondary-cannot-fund-issuer-gap",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "0",
+        "secondaryUnits": "20",
+        "priceMinorPerUnit": "10",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "51",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "none",
+          "preferenceMultiplePpm": 0,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "not_applicable"
+        },
+        "exitEquityProceedsMinor": "1200",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "computationStatus": "blocked_issuer_funding",
+        "issuerClosingCashMinor": "-1",
+        "issuerFundingGapMinor": "1",
+        "secondarySellerProceedsMinor": "200",
+        "exitWaterfall": null,
+        "investorExitProceedsMinor": null,
+        "investorMoic": null,
+        "investorIrr": null
+      },
+      "classPayouts": null,
+      "reference": "Secondary cheque200 goes to sellers. Company50-51=-1; missing issuer funding blocks return outputs rather than using seller cash."
+    },
+    {
+      "id": "wide-secondary",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "entryDate": "2026-01-01",
+        "exitDate": "2027-01-01",
+        "preRoundCommonUnits": "100",
+        "primaryUnits": "0",
+        "secondaryUnits": "20",
+        "priceMinorPerUnit": "9007199254740993",
+        "issuerOpeningCashMinor": "50",
+        "issuerFeesMinor": "0",
+        "investorFeesMinor": "0",
+        "primaryPreference": {
+          "kind": "none",
+          "preferenceMultiplePpm": 0,
+          "participationCapMultiplePpm": null,
+          "conversionRight": "not_applicable"
+        },
+        "exitEquityProceedsMinor": "180143985094819860",
+        "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      },
+      "expected": {
+        "issuerGrossPrimaryMinor": "0",
+        "secondarySellerProceedsMinor": "180143985094819860",
+        "issuerClosingCashMinor": "50",
+        "postRoundUnits": "100",
+        "investorExitProceedsMinor": "36028797018963972",
+        "investorMoic": {
+          "numerator": "1",
+          "denominator": "5"
+        }
+      },
+      "classPayouts": {
+        "investorSecondary": "36028797018963972",
+        "remainingCommon": "144115188075855888"
+      },
+      "reference": "Price=2^53+1;20*price=180143985094819860 seller cash; secondary20/100 receives one-fifth exit. Decimal strings and exact integers are required."
+    }
+  ]
+}

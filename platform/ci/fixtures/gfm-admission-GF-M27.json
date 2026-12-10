@@ -1,0 +1,517 @@
+{
+  "view": "gfm-admission-bundle-v1",
+  "meaning": "registered_catalogue_experiment_result_not_project_authorization",
+  "experimentId": "GF-M27",
+  "experimentVersion": "v1",
+  "status": "passed",
+  "producer": {
+    "modelDefinitionId": "model-recapitalization-model",
+    "modelVersionId": "recapitalization-1_0_0",
+    "module": "gefi_quant.recapitalization",
+    "path": "services/quant-engine/gefi_quant/recapitalization.py",
+    "version": "recapitalization-1.0.0",
+    "entry": "gefi_quant.recapitalization.recapitalization",
+    "additional": [],
+    "engine": {
+      "id": "gefi_quant-recapitalization",
+      "sha256": "261a1cbe56f352781e25b85072efc2f3ce8f4179f74e247db5e5cee164620694",
+      "mediaType": "text/x-python",
+      "bytes": 5429
+    }
+  },
+  "source": {
+    "revision": "f29f644d426e8b667fbff1ba7a42cc2347c063a1",
+    "digest": "557a3ae6cb935524d2aa56ba8c6f8e291ba753f2f79e764f9fd331493b4d26d8"
+  },
+  "environment": {
+    "digest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "runtime": {
+      "node": "v22.23.5",
+      "pnpm": "10.33.3",
+      "python": "Python 3.13.18",
+      "platform": "linux",
+      "arch": "x64"
+    }
+  },
+  "manifest": {
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic",
+        "projectId": "financial-conformance"
+      },
+      "modelDefinitionId": "model-recapitalization-model",
+      "modelVersionId": "recapitalization-1_0_0",
+      "sourceRevision": "f29f644d426e8b667fbff1ba7a42cc2347c063a1",
+      "sourceDigest": "557a3ae6cb935524d2aa56ba8c6f8e291ba753f2f79e764f9fd331493b4d26d8",
+      "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+      "engine": {
+        "id": "gefi_quant-recapitalization",
+        "sha256": "261a1cbe56f352781e25b85072efc2f3ce8f4179f74e247db5e5cee164620694",
+        "mediaType": "text/x-python",
+        "bytes": 5429
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "GF-M27",
+      "parameters": {
+        "scope": "registered_catalogue_experiment",
+        "experimentId": "GF-M27",
+        "experimentVersion": "v1",
+        "protocolSha256": "6945f138bee982002946f9977386921863ea86eee9786b9dea1f6d6047e346a5",
+        "populationInputSha256": "00292a04c1e5a97130e1abae69a54e90b5f6424f6c31aa637280ebfa337feb26",
+        "population": [
+          "reference-full-refinance",
+          "distribution-capped",
+          "reserve-and-sweep",
+          "insufficient-refinancing",
+          "nonpositive-ebitda",
+          "duplicate-payoff"
+        ],
+        "referencePlanId": "recapitalization-2026-12-04",
+        "producer": {
+          "module": "gefi_quant.recapitalization",
+          "path": "services/quant-engine/gefi_quant/recapitalization.py",
+          "version": "recapitalization-1.0.0",
+          "entry": "gefi_quant.recapitalization.recapitalization",
+          "additional": []
+        },
+        "experimentRunner": {
+          "sha256": "ec8ed86217cdc510781cfb9be98923165a92a1b694ab7ab574c5f73c54ddf16f",
+          "bytes": 29228
+        },
+        "measurement": {
+          "module": "gfm_s03_transactions.py",
+          "sha256": "8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9",
+          "dependencies": [
+            {
+              "module": "gfm_s03_common.py",
+              "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+            }
+          ]
+        }
+      },
+      "policies": [
+        "7d61c752a2e9a81f1195f467a20b3ea85381bec7336cbdea7e30eb0bce96a2f9"
+      ],
+      "ceilings": {
+        "cpuSeconds": 120,
+        "memoryBytes": 1073741824,
+        "wallSeconds": 120,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M27",
+    "version": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 23,
+        "description": "Every hand-derived check of the frozen recapitalization reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "funding-balance-residual-max",
+        "metricId": "funding-balance-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "with S = openingCashMinor + equityInjectionMinor + sum of proposedDebt facility openingPrincipalMinor and M = sum over oldFacilities of (principalMinor + accruedInterestMinor + prepaymentFeeMinor) + transactionFeesMinor from the input, max over executions without errorCode of |sourcesMinor - S|, |payoffMinor - (M - transactionFeesMinor)|, |fundingGapMinor - max(0, M - S)| and |S + fundingGapMinor - M - distributionMinor - retainedCashMinor| (closingResidualMinor is never read); covers the 5 non-error reference cases and every grid point"
+      },
+      {
+        "id": "distribution-excess-count",
+        "metricId": "distribution-excess-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "executions without errorCode where distributionMinor < 0, distributionMinor > requestedDistributionMinor, distributionMinor > max(0, S - M - proposedDebt reserveCashMinor), distributionMinor > 0 while fundingGapMinor > 0, or distributionMinor + unfulfilledDistributionMinor != requestedDistributionMinor (S and M as in funding-balance-residual-max); covers the 5 non-error reference cases and every grid point"
+      },
+      {
+        "id": "repayment-violation-count",
+        "metricId": "repayment-violation-count",
+        "unit": "items",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "one per execution returning output without errorCode whose input oldFacilities ids are not distinct (duplicate payoff), one per execution with fundingGapMinor > 0 whose debtSchedule is not null, and one per debtSchedule facility period with mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor > principalBeforePaymentMinor or closingPrincipalMinor < 0; covers duplicate-payoff (must be rejected), insufficient-refinancing and every execution with a schedule"
+      },
+      {
+        "id": "debt-schedule-residual-max",
+        "metricId": "debt-schedule-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions whose debtSchedule is not null of |first period openingCashMinor - retainedCashMinor|, |sum of first-period facility openingPrincipalMinor - sum of input facility openingPrincipalMinor|, per period |openingCashMinor + operatingCashFlowMinor + sum of facility drawMinor - sum over facilities of (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - closingCashMinor|, |openingCashMinor of period k - closingCashMinor of period k-1|, and per facility period |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| (cashResidualMinor and principalResidualMinor are never read); covers reference-full-refinance, distribution-capped, reserve-and-sweep, nonpositive-ebitda and every grid point"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "requiredArtifactRoles": [
+      "gfm-experiment-report"
+    ],
+    "requiredSuite": false
+  },
+  "criteriaDigest": "cd44131091526c59313c2a6714cdd6279d307982d279cc314d28d41ebd10f307",
+  "attempt": {
+    "id": "GF-M27-attempt-1",
+    "runId": "GF-M27",
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-09T00:20:01.352Z"
+  },
+  "receipt": {
+    "id": "GF-M27-receipt-1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "runId": "GF-M27",
+    "attemptId": "GF-M27-attempt-1",
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
+    "modelVersionId": "recapitalization-1_0_0",
+    "artifact": {
+      "id": "gfm-experiment-GF-M27",
+      "sha256": "f06dac1c671c5893e68dce9ec6d29896150f4c663b4b87c4b65b9ae77ea6d871",
+      "mediaType": "application/json",
+      "bytes": 7443
+    },
+    "createdAt": "2026-12-09T00:20:09.465Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M27-result-1",
+    "experimentId": "GF-M27",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic",
+      "projectId": "financial-conformance"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "GF-M27",
+      "status": "passed",
+      "sourceRevision": "f29f644d426e8b667fbff1ba7a42cc2347c063a1"
+    },
+    "attemptId": "GF-M27-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "9a63f68ca4ce8f0c0fc5a7ddebf9b88c494a31be426c1db76ef4acae75ad447c",
+    "criteriaDigest": "cd44131091526c59313c2a6714cdd6279d307982d279cc314d28d41ebd10f307",
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 23,
+        "unit": "checks",
+        "denominator": 23,
+        "interval": null
+      },
+      {
+        "id": "funding-balance-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "distribution-excess-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "repayment-violation-count",
+        "value": 0,
+        "unit": "items",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "debt-schedule-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 7,
+        "interval": null
+      },
+      {
+        "id": "after-financing-cost",
+        "value": 20,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "rate-shock-cost-sensitivity",
+        "value": 20,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "minimum-cash-interest-coverage",
+        "value": 1.25,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "covenant-headroom-reference",
+        "value": 0.1,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "rate-shock-cash-headroom",
+        "value": 15,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "refinancing-concentration",
+        "value": 1,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 9,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "receiptId": "GF-M27-receipt-1"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-09T00:20:01.352Z",
+    "completedAt": "2026-12-09T00:20:09.465Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ]
+  },
+  "publication": {
+    "schemaVersion": "gefi.domain.v1",
+    "experimentId": "GF-M27",
+    "experimentVersion": "v1",
+    "attemptId": "GF-M27-attempt-1",
+    "status": "passed",
+    "sourceRevision": "f29f644d426e8b667fbff1ba7a42cc2347c063a1",
+    "manifestId": "eacc959a5e4a28049d26bf5037f827fa187cbab7b0af67e6e8bbc1ef3cf87981",
+    "parentAttemptId": null,
+    "environmentDigest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+    "dataVersions": [],
+    "configurationDigest": "9a63f68ca4ce8f0c0fc5a7ddebf9b88c494a31be426c1db76ef4acae75ad447c",
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 23,
+        "description": "Every hand-derived check of the frozen recapitalization reference study matches (count registered when the study was frozen)"
+      },
+      {
+        "id": "funding-balance-residual-max",
+        "metricId": "funding-balance-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "with S = openingCashMinor + equityInjectionMinor + sum of proposedDebt facility openingPrincipalMinor and M = sum over oldFacilities of (principalMinor + accruedInterestMinor + prepaymentFeeMinor) + transactionFeesMinor from the input, max over executions without errorCode of |sourcesMinor - S|, |payoffMinor - (M - transactionFeesMinor)|, |fundingGapMinor - max(0, M - S)| and |S + fundingGapMinor - M - distributionMinor - retainedCashMinor| (closingResidualMinor is never read); covers the 5 non-error reference cases and every grid point"
+      },
+      {
+        "id": "distribution-excess-count",
+        "metricId": "distribution-excess-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "executions without errorCode where distributionMinor < 0, distributionMinor > requestedDistributionMinor, distributionMinor > max(0, S - M - proposedDebt reserveCashMinor), distributionMinor > 0 while fundingGapMinor > 0, or distributionMinor + unfulfilledDistributionMinor != requestedDistributionMinor (S and M as in funding-balance-residual-max); covers the 5 non-error reference cases and every grid point"
+      },
+      {
+        "id": "repayment-violation-count",
+        "metricId": "repayment-violation-count",
+        "unit": "items",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "one per execution returning output without errorCode whose input oldFacilities ids are not distinct (duplicate payoff), one per execution with fundingGapMinor > 0 whose debtSchedule is not null, and one per debtSchedule facility period with mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor > principalBeforePaymentMinor or closingPrincipalMinor < 0; covers duplicate-payoff (must be rejected), insufficient-refinancing and every execution with a schedule"
+      },
+      {
+        "id": "debt-schedule-residual-max",
+        "metricId": "debt-schedule-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "max over executions whose debtSchedule is not null of |first period openingCashMinor - retainedCashMinor|, |sum of first-period facility openingPrincipalMinor - sum of input facility openingPrincipalMinor|, per period |openingCashMinor + operatingCashFlowMinor + sum of facility drawMinor - sum over facilities of (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - closingCashMinor|, |openingCashMinor of period k - closingCashMinor of period k-1|, and per facility period |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| (cashResidualMinor and principalResidualMinor are never read); covers reference-full-refinance, distribution-capped, reserve-and-sweep, nonpositive-ebitda and every grid point"
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 23,
+        "unit": "checks",
+        "denominator": 23,
+        "interval": null
+      },
+      {
+        "id": "funding-balance-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "distribution-excess-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 8,
+        "interval": null
+      },
+      {
+        "id": "repayment-violation-count",
+        "value": 0,
+        "unit": "items",
+        "denominator": 9,
+        "interval": null
+      },
+      {
+        "id": "debt-schedule-residual-max",
+        "value": 0,
+        "unit": "USD minor units",
+        "denominator": 7,
+        "interval": null
+      },
+      {
+        "id": "after-financing-cost",
+        "value": 20,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "rate-shock-cost-sensitivity",
+        "value": 20,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "minimum-cash-interest-coverage",
+        "value": 1.25,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "covenant-headroom-reference",
+        "value": 0.1,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "rate-shock-cash-headroom",
+        "value": 15,
+        "unit": "USD minor units",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "refinancing-concentration",
+        "value": 1,
+        "unit": "ratio",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0,
+        "unit": "executions",
+        "denominator": 9,
+        "interval": null
+      }
+    ],
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+      "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+      "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+      "Passing invariants is not evidence of predictive accuracy or investment utility."
+    ],
+    "artifacts": [
+      {
+        "role": "gfm-experiment-report",
+        "sha256": "f06dac1c671c5893e68dce9ec6d29896150f4c663b4b87c4b65b9ae77ea6d871"
+      }
+    ]
+  },
+  "report": {
+    "file": "gfm-experiment-GF-M27.json",
+    "sha256": "f06dac1c671c5893e68dce9ec6d29896150f4c663b4b87c4b65b9ae77ea6d871",
+    "bytes": 7443,
+    "mediaType": "application/json",
+    "content": "{\n  \"experimentId\": \"GF-M27\",\n  \"experimentVersion\": \"v1\",\n  \"issue\": 140,\n  \"modelDefinitionId\": \"model-recapitalization-model\",\n  \"protocolSha256\": \"6945f138bee982002946f9977386921863ea86eee9786b9dea1f6d6047e346a5\",\n  \"population\": {\n    \"study\": \"recapitalization-2026-12-04\",\n    \"inputSha256\": \"00292a04c1e5a97130e1abae69a54e90b5f6424f6c31aa637280ebfa337feb26\",\n    \"referenceCases\": 6,\n    \"modelExecutions\": 9\n  },\n  \"baseline\": {\n    \"kind\": \"independent hand derivation\",\n    \"source\": \"reference text and checks of recapitalization-2026-12-04-inputs.json, written before the engine was run on them\"\n  },\n  \"criteria\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"metricId\": \"reference-check-agreement\",\n      \"unit\": \"checks\",\n      \"operator\": \"eq\",\n      \"threshold\": 23,\n      \"description\": \"Every hand-derived check of the frozen recapitalization reference study matches (count registered when the study was frozen)\"\n    },\n    {\n      \"id\": \"funding-balance-residual-max\",\n      \"metricId\": \"funding-balance-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"with S = openingCashMinor + equityInjectionMinor + sum of proposedDebt facility openingPrincipalMinor and M = sum over oldFacilities of (principalMinor + accruedInterestMinor + prepaymentFeeMinor) + transactionFeesMinor from the input, max over executions without errorCode of |sourcesMinor - S|, |payoffMinor - (M - transactionFeesMinor)|, |fundingGapMinor - max(0, M - S)| and |S + fundingGapMinor - M - distributionMinor - retainedCashMinor| (closingResidualMinor is never read); covers the 5 non-error reference cases and every grid point\"\n    },\n    {\n      \"id\": \"distribution-excess-count\",\n      \"metricId\": \"distribution-excess-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"executions without errorCode where distributionMinor < 0, distributionMinor > requestedDistributionMinor, distributionMinor > max(0, S - M - proposedDebt reserveCashMinor), distributionMinor > 0 while fundingGapMinor > 0, or distributionMinor + unfulfilledDistributionMinor != requestedDistributionMinor (S and M as in funding-balance-residual-max); covers the 5 non-error reference cases and every grid point\"\n    },\n    {\n      \"id\": \"repayment-violation-count\",\n      \"metricId\": \"repayment-violation-count\",\n      \"unit\": \"items\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"one per execution returning output without errorCode whose input oldFacilities ids are not distinct (duplicate payoff), one per execution with fundingGapMinor > 0 whose debtSchedule is not null, and one per debtSchedule facility period with mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor > principalBeforePaymentMinor or closingPrincipalMinor < 0; covers duplicate-payoff (must be rejected), insufficient-refinancing and every execution with a schedule\"\n    },\n    {\n      \"id\": \"debt-schedule-residual-max\",\n      \"metricId\": \"debt-schedule-residual-max\",\n      \"unit\": \"USD minor units\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"max over executions whose debtSchedule is not null of |first period openingCashMinor - retainedCashMinor|, |sum of first-period facility openingPrincipalMinor - sum of input facility openingPrincipalMinor|, per period |openingCashMinor + operatingCashFlowMinor + sum of facility drawMinor - sum over facilities of (feesPaidMinor + interestPaidMinor + mandatoryPrincipalPaidMinor + sweepPrincipalPaidMinor) - closingCashMinor|, |openingCashMinor of period k - closingCashMinor of period k-1|, and per facility period |openingPrincipalMinor + drawMinor - mandatoryPrincipalPaidMinor - sweepPrincipalPaidMinor - closingPrincipalMinor| (cashResidualMinor and principalResidualMinor are never read); covers reference-full-refinance, distribution-capped, reserve-and-sweep, nonpositive-ebitda and every grid point\"\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"metricId\": \"reexecution-mismatch-count\",\n      \"unit\": \"executions\",\n      \"operator\": \"eq\",\n      \"threshold\": 0,\n      \"description\": \"A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged\"\n    }\n  ],\n  \"criterionOutcomes\": {\n    \"reference-check-agreement\": \"passed\",\n    \"funding-balance-residual-max\": \"passed\",\n    \"distribution-excess-count\": \"passed\",\n    \"repayment-violation-count\": \"passed\",\n    \"debt-schedule-residual-max\": \"passed\",\n    \"reexecution-mismatch-count\": \"passed\"\n  },\n  \"measurement\": {\n    \"module\": \"gfm_s03_transactions.py\",\n    \"sha256\": \"8766aea2164421d055b43ac744cb918e1967dfb276d6242dab368a38e9e00cb9\",\n    \"dependencies\": [\n      {\n        \"module\": \"gfm_s03_common.py\",\n        \"sha256\": \"3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56\"\n      }\n    ]\n  },\n  \"metrics\": [\n    {\n      \"id\": \"reference-check-agreement\",\n      \"value\": 23.0,\n      \"unit\": \"checks\",\n      \"denominator\": 23,\n      \"interval\": null\n    },\n    {\n      \"id\": \"funding-balance-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 8,\n      \"interval\": null\n    },\n    {\n      \"id\": \"distribution-excess-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 8,\n      \"interval\": null\n    },\n    {\n      \"id\": \"repayment-violation-count\",\n      \"value\": 0.0,\n      \"unit\": \"items\",\n      \"denominator\": 9,\n      \"interval\": null\n    },\n    {\n      \"id\": \"debt-schedule-residual-max\",\n      \"value\": 0.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": 7,\n      \"interval\": null\n    },\n    {\n      \"id\": \"after-financing-cost\",\n      \"value\": 20.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"rate-shock-cost-sensitivity\",\n      \"value\": 20.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"minimum-cash-interest-coverage\",\n      \"value\": 1.25,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"covenant-headroom-reference\",\n      \"value\": 0.1,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"rate-shock-cash-headroom\",\n      \"value\": 15.0,\n      \"unit\": \"USD minor units\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"refinancing-concentration\",\n      \"value\": 1.0,\n      \"unit\": \"ratio\",\n      \"denominator\": null,\n      \"interval\": null\n    },\n    {\n      \"id\": \"reexecution-mismatch-count\",\n      \"value\": 0.0,\n      \"unit\": \"executions\",\n      \"denominator\": 9,\n      \"interval\": null\n    }\n  ],\n  \"unavailableMetrics\": {},\n  \"status\": \"passed\",\n  \"computation\": \"passed\",\n  \"proof\": \"not_run\",\n  \"proofScope\": \"unsupported_complete_workload\",\n  \"privacy\": \"not_run\",\n  \"environment\": {\n    \"python\": \"3.13.18\",\n    \"implementation\": \"CPython\"\n  },\n  \"limitations\": [\n    \"Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.\",\n    \"Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.\",\n    \"Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.\",\n    \"Passing invariants is not evidence of predictive accuracy or investment utility.\"\n  ]\n}\n"
+  },
+  "coverage": {
+    "evidenceState": "experiment_passed",
+    "availability": {
+      "catalogue": "planned",
+      "catalogueExperimentStatus": "not_run",
+      "effective": "unavailable",
+      "reason": "model_not_activated"
+    },
+    "admittedVersion": {
+      "status": "not_admitted",
+      "reason": "requires_registry_model_version_activation"
+    }
+  }
+}

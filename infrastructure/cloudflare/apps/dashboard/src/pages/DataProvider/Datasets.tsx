@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { REFERENCE_BUDGET_NOTICE } from "../../assurance.js";
+import { PRIVACY_ACCOUNTING_NOTICE } from "../../assurance.js";
 import { useApi } from "../../hooks/useApi.js";
 import { stubClient } from "../../api/stub-client.js";
 import { JurisdictionBadge } from "@gefi/ui/primitives/JurisdictionBadge.js";
@@ -29,8 +29,8 @@ export default function DataProviderDatasets(): React.ReactElement {
       <div className="page-header">
         <div className="page-header__eyebrow">Data Provider</div>
         <h1 className="page-header__title">Dataset Registry</h1>
-        <p className="page-header__sub">Register and manage your datasets. Schema validation is enforced at registration time.</p>
-        <p className="page-header__sub">{REFERENCE_BUDGET_NOTICE}</p>
+        <p className="page-header__sub">Browse example datasets from the reference fixture.</p>
+        <p className="page-header__sub">{PRIVACY_ACCOUNTING_NOTICE}</p>
       </div>
 
       <div style={{ display:"flex", justifyContent:"flex-end", marginBottom:"var(--space-5)" }}>
@@ -67,9 +67,8 @@ export default function DataProviderDatasets(): React.ReactElement {
                     <JurisdictionBadge region={d.jurisdiction} />
                   </div>
                   <div style={{ fontFamily:"var(--font-mono)", fontSize:"var(--font-size-xs)", color:"var(--color-muted)", marginBottom:"var(--space-3)" }}>{d.schema}</div>
-                  <div style={{ display:"grid", gridTemplateColumns:"repeat(3, auto)", gap:"var(--space-6)" }}>
+                  <div style={{ display:"grid", gridTemplateColumns:"repeat(2, auto)", gap:"var(--space-6)" }}>
                     <div><div style={{ fontSize:"var(--font-size-xs)", color:"var(--color-muted)" }}>Rows</div><div className="num" style={{ fontWeight:600 }}>{d.rowCount.toLocaleString()}</div></div>
-                    <div><div style={{ fontSize:"var(--font-size-xs)", color:"var(--color-muted)" }}>ε Used</div><div className="num" style={{ fontWeight:600 }}>{d.privacyBudgetUsed.toFixed(1)} / {d.privacyBudgetMax}</div></div>
                     <div><div style={{ fontSize:"var(--font-size-xs)", color:"var(--color-muted)" }}>Registered</div><div className="num" style={{ fontWeight:600 }}>{d.registeredAt.slice(0,10)}</div></div>
                   </div>
                 </div>

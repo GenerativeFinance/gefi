@@ -1,0 +1,49 @@
+{
+  "studyId": "gfm58-frozen-pairs-financing-v1",
+  "modelId": "GF-M58",
+  "classification": "synthetic_paper_only",
+  "currency": "USD",
+  "firstCloseUtc": "2026-01-01T21:00:00+00:00",
+  "formationBars": 8,
+  "evaluationBars": 12,
+  "capitalPerPairUsd": 500,
+  "relatedFormationResiduals": [1, -1, -1, 1, 1, -1, -1, 1],
+  "relatedFormationX": [80, 81, 82, 83, 84, 85, 86, 87],
+  "relatedEvaluationX": [88, 89, 90, 91, 90, 89, 91, 92, 93, 94, 93, 95],
+  "population": [
+    {"id": "reversion-a", "kind": "related", "slope": "5/4", "intercept": 8, "residuals": [0, 3, 4, 3, 1, 0, 0, -3, -4, -1, 0, 0]},
+    {"id": "reversion-b", "kind": "related", "slope": "3/2", "intercept": 12, "residuals": [0, -3, -4, -2, 0, 0, 3, 4, 2, 0, 0, 0]},
+    {"id": "reversion-c", "kind": "related", "slope": "3/4", "intercept": 30, "residuals": [0, 3, 2, 0, 0, 0, -3, -2, 0, 0, 0, 0]},
+    {"id": "structural-break", "kind": "related", "slope": "5/4", "intercept": 8, "residuals": [0, 3, 4, 8, 12, 15, 18, 20, 22, 26, 28, 30]},
+    {"id": "unrelated-a", "kind": "independent_walks", "xSeed": 444, "ySeed": 551},
+    {"id": "unrelated-b", "kind": "independent_walks", "xSeed": 829, "ySeed": 301},
+    {"id": "delayed-fill", "kind": "matched_stress", "parent": "reversion-a", "delayBars": 3},
+    {"id": "borrow-recall", "kind": "matched_stress", "parent": "reversion-a", "recall": {"leg": "y", "evaluationBar": 4}}
+  ],
+  "walkConstruction": {"xStart": 80, "yStart": 110, "incrementsInclusive": [-4, 4]},
+  "fit": "Freeze intercept, slope and sample residual scale once from formation OLS (n-2 denominator). Use current close only for the decision z-score. No selection or refitting after formation.",
+  "fill": {"delayBars": 1, "entryZ": 2, "exitZ": 0.5, "stopZ": 5, "grossCapUsd": 500},
+  "costs": {
+    "feeRate": "0.0006",
+    "slippageRate": "0.0004",
+    "borrowRate": {"y": "0.0012", "x": "0.0007"},
+    "fundingRate": {"y": "0.0003", "x": "0.0004"}
+  },
+  "comparator": "Uninvested paper cash at zero interest over identical dates and USD 500 capital per pair.",
+  "clock": "One synthetic UTC close per calendar day. Decisions use only closes through that timestamp; scheduled fills use the configured positive delay. Rate and borrow observations apply at their effective close. Carry uses the opening mark with recognition at the next close. Force close at the last evaluation close. No replacement signal after a financing refusal or recall.",
+  "metrics": {
+    "effect": "Mean pair-level net P&L versus idle USD cash divided by fixed USD 500 capital, over the first six cases only.",
+    "uncertainty": "95% nearest-rank percentile interval over 4096 whole-case bootstrap resamples with replacement and seed 170. The fixed synthetic case population is illustrative; the interval has no market coverage claim.",
+    "positionTime": "Closed financed intervals divided by the 11 intervals between held-out closes, with count and duration retained.",
+    "turnover": "Sum of absolute marked leg notionals at entries and exits, in USD, also divided by USD 500.",
+    "allInCost": "Fees plus slippage plus long-leg funding plus short-leg borrow, in USD.",
+    "drawdown": "Maximum peak-to-trough decrease in net marked cumulative P&L, including zero pre-trade equity, in USD.",
+    "stress": "Matched stresses are shown separately, with net P&L differences versus the parent. Unrelated tapes remain in the six-case population even when they generate no trade."
+  },
+  "thresholds": {
+    "absoluteReconciliationUsd": 1e-10,
+    "minimumEffectOverCash": 0,
+    "inference": "Pass only when the whole-case interval lower bound is strictly above zero; fail when upper bound is strictly below zero; otherwise inconclusive. The synthetic result leaves the registered empirical experiment unchanged.",
+    "coverage": "All eight cases retained. Structural break must exercise a stop; matched delay must exercise a later first fill after the same first decision; matched recall must close one entered trade early on the declared short-leg availability timestamp. All schedule, clock, and independent ledger reconciliation checks must pass."
+  }
+}

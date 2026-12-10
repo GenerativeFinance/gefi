@@ -1,0 +1,722 @@
+[
+  {
+    "comparisons": [
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "grossPnl",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "rebalanceTurnover",
+        "observed": 0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "terminalTurnover",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "transactionCost",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "borrowCost",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "fundingCost",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "netPnl",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/20",
+        "field": "grossPnl",
+        "observed": 0.05,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1",
+        "field": "rebalanceTurnover",
+        "observed": 1.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "terminalTurnover",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/100",
+        "field": "transactionCost",
+        "observed": 0.01,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/1000",
+        "field": "borrowCost",
+        "observed": 0.001,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "fundingCost",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "39/1000",
+        "field": "netPnl",
+        "observed": 0.039,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/20",
+        "field": "grossPnl",
+        "observed": 0.05,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "3/20",
+        "field": "rebalanceTurnover",
+        "observed": 0.15000000000000002,
+        "observedMinusExpected": 2.7755575615628914e-17,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "23/20",
+        "field": "terminalTurnover",
+        "observed": 1.15,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "13/1000",
+        "field": "transactionCost",
+        "observed": 0.012999999999999998,
+        "observedMinusExpected": -1.734723475976807e-18,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/1000",
+        "field": "borrowCost",
+        "observed": 0.001,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "fundingCost",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "9/250",
+        "field": "netPnl",
+        "observed": 0.036000000000000004,
+        "observedMinusExpected": 6.938893903907228e-18,
+        "passed": true,
+        "row": 2
+      }
+    ],
+    "fundingPerBar": "0",
+    "inputs": {
+      "borrow": 0.002,
+      "borrow_available": {
+        "a": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "c": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "cost": 0.01,
+      "delay": 1,
+      "delist": {
+        "a": null,
+        "b": null,
+        "c": null
+      },
+      "end": 5,
+      "fits": {
+        "a": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "residualStd": 1.0
+        },
+        "b": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "residualStd": 1.0
+        },
+        "c": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "residualStd": 1.0
+        }
+      },
+      "market": [
+        null,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_beta": 10.0,
+      "max_weight": 1.0,
+      "rets": {
+        "a": [
+          null,
+          0.2,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "b": [
+          null,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "c": [
+          null,
+          -0.2,
+          -0.2,
+          0.2,
+          0.2
+        ]
+      },
+      "start": 1,
+      "threshold": 0.0,
+      "window": 1
+    },
+    "observedRows": [
+      {
+        "betaExposure": 0,
+        "borrowCost": 0.0,
+        "closingExposuresBeforeUnwind": {},
+        "decisionBar": null,
+        "delistedIds": [],
+        "fillBar": 1,
+        "fundingCost": 0.0,
+        "grossExposure": 0,
+        "grossPnl": 0.0,
+        "netExposure": 0,
+        "netPnl": 0.0,
+        "reason": "awaiting_delayed_signal",
+        "rebalanceTurnover": 0,
+        "returnEndBar": 2,
+        "terminalTurnover": 0.0,
+        "transactionCost": 0.0,
+        "turnover": 0.0,
+        "unavailableBorrowIds": [],
+        "unavailablePriceIds": [],
+        "weights": {}
+      },
+      {
+        "betaExposure": 0.0,
+        "borrowCost": 0.001,
+        "closingExposuresBeforeUnwind": {
+          "a": -0.55,
+          "c": 0.6
+        },
+        "decisionBar": 1,
+        "delistedIds": [],
+        "fillBar": 2,
+        "fundingCost": 0.0,
+        "grossExposure": 1.0,
+        "grossPnl": 0.05,
+        "netExposure": 0.0,
+        "netPnl": 0.039,
+        "reason": null,
+        "rebalanceTurnover": 1.0,
+        "returnEndBar": 3,
+        "terminalTurnover": 0.0,
+        "transactionCost": 0.01,
+        "turnover": 1.0,
+        "unavailableBorrowIds": [],
+        "unavailablePriceIds": [],
+        "weights": {
+          "a": -0.5,
+          "c": 0.5
+        }
+      },
+      {
+        "betaExposure": 0.0,
+        "borrowCost": 0.001,
+        "closingExposuresBeforeUnwind": {
+          "a": -0.55,
+          "c": 0.6
+        },
+        "decisionBar": 2,
+        "delistedIds": [],
+        "fillBar": 3,
+        "fundingCost": 0.0,
+        "grossExposure": 1.0,
+        "grossPnl": 0.05,
+        "netExposure": 0.0,
+        "netPnl": 0.036000000000000004,
+        "reason": null,
+        "rebalanceTurnover": 0.15000000000000002,
+        "returnEndBar": 4,
+        "terminalTurnover": 1.15,
+        "transactionCost": 0.012999999999999998,
+        "turnover": 1.2999999999999998,
+        "unavailableBorrowIds": [],
+        "unavailablePriceIds": [],
+        "weights": {
+          "a": -0.5,
+          "c": 0.5
+        }
+      }
+    ]
+  },
+  {
+    "comparisons": [
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "grossPnl",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "rebalanceTurnover",
+        "observed": 0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "terminalTurnover",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "transactionCost",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "borrowCost",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "fundingCost",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "netPnl",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 0
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/20",
+        "field": "grossPnl",
+        "observed": 0.05,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1",
+        "field": "rebalanceTurnover",
+        "observed": 1.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "0",
+        "field": "terminalTurnover",
+        "observed": 0.0,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/100",
+        "field": "transactionCost",
+        "observed": 0.01,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/1000",
+        "field": "borrowCost",
+        "observed": 0.001,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/500",
+        "field": "fundingCost",
+        "observed": 0.002,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "37/1000",
+        "field": "netPnl",
+        "observed": 0.037,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 1
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/20",
+        "field": "grossPnl",
+        "observed": 0.05,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "3/20",
+        "field": "rebalanceTurnover",
+        "observed": 0.15000000000000002,
+        "observedMinusExpected": 2.7755575615628914e-17,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "23/20",
+        "field": "terminalTurnover",
+        "observed": 1.15,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "13/1000",
+        "field": "transactionCost",
+        "observed": 0.012999999999999998,
+        "observedMinusExpected": -1.734723475976807e-18,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/1000",
+        "field": "borrowCost",
+        "observed": 0.001,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "1/500",
+        "field": "fundingCost",
+        "observed": 0.002,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 2
+      },
+      {
+        "absoluteTolerance": 1e-14,
+        "expectedRational": "17/500",
+        "field": "netPnl",
+        "observed": 0.034,
+        "observedMinusExpected": 0.0,
+        "passed": true,
+        "row": 2
+      }
+    ],
+    "fundingPerBar": "1/250",
+    "inputs": {
+      "borrow": 0.002,
+      "borrow_available": {
+        "a": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "b": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "c": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      },
+      "cost": 0.01,
+      "delay": 1,
+      "delist": {
+        "a": null,
+        "b": null,
+        "c": null
+      },
+      "end": 5,
+      "fits": {
+        "a": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "residualStd": 1.0
+        },
+        "b": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "residualStd": 1.0
+        },
+        "c": {
+          "alpha": 0.0,
+          "beta": 0.0,
+          "residualStd": 1.0
+        }
+      },
+      "market": [
+        null,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "max_beta": 10.0,
+      "max_weight": 1.0,
+      "rets": {
+        "a": [
+          null,
+          0.2,
+          0.2,
+          0.1,
+          0.1
+        ],
+        "b": [
+          null,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "c": [
+          null,
+          -0.2,
+          -0.2,
+          0.2,
+          0.2
+        ]
+      },
+      "start": 1,
+      "threshold": 0.0,
+      "window": 1
+    },
+    "observedRows": [
+      {
+        "betaExposure": 0,
+        "borrowCost": 0.0,
+        "closingExposuresBeforeUnwind": {},
+        "decisionBar": null,
+        "delistedIds": [],
+        "fillBar": 1,
+        "fundingCost": 0.0,
+        "grossExposure": 0,
+        "grossPnl": 0.0,
+        "netExposure": 0,
+        "netPnl": 0.0,
+        "reason": "awaiting_delayed_signal",
+        "rebalanceTurnover": 0,
+        "returnEndBar": 2,
+        "terminalTurnover": 0.0,
+        "transactionCost": 0.0,
+        "turnover": 0.0,
+        "unavailableBorrowIds": [],
+        "unavailablePriceIds": [],
+        "weights": {}
+      },
+      {
+        "betaExposure": 0.0,
+        "borrowCost": 0.001,
+        "closingExposuresBeforeUnwind": {
+          "a": -0.55,
+          "c": 0.6
+        },
+        "decisionBar": 1,
+        "delistedIds": [],
+        "fillBar": 2,
+        "fundingCost": 0.002,
+        "grossExposure": 1.0,
+        "grossPnl": 0.05,
+        "netExposure": 0.0,
+        "netPnl": 0.037,
+        "reason": null,
+        "rebalanceTurnover": 1.0,
+        "returnEndBar": 3,
+        "terminalTurnover": 0.0,
+        "transactionCost": 0.01,
+        "turnover": 1.0,
+        "unavailableBorrowIds": [],
+        "unavailablePriceIds": [],
+        "weights": {
+          "a": -0.5,
+          "c": 0.5
+        }
+      },
+      {
+        "betaExposure": 0.0,
+        "borrowCost": 0.001,
+        "closingExposuresBeforeUnwind": {
+          "a": -0.55,
+          "c": 0.6
+        },
+        "decisionBar": 2,
+        "delistedIds": [],
+        "fillBar": 3,
+        "fundingCost": 0.002,
+        "grossExposure": 1.0,
+        "grossPnl": 0.05,
+        "netExposure": 0.0,
+        "netPnl": 0.034,
+        "reason": null,
+        "rebalanceTurnover": 0.15000000000000002,
+        "returnEndBar": 4,
+        "terminalTurnover": 1.15,
+        "transactionCost": 0.012999999999999998,
+        "turnover": 1.2999999999999998,
+        "unavailableBorrowIds": [],
+        "unavailablePriceIds": [],
+        "weights": {
+          "a": -0.5,
+          "c": 0.5
+        }
+      }
+    ]
+  }
+]

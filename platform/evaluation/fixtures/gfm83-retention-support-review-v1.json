@@ -1,0 +1,78 @@
+{
+  "scope": "Independently hand-derived synthetic account-count cohorts, with no balance forecasts or empirical claims.",
+  "informationCutoff": "2026-10-07",
+  "horizonColumns": ["day", "atRisk", "status", "survival", "greenwoodSum", "variance", "uncertaintyStatus"],
+  "removalColumns": ["day", "atRisk", "customerClosures", "internalMigrations", "administrativeCensors", "totalRemovals", "remainingAfterDay"],
+  "cases": [
+    {
+      "id": "tied-events-and-censors",
+      "horizons": [1, 2, 3, 4, 6, 7],
+      "accounts": [
+        {"id": "a", "segment": "retail", "openDate": "2026-10-01", "exit": {"date": "2026-10-03", "kind": "customer_closure"}},
+        {"id": "b", "segment": "retail", "openDate": "2026-10-01", "exit": {"date": "2026-10-03", "kind": "internal_migration"}},
+        {"id": "c", "segment": "retail", "openDate": "2026-10-05", "exit": null},
+        {"id": "d", "segment": "retail", "openDate": "2026-10-01", "exit": {"date": "2026-10-05", "kind": "customer_closure"}},
+        {"id": "e", "segment": "retail", "openDate": "2026-10-03", "exit": null},
+        {"id": "f", "segment": "retail", "openDate": "2026-10-01", "exit": null}
+      ],
+      "removals": [[2, 6, 1, 1, 1, 3, 3], [4, 3, 1, 0, 1, 2, 1], [6, 1, 0, 0, 1, 1, 0]],
+      "customerRetention": [
+        [1, 6, "estimated", "1/1", "0/1", "0/1", "no_events_plugin_zero_not_certainty"],
+        [2, 6, "estimated", "5/6", "1/30", "5/216", "greenwood_plugin_unvalidated_censoring"],
+        [3, 3, "estimated", "5/6", "1/30", "5/216", "greenwood_plugin_unvalidated_censoring"],
+        [4, 3, "estimated", "5/9", "1/5", "5/81", "greenwood_plugin_unvalidated_censoring"],
+        [6, 1, "estimated", "5/9", "1/5", "5/81", "greenwood_plugin_unvalidated_censoring"],
+        [7, 0, "beyond_follow_up", "5/9", "1/5", "5/81", "greenwood_plugin_unvalidated_censoring"]
+      ],
+      "migrationAsExitSensitivity": [
+        [1, 6, "estimated", "1/1", "0/1", "0/1", "no_events_plugin_zero_not_certainty"],
+        [2, 6, "estimated", "2/3", "1/12", "1/27", "greenwood_plugin_unvalidated_censoring"],
+        [3, 3, "estimated", "2/3", "1/12", "1/27", "greenwood_plugin_unvalidated_censoring"],
+        [4, 3, "estimated", "4/9", "1/4", "4/81", "greenwood_plugin_unvalidated_censoring"],
+        [6, 1, "estimated", "4/9", "1/4", "4/81", "greenwood_plugin_unvalidated_censoring"],
+        [7, 0, "beyond_follow_up", "4/9", "1/4", "4/81", "greenwood_plugin_unvalidated_censoring"]
+      ]
+    },
+    {
+      "id": "remaining-accounts-all-close",
+      "horizons": [1, 2, 3, 4],
+      "accounts": [
+        {"id": "a", "segment": "retail", "openDate": "2026-10-01", "exit": {"date": "2026-10-02", "kind": "customer_closure"}},
+        {"id": "b", "segment": "retail", "openDate": "2026-10-01", "exit": {"date": "2026-10-04", "kind": "customer_closure"}},
+        {"id": "c", "segment": "retail", "openDate": "2026-10-01", "exit": {"date": "2026-10-04", "kind": "customer_closure"}}
+      ],
+      "removals": [[1, 3, 1, 0, 0, 1, 2], [3, 2, 2, 0, 0, 2, 0]],
+      "customerRetention": [
+        [1, 3, "estimated", "2/3", "1/6", "2/27", "greenwood_plugin_unvalidated_censoring"],
+        [2, 2, "estimated", "2/3", "1/6", "2/27", "greenwood_plugin_unvalidated_censoring"],
+        [3, 2, "estimated", "0/1", null, null, "unavailable_all_at_risk_events"],
+        [4, 0, "beyond_follow_up", "0/1", null, null, "unavailable_all_at_risk_events"]
+      ],
+      "migrationAsExitSensitivity": [
+        [1, 3, "estimated", "2/3", "1/6", "2/27", "greenwood_plugin_unvalidated_censoring"],
+        [2, 2, "estimated", "2/3", "1/6", "2/27", "greenwood_plugin_unvalidated_censoring"],
+        [3, 2, "estimated", "0/1", null, null, "unavailable_all_at_risk_events"],
+        [4, 0, "beyond_follow_up", "0/1", null, null, "unavailable_all_at_risk_events"]
+      ]
+    },
+    {
+      "id": "all-migrate-at-the-same-age",
+      "horizons": [1, 2, 3],
+      "accounts": [
+        {"id": "a", "segment": "retail", "openDate": "2026-10-01", "exit": {"date": "2026-10-03", "kind": "internal_migration"}},
+        {"id": "b", "segment": "retail", "openDate": "2026-10-01", "exit": {"date": "2026-10-03", "kind": "internal_migration"}}
+      ],
+      "removals": [[2, 2, 0, 2, 0, 2, 0]],
+      "customerRetention": [
+        [1, 2, "estimated", "1/1", "0/1", "0/1", "no_events_plugin_zero_not_certainty"],
+        [2, 2, "estimated", "1/1", "0/1", "0/1", "no_events_plugin_zero_not_certainty"],
+        [3, 0, "beyond_follow_up", "1/1", "0/1", "0/1", "no_events_plugin_zero_not_certainty"]
+      ],
+      "migrationAsExitSensitivity": [
+        [1, 2, "estimated", "1/1", "0/1", "0/1", "no_events_plugin_zero_not_certainty"],
+        [2, 2, "estimated", "0/1", null, null, "unavailable_all_at_risk_events"],
+        [3, 0, "beyond_follow_up", "0/1", null, null, "unavailable_all_at_risk_events"]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "id": "gfm10-development-trace-v1",
+  "issue": 123,
+  "registration": "registered_development_diagnostic",
+  "population": {
+    "cases": 15,
+    "computed": 13,
+    "typedRefusals": 2,
+    "targetsPerComputedPanel": 4,
+    "source": "fixtures/gfm10-development-trace-v1.json"
+  },
+  "split": "Fixed authored paired development panels; no actual holdout, fitting, feature selection or population performance inference.",
+  "cutoff": "Edges strictly before each09:00 payment; labels strictly before09:30 evaluationEnd. Exact-cutoff/future bridges tested separately at decision and later end. Event at is not independent observation availability.",
+  "baseline": "Existing graph device-and-links rule vs amount descending with time/id tie-breaks; fixed alert budgets1/2/3/4. Baseline diagnostic only; no improvement threshold.",
+  "oracle": "Frozen hand score/rank expectations; independent plain-set adjacency/BFS features, exact integer/Fraction point and workload calculations, per-transaction pre-cutoff source IDs. No producer private feature/score helpers as oracle.",
+  "attribution": "Mechanical input intervention -> feature delta -> threshold/weighted point delta -> ordering/workload. Not fraud causality or a calibrated risk explanation.",
+  "criteria": [
+    {
+      "id": "expected-panel-mismatch",
+      "metricId": "expected-panel-mismatch-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Frozen hand scores/ranks/label/probe/refusal expectations differ."
+    },
+    {
+      "id": "feature-score-mismatch",
+      "metricId": "feature-score-mismatch-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Independent pre-cutoff set/BFS features and point contributions differ from accepted producers."
+    },
+    {
+      "id": "future-evidence-leak",
+      "metricId": "future-evidence-leak-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Reported reason/evidence contains an edge at or after transaction time."
+    },
+    {
+      "id": "workload-mismatch",
+      "metricId": "workload-mismatch-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Independent budget/amount-baseline TP/FP/unknown/value accounting differs."
+    },
+    {
+      "id": "archive-change",
+      "metricId": "archive-change-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Original failed AP reports, seeds, contract or producer pins changed."
+    }
+  ],
+  "performanceThresholds": "None. Conformance pass does not replace #617 failed held-out comparison.",
+  "candidateDecision": "No new candidate feature is promoted from these small hand-labelled panels. A recency/amount/availability-aware candidate requires an independently registered design and fresh disconnected source/identity/time holdout before scoring; original holdout remains untouched.",
+  "limitations": [
+    "Synthetic development and authored fraud/legit labels; no actual adjudication or real fraud rates.",
+    "Event-only edge schema cannot encode delayed observation/ingestion availability. Shared admission/owner-versioned contract is required.",
+    "Explicit TRAIN identity probe is not a newly evaluated holdout; missing entities remain unseen defaults, not observed history.",
+    "No calibrated risk, automatic escalation, model training, real serving latency, investigator time or human-review result.",
+    "Original final seed123/development12301, AP values, selected profile, criteria and failed outputs remain unchanged."
+  ],
+  "replay": "From platform: PYTHONPATH=evaluation:services/quant-engine python -m fraud_graph_development_trace --out /tmp/fraud-graph-dev-new.json"
+}

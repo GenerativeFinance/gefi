@@ -22,7 +22,11 @@ import { evaluate, type ExperimentPlan, type ExperimentResult } from "../package
  *   `registeredStatus` differs from the attempt's own recorded status, or is not what the shared criteria rule gives
  *   on its metrics;
  * - a contract embedded in the attempt (`contract: {criteria, metrics, criterionOutcomes, states}`) whose
- *   `states.computation` or any per-criterion outcome is not what the shared criteria rule gives on its metrics.
+ *   `states.computation` or any per-criterion outcome is not what the shared criteria rule gives on its metrics;
+ * - a contract criterion projecting a registered strict rule (`interval_below_zero`/`interval_above_zero`) with an
+ *   inexact operator, such as `lte 0`, on an observation where the two disagree (`study_projection_boundary`, #633).
+ *   The exact projection is the shared strict operator (`lt`/`gt`); inexact ones that agree on the recorded
+ *   observation are reported per contract (`strictCriteria.inexact`), not failed, because they are historical records.
  *
  * Reported, not failed (the studies belong to their producers): an attempt that records no protocol digest
  * (`protocolBinding: "unrecorded"`), and an attempt that records no status.
@@ -40,7 +44,11 @@ export type StudyAttempt = {
   protocolBinding: "bound" | "unrecorded";
   protocolDigest: "bytes" | "canonical_json" | null;
   /** A verified #73 contract: a separate `<attempt>.contract.json`, or one embedded in the attempt (`<attempt>#contract`). */
-  contract: { file: string; registeredStatus: string; recomputedStatus: string } | null;
+  contract: {
+    file: string; registeredStatus: string; recomputedStatus: string;
+    /** Registered strict criteria and how this contract projects them: exactly (`lt`/`gt`), inexactly, or not at all. */
+    strictCriteria: { exact: string[]; inexact: string[]; unmapped: string[] };
+  } | null;
 };
 export type RegisteredStudy = {
   protocolFile: string; protocolSha256: string; studyId: string; experimentId: string;
@@ -63,8 +71,39 @@ const embeddedContract = (report: Record<string, unknown>) => {
 function recordedStatus(report: Record<string, unknown>): string | null {
   const decision = report.decision as Record<string, unknown> | undefined;
   const computation = embeddedContract(report)?.states?.computation;
+  // A synthetic paper study (GF-M58, #835) records its registered rule's outcome as `syntheticOutcome`.
+  const synthetic = ["passed", "failed", "inconclusive"].includes(report.syntheticOutcome as string) ? report.syntheticOutcome as string : null;
   return typeof report.status === "string" ? report.status : typeof decision?.status === "string" ? decision.status
-    : typeof computation === "string" ? computation : null;
+    : typeof computation === "string" ? computation : synthetic;
+}
+
+const STRICT: Record<string, "lt" | "gt"> = { interval_below_zero: "lt", interval_above_zero: "gt" };
+type ProtocolCriterion = { id?: unknown; metricId?: unknown; operator?: unknown; threshold?: unknown };
+
+/**
+ * How a contract projects the protocol's registered strict criteria. The registered rule at threshold t: below passes
+ * when the upper end is under t and fails when the lower end is over t; above is its mirror; touching t is inconclusive.
+ * An inexact projection must still agree with that rule on the observation the contract records.
+ */
+function strictCriteria(protocolCriteria: unknown, contract: Contract, fail: (code: string, detail: string) => Error, where: string) {
+  const result = { exact: [] as string[], inexact: [] as string[], unmapped: [] as string[] };
+  for (const registered of (Array.isArray(protocolCriteria) ? protocolCriteria : []) as ProtocolCriterion[]) {
+    const strict = typeof registered.operator === "string" ? STRICT[registered.operator] : undefined;
+    if (!strict || typeof registered.id !== "string") continue;
+    const threshold = typeof registered.threshold === "number" ? registered.threshold : 0;
+    const projected = contract.criteria!.find(c => c.id === registered.id);
+    if (!projected) { result.unmapped.push(registered.id); continue; }
+    if (projected.operator === strict && projected.threshold === threshold) { result.exact.push(registered.id); continue; }
+    result.inexact.push(registered.id);
+    const metric = contract.metrics!.find(m => m.id === projected.metricId);
+    if (!metric || metric.value === null) continue;
+    const [low, high] = metric.interval ?? [metric.value, metric.value];
+    const rule = strict === "lt" ? (high < threshold ? "passed" : low > threshold ? "failed" : "inconclusive")
+      : (low > threshold ? "passed" : high < threshold ? "failed" : "inconclusive");
+    const own = recompute({ criteria: [projected], metrics: contract.metrics });
+    if (own !== rule) throw fail("study_projection_boundary", `${where}:${registered.id}:${projected.operator} ${projected.threshold} gives ${own}, registered ${registered.operator} gives ${rule}`);
+  }
+  return result;
 }
 
 const validContract = (contract: Contract) => Array.isArray(contract.criteria) && contract.criteria.length > 0 && Array.isArray(contract.metrics);
@@ -130,7 +169,8 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
               if (outcomes[criterion.id] !== own) throw fail("study_outcome_contradiction", `${where}:${criterion.id}:${String(outcomes[criterion.id])}!=${own}`);
             }
           }
-          attempt.contract = { file: where, registeredStatus: embedded.states.computation, recomputedStatus: recomputed };
+          attempt.contract = { file: where, registeredStatus: embedded.states.computation, recomputedStatus: recomputed,
+            strictCriteria: strictCriteria(protocol.criteria, embedded, fail, where) };
         }
         attempts.push(attempt);
       }
@@ -151,7 +191,8 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
         if (attempt.recordedStatus !== null && attempt.recordedStatus !== contract.registeredStatus) throw fail("study_status_contradiction", `${file}:${attempt.recordedStatus}!=${contract.registeredStatus}`);
         const recomputed = recompute(contract);
         if (recomputed !== contract.registeredStatus) throw fail("study_outcome_contradiction", `${file}:${contract.registeredStatus}!=${recomputed}`);
-        attempt.contract = { file, registeredStatus: contract.registeredStatus, recomputedStatus: recomputed };
+        attempt.contract = { file, registeredStatus: contract.registeredStatus, recomputedStatus: recomputed,
+          strictCriteria: strictCriteria(protocol.criteria, contract, fail, file) };
       }
     }
     const pick = (stage: StudyAttempt["stage"]) => attempts.filter(a => a.stage === stage).sort((a, b) => b.ordinal - a.ordinal)[0];
@@ -164,6 +205,8 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
   }
   const orphaned = folders.filter(folder => !claimed.has(folder));
   if (orphaned.length) throw new Error(`study_protocol_missing:${orphaned.join(",")}`);
+  const strict = (kind: "exact" | "inexact" | "unmapped") =>
+    studies.reduce((n, s) => n + s.attempts.reduce((m, a) => m + (a.contract?.strictCriteria[kind].length ?? 0), 0), 0);
   const outcome = (status: string) => studies.filter(s => s.outcome?.recordedStatus === status).length;
   return immutable({
     studies,
@@ -174,6 +217,7 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
       noAttempt: studies.filter(s => !s.outcome).length,
       attemptsUnboundToProtocol: studies.reduce((n, s) => n + s.attempts.filter(a => a.protocolBinding === "unrecorded").length, 0),
       contractsVerified: studies.reduce((n, s) => n + s.attempts.filter(a => a.contract).length, 0),
+      strictProjectionsExact: strict("exact"), strictProjectionsInexact: strict("inexact"), strictCriteriaUnmapped: strict("unmapped"),
       admitted: 0,
     },
   });

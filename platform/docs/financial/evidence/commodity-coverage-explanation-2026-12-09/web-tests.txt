@@ -1,0 +1,824 @@
+
+> @gefi/web@0.1.0 test /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web
+> node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/*.test.mjs src/lib/site/*.test.mjs
+
+✔ the three queues are separate and every case names exact resources and a scope (2.031584ms)
+✔ moderation: reason required, appeal by the author only, decided by a different moderator (0.646083ms)
+✔ an appeal keeps the original decision, post and reason through a refused and successful review (0.248625ms)
+✔ security: a stale case refuses writes until the latest state is read; the directory can fail and recover (0.223042ms)
+✔ support: access is explained not granted, claims are routed, deletion is never performed (0.244208ms)
+✔ no successful message claims a delivered notice, completed deletion or applied suspension (0.436083ms)
+✔ support detail selects only the exact fixture ID and never falls back to a different case (0.1435ms)
+✔ support tab readback preserves the exact case, completed timeline and action scope (0.385333ms)
+✔ malformed storage and responses without demo support permission cannot manufacture a completed case (1.420417ms)
+(node:42407) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/admin-casework.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42407) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ versioned reference bridge keeps new exposure and stage transfer bound to source entries (16.4895ms)
+✔ monthly default windows and lifetime credit-impaired encoded zero stay distinct (2.403042ms)
+✔ CECL remains lifetime with supplied reversion and no stages (1.288708ms)
+✔ only identical non-policy inputs permit an explicitly scoped supplied-policy contrast (0.992958ms)
+✔ cross-framework, cross-frequency and changed-exposure comparisons do not produce numeric deltas (2.846791ms)
+✔ wide currency amounts and signed policy delta never use unsafe numeric money (21.752959ms)
+✔ unknown or repeated selected/other records withhold the view (1.126625ms)
+✔ substituted readback, source identity or lost field cannot masquerade as frozen display data (2.562625ms)
+(node:42408) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/allowance-bridge.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42408) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ retained result context survives loss of current execution availability and uses recorded units (1.641125ms)
+✔ historical run selection rejects crossed project/model/scenario/version bindings (0.357625ms)
+✔ exact minor units keep sign, grouping and currency without floating point (0.118583ms)
+✔ browser digest matches node and every recorded identity must agree (4.608625ms)
+✔ owner refusals map to actionable recovery states (0.48525ms)
+✔ a refused decision asks for current authority without asserting that read access was revoked (0.147666ms)
+✔ review projection rejects an unknown status (0.50325ms)
+✔ RFC 6901 pointers resolve escapes, arrays and misses (1.012542ms)
+✔ first-shortfall citations are checked against the verified bytes, field by field (4.377708ms)
+✔ not-reached explanations and current revisions parse; recorded values are shown as stored (2.091458ms)
+✔ currency entry converts decimal text exactly within the recorded-assumption contract (0.202584ms)
+✔ recalculation uses current scenario bindings and preserves the verified historical input (1.064791ms)
+✔ zero and signed periodic bindings remain distinct and respect the current cash ranges (0.527584ms)
+✔ privacy answers: recorded facts, browser checks and explicit unknowns (3.307417ms)
+✔ privacy answers: a mismatched project, a leaked review value, no datasets and missing owner fields (0.741834ms)
+✔ supporting evidence binds the verified bytes, run, manifest, outcome and dataset snapshots (4.474666ms)
+✔ selected cash evidence rejects substituted receipt ID and withholds outcomes (0.402834ms)
+✔ selected cash evidence rejects substituted receipt model version and withholds outcomes (0.319667ms)
+✔ selected cash evidence rejects substituted artifact ID and withholds outcomes (0.299834ms)
+✔ selected cash evidence rejects substituted artifact size and withholds outcomes (0.433458ms)
+✔ selected cash evidence rejects substituted artifact format and withholds outcomes (0.358125ms)
+✔ selected cash evidence rejects substituted verified artifact attempt and withholds outcomes (0.258792ms)
+✔ selected cash evidence rejects substituted receipt tenant and withholds outcomes (0.225667ms)
+✔ selected cash evidence rejects substituted selected project and withholds outcomes (0.2285ms)
+✔ selected cash evidence rejects substituted evidence project and withholds outcomes (0.333792ms)
+✔ selected cash evidence rejects substituted evidence ID and withholds outcomes (0.160542ms)
+✔ selected cash evidence rejects substituted evidence run and withholds outcomes (0.142541ms)
+✔ selected cash evidence rejects substituted evidence attempt and withholds outcomes (0.137584ms)
+✔ selected cash evidence rejects substituted evidence role and withholds outcomes (0.150375ms)
+✔ selected cash evidence rejects substituted duplicate cash result and withholds outcomes (0.158458ms)
+✔ selected cash evidence rejects substituted evidence outcome and withholds outcomes (0.119166ms)
+✔ selected cash evidence rejects substituted private producer claim and withholds outcomes (0.11275ms)
+✔ selected cash evidence rejects substituted proof acceptance producer claim and withholds outcomes (0.105959ms)
+✔ missing or malformed receipt and evidence fields cannot produce outcomes (0.568667ms)
+✔ matched stale or undated evidence retains its revision status and simulation supplies no formal outcome (0.39625ms)
+(node:42409) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/authorized-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42409) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every capability points at a real route and a real evidence script (0.725333ms)
+✔ observations are tied to a known capability, a commit and a command (0.525333ms)
+✔ a capability without an observation reports none rather than a default pass (0.379083ms)
+(node:42410) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/capability-register.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ only a matching approved export contract opens the fixed selected-run result (1.114541ms)
+✔ matching bytes still need all three response scope headers (21.222667ms)
+(node:42411) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/cash-approved-export.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42412) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42412) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/cash-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+✔ accepted domain digest binds actual permitted uses without implying training executed (24.99175ms)
+✔ substituted tenant, project, dataset, provider or snapshot does not disclose terms (3.865416ms)
+✔ tampered permitted uses and forged policy digest fail the accepted digest check (2.087583ms)
+✔ a valid changed policy cannot replace the historical bound version (1.10175ms)
+✔ matching revoked, expired, retention-ended and future policies remain restricted (1.417209ms)
+✔ missing and malformed metadata stay unavailable, then a fresh valid read recovers (1.382791ms)
+✔ reproduced only when the owner passes AND the digest equals the browser-verified receipt (4.650792ms)
+✔ in-progress, blocked, failed, mismatched and re-run receipts never read as reproduced (0.480167ms)
+✔ unknown reasons are shown verbatim rather than guessed (0.111375ms)
+✔ errors without a receipt: lost answers retry with the same key; refusals do not (0.238ms)
+✔ replayCall keeps receipts on 202/422/503, rejects other statuses and malformed bodies (30.563459ms)
+(node:42413) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/cash-replay.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ declared currency scales zero through six preserve exact tiny and large signed amounts (1.249834ms)
+(node:42414) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a full link round-trips and partial links keep order (3.829917ms)
+✔ the requested run survives empty/loading result data and supersedes the previous result (0.714667ms)
+✔ malformed parts are refused before any request (0.372541ms)
+✔ unlisted parts get a specific recovery that withholds content (0.256375ms)
+(node:42415) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/cash-review-link.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42415) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ reported defect: Discussion filled, Remediation empty → the error is on Remediation only (1.494125ms)
+✔ inverse: Remediation filled, Discussion empty → the error is on Discussion only and names the run (0.257125ms)
+✔ a run from another project is not accepted as the source (0.126291ms)
+✔ invitation errors are per field and in on-screen order (33.355959ms)
+✔ expiry converts the chosen timezone to an exact UTC instant (1.951833ms)
+✔ revoked, expired, no access and offline each block, naming the project (0.292708ms)
+✔ a reviewed draft is never kept in a different project, for a different recipient or against a different run (1.012458ms)
+✔ editor state parsing tolerates missing or corrupt storage (0.272834ms)
+(node:42416) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/collaboration-drafts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a shortfall in one run names its first negative month and the inputs that differ (0.90875ms)
+✔ swapping the runs keeps the same facts with the roles exchanged (0.11725ms)
+✔ comparing a run with itself is stated, not shown as a zero difference (0.109417ms)
+(node:42417) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/comparison-outcome.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42417) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ financial navigation preserves both exact identities without carrying unrelated query data (3.4565ms)
+✔ nonfinancial routes and absent run identity never acquire a financial context (0.119375ms)
+✔ unknown object identities survive for explicit recovery rather than becoming another run (0.07875ms)
+(node:42421) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/contextual-navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42421) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ metadata compatibility never establishes execution or an actual grant (0.449042ms)
+✔ metadata registration validates temporal availability, schema and required lineage (2.380166ms)
+✔ valid metadata is a separate immutable pending record, never an approved dataset (2.822417ms)
+✔ malformed, oversized and mismatched evidence stays distinct (0.365292ms)
+✔ forged verified fields cannot become a successful verification result (0.260208ms)
+(node:42422) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42422) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:42423) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42423) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/dataset-versions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+✔ every catalogue record satisfies the shared contracts and its digests reproduce (17.41275ms)
+✔ DS-0102 v3 answers from recorded terms and never claims current authorization (0.904833ms)
+✔ journey: a corrected version replaces an earlier one (0.271041ms)
+✔ journey: permission expires after a completed run (0.177875ms)
+✔ journey: a schema mismatch prevents a new calculation (0.161959ms)
+✔ journey: a predecessor is inaccessible to the current project (0.207458ms)
+✔ metadata drafts state what is retained and that no raw records are read (2.364167ms)
+✔ selected-version comparison stays inside the readable dataset and does not substitute an unavailable request (0.275334ms)
+✔ maturity dates, balance and concentration use one after-payment snapshot (15.457541ms)
+✔ a narrowed horizon retains outside principal and its concentration denominator (1.782458ms)
+✔ balloon shown before and after its exact repayment date, never treated as unpaid future debt (0.664667ms)
+✔ undrawn commitment is not principal exposure and arrears stay separate (4.518667ms)
+✔ unknown, repeated, unrecorded observation and invalid calendar/window choices withhold amounts (2.893666ms)
+✔ substituted version, output amounts, dates, source or case identity cannot be displayed (1.178167ms)
+✔ exact monetary units and half-even share formatting avoid large-integer float loss (4.106416ms)
+(node:42424) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/debt-maturity.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a trial for the runnable cash model opens the research workspace and nothing else (12.4895ms)
+✔ entitlement and execution are independent: a licensed version with no runtime cannot run (0.525667ms)
+✔ pause stops use without moving the end date; cancel keeps use until the end (0.817ms)
+✔ reaching the end expires the entitlement and a second trial is refused (1.037083ms)
+✔ actions outside the current state are refused with the state named (0.082084ms)
+✔ no paid state is reachable and capital is never allocated (2.493125ms)
+(node:42425) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/demo-licence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42425) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ release keeps missing digest/run/receipt distinct from sample approval and target eligibility (0.719542ms)
+✔ reason validation preserves bounds and rejects unknown state/operation (0.119958ms)
+✔ pause simulation binds exact context and never acknowledges a service action (0.413083ms)
+✔ rollback refuses every story and cannot reuse rejected or incompatible target versions (0.161292ms)
+✔ retirement is terminal, denied/unavailable/stale/missing-gate stories cannot issue local acknowledgements (0.284875ms)
+✔ changed state, scope or invalid sequence cannot turn an old review into a receipt (0.235583ms)
+✔ fixture metric arithmetic is exact for freshness and explicit for rounding; unknowns are never zero (0.259541ms)
+(node:42426) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/deployment-preview.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42427) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/disclosure-lineage.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42427) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ reviewed response binds original draft and distinct exported-byte digest (1.213208ms)
+✔ corrected source is another attempt/version with its own review history (0.705875ms)
+✔ citation revision has explicit parentDraftId and never inherits approval (0.5125ms)
+✔ requested recipient never becomes a recorded delivery destination (0.296667ms)
+✔ held and unavailable cases have no downloadable response package (0.063458ms)
+✔ changed archive, unknown and repeated selections withhold values (1.030583ms)
+✔ the committed extract equals what the recorded evidence files produce (2.59425ms)
+✔ GF-M38: 24 hand-derived checks across 7 cases, each matched against the recorded output (0.353167ms)
+✔ a check whose recorded value differs, or is absent, does not match (1.419625ms)
+✔ ENG-28: population, baseline, interval, exclusions, unavailable values and earlier attempts come from the record (0.231167ms)
+✔ recorded results parse with their units and refuse an unrecognised line (0.305125ms)
+✔ checks on the selected run: only the browser reconciliation runs; a changed run says so (0.100542ms)
+✔ #450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC passed, every attempt shown with scope (0.130667ms)
+(node:42428) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/evaluation-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42428) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ healthy hypothetical members cannot replace known failing dataset versions or their rights (2.909917ms)
+✔ unsupported quorum, aggregation and assurance refuse a reviewed configuration (0.319917ms)
+✔ each fixed story has a unique identity, bounded round count and four independent lanes (0.350083ms)
+✔ quorum three permits same-attempt dropout continuation, quorum four refuses it (0.537416ms)
+✔ retry creates a distinct attempt at checkpoint four and preserves the full source snapshot (0.168375ms)
+✔ canceled, partial and quorum records remain immutable; verification and completed cannot bypass or retry (0.282792ms)
+✔ stale and disconnected retain unknown readiness; only the labelled status refresh is possible (0.265875ms)
+✔ unsupported setup, invented progress and invalid sequence cannot create an example transition (0.215ms)
+✔ dropout restore keeps the attempt and binding, then retry starts a new attempt under the same run (0.332709ms)
+✔ only the dropout fixture can restore and an altered restore cannot seed a retry (0.331583ms)
+(node:42431) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42431) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the fixture run is blocked by quorum, authorization and the unintegrated service, in that order (2.659125ms)
+✔ each participant keeps its exact version, first failing condition, recovery and owner (0.41975ms)
+✔ dropout removes the only eligible participant; restoring it returns to the same blocked state (0.453292ms)
+✔ requiring proof adds a separate unsupported-verification blocker (0.155959ms)
+✔ the policy separates participant-local inputs from what the coordinator receives (0.229958ms)
+(node:42433) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/federation-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42433) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ RUN-2291 baseline matches the values on Builder, Scenario Studio and EXP-0031 (0.470542ms)
+✔ RUN-2292 downside runs out of cash in Aug 2028 (19 months) (0.07025ms)
+✔ C-01 reconciliation holds for both runs (0.704542ms)
+✔ PF-01 totals are derived from holdings (0.303625ms)
+✔ EVAL-0440 default count matches its rate (0.160167ms)
+(node:42434) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42434) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the example brief is valid and reviews with formatted USD and plain labels (20.62475ms)
+✔ an empty rights field and an invalid budget each get a field-specific message, in form order (0.144625ms)
+✔ amounts parse exactly into cents and respect the demo limit (0.177208ms)
+✔ the same scope and content retains as one brief, whatever the spacing or amount spelling (1.37575ms)
+(node:42435) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/funding-brief.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42435) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ sponsorship amounts are derived from milestones and pledges, and the identities hold (1.053458ms)
+✔ an identity fails when a fixture claims more paid than committed (0.295083ms)
+✔ a repeated pledge identity cannot pass the counted-once check even if its arithmetic reconciles (0.227625ms)
+✔ platform totals ignore the filter; a filtered empty list still reports the platform count (0.12675ms)
+✔ sponsor → contributor → reviewer with a change request ends accepted, never paid (16.786708ms)
+✔ refusals keep the status and say why: wrong role, ineligible, already claimed, deadline, unreachable artifact (0.3585ms)
+✔ a dispute needs a different reviewer, and only the claimant may submit or dispute (0.113083ms)
+✔ withdrawn and deadline-passed fixtures expose no actions (0.062375ms)
+✔ change requests name the selected bounty's actual acceptance, not another task (0.165958ms)
+✔ the declared one-request limit refuses another request without losing submissions or preventing dispute recovery (2.522ms)
+(node:42437) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/funding-programme.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ forms follow the record state; stale, blocked and rejected close every action (2.458584ms)
+✔ requests carry exactly the owner API's fields and refuse blank reasons locally (1.997208ms)
+✔ only a confirmed 2xx body is recorded; each refusal code is named (4.431542ms)
+(node:42441) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/governance-actions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42441) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ missing permission to independently authorized research; policy change retains original decision (2.480125ms)
+✔ access loss clears case data and disallows every private transition; restoration starts fresh (0.266ms)
+✔ profile, organization, assignment and service failures keep distinct recovery owners and clear case contents (0.252209ms)
+(node:42443) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/governance-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42443) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a selected financial run is carried intact instead of becoming the unrelated default governance case (1.09325ms)
+✔ persisted, missing and repeated identities stay unavailable without sample or default-run substitution (0.105125ms)
+(node:42445) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/governance-entry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42445) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ release requests carry the owner fields; retire and rollback need a target (2.33ms)
+✔ one key per attempt: the same details reuse it, changed details get a new one (0.207959ms)
+✔ authorization outcomes: only a current 202 is authorized; blocked, stale replay and refusals are named (1.196791ms)
+✔ execution outcomes: deployed only on a recorded completion with a reference (0.668792ms)
+✔ execution is offered for a current unexecuted authorization or to continue an unknown outcome (0.119125ms)
+(node:42446) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/governance-release-actions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42446) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:42447) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42447) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/governance-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+✔ current evidence and release state remain separate from submitted scope and retained decisions (32.420291ms)
+✔ reader rejects cross-review releases, contradictory current grants and independent-authority violations (18.84875ms)
+✔ scope tampering, version mismatch, foreign event and self-review cannot be presented as bound evidence (31.620417ms)
+✔ older responses retain unknown current evidence and unknown release authorization (3.043458ms)
+✔ passing evidence, suggestions and partial or duplicate decisions cannot constitute approval (21.762083ms)
+✔ a rejected packet requires a recorded rejection for the submitted scope (1.975166ms)
+✔ author remediation leaves blockers open and advisory findings have their own state (1.466042ms)
+✔ foreign, hidden or still-open blocking findings fail packet binding (3.807958ms)
+✔ missing source and a changed revision keep their original evidence without current approval (1.206666ms)
+(node:42448) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/experiment-receipt.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42448) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ bound context keeps EVE full runoff distinct from one-period NII (28.454875ms)
+✔ retained EVE/NII and context survive a refresh without relabeling (17.206167ms)
+✔ editing valuationDate without rebuilding receipt is rejected (3.432625ms)
+✔ editing currency without rebuilding receipt is rejected (10.2995ms)
+✔ editing curveSnapshotId without rebuilding receipt is rejected (3.236542ms)
+✔ editing behavioralPolicyRevision without rebuilding receipt is rejected (0.618917ms)
+✔ wrong currency is unavailable even in a self-consistent manifest (1.5ms)
+✔ substituted curve digest is unavailable even in a self-consistent manifest (1.907792ms)
+✔ unbound curve revision is unavailable even in a self-consistent manifest (1.986958ms)
+✔ unbound policy digest is unavailable even in a self-consistent manifest (1.924042ms)
+✔ unknown model version is unavailable even in a self-consistent manifest (1.949416ms)
+✔ impossible valuation date is unavailable even in a self-consistent manifest (1.112167ms)
+✔ unsupported policy withholds both financial horizon interpretations (0.82875ms)
+✔ unsupported policy withholds both financial horizon interpretations (1.256ms)
+✔ NII horizon undefined stays unavailable, never zero or EVE runoff (0.764667ms)
+✔ NII horizon null stays unavailable, never zero or EVE runoff (0.761041ms)
+✔ NII horizon 4 stays unavailable, never zero or EVE runoff (0.64525ms)
+✔ legacy study lacks bindings; another model remains untouched (1.418ms)
+✔ ALM comparison permits a recorded refresh, refusing unsupported or incomparable interpretations (7.620167ms)
+✔ bytes, seconds and cost are readable and null stays 'Not measured' (1.124292ms)
+✔ the next step and actor follow each recorded example (0.55475ms)
+✔ an overrun hidden by rounding is still reported exactly (0.211416ms)
+(node:42449) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/job-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ documentation search matches all terms across real reading content and recovers from empty results (1.920041ms)
+✔ event state respects UTC boundaries, historical schedules and explicit cancellation/recording limits (0.265917ms)
+✔ displaying user zones preserves the instant across day rollover and DST (21.764542ms)
+(node:42450) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ an origin round-trips through help, example and return links with the same identity (2.174584ms)
+✔ without an origin the example link carries no return context (0.268042ms)
+✔ malformed or unknown origin fields are ignored, not guessed (0.178375ms)
+✔ an expired session run is reported as lost; a lost comparison is reported separately (0.136083ms)
+(node:42451) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/learning-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ withdrawal blocks only the exact model/version and preserves the published evidence (2.011834ms)
+✔ redrafting or a refused review cannot erase withdrawal; exact independent publication can (1.203292ms)
+✔ unauthorized withdrawal cannot block discovery and repeated cycles keep one version entry (0.40675ms)
+✔ publishing another version does not reopen the withdrawn version (0.267792ms)
+✔ each version's states come from its own records (0.454833ms)
+✔ v0.5 passes once the unsupported claim is removed and the condition disclosed (0.325584ms)
+✔ approval refuses an expired grant while preserving the exact submission for review (0.292166ms)
+✔ publisher → reviewer → published → withdrawn, with refusals that change nothing (1.350458ms)
+(node:42452) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/listing-publication.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42452) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every demo descriptor has exactly one listing with a question (1.685083ms)
+✔ only connected capabilities describe an output without marking it planned (0.25825ms)
+✔ an expired entitlement is a dated demo record, separate from price (0.163417ms)
+✔ filters and selection round-trip through the URL (10.743459ms)
+✔ unknown URL values fall back to defaults (0.135458ms)
+✔ facets are orthogonal: one value per descriptor, and no facet repeats model class (0.414959ms)
+✔ each option's count is exactly what choosing it returns, given the other filters (1.062834ms)
+✔ lending and runtime filters combine (0.093333ms)
+(node:42453) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ stored fractions display as percentages with two decimals (0.735458ms)
+✔ an analyst types 3 and the stored fraction is exactly 0.03 (0.241ms)
+✔ money keeps sign and currency and rounds only for display (14.695458ms)
+✔ cards, chart and table come from the same rows (1.168791ms)
+✔ metric states stay distinct; only zero and measured read as numbers (0.708708ms)
+✔ table amounts drop the currency the heading names, nothing else (1.646667ms)
+✔ one money convention: shared formatters write a true minus and never a hyphen (#96) (1.572417ms)
+(node:42454) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/metric-display.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42454) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ an active activation is the only available state (3.959875ms)
+✔ revoked and superseded activations explain why they grant nothing (0.825833ms)
+✔ the redacted view without evidence:read still parses and shows no evidence (0.144333ms)
+✔ recorded GF-M38 owner responses parse, including revoked and superseded activations (3.650208ms)
+✔ metrics keep unit and population (0.093084ms)
+✔ activation evidence cannot attach to another version, definition or capability (1.156ms)
+✔ recorded null and zero metrics remain distinct; invalid intervals are withheld (2.550625ms)
+(node:42455) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/model-activation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42455) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ persisted and unknown sources cannot fall back to fixtures (15.64025ms)
+✔ registry filters are jointly scoped, searchable and deterministically sorted (0.763875ms)
+✔ blank, non-finite, unsupported rates and margin cannot create a run (0.782875ms)
+✔ zero and negative-growth supported inputs remain valid without NaN (5.047708ms)
+✔ new local revisions preserve historical fixture snapshots and exact calculation lineage (0.977292ms)
+✔ explanation and downloadable report reference the same actual run values and scope (7.090208ms)
+✔ extreme finite inputs cannot publish imprecise monetary outputs (0.258417ms)
+✔ a percentage entry of 3 is shown as 3% and calculated as exactly 0.03 (0.603333ms)
+✔ empty, zero, invalid and fractional percentages (0.420666ms)
+✔ review, comparison and export read rates the same way (0.227958ms)
+✔ an unsubmitted review draft is exported only by explicit choice (0.976917ms)
+✔ swapping base and comparison runs reverses the signed closing difference (0.25175ms)
+(node:42456) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42456) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ funding draft rejects undefined instruments, missing rights and invalid monetary amounts (1.073584ms)
+✔ draft deduplication is independent of field order and preserves exact source scope (11.866166ms)
+✔ guide search matches title or task and an empty query keeps every guide (1.759166ms)
+✔ a selection excluded by the filter is outside the results, never a result (26.505625ms)
+(node:42457) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/module-workflows.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42457) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ independent eight-loan fixture reads two elapsed months and leaves the missing third month unavailable (1.647ms)
+✔ a terminal default remains one cumulative event after its loan leaves the risk set (0.288667ms)
+✔ missing outcome fields stay unavailable even when sibling, baseline and neighboring month values exist (0.28225ms)
+✔ whole months and numeric measures are required without coercing out-of-domain values (0.49175ms)
+(node:42458) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/mortgage-outcome-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42458) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ local page search supports case, whitespace, multiple terms and recovery (1.163625ms)
+✔ every shared destination resolves to an existing route and anchor (3.109333ms)
+✔ known breadcrumb parents resolve to pages without fabricated hierarchy (0.135416ms)
+(node:42459) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ period deltas require identical units, numerics, and UTC period boundaries (1.154125ms)
+(node:42460) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/observed-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42460) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every selected deployment state round-trips to review and evidence without invented run or artifact (11.664209ms)
+✔ cancel-pending, recovered and failed jobs preserve their own run and exact example independently of deployment origin (5.094417ms)
+✔ tampered identity, unknown state, repeated query and fabricated artifact cannot silently open a different result (0.566292ms)
+(node:42461) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/operation-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42461) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the count states what it covers and what it does not (1.734666ms)
+✔ a case with a mismatch is not counted as fully matched (0.235209ms)
+✔ a criterion that applies to fewer cases says so (0.180333ms)
+✔ availability labels are independent (0.841292ms)
+✔ studies with different units or period basis are incompatible (0.345583ms)
+✔ a match flag without values is an evidence-blocked metadata record (0.276209ms)
+(node:42474) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/owner-evaluation-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42474) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ minor-unit presentation keeps zero, negative cents and amounts beyond Number precision exact (1.396667ms)
+✔ invalid amounts and unknown currencies do not silently become money (0.224834ms)
+✔ period rows retain a mismatch and missing observation without inventing a date or zero (1.674208ms)
+✔ dates, missing crossings, invalid leap dates and unbounded static status remain distinct (2.070875ms)
+✔ a missing NAV is never reconstructed from cash and holdings (0.204292ms)
+✔ rational multiples remain exact and undefined denominators never become infinity (0.408125ms)
+✔ all recorded cases remain immutable and unavailable artifact bytes are not synthesized (2.366375ms)
+(node:42476) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/owner-evaluation-values.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42476) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ BND sample fills conserve PF-01 value and cancellation preserves executed fills and fees (2.154333ms)
+✔ invalid or unaffordable sizes produce no sample receipt (0.251458ms)
+(node:42482) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/paper-order-lifecycle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 10 bps PF-01 proposal: whole-share changes, fees, ending cash and drift (2.97025ms)
+✔ ending cash + holdings + fees equals the starting value exactly (integer arithmetic, no display rounding) (0.664375ms)
+✔ fee field: empty, 101 bps and non-numeric block with a field error; the raw input is untouched (0.457875ms)
+✔ insufficient cash blocks with the cash figures instead of trimming orders (0.321417ms)
+✔ unavailable price and unsupported asset name the blocking holding and make no proposal (0.3235ms)
+✔ simulated receipt: labelled, sells first, totals match the proposal, id changes with the fee (1.514083ms)
+✔ loading, stale and unrecognised snapshots withhold orders without mutating the request (0.393166ms)
+(node:42486) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42486) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ all four displayed records equal their pinned original retained inputs and outputs (8.183542ms)
+✔ 50/50 to 60/40 reconciles signed changes, 10% one-way versus 20% gross, and USD1.30 notional (0.4005ms)
+✔ a zero-weight asset remains a full exit row and starting allocations reconcile by asset ID (0.321875ms)
+✔ zero turnover is a measured zero while missing starting weights withhold changes, exits and notional (0.338708ms)
+✔ cost estimates remain unsupported for every case, even zero turnover or a supplied unsupported fee field (0.582583ms)
+✔ missing, duplicate and substituted target assets never silently become zero exits (1.639459ms)
+✔ mismatched unit, scale, currency and period context refuses the comparison (0.705917ms)
+✔ changed starting budget, output exposure and producer turnover are refused instead of normalized (0.918292ms)
+✔ only the supported optimal version is rendered; input records remain unchanged (1.905583ms)
+✔ half-even percentage/money display retains fractional minor values without unsafe Number conversion (0.230917ms)
+(node:42491) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/portfolio-transition.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42491) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a valid registry and version parse; the request is scoped to the project and version (35.675084ms)
+✔ each HTTP failure keeps its own meaning (0.711416ms)
+✔ a 200 that breaks the contract is malformed, not shown (0.44725ms)
+✔ a version answered under another id is refused (0.206ms)
+✔ a network failure is unavailable, while an abort propagates so a stale read is dropped (0.202375ms)
+✔ identifiers that cannot be addressed are rejected before any request (0.153708ms)
+✔ execution is not inferred from a legacy response's active activation or available cash (0.191667ms)
+✔ available execution retains the exact declaration and measured runtime environment without mutating input (0.59475ms)
+✔ revoked, superseded and mismatched activation claims cannot render available execution (1.164667ms)
+✔ every declaration identity field must match; missing or malformed execution never claims availability (2.76ms)
+✔ actual service blocks remain distinct from unauthorized reads and preserve unknown reasons (1.682167ms)
+(node:42493) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/project-model-registry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42493) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ closing comparison uses current/proposed cash and exact ratios, not forecast end cash (6.48225ms)
+✔ moving maturity beyond forecast retains debt and dates, not debt repayment (0.72475ms)
+✔ undefined ratios cannot become zero or a covenant pass (0.294792ms)
+✔ unknown and repeated selection withholds values, reset recovers (0.394417ms)
+✔ substituted dates, versions, bytes and scenario identities are refused (0.541417ms)
+✔ monetary display preserves minor units and exact ratio has no misleading rounded pass (10.3265ms)
+(node:42495) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/recap-dated.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42495) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a recorded zero remains a measurement, while missing values and populations stay explicit (0.616959ms)
+✔ only declared fractions become percentages, and n stays separate from the measured value (0.092958ms)
+(node:42496) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/recorded-metric.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ monthly planning fixture shows exact 30-day inputs, annual policy and all source pointers (9.904042ms)
+✔ capacity review cannot relabel the old input, energy, finance or asset identity (13.571208ms)
+✔ missing operating outage is unavailable, not zero, and the retained record stays complete (1.466084ms)
+✔ negative-price curtailment metadata remains distinct from energy/currency outputs (1.015792ms)
+✔ PPA block records never infer missing physical assumptions or accept a physical review draft (2.237625ms)
+✔ retained outage substitution or missing input paired with old result is rejected (0.93075ms)
+(node:42497) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/renewable-result.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42497) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(node:42501) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/renewable-result.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42501) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ all eight selected artifacts retain source, byte identity and complete result contracts (61.553917ms)
+✔ money stays exact above Number safe range; MWh and ratios are not currency (19.863542ms)
+✔ negative merchant-price case retains payment and supplied curtailed MWh (1.665125ms)
+✔ full supplied curtailment is zero generation, not missing data (0.762042ms)
+✔ construction interest paid and unpaid remain separate with outer default stop (1.34475ms)
+✔ merged separate PPA version displays its signed market/contract cash and negative coverage (0.911291ms)
+✔ case/version, owner money context and source substitutions are refused (30.37275ms)
+✔ lost outer default, truncated computed finance, physical changes and wrong periods are refused (8.2485ms)
+✔ PPA wrong period, omitted financing admission and substituted cash cannot display (6.916208ms)
+✔ missing ratio is unavailable while reported zero coverage stays zero (0.822334ms)
+✔ unknown/version-mismatched selections and unresolved run never silently fall back to fixtures (0.533958ms)
+✔ fetch failure, byte substitution, oversized and abort paths retain no fallback result (16.008542ms)
+✔ all original source pins still match repository bytes (10.602542ms)
+✔ a model-evidence report needs a purpose, then generates and exports with pinned versions (3.136417ms)
+✔ editing after generation means the file no longer exists until generated again (0.320875ms)
+✔ a missing source blocks the portfolio report until it is removed (0.428083ms)
+✔ a source change withholds the old report, then a regenerated file preserves its historical basis (0.680916ms)
+✔ visibility: public is refused, named needs people (0.240541ms)
+✔ VaR figures are grouped by horizon and confidence and never totalled (1.211791ms)
+✔ a report cannot describe an evaluation without its model and evaluation citations (0.315875ms)
+(node:42502) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/report-builder.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42502) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ a comparison report names both runs, the direction and the inputs that differ (19.180833ms)
+✔ swapping the runs reverses direction and sign but not the magnitude (0.85025ms)
+✔ required fields match for the demo runs; assumption snapshots are recorded, not blocking (1.282958ms)
+✔ a run over a different horizon is not compared and no difference is exported (0.387208ms)
+✔ a run in another currency is not compared (0.210667ms)
+✔ the same run twice is refused, and a single-run file has no comparison (0.194542ms)
+(node:42503) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42503) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ demo fixtures alone offer no local run (0.514041ms)
+✔ the most recent local run is offered, not the first (0.196958ms)
+✔ the 3% growth case summarizes to USD −927,715 and links to its own report (11.309292ms)
+✔ positive amounts carry no sign (0.138417ms)
+(node:42504) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ minor units format exactly, beyond the safe integer range (0.649416ms)
+✔ periods, growth and runway read as a finance lead would say them (0.157209ms)
+✔ the conclusion comes from the fixture's own result (0.204666ms)
+✔ the report states what it contains, ending with provenance (0.084875ms)
+✔ zero and threshold equality never become strict inequalities in report prose (0.154625ms)
+(node:42505) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the 3% export reopens to USD −927,715, 20 months and its own run (19.520708ms)
+✔ a comparison file reproduces the base side and the recorded delta (1.371416ms)
+✔ an edited file is reopened but reported as not reproduced (1.536208ms)
+✔ foreign or broken files are refused with a next step (2.169916ms)
+✔ draft inclusion is reported as recorded (0.633542ms)
+(node:42506) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42506) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the downside run carries a critical liquidity finding citing its first negative month (21.207208ms)
+✔ the baseline has no shortfall finding and its percentages read as percentages (0.227ms)
+✔ a conditional approval is blocked until each critical finding is named (0.786084ms)
+✔ a decision on another run of the model is kept and reported, not reused (0.30325ms)
+✔ findings give unassigned next-action roles without inventing a resolution or reviewer (0.585792ms)
+✔ a reconciliation mismatch requires action, rather than inheriting the passing browser status (1.086584ms)
+✔ monthly finding checks the fixed horizon, finite values and strict USD 0.50 tolerance (0.517958ms)
+(node:42507) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42508) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/runway-run.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42508) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ run request and exact reopened #726 receipt bind the same identities (69.6935ms)
+▶ zero burn and a first exact zero remain different results
+  ✔ zeroBurn (1.95575ms)
+  ✔ firstExactZero (1.359584ms)
+✔ zero burn and a first exact zero remain different results (3.807291ms)
+▶ stale-input refusal keeps the attempt and no receipt, while allowed stale values stay tagged
+  ✔ blocked (0.546417ms)
+  ✔ allowed with warning (0.833ms)
+✔ stale-input refusal keeps the attempt and no receipt, while allowed stale values stay tagged (1.646916ms)
+▶ refuses wrong scope, changed bytes, crossing and balance substitutions
+  ✔ wrong project (0.350292ms)
+  ✔ changed bytes (0.521333ms)
+  ✔ rehashed bad crossing (0.480416ms)
+  ✔ rehashed bad balance (0.418708ms)
+  ✔ artifact denied after receipt metadata (0.28025ms)
+✔ refuses wrong scope, changed bytes, crossing and balance substitutions (2.404917ms)
+(node:42509) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/scenario-controlled-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42509) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ supplied worked bytes and both full input digests verify, preserving not_run scope (17.93ms)
+✔ complete comparison validation never mutates either input or paths (5.073583ms)
+✔ matching input/history/seed and producer identity cannot be silently reassigned (8.04325ms)
+✔ incomplete, missing, negative and invalid int64 cash records are refused (11.003125ms)
+✔ independent exact cash, nearest-rank and crossing recomputation catch corrupt outputs (10.587334ms)
+✔ calendar cutoffs, reporting boundaries and each input/output condition are bound (11.430167ms)
+✔ rank convention includes zero and negative observations without Number conversion (0.550417ms)
+✔ altered, truncated or reformatted wire bytes fail before publishing any result (5.109208ms)
+✔ URL selection binds both comparison roles and the exact trajectory without consuming unrelated run hints (0.240417ms)
+✔ explicit incomplete, incompatible and ambiguous selections never fall back to a different comparison (0.1225ms)
+(node:42510) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42510) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/grounded-document.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+✔ reviewed historical narrative retains exact original comparison, figures and review after changed-source refusal (16.778416ms)
+✔ historic request never becomes current when owner resolver is absent (3.165417ms)
+✔ fresh owner callback is required twice and submits its current request with retained parent lineage (7.3805ms)
+✔ revoked, changed, cross-project/model/period/register or wrong-lineage resolution never submits (5.59325ms)
+✔ cancelled selection prevents regeneration and stale reads lose authority (6.515833ms)
+✔ consistent record rehash cannot substitute scenario config or cross-run citations (10.173708ms)
+✔ provider-unavailable attempt stays blocked with no replacement and exact parent (0.814459ms)
+✔ the browser artifact preserves the exact int64 seed and every source value with checked digests (14.234083ms)
+✔ 18 exact monetary identities and three nearest-rank quantiles reconcile independently from flows (10.110875ms)
+✔ incomplete, malformed, mismatched, stale-cutoff and non-reconciling records are unavailable (9.355625ms)
+✔ chart geometry refuses unsafe integer conversion while exact money display remains available (0.12575ms)
+✔ request configuration refuses invalid counts, seeds, data/task and assurance without mutation (0.275333ms)
+✔ registered model/baseline comparison keeps unit, method, population and signed minor-unit delta (0.267333ms)
+✔ the chart description uses the retained window and exact terminal cash range (0.110875ms)
+✔ a complete shorter fixture uses its own ending month and describes tied endings (0.156791ms)
+✔ missing paths or truncated windows withhold the distribution with a coverage reason (0.388292ms)
+✔ equal terminal cash can still conceal variation earlier in the retained window (0.238167ms)
+(node:42511) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/scenario-reference.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42511) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ workspace table wrappers are named, focusable regions (27.544125ms)
+✔ deferred entries still exist, so the list cannot silently go stale (0.205666ms)
+✔ project hint rejects malformed, empty, oversized and duplicate identifiers (2.426709ms)
+✔ restore only a project returned by the current access response (0.787792ms)
+✔ shared project ID does not carry a previous user's or tenant's choice across identity changes (0.205542ms)
+✔ all supported reader links retain the exact valid project without extra scope claims (0.913625ms)
+(node:42513) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/workspace-project-link.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42513) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ fictional holdout ports and dates retain their own origin and target-maturity roles (4.455958ms)
+✔ fictional lineage cutoff clocks are separate from source edition dates and official rows (1.173875ms)
+✔ inspection-region and commodity labels stay paired with their original reporting week and edition (0.950708ms)
+✔ coverage explanation neither projects quantities nor changes missing-volume or source eligibility (1.268709ms)
+✔ missing or substituted source bytes cannot silently publish a different coverage record (0.807625ms)
+✔ Credit Oracle public summary does not claim real partner-lender training (0.41775ms)
+✔ Credit Oracle research route is discoverable from the model and resources (0.081416ms)
+✔ Credit Oracle method preserves synthetic and inconclusive evidence labels (0.088875ms)
+✔ public inventory keeps all 92 definitions with one availability each (1.501792ms)
+✔ the only runnable entry is the cash-flow & runway calculation (0.252625ms)
+✔ facet counts are derived from the same filtered list (11.117208ms)
+(node:42516) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/site/inventory.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42516) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ every registry entry has an owner, a dated status and a meanwhile step (0.482792ms)
+✔ pages reference only registered facts, and every registered fact is shown somewhere (0.594083ms)
+✔ no raw placeholders or internal review notes on public pages (0.6275ms)
+✔ the legal page lists every open item and never presents an unpublished policy as a version (0.125541ms)
+(node:42517) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/site/pending-facts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42517) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ public pages link to internal routes (0.456ms)
+✔ every internal public link opens a defined page (0.670709ms)
+✔ the landing page and workspace shell link to each other (0.089792ms)
+✔ public and social identities use the production origin and retain the page meaning (0.79425ms)
+✔ rejects hosts, private query values, fragments and path normalization tricks (0.2605ms)
+✔ canonicalizes all current public template families without query parameters (0.101584ms)
+✔ every catalogue identity has a supported canonical path, including aliases (0.296417ms)
+✔ omitted descriptions remain unavailable rather than fabricated (0.051416ms)
+(node:42519) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/site/public-metadata.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42519) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ published guides have unique canonical slugs and substantive sourced articles (1.175333ms)
+✔ guide search is case-insensitive and searches article content (2.286042ms)
+✔ public route and index provide working discoverability without announcing new executable models (0.3665ms)
+✔ worked runway comparison delta is scenario minus baseline (0.186667ms)
+(node:42520) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/site/resource-guides.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42520) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ the three sample runs give the published results (0.437584ms)
+✔ the public use-case comparison changes only monthly growth and matches the versioned fixture (0.690375ms)
+✔ each check is evaluated and fails on a broken run (1.050958ms)
+✔ the monthly table has one row per month and a column per scenario (0.125291ms)
+✔ no page hard-codes the check count or the hero results (0.46225ms)
+(node:42521) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42521) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ public three-percent input binds the result, explanation and export once (14.539125ms)
+✔ public baseline preserves the existing sample and formatted money inputs (0.516833ms)
+✔ decimal percentage text uses the shared exact conversion (0.132417ms)
+✔ invalid, missing and out-of-range public values cannot produce a run (0.186209ms)
+✔ zero and negative growth stay distinct and each monthly balance reconciles (0.21525ms)
+(node:42522) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/site/runway-inputs.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42522) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ five banking use cases map to real reviewed model identities (0.42475ms)
+✔ banking references are HTTPS sources, not arbitrary or untrusted uploads (0.081917ms)
+(node:42523) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42523) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+✔ each use case has a unique canonical route, category and decision context (0.673375ms)
+✔ each model link resolves to a real public model; only runway points to a runnable model (0.478541ms)
+✔ navigation links to the directory while keeping the existing runnable route (0.197625ms)
+(node:42524) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:42524) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+ℹ tests 467
+ℹ suites 0
+ℹ pass 467
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2140.462125

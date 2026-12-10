@@ -65,6 +65,20 @@ test("owner refusals map to actionable recovery states", () => {
   assert.equal(recoveryFor(503, "cash_artifact_integrity_failed").kind, "unavailable");
 });
 
+test("a refused decision asks for current authority without asserting that read access was revoked", () => {
+  const decision = recoveryFor(403, "cash_project_permission_required", "portfolio", "decision");
+  assert.equal(decision.kind, "decision_not_authorized");
+  assert.equal(decision.title, "Review decision was refused");
+  assert.match(decision.detail, /project portfolio/);
+  assert.match(decision.detail, /results:review/);
+  assert.match(decision.detail, /values were cleared/);
+  assert.equal(decision.action, "Recheck project access");
+  assert.equal(recoveryFor(403, "cash_project_permission_required", "portfolio", "read").kind, "access_revoked");
+  assert.equal(recoveryFor(401, "unauthorized", "portfolio", "decision").kind, "sign_in");
+  assert.equal(recoveryFor(403, "assigned_independent_reviewer_required", "portfolio", "decision").kind, "invalid");
+  assert.equal(recoveryFor(403, "cash_review_not_approved", "portfolio", "decision").kind, "pending_approval");
+});
+
 test("review projection rejects an unknown status", () => {
   const sha = "a".repeat(64);
   const base = { reviewId: crypto.randomUUID(), runId: crypto.randomUUID(), projectId: "p", bindingDigest: sha,
@@ -186,7 +200,8 @@ const privacyRun = (overrides = {}) => runResponse.parse({
   runId: "ce38f814-2c1c-490c-9c80-69b87e230643",
   manifest: { manifestId: H("a"), body: { scope: { tenantId: "t", projectId: "portfolio" }, modelVersionId: "m-v1", environmentDigest: H("e"),
     datasets: [{ datasetId: "fixture-data", snapshotId: "snapshot-1", snapshotDigest: H("5"), policyDigest: H("6") }] } },
-  receipt: { id: "r1", modelVersionId: "m-v1", artifact: { sha256: H("b"), bytes: 10 } },
+  attempt: { id: "attempt-1" },
+  receipt: { id: "r1", modelVersionId: "m-v1", artifact: { id: "a1", sha256: H("b"), bytes: 10, mediaType: "application/json" } },
   wire: { status: "passed" }, evidenceId: "ev1", artifact: { mediaType: "application/json", bytes: 10 },
   assurance: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" }, ...overrides,
 });
@@ -230,12 +245,79 @@ test("privacy answers: a mismatched project, a leaked review value, no datasets 
   assert.deepEqual(unknown.filter((a) => a.state === "unknown").map((a) => a.id), ["recipients", "input-use", "protections", "location"]);
 });
 
-test("supporting evidence is checked against the verified bytes, run, manifest and dataset snapshots", () => {
-  const receipt = receiptRecord.parse({ id: "r1", runId: "ce38f814-2c1c-490c-9c80-69b87e230643", manifestId: H("a"), modelVersionId: "m-v1",
-    artifact: { sha256: H("b"), bytes: 10, mediaType: "application/json" } });
-  const evidence = evidenceRecord.parse({ id: "ev1", manifestId: H("a"), scope: { projectId: "portfolio" }, dataVersions: ["snapshot-1"],
-    states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" }, artifacts: [{ role: "cash_result", receiptId: "r1" }], limitations: [] });
-  assert.equal(checkSupportingEvidence({ run: privacyRun(), receiptSha: H("b"), receipt, evidence }).ok, true);
-  const wrong = checkSupportingEvidence({ run: privacyRun(), receiptSha: H("9"), receipt, evidence: { ...evidence, dataVersions: ["snapshot-2"] } });
+function supportingFixture() {
+  const run = privacyRun();
+  const { scope, modelVersionId } = run.manifest.body;
+  const { runId, receipt: expected } = run;
+  const manifestId = run.manifest.manifestId;
+  const attemptId = run.attempt.id;
+  const receipt = receiptRecord.parse({ id: expected.id, scope, runId, attemptId, manifestId, modelVersionId, artifact: expected.artifact });
+  const evidence = evidenceRecord.parse({ id: "ev1", manifestId, scope, dataVersions: ["snapshot-1"], attemptId,
+    wire: { runId, status: "passed" }, states: run.assurance, artifacts: [{ role: "cash_result", receiptId: "r1" }] });
+  return { run, projectId: scope.projectId, receiptSha: H("b"), bytes: 10, document: { scope, runId, attemptId, manifestId }, receipt, evidence };
+}
+
+test("supporting evidence binds the verified bytes, run, manifest, outcome and dataset snapshots", () => {
+  const input = supportingFixture();
+  assert.equal(checkSupportingEvidence(input).state, "matched");
+  const wrong = checkSupportingEvidence({ ...input, receiptSha: H("9"), evidence: { ...input.evidence, dataVersions: ["snapshot-2"] } });
   assert.deepEqual(wrong.checks.filter((c) => !c.ok).map((c) => c.id), ["receipt-bytes", "evidence-data"]);
+  assert.equal(wrong.state, "mismatch");
+  assert.equal("states" in wrong, false);
+});
+
+const evidenceSubstitutions = [
+  ["receipt ID", (i) => { i.receipt.id = "other"; }],
+  ["receipt model version", (i) => { i.receipt.modelVersionId = "other"; }],
+  ["artifact ID", (i) => { i.receipt.artifact.id = "other"; }],
+  ["artifact size", (i) => { i.receipt.artifact.bytes = 11; }],
+  ["artifact format", (i) => { i.receipt.artifact.mediaType = "text/plain"; }],
+  ["verified artifact attempt", (i) => { i.document.attemptId = "other"; }],
+  ["receipt tenant", (i) => { i.receipt.scope.tenantId = "other"; }],
+  ["selected project", (i) => { i.projectId = "other"; }],
+  ["evidence project", (i) => { i.evidence.scope.projectId = "other"; }],
+  ["evidence ID", (i) => { i.evidence.id = "other"; }],
+  ["evidence run", (i) => { i.evidence.wire.runId = "other"; }],
+  ["evidence attempt", (i) => { i.evidence.attemptId = "other"; }],
+  ["evidence role", (i) => { i.evidence.artifacts[0].role = "diagnostic"; }],
+  ["duplicate cash result", (i) => { i.evidence.artifacts.push({ ...i.evidence.artifacts[0] }); }],
+  ["evidence outcome", (i) => { i.evidence.wire.status = "failed"; }],
+  ["private producer claim", (i) => { i.evidence.states.privacy = "passed"; }],
+  ["proof acceptance producer claim", (i) => { i.evidence.states.proof = "passed"; }],
+];
+for (const [label, change] of evidenceSubstitutions) {
+  test(`selected cash evidence rejects substituted ${label} and withholds outcomes`, () => {
+    const input = supportingFixture();
+    change(input);
+    const result = checkSupportingEvidence(input);
+    assert.equal(result.state, "mismatch");
+    assert.equal("states" in result, false);
+  });
+}
+
+test("missing or malformed receipt and evidence fields cannot produce outcomes", () => {
+  const { receipt, evidence } = supportingFixture();
+  for (const value of [null, {}, { ...receipt, scope: { projectId: "portfolio" } }, { ...receipt, artifact: { ...receipt.artifact, bytes: -1 } }])
+    assert.equal(receiptRecord.safeParse(value).success, false);
+  for (const value of [null, {}, { ...evidence, wire: undefined }, { ...evidence, states: { ...evidence.states, proof: "verified" } }])
+    assert.equal(evidenceRecord.safeParse(value).success, false);
+});
+
+test("matched stale or undated evidence retains its revision status and simulation supplies no formal outcome", () => {
+  const input = supportingFixture();
+  const undated = checkSupportingEvidence(input);
+  assert.equal(undated.state, "matched");
+  assert.equal(undated.revision, "unknown");
+  const reference = { modelVersion: 1, snapshotDigest: H("3"), snapshotArtifactId: "snapshot", inputDigest: H("4") };
+  input.run.revision = { status: "stale", used: reference, current: null, changedAssumptions: null, recalculation: null };
+  const historical = checkSupportingEvidence(input);
+  assert.equal(historical.state, "matched");
+  assert.equal(historical.revision, "stale");
+  assert.equal(historical.states.computation, "passed");
+  input.run.manifest.body.requestedAssurance = "simulation";
+  const simulated = checkSupportingEvidence(input);
+  assert.equal(simulated.state, "simulated");
+  assert.equal("states" in simulated, false);
+  const privacy = privacyAnswers({ ...input, text: "", review: null }).find(({ id }) => id === "protections");
+  assert.match(privacy.summary, /Simulation requested/);
 });

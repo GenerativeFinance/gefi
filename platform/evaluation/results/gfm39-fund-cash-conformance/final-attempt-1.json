@@ -1,0 +1,378 @@
+{
+  "experimentId": "GF-M39",
+  "experimentVersion": "v1",
+  "issue": 151,
+  "modelDefinitionId": "model-fund-cash-flow-modeler",
+  "protocolSha256": "4e9ac8317fef55e36b2db8db3203b17805448dc6b4bc78946ba9567db6ee7989",
+  "baseline": "The frozen independent hand checks, complete archived observations, and exact conservation and population identities below.",
+  "populations": [
+    {
+      "role": "stress",
+      "study": "fund-cash-stress-2026-12-04",
+      "producerVersion": "fund-cash-stress-1.0.0",
+      "inputSha256": "727b10115c1c8811edef1d968ccfb83d9b47b41a8128d590d75d6587b604ff2e",
+      "observedSha256": "715a7cd6a9891604bbaa85bf58d477befe3d42853d50cadb04b4754c3f4500d7",
+      "caseIds": [
+        "defaulting-participant-half",
+        "accelerated-deployment-one-period",
+        "accelerated-deployment-two-periods-infeasible",
+        "delayed-exits-one-and-two",
+        "recycling-limit-override",
+        "combined-acceleration-and-full-default",
+        "invalid-unknown-lp-override",
+        "proof-required-blocked"
+      ]
+    },
+    {
+      "role": "scenarios",
+      "study": "fund-cash-scenarios-2026-12-04",
+      "producerVersion": "fund-cash-scenarios-1.0.0",
+      "inputSha256": "8c39a834e9a9a377ad523e32924b78662b25cf08b9168d78f0865b85179eac50",
+      "observedSha256": "c4b613fa810a7de1d5edc345a6cd39b3675b52dfabf7762df8a03eb23e40140b",
+      "caseIds": [
+        "deterministic-mode",
+        "seeded-two-point-seed1",
+        "infeasible-investment-window",
+        "all-items-beyond-term",
+        "weights-not-summing",
+        "proof-required-blocked"
+      ]
+    },
+    {
+      "role": "dispersion",
+      "study": "fund-cash-dispersion-2026-12-04",
+      "producerVersion": "fund-cash-dispersion-1.0.0",
+      "inputSha256": "72704c1b0c45f7adb6b115941041ee2973abc81298e4b8fc2d944d299050194a",
+      "observedSha256": "0ca6f56c5935390b681a0a6c466623dddb10de1e030be4ca51ca07065ae6896f",
+      "caseIds": [
+        "seed1-call-date-distribution",
+        "seed1-period-dispersion",
+        "seed1-first-gap-date",
+        "two-lp-partial-fulfilment",
+        "beyond-term-call",
+        "partially-infeasible",
+        "all-infeasible-unavailable",
+        "invalid-weights"
+      ]
+    }
+  ],
+  "measurementSha256": "fc64bc52f9f39f0adb6853f18143b7f29a974368cb13974e23d15384586a28dd",
+  "criteria": [
+    {
+      "id": "hand-reference",
+      "metricId": "hand-reference-mismatches",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Check every registered independent expectation in every frozen case."
+    },
+    {
+      "id": "archive-replay",
+      "metricId": "archive-replay-mismatches",
+      "unit": "cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Compare every full output, including declared errors and proof refusals, to the pinned archived observation. A computed output must carry its registered version."
+    },
+    {
+      "id": "stress-reconciliation",
+      "metricId": "stress-reconciliation-violations",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Each baseline and feasible stress must expose the nine named zero-residual checks for calls, distributions, contributions, fulfilment, cash, unpaid balances, commitments, recall capacity and recycling. Expose missing checks as failures."
+    },
+    {
+      "id": "stress-gap-scope",
+      "metricId": "stress-gap-scope-violations",
+      "unit": "evaluated cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Recompute the maximum funding gap and the identities that attain it from baseline and computed stresses. Keep infeasible stresses out of the maximum and list them separately."
+    },
+    {
+      "id": "call-date-population",
+      "metricId": "call-date-population-violations",
+      "unit": "call bundles",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Recount call-date outcomes and exact frequencies from all scenario rows, count feasibility per outcome and verify nearest-rank dates, with beyond-term last."
+    },
+    {
+      "id": "gap-population",
+      "metricId": "gap-population-violations",
+      "unit": "evaluated cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Recount the first funding-gap outcomes from feasible rows only and verify reported feasible and infeasible counts. Cash dispersion uses the feasible denominator. No feasible scenario yields tagged unavailable results."
+    },
+    {
+      "id": "repeatability",
+      "metricId": "repeatability-mismatches",
+      "unit": "cases",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Re-execute all frozen cases and compare canonical outputs with the first execution. Inputs must remain unchanged."
+    }
+  ],
+  "criterionOutcomes": {
+    "hand-reference": "passed",
+    "archive-replay": "passed",
+    "stress-reconciliation": "passed",
+    "stress-gap-scope": "passed",
+    "call-date-population": "passed",
+    "gap-population": "passed",
+    "repeatability": "passed"
+  },
+  "metrics": [
+    {
+      "id": "hand-reference-mismatches",
+      "value": 0.0,
+      "unit": "checks",
+      "denominator": 129,
+      "interval": null
+    },
+    {
+      "id": "archive-replay-mismatches",
+      "value": 0.0,
+      "unit": "cases",
+      "denominator": 22,
+      "interval": null
+    },
+    {
+      "id": "stress-reconciliation-violations",
+      "value": 0.0,
+      "unit": "checks",
+      "denominator": 99,
+      "interval": null
+    },
+    {
+      "id": "stress-gap-scope-violations",
+      "value": 0.0,
+      "unit": "evaluated cases",
+      "denominator": 6,
+      "interval": null
+    },
+    {
+      "id": "call-date-population-violations",
+      "value": 0.0,
+      "unit": "call bundles",
+      "denominator": 8,
+      "interval": null
+    },
+    {
+      "id": "gap-population-violations",
+      "value": 0.0,
+      "unit": "evaluated cases",
+      "denominator": 7,
+      "interval": null
+    },
+    {
+      "id": "repeatability-mismatches",
+      "value": 0.0,
+      "unit": "cases",
+      "denominator": 22,
+      "interval": null
+    }
+  ],
+  "observations": [
+    {
+      "study": "fund-cash-stress-2026-12-04",
+      "caseId": "defaulting-participant-half",
+      "version": "fund-cash-stress-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "d2e96165694ec59562e3ddd5200ecf3c1b094d98c8f72ecd6167171b2fb05c30",
+      "maxFundingGapMinor": "16",
+      "infeasibleStresses": 0
+    },
+    {
+      "study": "fund-cash-stress-2026-12-04",
+      "caseId": "accelerated-deployment-one-period",
+      "version": "fund-cash-stress-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "f7c41c8d4cabc90cf6a7e98b4520819603819b201378bd34761fbd0433235496",
+      "maxFundingGapMinor": "0",
+      "infeasibleStresses": 0
+    },
+    {
+      "study": "fund-cash-stress-2026-12-04",
+      "caseId": "accelerated-deployment-two-periods-infeasible",
+      "version": "fund-cash-stress-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "ce31dd44a589755615744357d3b309f94ff2f314a084ea9430d51a03987108a6",
+      "maxFundingGapMinor": "0",
+      "infeasibleStresses": 1
+    },
+    {
+      "study": "fund-cash-stress-2026-12-04",
+      "caseId": "delayed-exits-one-and-two",
+      "version": "fund-cash-stress-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "aa17abaf2138572e30267c4886ef14f5f6d818a742963dcafeeb633c2f2c2b50",
+      "maxFundingGapMinor": "0",
+      "infeasibleStresses": 1
+    },
+    {
+      "study": "fund-cash-stress-2026-12-04",
+      "caseId": "recycling-limit-override",
+      "version": "fund-cash-stress-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "174a443e8f41e649df5b46f80462232f44115ae7c5b02fce5bf834f3693ed14c",
+      "maxFundingGapMinor": "0",
+      "infeasibleStresses": 1
+    },
+    {
+      "study": "fund-cash-stress-2026-12-04",
+      "caseId": "combined-acceleration-and-full-default",
+      "version": "fund-cash-stress-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "a5c3b24e4259e03fc57a76eceb44cd5dd9fc02bfcd9354ca39c1c29bdcaa0baa",
+      "maxFundingGapMinor": "32",
+      "infeasibleStresses": 0
+    },
+    {
+      "study": "fund-cash-stress-2026-12-04",
+      "caseId": "invalid-unknown-lp-override",
+      "version": null,
+      "outcome": "UNKNOWN_LP",
+      "outputSha256": "af091d522b6df7bb4f70c3b67fff4e56798b8c1706a0c6bf3f132045719d459f"
+    },
+    {
+      "study": "fund-cash-stress-2026-12-04",
+      "caseId": "proof-required-blocked",
+      "version": "fund-cash-stress-1.0.0",
+      "outcome": "blocked",
+      "outputSha256": "a0367065e41aea1471a943d850c69eff6f12ed846531093878438869b357fa89"
+    },
+    {
+      "study": "fund-cash-scenarios-2026-12-04",
+      "caseId": "deterministic-mode",
+      "version": "fund-cash-scenarios-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "60645b42a66d4f4718fb079829e42c7ff86baecaafb3a303f1b6f778d1a73426"
+    },
+    {
+      "study": "fund-cash-scenarios-2026-12-04",
+      "caseId": "seeded-two-point-seed1",
+      "version": "fund-cash-scenarios-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "4ddd549317343c6efb487cb5a6370495e4904293f15be200ae6ed234e2503ff3"
+    },
+    {
+      "study": "fund-cash-scenarios-2026-12-04",
+      "caseId": "infeasible-investment-window",
+      "version": "fund-cash-scenarios-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "309baa6394c7c255ad22ac8062361689382813577e292f02eff95aa6c8caff47"
+    },
+    {
+      "study": "fund-cash-scenarios-2026-12-04",
+      "caseId": "all-items-beyond-term",
+      "version": "fund-cash-scenarios-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "4636baf8235baf4aebd98a6e13a1184e2ee4a1906d56a5e99069f88428ba6b31"
+    },
+    {
+      "study": "fund-cash-scenarios-2026-12-04",
+      "caseId": "weights-not-summing",
+      "version": null,
+      "outcome": "WEIGHTS_SUM",
+      "outputSha256": "1866454e6dc7b07a62de2765531f935a368f00d12d5cb33cbb3050117b4a5be8"
+    },
+    {
+      "study": "fund-cash-scenarios-2026-12-04",
+      "caseId": "proof-required-blocked",
+      "version": "fund-cash-scenarios-1.0.0",
+      "outcome": "blocked",
+      "outputSha256": "d5e3ee38a8621bbbe29edc0a610770cb2be3e3dd8ad5efec59cc2dfb89082c70"
+    },
+    {
+      "study": "fund-cash-dispersion-2026-12-04",
+      "caseId": "seed1-call-date-distribution",
+      "version": "fund-cash-dispersion-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "1f091ddf4b7a962b71a3195fcde9216d1a2a0187d41cd8b3eae9e616cc34d438",
+      "scenarioCount": 4,
+      "feasibleScenarioCount": 4,
+      "infeasibleScenarioCount": 0
+    },
+    {
+      "study": "fund-cash-dispersion-2026-12-04",
+      "caseId": "seed1-period-dispersion",
+      "version": "fund-cash-dispersion-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "1f091ddf4b7a962b71a3195fcde9216d1a2a0187d41cd8b3eae9e616cc34d438",
+      "scenarioCount": 4,
+      "feasibleScenarioCount": 4,
+      "infeasibleScenarioCount": 0
+    },
+    {
+      "study": "fund-cash-dispersion-2026-12-04",
+      "caseId": "seed1-first-gap-date",
+      "version": "fund-cash-dispersion-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "1f091ddf4b7a962b71a3195fcde9216d1a2a0187d41cd8b3eae9e616cc34d438",
+      "scenarioCount": 4,
+      "feasibleScenarioCount": 4,
+      "infeasibleScenarioCount": 0
+    },
+    {
+      "study": "fund-cash-dispersion-2026-12-04",
+      "caseId": "two-lp-partial-fulfilment",
+      "version": "fund-cash-dispersion-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "50178e71a58b04e93c31842599d4a9a765f6ddda68d8885df678b5cf1dbff99e",
+      "scenarioCount": 4,
+      "feasibleScenarioCount": 4,
+      "infeasibleScenarioCount": 0
+    },
+    {
+      "study": "fund-cash-dispersion-2026-12-04",
+      "caseId": "beyond-term-call",
+      "version": "fund-cash-dispersion-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "4753f87f0c3b3657daa8a482a7968a8c1e6be6b3796b0fe75858e31f771f8099",
+      "scenarioCount": 2,
+      "feasibleScenarioCount": 2,
+      "infeasibleScenarioCount": 0
+    },
+    {
+      "study": "fund-cash-dispersion-2026-12-04",
+      "caseId": "partially-infeasible",
+      "version": "fund-cash-dispersion-1.0.0",
+      "outcome": "computed_provisional",
+      "outputSha256": "c1607aa2de3e6d0c6a5439b6e4161f9318cf4ac5641b14b359a210c7d6cde737",
+      "scenarioCount": 4,
+      "feasibleScenarioCount": 1,
+      "infeasibleScenarioCount": 3
+    },
+    {
+      "study": "fund-cash-dispersion-2026-12-04",
+      "caseId": "all-infeasible-unavailable",
+      "version": "fund-cash-dispersion-1.0.0",
+      "outcome": "unavailable_no_feasible_scenarios",
+      "outputSha256": "3b495e002dc1f39657aefa104de5c01d5d7011b22b452cdada59a864fe6aba5d",
+      "scenarioCount": 3,
+      "feasibleScenarioCount": 0,
+      "infeasibleScenarioCount": 3
+    },
+    {
+      "study": "fund-cash-dispersion-2026-12-04",
+      "caseId": "invalid-weights",
+      "version": null,
+      "outcome": "WEIGHTS_SUM",
+      "outputSha256": "1866454e6dc7b07a62de2765531f935a368f00d12d5cb33cbb3050117b4a5be8"
+    }
+  ],
+  "unavailableMetrics": {
+    "forecast-error": "No permitted realized fund or LP cash-flow observations matched to these synthetic plans."
+  },
+  "status": "passed",
+  "proof": "not_run",
+  "proofScope": "unsupported_complete_workload",
+  "privacy": "not_run",
+  "environment": {
+    "python": "3.12.16",
+    "implementation": "CPython"
+  }
+}

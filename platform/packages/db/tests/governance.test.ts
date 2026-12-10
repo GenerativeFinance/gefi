@@ -1,5 +1,9 @@
 import { beforeAll, beforeEach, afterAll, describe, it, expect } from 'vitest';
 import { randomUUID, createHash } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -7,6 +11,7 @@ import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { postgresRepository } from '../src/repository';
 import { buildManifest } from "../../schemas/src/domain/manifests.js";
 import { digest } from "../../schemas/src/domain/common.js";
+import { ExperimentResult } from "../../schemas/src/domain/evidence.js";
 import { createDurableGovernanceAdapter } from "../../../apps/api/src/governance-evidence.js";
 import { createRuntime } from "../../../apps/api/src/runtime.js";
 import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
@@ -125,27 +130,54 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         expect((await same.json()).decision.reason).toBe('Fixture evidence examined');
         expect((await request(1, `/governance/reviews/${r.id}/decisions`, 'POST', { decision: 'reject', reason: 'Attempt overwrite' })).status).toBe(409);
     });
-    it('invalidates previous approval after model, dataset, policy or required evidence changes', async () => {
-        for (const change of ['model', 'dataset', 'policy', 'evidence']) {
-            observation = baseObservation();
-            const r = await approved();
+    it.each(['model', 'dataset', 'policy', 'evidence'])('keeps the original review and invalidates promotion after %s changes', async change => {
+        const r = await approved(), path = `/governance/reviews/${r.id}`, key = `authorized-before-${change}`;
+        const before = await (await request(1, path)).json();
+        expect(before.effectiveStatus).toBe('approved');
+        const approvedEvent = before.events.find((e: { kind: string }) => e.kind === 'decision.recorded');
+        expect(approvedEvent.payload).toEqual({ decision: 'approve', scopeHash: r.scopeHash });
+        const initial = await request(2, '/governance/releases', 'POST', release(r.id), key);
+        expect(initial.status).toBe(202);
+        const { authorization } = await initial.json();
+        if (change === 'model')
+            await db `update models set version=version+1 where id=${model}`;
+        if (change === 'dataset')
+            observation.datasetDigests = [sha('changed dataset')];
+        if (change === 'policy')
+            observation.policyDigest = sha('changed policy');
+        if (change === 'evidence')
+            observation.evaluation.artifactDigest = sha('different evaluation');
+        const second = postgresRepository(url!);
+        try {
+            const reopened = createApp(second, org, security, undefined, adapter);
+            const detail = await (await request(1, path, 'GET', undefined, 'fixture', reopened)).json();
+            expect(detail).toMatchObject({
+                effectiveStatus: 'stale', review: before.review, events: expect.arrayContaining([approvedEvent]),
+                releases: [{ id: authorization.id, status: 'authorized', artifactDigest: r.scope.artifactDigest,
+                    currentlyEffective: false, executionState: 'not_executed' }],
+            });
+            const exact = await request(1, `${path}/artifacts/${r.artifactId}`, 'GET', undefined, 'fixture', reopened);
+            expect(exact.status).toBe(200);
+            expect(exact.headers.get('X-Content-SHA256')).toBe(r.scope.artifactDigest);
+            expect(sha(await exact.text())).toBe(r.scope.artifactDigest);
+
+            const retry = await request(2, '/governance/releases', 'POST', release(r.id), key, reopened);
+            expect(retry.status).toBe(409);
+            expect(await retry.json()).toMatchObject({ authorization, currentlyEffective: false, executionState: 'not_executed' });
+            const rejected = await request(2, '/governance/releases', 'POST', release(r.id), `stale-${change}`, reopened);
+            expect(rejected.status).toBe(503);
+            expect(await rejected.json()).toMatchObject({ currentlyEffective: false,
+                authorization: { status: 'blocked', reason: 'release_gate:stale:research:target_valid' } });
+            expect(await db `select status from release_authorizations where review_id=${r.id} order by status`)
+                .toEqual([{ status: 'authorized' }, { status: 'blocked' }]);
+            expect(await db `select id,payload from governance_events where review_id=${r.id} and kind='decision.recorded'`)
+                .toEqual([{ id: approvedEvent.id, payload: approvedEvent.payload }]);
+            expect(await db `select id from release_executions where authorization_id=${authorization.id}`).toHaveLength(0);
+        }
+        finally {
+            await second.close();
             if (change === 'model')
-                await db `update models set version=version+1 where id=${model}`;
-            if (change === 'dataset')
-                observation.datasetDigests = [sha('changed dataset')];
-            if (change === 'policy')
-                observation.policyDigest = sha('changed policy');
-            if (change === 'evidence')
-                observation.evaluation.artifactDigest = sha('different evaluation');
-            try {
-                const detail = await (await request(2, `/governance/reviews/${r.id}`)).json();
-                expect(detail.effectiveStatus).toBe('stale');
-                expect((await request(2, '/governance/releases', 'POST', release(r.id), `stale-${change}`)).status).toBe(503);
-            }
-            finally {
-                if (change === 'model')
-                    await db `update models set version=1 where id=${model}`;
-            }
+                await db `update models set version=1 where id=${model}`;
         }
     });
     it('rechecks reviewer membership after approval before release authorization', async () => {
@@ -181,6 +213,52 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
     it('rejects a release inserted without required independent decisions in PostgreSQL', async () => {
         const r = await review();
         await expect(db`insert into release_authorizations(organization_id,review_id,idempotency_key,input_hash,action,environment,status,reason,artifact_digest,monitoring_policy_digest,authorized_by) values(${org},${r.id},'unreviewed-sql',${sha('unreviewed')},'promote','research','authorized','Bypass attempt',${sha(JSON.stringify({synthetic:'fixture artifact bytes'}))},${observation.monitoringPolicyDigest},${users[2]})`).rejects.toMatchObject({code:'23514'});
+    });
+    it('rejects a decision insert for another scope or by an unassigned actor in PostgreSQL', async () => {
+        const r = await review();
+        for (const [actor, scopeHash, decision] of [
+            [users[1], sha('different scope'), 'approve'],
+            [users[0], r.scopeHash, 'approve'],
+            [users[1], r.scopeHash, 'unknown'],
+        ]) {
+            await expect(db`insert into governance_events(organization_id,review_id,actor_id,kind,reason,payload)
+                values(${org},${r.id},${actor},'decision.recorded','Invalid decision fixture',${JSON.stringify({ decision, scopeHash })}::jsonb)`)
+                .rejects.toMatchObject({ code: '23514' });
+        }
+        expect((await request(1, `/governance/reviews/${r.id}/decisions`, 'POST', { decision: 'approve', reason: 'Matched scope' })).status).toBe(200);
+    });
+    it('disregards a retained legacy decision for another scope without overwriting its history', async () => {
+        const r = await review();
+        const wrongScope = { decision: 'approve', scopeHash: sha('different scope') };
+        // Simulate a retained row created before the decision-binding trigger existed.
+        const [legacy] = await db.begin(async tx => {
+            await tx`set local session_replication_role = replica`;
+            return tx`insert into governance_events(organization_id,review_id,actor_id,kind,reason,payload)
+                values(${org},${r.id},${users[1]},'decision.recorded','Legacy mismatched scope',${JSON.stringify(wrongScope)}::jsonb)
+                returning id,payload`;
+        });
+        const detail = await (await request(1, `/governance/reviews/${r.id}`)).json();
+        expect(detail).toMatchObject({ effectiveStatus: 'pending', review: { scopeHash: r.scopeHash },
+            events: expect.arrayContaining([expect.objectContaining(legacy)]) });
+        const repeat = await request(1, `/governance/reviews/${r.id}/decisions`, 'POST', { decision: 'approve', reason: 'Current review' });
+        expect(repeat.status).toBe(409);
+        expect(await repeat.json()).toMatchObject({ error: 'review_decision_binding_invalid' });
+        expect((await request(2, '/governance/releases', 'POST', release(r.id), 'legacy-scope')).status).toBe(503);
+        await expect(db`insert into release_authorizations(organization_id,review_id,idempotency_key,input_hash,action,environment,status,reason,artifact_digest,monitoring_policy_digest,authorized_by)
+            values(${org},${r.id},'legacy-scope-sql',${sha('legacy-scope-sql')},'promote','research','authorized','Invalid authorizing scope fixture',${r.scope.artifactDigest},${r.scope.observation.monitoringPolicyDigest},${users[2]})`)
+            .rejects.toMatchObject({ code: '23514' });
+        expect(await db`select id,payload from governance_events where id=${legacy.id}`).toEqual([legacy]);
+    });
+    it('rejects a new promotion insert for a superseded model version in PostgreSQL', async () => {
+        const r = await approved();
+        await db`update models set version=2 where id=${model}`;
+        try {
+            await expect(db`insert into release_authorizations(organization_id,review_id,idempotency_key,input_hash,action,environment,status,reason,artifact_digest,monitoring_policy_digest,authorized_by)
+                values(${org},${r.id},'stale-model-sql',${sha('stale-model-sql')},'promote','research','authorized','Superseded model fixture',${r.scope.artifactDigest},${r.scope.observation.monitoringPolicyDigest},${users[2]})`)
+                .rejects.toMatchObject({ code: '23514' });
+        } finally {
+            await db`update models set version=1 where id=${model}`;
+        }
     });
 
     it('binds reviews to current authorized durable receipts, dataset rights and independent assurance', async () => {
@@ -290,7 +368,10 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         proof = 'full_workload';
         proofStatus = 'failed';
         const failed = await submit();
-        expect((await detail(failed.id)).observation.proof.status).toBe('failed');
+        expect((await detail(failed.id)).observation).toMatchObject({
+            proof: { status: 'failed' }, evaluation: { status: 'passed' },
+        });
+        expect((await approve(failed.id)).status).toBe(503);
         proofStatus = 'passed';
         experimentId = 'other-experiment';
         const noEvaluation = await submit();
@@ -301,7 +382,18 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         expect((await approve(good.id)).status).toBe(200);
         const authorized = await request(2, '/governance/releases', 'POST', release(good.id), 'durable-evidence-release', instance);
         expect(authorized.status).toBe(202);
-        expect(await authorized.json()).toMatchObject({ executionState: 'not_executed' });
+        const promotion = await authorized.json();
+        expect(promotion.executionState).toBe('not_executed');
+        proofStatus = 'failed';
+        expect(await detail(good.id)).toMatchObject({
+            effectiveStatus: 'stale', review: good,
+            observation: { proof: { status: 'failed' }, evaluation: { status: 'passed' } },
+            releases: [{ id: promotion.authorization.id, currentlyEffective: false, executionState: 'not_executed' }],
+        });
+        const repeated = await request(2, '/governance/releases', 'POST', release(good.id), 'durable-evidence-release', instance);
+        expect(repeated.status).toBe(409);
+        expect(await repeated.json()).toMatchObject({ authorization: promotion.authorization, currentlyEffective: false });
+        proofStatus = 'passed';
         experimentId = 'other-experiment';
         expect((await detail(good.id)).effectiveStatus).toBe('stale');
         datasetAccess = false;
@@ -328,6 +420,34 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             } finally {
                 await db`update domain_project_grants set expires_at=null where project_id=${scope.projectId} and user_id=${users[1]}`;
             }
+            const retryTime = new Date(now.getTime() + 1_000);
+            const retryStamp = retryTime.toISOString();
+            await repo.transaction(org, async state => {
+                const first = state.experimentResults.find(row => row.id === 'research:result')!;
+                const firstResult = ExperimentResult.parse(first.result);
+                const retry = ExperimentResult.parse({
+                    ...firstResult, id: 'result-2', attemptId: 'attempt-2', parentAttemptId: 'attempt',
+                    wire: { schemaVersion: 'gefi.contracts.v1', runId: 'review-run', status: 'failed', sourceRevision: source },
+                    startedAt: retryStamp, completedAt: retryStamp, processExitCode: 1, artifacts: [],
+                    metrics: [{ id: 'reconciled', value: 0, unit: 'boolean', interval: null, denominator: null }],
+                    states: { computation: 'failed', proof: 'not_run', privacy: 'not_run', review: 'unreviewed' },
+                });
+                state.runAttempts.push({ ...common, createdAt: retryTime, id: 'research:attempt-2', parentAttemptId: 'research:attempt',
+                    runId: 'review-run', attempt: { id: 'attempt-2', runId: 'review-run', manifestId: manifest.manifestId,
+                        parentAttemptId: 'attempt', createdAt: retryStamp } });
+                state.experimentResults.push({ ...first, id: 'research:result-2', attemptId: 'research:attempt-2',
+                    createdAt: retryTime, result: retry });
+            });
+            experimentId = 'evaluation';
+            datasetAccess = true;
+            expect(await detail(good.id)).toMatchObject({
+                effectiveStatus: 'stale', review: good,
+                observation: { proof: { status: 'passed' }, evaluation: { status: 'failed' } },
+                releases: [{ id: promotion.authorization.id, currentlyEffective: false, executionState: 'not_executed' }],
+            });
+            const historical = await request(1, `/governance/reviews/${good.id}/artifacts/${artifact}`, 'GET', undefined, 'fixture', instance);
+            expect(historical.status).toBe(200);
+            expect(sha(await historical.text())).toBe(good.scope.artifactDigest);
             await data.policy({ ...dataPolicy, id: 'review-revoked', version: 2, revoked: true });
             expect((await request(1, path, 'GET', undefined, 'fixture', configured.app)).status).toBe(403);
         } finally {
@@ -340,7 +460,11 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         const fixtureDigest = sha(JSON.stringify({ synthetic: 'fixture artifact bytes' }));
         const calls: DeploymentRequest[] = [];
         let behaviour: (request: DeploymentRequest) => Promise<DeploymentReport> = async () => { throw new Error('unset'); };
-        const report = (request: DeploymentRequest, patch: Partial<DeploymentReport> = {}): DeploymentReport => ({ state: 'completed', executionId: request.executionId, action: request.action, environment: request.environment, artifactDigest: request.artifactDigest, deploymentRef: `fixture-runtime/${request.environment}/${request.executionId}`, detailCode: 'fixture_runtime_applied', ...patch });
+        const report = (request: DeploymentRequest, patch: Partial<DeploymentReport> = {}): DeploymentReport => ({
+            ...request, state: 'completed', deploymentRef: `fixture-runtime/${request.environment}/${request.executionId}`,
+            monitoring: { state: request.action === 'retire' ? 'retired' : 'active', evidenceRef: `fixture-monitor/${request.executionId}` },
+            detailCode: 'fixture_runtime_applied', ...patch,
+        });
         const deployer: GovernanceAdapter = { inspect: () => structuredClone(observation), deploy: async (request) => { calls.push(structuredClone(request)); return behaviour(request); } };
         const deploying = () => createApp(repo, org, security, undefined, deployer);
         const execute = (id: string, actor = 2, instance = deploying()) => request(actor, `/governance/releases/${id}/executions`, 'POST', undefined, 'fixture', instance);
@@ -383,6 +507,177 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             const repeatedAuthorization = await request(2, '/governance/releases', 'POST', release(reviewId), 'exec-complete');
             expect((await repeatedAuthorization.json()).executionState).toBe('completed');
         });
+        // #83 after #844: drift withdraws an executed promotion's effectiveness. Restarting means a new review of the
+        // current scope, decided and authorized through the ordinary routes; both reviews stay readable afterwards.
+        it.each(['model', 'dataset', 'policy', 'evidence'])('restarts review after %s drift through the ordinary promotion path and keeps both histories', async change => {
+            const first = await authorized(`restart-${change}-initial`);
+            expect((await execute(first.authorization.id)).status).toBe(201);
+            const original = await (await request(1, `/governance/reviews/${first.reviewId}`)).json();
+            const originalDecision = original.events.find((e: { kind: string }) => e.kind === 'decision.recorded');
+            const artifactV2 = randomUUID(), contentV2 = JSON.stringify({ synthetic: 'fixture artifact bytes, model version 2' });
+            try {
+                if (change === 'model') await db`update models set version=2 where id=${model}`;
+                if (change === 'dataset') observation.datasetDigests = [sha('restarted dataset')];
+                if (change === 'policy') observation.policyDigest = sha('restarted policy');
+                if (change === 'evidence') observation.evaluation.artifactDigest = sha('restarted evaluation');
+
+                // Withdrawal: the executed promotion is retained but no longer effective, and nothing on the old review
+                // can bring it back.
+                const withdrawn = await (await request(1, `/governance/reviews/${first.reviewId}`)).json();
+                expect(withdrawn).toMatchObject({ effectiveStatus: 'stale', review: original.review,
+                    releases: [{ id: first.authorization.id, status: 'authorized', currentlyEffective: false, executionState: 'completed' }] });
+                expect((await request(1, `/governance/reviews/${first.reviewId}/decisions`, 'POST', { decision: 'approve', reason: 'Re-approve after drift' })).status).toBe(200);
+                expect((await request(1, `/governance/reviews/${first.reviewId}/decisions`, 'POST', { decision: 'reject', reason: 'Rewrite after drift' })).status).toBe(409);
+                expect((await (await request(1, `/governance/reviews/${first.reviewId}`)).json()).effectiveStatus).toBe('stale');
+                const reused = await request(2, '/governance/releases', 'POST', release(first.reviewId), `restart-${change}-old-review`);
+                expect(reused.status).toBe(503);
+                expect((await reused.json()).authorization).toMatchObject({ status: 'blocked', reason: 'release_gate:stale:research:target_valid' });
+
+                // Restart: a new request for the current scope. A changed model version also needs an artifact of that
+                // version; the earlier artifact is refused rather than re-reviewed.
+                let artifactId = artifact, digest = fixtureDigest;
+                if (change === 'model') {
+                    const refused = await request(0, '/governance/reviews', 'POST', { modelId: model, artifactId: artifact, intendedUse: 'Synthetic fixture paper research', reviewerIds: [users[1]], reason: 'Restart with the earlier artifact' });
+                    expect(refused.status).toBe(409);
+                    expect(await refused.json()).toEqual({ error: 'stale_artifact' });
+                    await db`insert into artifacts(id,organization_id,model_id,kind,model_version,content,sha256,media_type,created_by) values(${artifactV2},${org},${model},'export',2,${contentV2},${sha(contentV2)},'application/json',${users[0]})`;
+                    [artifactId, digest] = [artifactV2, sha(contentV2)];
+                }
+                const restarted = await request(0, '/governance/reviews', 'POST', { modelId: model, artifactId, intendedUse: 'Synthetic fixture paper research', reviewerIds: [users[1]], reason: `Restart review after ${change} drift` });
+                expect(restarted.status).toBe(201);
+                const { review: next, effectiveStatus } = await restarted.json();
+                expect(effectiveStatus).toBe('pending');
+                expect(next.scopeHash).not.toBe(original.review.scopeHash);
+                expect(next.scope.artifactDigest).toBe(digest);
+                // The new request is not approved by the earlier decision, and its submitter cannot decide it.
+                const undecided = await request(2, '/governance/releases', 'POST', release(next.id), `restart-${change}-undecided`);
+                expect(undecided.status).toBe(503);
+                expect((await undecided.json()).authorization).toMatchObject({ status: 'blocked', reason: 'release_gate:pending:research:target_valid' });
+                expect((await request(0, `/governance/reviews/${next.id}/decisions`, 'POST', { decision: 'approve', reason: 'Self approval' })).status).toBe(403);
+                expect((await request(1, `/governance/reviews/${next.id}/decisions`, 'POST', { decision: 'approve', reason: `Restarted scope examined after ${change} drift` })).status).toBe(200);
+                const second = await authorized(`restart-${change}-promote`, 'research', null, 'promote', next.id);
+                expect(second.authorization).toMatchObject({ status: 'authorized', artifactDigest: digest });
+                const executed = await execute(second.authorization.id);
+                expect(executed.status).toBe(201);
+                expect((await executed.json()).execution).toMatchObject({ kind: 'completed', action: 'promote', environment: 'research', artifactDigest: digest, reportedArtifactDigest: digest });
+                expect(calls.at(-1)).toMatchObject({ authorizationId: second.authorization.id, artifactDigest: digest });
+
+                // Readback through a separate repository: the restarted review is effective, the original keeps its
+                // decision, its executed promotion and its artifact bytes, and stays withdrawn.
+                const reader = postgresRepository(url!);
+                try {
+                    const reopened = createApp(reader, org, security, undefined, deployer);
+                    const after = await (await request(1, `/governance/reviews/${next.id}`, 'GET', undefined, 'fixture', reopened)).json();
+                    // The blocked attempt made before the decision is retained beside the effective promotion.
+                    expect(after).toMatchObject({ effectiveStatus: 'approved', releases: [
+                        { status: 'blocked', reason: 'release_gate:pending:research:target_valid', currentlyEffective: false, executionState: 'not_executed' },
+                        { id: second.authorization.id, status: 'authorized', currentlyEffective: true, executionState: 'completed' }] });
+                    const before = await (await request(1, `/governance/reviews/${first.reviewId}`, 'GET', undefined, 'fixture', reopened)).json();
+                    expect(before.effectiveStatus).toBe('stale');
+                    expect(before.events).toEqual(expect.arrayContaining([originalDecision]));
+                    expect(before.releases.find((r: { id: string }) => r.id === first.authorization.id)).toMatchObject({ currentlyEffective: false, executionState: 'completed' });
+                    const bytes = await request(1, `/governance/reviews/${first.reviewId}/artifacts/${artifact}`, 'GET', undefined, 'fixture', reopened);
+                    expect(bytes.status).toBe(200);
+                    expect(sha(await bytes.text())).toBe(fixtureDigest);
+                }
+                finally { await reader.close(); }
+                expect(await db`select id,payload from governance_events where review_id=${first.reviewId} and kind='decision.recorded'`)
+                    .toEqual([{ id: originalDecision.id, payload: originalDecision.payload }]);
+                expect((await rows(first.authorization.id)).map(r => r.kind)).toEqual(['completed', 'dispatched']);
+            }
+            finally {
+                if (change === 'model') await db`update models set version=1 where id=${model}`;
+            }
+        });
+        it('records completion only with the monitoring confirmation that matches the action, and replays a refusal', async () => {
+            const research = await authorized('exec-monitoring-research');
+            const retire = await authorized('exec-monitoring-retire', 'research', research.authorization.id, 'retire', research.reviewId);
+            const cases = [
+                ['exec-no-monitoring-confirmation', research.authorization, null],
+                ['exec-monitoring-retired-for-promote', (await authorized('exec-monitoring-retired-for-promote', 'research', null, 'promote', research.reviewId)).authorization,
+                    { state: 'retired', evidenceRef: 'fixture-monitor/wrong-state' }],
+                ['exec-monitoring-active-for-retire', retire.authorization, { state: 'active', evidenceRef: 'fixture-monitor/wrong-state' }],
+            ] as const;
+            for (const [, authorization, monitoring] of cases) {
+                behaviour = async (request) => report(request, { monitoring });
+                const response = await execute(authorization.id);
+                expect(response.status).toBe(201);
+                expect(await response.json()).toMatchObject({
+                    executionState: 'failed', execution: { kind: 'failed', action: authorization.action, detailCode: 'monitoring_confirmation_unavailable' },
+                });
+                // A later report with the right confirmation cannot overwrite the recorded refusal: it replays without a call.
+                const before = calls.length;
+                behaviour = async (request) => report(request);
+                const replay = await execute(authorization.id, 2, deploying());
+                expect(replay.status).toBe(200);
+                expect(await replay.json()).toMatchObject({ executionState: 'failed', execution: { detailCode: 'monitoring_confirmation_unavailable' } });
+                expect(calls).toHaveLength(before);
+                expect((await rows(authorization.id)).map(row => row.kind).sort()).toEqual(['dispatched', 'failed']);
+            }
+            const events = await db`select kind, payload from governance_events where review_id=${research.reviewId} and kind like 'release.%'`;
+            const forCase = (id: string) => events.filter(e => (e.payload as { authorizationId?: string }).authorizationId === id);
+            for (const [, authorization] of cases) {
+                expect(forCase(authorization.id).map(e => e.kind).sort()).toEqual(['release.authorized', 'release.dispatched', 'release.failed']);
+                expect(JSON.stringify(forCase(authorization.id))).not.toContain('fixture-monitor/wrong-state');
+            }
+        });
+        it('keeps an unscoped executor report out of the tenant history', async () => {
+            const { authorization, reviewId } = await authorized('exec-unscoped-report');
+            for (const patch of [{ organizationId: other }, { authorizationId: randomUUID() }]) {
+                behaviour = async (request) => report(request, { ...patch, deploymentRef: 'foreign-deployment' });
+                const response = await execute(authorization.id);
+                expect(response.status).toBe(503);
+                expect(await response.json()).toMatchObject({ executionState: 'outcome_unknown', execution: { deploymentRef: null } });
+            }
+            expect((await rows(authorization.id)).map(row => row.kind)).toEqual(['dispatched']);
+            const detail = await (await request(1, `/governance/reviews/${reviewId}`)).json();
+            expect(JSON.stringify(detail)).not.toContain('foreign-deployment');
+            behaviour = async (request) => report(request);
+            expect((await execute(authorization.id)).status).toBe(201);
+            expect(new Set(calls.map(row => row.executionId)).size).toBe(1);
+        });
+        it('uses the private socket for this authorization and retains monitoring evidence on retry', async () => {
+            const { authorization, reviewId } = await authorized('exec-configured-socket');
+            const directory = await mkdtemp(join(tmpdir(), 'gefi-release-'));
+            const socket = join(directory, 'release.sock');
+            const received: { method?: string; path?: string; key?: string | string[]; bearer?: string; body: DeploymentRequest }[] = [];
+            const executor = createServer(async (incoming, outgoing) => {
+                const chunks: Buffer[] = [];
+                for await (const chunk of incoming) chunks.push(chunk);
+                const body: DeploymentRequest = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+                received.push({ method: incoming.method, path: incoming.url, key: incoming.headers['idempotency-key'], bearer: incoming.headers.authorization, body });
+                outgoing.setHeader('Content-Type', 'application/json');
+                outgoing.end(received.length === 1 ? JSON.stringify({ invalid: 'oversize'.repeat(3000) }) : JSON.stringify(report(body)));
+            });
+            const runtime = createRuntime({ GEFI_MODE: 'demo', DATABASE_URL: url, GEFI_ORGANIZATION_ID: org,
+                GEFI_RELEASE_EXECUTOR_SOCKET: socket }, security, undefined, adapter);
+            try {
+                await new Promise<void>((resolve, reject) => {
+                    executor.once('error', reject);
+                    executor.listen(socket, resolve);
+                });
+                const lost = await execute(authorization.id, 2, runtime.app);
+                expect(lost.status).toBe(503);
+                expect(await lost.json()).toMatchObject({ executionState: 'outcome_unknown' });
+                expect((await execute(authorization.id, 2, runtime.app)).status).toBe(201);
+                expect((await execute(authorization.id, 2, runtime.app)).status).toBe(200);
+                expect(received).toHaveLength(2);
+                expect(received[1]).toEqual(received[0]);
+                const { body } = received[0];
+                expect(received[0]).toMatchObject({ method: 'POST', path: '/v1/releases/execute', key: body.executionId,
+                    body: { organizationId: org, authorizationId: authorization.id, artifactDigest: fixtureDigest,
+                        monitoringPolicyDigest: authorization.monitoringPolicyDigest, targetId: null } });
+                expect(received[0].bearer).toBeUndefined();
+                const details = await (await request(1, `/governance/reviews/${reviewId}`, 'GET', undefined, 'fixture', runtime.app)).json();
+                expect(details.events).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'release.completed', payload: expect.objectContaining({
+                    executionId: body.executionId, monitoringPolicyDigest: authorization.monitoringPolicyDigest,
+                    monitoring: { state: 'active', evidenceRef: `fixture-monitor/${body.executionId}` },
+                }) })]));
+            } finally {
+                await Promise.all([runtime.readiness.close(), runtime.repository.close(), new Promise<void>(resolve => executor.close(() => resolve()))]);
+                await rm(directory, { recursive: true, force: true });
+            }
+        });
         it('keeps an unreported outcome unknown and asks the adapter again with the same execution id', async () => {
             const { authorization } = await authorized('exec-lost');
             behaviour = async () => { throw new Error('runtime unreachable'); };
@@ -407,7 +702,11 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             const silent = await authorized('exec-no-ref');
             behaviour = async (request) => report(request, { deploymentRef: null });
             expect(await (await execute(silent.authorization.id)).json()).toMatchObject({ executionState: 'failed', execution: { detailCode: 'completed_without_deployment_ref' } });
-            for (const [key, patch] of [['exec-other-artifact', { artifactDigest: sha('a different artifact') }], ['exec-other-env', { environment: 'paper' }], ['exec-other-action', { action: 'retire' }], ['exec-other-id', { executionId: randomUUID() }]] as const) {
+            for (const [key, patch] of [
+                ['exec-other-artifact', { artifactDigest: sha('a different artifact') }], ['exec-other-env', { environment: 'paper' }],
+                ['exec-other-action', { action: 'retire' }], ['exec-other-id', { executionId: randomUUID() }],
+                ['exec-other-policy', { monitoringPolicyDigest: sha('another policy') }], ['exec-other-target', { targetId: randomUUID() }],
+            ] as const) {
                 const { authorization } = await authorized(key);
                 behaviour = async (request) => report(request, patch as Partial<DeploymentReport>);
                 const response = await execute(authorization.id);

@@ -12,6 +12,7 @@ const platform = fileURLToPath(new URL("../..", import.meta.url));
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 const PROTOCOL = JSON.stringify({ experimentId: "GF-M42-XY", registeredAt: "2026-12-01" }) + "\n";
 const CRITERIA = [{ id: "error", metricId: "error", unit: "ratio", operator: "lte", threshold: 0.1, description: "Error bound" }];
+const NONE = { exact: [], inexact: [], unmapped: [] };
 const metrics = (value: number) => [{ id: "error", unit: "ratio", value, denominator: 10, interval: null }];
 
 /** A temporary evaluation/ with the given protocols and results files; returns discovery's result or throws. */
@@ -58,7 +59,8 @@ test("reports a study's final outcome beside its development attempts, and never
   assert.deepEqual([probe.experimentId, probe.outcome], ["GF-M13", { attempt: "attempt-1.json", recordedStatus: "inconclusive", kind: "single" }]);
   assert.equal(study.admission, "not_admitted");
   assert.deepEqual(result.totals, { studies: 2, withAttempts: 2, finalPassed: 0, finalFailed: 1, finalInconclusive: 1, outcomeOther: 0,
-    noAttempt: 0, attemptsUnboundToProtocol: 2, contractsVerified: 1, admitted: 0 });
+    noAttempt: 0, attemptsUnboundToProtocol: 2, contractsVerified: 1,
+    strictProjectionsExact: 0, strictProjectionsInexact: 0, strictCriteriaUnmapped: 0, admitted: 0 });
   // A registered study with no attempts yet is listed with no outcome; a results folder at a word-boundary prefix is found.
   const pending = discover({ "gfm42-xy-v1.json": PROTOCOL, "eng99-generator-v1.json": '{"experimentId":"ENG-99"}' },
     { "eng99/final-attempt-2.json": { status: "passed" }, "eng99/final-attempt-1.json": { status: "failed" } });
@@ -102,8 +104,8 @@ test("accepts a protocol bound by its canonical JSON and verifies a contract emb
   const [study] = result.studies;
   // The status is the embedded contract's computation state, and the rule gives the same overall and per criterion.
   assert.deepEqual(study.attempts.map(a => [a.recordedStatus, a.protocolBinding, a.protocolDigest, a.contract]), [
-    ["passed", "bound", "canonical_json", { file: "development-attempt-1.json#contract", registeredStatus: "passed", recomputedStatus: "passed" }],
-    ["failed", "bound", "canonical_json", { file: "final-attempt-1.json#contract", registeredStatus: "failed", recomputedStatus: "failed" }],
+    ["passed", "bound", "canonical_json", { file: "development-attempt-1.json#contract", registeredStatus: "passed", recomputedStatus: "passed", strictCriteria: NONE }],
+    ["failed", "bound", "canonical_json", { file: "final-attempt-1.json#contract", registeredStatus: "failed", recomputedStatus: "failed", strictCriteria: NONE }],
   ]);
   assert.deepEqual(study.outcome, { attempt: "final-attempt-1.json", recordedStatus: "failed", kind: "final" });
   assert.equal(result.totals.contractsVerified, 2);
@@ -121,14 +123,112 @@ test("accepts a protocol bound by its canonical JSON and verifies a contract emb
   assert.equal(one(embedded("failed", 0.3, undefined))().totals.contractsVerified, 1);
 });
 
+test("checks each projection of a registered strict rule, and refuses one that disagrees at the boundary (#633)", () => {
+  const protocol = JSON.stringify({ experimentId: "GF-M42-XY", criteria: [
+    { id: "error-below", metricId: "error-change", unit: "ratio", operator: "interval_below_zero", threshold: 0 },
+    { id: "gain-above", metricId: "gain", unit: "ratio", operator: "interval_above_zero", threshold: 0 }] }) + "\n";
+  const criterion = (id: string, metricId: string, operator: string) => ({ id, metricId, unit: "ratio", operator, threshold: 0, description: id });
+  const run = (below: string, above: string | null, interval: [number, number], status: string) => discover({ "gfm42-xy-v1.json": protocol }, {
+    "gfm42-xy/final-attempt-1.json": { experimentId: "GF-M42-XY", protocolSha256: sha(protocol), status },
+    "gfm42-xy/final-attempt-1.contract.json": { registeredStatus: status, sourceProtocolSha256: sha(protocol),
+      criteria: [criterion("error-below", "error-change", below), ...(above ? [criterion("gain-above", "gain", above)] : [])],
+      metrics: [{ id: "error-change", unit: "ratio", value: interval[0], denominator: null, interval }, { id: "gain", unit: "ratio", value: 0.2, denominator: null, interval: [0.1, 0.3] }] },
+  }).studies[0].attempts[0].contract!.strictCriteria;
+  // The shared strict operators state the registered rule exactly.
+  assert.deepEqual(run("lt", "gt", [-0.2, 0], "inconclusive"), { exact: ["error-below", "gain-above"], inexact: [], unmapped: [] });
+  // An inclusive projection is reported, and accepted while it agrees with the registered rule on the observation.
+  assert.deepEqual(run("lte", "gte", [-0.2, -0.1], "passed"), { exact: [], inexact: ["error-below", "gain-above"], unmapped: [] });
+  assert.deepEqual(run("lt", null, [-0.2, -0.1], "passed"), { exact: ["error-below"], inexact: [], unmapped: ["gain-above"] });
+  // On [-0.2, 0] the inclusive lte 0 passes while the registered strict rule is inconclusive: refused.
+  assert.throws(() => run("lte", "gt", [-0.2, 0], "passed"),
+    /study_projection_boundary:gfm42-xy-v1\.json:final-attempt-1\.contract\.json:error-below:lte 0 gives passed, registered interval_below_zero gives inconclusive/);
+});
+
 test("discovers the repository's registered studies with every retained contract verified", () => {
   const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
   assert.ok(result.totals.studies >= 9, JSON.stringify(result.totals));
   assert.equal(result.totals.studies, result.totals.withAttempts + result.totals.noAttempt);
   assert.ok(result.totals.contractsVerified >= 3);
+  // Every historical inexact projection of a strict rule agrees with it on its recorded observation (else discovery throws).
+  assert.ok(result.totals.strictProjectionsInexact >= 14);
   assert.equal(result.totals.admitted, 0);
   for (const study of result.studies) {
     assert.equal(study.admission, "not_admitted");
     for (const attempt of study.attempts) if (attempt.contract) assert.equal(attempt.contract.registeredStatus, attempt.recordedStatus);
   }
+});
+
+// #171: the retained #832 convertible paper-stress report, moved unchanged into its study's results folder, reads back.
+test("reads back the retained GF-M59 convertible paper-stress study at its exact bytes as passed, not admitted", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  const study = result.studies.find(s => s.studyId === "gfm59-convertible-paper-stress")!;
+  assert.deepEqual([study.experimentId, study.catalogueExperimentId, study.protocolSha256, study.resultsFolder, study.admission],
+    ["GF-M59", "GF-M59", "231c60b5f6ad03d1a0f4138119ff0373f9dd317be981b2dc15bee4189b237d0d", "gfm59-convertible-paper-stress", "not_admitted"]);
+  assert.deepEqual(study.attempts.map(a => [a.file, a.sha256, a.recordedStatus, a.protocolBinding, a.protocolDigest, a.contract]),
+    [["attempt-1.json", "7ec56051a7d7d72397ea286cc3d2f7cf8074648466eb3c046fab0612d6872638", "passed", "bound", "bytes", null]]);
+  assert.deepEqual(study.outcome, { attempt: "attempt-1.json", recordedStatus: "passed", kind: "single" });
+});
+
+// #172: the retained #830 fixed-income paper-stress report, moved unchanged into its study's results folder, reads back.
+test("reads back the retained GF-M60 fixed-income paper-stress study at its exact bytes as passed, not admitted", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  const study = result.studies.find(s => s.studyId === "gfm60-fixed-income-paper-stress")!;
+  assert.deepEqual([study.experimentId, study.catalogueExperimentId, study.protocolSha256, study.resultsFolder, study.admission],
+    ["GF-M60", "GF-M60", "836b53d34948d21993ff7e38af4155f006fc9a2e6358d48f110b2727c4239f02", "gfm60-fixed-income-paper-stress", "not_admitted"]);
+  assert.deepEqual(study.attempts.map(a => [a.file, a.sha256, a.recordedStatus, a.protocolBinding, a.protocolDigest, a.contract]),
+    [["attempt-1.json", "997ba0b7d50323fd0baa1e0e599cd39e535077305c599cd513369dec56342e6c", "passed", "bound", "bytes", null]]);
+  assert.deepEqual(study.outcome, { attempt: "attempt-1.json", recordedStatus: "passed", kind: "single" });
+});
+
+// #166 / #168 / #170: the retained GF-M54, GF-M56 and GF-M58 studies read back exactly through the shared reader.
+const DIRECTIONAL = [
+  ["gfm54-purged-replay", "GF-M54-PURGED", "0cac16e3028c549eb7791aae7a70c379d758024c616b0044ebed675df453d5ac", "d0ece3b0bf9ca2dedbddf6157b30749deec8636bfd03c521687b9abeefc7e244", "passed"],
+  ["gfm56-carry-paper", "GF-M56-PAPER", "e2f999b9cf335074ce267af00ec21e04f2411783b0c7d2ba5520fa70eec2dab0", "ffb4e1089e4f38547760158d45a51ab36e690caa91947bdd6d384e9170bf63bf", "passed"],
+  ["gfm58-frozen-pairs", "GF-M58", "0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e", "af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9", "inconclusive"],
+] as const;
+
+test("reads back the retained GF-M54, GF-M56 and GF-M58 studies at their exact bytes and recorded outcomes", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  for (const [studyId, experimentId, protocolSha256, attemptSha256, status] of DIRECTIONAL) {
+    const study = result.studies.find(s => s.studyId === studyId)!;
+    assert.deepEqual([study.experimentId, study.protocolSha256, study.admission], [experimentId, protocolSha256, "not_admitted"], studyId);
+    assert.deepEqual(study.attempts.map(a => [a.file, a.sha256, a.recordedStatus, a.protocolBinding]),
+      [["attempt-1.json", attemptSha256, status, "bound"]], studyId);
+    assert.deepEqual(study.outcome, { attempt: "attempt-1.json", recordedStatus: status, kind: "single" }, studyId);
+  }
+});
+
+test("verifies the GF-M58 attempt contract: the shared rule recomputes the recorded inconclusive (#170)", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  const study = result.studies.find(s => s.studyId === "gfm58-frozen-pairs")!;
+  assert.deepEqual(study.attempts.map(a => [a.file, a.sha256.slice(0, 8), a.recordedStatus, a.contract]), [["attempt-1.json", "af0be139", "inconclusive",
+    { file: "attempt-1.contract.json", registeredStatus: "inconclusive", recomputedStatus: "inconclusive", strictCriteria: { exact: [], inexact: [], unmapped: [] } }]]);
+  assert.deepEqual([study.outcome?.recordedStatus, study.admission], ["inconclusive", "not_admitted"]);
+});
+
+test("reads a synthetic study's recorded outcome without inventing one, and refuses a changed GF-M58 protocol", () => {
+  const PROTOCOL_58 = JSON.stringify({ studyId: "gfm58-frozen-pairs" }) + "\n";
+  const attempt = (extra: Record<string, unknown>) => ({ protocolSha256: sha(PROTOCOL_58), ...extra });
+  const read = (extra: Record<string, unknown>) =>
+    discover({ "gfm58-frozen-pairs-v1.json": PROTOCOL_58 }, { "gfm58-frozen-pairs/attempt-1.json": attempt(extra) }).studies[0].outcome?.recordedStatus;
+  assert.equal(read({ syntheticOutcome: "inconclusive" }), "inconclusive");
+  assert.equal(read({ syntheticOutcome: "failed" }), "failed");
+  // An unrecognised value stays unrecorded rather than becoming an outcome, and an explicit status takes precedence.
+  assert.equal(read({ syntheticOutcome: "promising" }), null);
+  assert.equal(read({ syntheticOutcome: "inconclusive", status: "failed" }), "failed");
+  assert.throws(() => discover({ "gfm58-frozen-pairs-v1.json": PROTOCOL_58 },
+    { "gfm58-frozen-pairs/attempt-1.json": { protocolSha256: sha("{}\n"), syntheticOutcome: "passed" } }), /study_protocol_changed:gfm58-frozen-pairs-v1\.json:attempt-1\.json/);
+  assert.throws(() => discover({ "gfm58-frozen-pairs-v1.json": PROTOCOL_58 },
+    { "gfm58-frozen-pairs/attempt-1.json": attempt({ experimentId: "GF-M56", syntheticOutcome: "passed" }) }), /study_identity_mismatch/);
+});
+
+// #140: GF-M27-FP, the separate GF-M27 revision measuring recapitalization-1.1.0, reads back beside the unchanged v1.
+test("reads back the GF-M27 funding-priority study measuring recapitalization-1.1.0 as passed, not admitted", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  const study = result.studies.find(s => s.studyId === "gfm27-funding-priority")!;
+  assert.deepEqual([study.experimentId, study.catalogueExperimentId, study.protocolSha256, study.resultsFolder, study.admission],
+    ["GF-M27-FP", "GF-M27", "ad9670e6b8f116d69f79290706649ff0cc3888d0b84c1c3a4e8d4374643e9368", "gfm27-funding-priority", "not_admitted"]);
+  assert.deepEqual(study.attempts.map(a => [a.file, a.sha256, a.recordedStatus, a.protocolBinding, a.protocolDigest, a.contract?.recomputedStatus]),
+    [["attempt-1.json", "be3030f197580bfe3e20116fd6f8252ea022585e235c55f2faab2a0120df92aa", "passed", "bound", "bytes", "passed"]]);
+  assert.deepEqual(study.outcome, { attempt: "attempt-1.json", recordedStatus: "passed", kind: "single" });
 });

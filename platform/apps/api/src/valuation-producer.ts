@@ -6,29 +6,66 @@ import type { ModelVersion } from "@gefi/schemas/domain/models";
 import { runProducerCommand } from "./cash-producer.js";
 
 // Reviewed declaration revision. The declaration and every imported module are verified independently.
-const sourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
+const valuationSourceRevision = "fed44fd537d693ddaac007bafb2c602cd1d75c1c";
 const quant = new URL("../../../services/quant-engine/", import.meta.url);
 const catalogue = {
   "liquidation-1_0_0": {
+    sourceRevision: valuationSourceRevision,
     definitionId: "model-liquidation-valuation", module: "liquidation", tag: "liquidation-1.0.0",
     declarationDigest: "6b61235d67b4f279b4f0b37cc564170394209a1fbf2ea6d69bf0434202a0f31a",
-    dependencies: ["cap_table", "discounting", "waterfall"],
+    dependencies: ["debt", "cap_table", "discounting", "waterfall"],
+  },
+  "irrbb-1_0_0": {
+    // GF-M82's admitted producer; the declaration and producer were last changed at this revision.
+    sourceRevision: "259c6c911fcd33b817720668969efa3b73ba52c1",
+    definitionId: "model-irrbb-alm-modeler", module: "irrbb", tag: "irrbb-1.0.0",
+    declarationDigest: "8c30a2799fe67f545da0def004f3e98a81490818414ec18c5f86488e56aa2ce7",
+    dependencies: ["grounding", "reference_common"],
   },
   "real-options-1_0_0": {
+    sourceRevision: valuationSourceRevision,
     definitionId: "model-real-options-valuation", module: "real_options", tag: "real-options-1.0.0",
     declarationDigest: "cb0f94725e825d121e98f2fc2b4c511d7989d3fd9efad01fb3d8b3d93808f988",
-    dependencies: [],
+    dependencies: ["debt"],
+  },
+  "recapitalization-1_0_0": {
+    // GF-M27's admitted entry (`recapitalization`), declared at this revision.
+    sourceRevision: "8a502ff2525e40bcd326611435a98cbb90c45acc",
+    definitionId: "model-recapitalization-model", module: "recapitalization", tag: "recapitalization-1.0.0",
+    declarationDigest: "89ebe4b7c47ddbfca5d9c8d940134fe79850358634224356017b640ee34445e8",
+    dependencies: ["debt", "cap_table", "discounting"],
+  },
+  "runway-1_0_0": {
+    sourceRevision: "05364875563f2dff947689bfa979229f56c0136e",
+    definitionId: "model-startup-runway-tracker", module: "runway", tag: "runway-1.0.0",
+    declarationDigest: "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+    dependencies: ["runway_worker"],
+  },
+  "startup-1_0_0": {
+    // GF-M31's admitted producer (entry `startup_model`); declaration and producer last changed at this revision.
+    sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db",
+    definitionId: "model-startup-financial-model", module: "startup", entry: "startup_model", tag: "startup-1.0.0",
+    declarationDigest: "639029ea95adcfdc901e502ac88d9d4c7833c2fe0b9b2a60abd6c49dfe728b1c",
+    dependencies: ["debt", "runway", "working_capital"],
   },
 } as const;
 const moduleHashes = {
   __init__: "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
   cash: "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+  grounding: "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8",
+  irrbb: "89659e006ef6f59aad84cb46194bbd45850537390afd126c07336021c915b099",
+  reference_common: "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
   debt: "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
   cap_table: "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985",
   discounting: "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
   waterfall: "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
   liquidation: "146513091a4fb0e83bf400e3998976ff7853d4fc228daec6ea3698b9d5dedeb1",
+  recapitalization: "261a1cbe56f352781e25b85072efc2f3ce8f4179f74e247db5e5cee164620694",
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
+  runway: "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+  runway_worker: "ffd5ba9c7bae4af555000af59da8d134634ee5ad7826ad374fc7505bb417d8a8",
+  startup: "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
+  working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
 } as const;
 const run = `
 import importlib, json, sys
@@ -36,11 +73,18 @@ sys.path.insert(0, sys.argv[1])
 from gefi_quant.cash import NumericalError
 module = importlib.import_module("gefi_quant." + sys.argv[2])
 try:
-    result = getattr(module, sys.argv[2])(json.load(sys.stdin))
+    result = getattr(module, sys.argv[3])(json.load(sys.stdin))
     json.dump(result, sys.stdout, separators=(",", ":"), allow_nan=False)
 except NumericalError as error:
     print(error.code, file=sys.stderr)
     sys.exit(2)
+`;
+
+const runRunway = `
+import sys
+sys.path.insert(0, sys.argv[1])
+from gefi_quant.runway_worker import main
+raise SystemExit(main())
 `;
 
 export const valuationArtifactBytes = 4 * 1024 * 1024;
@@ -54,7 +98,7 @@ export type ValuationProducer = {
   engine: ModelVersion["engine"];
   configuration: ModelVersion["configuration"];
   environmentDigest: string;
-  produce(input: Record<string, unknown>): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null }>;
+  produce(input: Record<string, unknown>, signal?: AbortSignal): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null }>;
 };
 export type ValuationProducers = ReadonlyMap<string, ValuationProducer>;
 
@@ -73,7 +117,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
   return new Map(await Promise.all(Object.entries(catalogue).map(async ([id, spec]) => {
     const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
-    const names = ["__init__", "cash", "debt", spec.module, ...spec.dependencies] as const;
+    const names = ["__init__", "cash", spec.module, ...spec.dependencies] as const;
     const entries = await Promise.all(names.map(async name => {
       const bytes = await readFile(new URL(`gefi_quant/${name}.py`, quant));
       if (await bytesDigest(bytes) !== moduleHashes[name]) throw new Error("valuation_producer_source_unapproved");
@@ -81,22 +125,30 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     }));
     const primary = entries.find(([name]) => name === spec.module)![1];
     const producer: ValuationProducer = {
-      definitionId: spec.definitionId, tag: spec.tag, sourceRevision, environmentDigest,
+      definitionId: spec.definitionId, tag: spec.tag, sourceRevision: spec.sourceRevision, environmentDigest,
       sourceDigest: await digest("valuation-module-set-v1", Object.fromEntries(names.map(name => [name, moduleHashes[name]]))),
       engine: { id: `gefi_quant-${spec.module}`, sha256: moduleHashes[spec.module], bytes: primary.length, mediaType: "text/x-python" },
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },
-      async produce(input) {
+      async produce(input, signal) {
+        if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: null };
         if (await bytesDigest(await readFile(python)) !== executableDigest) return { reason: "valuation_python_changed", exitCode: null };
         const dir = await mkdtemp(join(tmpdir(), "gefi-valuation-"));
         try {
           const packagePath = join(dir, "gefi_quant");
           await mkdir(packagePath, { mode: 0o700 });
           await Promise.all(entries.map(([name, content]) => writeFile(join(packagePath, `${name}.py`), content, { mode: 0o600 })));
-          const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", run, dir, spec.module], valuationArtifactBytes, canonical(input));
+          const entrypoint = spec.module === "runway" ? runRunway : run;
+          const entry = "entry" in spec ? spec.entry : spec.module;
+          const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", entrypoint, dir, spec.module, entry],
+            valuationArtifactBytes, canonical(input), signal);
+          if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: result.exitCode };
           if (result.exitCode !== 0) {
             const code = result.stderr.trim();
             return { reason: result.exitCode === 2 && /^[A-Z_]{1,64}$/.test(code) ? code : "valuation_producer_execution_failed",
               exitCode: result.exitCode };
+          }
+          if (spec.module === "runway" && result.stderr !== "") {
+            return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }
           try {
             return { output: JSON.parse(result.stdout) as unknown, exitCode: 0 };

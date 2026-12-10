@@ -1,0 +1,100 @@
+$ next build
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 9.3s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/163) ...
+   Generating static pages (40/163)
+   Generating static pages (81/163)
+   Generating static pages (122/163)
+ ✓ Generating static pages (163/163)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                               Size  First Load JS
+┌ ○ /                                                    182 B         106 kB
+├ ○ /_not-found                                          996 B         104 kB
+├ ○ /about                                               189 B         106 kB
+├ ○ /admin                                             8.47 kB         213 kB
+├ ƒ /api/control/[...path]                               139 B         103 kB
+├ ƒ /api/workspace/access                                139 B         103 kB
+├ ○ /collaboration                                       183 B         147 kB
+├ ƒ /contact                                           5.87 kB         112 kB
+├ ƒ /data                                                195 B         166 kB
+├ ○ /data/rights                                       5.62 kB         174 kB
+├ ƒ /deployments                                       6.89 kB         118 kB
+├ ƒ /deployments/jobs                                    196 B         112 kB
+├ ○ /design-system                                     9.27 kB         121 kB
+├ ƒ /evaluation                                          199 B         136 kB
+├ ƒ /evaluation/evidence                               3.61 kB         126 kB
+├ ƒ /evaluation/owner-reference                        1.76 kB         113 kB
+├ ƒ /evaluation/runway-reference                       1.63 kB         113 kB
+├ ƒ /evidence                                          3.54 kB         170 kB
+├ ○ /evidence/experiment                               7.25 kB         176 kB
+├ ƒ /evidence/operation                                  196 B         112 kB
+├ ƒ /evidence/proof-profile                            1.63 kB         113 kB
+├ ƒ /explore/models                                      182 B         106 kB
+├ ● /explore/models/[slug]                               182 B         106 kB
+├   ├ /explore/models/macro-nowcast
+├   ├ /explore/models/portfolio-optimiser
+├   ├ /explore/models/sentiment-from-filings
+├   └ [+88 more paths]
+├ ○ /explore/models/cash-flow-runway                   8.57 kB         115 kB
+├ ○ /federation                                          139 B         103 kB
+├ ƒ /federations                                       8.86 kB         175 kB
+├ ○ /funding                                           11.1 kB         133 kB
+├ ƒ /governance                                        4.04 kB         140 kB
+├ ○ /home                                               2.4 kB         124 kB
+├ ○ /integration-review                                  196 B         112 kB
+├ ƒ /learn                                             2.47 kB         163 kB
+├ ○ /legal                                               182 B         106 kB
+├ ○ /marketplace                                       9.82 kB         132 kB
+├ ƒ /models                                            7.05 kB         118 kB
+├ ƒ /models/[slug]                                       196 B         112 kB
+├ ƒ /models/[slug]/compare                             4.01 kB         144 kB
+├ ƒ /models/[slug]/versions/[versionId]                  182 B         112 kB
+├ ƒ /models/builder                                      199 B         136 kB
+├ ○ /onboarding                                          196 B         112 kB
+├ ○ /portfolio                                           183 B         147 kB
+├ ○ /pricing                                             182 B         106 kB
+├ ○ /privacy                                             182 B         106 kB
+├ ○ /programme                                           182 B         112 kB
+├ ƒ /ready                                               139 B         103 kB
+├ ƒ /reports                                           8.35 kB         144 kB
+├ ○ /reports/cash-receipt                              11.1 kB         188 kB
+├ ○ /resources                                           178 B         120 kB
+├ ● /resources/guides/[slug]                             189 B         106 kB
+├   ├ /resources/guides/calculated-forecast-generated
+├   ├ /resources/guides/scenario-comparisons
+├   ├ /resources/guides/runway-assumptions
+├   └ [+2 more paths]
+├ ○ /resources/methods/accretion-dilution                189 B         106 kB
+├ ○ /resources/methods/credit-oracle                     189 B         106 kB
+├ ○ /resources/methods/runway-calculation                189 B         106 kB
+├ ƒ /reviews                                             199 B         136 kB
+├ ○ /reviews/cash                                      18.7 kB         195 kB
+├ ƒ /reviews/operation                                   196 B         112 kB
+├ ○ /reviews/record                                    11.2 kB         180 kB
+├ ƒ /scenarios                                         13.7 kB         178 kB
+├ ƒ /scenarios/observed                                1.63 kB         113 kB
+├ ○ /use-cases                                           189 B         106 kB
+├ ● /use-cases/[slug]                                    189 B         106 kB
+├   ├ /use-cases/manage-working-capital
+├   ├ /use-cases/plan-debt-service
+├   ├ /use-cases/fund-liquidity-planning
+├   └ [+6 more paths]
+├ ○ /use-cases/forecast-cash-runway                      189 B         106 kB
+├ ƒ /workspace                                         6.17 kB         170 kB
+├ ○ /workspace/access                                   2.9 kB         166 kB
+└ ○ /workspace/models                                  6.63 kB         170 kB
++ First Load JS shared by all                           103 kB
+  ├ chunks/1ec97bac-09bfd92a66eff658.js                54.2 kB
+  ├ chunks/9530-d6c164fc6ae1299b.js                    46.6 kB
+  └ other shared chunks (total)                        2.03 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand

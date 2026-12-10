@@ -1,0 +1,152 @@
+{
+  "sourceTested": "29c7d8bf515940ac2c7326e38a4d9d52a87d0a1e",
+  "baseMain": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "resumedPR": 808,
+  "preservedPriorHead": "b260d50025f887d46cc4db16ff7841d8f9abb0d9",
+  "preregistration": "03698c7448a99702fdc3e218048d5ecf01137278",
+  "scope": "public_synthetic_same_source_comparison_not_approved_policy_not_authorized_run",
+  "identity": {
+    "artifactSha256": "37134ea16bab20ddd101bb3bf9f6fd948400f198a4f448626374a5086d4414a9",
+    "fixturePolicySpecSha256": "e793e3d5e0fedcd0eb6ac27554266cb739bbd0d79a29f908215c1a95b319fb48",
+    "originalStudySha256": "3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea"
+  },
+  "counts": {
+    "web": {
+      "collected": 324,
+      "passed": 324,
+      "failed": 0,
+      "skipped": 0,
+      "new": 6
+    },
+    "newPython": {
+      "collected": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "unchangedProducerTests": {
+      "collected": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    "declarationTests": {
+      "collected": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "registeredTransactionTests": {
+      "collected": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checks": {
+    "webTypecheck": "passed",
+    "webLint": "passed_existing_unrelated_warning_only",
+    "nextProductionBuild": "passed",
+    "rawReplaySameEnvironment": "exact_bytes_equal",
+    "originalStudiesProducersProtocols": "git_diff_empty",
+    "priorHeadAndMain": "both_ancestors_preserved",
+    "originalBrowser": [
+      1440,
+      768,
+      390
+    ],
+    "comparisonBrowser": [
+      1440,
+      1024,
+      390
+    ]
+  },
+  "toolchain": {
+    "node": "24.22.3",
+    "python": "3.12.14",
+    "next": "15.5.29",
+    "pnpmActual": "11.25.0",
+    "pnpmDeclared": "10.33.3",
+    "browser": "installed Google Chrome headless via Playwright1.63.0"
+  },
+  "actualResults": {
+    "frozenLedger": {
+      "allocatedContributionRevenueMinor": "160",
+      "allocatedContributionUsageMinor": "125",
+      "changeMinor": "-35",
+      "strandedRevenueUsageMinor": [
+        "10",
+        "10"
+      ],
+      "strandedChangeMinor": "0",
+      "standaloneRevenueUsageMinor": [
+        "115",
+        "115"
+      ]
+    },
+    "independentLedger": {
+      "allocatedContributionRevenueMinor": "180",
+      "allocatedContributionUsageMinor": "140",
+      "changeMinor": "-40",
+      "strandedRevenueUsageMinor": [
+        "12",
+        "12"
+      ],
+      "strandedChangeMinor": "0",
+      "standaloneRevenueUsageMinor": [
+        "140",
+        "140"
+      ]
+    },
+    "unmappedLedger": {
+      "bothStatus": "blocked_unmapped_ledger",
+      "columns": null,
+      "deltas": null,
+      "unresolvedLedgerIds": [
+        "unknown"
+      ],
+      "unresolvedDependencies": [
+        "erp",
+        "tsa"
+      ]
+    }
+  },
+  "limitations": [
+    "No authorized carve-out route on main; #704 integration/activation remains owner gate.",
+    "#808 individual and new comparison source selectors are separate explicitly identified records.",
+    "Fixture policy revisions are not approved project policy or registry revisions.",
+    "Native select popup arrow behavior unverified; browser option selection plus keyboard submit/disclosure/table executed.",
+    "Local browser/build evidence, no hosted/deployed or empirical/accounting completeness claim."
+  ],
+  "commands": [
+    "python platform/evaluation/carve_out_allocation_comparison.py --output /private/tmp/gefi-139-replay.json",
+    "cmp /private/tmp/gefi-139-replay.json platform/apps/web/src/lib/m8/carve-out-allocation-observed.json",
+    "PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p test_carve_out_allocation_comparison.py -v",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run typecheck",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run lint",
+    "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest test_carve_out test_spin_off test_separation_offering_gaps -v",
+    "PYTHONPATH=platform/evaluation:platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest discover -s platform/evaluation/tests -p test_separation_declarations.py -v",
+    "PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p test_gfm_s03_transactions.py -v",
+    "GEFI_MODE=demo NEXT_PUBLIC_GEFI_MODE=demo pnpm --config.verify-deps-before-run=false --dir platform/apps/web run build",
+    "CHROMIUM_EXECUTABLE_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome node platform/apps/web/scripts/carve-out-allocation-browser-check.mjs",
+    "WEB_TEST_URL=http://127.0.0.1:3250 CHROMIUM_EXECUTABLE_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome node platform/apps/web/scripts/owner-evaluation-browser-check.mjs"
+  ],
+  "logNormalization": "Terminal blank lines and progress-line trailing whitespace removed; all message content retained.",
+  "files": {
+    "python-tests.txt": "cdde8b4ab918cbcd27ce2a90a0eb94cf303181f1d16f14b633c572ddb7f76cb9",
+    "independent-1440.png": "74602efdf664b3ab7499978c35eaa7d63d5d1bb8990173f9f8dc84f3e0f27b3f",
+    "declaration-tests.txt": "f29ef5f9113d6b8bb013a28f4bef8258f93a1fdf2d96dfcbf86b5c4842c2972e",
+    "independent-1024.png": "bd10e50520ff5ce204a8656e8a64c989d9a5e090e96e3706e3f7d31c87b96443",
+    "build.txt": "776b4580188b628f26d4e77143091ff4dd1044de0b338fe23708adc577df5da8",
+    "web-tests.txt": "72859e29cce8e9cb38972a5e374c48a13e6876b11164cad4e26a71f4ceefc749",
+    "registered-tests.txt": "a5c56063ba636b06708aa11301c80da58e1c1359b547561ab7deb2bfc5fef8aa",
+    "original-browser.txt": "2a86663e910b6e1681729f8b5c837a74a17b2f949b5667ff6b4036d619ea55ab",
+    "lint.txt": "7e409d30a826180fc7ee83bdc848e67ea509c36a96b2b82e03394946c061419d",
+    "producer-tests.txt": "3c1f0e05300d9852aafbf0572bb28380517d50798bdc6868b0d6ada59db14fd4",
+    "unmapped-390.png": "d419e8b897b108083c3c3275c51878d5fccc70cea59cf7a67c6c980e484f4d7f",
+    "typecheck.txt": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+    "browser.json": "14d25e9dfcbdff8d9671b687c5ceb1e4130dd7df1d69768ff8eed771b59ee651",
+    "independent-390.png": "e050b92c31efd56fe35ddc397aa3cbb6ea8bc5eacd89f6774ce62ba1bd99b1d7"
+  }
+}

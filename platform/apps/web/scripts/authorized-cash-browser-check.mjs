@@ -71,7 +71,7 @@ try {
 
     // Pending approval at download time.
     const downloadButton = region().getByRole("button", { name: "Download approved bytes" });
-    await downloadButton.focus();
+    await region().getByRole("button", { name: "Check approval for export" }).focus();
     await page.keyboard.press("Enter");
     const alert = page.getByRole("alert").filter({ hasText: "Approval pending" });
     await alert.waitFor();
@@ -200,7 +200,10 @@ try {
     await answer("recipients").filter({ hasText: "Unknown · the owner API does not list who may download the approved bytes." }).waitFor();
     await answer("contents").filter({ hasText: "Checked in this browser" }).getByText("scope: your organization (tenant) ID and the project ID").waitFor();
     await answer("contents").getByText(/^result: the calculated result: 4 monthly periods/).waitFor();
-    await answer("input-use").filter({ hasText: "Unknown terms" }).getByText(/Bound to dataset fixture-data, snapshot snapshot-1 .*policy digest/).waitFor();
+    // #101 (3cd28b79): the binding is shown by the policy-terms reader; its terms stay unknown until read with current access.
+    const inputUse = answer("input-use").filter({ hasText: "The run records a policy digest. Read the policy with current dataset access" });
+    await inputUse.getByText(/^Dataset fixture-data · snapshot snapshot-1 · recorded policy [0-9a-f]{12}…$/).waitFor();
+    await inputUse.getByText("Terms unknown until you read the owner's policy with your current access.").waitFor();
     await answer("protections").getByText("Recorded privacy assurance: not run · proof: not run.").waitFor();
     await answer("location").filter({ hasText: "Unknown · the run records a producer environment digest" }).waitFor();
     const inspect = privacy.getByRole("button", { name: "Inspect supporting evidence" });
@@ -275,7 +278,7 @@ try {
     await region.getByLabel("Reason for review").fill("Recalculated burn plan");
     await region.getByLabel("Reason for review").press("Enter");
     await region.getByTestId("review-status").filter({ hasText: "Pending" }).waitFor();
-    await region.getByRole("button", { name: "Download approved bytes" }).click();
+    await region.getByRole("button", { name: "Check approval for export" }).click();
     await page.getByRole("alert").filter({ hasText: "Approval pending" }).waitFor();
     journey.push(`recalculated ${recalculated.runId} at v2 (opened from the stale run's link): current, "${laterStatement}"; review requested, download → Approval pending, no file`);
     await context.close();

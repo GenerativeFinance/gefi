@@ -1,0 +1,256 @@
+{
+  "archive": {
+    "folder": "platform/evaluation/results/gfm68-point-in-time-replay",
+    "identity": "Byte SHA256 for protocol, inputs, pinned producer/reference files and runner/adapter, exact source/toolchain revision. Existing registered-study discovery; not production ExperimentResult admission.",
+    "replay": "python platform/evaluation/gfm68_point_in_time_experiment.py --replay platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+    "replayAbsoluteTolerance": 1e-10
+  },
+  "availability": {
+    "consensus": "Snapshot date strictly before announcement calendar date (conservative existing day profile), and BOTH actual publication and availability strictly before that announcement timestamp, as well as before origin cutoff. A revision with backdated snapshotDate but post-announcement publication is never a valid expectation.",
+    "corporateActions": "Include only notices available at cutoff, do not apply split before ex-date. Explicit notice and source retained. Dividends/other actions unsupported.",
+    "earnings": "AnnouncedAt date must match announcementDate; announcedAt <= publishedAt <= availableAt. Only actual available earnings enter the unchanged producer; its extra one-day announcement lag also applies.",
+    "prices": "Select latest actually available revision per (security,date), then existing last-close boundary rule; close dates after asOf excluded. End boundary inclusive; end+1 inside skip window excluded from price momentum.",
+    "ties": "Deterministic source tie resolution by publication, availability, recordId; ranking ties use existing average percentiles and ID ordering.",
+    "timestamps": "UTC timezone-aware. Both publishedAt and availableAt must be <= cutoff; availableAt cannot precede publishedAt. Missing/malformed timestamps rejected, not inferred.",
+    "universe": "Use listing records known at cutoff. Future delisting notice can be retained once published; remove only when delistDate <= asOf. Never retrospectively remove a name held during the terminal loss."
+  },
+  "baseRevision": "1d4b76c59b4241df1cd1d60994b0a3b76cd323c1",
+  "computeBounds": {
+    "enforcement": "Separate scoring subprocess with parent wall timeout; RSS observed via getrusage, not OS enforced. Monetary cost unavailable.",
+    "maxOrigins": 6,
+    "maxRssBytes": 536870912,
+    "maxSecurities": 14,
+    "wallSeconds": 60
+  },
+  "criteria": [
+    {
+      "description": "Price, surprise and combined eligibility against independently registered IDs",
+      "id": "eligibility-mismatches",
+      "metricId": "eligibility-mismatches",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Registered record inclusion/exclusion probes",
+      "id": "source-decision-mismatches",
+      "metricId": "source-decision-mismatches",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Late/revised or same-day consensus must never be a selected source",
+      "id": "forbidden-consensus-used",
+      "metricId": "forbidden-consensus-used",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Price and surprise values against independent rational fixture tables",
+      "id": "signal-value-max-error",
+      "metricId": "signal-value-max-error",
+      "operator": "lte",
+      "threshold": 1e-12,
+      "unit": "decimal"
+    },
+    {
+      "description": "All three rankings match independent exact percentile arithmetic",
+      "id": "ranking-oracle-mismatches",
+      "metricId": "ranking-oracle-mismatches",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Unavailable publications/forward label perturbations cannot change earlier signals",
+      "id": "future-canary-changes",
+      "metricId": "future-canary-changes",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Split-adjusted momentum of SPLIT matches declared returns",
+      "id": "split-adjustment-max-error",
+      "metricId": "split-adjustment-max-error",
+      "operator": "lte",
+      "threshold": 1e-12,
+      "unit": "decimal"
+    },
+    {
+      "description": "DELIST retained in p4 outcomes at -0.8 and excluded only after effective date",
+      "id": "delisting-terminal-missing",
+      "metricId": "delisting-terminal-missing",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Three methods evaluated on the same independently specified both-signal cohort",
+      "id": "baseline-coverage-failures",
+      "metricId": "baseline-coverage-failures",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Producer top/bottom membership turnover versus independent oracle",
+      "id": "turnover-max-error",
+      "metricId": "turnover-max-error",
+      "operator": "lte",
+      "threshold": 1e-12,
+      "unit": "fraction"
+    },
+    {
+      "description": "Top-minus-bottom outcome less declared membership cost versus independent oracle",
+      "id": "net-spread-max-error",
+      "metricId": "net-spread-max-error",
+      "operator": "lte",
+      "threshold": 1e-12,
+      "unit": "decimal"
+    },
+    {
+      "description": "Three baseline-specific rebound loss/return observations must be present, adverse values retained",
+      "id": "rebound-reporting-gaps",
+      "metricId": "rebound-reporting-gaps",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Original #406 source/reference pins unchanged",
+      "id": "reference-artifact-changes",
+      "metricId": "reference-artifact-changes",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "count"
+    },
+    {
+      "description": "Scoring wall observation; parent timeout 60s",
+      "id": "wall-seconds",
+      "metricId": "wall-seconds",
+      "operator": "lte",
+      "threshold": 60,
+      "unit": "seconds"
+    },
+    {
+      "description": "Observed peak RSS; not an enforced address-space/memory limit",
+      "id": "max-rss-bytes",
+      "metricId": "max-rss-bytes",
+      "operator": "lte",
+      "threshold": 536870912,
+      "unit": "bytes"
+    }
+  ],
+  "declaredBeforeExecution": true,
+  "engine": {
+    "announcementLagDays": 1,
+    "baseline": "Existing priceOnly and surpriseOnly scores, unchanged; combined equal-weight percentile rule, no trained parameters.",
+    "buckets": 10,
+    "lookbackDays": 60,
+    "marketBearThreshold": "-0.1",
+    "maxAnnouncementAgeDays": 365,
+    "priceToleranceDays": 0,
+    "producer": "momentum-screener-1.0.0",
+    "roundTripCost": "0.002",
+    "skipDays": 10,
+    "surpriseConvention": "standardised_by_dispersion",
+    "topFraction": "0.2",
+    "walkForward": "momentum-walk-forward-1.0.0"
+  },
+  "experimentId": "GF-M68",
+  "id": "gfm68-point-in-time-replay",
+  "issue": 180,
+  "limitations": [
+    "Synthetic authored fixtures/outcomes test mechanics only, not forecasting accuracy, investability or causal earnings drift.",
+    "Four holdout origins, shared names and fixed labels provide no market, universe or regime generalization.",
+    "Availability timestamps are fixture assertions, not authenticated source credentials or a licensed-data integration.",
+    "Only split adjustment, no dividends, spin-offs, taxes, borrow or delisting recovery uncertainty.",
+    "Paper long-short spread diagnostics and unequal small deciles are not live trades or feasible portfolio NAV.",
+    "A corrected arm reuses the same fixtures after defect observation: no independent post-fix statistical confirmation.",
+    "No API, authorized production dataset/result admission, UI activation or canonical scheduled/release promotion is established."
+  ],
+  "measurements": {
+    "baselineCohort": "Primary comparisons use the registered both-signal cohort identically for all methods; retain native coverage differences and rankings. Do not drop names by later returns or survival.",
+    "canary": "Mutate unavailable actual EPS, consensus, delayed price revisions and future outcome labels; earlier signal projection must be identical. No canary re-estimation or threshold selection.",
+    "cost": "Existing top-bottom spread minus 0.002*(topTurnover+bottomTurnover). Long unit notional and short unit notional; no borrow, funding, liquidity or market execution claim.",
+    "drawdown": "Per-method paper spread index compounds 1+netSpread from 1 separately within each partition; max peak-to-trough fraction. Not a capital/margin-validated NAV.",
+    "eligibility": "Compare exact price/surprise/combined ID sets, selected announcement/expectation sources and registered source-control decisions. No expected decision is derived from producer output.",
+    "outcomes": "Derive returns exactly from registered adjusted entry/exit prices, including DELIST p4 exit20/entry100-1=-0.8. Explicit future labels passed only after signals fixed. Ten rank buckets; small uneven bucket sizes disclosed.",
+    "rankAgreement": "Tie-aware Spearman combined-price, combined-surprise and price-surprise on common eligible IDs; separately rank IC versus prespecified forward outcomes. Independent oracle uses rational signal values and pairwise average ranks, not ranking_eval.",
+    "rebound": "p5 sharp-rebound period: report all three gross/net top-minus-bottom spreads and loss=max(0,-netSpread). No threshold requires profits or combined superiority.",
+    "turnover": "Existing fraction of bucket names new versus previous origin; first period full build for each partition. Report top and bottom and their means. Not traded-weight turnover.",
+    "uncertainty": "Only four held-out synthetic origins and 14 related names; report individual origins and ranges, not population CIs or significance of existing walk-forward t-statistics."
+  },
+  "partitions": {
+    "holdout": [
+      "p3",
+      "p4",
+      "p5",
+      "p6"
+    ],
+    "informationCutoff": "Each input has its own origin cutoff at 16:00:00Z. Synthetic outcome labels occur from origin+1 through origin+7 and are unavailable to signal formation. Logical dates are fictional, not claims of contemporaneous market access.",
+    "plumbing": [
+      "p1",
+      "p2"
+    ],
+    "selection": "No fitting, tuning or model selection. First two dates exercise plumbing separately; four later origins held out for descriptive outcome reporting. Thresholds fixed before either partition is scored; same securities recur, so no independent-asset generalization."
+  },
+  "plannedArms": {
+    "attempts": "Every scored arm emits append-only final-attempt-N.json with arm identity and shared #73 criteria/metrics/states projection. No threshold changes or overwritten outcomes.",
+    "availability-guarded": "If the date-only preparation fails the registered oracle, add a separately versioned narrow publication/availability adapter and focused regression, preserving old producer and receipt. Same frozen population/thresholds. Correction on this same holdout is a mechanics recovery, not independent confirmatory validation.",
+    "legacy-date-only": "Project the fixed supplied records into the existing date-only input without enforcing publication/availability. This diagnostic reproduces an unsafe caller preparation, not a claim that the old producer verifies data authenticity. Retain its measured mismatches/failures."
+  },
+  "population": {
+    "authorship": "Expected eligibility, source IDs, signal values and dated control decisions authored from the fixed event schedule and rational price/surprise tables without importing or executing either screener or ranking helpers. Outcomes are prespecified stress labels, not measured market returns.",
+    "counts": {
+      "corporateActions": 1,
+      "delistings": 1,
+      "earnings": 15,
+      "expectations": 17,
+      "marketPrices": 12,
+      "prices": 256,
+      "securities": 14
+    },
+    "file": "platform/evaluation/results/gfm68-point-in-time-replay/inputs.json",
+    "origins": [
+      "2026-07-01",
+      "2026-08-01",
+      "2026-09-01",
+      "2026-10-01",
+      "2026-11-01",
+      "2026-12-01"
+    ],
+    "securities": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E",
+      "F",
+      "G",
+      "H",
+      "I",
+      "J",
+      "SPLIT",
+      "DELAY",
+      "DELIST",
+      "NEW"
+    ],
+    "sha256": "a8cc79388d83588efb1a6b664630e857ea1b8f6ccbe1653b06ba32d8726f915c"
+  },
+  "registeredAt": "2026-12-07T22:09:18Z",
+  "registeredBy": "Session S04",
+  "registration": "registered",
+  "scope": "Authored synthetic point-in-time mechanics and paper spread diagnostics only. No market/predictive or investment-utility claim.",
+  "sourcePins": {
+    "platform/services/quant-engine/gefi_quant/momentum_screener.py": "2851407c66935b3a911cf180a8e07b21c687df992ba501564d344a7cd28db55d",
+    "platform/services/quant-engine/gefi_quant/ranking_eval.py": "b35983814f82d99661e54b0855cc8546c1551987714612bf613dde7c96e4f7f7",
+    "platform/services/quant-engine/gefi_quant/ranking_walk_forward.py": "11d3706623d565ca98672f765ba036df05d2db0f680659cce74fff41f57c2809",
+    "platform/services/quant-engine/tests/reference_studies/momentum-screener-2026-12-04-inputs.json": "d578ca6dab7c066a13edeef2896d74642b11d58fa24c10ddbfb6e7379435fd14",
+    "platform/services/quant-engine/tests/reference_studies/momentum-screener-2026-12-04-observed.json": "ebb7acd735605bc3444b3ffa65e78a36c9687dcbc574dd9dc36bbccd72b8d58a"
+  },
+  "version": "v1"
+}

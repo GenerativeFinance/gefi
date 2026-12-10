@@ -1,7 +1,9 @@
 # Exact normal-service distribution inspection — #92
 
-This service-owned producer consumes Session02 PR320's unchanged component
-inventory/assessment and flat-tar scanner at4e29ade5200b4ac1ec609635ce3b775d53eca13f.
+This service-owned producer is assessed with the **exact candidate's own**
+component rules (`platform/packages/schemas/src/domain/`) and flat-tar scanner
+(`platform/ci/scan_release.py`), not a pinned earlier copy, so later assessor rules
+(#738, #841) apply to the candidate they ship with.
 It also reuses the pinned upstream rust-dependencies.json notice hashes, checking
 each copied text. The GeFi service's own Cargo.lock/target-resolved dependency
 closure is inventoried separately: upstream wheel provenance does not cover it.
@@ -54,24 +56,57 @@ text actually shipped with its origin, and unresolved interpretation separately.
 findings by cause and diffs two candidates.
 
 `package.py` prepares an **inspection-only** local tar and integrity evidence.
-`assess.mts` parses the accepted schema and invokes the accepted scanner on the
-actual tar. `release_gate.py` exits2 with requiredGateSatisfied:false while
+`assess.mts` first binds the candidate (`candidate.mts`, written to `candidate-binding.json`;
+`owner-assessment.json` keeps `sharedContractSource`, now the candidate revision): the inventory, build
+receipt and report must name one source revision, the tar bytes must match the
+inventory's and report's digest and size, and the rule checkout must be at that
+revision with `RULE_PATHS` unmodified and present. Any mismatch is refused before
+a rule runs (`candidate_source_revision_mismatch`, `candidate_bytes_mismatch`,
+`assessment_rules_not_candidate_revision`, `assessment_rules_modified`,
+`assessment_rules_missing`, `candidate_evidence_unreadable`). It then parses the
+candidate's schema and runs the candidate's scanner on the actual tar.
+`package.py`, `release_gate.py` and the tests load the scanner the same way: at
+the candidate revision, byte-identical to that revision's committed file. `release_gate.py` exits2 with requiredGateSatisfied:false while
 terms/notices/rights are unresolved. Passing tamper tests does not mean release
 approval. The focused workflow retains reports, not the blocked binary archive.
 Session02 owns canonical release wiring and Session01 owns authenticated grants.
 
 ## Reproduction
 
-Use a clean committed service checkout, the two exact pinned dependency
-checkouts, CPython3.11+ and the normal Cargo environment:
+Use a clean committed checkout of the candidate (with `pnpm --dir platform install`),
+the pinned FZKML checkout, CPython3.11+ and the normal Cargo environment. The
+candidate's own rules are read from that checkout; `--contracts` and
+`GEFI_COMPONENTS_CHECKOUT` may name another checkout, which must be at the same
+revision.
 
 ```sh
-python3 platform/services/zk-verifier/distribution/package.py --contracts /path/to/owner320 --upstream /path/to/pinned-fzkml --toolchain 1.91.1 --out /tmp/fresh-service-package
-node --import /path/to/tsx/dist/loader.mjs platform/services/zk-verifier/distribution/assess.mts /path/to/owner320 /tmp/fresh-service-package /absolute/python3
-GEFI_SERVICE_DISTRIBUTION_EVIDENCE=/tmp/fresh-service-package GEFI_COMPONENTS_CHECKOUT=/path/to/owner320 python3 -m unittest discover -s platform/services/zk-verifier/distribution -p test_package.py -v
-python3 platform/services/zk-verifier/distribution/release_gate.py --contracts /path/to/owner320 --out /tmp/fresh-service-package
+pnpm --dir platform --filter @gefi/api exec tsx --test "$PWD/platform/services/zk-verifier/distribution/candidate.test.mts"
+python3 platform/services/zk-verifier/distribution/package.py --upstream /path/to/pinned-fzkml --toolchain 1.91.1 --out /tmp/fresh-service-package
+pnpm --dir platform --filter @gefi/api exec node --import tsx "$PWD/platform/services/zk-verifier/distribution/assess.mts" "$PWD" /tmp/fresh-service-package /absolute/python3
+GEFI_SERVICE_DISTRIBUTION_EVIDENCE=/tmp/fresh-service-package python3 -m unittest discover -s platform/services/zk-verifier/distribution -p test_package.py -v
+python3 platform/services/zk-verifier/distribution/release_gate.py --out /tmp/fresh-service-package
 # Last command must exit2 for the current unresolved actual distribution.
 ```
+
+The hosted *Native service distribution inspection* workflow runs these steps on
+pull requests and on pushes to `main` that touch the service, its contracts, the
+component rules, the scanner or `platform/compliance/`, and on release-tier
+dispatch. It retains the reports, not the blocked binary archive.
+
+## Evidence still needed (#92)
+
+What an exact candidate still lacks before this inspection could pass; none of it
+is decided here.
+
+| Needed | Owner | State |
+| --- | --- | --- |
+| A hosted run of this inspection on a `main` commit, under the candidate's own rules | Release CI | Runs on the first push to `main` that touches these paths, or by dispatch; no main-commit receipt yet |
+| First-party licence terms for `gefi-zk-verifier`, `gefi-service-contracts` and the `normal-service` package | Repository owner | Proposed in #656; a licence choice, not merged |
+| Rust standard-library notice selection | Repository owner | Proposed in #656 |
+| A candidate-bound rights decision per component (224 for this candidate: digest, uses, expiry) | Repository owner | None exists; the assessor receives an empty resolver |
+| A trusted store and resolver for those decisions | API and persistence | Not built |
+| Inventories for the other distributables a release plan names | Release and deploy | None. The Cloudflare Workers are handed to #93's packaging in #1054 (each Worker's exact bundle, config and a release manifest bound to source SHA and run); that manifest is integrity evidence, not a #92 component inventory, and the scanner reads flat tar only |
+| A release broker and plan that names this candidate | #93 | Not available; the release assessor stops before reading an inventory |
 
 Ten tests mutate the real built artifact: missing notice, unlisted dependency,
 wrong source identity, changed normal binary, private key disguised as a notice,

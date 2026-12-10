@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BASELINE, runwayMonths } from "@/lib/m8/fixtures";
-import { MODELS, type ModelRecord } from "@/lib/m8/model-workspace";
+import { demoResearchAvailability, MODELS, type ModelRecord } from "@/lib/m8/model-workspace";
 import { draftSignature, selectionPlacement } from "@/lib/m8/module-workflows";
 import {
   FACETS,
@@ -19,6 +19,10 @@ import {
 } from "@/lib/m8/marketplace";
 import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
+import { DemoLicence } from "./demo-licence";
+import { startLicence } from "@/lib/m8/demo-licence";
+import { marketplaceComparisonHref } from "@/lib/m8/marketplace-comparison";
+import { LISTING, newListingUseRestriction, type Publication } from "@/lib/m8/listing-publication";
 
 /**
  * Marketplace discovery for a finance team choosing a model for one question (#106).
@@ -28,8 +32,8 @@ import { StatePanel } from "./state-panel";
  * detail destination restores the original filters. Licence, price and entitlement are
  * separate facts; none is a grant, a charge or a checkout.
  */
-export function MarketplaceDiscovery() {
-  const { moduleDrafts, keepModuleDraft } = useWorkspace();
+export function MarketplaceDiscovery({ publication }: { publication: Publication }) {
+  const { moduleDrafts, keepModuleDraft, marketplaceLicences: licences, keepMarketplaceLicence } = useWorkspace();
   const [search, setSearch] = useState("");
   const [modelClass, setClass] = useState("");
   const [facets, setFacets] = useState<FacetFilters>(NO_FACETS);
@@ -47,29 +51,33 @@ export function MarketplaceDiscovery() {
     setClass(state.class);
     setFacets(Object.fromEntries(FACETS.map(({ key }) => [key, state[key]])) as FacetFilters);
     if (state.model) setModelId(state.model);
+    setFocusDetail(window.location.hash === "#marketplace-selection");
     setRestored(true);
   }, []);
   useEffect(() => {
     if (!restored) return;
     const next = marketSearch({ q: search, class: modelClass, ...facets, model: modelId });
     if (next !== window.location.search) {
-      window.history.replaceState(window.history.state, "", `${window.location.pathname}${next}`);
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${next}${window.location.hash}`);
     }
   }, [restored, search, modelClass, facets, modelId]);
 
   const model = MODELS.find((record) => record.id === modelId) ?? MODELS[0];
+  // The workspace provider keeps the demo record across selection, research navigation and Back.
+  const licence = licences[model.id] ?? startLicence(model.id);
   const listing = marketListing(model.id);
+  const newUseRestriction = newListingUseRestriction(publication, model.id, model.version);
   const filters = { q: search, class: modelClass, ...facets };
   const results = filterMarket(filters);
   const active = activeFilterCount(filters);
   const placement = selectionPlacement(results, model.id);
   // After an explicit return, focus the restored heading once it has rendered as a result.
   useEffect(() => {
-    if (focusDetail && placement === "result") {
+    if (restored && focusDetail && placement === "result") {
       detailHeading.current?.focus();
       setFocusDetail(false);
     }
-  }, [focusDetail, placement]);
+  }, [restored, focusDetail, placement]);
   const sampleMonths = runwayMonths(BASELINE);
   const licenceDrafts = moduleDrafts.filter((draft) => draft.kind === "license");
 
@@ -92,6 +100,8 @@ export function MarketplaceDiscovery() {
     setFocusDetail(true);
   }
   function keepLicenceDraft(record: ModelRecord) {
+    const restriction = newListingUseRestriction(publication, record.id, record.version);
+    if (restriction) { setReceipt(restriction); return; }
     const candidate = {
       kind: "license" as const,
       scope: `${record.id}@${record.version}`,
@@ -217,44 +227,49 @@ export function MarketplaceDiscovery() {
         </section>
       ) : (
         <section className="card col" aria-label="Selected descriptor">
-          <h2 className="b" ref={detailHeading} tabIndex={-1}>{model.name} v{model.version}</h2>
+          <h2 id="marketplace-selection" className="b" ref={detailHeading} tabIndex={-1}>{model.name} v{model.version}</h2>
           <p className="sm">{listing.question}</p>
           <dl className="kvs sm">
             <dt>Expected output</dt><dd>{listing.output}</dd>
             <dt>Evidence available</dt><dd>{listing.evidence}</dd>
-            <dt>Usable version</dt>
+            <dt>Evaluation record</dt>
+            <dd>{listing.evaluation
+              // A document navigation, not client routing: the record sits in a collapsed reference section,
+              // and only a real fragment navigation opens it.
+              ? <><a href={listing.evaluation.href}>{listing.evaluation.label}</a> · static reference example on Evaluation</>
+              : "No evaluation record exists for this listing."}</dd>
+            <dt>Limitations</dt><dd>{listing.limitations}</dd>
+            <dt>Research availability</dt>
             <dd>
-              {model.capability === "local_fixture"
-                ? `v${model.version} runs as a bounded local fixture calculator in this demo.`
-                : `None. ${model.reason}.`}{" "}
+              <strong>{demoResearchAvailability(model.capability)}</strong>.{" "}
+              {model.reason}.{" "}
               Review state is a fixture: {model.review.replaceAll("_", " ")}.
             </dd>
           </dl>
-          <section className="col" aria-label={`Licence facts for ${model.name} v${model.version}`}>
-            <h3 className="b sm">Licence facts</h3>
-            <dl className="kvs sm">
-              <dt>Price</dt>
-              <dd><span className="chip">Unavailable</span> No approved price or term exists for this version. Nothing can be charged.</dd>
-              <dt>Entitlement</dt>
-              <dd>
-                {listing.entitlement.state === "expired" ? (
-                  <><span className="chip wa">Expired</span> Demo record {listing.entitlement.id} ended {listing.entitlement.ended}. A draft does not renew it.</>
-                ) : (
-                  <><span className="chip">None</span> This demo session holds no entitlement for this version.</>
-                )}
-              </dd>
-              <dt>Proposed use</dt>
-              <dd>Internal research only. Rights and commercial terms are unreviewed; no entitlement, capital allocation or execution rights are granted.</dd>
-            </dl>
-          </section>
+          {model.id === LISTING.model && (
+            <Link className="btn" href={marketplaceComparisonHref({ ...filters, model: model.id })}>
+              Compare versions
+            </Link>
+          )}
+          <DemoLicence
+            name={`${model.name} v${model.version}`}
+            licence={licence}
+            newUseRestriction={newUseRestriction}
+            onChange={keepMarketplaceLicence}
+          />
+          <p className="xs mu">
+            Proposed use for a draft: internal research only. Rights and commercial terms are unreviewed; a draft grants no
+            entitlement, capital allocation or execution rights.
+          </p>
           <div className="row">
             {model.capability === "local_fixture" ? (
               <Link className="btn" href={`/models/builder?model=${model.id}`}>Try sample in Model Builder</Link>
             ) : (
               <Link className="btn" href={`/models?source=demo&q=${encodeURIComponent(model.id)}`}>Read registry record</Link>
             )}
-            <button className="btn" type="button" onClick={() => keepLicenceDraft(model)}>Keep license-use draft</button>
+            <button className="btn" type="button" disabled={!!newUseRestriction} aria-describedby={newUseRestriction ? "market-withdrawal" : undefined} onClick={() => keepLicenceDraft(model)}>Keep license-use draft</button>
           </div>
+          {newUseRestriction && <p id="market-withdrawal" role="status" className="sm">{newUseRestriction}</p>}
           {licenceDrafts.length > 0 && (
             <p className="xs mu">
               Licence-use drafts in this session: {licenceDrafts.map((draft) => draft.scope).join(", ")}

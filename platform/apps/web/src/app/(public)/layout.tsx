@@ -1,6 +1,7 @@
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
+import { SkipToContent } from "@/components/site/skip-to-content";
 import "./site.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
@@ -15,7 +16,7 @@ const mono = JetBrains_Mono({ variable: "--font-jbm", subsets: ["latin"] });
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`site ${inter.variable} ${mono.variable}`}>
-      <a className="skip" href="#main">Skip to content</a>
+      <SkipToContent />
       <SiteHeader />
       <main id="main" tabIndex={-1}>{children}</main>
       <SiteFooter />

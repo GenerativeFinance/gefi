@@ -1,0 +1,899 @@
+{
+  "status": "passed",
+  "scope": "synthetic_cancellation_contract_readback_not_new_paper_run_or_admission",
+  "checked": 67,
+  "fixtureRegistration": "9a82d324",
+  "sourceRevision": "0ab566f8ccdf83a922a5e536f6b9c883b510b3d0",
+  "node": "v24.22.3",
+  "empiricalStatus": "not_run",
+  "sources": {
+    "fixture": {
+      "path": "platform/evaluation/fixtures/gfm65-cancellation-lifecycle-v1.json",
+      "sha256": "7acf9795bf51058c30eeeab6289a5b0f8f3a50bdd2990bab220b92bba564627b",
+      "bytes": 3932
+    },
+    "extract": {
+      "path": "platform/apps/web/src/lib/m8/market-making-receipt-evidence.json",
+      "sha256": "85a68347dccff271fe24b2dc86de403708538d5e840a3fea212a5f201a76383d",
+      "bytes": 106214
+    },
+    "report": {
+      "path": "platform/evaluation/results/gfm65-paper-quoting-v1.json",
+      "sha256": "e9d6294b720f39f2cca10f5d2c9b1c6be374608ce52ebe5440b18b6e3569534b",
+      "bytes": 86983
+    }
+  },
+  "observations": [
+    {
+      "id": "pending-at-horizon",
+      "scope": "independent_synthetic_contract_fragments_not_producer_runs_or_authorized_receipts",
+      "trace": {
+        "state": "traceable",
+        "quoteId": "quote-A",
+        "configurationSha256": "12cf4ba5bbee7b355cf33e86840bc8b4ef4f0e047c8b6de566f0ed6d063687af",
+        "timeUnit": "seconds",
+        "createdAt": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "creationEventSeq": 1,
+        "request": {
+          "time": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "eventSeq": 2,
+          "evidence": "reconstructed_from_retained_input_and_fills"
+        },
+        "scheduledEffectiveAt": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "effectiveCancellationAt": null,
+        "terminalFillAt": null,
+        "terminalEvidence": "retained_simulator_quote_state_not_exchange_acknowledgement",
+        "observedThrough": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "atHorizon": "pending_cancellation",
+        "atTapeEnd": "pending_cancellation",
+        "fills": []
+      }
+    },
+    {
+      "id": "partial-fill-before-effective-cancel",
+      "scope": "independent_synthetic_contract_fragments_not_producer_runs_or_authorized_receipts",
+      "trace": {
+        "state": "traceable",
+        "quoteId": "quote-A",
+        "configurationSha256": "db4a37794d7a1b5117534e6b2e737b843b6ab0dd9c0aed689ac564a65783469d",
+        "timeUnit": "seconds",
+        "createdAt": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "creationEventSeq": 1,
+        "request": {
+          "time": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "eventSeq": 2,
+          "evidence": "reconstructed_from_retained_input_and_fills"
+        },
+        "scheduledEffectiveAt": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "effectiveCancellationAt": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "terminalFillAt": null,
+        "terminalEvidence": "retained_simulator_quote_state_not_exchange_acknowledgement",
+        "observedThrough": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "atHorizon": "cancelled",
+        "atTapeEnd": "cancelled",
+        "fills": [
+          {
+            "eventSeq": 3,
+            "time": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "quantity": 1,
+            "withinLiveInterval": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "full-fill-wins-cancel-race",
+      "scope": "independent_synthetic_contract_fragments_not_producer_runs_or_authorized_receipts",
+      "trace": {
+        "state": "traceable",
+        "quoteId": "quote-A",
+        "configurationSha256": "ab1d4616216d8cb93a82a81bc570487bc68565751ea7ae08a71d5f44d2c292f9",
+        "timeUnit": "seconds",
+        "createdAt": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "creationEventSeq": 1,
+        "request": {
+          "time": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "eventSeq": 2,
+          "evidence": "reconstructed_from_retained_input_and_fills"
+        },
+        "scheduledEffectiveAt": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "effectiveCancellationAt": null,
+        "terminalFillAt": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "terminalEvidence": "retained_simulator_quote_state_not_exchange_acknowledgement",
+        "observedThrough": {
+          "numerator": "25",
+          "denominator": "10"
+        },
+        "atHorizon": "filled",
+        "atTapeEnd": "filled",
+        "fills": [
+          {
+            "eventSeq": 3,
+            "time": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "quantity": 1,
+            "withinLiveInterval": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "horizon-is-not-an-implicit-cancel",
+      "scope": "independent_synthetic_contract_fragments_not_producer_runs_or_authorized_receipts",
+      "trace": {
+        "state": "traceable",
+        "quoteId": "quote-A",
+        "configurationSha256": "e663507dfa617c43d09cc09acaee681d9ee1f1e04d1f7529a27aa911f4cf5cee",
+        "timeUnit": "seconds",
+        "createdAt": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "creationEventSeq": 1,
+        "request": null,
+        "scheduledEffectiveAt": null,
+        "effectiveCancellationAt": null,
+        "terminalFillAt": null,
+        "terminalEvidence": "retained_simulator_quote_state_not_exchange_acknowledgement",
+        "observedThrough": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "atHorizon": "live_no_cancellation_request",
+        "atTapeEnd": "live_no_cancellation_request",
+        "fills": []
+      }
+    },
+    {
+      "recordId": "delayed-price-jump/touch",
+      "quoteId": "touch-q1",
+      "scope": "retained_817_synthetic_record",
+      "sourcePointer": "/runs/delayed-price-jump/touch",
+      "trace": {
+        "state": "traceable",
+        "quoteId": "touch-q1",
+        "configurationSha256": "17b648ea1f767b4a3a0e20c63520e2b66b0b94b5db37eac9e36227f8df05aa55",
+        "timeUnit": "seconds",
+        "createdAt": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "creationEventSeq": 1,
+        "request": {
+          "time": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "eventSeq": 2,
+          "evidence": "reconstructed_from_retained_input_and_fills"
+        },
+        "scheduledEffectiveAt": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "effectiveCancellationAt": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "terminalFillAt": null,
+        "terminalEvidence": "retained_simulator_quote_state_not_exchange_acknowledgement",
+        "observedThrough": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "atHorizon": "cancelled",
+        "atTapeEnd": "cancelled",
+        "fills": []
+      }
+    },
+    {
+      "recordId": "delayed-price-jump/touch",
+      "quoteId": "touch-q2",
+      "scope": "retained_817_synthetic_record",
+      "sourcePointer": "/runs/delayed-price-jump/touch",
+      "trace": {
+        "state": "traceable",
+        "quoteId": "touch-q2",
+        "configurationSha256": "17b648ea1f767b4a3a0e20c63520e2b66b0b94b5db37eac9e36227f8df05aa55",
+        "timeUnit": "seconds",
+        "createdAt": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "creationEventSeq": 1,
+        "request": {
+          "time": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "eventSeq": 2,
+          "evidence": "reconstructed_from_retained_input_and_fills"
+        },
+        "scheduledEffectiveAt": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "effectiveCancellationAt": null,
+        "terminalFillAt": {
+          "numerator": "2",
+          "denominator": "1"
+        },
+        "terminalEvidence": "retained_simulator_quote_state_not_exchange_acknowledgement",
+        "observedThrough": {
+          "numerator": "4",
+          "denominator": "1"
+        },
+        "atHorizon": "filled",
+        "atTapeEnd": "filled",
+        "fills": [
+          {
+            "eventSeq": 3,
+            "time": {
+              "numerator": "2",
+              "denominator": "1"
+            },
+            "quantity": 1,
+            "withinLiveInterval": true
+          }
+        ]
+      }
+    },
+    {
+      "recordId": "post-horizon-stale-fill/touch",
+      "quoteId": "touch-q1",
+      "scope": "retained_817_synthetic_record",
+      "sourcePointer": "/runs/post-horizon-stale-fill/touch",
+      "trace": {
+        "state": "traceable",
+        "quoteId": "touch-q1",
+        "configurationSha256": "b5c2776821396001163c2963beb4e9b64cb7b28d38843544439c7efed7f12b4b",
+        "timeUnit": "seconds",
+        "createdAt": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "creationEventSeq": 1,
+        "request": {
+          "time": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "eventSeq": 2,
+          "evidence": "reconstructed_from_retained_input_and_fills"
+        },
+        "scheduledEffectiveAt": {
+          "numerator": "3",
+          "denominator": "1"
+        },
+        "effectiveCancellationAt": null,
+        "terminalFillAt": null,
+        "terminalEvidence": "retained_simulator_quote_state_not_exchange_acknowledgement",
+        "observedThrough": {
+          "numerator": "25",
+          "denominator": "10"
+        },
+        "atHorizon": "pending_cancellation",
+        "atTapeEnd": "pending_cancellation",
+        "fills": []
+      }
+    }
+  ],
+  "checks": [
+    {
+      "label": "fixture/sha256",
+      "expected": "7acf9795bf51058c30eeeab6289a5b0f8f3a50bdd2990bab220b92bba564627b",
+      "observed": "7acf9795bf51058c30eeeab6289a5b0f8f3a50bdd2990bab220b92bba564627b",
+      "passed": true
+    },
+    {
+      "label": "extract/sha256",
+      "expected": "85a68347dccff271fe24b2dc86de403708538d5e840a3fea212a5f201a76383d",
+      "observed": "85a68347dccff271fe24b2dc86de403708538d5e840a3fea212a5f201a76383d",
+      "passed": true
+    },
+    {
+      "label": "report/sha256",
+      "expected": "e9d6294b720f39f2cca10f5d2c9b1c6be374608ce52ebe5440b18b6e3569534b",
+      "observed": "e9d6294b720f39f2cca10f5d2c9b1c6be374608ce52ebe5440b18b6e3569534b",
+      "passed": true
+    },
+    {
+      "label": "pinned-reader-state",
+      "expected": "available",
+      "observed": "available",
+      "passed": true
+    },
+    {
+      "label": "pending-at-horizon/createdAt",
+      "expected": "0",
+      "observed": "0",
+      "passed": true
+    },
+    {
+      "label": "pending-at-horizon/requestAt",
+      "expected": "1",
+      "observed": "1",
+      "passed": true
+    },
+    {
+      "label": "pending-at-horizon/requestEventSeq",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "label": "pending-at-horizon/scheduledAt",
+      "expected": "3",
+      "observed": "3",
+      "passed": true
+    },
+    {
+      "label": "pending-at-horizon/effectiveAt",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "pending-at-horizon/terminalFillAt",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "pending-at-horizon/atHorizon",
+      "expected": "pending_cancellation",
+      "observed": "pending_cancellation",
+      "passed": true
+    },
+    {
+      "label": "pending-at-horizon/atTapeEnd",
+      "expected": "pending_cancellation",
+      "observed": "pending_cancellation",
+      "passed": true
+    },
+    {
+      "label": "pending-at-horizon/fillTimes",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "label": "pending-at-horizon/immutable",
+      "expected": "{\"variant\":\"touch\",\"configurationSha256\":\"12cf4ba5bbee7b355cf33e86840bc8b4ef4f0e047c8b6de566f0ed6d063687af\",\"input\":{\"horizonSeconds\":\"2\",\"variants\":[{\"id\":\"touch\",\"cancelLatencySeconds\":\"2\"}],\"events\":[{\"seq\":1,\"time\":\"0\",\"type\":\"mid\"},{\"seq\":2,\"time\":\"1\",\"type\":\"mid\"},{\"seq\":3,\"time\":\"2\",\"type\":\"mid\"}]},\"observed\":{\"quotes\":[{\"id\":\"quote-A\",\"size\":2,\"unfilled\":2,\"postedAt\":{\"exact\":{\"numerator\":\"0\",\"denominator\":\"1\"}},\"state\":\"unfilled_at_end\",\"endedAt\":null}],\"fills\":[]}}",
+      "observed": "{\"variant\":\"touch\",\"configurationSha256\":\"12cf4ba5bbee7b355cf33e86840bc8b4ef4f0e047c8b6de566f0ed6d063687af\",\"input\":{\"horizonSeconds\":\"2\",\"variants\":[{\"id\":\"touch\",\"cancelLatencySeconds\":\"2\"}],\"events\":[{\"seq\":1,\"time\":\"0\",\"type\":\"mid\"},{\"seq\":2,\"time\":\"1\",\"type\":\"mid\"},{\"seq\":3,\"time\":\"2\",\"type\":\"mid\"}]},\"observed\":{\"quotes\":[{\"id\":\"quote-A\",\"size\":2,\"unfilled\":2,\"postedAt\":{\"exact\":{\"numerator\":\"0\",\"denominator\":\"1\"}},\"state\":\"unfilled_at_end\",\"endedAt\":null}],\"fills\":[]}}",
+      "passed": true
+    },
+    {
+      "label": "partial-fill-before-effective-cancel/createdAt",
+      "expected": "0",
+      "observed": "0",
+      "passed": true
+    },
+    {
+      "label": "partial-fill-before-effective-cancel/requestAt",
+      "expected": "1",
+      "observed": "1",
+      "passed": true
+    },
+    {
+      "label": "partial-fill-before-effective-cancel/requestEventSeq",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "label": "partial-fill-before-effective-cancel/scheduledAt",
+      "expected": "3",
+      "observed": "3",
+      "passed": true
+    },
+    {
+      "label": "partial-fill-before-effective-cancel/effectiveAt",
+      "expected": "3",
+      "observed": "3",
+      "passed": true
+    },
+    {
+      "label": "partial-fill-before-effective-cancel/terminalFillAt",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "partial-fill-before-effective-cancel/atHorizon",
+      "expected": "cancelled",
+      "observed": "cancelled",
+      "passed": true
+    },
+    {
+      "label": "partial-fill-before-effective-cancel/atTapeEnd",
+      "expected": "cancelled",
+      "observed": "cancelled",
+      "passed": true
+    },
+    {
+      "label": "partial-fill-before-effective-cancel/fillTimes",
+      "expected": [
+        "2"
+      ],
+      "observed": [
+        "2"
+      ],
+      "passed": true
+    },
+    {
+      "label": "partial-fill-before-effective-cancel/immutable",
+      "expected": "{\"variant\":\"touch\",\"configurationSha256\":\"db4a37794d7a1b5117534e6b2e737b843b6ab0dd9c0aed689ac564a65783469d\",\"input\":{\"horizonSeconds\":\"4\",\"variants\":[{\"id\":\"touch\",\"cancelLatencySeconds\":\"2\"}],\"events\":[{\"seq\":1,\"time\":\"0\",\"type\":\"mid\"},{\"seq\":2,\"time\":\"1\",\"type\":\"mid\"},{\"seq\":3,\"time\":\"2\",\"type\":\"trade\"},{\"seq\":4,\"time\":\"3\",\"type\":\"trade\"}]},\"observed\":{\"quotes\":[{\"id\":\"quote-A\",\"size\":2,\"unfilled\":1,\"postedAt\":{\"exact\":{\"numerator\":\"0\",\"denominator\":\"1\"}},\"state\":\"cancelled\",\"endedAt\":{\"exact\":{\"numerator\":\"3\",\"denominator\":\"1\"}}}],\"fills\":[{\"quoteId\":\"quote-A\",\"eventSeq\":3,\"time\":{\"exact\":{\"numerator\":\"2\",\"denominator\":\"1\"}},\"quantity\":1}]}}",
+      "observed": "{\"variant\":\"touch\",\"configurationSha256\":\"db4a37794d7a1b5117534e6b2e737b843b6ab0dd9c0aed689ac564a65783469d\",\"input\":{\"horizonSeconds\":\"4\",\"variants\":[{\"id\":\"touch\",\"cancelLatencySeconds\":\"2\"}],\"events\":[{\"seq\":1,\"time\":\"0\",\"type\":\"mid\"},{\"seq\":2,\"time\":\"1\",\"type\":\"mid\"},{\"seq\":3,\"time\":\"2\",\"type\":\"trade\"},{\"seq\":4,\"time\":\"3\",\"type\":\"trade\"}]},\"observed\":{\"quotes\":[{\"id\":\"quote-A\",\"size\":2,\"unfilled\":1,\"postedAt\":{\"exact\":{\"numerator\":\"0\",\"denominator\":\"1\"}},\"state\":\"cancelled\",\"endedAt\":{\"exact\":{\"numerator\":\"3\",\"denominator\":\"1\"}}}],\"fills\":[{\"quoteId\":\"quote-A\",\"eventSeq\":3,\"time\":{\"exact\":{\"numerator\":\"2\",\"denominator\":\"1\"}},\"quantity\":1}]}}",
+      "passed": true
+    },
+    {
+      "label": "full-fill-wins-cancel-race/createdAt",
+      "expected": "0",
+      "observed": "0",
+      "passed": true
+    },
+    {
+      "label": "full-fill-wins-cancel-race/requestAt",
+      "expected": "1",
+      "observed": "1",
+      "passed": true
+    },
+    {
+      "label": "full-fill-wins-cancel-race/requestEventSeq",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "label": "full-fill-wins-cancel-race/scheduledAt",
+      "expected": "3",
+      "observed": "3",
+      "passed": true
+    },
+    {
+      "label": "full-fill-wins-cancel-race/effectiveAt",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "full-fill-wins-cancel-race/terminalFillAt",
+      "expected": "2",
+      "observed": "2",
+      "passed": true
+    },
+    {
+      "label": "full-fill-wins-cancel-race/atHorizon",
+      "expected": "filled",
+      "observed": "filled",
+      "passed": true
+    },
+    {
+      "label": "full-fill-wins-cancel-race/atTapeEnd",
+      "expected": "filled",
+      "observed": "filled",
+      "passed": true
+    },
+    {
+      "label": "full-fill-wins-cancel-race/fillTimes",
+      "expected": [
+        "2"
+      ],
+      "observed": [
+        "2"
+      ],
+      "passed": true
+    },
+    {
+      "label": "full-fill-wins-cancel-race/immutable",
+      "expected": "{\"variant\":\"touch\",\"configurationSha256\":\"ab1d4616216d8cb93a82a81bc570487bc68565751ea7ae08a71d5f44d2c292f9\",\"input\":{\"horizonSeconds\":\"2\",\"variants\":[{\"id\":\"touch\",\"cancelLatencySeconds\":\"2\"}],\"events\":[{\"seq\":1,\"time\":\"0\",\"type\":\"mid\"},{\"seq\":2,\"time\":\"1\",\"type\":\"mid\"},{\"seq\":3,\"time\":\"2\",\"type\":\"trade\"},{\"seq\":4,\"time\":\"2.5\",\"type\":\"mid\"}]},\"observed\":{\"quotes\":[{\"id\":\"quote-A\",\"size\":1,\"unfilled\":0,\"postedAt\":{\"exact\":{\"numerator\":\"0\",\"denominator\":\"1\"}},\"state\":\"filled\",\"endedAt\":{\"exact\":{\"numerator\":\"2\",\"denominator\":\"1\"}}}],\"fills\":[{\"quoteId\":\"quote-A\",\"eventSeq\":3,\"time\":{\"exact\":{\"numerator\":\"2\",\"denominator\":\"1\"}},\"quantity\":1}]}}",
+      "observed": "{\"variant\":\"touch\",\"configurationSha256\":\"ab1d4616216d8cb93a82a81bc570487bc68565751ea7ae08a71d5f44d2c292f9\",\"input\":{\"horizonSeconds\":\"2\",\"variants\":[{\"id\":\"touch\",\"cancelLatencySeconds\":\"2\"}],\"events\":[{\"seq\":1,\"time\":\"0\",\"type\":\"mid\"},{\"seq\":2,\"time\":\"1\",\"type\":\"mid\"},{\"seq\":3,\"time\":\"2\",\"type\":\"trade\"},{\"seq\":4,\"time\":\"2.5\",\"type\":\"mid\"}]},\"observed\":{\"quotes\":[{\"id\":\"quote-A\",\"size\":1,\"unfilled\":0,\"postedAt\":{\"exact\":{\"numerator\":\"0\",\"denominator\":\"1\"}},\"state\":\"filled\",\"endedAt\":{\"exact\":{\"numerator\":\"2\",\"denominator\":\"1\"}}}],\"fills\":[{\"quoteId\":\"quote-A\",\"eventSeq\":3,\"time\":{\"exact\":{\"numerator\":\"2\",\"denominator\":\"1\"}},\"quantity\":1}]}}",
+      "passed": true
+    },
+    {
+      "label": "horizon-is-not-an-implicit-cancel/createdAt",
+      "expected": "0",
+      "observed": "0",
+      "passed": true
+    },
+    {
+      "label": "horizon-is-not-an-implicit-cancel/requestAt",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "horizon-is-not-an-implicit-cancel/requestEventSeq",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "horizon-is-not-an-implicit-cancel/scheduledAt",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "horizon-is-not-an-implicit-cancel/effectiveAt",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "horizon-is-not-an-implicit-cancel/terminalFillAt",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "horizon-is-not-an-implicit-cancel/atHorizon",
+      "expected": "live_no_cancellation_request",
+      "observed": "live_no_cancellation_request",
+      "passed": true
+    },
+    {
+      "label": "horizon-is-not-an-implicit-cancel/atTapeEnd",
+      "expected": "live_no_cancellation_request",
+      "observed": "live_no_cancellation_request",
+      "passed": true
+    },
+    {
+      "label": "horizon-is-not-an-implicit-cancel/fillTimes",
+      "expected": [],
+      "observed": [],
+      "passed": true
+    },
+    {
+      "label": "horizon-is-not-an-implicit-cancel/immutable",
+      "expected": "{\"variant\":\"touch\",\"configurationSha256\":\"e663507dfa617c43d09cc09acaee681d9ee1f1e04d1f7529a27aa911f4cf5cee\",\"input\":{\"horizonSeconds\":\"1\",\"variants\":[{\"id\":\"touch\",\"cancelLatencySeconds\":\"2\"}],\"events\":[{\"seq\":1,\"time\":\"0\",\"type\":\"mid\"},{\"seq\":2,\"time\":\"1\",\"type\":\"mid\"},{\"seq\":3,\"time\":\"2\",\"type\":\"mid\"}]},\"observed\":{\"quotes\":[{\"id\":\"quote-A\",\"size\":1,\"unfilled\":1,\"postedAt\":{\"exact\":{\"numerator\":\"0\",\"denominator\":\"1\"}},\"state\":\"unfilled_at_end\",\"endedAt\":null}],\"fills\":[]}}",
+      "observed": "{\"variant\":\"touch\",\"configurationSha256\":\"e663507dfa617c43d09cc09acaee681d9ee1f1e04d1f7529a27aa911f4cf5cee\",\"input\":{\"horizonSeconds\":\"1\",\"variants\":[{\"id\":\"touch\",\"cancelLatencySeconds\":\"2\"}],\"events\":[{\"seq\":1,\"time\":\"0\",\"type\":\"mid\"},{\"seq\":2,\"time\":\"1\",\"type\":\"mid\"},{\"seq\":3,\"time\":\"2\",\"type\":\"mid\"}]},\"observed\":{\"quotes\":[{\"id\":\"quote-A\",\"size\":1,\"unfilled\":1,\"postedAt\":{\"exact\":{\"numerator\":\"0\",\"denominator\":\"1\"}},\"state\":\"unfilled_at_end\",\"endedAt\":null}],\"fills\":[]}}",
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q1/original-quote",
+      "expected": {
+        "id": "touch-q1",
+        "side": "bid",
+        "price": {
+          "exact": {
+            "numerator": "1977",
+            "denominator": "20"
+          },
+          "value": 98.85
+        },
+        "size": 1,
+        "unfilled": 1,
+        "postedAt": {
+          "exact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "value": 0
+        },
+        "reservationPrice": 100,
+        "optimalSpread": 2.2907704227514234,
+        "state": "cancelled",
+        "endedAt": {
+          "exact": {
+            "numerator": "3",
+            "denominator": "1"
+          },
+          "value": 3
+        }
+      },
+      "observed": {
+        "id": "touch-q1",
+        "side": "bid",
+        "price": {
+          "exact": {
+            "numerator": "1977",
+            "denominator": "20"
+          },
+          "value": 98.85
+        },
+        "size": 1,
+        "unfilled": 1,
+        "postedAt": {
+          "exact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "value": 0
+        },
+        "reservationPrice": 100,
+        "optimalSpread": 2.2907704227514234,
+        "state": "cancelled",
+        "endedAt": {
+          "exact": {
+            "numerator": "3",
+            "denominator": "1"
+          },
+          "value": 3
+        }
+      },
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q1/created",
+      "expected": "0",
+      "observed": "0",
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q1/request",
+      "expected": "1",
+      "observed": "1",
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q1/scheduled",
+      "expected": "3",
+      "observed": "3",
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q1/effective",
+      "expected": "3",
+      "observed": "3",
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q1/request-provenance",
+      "expected": "reconstructed_from_retained_input_and_fills",
+      "observed": "reconstructed_from_retained_input_and_fills",
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q2/original-quote",
+      "expected": {
+        "id": "touch-q2",
+        "side": "ask",
+        "price": {
+          "exact": {
+            "numerator": "2023",
+            "denominator": "20"
+          },
+          "value": 101.15
+        },
+        "size": 1,
+        "unfilled": 0,
+        "postedAt": {
+          "exact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "value": 0
+        },
+        "reservationPrice": 100,
+        "optimalSpread": 2.2907704227514234,
+        "state": "filled",
+        "endedAt": {
+          "exact": {
+            "numerator": "2",
+            "denominator": "1"
+          },
+          "value": 2
+        }
+      },
+      "observed": {
+        "id": "touch-q2",
+        "side": "ask",
+        "price": {
+          "exact": {
+            "numerator": "2023",
+            "denominator": "20"
+          },
+          "value": 101.15
+        },
+        "size": 1,
+        "unfilled": 0,
+        "postedAt": {
+          "exact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "value": 0
+        },
+        "reservationPrice": 100,
+        "optimalSpread": 2.2907704227514234,
+        "state": "filled",
+        "endedAt": {
+          "exact": {
+            "numerator": "2",
+            "denominator": "1"
+          },
+          "value": 2
+        }
+      },
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q2/created",
+      "expected": "0",
+      "observed": "0",
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q2/request",
+      "expected": "1",
+      "observed": "1",
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q2/scheduled",
+      "expected": "3",
+      "observed": "3",
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q2/effective",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q2/fill",
+      "expected": "2",
+      "observed": "2",
+      "passed": true
+    },
+    {
+      "label": "delayed-price-jump/touch/touch-q2/request-provenance",
+      "expected": "reconstructed_from_retained_input_and_fills",
+      "observed": "reconstructed_from_retained_input_and_fills",
+      "passed": true
+    },
+    {
+      "label": "post-horizon-stale-fill/touch/touch-q1/original-quote",
+      "expected": {
+        "id": "touch-q1",
+        "side": "bid",
+        "price": {
+          "exact": {
+            "numerator": "397",
+            "denominator": "4"
+          },
+          "value": 99.25
+        },
+        "size": 1,
+        "unfilled": 1,
+        "postedAt": {
+          "exact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "value": 0
+        },
+        "reservationPrice": 100,
+        "optimalSpread": 1.4907704227514234,
+        "state": "unfilled_at_end",
+        "endedAt": null
+      },
+      "observed": {
+        "id": "touch-q1",
+        "side": "bid",
+        "price": {
+          "exact": {
+            "numerator": "397",
+            "denominator": "4"
+          },
+          "value": 99.25
+        },
+        "size": 1,
+        "unfilled": 1,
+        "postedAt": {
+          "exact": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "value": 0
+        },
+        "reservationPrice": 100,
+        "optimalSpread": 1.4907704227514234,
+        "state": "unfilled_at_end",
+        "endedAt": null
+      },
+      "passed": true
+    },
+    {
+      "label": "post-horizon-stale-fill/touch/touch-q1/created",
+      "expected": "0",
+      "observed": "0",
+      "passed": true
+    },
+    {
+      "label": "post-horizon-stale-fill/touch/touch-q1/request",
+      "expected": "1",
+      "observed": "1",
+      "passed": true
+    },
+    {
+      "label": "post-horizon-stale-fill/touch/touch-q1/scheduled",
+      "expected": "3",
+      "observed": "3",
+      "passed": true
+    },
+    {
+      "label": "post-horizon-stale-fill/touch/touch-q1/effective",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "post-horizon-stale-fill/touch/touch-q1/atHorizon",
+      "expected": "pending_cancellation",
+      "observed": "pending_cancellation",
+      "passed": true
+    },
+    {
+      "label": "post-horizon-stale-fill/touch/touch-q1/request-provenance",
+      "expected": "reconstructed_from_retained_input_and_fills",
+      "observed": "reconstructed_from_retained_input_and_fills",
+      "passed": true
+    },
+    {
+      "label": "fixture/unchanged-after-read",
+      "expected": "7acf9795bf51058c30eeeab6289a5b0f8f3a50bdd2990bab220b92bba564627b",
+      "observed": "7acf9795bf51058c30eeeab6289a5b0f8f3a50bdd2990bab220b92bba564627b",
+      "passed": true
+    },
+    {
+      "label": "extract/unchanged-after-read",
+      "expected": "85a68347dccff271fe24b2dc86de403708538d5e840a3fea212a5f201a76383d",
+      "observed": "85a68347dccff271fe24b2dc86de403708538d5e840a3fea212a5f201a76383d",
+      "passed": true
+    },
+    {
+      "label": "report/unchanged-after-read",
+      "expected": "e9d6294b720f39f2cca10f5d2c9b1c6be374608ce52ebe5440b18b6e3569534b",
+      "observed": "e9d6294b720f39f2cca10f5d2c9b1c6be374608ce52ebe5440b18b6e3569534b",
+      "passed": true
+    }
+  ]
+}

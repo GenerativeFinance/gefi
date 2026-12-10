@@ -1,0 +1,17 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.getAttribute: Error: strict mode violation: locator('details') resolved to 3 elements:
+    1) <details>…</details> aka getByText('Public synthetic reference · Environment unspecified · scope detailsDataPublic')
+    2) <details class="advanced-navigation">…</details> aka getByText('Advanced operationsFederationsDeploymentsMonitoring')
+    3) <details open="">…</details> aka getByText('Revision, review and source identitiesSaved draftfee690a0-2852-4b17-a234-')
+
+Call log:
+[2m  - waiting for locator('details')[22m
+
+    at /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-192-disclosure-artifact-lineage-20261208/platform/apps/web/scripts/disclosure-lineage-browser-check.mjs:18:230 {
+  log: [ "  - waiting for locator('details')" ]
+}
+
+Node.js v24.22.3

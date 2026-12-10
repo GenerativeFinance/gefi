@@ -27,25 +27,38 @@ const ACTIVITIES: { id: string; name: string; heading: ReactNode; status: ReactN
     status: <span className="st spec"><SiteIcon name="clock" size={12} />Delivery not confirmed</span>,
     answers: {
       data: "Name, work email, organisation, topic, message",
-      where: <>When delivery is configured, the form sends these fields to its contact service. Provider and region: <PendingFact id="contact-processor" /></>,
+      where: <>Each submission reaches GeFi’s web server, which forwards these fields to the contact service only when delivery is configured. Providers and regions: <PendingFact id="contact-processor" /></>,
       who: <>Recipients and onward sharing: <PendingFact id="contact-audience" /></>,
       training: <>Training use: <PendingFact id="contact-training" />. Confirm the terms before sending sensitive details.</>,
       kept: <>The form keeps your text when delivery fails. Destination retention and deletion terms: <PendingFact id="contact-retention" /></>,
-      export: "The submitted fields reach the configured contact service when it accepts delivery. Further sharing is not confirmed.",
+      export: "The submitted fields go to the configured contact service on every delivery attempt, including attempts it does not accept. Further sharing is not confirmed.",
     },
     action: <Link className="btn" href="/contact?topic=access">Open the contact request form</Link>,
   },
   {
-    id: "demo", name: "Demo workspace", heading: <>Demo workspace (<Link href="/home">/home</Link>)</>,
+    id: "demo", name: "Local workspace samples", heading: <>Local workspace samples (<Link href="/home">/home</Link>)</>,
     status: <span className="st sample"><SiteIcon name="eye" size={12} />Demo data only</span>,
     answers: { data: "Fictional sample records; any edits you make", where: "In your browser tab (session memory)", who: "Only you", training: "No. It never reaches us", kept: "Nothing after reload", export: "Downloads hold the selected run only" },
     action: <Link className="btn" href="/home">Open the demo workspace</Link>,
   },
   {
-    id: "accounts", name: "Accounts, uploads, connections", heading: "Accounts, uploads, connections",
+    id: "cash", name: "Owner-authorized cash review", heading: "Owner-authorized cash review",
+    status: <span className="st spec">Current session and configured service required</span>,
+    answers: {
+      data: "Model inputs, retained runs, artifacts and review decisions from a project you may currently read",
+      where: <>The configured owner service stores these records. Providers and regions: <PendingFact id="cash-processor" /></>,
+      who: <>Service reads recheck current project access; export also rechecks approval and policy. Recipient and onward-sharing terms: <PendingFact id="cash-audience" /></>,
+      training: <PendingFact id="cash-training" />,
+      kept: <>Records survive a page reload; a displayed value reflects the last authorized read. Retention and deletion scope: <PendingFact id="cash-retention" /></>,
+      export: "An approved cash-result download contains the exact selected run's JSON artifact, including recorded inputs and outputs. The service checks current review, access and policy before returning bytes. A downloaded copy is a separate file.",
+    },
+    action: <Link className="btn" href="/workspace/access">Check current project access</Link>,
+  },
+  {
+    id: "accounts", name: "Public registration and connections", heading: "Public registration and connections",
     status: <span className="st spec"><SiteIcon name="clock" size={12} />Not available yet</span>,
-    answers: { data: "Not collected", where: "—", who: "—", training: "Policy not yet decided; we’ll ask before any use", kept: "—", export: "—" },
-    action: <p className="xs mu">No action yet. Nothing can be uploaded or connected.</p>,
+    answers: { data: "No self-service registration or external data connection is offered here", where: "—", who: "—", training: <>Published terms: <PendingFact id="privacy-policy" /></>, kept: "—", export: "—" },
+    action: <p className="xs mu">Local file analysis and provisioned owner-service readers are separate activities. This public page does not create an account or connect a dataset.</p>,
   },
 ];
 
@@ -60,16 +73,16 @@ export default function PrivacyPage() {
 <div className="a read">
 <p className="eyebrow">Privacy overview</p>
 <h1 className="h1" style={{fontSize: "52px", marginTop: "10px"}}>What happens to your data</h1>
-<p className="lead" style={{marginTop: "16px"}}>It depends on what you do. Here is each thing you can do on GeFi today, the data it involves, and where that data goes. The full privacy policy isn’t published yet; <Link href="/legal#open-items">see what’s still open</Link> and who confirms it.</p>
+<p className="lead" style={{marginTop: "16px"}}>It depends on the activity. Local examples, contact requests and owner-authorized records have different data and storage rules. The full privacy policy isn’t published yet; <Link href="/legal#open-items">see what’s still open</Link> and who confirms it.</p>
 </div>
 <aside className="b card" aria-labelledby="short">
 <h2 id="short" className="b" style={{fontSize: "17px"}}>The short version</h2>
 <ul className="sm" style={{listStyle: "none", padding: "0", marginTop: "12px", display: "flex", flexDirection: "column", gap: "10px"}}>
 <li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="lock" size={16} /><span>The runway example runs in your browser. We never receive those numbers.</span></li>
-<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="msg" size={16} /><span>A contact request is sent only when delivery is configured. The form reports failure or unavailability and keeps your text.</span></li>
-<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="upload" size={16} /><span>Uploads, saved work and connected data aren’t available yet.</span></li>
+<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="msg" size={16} /><span>A contact request goes to GeFi’s web server, which forwards it only when delivery is configured. The form reports failure or unavailability and keeps your text.</span></li>
+<li className="row" style={{flexWrap: "nowrap", gap: "10px", alignItems: "flex-start"}}><SiteIcon name="upload" size={16} /><span>Owner-authorized cash review uses a separate service with retained records and current-access checks. It does not share the local example’s storage rules.</span></li>
 </ul>
-<p className="xs mu" style={{marginTop: "12px"}}>Last reviewed Dec 3, 2026 · <Link href="/legal#open-items">Open items</Link></p>
+<p className="xs mu" style={{marginTop: "12px"}}>Scope reviewed Dec 7, 2026 · <Link href="/legal#open-items">Unconfirmed policy facts</Link></p>
 </aside>
 </div>
 </section>
@@ -77,7 +90,7 @@ export default function PrivacyPage() {
 <section className="sec alt" id="your-data" aria-labelledby="six">
 <div className="wrap">
 <h2 id="six" className="h2">Six questions, by activity</h2>
-<p className="mu" style={{marginTop: "8px"}}>The same six questions appear in a short summary wherever you run, upload, share or export something.</p>
+<p className="mu" style={{marginTop: "8px"}}>Check these six questions for the activity you are using before you run, upload, share or export data.</p>
 <div className="privacy-panels" style={{marginTop: "24px"}}>
 {ACTIVITIES.map((activity) => (
 <section key={activity.id} className="card" aria-labelledby={`activity-${activity.id}`} data-activity={activity.id}>
@@ -104,7 +117,7 @@ export default function PrivacyPage() {
 <div>
 <h2 id="ret" className="h3">Logs and history aren’t the same thing</h2>
 <p style={{marginTop: "10px"}}>Your <b>history</b> is what you can see and reopen, such as past runs or reports. A <b>log</b> is our internal record that something happened, kept for security and audit.</p>
-<p style={{marginTop: "10px"}}>Deleting history removes it from your view. Logs follow their own retention period and may outlive it (<PendingFact id="log-retention" />). Today there are no accounts, so neither exists for the runway example.</p>
+<p style={{marginTop: "10px"}}>The public runway example has no saved service-side run history. Owner-authorized cash review retains records separately. Whether deletion removes visible history, audit records or service copies depends on terms that are not reported here (<PendingFact id="log-retention" />).</p>
 </div>
 <div className="card" style={{background: "#FAFBFF"}}>
 <p className="b sm">Example, once accounts exist <span className="st spec" style={{marginLeft: "6px"}}>Proposed</span></p>

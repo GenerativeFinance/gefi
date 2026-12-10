@@ -1,0 +1,50 @@
+{
+  "testedRevision": "7f19f322",
+  "counts": {
+    "newStudyTests": 16,
+    "originalM68Tests": 6,
+    "registeredStudyTests": 5,
+    "total": 27,
+    "failed": 0,
+    "skipped": 0
+  },
+  "originalAdmittedReceipt": {
+    "cases": 5,
+    "checks": 24,
+    "completeObservations": "matched_without_version_revision"
+  },
+  "replayAbsoluteTolerance": 1e-10,
+  "checks": [
+    {
+      "id": "replay-legacy",
+      "command": "/private/tmp/gefi-s04-model-validation/bin/python platform/evaluation/gfm68_point_in_time_experiment.py --replay platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+      "exitCode": 0,
+      "output": "{\"replay\": \"matched\", \"arm\": \"legacy-date-only\", \"sha256\": \"27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f\"}\n"
+    },
+    {
+      "id": "replay-guarded",
+      "command": "/private/tmp/gefi-s04-model-validation/bin/python platform/evaluation/gfm68_point_in_time_experiment.py --replay platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+      "exitCode": 0,
+      "output": "{\"replay\": \"matched\", \"arm\": \"availability-guarded\", \"sha256\": \"79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386\"}\n"
+    },
+    {
+      "id": "mechanics",
+      "command": "/private/tmp/gefi-s04-model-validation/bin/python -m unittest discover -s platform/evaluation/tests -p test_gfm68_point_in_time_experiment.py -v",
+      "exitCode": 0,
+      "output": "test_cutoff_exactly_inclusive_input_immutability_and_bound (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_cutoff_exactly_inclusive_input_immutability_and_bound) ... ok\ntest_delayed_announcement_waits_for_actual_availability (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_delayed_announcement_waits_for_actual_availability) ... ok\ntest_delisting_keeps_terminal_loss_before_removing_name (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_delisting_keeps_terminal_loss_before_removing_name) ... ok\ntest_duplicate_identity_and_payload_substitution_are_rejected (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_duplicate_identity_and_payload_substitution_are_rejected) ... ok\ntest_failed_first_attempt_retained_with_original_wrong_source (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_failed_first_attempt_retained_with_original_wrong_source) ... ok\ntest_guarded_attempt_identity_contract_and_adverse_outcomes (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_guarded_attempt_identity_contract_and_adverse_outcomes) ... ok\ntest_independent_oracle_ties_and_cost_turnover (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_independent_oracle_ties_and_cost_turnover) ... ok\ntest_late_revision_reproduces_wrong_surprise_and_recovery (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_late_revision_reproduces_wrong_surprise_and_recovery) ... ok\ntest_original_five_case_receipt_replays_without_revision (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_original_five_case_receipt_replays_without_revision) ... ok\ntest_original_reference_and_registered_population_unchanged (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_original_reference_and_registered_population_unchanged) ... ok\ntest_replay_rejects_substitution_and_changed_oracle (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_replay_rejects_substitution_and_changed_oracle) ... ok\ntest_revision_remains_invalid_after_it_becomes_available (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_revision_remains_invalid_after_it_becomes_available) ... ok\ntest_source_decisions_and_signal_eligibility_are_independently_frozen (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_source_decisions_and_signal_eligibility_are_independently_frozen) ... ok\ntest_split_and_skip_window_inclusive_boundary (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_split_and_skip_window_inclusive_boundary) ... ok\ntest_timestamps_required_and_chronology_fail_closed (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_timestamps_required_and_chronology_fail_closed) ... ok\ntest_unavailable_publications_and_future_labels_cannot_change_signals (test_gfm68_point_in_time_experiment.MomentumPointInTimeTests.test_unavailable_publications_and_future_labels_cannot_change_signals) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 0.170s\n\nOK\n"
+    },
+    {
+      "id": "original-m68",
+      "command": "env PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests /private/tmp/gefi-s04-model-validation/bin/python -m unittest discover -s platform/services/quant-engine/tests -p 'test_m68*.py' -v",
+      "exitCode": 0,
+      "output": "test_future_prices_invisible (test_m68_momentum_screener.MomentumTests.test_future_prices_invisible) ... ok\ntest_rebound_evaluation_and_baselines (test_m68_momentum_screener.MomentumTests.test_rebound_evaluation_and_baselines) ... ok\ntest_reference_cases (test_m68_momentum_screener.MomentumTests.test_reference_cases) ... ok\ntest_validation (test_m68_momentum_screener.MomentumTests.test_validation) ... ok\ntest_later_period_cannot_change_earlier_period (test_m68_momentum_walk_forward.MomentumWalkForwardTests.test_later_period_cannot_change_earlier_period) ... ok\ntest_reference_cases (test_m68_momentum_walk_forward.MomentumWalkForwardTests.test_reference_cases) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.016s\n\nOK\n"
+    },
+    {
+      "id": "discovery",
+      "command": "env PATH=\"/private/tmp/gefi-audit-pnpm-1026-bin:$PATH\" node --import ../gefi-s04-126-trade-document-completion-20261207/platform/node_modules/.pnpm/tsx@4.23.15/node_modules/tsx/dist/loader.mjs --test --test-reporter=tap platform/ci/tests/registered-studies.test.mts",
+      "exitCode": 0,
+      "output": "TAP version 13\n# Subtest: reports a study's final outcome beside its development attempts, and never admits it\nok 1 - reports a study's final outcome beside its development attempts, and never admits it\n  ---\n  duration_ms: 8.441334\n  type: 'test'\n  ...\n# Subtest: fails an attempt or contract that contradicts its registered protocol, its own status or the criteria\nok 2 - fails an attempt or contract that contradicts its registered protocol, its own status or the criteria\n  ---\n  duration_ms: 16.365417\n  type: 'test'\n  ...\n# Subtest: accepts a protocol bound by its canonical JSON and verifies a contract embedded in the attempt\nok 3 - accepts a protocol bound by its canonical JSON and verifies a contract embedded in the attempt\n  ---\n  duration_ms: 10.453916\n  type: 'test'\n  ...\n# Subtest: checks each projection of a registered strict rule, and refuses one that disagrees at the boundary (\\#633)\nok 4 - checks each projection of a registered strict rule, and refuses one that disagrees at the boundary (\\#633)\n  ---\n  duration_ms: 5.083667\n  type: 'test'\n  ...\n# Subtest: discovers the repository's registered studies with every retained contract verified\nok 5 - discovers the repository's registered studies with every retained contract verified\n  ---\n  duration_ms: 69.136583\n  type: 'test'\n  ...\n1..5\n# tests 5\n# suites 0\n# pass 5\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 500.433458\n"
+    }
+  ],
+  "note": "Local focused validation; existing locked Node dependencies reused through the previous isolated GeFi checkout. No dependency or shared CI changes. The failed arm replay matches its failed archive; no independent post-fix holdout or market acceptance is claimed."
+}

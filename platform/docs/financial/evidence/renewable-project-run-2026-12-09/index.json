@@ -1,0 +1,284 @@
+{
+  "scope": "synthetic_contract_conformance_not_authorized_renewable_execution",
+  "baseSha": "209dbde2054a62e0e4e741f6fc237f3af53fa164",
+  "testedSourceSha": "beaac8998258ecab918a46e4983a6f45ffdf050f",
+  "protocolCommit": "2406a2bab6281b445dd842865283f78d5e3ddbdc",
+  "artifacts": [
+    {
+      "path": "archive-tests.txt",
+      "bytes": 504,
+      "sha256": "1bf708d9530939e3c651019589d9315d9961f9c0c33d92744154b372f07cd929"
+    },
+    {
+      "path": "db-tests.txt",
+      "bytes": 501,
+      "sha256": "feb8aa75053cf504e04a140aebe381a0fcd2dc673d2276221ba86d86f8778ed8"
+    },
+    {
+      "path": "db-typecheck.txt",
+      "bytes": 167,
+      "sha256": "5a9f3c6494270127c158b93961a8e3647d22d2e46f5bae0fe16403d2d83e4fae"
+    },
+    {
+      "path": "declaration-tests-initial.txt",
+      "bytes": 1368,
+      "sha256": "9206d5d59650439d2ebd13cd14431871bed21e179123cb8f9436288b55ec9fd2"
+    },
+    {
+      "path": "declaration-tests.txt",
+      "bytes": 559,
+      "sha256": "99e6dd7b0efcbb31b51ba56b13aeb4a3c77691d33a29d9ba3110cedc88c8fa53"
+    },
+    {
+      "path": "evaluation-tests.txt",
+      "bytes": 2301,
+      "sha256": "8fd961bafe22eb6fab199881269569cbc4766c58a61d5b3cfd6b6a5aba69f737"
+    },
+    {
+      "path": "import-closure.json",
+      "bytes": 533,
+      "sha256": "74aba50c35c4691e01fe7ba1a4e69b5dded6b98f3a58b48a8652c69aa617fdf9"
+    },
+    {
+      "path": "install-offline.txt",
+      "bytes": 688,
+      "sha256": "da07011a7d0fb21889da3093a73e2eb74330607d4b116f809f55049c14a06bf6"
+    },
+    {
+      "path": "install.txt",
+      "bytes": 1405,
+      "sha256": "47faec142e72ee0f25744e15907d70e44ab62f60f3fc4b466b9db292877fdd1d"
+    },
+    {
+      "path": "live-observed.json",
+      "bytes": 10985,
+      "sha256": "8941af4552133da725d03d4217ba5da5a66f03176afd6aa4dca0718ec1c4ba87"
+    },
+    {
+      "path": "live-tests-initial.txt",
+      "bytes": 2636,
+      "sha256": "28d37f3eca9045fbc97c90b96092519327fd8f77ff4efddfb7a1dc9d226d968a"
+    },
+    {
+      "path": "live-tests.txt",
+      "bytes": 505,
+      "sha256": "9880afaeb26b82fd72f49c5fc1ae8ec9fbe11ba68109fd5793f0a05d6eb33d3d"
+    },
+    {
+      "path": "producer-tests.txt",
+      "bytes": 3219,
+      "sha256": "fc6d2439b5fc6da8fc4a48720c3c5d2d5262fcf76e3d99d8358b267c8186b562"
+    },
+    {
+      "path": "registered-tests.txt",
+      "bytes": 922,
+      "sha256": "8adc3844e32023efc083b2514b4e12d8e762fc6d096254684d1c2df49153f840"
+    },
+    {
+      "path": "test-typecheck-initial.txt",
+      "bytes": 19707,
+      "sha256": "1802a7bca81f73fdcdfaff4f93db407515f6177f4b90622e03383dc11cac4b2a"
+    },
+    {
+      "path": "test-typecheck.txt",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "path": "web-tests.txt",
+      "bytes": 92449,
+      "sha256": "238ce9b563115b8217e4fe8dea1433f5f31c103c989fe4ec29b2c89a563945d7"
+    }
+  ],
+  "sources": [
+    {
+      "path": "packages/db/tests/renewable-run-boundary.test.ts",
+      "bytes": 15044,
+      "sha256": "63230e053921ca8304e64328f8a71c83bab284fc40abaa050412400f6fd004e3"
+    },
+    {
+      "path": "evaluation/tests/test_renewable_run_boundary.py",
+      "bytes": 2485,
+      "sha256": "1454d64449536c475c759920cab388391530ba64d050c1c2aafb4b9e00808548"
+    },
+    {
+      "path": "docs/financial/renewable-project-run-plan.md",
+      "bytes": 2851,
+      "sha256": "8a2109b4382b1d2b8f64b0666c0325720c61862819673545f646c067565471f8"
+    },
+    {
+      "path": "apps/api/src/project-model-routes.ts",
+      "bytes": 11545,
+      "sha256": "0da0df535cffbb37a681fe3f72164bad0c18bce1ebed1ca4f32dac6431f99eeb"
+    },
+    {
+      "path": "apps/api/src/valuation-runs.ts",
+      "bytes": 14138,
+      "sha256": "6a328b94e7aa711459407567ea00340336961345ea0e0b32eaac17ccba3e08fc"
+    },
+    {
+      "path": "apps/api/src/valuation-producer.ts",
+      "bytes": 7199,
+      "sha256": "c333ae3062fddfcd167b9be223de131279968facdf7e884822f69f9f4667183c"
+    },
+    {
+      "path": "apps/api/src/registry-model-versions.ts",
+      "bytes": 8733,
+      "sha256": "6e1be175fcb59a7d8f9176ebd3b5ab9526d4a62308522c81e7fec650aa1088a4"
+    },
+    {
+      "path": "apps/api/src/project-admission.ts",
+      "bytes": 6110,
+      "sha256": "23648d1237cdc51f741d8a49f035d80b82e43fd8d7f698dc0916bf420fdb997c"
+    },
+    {
+      "path": "packages/schemas/src/domain/common.ts",
+      "bytes": 3571,
+      "sha256": "82e20343edc13e626ad510d972a0205871eecdbb20cc5aaa4c9317c660a1c291"
+    },
+    {
+      "path": "services/quant-engine/declarations/renewable-1.1.0.json",
+      "bytes": 38964,
+      "sha256": "a5b20d5671fc95d0d67fd13ab2b4b9630aa44bb8f3668b5993e10a52e32fb405"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/renewable.py",
+      "bytes": 6270,
+      "sha256": "fa0122a9386f1b8b2608d6edb11d89723873a4100a34202c58e0dc94bc298693"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/renewable_ppa_project.py",
+      "bytes": 4708,
+      "sha256": "86b5810f4ec163bc5ef0d7f987b1f018692f7700f3ed6970a3a9c12797036ab9"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/__init__.py",
+      "bytes": 85,
+      "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+    },
+    {
+      "path": "apps/web/src/lib/m8/renewable-result-manifest.json",
+      "bytes": 6171,
+      "sha256": "1cb58955a6b8b72128930f1bdd18cb0b87463de7006de0030231bdd971b0af3b"
+    },
+    {
+      "path": "services/quant-engine/tests/reference_studies/renewable-2026-12-04-observed.json",
+      "bytes": 70703,
+      "sha256": "419c9701313a2487d6933ad1112c1581360e3949ff70b288dcf4d265ca282979"
+    },
+    {
+      "path": "services/quant-engine/tests/reference_studies/renewable-ppa-project-2026-12-07-observed.json",
+      "bytes": 45016,
+      "sha256": "f3bd35367d460440bed688dcefa65e6f429d904d3ffab5a941ecf67dd9d2f1f2"
+    },
+    {
+      "path": "apps/web/src/components/m8/renewable-result-view.tsx",
+      "bytes": 13593,
+      "sha256": "c50f28b8fbddb547b71c7ebcc7f3920428e91dd7a81ccc3922cf93b878f9f13f"
+    },
+    {
+      "path": "apps/web/src/components/m8/renewable-assumptions.tsx",
+      "bytes": 4911,
+      "sha256": "d85c80041f80277e21f13ca2d8e719ecedc2182ab0c916b714900496b67cc0a1"
+    },
+    {
+      "path": "apps/web/src/lib/m8/renewable-result.ts",
+      "bytes": 15627,
+      "sha256": "63aba930f4167995ff0e90a6aeaf1b33da064273f10fabc31a9c87aa6bc43838"
+    },
+    {
+      "path": "apps/web/src/lib/m8/renewable-assumptions.ts",
+      "bytes": 5699,
+      "sha256": "319e08759448d7fa3bd8769683c0ab14a2d954b4addef37b534d280d16d53ce4"
+    },
+    {
+      "path": "apps/web/public/evidence/renewable/construction-paid.json",
+      "bytes": 14349,
+      "sha256": "b167a2177b9ebddb3ed3f34f5faf87dc36a6b8755699383b49f39eb3fd463de3"
+    },
+    {
+      "path": "apps/web/public/evidence/renewable/construction-unpaid.json",
+      "bytes": 10774,
+      "sha256": "c33f598fcdc9a15c8e225c33b2f58abc2f81dc9340e304e964a31ef3b613f549"
+    },
+    {
+      "path": "apps/web/public/evidence/renewable/negative-price-0.json",
+      "bytes": 8899,
+      "sha256": "163608662b151fd445a0ea72ac1df4dafbb578028b7d68148037a25a4cc020b2"
+    },
+    {
+      "path": "apps/web/public/evidence/renewable/negative-price-1000000.json",
+      "bytes": 8895,
+      "sha256": "f1c0d3ead721395d917e00edde38892c6fe6be56a8e5e4d817e39d14050eed0b"
+    },
+    {
+      "path": "apps/web/public/evidence/renewable/negative-price-250000.json",
+      "bytes": 8903,
+      "sha256": "4276ba840a8a3865d84dc130f20b4e542315eba06ce9719bdfc16edf31a83927"
+    },
+    {
+      "path": "apps/web/public/evidence/renewable/operation-on-time.json",
+      "bytes": 14394,
+      "sha256": "c50263d8ac80aab1ce393c16915666fab60bbc3f06e67f8898ae0cc751cc1984"
+    },
+    {
+      "path": "apps/web/public/evidence/renewable/ppa-full-hedge.json",
+      "bytes": 16559,
+      "sha256": "6c163b5c60a9909fe39c430a34358c73070cec20070fd8523fbea4aebb5ae206"
+    },
+    {
+      "path": "apps/web/public/evidence/renewable/ppa-negative-price-suspension.json",
+      "bytes": 16636,
+      "sha256": "0d379a9de4843abcdb650c33148c5e6d114ac06a580e016129c7b9969f3824bd"
+    }
+  ],
+  "actualResults": {
+    "liveFile": {
+      "passed": 3,
+      "skipped": 0,
+      "ordinaryCases": 2,
+      "configuredPostgresqlCase": 1
+    },
+    "normalDb": {
+      "passed": 14,
+      "skipped": 327,
+      "meaning": "Existing environment-gated cases; not claimed as live passes"
+    },
+    "normalWeb": {
+      "passed": 450,
+      "skipped": 0
+    },
+    "evaluation": {
+      "passed": 11,
+      "skipped": 0
+    },
+    "unchangedProducers": {
+      "passed": 21,
+      "skipped": 0
+    },
+    "registeredProjectGroup": {
+      "passed": 5,
+      "skipped": 0
+    },
+    "dbTypecheck": "passed",
+    "strictTestTypecheck": "passed",
+    "declarationHelpers": {
+      "passed": 4,
+      "skipped": 0
+    }
+  },
+  "retainedFailures": [
+    "Initial revoked grant expected403; existing domain contract intentionally returns404/not_found. Assertion corrected, authorization unchanged.",
+    "Initial standalone typecheck used NodeNext unlike repository Bundler mode; matching strict Bundler invocation passes.",
+    "Initial helper test invoked tsx at workspace root where it is not a dependency; normal API package entry used.",
+    "Offline install lacked locked playwright tarball; frozen online install succeeded with lock unchanged."
+  ],
+  "limitations": [
+    "No renewable producer invoked by service requests; independently executed numerical producer is a distinct validation stage.",
+    "No new shared manifest/attempt/result/output receipt; request and refusal audit is not durable service evidence.",
+    "No deployed HTTP/browser, production sign-in, database restart/restore or source-rights approval exercised."
+  ],
+  "prepublicationMainSha": "d841b9bfd6ab0e7dfa4723bcc5609f4cd480a91f",
+  "prepublicationMainReview": "New portfolio/reversion additions; no changes to exercised route, loader, schema, producer, migrations or existing renewable reader. No rebasing of retained tested source.",
+  "logHandling": "Whitespace normalized at line endings and final newline; substantive initial failures retained."
+}

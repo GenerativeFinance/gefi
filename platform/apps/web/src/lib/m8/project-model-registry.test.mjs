@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { registry, version } from "../../../scripts/fixtures/project-model-registry.mjs";
-import { failureFor, isId, readProjectModelVersion, readProjectRegistry } from "./project-model-registry.ts";
+import { executionSummary, failureFor, isId, readProjectModelVersion, readProjectRegistry } from "./project-model-registry.ts";
 
 const reply = (status, body) => async () => new Response(body === undefined ? null : JSON.stringify(body), { status });
 const signal = () => new AbortController().signal;
@@ -46,4 +46,66 @@ test("a network failure is unavailable, while an abort propagates so a stale rea
 test("identifiers that cannot be addressed are rejected before any request", () => {
   for (const id of ["alpha", "runway-v1", "A_9"]) assert.ok(isId(id));
   for (const id of ["", "a/b", "../x", "a b", null, "x".repeat(129)]) assert.equal(isId(id), false);
+});
+
+const executable = () => {
+  const body = version("liquidation-1_0_0");
+  body.execution = { status: "available", activationId: "act-1", activationDigest: "e".repeat(64),
+    configuration: structuredClone(body.version.configuration), runtimeEnvironmentDigest: "f".repeat(64) };
+  return body;
+};
+
+test("execution is not inferred from a legacy response's active activation or available cash", async () => {
+  const result = await readProjectModelVersion("alpha", "v1", signal(), reply(200, version("v1")));
+  assert.equal(result.kind, "ok");
+  assert.equal(result.data.execution, undefined);
+  assert.equal(executionSummary(result.data.execution).title, "Valuation execution not reported");
+});
+
+test("available execution retains the exact declaration and measured runtime environment without mutating input", async () => {
+  const body = executable(), before = structuredClone(body);
+  const result = await readProjectModelVersion("alpha", body.version.id, signal(), reply(200, body));
+  assert.equal(result.kind, "ok");
+  assert.deepEqual(result.data.execution, body.execution);
+  assert.match(executionSummary(result.data.execution).detail, /not a financial result or proof/);
+  assert.deepEqual(body, before);
+});
+
+test("revoked, superseded and mismatched activation claims cannot render available execution", async () => {
+  for (const change of [
+    (b) => { b.activations[0].status = "revoked"; },
+    (b) => { b.activations[0].status = "blocked"; b.activations[0].reason = "superseded_by_later_attempt"; },
+    (b) => { b.execution.activationId = "someone-elses-activation"; },
+    (b) => { b.execution.activationDigest = "a".repeat(64); },
+    (b) => { b.activations[0].capability = "prediction"; },
+  ]) {
+    const body = executable(); change(body);
+    assert.equal((await readProjectModelVersion("alpha", body.version.id, signal(), reply(200, body))).kind, "malformed");
+  }
+});
+
+test("every declaration identity field must match; missing or malformed execution never claims availability", async () => {
+  for (const change of [
+    (b) => { b.execution.configuration.sha256 = "a".repeat(64); },
+    (b) => { b.execution.configuration.id = "other-declaration"; },
+    (b) => { b.execution.configuration.bytes += 1; },
+    (b) => { b.execution.configuration.mediaType = "text/plain"; },
+    (b) => { b.execution.runtimeEnvironmentDigest = "invalid"; },
+    (b) => { delete b.execution.activationDigest; },
+    (b) => { b.execution = null; },
+  ]) {
+    const body = executable(); change(body);
+    assert.equal((await readProjectModelVersion("alpha", body.version.id, signal(), reply(200, body))).kind, "malformed");
+  }
+});
+
+test("actual service blocks remain distinct from unauthorized reads and preserve unknown reasons", async () => {
+  for (const reason of ["valuation_runtime_unavailable", "valuation_activation_unavailable", "valuation_version_binding_mismatch", "valuation_version_unsupported", "future_service_block"]) {
+    const body = version("liquidation-1_0_0", { execution: { status: "blocked", reason } });
+    const result = await readProjectModelVersion("alpha", body.version.id, signal(), reply(200, body));
+    assert.equal(result.kind, "ok");
+    assert.deepEqual(result.data.execution, { status: "blocked", reason });
+    assert.equal(executionSummary(result.data.execution).title, "Valuation execution blocked");
+  }
+  assert.equal((await readProjectModelVersion("alpha", "liquidation-1_0_0", signal(), reply(403, executable()))).kind, "denied");
 });

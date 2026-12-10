@@ -1,0 +1,595 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-startup-financial-model",
+  "experimentId": "GF-M31",
+  "issue": 144,
+  "producer": {
+    "version": "startup-unit-economics-1.0.0",
+    "modelVersionId": "startup-unit-economics-1_0_0",
+    "module": "gefi_quant.startup_unit_economics",
+    "entry": "gefi_quant.startup_unit_economics.project_startup_unit_economics",
+    "path": "services/quant-engine/gefi_quant/startup_unit_economics.py",
+    "sha256": "a617f472f7ac0f58bda8b3a73fc4e2f1c2a5b8ff4fcd9fb94fdec8712e48b8e3",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/runway.py",
+        "sha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/startup.py",
+        "sha256": "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/working_capital.py",
+        "sha256": "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28"
+      }
+    ]
+  },
+  "evidence": {
+    "workedCase": {
+      "path": "services/quant-engine/declarations/startup-unit-economics-1.0.0-example.json",
+      "sha256": "755ee88b4d5c1a6590244a899c2ffd86727dadfb6f0f26943edfcda98c58eab9"
+    },
+    "historical": {
+      "version": "startup-1.0.0",
+      "protocol": "evaluation/gfm_protocols/GF-M31.json",
+      "protocolSha256": "8ea056179de86bfc23e6fa1e47404d34213e67ab8618230850d1ba7be349d4cb",
+      "note": "The registered GF-M31 result is attributed to the original producer, not this extension."
+    }
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "Exact currency minor-unit strings.",
+    "ratios": "Exact fractions encoded as integer numerator and positive denominator strings.",
+    "perCustomerMinor": "Currency minor units per customer; not a rounded cash posting."
+  },
+  "horizon": "One to 120 months for supplied steady-state LTV assumptions; statement dates remain exactly those of startup-1.0.0.",
+  "rounding": "Original statement rounding is unchanged. All additional ratios use unrounded exact fractions.",
+  "missingValues": "Null expense input is unavailable and is never imputed. Zero denominators return explicit unavailable tags.",
+  "permittedUse": "Deterministic unit economics under caller-declared startup assumptions.",
+  "limitations": [
+    "The nested startup input and result are owned and validated by the exact pinned startup-1.0.0 producer.",
+    "CAC is blended and current-period; no sales attribution or lag is inferred.",
+    "LTV is undiscounted and conditional on constant unit contribution and churn; no realized outcomes or forecasts are claimed."
+  ],
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": [
+      "requestedAssurance",
+      "startup",
+      "expenseBreakdown",
+      "lifetimeMonths"
+    ],
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "startup": {
+        "type": "object",
+        "$comment": "Exact startup-1.0.0 input; startup_model validates this delegated payload."
+      },
+      "expenseBreakdown": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "startDate",
+            "acquisitionSpendMinor",
+            "otherVariableOperatingExpenseMinor"
+          ],
+          "properties": {
+            "startDate": {
+              "type": "string",
+              "format": "date"
+            },
+            "acquisitionSpendMinor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                {
+                  "const": null
+                }
+              ]
+            },
+            "otherVariableOperatingExpenseMinor": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                {
+                  "const": null
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 120
+      },
+      "lifetimeMonths": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 120
+      }
+    },
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "ratio": {
+        "type": "object",
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "currency",
+          "minorDigits",
+          "basis",
+          "lifetimeMonths",
+          "monthlyChurnPpm",
+          "expectedActiveCustomerMonths",
+          "periods",
+          "startup"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M31"
+          },
+          "modelVersion": {
+            "const": "startup-unit-economics-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "basis": {
+            "const": "constant_period_unit_contribution_and_churn_bounded_undiscounted"
+          },
+          "lifetimeMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120
+          },
+          "monthlyChurnPpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "expectedActiveCustomerMonths": {
+            "$ref": "#/$defs/ratio"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "startDate",
+                "endExclusive",
+                "newCustomers",
+                "activeCustomers",
+                "grossProfitMinor",
+                "grossMargin",
+                "contributionProfitMinor",
+                "contributionMargin",
+                "acquisitionCostPerNewCustomerMinor",
+                "lifetimeContributionPerCustomerMinor",
+                "lifetimeContributionToAcquisitionCost"
+              ],
+              "properties": {
+                "startDate": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "endExclusive": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "newCustomers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "activeCustomers": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "grossProfitMinor": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+                },
+                "grossMargin": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        },
+                        "value": {
+                          "$ref": "#/$defs/ratio"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value",
+                        "reason"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "unavailable"
+                        },
+                        "value": {
+                          "const": null
+                        },
+                        "reason": {
+                          "enum": [
+                            "zero_revenue"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "contributionProfitMinor": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        },
+                        "value": {
+                          "type": "string",
+                          "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value",
+                        "reason"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "unavailable"
+                        },
+                        "value": {
+                          "const": null
+                        },
+                        "reason": {
+                          "enum": [
+                            "variable_operating_expenses_missing"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "contributionMargin": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        },
+                        "value": {
+                          "$ref": "#/$defs/ratio"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value",
+                        "reason"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "unavailable"
+                        },
+                        "value": {
+                          "const": null
+                        },
+                        "reason": {
+                          "enum": [
+                            "variable_operating_expenses_missing",
+                            "zero_revenue"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "acquisitionCostPerNewCustomerMinor": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        },
+                        "value": {
+                          "$ref": "#/$defs/ratio"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value",
+                        "reason"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "unavailable"
+                        },
+                        "value": {
+                          "const": null
+                        },
+                        "reason": {
+                          "enum": [
+                            "acquisition_spend_missing",
+                            "no_new_customers"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "lifetimeContributionPerCustomerMinor": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        },
+                        "value": {
+                          "$ref": "#/$defs/ratio"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value",
+                        "reason"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "unavailable"
+                        },
+                        "value": {
+                          "const": null
+                        },
+                        "reason": {
+                          "enum": [
+                            "variable_operating_expenses_missing",
+                            "no_active_customers"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                },
+                "lifetimeContributionToAcquisitionCost": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "computed"
+                        },
+                        "value": {
+                          "$ref": "#/$defs/ratio"
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "required": [
+                        "status",
+                        "value",
+                        "reason"
+                      ],
+                      "properties": {
+                        "status": {
+                          "const": "unavailable"
+                        },
+                        "value": {
+                          "const": null
+                        },
+                        "reason": {
+                          "enum": [
+                            "zero_acquisition_cost",
+                            "unit_economics_unavailable"
+                          ]
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  ]
+                }
+              },
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 120
+          },
+          "startup": {
+            "type": "object",
+            "required": [
+              "model",
+              "modelVersion",
+              "periods",
+              "projection"
+            ],
+            "properties": {
+              "model": {
+                "const": "GF-M31"
+              },
+              "modelVersion": {
+                "const": "startup-1.0.0"
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M31"
+          },
+          "modelVersion": {
+            "const": "startup-unit-economics-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "additionalProperties": false
+      }
+    ]
+  }
+}

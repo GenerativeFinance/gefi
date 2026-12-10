@@ -1,0 +1,298 @@
+{
+  "input": {
+    "acquirerId": "acq",
+    "currency": "USD",
+    "dealId": "deal-1",
+    "discountFactorToClose": "0.99",
+    "events": [
+      {
+        "date": "2027-01-10",
+        "id": "ann",
+        "kind": "announcement",
+        "sourceId": "8-K-2027-01-10"
+      },
+      {
+        "date": "2027-02-15",
+        "id": "hsr",
+        "kind": "regulatory_filing",
+        "sourceId": "hsr-notice"
+      }
+    ],
+    "expectedCloseDate": "2027-06-29",
+    "failureScenarios": [
+      {
+        "id": "undisturbed",
+        "sourceId": "pre-announcement-close",
+        "targetFailurePrice": "38"
+      }
+    ],
+    "informationCutoff": "2027-03-01",
+    "market": {
+      "acquirerPrice": "60",
+      "quoteDate": "2027-03-01",
+      "sourceId": "close-2027-03-01",
+      "targetPrice": "48"
+    },
+    "maxQuoteAgeDays": 3,
+    "maxTermsAgeDays": 365,
+    "minorDigits": 2,
+    "outcome": {
+      "labelDate": null,
+      "sourceId": null,
+      "status": "pending"
+    },
+    "outsideDate": "2027-12-31",
+    "requestedAssurance": "none",
+    "targetId": "tgt",
+    "termsVersions": [
+      {
+        "cashPerShare": "20",
+        "effectiveDate": "2027-01-10",
+        "id": "v1",
+        "publishedDate": "2027-01-10",
+        "sourceId": "8-K-2027-01-10",
+        "stockConsideration": {
+          "exchangeRatio": "0.5",
+          "type": "fixed_ratio"
+        }
+      }
+    ]
+  },
+  "output": {
+    "acquirerExposure": {
+      "acquirerPriceUsed": {
+        "exact": {
+          "denominator": "1",
+          "numerator": "60"
+        },
+        "value": 60.0
+      },
+      "acquirerSharesPerTargetShare": {
+        "exact": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "value": 0.5
+      },
+      "considerationSensitivityPerAcquirerPriceUnit": {
+        "exact": {
+          "denominator": "2",
+          "numerator": "1"
+        },
+        "value": 0.5
+      },
+      "hedgeInterpretation": "short_acquirer_shares_per_long_target_share_to_neutralise_first_order_stock_consideration"
+    },
+    "activeTermsId": "v1",
+    "annualisationConvention": "simple_ACT/365F_to_expected_close",
+    "artifactType": "merger_arbitrage_spread",
+    "artifactVersion": 1,
+    "assurance": "unsupported_complete_workload",
+    "configurationSha256": "080be9467bcaf0490bd9686f942293425f692ae8e3891802ee43c30ccd414aec",
+    "considerationRegime": "fixed_ratio",
+    "currency": "USD",
+    "dealId": "deal-1",
+    "eventsAfterCutoffExcluded": [],
+    "experimentStatus": "not_run",
+    "futureTermsExcluded": [],
+    "informationCutoff": "2027-03-01",
+    "input": {
+      "acquirerId": "acq",
+      "currency": "USD",
+      "dealId": "deal-1",
+      "discountFactorToClose": "0.99",
+      "events": [
+        {
+          "date": "2027-01-10",
+          "id": "ann",
+          "kind": "announcement",
+          "sourceId": "8-K-2027-01-10"
+        },
+        {
+          "date": "2027-02-15",
+          "id": "hsr",
+          "kind": "regulatory_filing",
+          "sourceId": "hsr-notice"
+        }
+      ],
+      "expectedCloseDate": "2027-06-29",
+      "failureScenarios": [
+        {
+          "id": "undisturbed",
+          "sourceId": "pre-announcement-close",
+          "targetFailurePrice": "38"
+        }
+      ],
+      "informationCutoff": "2027-03-01",
+      "market": {
+        "acquirerPrice": "60",
+        "quoteDate": "2027-03-01",
+        "sourceId": "close-2027-03-01",
+        "targetPrice": "48"
+      },
+      "maxQuoteAgeDays": 3,
+      "maxTermsAgeDays": 365,
+      "minorDigits": 2,
+      "outcome": {
+        "labelDate": null,
+        "sourceId": null,
+        "status": "pending"
+      },
+      "outsideDate": "2027-12-31",
+      "requestedAssurance": "none",
+      "targetId": "tgt",
+      "termsVersions": [
+        {
+          "cashPerShare": "20",
+          "effectiveDate": "2027-01-10",
+          "id": "v1",
+          "publishedDate": "2027-01-10",
+          "sourceId": "8-K-2027-01-10",
+          "stockConsideration": {
+            "exchangeRatio": "0.5",
+            "type": "fixed_ratio"
+          }
+        }
+      ]
+    },
+    "limitations": [
+      "breakeven completion level is conditional on supplied failure value and discount factor; it is not a calibrated probability",
+      "no non-public information; caller declares public sources and their identity is not registry verified",
+      "no execution, borrow availability, dividend, tax or financing cost modelling beyond supplied inputs",
+      "collar support is limited to a fixed-value floating-ratio collar on one acquirer share price"
+    ],
+    "minorDigitsPolicy": "display_context_only_not_posted_cash",
+    "model": "GF-M61",
+    "modelVersion": "merger-arbitrage-spread-1.0.0",
+    "outcome": {
+      "labelDate": null,
+      "status": "pending",
+      "usedInSignal": false,
+      "visibility": "pending"
+    },
+    "permittedUse": "research_signal_only_no_execution",
+    "priceUnit": "currency_per_target_share_unrounded",
+    "scenarios": [
+      {
+        "breakevenCompletionLevel": {
+          "exact": {
+            "denominator": "198",
+            "numerator": "173"
+          },
+          "value": 0.8737373737373737
+        },
+        "breakevenInsideUnitInterval": true,
+        "breakevenInterpretation": "conditional_on_supplied_failure_value_and_discount_not_probability",
+        "downsidePerShare": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "-10"
+          },
+          "value": -10.0
+        },
+        "downsidePercent": {
+          "exact": {
+            "denominator": "24",
+            "numerator": "-5"
+          },
+          "value": -0.20833333333333334
+        },
+        "id": "undisturbed",
+        "sourceId": "pre-announcement-close",
+        "targetFailurePrice": {
+          "exact": {
+            "denominator": "1",
+            "numerator": "38"
+          },
+          "value": 38.0
+        },
+        "upsideToDownsideRatio": {
+          "exact": {
+            "denominator": "5",
+            "numerator": "1"
+          },
+          "value": 0.2
+        }
+      }
+    ],
+    "signalStatus": "computed_provisional",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "spread": {
+      "annualisedSpreadToExpectedClose": {
+        "exact": {
+          "denominator": "576",
+          "numerator": "73"
+        },
+        "value": 0.1267361111111111
+      },
+      "annualisedSpreadToOutsideDate": {
+        "exact": {
+          "denominator": "1464",
+          "numerator": "73"
+        },
+        "value": 0.049863387978142076
+      },
+      "cashPerShare": {
+        "exact": {
+          "denominator": "1",
+          "numerator": "20"
+        },
+        "value": 20.0
+      },
+      "considerationPerShare": {
+        "exact": {
+          "denominator": "1",
+          "numerator": "50"
+        },
+        "value": 50.0
+      },
+      "daysToExpectedClose": 120,
+      "daysToOutsideDate": 305,
+      "spreadPerShare": {
+        "exact": {
+          "denominator": "1",
+          "numerator": "2"
+        },
+        "value": 2.0
+      },
+      "spreadPercent": {
+        "exact": {
+          "denominator": "24",
+          "numerator": "1"
+        },
+        "value": 0.041666666666666664
+      },
+      "stockValuePerShare": {
+        "exact": {
+          "denominator": "1",
+          "numerator": "30"
+        },
+        "value": 30.0
+      },
+      "targetPrice": {
+        "exact": {
+          "denominator": "1",
+          "numerator": "48"
+        },
+        "value": 48.0
+      }
+    },
+    "spreadPercentUnit": "decimal_fraction_of_target_price",
+    "suspensionReasons": [],
+    "timeline": [
+      {
+        "date": "2027-01-10",
+        "id": "ann",
+        "kind": "announcement",
+        "sourceId": "8-K-2027-01-10"
+      },
+      {
+        "date": "2027-02-15",
+        "id": "hsr",
+        "kind": "regulatory_filing",
+        "sourceId": "hsr-notice"
+      }
+    ]
+  },
+  "scope": "Authored public synthetic observed integration example, not an oracle, historical data, activated API or empirical experiment."
+}

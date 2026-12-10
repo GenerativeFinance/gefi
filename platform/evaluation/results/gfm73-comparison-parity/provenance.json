@@ -1,0 +1,64 @@
+{
+  "scope": "synthetic_retained_comparison_validation_no_training_or_simulation",
+  "testedSourceRevision": "e16853797a8ff361d1ca990cd75020d23c421558",
+  "runtime": {
+    "python": "3.12.16",
+    "node": "24.22.3"
+  },
+  "checks": {
+    "exactAudit": {
+      "checked": 47,
+      "passed": 47
+    },
+    "focusedReaderTests": {
+      "collected": 35,
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0
+    },
+    "normalWebTests": {
+      "collected": 485,
+      "passed": 485,
+      "failed": 0,
+      "skipped": 0
+    },
+    "normalPythonCollector": {
+      "newAuditMethods": 1,
+      "existingReadbackMethods": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "legacyVerifier": {
+      "rows": 36,
+      "reconciliationMismatches": 0,
+      "executedConstraintViolations": 0
+    }
+  },
+  "runtimeValidatorChanged": false,
+  "priorCompletedEvidenceChanged": false,
+  "productionUIChanged": false,
+  "newBrowserAcceptance": "not_run",
+  "files": [
+    {
+      "path": "focused-tests.tap",
+      "sha256": "69b53ba1b36bc0220edeedd6fba14ea2952030769ebb22291f6fa8f79b9915b3",
+      "bytes": 9922
+    },
+    {
+      "path": "readback.json",
+      "sha256": "f9493a48097063a27fde5bd6bb4a9726ee9ba4e389c3abbd57b9f3185d15d9ca",
+      "bytes": 13599
+    }
+  ],
+  "reference": {
+    "path": "evaluation/fixtures/gfm73-comparison-parity-v1.json",
+    "sha256": "71b816a54f129dfdf3cbec8e87a062590f6572adfe0c68fb45a2858d61ba54bf",
+    "bytes": 5212
+  },
+  "auditScript": {
+    "path": "evaluation/execution_comparison_parity.py",
+    "sha256": "2c63f21df0525cca971088cf843406212d0b4924191d800717b77070e3114e48",
+    "bytes": 7466
+  },
+  "tolerance": "Exact rational equality; no floating-point tolerance or monetary rounding introduced."
+}

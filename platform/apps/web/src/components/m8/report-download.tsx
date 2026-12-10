@@ -93,7 +93,7 @@ export function ReportDownload({
           <dt>Periods</dt>
           <dd>{run.periods.length} monthly periods · Jan 2027–Dec 2028 · USD</dd>
           <dt>Closing cash · Dec 2028</dt>
-          <dd data-testid="export-closing">{usd(summary.closing)} USD</dd>
+          <dd data-testid="export-closing">USD {usd(summary.closing)}</dd>
           <dt>Comparison</dt>
           <dd data-testid="export-comparison">
             {!compare || !comparison

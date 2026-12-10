@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { CONTRACT_VERSION } from "../service-contracts";
-import { EvidenceRepository, ExperimentResult } from "./evidence";
+import { Criterion, EvidenceRepository, ExperimentPlan, ExperimentResult, evaluate } from "./evidence";
 import { ManifestRepository, buildManifest } from "./manifests";
 import { admission, artifact, createdAt, manifestBody } from "./fixtures";
 import { DOMAIN_VERSION, bytesDigest, digest } from "./common";
@@ -69,4 +69,26 @@ it("round-trips the unexecuted v1 consumer example through admission", async () 
   const repository = new EvidenceRepository(runs);
   await repository.registerPlan(admission, example.plan);
   expect(await repository.ingest(admission, example.result)).toEqual(example.result);
+});
+
+it("states the registered strict interval rules exactly with lt/gt, leaving the inclusive operators unchanged", () => {
+  const outcome = (operator: string, interval: [number, number] | null, value = interval ? interval[0] : 0) => evaluate(
+    { criteria: [Criterion.parse({ id: "c", metricId: "m", unit: "u", operator, threshold: 0, description: "boundary" })] } as ExperimentPlan,
+    [{ id: "m", value, unit: "u", denominator: null, interval }]);
+  // Registered interval_below_zero: passed if upper < 0, failed if lower > 0, otherwise inconclusive (#633).
+  const below = (interval: [number, number]) => interval[1] < 0 ? "passed" : interval[0] > 0 ? "failed" : "inconclusive";
+  const above = (interval: [number, number]) => interval[0] > 0 ? "passed" : interval[1] < 0 ? "failed" : "inconclusive";
+  const cases: [number, number][] = [[-0.2, -0.1], [-0.2, 0], [-0.2, 0.1], [0, 0], [0, 0.1], [0.1, 0.2], [-Number.MIN_VALUE, 0], [0, Number.MIN_VALUE]];
+  for (const interval of cases) {
+    expect([interval, outcome("lt", interval)]).toEqual([interval, below(interval)]);
+    expect([interval, outcome("gt", interval)]).toEqual([interval, above(interval)]);
+  }
+  // The boundary #633 found: the inclusive projection passes [-0.2, 0]; the strict rule does not.
+  expect([outcome("lte", [-0.2, 0]), outcome("lt", [-0.2, 0])]).toEqual(["passed", "inconclusive"]);
+  expect([outcome("gte", [0, 0.1]), outcome("gt", [0, 0.1])]).toEqual(["passed", "inconclusive"]);
+  // A point value at the threshold reaches it, so a strict criterion stays inconclusive there.
+  expect([outcome("lt", null, 0), outcome("gt", null, 0), outcome("lt", null, -1), outcome("gt", null, -1)]).toEqual(["inconclusive", "inconclusive", "passed", "failed"]);
+  // Inclusive operators keep their meaning.
+  expect([outcome("lte", [-0.2, 0]), outcome("lte", [0.1, 0.2]), outcome("gte", [-0.2, -0.1]), outcome("eq", [0, 0])]).toEqual(["passed", "failed", "failed", "passed"]);
+  expect(() => Criterion.parse({ id: "c", metricId: "m", unit: "u", operator: "lt-or-eq", threshold: 0, description: "x" })).toThrow();
 });

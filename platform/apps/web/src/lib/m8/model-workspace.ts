@@ -24,6 +24,11 @@ export type ModelRecord = {
   capability: "local_fixture" | "unavailable";
   reason: string;
 };
+/** Describes fixture execution capability independently of the review or licence. */
+export function demoResearchAvailability(capability: ModelRecord["capability"]): string {
+  return capability === "local_fixture" ? "Local research sample available" : "Research runtime unavailable";
+}
+
 export const MODELS: readonly ModelRecord[] = [
   {
     id: "MDL-0007",
@@ -345,7 +350,7 @@ export function sourceBoundExplanation(run: RunSnapshot) {
 export function signedUsd(value: number) {
   const rounded = Math.round(value);
   if (rounded === 0) return "0";
-  return `${rounded > 0 ? "+" : "-"}${Math.abs(rounded).toLocaleString("en-US")}`;
+  return `${rounded > 0 ? "+" : "\u2212"}${Math.abs(rounded).toLocaleString("en-US")}`;
 }
 
 /** Signed closing-cash difference: base minus comparison. Swapping the runs reverses the sign. */

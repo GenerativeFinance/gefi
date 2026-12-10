@@ -165,3 +165,73 @@ test("rejects a manifest binding with another schema digest and an entity map gi
   await assert.rejects(admit(f, { ...f.split, holdout: { ...f.split.holdout, entities: Object.values(f.split.holdout.entities) } }),
     /research_split_invalid/);
 });
+
+// A GF-M06-shaped population (#633): lenders l1 and l2 fit; l3 is held out. Each test record sits in one cohort.
+const COHORT_RECORDS = [
+  ["l1-jan", "2026-01-15"], ["l1-feb", "2026-02-15"], ["l2-mar", "2026-03-15"], ["l2-apr", "2026-04-15"],
+  ["l1-aug", "2026-08-15"], ["l2-sep", "2026-09-15"],
+  ["l3-feb", "2026-02-15"], ["l3-mar", "2026-03-15"],
+  ["l3-aug", "2026-08-15"],
+  ["l1-oct", "2026-10-25"],
+].map(([id, event]) => ({ id, eventTime: `${event}T00:00:00Z`, availableAt: `${event.slice(0, 8)}20T00:00:00Z`, vintageId: "v1" }));
+COHORT_RECORDS[9].availableAt = "2026-10-28T00:00:00Z";
+
+async function cohortFixture() {
+  const f = await fixture({ records: COHORT_RECORDS });
+  const split = {
+    ...f.split,
+    holdout: { kind: "cohorts", cutoff: "2026-07-01T00:00:00Z",
+      entities: { l1: ["l1-jan", "l1-feb", "l1-aug"], l2: ["l2-mar", "l2-apr", "l2-sep"], l3: ["l3-feb", "l3-mar", "l3-aug"] },
+      cohorts: [
+        { id: "later-origination", rule: "time", records: ["l1-aug", "l2-sep"] },
+        { id: "held-out-lenders", rule: "entity", records: ["l3-feb", "l3-mar"] },
+        { id: "held-out-lenders-later", rule: "entity_and_time", records: ["l3-aug"] },
+      ] },
+    train: ["l1-jan", "l1-feb", "l2-mar"], validation: ["l2-apr"], test: ["l1-aug", "l2-sep", "l3-feb", "l3-mar", "l3-aug"],
+    excluded: [{ recordId: "l1-oct", reason: "immature by design: counted only" }],
+  };
+  return { f, split };
+}
+
+test("admits separate test cohorts, each under its own rule, and reports what each shares with fitting (#633)", async () => {
+  const { f, split } = await cohortFixture();
+  const admitted = await admit(f, split);
+  assert.deepEqual(admitted.cohorts, [
+    { id: "later-origination", rule: "time", records: 2, sharesFittingEntities: true, inFittingPeriod: false },
+    { id: "held-out-lenders", rule: "entity", records: 2, sharesFittingEntities: false, inFittingPeriod: true },
+    { id: "held-out-lenders-later", rule: "entity_and_time", records: 1, sharesFittingEntities: false, inFittingPeriod: false },
+  ]);
+  assert.deepEqual(admitted.counts, { train: 3, validation: 1, test: 5, excluded: 1 });
+  assert.ok(admitted.limitations.includes("Cohort later-origination shares entities with fitting: it measures later periods of in-sample entities, not new entities."));
+  assert.ok(admitted.limitations.includes("Cohort held-out-lenders falls in the fitting period: it measures new entities, not out-of-time performance."));
+  assert.ok(!admitted.limitations.some(l => l.startsWith("Cohort held-out-lenders-later")));
+  // The same population cannot be admitted as one entity-and-time test set: that is why cohorts exist.
+  await assert.rejects(admit(f, { ...split, holdout: { kind: "entity_and_time", cutoff: split.holdout.cutoff, entities: split.holdout.entities } }),
+    /research_holdout_leak|research_entity_leak/);
+});
+
+test("holds each cohort to its rule and requires the cohorts to partition the test set", async () => {
+  const { f, split } = await cohortFixture();
+  const cohorts = (...replaced: { id: string; rule: string; records: string[] }[]) =>
+    ({ ...split, holdout: { ...split.holdout, cohorts: split.holdout.cohorts.map(c => replaced.find(r => r.id === c.id) ?? c) } });
+  // A time cohort with an event in the fitting period; an entity_and_time cohort likewise.
+  await assert.rejects(admit(f, cohorts({ id: "later-origination", rule: "time", records: ["l1-aug", "l2-sep", "l3-feb"] },
+    { id: "held-out-lenders", rule: "entity", records: ["l3-mar"] })), /research_holdout_leak:research-cashflow-fixture:l3-feb/);
+  await assert.rejects(admit(f, cohorts({ id: "held-out-lenders", rule: "entity", records: ["l3-mar"] },
+    { id: "held-out-lenders-later", rule: "entity_and_time", records: ["l3-aug", "l3-feb"] })), /research_holdout_leak:research-cashflow-fixture:l3-feb/);
+  // An entity cohort holding a fitting lender's record.
+  await assert.rejects(admit(f, cohorts({ id: "later-origination", rule: "time", records: ["l2-sep"] },
+    { id: "held-out-lenders", rule: "entity", records: ["l3-feb", "l3-mar", "l1-aug"] })), /research_entity_leak:research-cashflow-fixture:l1/);
+  // Cohorts that overlap, or miss a test record.
+  await assert.rejects(admit(f, cohorts({ id: "held-out-lenders-later", rule: "entity_and_time", records: ["l3-aug", "l2-sep"] })),
+    /research_split_invalid:research-cashflow-fixture:cohort_partition/);
+  await assert.rejects(admit(f, cohorts({ id: "later-origination", rule: "time", records: ["l1-aug"] })), /cohort_partition/);
+  // Shape: cohorts only with kind "cohorts", which needs them, known rules, unique ids, no rolling origins.
+  for (const holdout of [{ ...split.holdout, kind: "time" }, { ...split.holdout, cohorts: [] }, { ...split.holdout, cohorts: undefined },
+    { ...split.holdout, cohorts: [{ id: "x", rule: "random", records: ["l1-aug"] }] },
+    { ...split.holdout, cohorts: [...split.holdout.cohorts, split.holdout.cohorts[0]] },
+    { kind: "cohorts", cutoff: split.holdout.cutoff, cohorts: split.holdout.cohorts }]) {
+    await assert.rejects(admit(f, { ...split, holdout }), /research_split_invalid/, JSON.stringify(holdout).slice(0, 80));
+  }
+  await assert.rejects(admit(f, { ...split, origins: [] }), /research_split_invalid:research-cashflow-fixture:cohorts_with_origins/);
+});

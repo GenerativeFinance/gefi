@@ -1,0 +1,148 @@
+{
+  "sourceTested": "fb939d979666dd2ba77b5cd6f44767aeeb110f7a",
+  "baseMain": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "resumedPR": 807,
+  "preservedPriorHead": "58135238b3210dbe53795dc187f351587e6ef836",
+  "preregistration": "7b85fa359f7f34e48ab58d49eb9bfc62ccc1a9fe",
+  "route": "/evaluation/startup-funding",
+  "scope": "public_synthetic_equity_only_three_month_zero_revenue_reference_not_activated_run",
+  "identity": {
+    "artifactSha256": "461467c92eaa8589b34a0ebc749b74b572e4298e2a4e25fd30f73cde8aa447ae",
+    "planSha256": "8538fb164e3c7ac9e91c466314308445dca6b268bfb1bb534b25ca084c58e052",
+    "originalStudySha256": "96d884bcbc8970e899e269f359f5726bc604033615253dd39224d5c51585e478"
+  },
+  "counts": {
+    "web": {
+      "collected": 321,
+      "passed": 321,
+      "failed": 0,
+      "skipped": 0,
+      "new": 6
+    },
+    "startupEvaluation": {
+      "collected": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "new": 6
+    },
+    "privateMarketDeclarations": {
+      "collected": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "startupProducers": {
+      "collected": 11,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "checks": {
+    "webTypecheck": "passed",
+    "lint": "passed_existing_unrelated_warning_only",
+    "normalProductionBuild": "passed",
+    "sameEnvironmentReplay": "exact_raw_bytes_equal",
+    "original807MappingFiles": "git_diff_empty",
+    "quantProducersDeclarationsOriginalStudies": "git_diff_empty",
+    "registeredGF_M31": {
+      "status": "passed",
+      "criteriaPassed": 7,
+      "expectations": 19,
+      "cases": 6,
+      "modelExecutions": 12,
+      "cashResidualMinor": "0",
+      "statementResidualMinor": "0",
+      "jsonSha256": "539c648231d417ec7b147fbfa54c66ab414629092fb06547b6526b34e6eac36a"
+    }
+  },
+  "toolchain": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "next": "15.5.29",
+    "pnpmAvailable": "11.25.0",
+    "pnpmDeclared": "10.33.3",
+    "browser": "Installed Google Chrome via Playwright1.63.0 headless local macOS"
+  },
+  "actualResults": {
+    "committedOnlyBase": {
+      "minimumMinor": "300",
+      "date": "2026-03-31",
+      "firstBufferShortfall": null,
+      "firstNegative": null,
+      "fundingToBufferMinor": "0"
+    },
+    "committedOnlyHigherCost": {
+      "minimumMinor": "-300",
+      "date": "2026-03-31",
+      "firstBufferShortfall": "2026-03-31",
+      "firstNegative": "2026-03-31",
+      "fundingToBufferMinor": "400"
+    },
+    "conditionalBase": {
+      "minimumMinor": "600",
+      "date": "2026-02-28",
+      "firstBufferShortfall": null,
+      "firstNegative": null,
+      "fundingToBufferMinor": "0"
+    },
+    "conditionalHigherCost": {
+      "minimumMinor": "200",
+      "date": "2026-02-28",
+      "firstBufferShortfall": null,
+      "firstNegative": null,
+      "fundingToBufferMinor": "0"
+    },
+    "pendingRound": {
+      "amountMinor": "600",
+      "date": "2026-03-15",
+      "status": "uncommitted",
+      "defaultIncluded": false,
+      "conditionalIncluded": true
+    },
+    "laterRound": {
+      "amountMinor": "400",
+      "date": "2026-04-15",
+      "alwaysExcluded": true
+    }
+  },
+  "commands": [
+    "python platform/evaluation/startup_funding_comparison.py --output /private/tmp/gefi-144-final-replay.json",
+    "cmp /private/tmp/gefi-144-final-replay.json platform/apps/web/src/lib/m8/startup-funding-observed.json",
+    "PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p 'test_startup*.py' -v",
+    "PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p test_private_market_declarations.py -v",
+    "PYTHONPATH=platform/services/quant-engine python -m unittest discover -s platform/services/quant-engine/tests -p 'test_startup*.py' -v",
+    "python platform/evaluation/gfm_experiments.py /private/tmp/gefi-144-gfm31-source GF-M31",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run typecheck",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run lint",
+    "GEFI_MODE=demo NEXT_PUBLIC_GEFI_MODE=demo pnpm --config.verify-deps-before-run=false --dir platform/apps/web run build",
+    "CHROMIUM_EXECUTABLE_PATH=/Applications/Google Chrome.app/Contents/MacOS/Google Chrome node platform/apps/web/scripts/startup-funding-browser-check.mjs"
+  ],
+  "limitations": [
+    "No startup dispatch/activation in current main; no authorized tenant run/receipt or deployed acceptance.",
+    "Commitment flags are synthetic metadata; numerical model has no commitment-status field.",
+    "First new funding need is below declared100 minor cash buffer, distinct from zero/negative cash and process lead-time.",
+    "No deficit is limited to exclusive2026-04-01 horizon.",
+    "No predictive performance, closing probability, financing fee/enforceability or intraday solvency claim.",
+    "Native select popup arrow selection unverified; keyboard submit/disclosure/table and browser option selection tested."
+  ],
+  "logNormalization": "Trailing progress-line whitespace and terminal blank lines removed; full message content retained.",
+  "files": {
+    "declaration-tests.txt": "bf2fa4a711e82be3aa420da4424ccc5e137c2a59515497255edd166e54244335",
+    "registered-replay.txt": "600a5896c83477961729694b4eda53e89290e31c1b9167390de3deedd7478993",
+    "build.txt": "6546148e298a94f35b0398aba9fe19c47ef9f1fa72640ea9bc103e69b9ed995d",
+    "committed-390.png": "25b32ac12f3c9dc6046aa358fc7d48e6cf1aae4eb04bcfc21c80ececbea27bf0",
+    "startup-producer-tests.txt": "b4e3ca925cc1cfad2d7e24200cfd6a8010718d7d0e81be2c3766b8f0ca19f015",
+    "web-tests.txt": "eef8f6d17db0b79bea3d0dd3424f41623803a4243581355db241a53ebf6e0894",
+    "committed-1024.png": "dc98b696225b60873351a477f29a8341d6642e69c6f80f45a73f93df283b5098",
+    "lint.txt": "f7167d410371b7495009b5bb09cbaf627e9d327253916b7b437c3a4e7207b3f3",
+    "GF-M31-replayed.json": "539c648231d417ec7b147fbfa54c66ab414629092fb06547b6526b34e6eac36a",
+    "typecheck.txt": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+    "browser.json": "b4f84f3f7c72e0fbcd8ac28c21f2aed4ba8cd473f3d17f363cb7029724ef08f2",
+    "conditional-390.png": "3faadf29d7e3b8d15ad08b7db65c563bac9064661a44deba0dda724b81e42b50",
+    "committed-1440.png": "82e5cfa28f590e05724b60cbf666cde3c60baf866675afbaaa81d5ca3060c069",
+    "startup-evaluation-tests.txt": "b3f680fa1009e76e18d85013ab8df92cb447c08be596787b51052005210b8e2f"
+  }
+}

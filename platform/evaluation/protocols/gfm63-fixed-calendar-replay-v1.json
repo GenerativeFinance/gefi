@@ -1,0 +1,247 @@
+{
+  "id": "gfm63-fixed-calendar-replay",
+  "experimentId": "GF-M63-SYN-ROLL",
+  "version": "v1",
+  "issue": 175,
+  "modelDefinitionId": "model-calendar-spread-optimizer",
+  "registeredAt": "2026-12-07T23:08:25Z",
+  "registeredBy": "Codex Session S03",
+  "scope": "authored_public_synthetic_numerical_fixed_rule_replay_not_blinded_empirical_OOS",
+  "baseRevision": "9060ef91c7dd89ef9a58b521e2fccd7cdfaf033c",
+  "dataRights": {
+    "dataset": "public synthetic authored fixtures; no market/customer records",
+    "uses": [
+      "numerical_research",
+      "evaluation",
+      "aggregate_and_fixture_publication"
+    ],
+    "marketDataOrContractMasterRights": "not_supplied"
+  },
+  "fixture": {
+    "path": "evaluation/fixtures/gfm63-calendar-replay-v1.json",
+    "sha256": "0beba1500d5056a9d0d56a7774a352a0e0395608ceaa4693cef91c7d6b122c93",
+    "builderPath": "evaluation/fixtures/build_gfm63_calendar_replay.py",
+    "builderSha256": "c185acb8ae54864bc67dc148b64229864b9c80fcfa5e0878f33957ff0a02a8b7",
+    "episodes": 8,
+    "quotes": 96,
+    "meaning": "All expected answers authored independently before runner implementation. Publicly visible, not a blinded holdout."
+  },
+  "producerVersions": {
+    "marks": "futures-calendar-marks-1.0.0",
+    "attribution": "calendar-spread-attribution-1.0.0",
+    "positivePricePricerOnMain": "calendar-spread-1.0.1 (inventory only, not invoked)"
+  },
+  "sourceSha256": {
+    "services/quant-engine/gefi_quant/futures_calendar_marks.py": "dd8cf02cfbfe52e987e3654b95163e93ddd473622bb9cc52f1518779e633e783",
+    "services/quant-engine/gefi_quant/calendar_roll_attribution.py": "50ff21997d8b5bf27e7f7f2dc5ddd7eeeea7b2c9003a581e2bf326ac6481d379",
+    "services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "services/quant-engine/gefi_quant/__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+  },
+  "previousReceiptsSha256": {
+    "services/quant-engine/tests/reference_studies/calendar-spread-2026-12-04-inputs.json": "d85f863c1be1ced3de8adecce6b16e1951c3a7f84f02f2478d3204a57e8a39af",
+    "services/quant-engine/tests/reference_studies/calendar-spread-2026-12-04-observed.json": "3af0cc6947cc00ff05731eee2140c400c1c1b85e9cc1ab2865bbe1f7b5dfee27",
+    "services/quant-engine/tests/reference_studies/futures-calendar-marks-2026-12-07/manifest.json": "5b93c0b79e3797a9306deb244879693300e2cb0858d45bdd18e45985486d3964",
+    "services/quant-engine/tests/reference_studies/futures-calendar-marks-2026-12-07/independent-observations.json": "db63330aaba1d1cfeea08750d1266ffde359b4c1ac85a8e57879a5dde52c2450",
+    "services/quant-engine/tests/reference_studies/futures-calendar-marks-2026-12-07/legacy-owner-replay.json": "2caff4ff328a4fa91b186c595c80059b3d141aa860f1f167b0cebad71f3a1b57",
+    "services/quant-engine/declarations/futures-calendar-marks-1.0.0.json": "4afef997e6d0e2aeb6b695407a1452aa022ef6c57083df66740fe0b6c1968a08"
+  },
+  "rule": {
+    "id": "fixed-1000-unit-calendar-roll-v1",
+    "direction": "long FAR, short NEAR; no price signal or fit",
+    "targetUnderlyingUnits": "1000",
+    "currency": "USD",
+    "minorDigits": 2,
+    "underlyingUnit": "bbl",
+    "entry": "First declared16:00UTC mark; quantities are1000/multiplier, integral only. Require both entry sides liquid/available at that event.",
+    "roll": "First sampled date on/after original NEAR expiry minus10 calendar days, strictly inside holding window. Replace only short NEAR with next eligible expiry strictly between NEAR and FAR. Select by expiry/contractId, never prices. Preserve1000 signed underlying units.",
+    "exit": "Last declared mark (three calendar days after entry). All segment exit dates strictly before both exitBeforeDate cutoffs, cutoff<=expiry<=deliveryStart<=deliveryEnd; no overlapping delivery windows. No holding into delivery.",
+    "multipliers": {
+      "ordinary": [
+        "1000",
+        "1000",
+        "1000"
+      ],
+      "unequalNearFarNext": [
+        "1000",
+        "500",
+        "250"
+      ],
+      "mismatchControl": "Equal contract counts with unequal units must fail UNIT_MISMATCH; fixed sizing recovers -1/+2 then -4/+2."
+    },
+    "priceBasis": "Actual named synthetic contracts; no continuous/back-adjusted prices. Spread=FAR-NEAR.",
+    "informationCutoff": "Only contract metadata known before entry determines schedule. Quotes and ADV require availableAt<=eventAt. Later liquidity is checked at the later action, never used to exclude entry retroactively.",
+    "liquidity": {
+      "maxDisplayedFraction": "0.25",
+      "maxAdvFraction": "0.05",
+      "minimumShown": "4*absolute contract order size on executed side",
+      "minimumAdv": "20*absolute contract order size",
+      "missingOrStale": "unavailable/refuse, never assume zero cost or fill",
+      "failedFutureAction": "blocked_roll_liquidity with still-open positions and partial mark observation; completed strategy PnL unavailable, no forced liquidation assumed"
+    },
+    "costs": {
+      "quotedBidAskWidthMajorPerUnit": "0.02",
+      "feeMajorPerContractPerTrade": "2",
+      "additionalSlippageMajorPerUnderlyingUnitPerTrade": "0.005",
+      "fundingMajorPerCalendarDay": "2",
+      "rounding": "Use existing half-even leg/cost minor-unit postings. All frozen cash amounts are exact cents; no balancing plug.",
+      "sixLedgerLines": [
+        "entryCrossingMajor",
+        "exitCrossingMajor",
+        "feesMajor",
+        "slippageMajor",
+        "marginFundingMajor",
+        "rollCostMajor"
+      ],
+      "attribution": "Legacy entry/roll/exit costs include touch half-spread plus per-contract fee. Add declared slippage and scenario funding once. rollCostMajor is roll crossing only; roll fees/slippage remain their own lines.",
+      "segmentAllocation": "First signed-ledger segment receives entry and roll events plus funding through roll; second receives final exits and remaining funding. Far leg is marked across segments without artificial roll trading."
+    }
+  },
+  "baselines": {
+    "primary": "Hold original unit-neutral NEAR/FAR to same exit, identical entry/exit cost/funding/liquidity rules, only if dates and actions are safe. No-roll price path kept separate from rolled leg substitution.",
+    "cash": "No exposure, zero gross/net/costs; comparison only, not a model fill.",
+    "rollContribution": "Rolled gross/net minus paired safe no-roll gross/net. Roll gap newMinusOldMid is separately descriptive, never counted as profit.",
+    "missingBaseline": "null with reason; no zero substitution or unpaired aggregate comparison"
+  },
+  "partitions": {
+    "development": {
+      "dates": [
+        "2026-01-04/2026-01-07",
+        "2026-07-04/2026-07-07"
+      ],
+      "ids": [
+        "dev-smooth",
+        "dev-level-gap"
+      ]
+    },
+    "heldout": {
+      "dates": [
+        "2027-01-04/2027-01-07",
+        "2027-03-04/2027-03-07",
+        "2027-05-04/2027-05-07",
+        "2027-07-04/2027-07-07",
+        "2027-09-04/2027-09-07",
+        "2027-11-04/2027-11-07"
+      ],
+      "ids": [
+        "held-seasonal-reversal",
+        "held-contract-sizes",
+        "held-delivery-breach",
+        "held-signed-zero-marks",
+        "held-entry-thin",
+        "held-roll-thin"
+      ],
+      "expectedStates": {
+        "completed": 3,
+        "excluded_contract": 1,
+        "excluded_entry_liquidity": 1,
+        "blocked_roll_liquidity": 1
+      }
+    }
+  },
+  "heldoutStability": {
+    "populationIds": [
+      "held-seasonal-reversal",
+      "held-contract-sizes",
+      "held-signed-zero-marks",
+      "held-roll-thin"
+    ],
+    "rationale": "All valid-contract entry-eligible heldouts, including the later blocked roll; do not select completed winners. Delivery and entry-liquidity controls listed separately.",
+    "basis": "Fixed original FAR-minus-NEAR marks within each episode. Never stitch a replacement-contract price gap into a time-series return.",
+    "transitions": 12,
+    "metrics": [
+      "exact one-step persistence MAE",
+      "max absolute adjacent change",
+      "final-minus-initial spread",
+      "sign changes between adjacent nonzero levels",
+      "fraction adjacent changes<=1USD/unit",
+      "development comparison"
+    ],
+    "stabilityBandMajorPerUnit": "1",
+    "criterion": "Descriptive only; no statistical stability/profitability threshold or predictive claim.",
+    "uncertainty": "Unavailable: four authored heldout-period stress panels are not a random empirical sample."
+  },
+  "criteria": [
+    {
+      "id": "independent-reference-errors",
+      "metricId": "independent-reference-errors",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Exact signed cash, per-leg gross, six explicit costs, net, unit neutrality and independent frozen expected classifications; zero tolerance."
+    },
+    {
+      "id": "ledger-attribution-errors",
+      "metricId": "ledger-attribution-errors",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Signed-mark segments equal retained legacy roll attribution and independent cash flows; no artificial close/reopen of far leg at roll."
+    },
+    {
+      "id": "roll-contribution-errors",
+      "metricId": "roll-contribution-errors",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Gross and net roll contributions equal strategy minus safe no-roll counterpart. The replacement price-level gap is NOT PnL."
+    },
+    {
+      "id": "liquidity-cutoff-errors",
+      "metricId": "liquidity-cutoff-errors",
+      "unit": "episodes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Known exclusive delivery/expiry cutoffs screen the fixed plan; entry/current-event bid/ask size and ADV constraints are applied at that event. Later failure retains unresolved holdings, not fictional exits."
+    },
+    {
+      "id": "signed-carry-errors",
+      "metricId": "signed-carry-errors",
+      "unit": "curves",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Zero/negative marks survive exact PnL; log carry must be unavailable if either mark is nonpositive. Strictly positive domain uses Decimal60 reference absolute tolerance1e-12."
+    },
+    {
+      "id": "population-causality-errors",
+      "metricId": "population-causality-errors",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "All8 authored episodes retained, 2 development and6 calendar-labelled heldouts. No future prices affect entry or roll schedule. Stability includes the later blocked roll, with exact declared denominators."
+    },
+    {
+      "id": "replay-immutability-errors",
+      "metricId": "replay-immutability-errors",
+      "unit": "calls",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Every producer input is unchanged and exact canonical output repeats. Source and registered fixture hashes must match."
+    },
+    {
+      "id": "historical-receipt-errors",
+      "metricId": "historical-receipt-errors",
+      "unit": "files",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "All pinned preexisting receipt/declaration files remain byte-identical."
+    }
+  ],
+  "statusMeaning": "Passing means exact synthetic mechanics/reference checks only, not strategy utility or full GF-M63 acceptance.",
+  "unavailableMetrics": [
+    "real historical out-of-sample performance",
+    "annualized investment return/Sharpe (no funded capital or margin path)",
+    "market slippage/latency/partial fills",
+    "calibrated seasonality/carry forecast",
+    "margin/variation-margin solvency",
+    "independent permitted contract master and timestamped market data"
+  ],
+  "computeBounds": {
+    "wallSeconds": 30,
+    "memoryBytes": 268435456,
+    "gpuCount": 0,
+    "network": "none",
+    "enforcement": "SIGALRM wall limit; observed peak RSS, no OS memory isolation guarantee"
+  },
+  "attemptPolicy": "Commit protocol/fixture/oracle before implementation and scoring. One final authored replay; retain outcome without retuning. Replays verify existing result and never overwrite it. Any new method/data requires new version and evaluation treatment."
+}

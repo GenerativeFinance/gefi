@@ -39,7 +39,7 @@ jobs:
       group: gefi-pages-fork-${{ matrix.pr }}
       cancel-in-progress: false
     runs-on: ubuntu-24.04
-    timeout-minutes: 140
+    timeout-minutes: 15
     permissions:
       actions: read
       contents: write
@@ -66,6 +66,7 @@ jobs:
         env:
           SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
           SOURCE_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          PR: ${{ matrix.pr }}
         run: python3 platform/infra/pages/stage-fork.py
       - name: Recheck the open PR and its head after entering the queue
         id: fresh
@@ -103,55 +104,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # pages-verify.yml posts the terminal status when Cloudflare completes this mirror's check run.
           echo "[Stable preview]($PREVIEW_URL/) · [Dashboard]($PREVIEW_URL/home). Verification is pending for \`$HEAD_SHA\`." >> "$GITHUB_STEP_SUMMARY"
           gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state=pending \
             -f context='Cloudflare Pages / fork preview' -f target_url="$PREVIEW_URL" \
             -f description='Waiting for Cloudflare to publish this exact build'
-      - name: Wait for this build to reach the stable preview URL
-        id: wait
-        if: steps.push.outputs.current == 'true'
+      - name: Report a publishing failure on the original pull request head
+        if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ matrix.pr }}
-          MARKER: ${{ steps.stage.outputs.marker }}
-        run: python3 platform/infra/pages/preview_wait.py
-      - name: Verify the published landing page and dashboard
-        id: smoke
-        if: steps.wait.outputs.state == 'published'
-        run: node platform/infra/pages/smoke.mjs "$PREVIEW_URL"
-      - name: Report delayed publication
-        if: steps.wait.outputs.state == 'waiting'
-        run: |
-          echo "::notice::Cloudflare did not serve this build's exact marker within two hours. The preview status remains pending."
-          echo "Cloudflare has not served this build's marker yet. Re-run all jobs in this publisher to recheck the same artifact at [the stable preview]($PREVIEW_URL/)." >> "$GITHUB_STEP_SUMMARY"
-      - name: Release a superseded or closed PR
-        if: steps.wait.outputs.state == 'superseded'
-        run: echo 'The PR closed or changed head while waiting. Its reserved branch can now be updated or removed.' >> "$GITHUB_STEP_SUMMARY"
-      - name: Attach the result to the original pull request head
-        if: always() && (steps.wait.outputs.state == 'published' || failure())
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PR: ${{ matrix.pr }}
-          STATE: ${{ job.status }}
-          SMOKE_OUTCOME: ${{ steps.smoke.outcome }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           current="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.state + " " + .head.sha')"
           [[ "$current" == "open $HEAD_SHA" ]] || exit 0
-          if [[ "$STATE" == success ]]; then
-            target="$PREVIEW_URL"
-            description='Landing page and dashboard verified'
-            echo "[Landing]($target/) · [Dashboard]($target/home)" >> "$GITHUB_STEP_SUMMARY"
-          else
-            target="$RUN_URL"
-            if [[ "$SMOKE_OUTCOME" == failure ]]; then
-              STATE=failure
-              description='Published preview failed its website checks'
-            else
-              STATE=error
-              description='Preview publishing or monitoring failed'
-            fi
-          fi
-          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state="$STATE" \
-            -f context='Cloudflare Pages / fork preview' -f target_url="$target" \
-            -f description="$description"
+          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state=error \
+            -f context='Cloudflare Pages / fork preview' -f target_url="$RUN_URL" \
+            -f description='Preview publishing failed'

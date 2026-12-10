@@ -1,0 +1,107 @@
+{
+ "base": "http://127.0.0.1:4276",
+ "testedAt": "2026-12-07T11:14:35.046Z",
+ "platform": "darwin",
+ "browserVersion": "159.0.8154.6",
+ "browserExecutable": "Playwright managed Chromium",
+ "observations": [
+  {
+   "width": 1440,
+   "check": "first screen",
+   "detail": {
+    "version": "DS-0102 v3 · as of 2026-11-18 · corrects DS-0102 v2: Provider corrected 312 historical repayment dates and added 8,420 rows Inspect snapshot identity",
+    "evaluated": "Recorded policy: permitted when the snapshot was created (2026-11-18); still permitted by those terms on 2026-12-07 (browser date). Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluated Why current authorization is unavailable",
+    "nextActionTop": 746,
+    "viewportHeight": 900,
+    "nextActionInFirstViewport": true
+   }
+  },
+  {
+   "width": 1440,
+   "check": "next action and Back",
+   "detail": "federations opened with DS-0102@3; Back returned to /data showing DS-0102 v3"
+  },
+  {
+   "width": 1440,
+   "check": "corrected version",
+   "detail": "v2 blocked as superseded; EVAL-0431 shows it consumed v2; v3 vs v2 comparison names the correction; Back restored v2"
+  },
+  {
+   "width": 1440,
+   "check": "expired permission",
+   "detail": "FR-112 MDL-0012 v0.5 evaluation · completed 2026-11-24 DS-0108 v5 0f0c5bb0…9db5 permitted (evaluation, summary metrics (aggregate)) No Recorded permission no longer covers it: the recorded policy expired 2026-12-01. Under the recorded terms, FR-112's outputs now need: require review."
+  },
+  {
+   "width": 1440,
+   "check": "schema mismatch",
+   "detail": {
+    "task": "Not SME credit-risk classifier evaluation and training (MDL-0012 v0.5): it is missing loan_status_12m.",
+    "fr104": "FR-104 MDL-0012 v0.5 evaluation · completed 2026-10-02 DS-0111 v1 244a4087…563c permitted (evaluation, summary metrics (aggregate)) No Superseded by DS-0111 v2; kept only to reproduce earlier results."
+   }
+  },
+  {
+   "width": 1440,
+   "check": "inaccessible predecessor",
+   "detail": "DS-0120 v1 · binding recorded by FR-117. Its metadata and terms are not shown because SME Credit Pilot cannot read this snapshot. Inspect snapshot identity"
+  },
+  {
+   "width": 1440,
+   "check": "metadata draft",
+   "detail": "This draft is not a usable dataset version Reads raw records: no. Only the values typed into the form were kept. Dataset name Session 11 draft ledger Metadata owner Demo custodian Schema column names amount, loan_status_12m Currency USD Event time (UTC) 2026-11-30T00:00:00Z Availability time (UTC) 2026-12-01T00:00:00Z Location description Participant-local Rights / license reference Pending review"
+  },
+  {
+   "width": 390,
+   "check": "first screen",
+   "detail": {
+    "version": "DS-0102 v3 · as of 2026-11-18 · corrects DS-0102 v2: Provider corrected 312 historical repayment dates and added 8,420 rows Inspect snapshot identity",
+    "evaluated": "Recorded policy: permitted when the snapshot was created (2026-11-18); still permitted by those terms on 2026-12-07 (browser date). Current authorization for SME Credit Pilot · evaluation · summary metrics (aggregate): Not evaluated Why current authorization is unavailable",
+    "nextActionTop": 998,
+    "viewportHeight": 844,
+    "nextActionInFirstViewport": false
+   }
+  },
+  {
+   "width": 390,
+   "check": "next action and Back",
+   "detail": "federations opened with DS-0102@3; Back returned to /data showing DS-0102 v3"
+  },
+  {
+   "width": 390,
+   "check": "corrected version",
+   "detail": "v2 blocked as superseded; EVAL-0431 shows it consumed v2; v3 vs v2 comparison names the correction; Back restored v2"
+  },
+  {
+   "width": 390,
+   "check": "expired permission",
+   "detail": "FR-112 MDL-0012 v0.5 evaluation · completed 2026-11-24 DS-0108 v5 0f0c5bb0…9db5 permitted (evaluation, summary metrics (aggregate)) No Recorded permission no longer covers it: the recorded policy expired 2026-12-01. Under the recorded terms, FR-112's outputs now need: require review."
+  },
+  {
+   "width": 390,
+   "check": "schema mismatch",
+   "detail": {
+    "task": "Not SME credit-risk classifier evaluation and training (MDL-0012 v0.5): it is missing loan_status_12m.",
+    "fr104": "FR-104 MDL-0012 v0.5 evaluation · completed 2026-10-02 DS-0111 v1 244a4087…563c permitted (evaluation, summary metrics (aggregate)) No Superseded by DS-0111 v2; kept only to reproduce earlier results."
+   }
+  },
+  {
+   "width": 390,
+   "check": "inaccessible predecessor",
+   "detail": "DS-0120 v1 · binding recorded by FR-117. Its metadata and terms are not shown because SME Credit Pilot cannot read this snapshot. Inspect snapshot identity"
+  },
+  {
+   "width": 390,
+   "check": "metadata draft",
+   "detail": "This draft is not a usable dataset version Reads raw records: no. Only the values typed into the form were kept. Dataset name Session 11 draft ledger Metadata owner Demo custodian Schema column names amount, loan_status_12m Currency USD Event time (UTC) 2026-11-30T00:00:00Z Availability time (UTC) 2026-12-01T00:00:00Z Location description Participant-local Rights / license reference Pending review"
+  },
+  {
+   "width": 1440,
+   "check": "keyboard",
+   "detail": {
+    "selectorReachable": true,
+    "selectionMethod": "selectOption (macOS native-menu limitation)",
+    "focusIndicatorOnNextAction": true,
+    "flow": "Tab to selector, choose v2, Tab+Enter to open, Enter on next action, Back restored v2"
+   }
+  }
+ ]
+}

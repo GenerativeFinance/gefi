@@ -13,7 +13,7 @@ import { SiteIcon } from "./icon";
  */
 export const SITE_NAV = [
   { href: "/explore/models", label: "Models" },
-  { href: "/use-cases/forecast-cash-runway", label: "Use cases" },
+  { href: "/use-cases", label: "Use cases" },
   { href: "/privacy", label: "Privacy" },
   { href: "/resources", label: "Resources" },
   { href: "/pricing", label: "Pricing" },

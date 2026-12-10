@@ -1,0 +1,502 @@
+
+> @gefi/web@0.1.0 test $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web
+> node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/*.test.mjs src/lib/site/*.test.mjs
+
+✔ the three queues are separate and every case names exact resources and a scope (2.247167ms)
+✔ moderation: reason required, appeal by the author only, decided by a different moderator (1.5565ms)
+✔ security: a stale case refuses writes until the latest state is read; the directory can fail and recover (0.252875ms)
+✔ support: access is explained not granted, claims are routed, deletion is never performed (0.419042ms)
+✔ no successful message claims a delivered notice, completed deletion or applied suspension (0.49775ms)
+(node:24157) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/admin-casework.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ retained result context survives loss of current execution availability and uses recorded units (1.906542ms)
+✔ historical run selection rejects crossed project/model/scenario/version bindings (0.857792ms)
+✔ exact minor units keep sign, grouping and currency without floating point (0.322958ms)
+✔ browser digest matches node and every recorded identity must agree (19.697708ms)
+✔ owner refusals map to actionable recovery states (0.624166ms)
+✔ review projection rejects an unknown status (0.408417ms)
+✔ RFC 6901 pointers resolve escapes, arrays and misses (0.562917ms)
+✔ first-shortfall citations are checked against the verified bytes, field by field (6.465833ms)
+✔ not-reached explanations and current revisions parse; recorded values are shown as stored (3.851458ms)
+✔ currency entry converts decimal text exactly within the recorded-assumption contract (0.277708ms)
+✔ recalculation uses current scenario bindings and preserves the verified historical input (3.219ms)
+✔ zero and signed periodic bindings remain distinct and respect the current cash ranges (1.35425ms)
+✔ privacy answers: recorded facts, browser checks and explicit unknowns (3.304417ms)
+✔ privacy answers: a mismatched project, a leaked review value, no datasets and missing owner fields (0.812791ms)
+✔ supporting evidence is checked against the verified bytes, run, manifest and dataset snapshots (57.556791ms)
+(node:24158) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/authorized-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every capability points at a real route and a real evidence script (0.577375ms)
+✔ observations are tied to a known capability, a commit and a command (1.10225ms)
+✔ a capability without an observation reports none rather than a default pass (0.332666ms)
+(node:24159) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/capability-register.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24160) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/cash-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ accepted domain digest binds actual permitted uses without implying training executed (54.640667ms)
+✔ substituted tenant, project, dataset, provider or snapshot does not disclose terms (7.518917ms)
+✔ tampered permitted uses and forged policy digest fail the accepted digest check (0.798ms)
+✔ a valid changed policy cannot replace the historical bound version (1.312125ms)
+✔ matching revoked, expired, retention-ended and future policies remain restricted (4.136583ms)
+✔ missing and malformed metadata stay unavailable, then a fresh valid read recovers (0.664416ms)
+✔ reproduced only when the owner passes AND the digest equals the browser-verified receipt (30.037875ms)
+✔ in-progress, blocked, failed, mismatched and re-run receipts never read as reproduced (0.528959ms)
+✔ unknown reasons are shown verbatim rather than guessed (0.076708ms)
+✔ errors without a receipt: lost answers retry with the same key; refusals do not (0.214542ms)
+✔ replayCall keeps receipts on 202/422/503, rejects other statuses and malformed bodies (56.464834ms)
+(node:24161) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/cash-replay.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ declared currency scales zero through six preserve exact tiny and large signed amounts (1.147083ms)
+(node:24162) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a full link round-trips and partial links keep order (1.14625ms)
+✔ malformed parts are refused before any request (0.30375ms)
+✔ unlisted parts get a specific recovery that withholds content (0.123333ms)
+(node:24163) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/cash-review-link.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reported defect: Discussion filled, Remediation empty → the error is on Remediation only (1.752458ms)
+✔ inverse: Remediation filled, Discussion empty → the error is on Discussion only and names the run (0.384833ms)
+✔ a run from another project is not accepted as the source (0.170459ms)
+✔ invitation errors are per field and in on-screen order (30.325334ms)
+✔ expiry converts the chosen timezone to an exact UTC instant (1.807625ms)
+✔ revoked, expired, no access and offline each block, naming the project (0.259083ms)
+✔ a reviewed draft is never kept in a different project, for a different recipient or against a different run (1.308584ms)
+✔ editor state parsing tolerates missing or corrupt storage (0.505ms)
+(node:24164) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/collaboration-drafts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a shortfall in one run names its first negative month and the inputs that differ (3.797375ms)
+✔ swapping the runs keeps the same facts with the roles exchanged (3.002084ms)
+✔ comparing a run with itself is stated, not shown as a zero difference (0.295459ms)
+(node:24165) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/comparison-outcome.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ financial navigation preserves both exact identities without carrying unrelated query data (0.498875ms)
+✔ nonfinancial routes and absent run identity never acquire a financial context (0.082333ms)
+✔ unknown object identities survive for explicit recovery rather than becoming another run (0.066792ms)
+(node:24166) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/contextual-navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ metadata compatibility never establishes execution or an actual grant (0.564875ms)
+✔ metadata registration validates temporal availability, schema and required lineage (2.8935ms)
+✔ valid metadata is a separate immutable pending record, never an approved dataset (5.420125ms)
+✔ malformed, oversized and mismatched evidence stays distinct (0.546084ms)
+✔ forged verified fields cannot become a successful verification result (0.351916ms)
+(node:24167) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24172) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/dataset-versions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every catalogue record satisfies the shared contracts and its digests reproduce (16.251166ms)
+✔ DS-0102 v3 answers the five questions from recorded terms and never claims current authorization (1.107625ms)
+✔ journey: a corrected version replaces an earlier one (0.249167ms)
+✔ journey: permission expires after a completed run (0.160792ms)
+✔ journey: a schema mismatch prevents a new calculation (0.17125ms)
+✔ journey: a predecessor is inaccessible to the current project (0.179334ms)
+✔ metadata drafts state what is retained and that no raw records are read (1.500917ms)
+✔ a trial for the runnable cash model opens the research workspace and nothing else (37.373458ms)
+✔ entitlement and execution are independent: a licensed version with no runtime cannot run (0.884ms)
+✔ pause stops use without moving the end date; cancel keeps use until the end (3.732709ms)
+✔ reaching the end expires the entitlement and a second trial is refused (2.205917ms)
+✔ actions outside the current state are refused with the state named (0.342334ms)
+✔ no paid state is reachable and capital is never allocated (10.189167ms)
+(node:24173) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/demo-licence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ release keeps missing digest/run/receipt distinct from sample approval and target eligibility (0.828625ms)
+✔ reason validation preserves bounds and rejects unknown state/operation (0.131708ms)
+✔ pause simulation binds exact context and never acknowledges a service action (0.159166ms)
+✔ rollback refuses every story and cannot reuse rejected or incompatible target versions (0.147833ms)
+✔ retirement is terminal, denied/unavailable/stale/missing-gate stories cannot issue local acknowledgements (0.09675ms)
+✔ changed state, scope or invalid sequence cannot turn an old review into a receipt (0.07125ms)
+✔ fixture metric arithmetic is exact for freshness and explicit for rounding; unknowns are never zero (0.207625ms)
+(node:24174) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/deployment-preview.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the committed extract equals what the recorded evidence files produce (3.568ms)
+✔ GF-M38: 24 hand-derived checks across 7 cases, each matched against the recorded output (0.362125ms)
+✔ a check whose recorded value differs, or is absent, does not match (1.492875ms)
+✔ ENG-28: population, baseline, interval, exclusions, unavailable values and earlier attempts come from the record (0.543833ms)
+✔ recorded results parse with their units and refuse an unrecognised line (0.762084ms)
+✔ checks on the selected run: only the browser reconciliation runs; a changed run says so (0.253208ms)
+✔ #450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC passed, every attempt shown with scope (0.306209ms)
+(node:24175) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/evaluation-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ healthy hypothetical members cannot replace known failing dataset versions or their rights (4.8025ms)
+✔ unsupported quorum, aggregation and assurance refuse a reviewed configuration (1.497958ms)
+✔ each fixed story has a unique identity, bounded round count and four independent lanes (0.203792ms)
+✔ quorum three permits same-attempt dropout continuation, quorum four refuses it (0.273417ms)
+✔ retry creates a distinct attempt at checkpoint four and preserves the full source snapshot (0.099875ms)
+✔ canceled, partial and quorum records remain immutable; verification and completed cannot bypass or retry (0.113125ms)
+✔ stale and disconnected retain unknown readiness; only the labelled status refresh is possible (0.505625ms)
+✔ unsupported setup, invented progress and invalid sequence cannot create an example transition (0.892875ms)
+(node:24176) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the fixture run is blocked by quorum, authorization and the unintegrated service, in that order (2.277958ms)
+✔ each participant keeps its exact version, first failing condition, recovery and owner (0.529625ms)
+✔ dropout removes the only eligible participant; restoring it returns to the same blocked state (1.991416ms)
+✔ requiring proof adds a separate unsupported-verification blocker (1.4775ms)
+✔ the policy separates participant-local inputs from what the coordinator receives (0.398417ms)
+(node:24177) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/federation-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RUN-2291 baseline matches the values on Builder, Scenario Studio and EXP-0031 (1.081458ms)
+✔ RUN-2292 downside runs out of cash in Aug 2028 (19 months) (0.311042ms)
+✔ C-01 reconciliation holds for both runs (0.412458ms)
+✔ PF-01 totals are derived from holdings (0.257375ms)
+✔ EVAL-0440 default count matches its rate (3.503542ms)
+(node:24178) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the example brief is valid and reviews with formatted USD and plain labels (24.763ms)
+✔ an empty rights field and an invalid budget each get a field-specific message, in form order (0.423ms)
+✔ amounts parse exactly into cents and respect the demo limit (0.810417ms)
+✔ the same scope and content retains as one brief, whatever the spacing or amount spelling (26.474666ms)
+(node:24179) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/funding-brief.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sponsorship amounts are derived from milestones and pledges, and the identities hold (4.744209ms)
+✔ an identity fails when a fixture claims more paid than committed (0.474042ms)
+✔ a repeated pledge identity cannot pass the counted-once check even if its arithmetic reconciles (0.537708ms)
+✔ platform totals ignore the filter; a filtered empty list still reports the platform count (0.18425ms)
+✔ sponsor → contributor → reviewer with a change request ends accepted, never paid (54.1375ms)
+✔ refusals keep the status and say why: wrong role, ineligible, already claimed, deadline, unreachable artifact (0.38125ms)
+✔ a dispute needs a different reviewer, and only the claimant may submit or dispute (0.134459ms)
+✔ withdrawn and deadline-passed fixtures expose no actions (0.263958ms)
+✔ change requests name the selected bounty's actual acceptance, not another task (1.061375ms)
+✔ the declared one-request limit refuses another request without losing submissions or preventing dispute recovery (0.890042ms)
+(node:24180) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/funding-programme.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ missing permission to independently authorized research; policy change retains original decision (1.148375ms)
+✔ access loss clears case data and disallows every private transition; restoration starts fresh (0.140167ms)
+✔ profile, organization, assignment and service failures keep distinct recovery owners and clear case contents (0.146542ms)
+(node:24181) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/governance-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a selected financial run is carried intact instead of becoming the unrelated default governance case (1.674417ms)
+✔ persisted, missing and repeated identities stay unavailable without sample or default-run substitution (0.271542ms)
+(node:24182) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/governance-entry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24183) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/governance-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ current evidence and release state remain separate from submitted scope and retained decisions (69.408667ms)
+✔ reader rejects cross-review releases, contradictory current grants and independent-authority violations (10.705958ms)
+✔ scope tampering, version mismatch, foreign event and self-review cannot be presented as bound evidence (3.829666ms)
+✔ older responses retain unknown current evidence and unknown release authorization (2.103708ms)
+✔ bytes, seconds and cost are readable and null stays 'Not measured' (0.808042ms)
+✔ the next step and actor follow each recorded example (0.301291ms)
+✔ an overrun hidden by rounding is still reported exactly (0.088167ms)
+(node:24184) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/job-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ documentation search matches all terms across real reading content and recovers from empty results (13.949708ms)
+✔ event state respects UTC boundaries, historical schedules and explicit cancellation/recording limits (3.726209ms)
+✔ displaying user zones preserves the instant across day rollover and DST (60.460333ms)
+(node:24185) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ an origin round-trips through help, example and return links with the same identity (1.414125ms)
+✔ without an origin the example link carries no return context (0.347459ms)
+✔ malformed or unknown origin fields are ignored, not guessed (0.23325ms)
+✔ an expired session run is reported as lost; a lost comparison is reported separately (0.175541ms)
+(node:24186) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/learning-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ withdrawal blocks only the exact model/version and preserves the published evidence (1.116625ms)
+✔ redrafting or a refused review cannot erase withdrawal; exact independent publication can (0.484417ms)
+✔ unauthorized withdrawal cannot block discovery and repeated cycles keep one version entry (0.363375ms)
+✔ publishing another version does not reopen the withdrawn version (0.286958ms)
+✔ each version's states come from its own records (0.448709ms)
+✔ v0.5 passes once the unsupported claim is removed and the condition disclosed (0.217833ms)
+✔ publisher → reviewer → published → withdrawn, with refusals that change nothing (0.219875ms)
+(node:24188) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/listing-publication.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every demo descriptor has exactly one listing with a question (0.854833ms)
+✔ only connected capabilities describe an output without marking it planned (0.125ms)
+✔ an expired entitlement is a dated demo record, separate from price (0.071042ms)
+✔ filters and selection round-trip through the URL (8.343834ms)
+✔ unknown URL values fall back to defaults (0.127416ms)
+✔ facets are orthogonal: one value per descriptor, and no facet repeats model class (0.406042ms)
+✔ each option's count is exactly what choosing it returns, given the other filters (0.579333ms)
+✔ lending and runtime filters combine (0.084ms)
+(node:24189) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ stored fractions display as percentages with two decimals (1.843875ms)
+✔ an analyst types 3 and the stored fraction is exactly 0.03 (0.714ms)
+✔ money keeps sign and currency and rounds only for display (60.795458ms)
+✔ cards, chart and table come from the same rows (3.695125ms)
+✔ metric states stay distinct; only zero and measured read as numbers (3.091875ms)
+✔ table amounts drop the currency the heading names, nothing else (9.010125ms)
+✔ one money convention: shared formatters write a true minus and never a hyphen (#96) (8.064833ms)
+(node:24190) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/metric-display.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ an active activation is the only available state (26.715542ms)
+✔ revoked and superseded activations explain why they grant nothing (61.504792ms)
+✔ the redacted view without evidence:read still parses and shows no evidence (7.061833ms)
+✔ recorded GF-M38 owner responses parse, including revoked and superseded activations (392.035333ms)
+✔ metrics keep unit and population (3.321959ms)
+✔ activation evidence cannot attach to another version, definition or capability (15.93975ms)
+✔ recorded null and zero metrics remain distinct; invalid intervals are withheld (17.324125ms)
+(node:24191) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/model-activation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ persisted and unknown sources cannot fall back to fixtures (12.661667ms)
+✔ registry filters are jointly scoped, searchable and deterministically sorted (0.818334ms)
+✔ blank, non-finite, unsupported rates and margin cannot create a run (0.48675ms)
+✔ zero and negative-growth supported inputs remain valid without NaN (3.123459ms)
+✔ new local revisions preserve historical fixture snapshots and exact calculation lineage (3.524625ms)
+✔ explanation and downloadable report reference the same actual run values and scope (6.475084ms)
+✔ extreme finite inputs cannot publish imprecise monetary outputs (0.352167ms)
+✔ a percentage entry of 3 is shown as 3% and calculated as exactly 0.03 (1.1155ms)
+✔ empty, zero, invalid and fractional percentages (0.821583ms)
+✔ review, comparison and export read rates the same way (0.511375ms)
+✔ an unsubmitted review draft is exported only by explicit choice (2.03425ms)
+✔ swapping base and comparison runs reverses the signed closing difference (0.847458ms)
+(node:24192) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ funding draft rejects undefined instruments, missing rights and invalid monetary amounts (0.741125ms)
+✔ draft deduplication is independent of field order and preserves exact source scope (15.799958ms)
+✔ guide search matches title or task and an empty query keeps every guide (1.94125ms)
+✔ a selection excluded by the filter is outside the results, never a result (61.323291ms)
+(node:24193) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/module-workflows.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ local page search supports case, whitespace, multiple terms and recovery (4.749542ms)
+✔ every shared destination resolves to an existing route and anchor (9.776709ms)
+✔ known breadcrumb parents resolve to pages without fabricated hierarchy (0.142958ms)
+(node:24194) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ period deltas require identical units, numerics, and UTC period boundaries (2.698708ms)
+(node:24195) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/observed-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every selected deployment state round-trips to review and evidence without invented run or artifact (4.239125ms)
+✔ cancel-pending, recovered and failed jobs preserve their own run and exact example independently of deployment origin (0.903ms)
+✔ tampered identity, unknown state, repeated query and fabricated artifact cannot silently open a different result (0.637875ms)
+(node:24196) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/operation-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the count states what it covers and what it does not (1.916583ms)
+✔ a case with a mismatch is not counted as fully matched (0.184208ms)
+✔ a criterion that applies to fewer cases says so (0.085ms)
+✔ availability labels are independent (4.282958ms)
+✔ studies with different units or period basis are incompatible (0.478833ms)
+✔ a match flag without values is an evidence-blocked metadata record (1.465917ms)
+(node:24197) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/owner-evaluation-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ minor-unit presentation keeps zero, negative cents and amounts beyond Number precision exact (1.065875ms)
+✔ invalid amounts and unknown currencies do not silently become money (0.277834ms)
+✔ period rows retain a mismatch and missing observation without inventing a date or zero (1.11225ms)
+✔ dates, missing crossings, invalid leap dates and unbounded static status remain distinct (3.123ms)
+✔ a missing NAV is never reconstructed from cash and holdings (0.602333ms)
+✔ rational multiples remain exact and undefined denominators never become infinity (0.219375ms)
+✔ all recorded cases remain immutable and unavailable artifact bytes are not synthesized (1.377709ms)
+(node:24198) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/owner-evaluation-values.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ BND sample fills conserve PF-01 value and cancellation preserves executed fills and fees (3.174125ms)
+✔ invalid or unaffordable sizes produce no sample receipt (0.354291ms)
+(node:24199) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/paper-order-lifecycle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 10 bps PF-01 proposal: whole-share changes, fees, ending cash and drift (4.678958ms)
+✔ ending cash + holdings + fees equals the starting value exactly (integer arithmetic, no display rounding) (0.29375ms)
+✔ fee field: empty, 101 bps and non-numeric block with a field error; the raw input is untouched (0.213459ms)
+✔ insufficient cash blocks with the cash figures instead of trimming orders (0.106625ms)
+✔ unavailable price and unsupported asset name the blocking holding and make no proposal (0.111166ms)
+✔ simulated receipt: labelled, sells first, totals match the proposal, id changes with the fee (0.312208ms)
+✔ loading, stale and unrecognised snapshots withhold orders without mutating the request (0.105541ms)
+(node:24200) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a valid registry and version parse; the request is scoped to the project and version (56.949667ms)
+✔ each HTTP failure keeps its own meaning (1.537916ms)
+✔ a 200 that breaks the contract is malformed, not shown (3.234ms)
+✔ a version answered under another id is refused (6.079709ms)
+✔ a network failure is unavailable, while an abort propagates so a stale read is dropped (0.628ms)
+✔ identifiers that cannot be addressed are rejected before any request (0.449417ms)
+(node:24201) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/project-model-registry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a comparison report names both runs, the direction and the inputs that differ (76.641833ms)
+✔ swapping the runs reverses direction and sign but not the magnitude (0.785584ms)
+✔ required fields match for the demo runs; assumption snapshots are recorded, not blocking (5.939666ms)
+✔ a run over a different horizon is not compared and no difference is exported (2.012083ms)
+✔ a run in another currency is not compared (3.988458ms)
+✔ the same run twice is refused, and a single-run file has no comparison (11.964584ms)
+(node:24202) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ demo fixtures alone offer no local run (0.584458ms)
+✔ the most recent local run is offered, not the first (0.398667ms)
+✔ the 3% growth case summarizes to USD −927,715 and links to its own report (48.998833ms)
+✔ positive amounts carry no sign (0.098916ms)
+(node:24203) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ minor units format exactly, beyond the safe integer range (1.843417ms)
+✔ periods, growth and runway read as a finance lead would say them (0.484666ms)
+✔ the conclusion comes from the fixture's own result (0.490583ms)
+✔ the report states what it contains, ending with provenance (0.178625ms)
+✔ zero and threshold equality never become strict inequalities in report prose (2.391584ms)
+(node:24204) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the 3% export reopens to USD −927,715, 20 months and its own run (51.20575ms)
+✔ a comparison file reproduces the base side and the recorded delta (0.756333ms)
+✔ an edited file is reopened but reported as not reproduced (0.605584ms)
+✔ foreign or broken files are refused with a next step (0.708416ms)
+✔ draft inclusion is reported as recorded (0.744125ms)
+(node:24205) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the downside run carries a critical liquidity finding citing its first negative month (32.770375ms)
+✔ the baseline has no shortfall finding and its percentages read as percentages (0.478167ms)
+✔ a conditional approval is blocked until each critical finding is named (4.885917ms)
+✔ a decision on another run of the model is kept and reported, not reused (0.503792ms)
+✔ findings give unassigned next-action roles without inventing a resolution or reviewer (0.598458ms)
+✔ a reconciliation mismatch requires action, rather than inheriting the passing browser status (0.176959ms)
+✔ monthly finding checks the fixed horizon, finite values and strict USD 0.50 tolerance (0.161041ms)
+(node:24206) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24207) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/scenario-controlled-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ supplied worked bytes and both full input digests verify, preserving not_run scope (59.880375ms)
+✔ complete comparison validation never mutates either input or paths (18.507667ms)
+✔ matching input/history/seed and producer identity cannot be silently reassigned (51.692625ms)
+✔ incomplete, missing, negative and invalid int64 cash records are refused (75.191042ms)
+✔ independent exact cash, nearest-rank and crossing recomputation catch corrupt outputs (16.80175ms)
+✔ calendar cutoffs, reporting boundaries and each input/output condition are bound (8.042292ms)
+✔ rank convention includes zero and negative observations without Number conversion (0.225542ms)
+✔ altered, truncated or reformatted wire bytes fail before publishing any result (5.228833ms)
+✔ the browser artifact preserves the exact int64 seed and every source value with checked digests (21.584959ms)
+✔ 18 exact monetary identities and three nearest-rank quantiles reconcile independently from flows (10.627958ms)
+✔ incomplete, malformed, mismatched, stale-cutoff and non-reconciling records are unavailable (4.996458ms)
+✔ chart geometry refuses unsafe integer conversion while exact money display remains available (0.188167ms)
+✔ request configuration refuses invalid counts, seeds, data/task and assurance without mutation (0.517209ms)
+✔ registered model/baseline comparison keeps unit, method, population and signed minor-unit delta (0.330542ms)
+(node:24208) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/m8/scenario-reference.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ workspace table wrappers are named, focusable regions (30.679625ms)
+✔ deferred entries still exist, so the list cannot silently go stale (1.4185ms)
+✔ public inventory keeps all 92 definitions with one availability each (16.399417ms)
+✔ the only runnable entry is the cash-flow & runway calculation (0.384708ms)
+✔ facet counts are derived from the same filtered list (30.658709ms)
+(node:24210) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/site/inventory.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every registry entry has an owner, a dated status and a meanwhile step (2.671292ms)
+✔ pages reference only registered facts, and every registered fact is shown somewhere (48.277417ms)
+✔ no raw placeholders or internal review notes on public pages (1.4525ms)
+✔ the legal page lists every open item and never presents an unpublished policy as a version (0.348834ms)
+(node:24211) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/site/pending-facts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public pages link to internal routes (6.859875ms)
+✔ every internal public link opens a defined page (1.88925ms)
+✔ the landing page and workspace shell link to each other (0.112959ms)
+✔ public and social identities use the production origin and retain the page meaning (3.748583ms)
+✔ rejects hosts, private query values, fragments and path normalization tricks (0.813875ms)
+✔ canonicalizes all current public template families without query parameters (1.386041ms)
+✔ every catalogue identity has a supported canonical path, including aliases (3.041042ms)
+✔ omitted descriptions remain unavailable rather than fabricated (0.300584ms)
+(node:24213) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/site/public-metadata.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the three sample runs give the published results (4.821333ms)
+✔ each check is evaluated and fails on a broken run (13.514459ms)
+✔ the monthly table has one row per month and a column per scenario (3.136ms)
+✔ no page hard-codes the check count or the hero results (24.615042ms)
+(node:24214) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/site/runway-example.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public three-percent input binds the result, explanation and export once (118.545541ms)
+✔ public baseline preserves the existing sample and formatted money inputs (5.522042ms)
+✔ decimal percentage text uses the shared exact conversion (0.895666ms)
+✔ invalid, missing and out-of-range public values cannot produce a run (0.597583ms)
+✔ zero and negative growth stay distinct and each monthly balance reconciles (0.843ms)
+(node:24217) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/src/lib/site/runway-inputs.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-106-withdrawal-consistency/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 282
+ℹ suites 0
+ℹ pass 282
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4427.943458

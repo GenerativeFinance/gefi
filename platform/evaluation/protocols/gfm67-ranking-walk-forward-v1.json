@@ -1,0 +1,278 @@
+{
+  "id": "gfm67-ranking-walk-forward",
+  "experimentId": "GF-M67-WF",
+  "catalogueExperimentId": "GF-M67",
+  "modelDefinitionId": "model-multifactor-ranking-engine",
+  "version": "v1",
+  "registration": "registered",
+  "registeredAt": "2026-12-07",
+  "question": "Does weighted multifactor ranking improve net decile spread over momentum-only on the frozen invented panel?",
+  "producer": {
+    "ranking": "multifactor-ranking-1.0.0",
+    "walkForward": "multifactor-walk-forward-1.0.0"
+  },
+  "dataRights": {
+    "scope": "public synthetic",
+    "empiricalGap": "No approved as-published equity fundamentals with original and revised filing release times, effective-dated security and sector membership including delistings, corporate-action/delisting-adjusted forward total returns, and dated spread, commission and borrow data for the same identifiers and windows."
+  },
+  "sourceReference": {
+    "profile": "multifactor-ranking-2026-12-04",
+    "inputsSha256": "55953d3016c33fb91c3de21c1888dc6e43d5c22a0b10f6ca6536eed978ee1a6c",
+    "observedSha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13"
+  },
+  "generator": {
+    "module": "synthetic_multifactor_panel.py",
+    "version": "synthetic-multifactor-panel-1.0.0",
+    "rules": "Frozen source accompanies this registration. Four stable synthetic sectors, persistent issuer signals, unconditioned signed noise, fixed outcome formula and independent stage namespaces. Each window has paired identical factor signals with the same sector, a momentum outlier, a missing quality factor and an entirely missing eligible name. Initial quality revision arrives one day after cutoff and becomes usable next window. No actual securities or filings."
+  },
+  "universeSize": 40,
+  "partitions": {
+    "development": {
+      "seed": 670111,
+      "prefix": "DEV",
+      "windows": [
+        {
+          "id": "2027-01",
+          "cutoff": "2027-01-04",
+          "outcomeStart": "2027-01-05",
+          "outcomeEnd": "2027-01-25",
+          "weightSet": "initial"
+        },
+        {
+          "id": "2027-02",
+          "cutoff": "2027-02-04",
+          "outcomeStart": "2027-02-05",
+          "outcomeEnd": "2027-02-25",
+          "weightSet": "initial"
+        },
+        {
+          "id": "2027-03",
+          "cutoff": "2027-03-04",
+          "outcomeStart": "2027-03-05",
+          "outcomeEnd": "2027-03-25",
+          "weightSet": "initial"
+        },
+        {
+          "id": "2027-04",
+          "cutoff": "2027-04-04",
+          "outcomeStart": "2027-04-05",
+          "outcomeEnd": "2027-04-25",
+          "weightSet": "changed"
+        },
+        {
+          "id": "2027-05",
+          "cutoff": "2027-05-04",
+          "outcomeStart": "2027-05-05",
+          "outcomeEnd": "2027-05-25",
+          "weightSet": "changed"
+        },
+        {
+          "id": "2027-06",
+          "cutoff": "2027-06-04",
+          "outcomeStart": "2027-06-05",
+          "outcomeEnd": "2027-06-25",
+          "weightSet": "changed"
+        }
+      ]
+    },
+    "final": {
+      "seed": 670731,
+      "prefix": "FINAL",
+      "windows": [
+        {
+          "id": "2028-01",
+          "cutoff": "2028-01-04",
+          "outcomeStart": "2028-01-05",
+          "outcomeEnd": "2028-01-25",
+          "weightSet": "initial"
+        },
+        {
+          "id": "2028-02",
+          "cutoff": "2028-02-04",
+          "outcomeStart": "2028-02-05",
+          "outcomeEnd": "2028-02-25",
+          "weightSet": "initial"
+        },
+        {
+          "id": "2028-03",
+          "cutoff": "2028-03-04",
+          "outcomeStart": "2028-03-05",
+          "outcomeEnd": "2028-03-25",
+          "weightSet": "initial"
+        },
+        {
+          "id": "2028-04",
+          "cutoff": "2028-04-04",
+          "outcomeStart": "2028-04-05",
+          "outcomeEnd": "2028-04-25",
+          "weightSet": "initial"
+        },
+        {
+          "id": "2028-05",
+          "cutoff": "2028-05-04",
+          "outcomeStart": "2028-05-05",
+          "outcomeEnd": "2028-05-25",
+          "weightSet": "initial"
+        },
+        {
+          "id": "2028-06",
+          "cutoff": "2028-06-04",
+          "outcomeStart": "2028-06-05",
+          "outcomeEnd": "2028-06-25",
+          "weightSet": "initial"
+        },
+        {
+          "id": "2028-07",
+          "cutoff": "2028-07-04",
+          "outcomeStart": "2028-07-05",
+          "outcomeEnd": "2028-07-25",
+          "weightSet": "changed"
+        },
+        {
+          "id": "2028-08",
+          "cutoff": "2028-08-04",
+          "outcomeStart": "2028-08-05",
+          "outcomeEnd": "2028-08-25",
+          "weightSet": "changed"
+        },
+        {
+          "id": "2028-09",
+          "cutoff": "2028-09-04",
+          "outcomeStart": "2028-09-05",
+          "outcomeEnd": "2028-09-25",
+          "weightSet": "changed"
+        },
+        {
+          "id": "2028-10",
+          "cutoff": "2028-10-04",
+          "outcomeStart": "2028-10-05",
+          "outcomeEnd": "2028-10-25",
+          "weightSet": "changed"
+        },
+        {
+          "id": "2028-11",
+          "cutoff": "2028-11-04",
+          "outcomeStart": "2028-11-05",
+          "outcomeEnd": "2028-11-25",
+          "weightSet": "changed"
+        },
+        {
+          "id": "2028-12",
+          "cutoff": "2028-12-04",
+          "outcomeStart": "2028-12-05",
+          "outcomeEnd": "2028-12-25",
+          "weightSet": "changed"
+        }
+      ]
+    }
+  },
+  "cutoffPolicy": {
+    "publication": "Calendar-day synthetic publication stamps. Inclusive rebalance cutoff. Pick greatest publication date, then period-end date for each eligible security/factor; refuse ambiguous versions. Ignore stale observations, even if newer than older eligible records.",
+    "maxAgeDays": 55,
+    "missingPolicy": "renormalize_available_weights",
+    "minimumFactorCoverage": 2,
+    "outcomes": "All outcomes strictly after cutoff, disjoint between windows; no results feed ranking. No outcome-based selection."
+  },
+  "factorOrder": [
+    "value",
+    "quality",
+    "momentum"
+  ],
+  "direction": {
+    "value": "lower_better",
+    "quality": "higher_better",
+    "momentum": "higher_better"
+  },
+  "weights": {
+    "initial": {
+      "value": "0.45",
+      "quality": "0.35",
+      "momentum": "0.20"
+    },
+    "changed": {
+      "value": "0.20",
+      "quality": "0.25",
+      "momentum": "0.55"
+    },
+    "comparator": {
+      "value": "0",
+      "quality": "0",
+      "momentum": "1"
+    }
+  },
+  "comparison": {
+    "primary": "globalWinsor",
+    "baseline": "momentumOnly",
+    "rule": "Momentum-only uses identical observations, membership, minimum coverage and global 10/90 winsorisation. Momentum is available to every ranked security. No weight fitting or tuning."
+  },
+  "normalizations": {
+    "globalWinsor": {
+      "lower": "0.10",
+      "upper": "0.90",
+      "sectorNeutral": false
+    },
+    "globalRaw": {
+      "lower": "0",
+      "upper": "1",
+      "sectorNeutral": false
+    },
+    "sectorWinsor": {
+      "lower": "0.10",
+      "upper": "0.90",
+      "sectorNeutral": true
+    }
+  },
+  "normalizationRule": "Type-7 winsor limits, followed by population z-score on available observations within the declared group, zero for a constant cross-section. Alternative variants retain primary weights and common eligible population.",
+  "metrics": {
+    "deciles": 10,
+    "costPerReplacedLeg": "0.0020",
+    "netSpread": "Equal-weight top minus bottom total return less 20 bp times the sum of replaced membership fractions across both legs; first window pays full build on both legs. Decile ties use ascending security ID; competition ranks use shared ranks. No exit, finance, borrow, taxes or capacity costs.",
+    "ic": "Spearman across all scored names against forward returns, applying average ranks for tied scores and returns.",
+    "turnover": "New members divided by current leg count; mean turnover omits full build and is reported separately for each leg.",
+    "sector": "Report top share minus eligible ranked-universe share, and maximum absolute active share.",
+    "sensitivity": "Same-window net spread and IC differences, score-rank correlation and top-decile membership overlap for global raw and sector winsor against primary."
+  },
+  "checks": {
+    "sourceAndRanks": "Independently select eligible filings from dated tape; compare every source, exact effective weight, score within 1e-10 and competition rank using a 50-digit Decimal cross-sectional oracle. Remove or mutate all future filings and compare ranks, sources and scores.",
+    "audit": "Use nonoverlapping windows and the same scored security IDs for every method. Verify contribution total and verify that the late filing was excluded initially and used at the next cutoff."
+  },
+  "bootstrap": {
+    "unit": "rebalance_window",
+    "replications": 2000,
+    "seed": 679931,
+    "level": 0.95,
+    "method": "Paired nearest-rank percentiles, fixed window pairs resampled with replacement. Descriptive synthetic uncertainty only."
+  },
+  "criteria": [
+    {
+      "id": "pit-audit-mismatch-count",
+      "metricId": "pit-audit-mismatch-count",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "No independent allocation, source, rank, or future-filing mismatch."
+    },
+    {
+      "id": "scored-window-share",
+      "metricId": "scored-window-share",
+      "unit": "ratio",
+      "operator": "eq",
+      "threshold": 1,
+      "description": "Score every declared window with non-null IC across all methods."
+    },
+    {
+      "id": "net-spread-advantage",
+      "metricId": "net-spread-advantage",
+      "unit": "return_ratio",
+      "operator": "gte",
+      "threshold": 5e-324,
+      "description": "Primary comparison passes when the paired 95% interval lies above zero, fails when at or below zero throughout, and otherwise is inconclusive."
+    }
+  ],
+  "limits": [
+    "Synthetic data only. The invented return mechanism rewards its own latent factors.",
+    "No empirical trading performance or actionable trade recommendation.",
+    "No tuning on final windows. Preserve each attempt with its status.",
+    "No overlapping outcome windows. The percentile interval is exploratory on a small declared sample."
+  ]
+}

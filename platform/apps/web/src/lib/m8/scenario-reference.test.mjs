@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {decodeScenarioRecord,scenarioMoney,referenceChartValues,scenarioDraftErrors,DEFAULT_SCENARIO_DRAFT,decodeStudyComparison} from './scenario-reference.ts';
+import {decodeScenarioRecord,scenarioMoney,referenceChartValues,referenceDistribution,scenarioDraftErrors,DEFAULT_SCENARIO_DRAFT,decodeStudyComparison} from './scenario-reference.ts';
 import {buildScenarioReference} from '../../../scripts/build-scenario-reference.mjs';
 const raw=readFileSync(new URL('../../../../../evaluation/results/eng28/example-output.json',import.meta.url),'utf8');
 const sha=s=>createHash('sha256').update(s).digest('hex');
@@ -68,4 +68,59 @@ test('registered model/baseline comparison keeps unit, method, population and si
  assert.equal(scenarioMoney(BigInt(c.model.q50Minor)-BigInt(c.baseline.q50Minor)),'−53,563.66 USD');
  assert.equal(c.actualMinor,String(source.realised.cumulativeNetMinor));
  for(const change of [x=>x.currency='EUR',x=>x.paths=3,x=>x.model.q05Minor='0',x=>x.horizonMonths=12]){const x=structuredClone(c);change(x);assert.throws(()=>decodeStudyComparison(x));}
+});
+
+
+test("the chart description uses the retained window and exact terminal cash range", () => {
+  assert.deepEqual(referenceDistribution(source), {
+    firstMonth: "2025-07", lastMonth: "2025-12", pathCount: 3,
+    scope: "3 retained synthetic paths · 6 monthly periods · 2025-07 to 2025-12",
+    ending: "In 2025-12, closing cash ranges from 110,015.28 USD to 140,114.31 USD across the retained paths.",
+  });
+});
+
+test("a complete shorter fixture uses its own ending month and describes tied endings", () => {
+  const fixture = structuredClone(source);
+  fixture.input.condition = fixture.input.condition.slice(0, 1);
+  fixture.output.condition = fixture.output.condition.slice(0, 1);
+  fixture.output.horizonMonths = fixture.output.horizonMonths.slice(0, 1);
+  const template = fixture.output.paths[0];
+  fixture.output.paths = fixture.output.paths.map(() => ({
+    receiptsMinor: template.receiptsMinor.slice(0, 1),
+    paymentsMinor: template.paymentsMinor.slice(0, 1),
+    closingCashMinor: template.closingCashMinor.slice(0, 1),
+  }));
+  fixture.output.cumulativeNetMinorQuantiles = { "0.05": "-1405796", "0.5": "-1405796", "0.95": "-1405796" };
+  assert.deepEqual(referenceDistribution(decodeScenarioRecord(JSON.stringify(fixture))), {
+    firstMonth: "2025-07", lastMonth: "2025-07", pathCount: 3,
+    scope: "3 retained synthetic paths · 1 monthly period · 2025-07",
+    ending: "All 3 paths end at 221,874.20 USD.",
+  });
+});
+
+test("missing paths or truncated windows withhold the distribution with a coverage reason", () => {
+  const withoutPaths = structuredClone(source);
+  withoutPaths.output.paths = [];
+  assert.throws(() => decodeScenarioRecord(JSON.stringify(withoutPaths)), /found 0 of 3 declared paths/);
+  const partialWindow = structuredClone(source);
+  partialWindow.output.horizonMonths.pop();
+  assert.throws(() => decodeScenarioRecord(JSON.stringify(partialWindow)), /found 5 reporting months for 6 requested months/);
+  const partialPath = structuredClone(source);
+  partialPath.output.paths[0].closingCashMinor.pop();
+  assert.throws(() => decodeScenarioRecord(JSON.stringify(partialPath)), /every path must cover all 6 reporting months/);
+});
+
+
+test("equal terminal cash can still conceal variation earlier in the retained window", () => {
+  const fixture = structuredClone(source);
+  const ending = fixture.output.paths[0].closingCashMinor.at(-1);
+  for (const path of fixture.output.paths.slice(1)) {
+    const difference = BigInt(ending) - BigInt(path.closingCashMinor.at(-1));
+    if (difference > 0n) path.receiptsMinor[5] = String(BigInt(path.receiptsMinor[5]) + difference);
+    else path.paymentsMinor[5] = String(BigInt(path.paymentsMinor[5]) - difference);
+    path.closingCashMinor[5] = ending;
+  }
+  fixture.output.cumulativeNetMinorQuantiles = { "0.05": "-11175555", "0.5": "-11175555", "0.95": "-11175555" };
+  assert.equal(referenceDistribution(decodeScenarioRecord(JSON.stringify(fixture))).ending,
+    "All 3 paths end at 124,176.61 USD. Closing cash differs earlier in the window.");
 });

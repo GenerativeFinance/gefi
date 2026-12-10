@@ -1,0 +1,38 @@
+{
+  "scope": "shared_declaration_pin_and_import_probe_not_admission",
+  "declaration": {
+    "file": "tm-explainer-claim-review-1.0.0.json",
+    "sha256": "6d7aa9225683924b0b35ed3c7f3affd2e412464c3d038d295efd9318707c44ed",
+    "kind": "model-version-declaration",
+    "experimentId": "GF-M11",
+    "modelDefinitionId": "model-transaction-monitoring-explainer",
+    "version": "tm-explainer-claim-review-1.0.0",
+    "modelVersionId": "tm-explainer-claim-review-1_0_0",
+    "producer": {
+      "module": "gefi_quant.tm_claim_review",
+      "path": "services/quant-engine/gefi_quant/tm_claim_review.py",
+      "pin": "pinned"
+    },
+    "closure": {
+      "complete": true,
+      "missing": [],
+      "extra": []
+    },
+    "relation": "no_registered_experiment",
+    "admittedModelVersionId": null,
+    "revision": null,
+    "verifiedFiles": 7
+  },
+  "capability": "deterministic",
+  "totals": {
+    "declarations": 27,
+    "examples": 7,
+    "admittedVersion": 0,
+    "revisionOfAdmitted": 0,
+    "separateProducer": 0,
+    "noRegisteredExperiment": 27,
+    "externallyPinned": 8,
+    "closureComplete": 5,
+    "closureIncomplete": 14
+  }
+}

@@ -1,0 +1,427 @@
+{
+ "attempt": 1,
+ "bootstrap": {
+  "clusters": 60,
+  "level": 0.95,
+  "method": "Resample held-out request days with replacement; each replication pools the comparable payments of the drawn days and recomputes the mean realised savings. Percentile interval, nearest rank.",
+  "minimumClusters": 20,
+  "replications": 1000,
+  "seed": 14001,
+  "unit": "payment day"
+ },
+ "checks": {
+  "expiryPlantsApplied": 1001,
+  "isolation": [
+   {
+    "behaved": true,
+    "check": "proof_required:recommend_route"
+   },
+   {
+    "behaved": true,
+    "check": "proof_required:evaluate_routes"
+   }
+  ],
+  "replayCasesChecked": 1200
+ },
+ "compute": {
+  "bounds": {
+   "cpuSeconds": 1800,
+   "gpuCount": 0,
+   "memoryBytes": 4294967296,
+   "network": "none",
+   "wallSeconds": 1800
+  },
+  "cpuSeconds": 23.074401568,
+  "maxRssBytes": 251342848,
+  "wallSeconds": 23.313455067999996
+ },
+ "contract": {
+  "criteria": [
+   {
+    "description": "Primary. Passed if the bootstrap interval's lower end is above 0 (threshold is the smallest positive double, so #73 gte passes exactly when lower > 0); failed if its upper end is 0 or below; otherwise inconclusive.",
+    "id": "realised-savings-bps",
+    "metricId": "realised-savings-bps",
+    "operator": "gte",
+    "threshold": 5e-324,
+    "unit": "bps"
+   },
+   {
+    "description": "For every held-out recommended and baseline route, the runner recomputes each leg from the declared input (fee = fixed + ceil(pct x in), net, out = floor(net x effective x 10^digit difference) with effective = rate if baseCurrency = fromCurrency else 1/rate, next in = previous out) and the landed amount; each differing leg or landed amount counts.",
+    "id": "leg-arithmetic-mismatch-count",
+    "metricId": "leg-arithmetic-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "For every held-out recommended route: node and currency chaining, availability, compliance, sanctions, cut-off at hop start, quote quoted on or before the request and unexpired at hop start, liquidity, declared start and arrival times, deadline, ending at the destination, and landed amount equal to the best feasible route's (min_cost ranking). Each failed check counts.",
+    "id": "feasibility-violation-count",
+    "metricId": "feasibility-violation-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "Expired-quote plants (see plants) where the new recommendation uses the planted hop at or after its new expiry.",
+    "id": "expired-quote-leak-count",
+    "metricId": "expired-quote-leak-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "cases"
+   },
+   {
+    "description": "Future-quote plants (see plants) where the recommendation (route id, landed amount, arrival) changes or the planted quote is not reported as withheld.",
+    "id": "future-quote-leak-count",
+    "metricId": "future-quote-leak-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "cases"
+   },
+   {
+    "description": "evaluate_routes on the held-out payments versus the runner: chosen route id, baseline route id, predicted savings in minor units, landed error (predicted - realised) and settlement error minutes; five items per payment.",
+    "id": "replay-mismatch-count",
+    "metricId": "replay-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "Producer calls on held-out payments and plants that raise anything other than NumericalError (declared refusals are counted descriptively).",
+    "id": "unexpected-exception-count",
+    "metricId": "unexpected-exception-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "calls"
+   },
+   {
+    "description": "proof_required on recommend_route and evaluate_routes must return computationStatus blocked with code UNSUPPORTED_CAPABILITY.",
+    "id": "isolation-failure-count",
+    "metricId": "isolation-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "checks"
+   },
+   {
+    "description": "Payment ids, request days and quote ids shared between the training and holdout partitions.",
+    "id": "partition-overlap-count",
+    "metricId": "partition-overlap-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   }
+  ],
+  "criterionOutcomes": {
+   "expired-quote-leak-count": "passed",
+   "feasibility-violation-count": "passed",
+   "future-quote-leak-count": "passed",
+   "isolation-failure-count": "passed",
+   "leg-arithmetic-mismatch-count": "passed",
+   "partition-overlap-count": "passed",
+   "realised-savings-bps": "passed",
+   "replay-mismatch-count": "passed",
+   "unexpected-exception-count": "passed"
+  },
+  "limitations": [
+   "Synthetic world only: provider catalogue, fees, spreads, cut-offs, latencies and frictions are declared parameters; no claim about real corridors, banks or FX providers.",
+   "The realised frictions (undisclosed deductions, failures, requotes, settlement noise) are the generator's; their sizes and which provider types carry them decide how much predicted savings survive execution.",
+   "The baseline is the producer's own cheapest_direct, which only exists when a direct route is feasible; payments without one are reported descriptively, not in the primary metric.",
+   "Savings are measured in bps of the reference landed amount per payment and averaged across currencies; no FX conversion across payments.",
+   "No holiday calendars, weekends or intraday liquidity; selection latency is not measured."
+  ],
+  "metrics": [
+   {
+    "denominator": 1001,
+    "id": "expired-quote-leak-count",
+    "interval": null,
+    "unit": "cases",
+    "value": 0
+   },
+   {
+    "denominator": 1005,
+    "id": "feasibility-violation-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 1200,
+    "id": "future-quote-leak-count",
+    "interval": null,
+    "unit": "cases",
+    "value": 0
+   },
+   {
+    "denominator": 2,
+    "id": "isolation-failure-count",
+    "interval": null,
+    "unit": "checks",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "leg-arithmetic-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "partition-overlap-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 726,
+    "id": "realised-savings-bps",
+    "interval": [
+     77.84772728558568,
+     125.41100141063218
+    ],
+    "unit": "bps",
+    "value": 98.34118835510884
+   },
+   {
+    "denominator": 6000,
+    "id": "replay-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "unexpected-exception-count",
+    "interval": null,
+    "unit": "calls",
+    "value": 0
+   }
+  ],
+  "note": "proof stays not_run: complete-workload proof is unsupported (proof_required returns blocked / UNSUPPORTED_CAPABILITY, criterion isolation-failure-count)",
+  "states": {
+   "computation": "passed",
+   "privacy": "not_run",
+   "proof": "not_run",
+   "review": "unreviewed"
+  }
+ },
+ "datasetSha256": {
+  "holdout": "71f507c3e8ec30c510e38cbf2109d3166bd76654711401b52b8871db708961e1",
+  "training": "b4694e295f12f91380bef2542a0e228b072358eb274568cfe979bf117c6d88f7"
+ },
+ "environment": {
+  "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+ },
+ "experimentId": "GF-M14",
+ "generatorParamsSha256": "7507943a33ea8c7cb86086d939993e162c66623243438244af51e2c39fbcf4f2",
+ "generatorVersion": "synthetic-payment-corridor-dgp-1.0.0",
+ "holdout": {
+  "chosenEvents": {
+   "cutoffWaits": 43,
+   "expiredQuotes": 153,
+   "failures": 52,
+   "hiddenDeductions": 162,
+   "longDelays": 99
+  },
+  "chosenHopCounts": {
+   "1": 233,
+   "2": 762,
+   "3": 10
+  },
+  "chosenLandedErrorBps": {
+   "mean": 24.050673108113912,
+   "meanAbsolute": 25.214603724541576
+  },
+  "chosenSettlement": {
+   "medianLateMinutes": 16,
+   "onOrBeforePredicted": 419,
+   "routes": 1005
+  },
+  "comparable": 726,
+  "differentRoute": {
+   "cases": 493,
+   "meanPredictedSavingsBps": 162.769552246237,
+   "meanRealisedSavingsBps": 144.8188696669554,
+   "realisedWorse": 43
+  },
+  "feasibilityViolations": [],
+  "maxHops": 3,
+  "meanPredictedSavingsBps": 110.53083919751356,
+  "meanRealisedSavingsBps": 98.34118835510884,
+  "numericalErrors": {},
+  "payments": 1200,
+  "realisedSavingsBpsByDestinationCurrency": {
+   "EUR": {
+    "comparable": 72,
+    "mean": 152.72993734372793
+   },
+   "GBP": {
+    "comparable": 110,
+    "mean": 58.10975561002543
+   },
+   "INR": {
+    "comparable": 157,
+    "mean": 99.3721357795088
+   },
+   "JPY": {
+    "comparable": 119,
+    "mean": 108.76977150287148
+   },
+   "MXN": {
+    "comparable": 171,
+    "mean": 105.29978388520219
+   },
+   "USD": {
+    "comparable": 97,
+    "mean": 76.86374195220262
+   }
+  },
+  "rejectionReasons": {
+   "expired_quote": 7084,
+   "fees_exceed_amount": 1,
+   "hop_unavailable": 734,
+   "ineligible_compliance": 180,
+   "ineligible_sanctions": 193,
+   "insufficient_liquidity": 115,
+   "missed_cutoff": 3126,
+   "misses_deadline": 42,
+   "quote_withheld_after_request": 286
+  },
+  "results": {
+   "no_feasible_route": 195,
+   "route_recommended": 1005
+  },
+  "routedWithoutBaseline": 279,
+  "sameRouteAsBaseline": 233,
+  "searchNotExhaustive": 0,
+  "unexpected": [],
+  "withBaseline": 726,
+  "withheldQuotes": 1257
+ },
+ "metrics": {
+  "expired-quote-leak-count": {
+   "denominator": 1001,
+   "interval": null,
+   "unit": "cases",
+   "value": 0
+  },
+  "feasibility-violation-count": {
+   "denominator": 1005,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "future-quote-leak-count": {
+   "denominator": 1200,
+   "interval": null,
+   "unit": "cases",
+   "value": 0
+  },
+  "isolation-failure-count": {
+   "denominator": 2,
+   "interval": null,
+   "unit": "checks",
+   "value": 0
+  },
+  "leg-arithmetic-mismatch-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "partition-overlap-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "realised-savings-bps": {
+   "denominator": 726,
+   "interval": {
+    "lower": 77.84772728558568,
+    "upper": 125.41100141063218
+   },
+   "unit": "bps",
+   "value": 98.34118835510884
+  },
+  "replay-mismatch-count": {
+   "denominator": 6000,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "unexpected-exception-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "calls",
+   "value": 0
+  }
+ },
+ "notComputed": {
+  "realPayments": "no payment is initiated; execution is the synthetic world's",
+  "selectionLatency": "not measured; the producer reports not_measured"
+ },
+ "population": {
+  "holdout": {
+   "byDestinationCurrency": {
+    "EUR": 144,
+    "GBP": 155,
+    "INR": 258,
+    "JPY": 223,
+    "MXN": 270,
+    "USD": 150
+   },
+   "hops": 65987,
+   "payments": 1200,
+   "withDeadline": 380
+  },
+  "training": {
+   "byDestinationCurrency": {
+    "EUR": 149,
+    "GBP": 171,
+    "INR": 243,
+    "JPY": 242,
+    "MXN": 226,
+    "USD": 169
+   },
+   "hops": 65978,
+   "payments": 1200,
+   "withDeadline": 363
+  }
+ },
+ "producerSha256": {
+  "gefi_quant.payment_router": "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19"
+ },
+ "producerVersions": {
+  "gefi_quant.payment_router": "payment-router-1.0.0"
+ },
+ "protocolCommit": "aebc3fafe5f6686fcfd977e4d5c8499f4306ae25",
+ "protocolId": "gfm14-payment-routing",
+ "protocolSha256": "875b4caa0bf4fa3a0dd94de4ccf496383c0c26a2d903a5fe7e18a7bd887c4f49",
+ "protocolVersion": "v1",
+ "seed": 14,
+ "selection": {
+  "chosenMaxHops": 3,
+  "grid": [
+   {
+    "comparable": 735,
+    "errors": {},
+    "maxHops": 2,
+    "meanRealisedSavingsBps": 104.11081442362541,
+    "unexpected": 0
+   },
+   {
+    "comparable": 735,
+    "errors": {},
+    "maxHops": 3,
+    "meanRealisedSavingsBps": 104.11906149931066,
+    "unexpected": 0
+   }
+  ],
+  "rule": "For each maxHops in the grid, run recommend_route on every training payment, execute the recommended and baseline routes, and take the mean realised savings in bps over comparable training payments. Choose the highest mean; an exact tie keeps the smaller maxHops. Nothing is chosen on the holdout."
+ },
+ "sourceRevision": "2be1c69c5eb4a53d2f24939b81bcda5edd427fa5",
+ "sourceTreeSha256": "88c4795719d4df27e571b5cb271bb6d9a0d2b0d856b193e263b21a5a39c59a6b",
+ "stage": "final",
+ "treeDirty": false
+}

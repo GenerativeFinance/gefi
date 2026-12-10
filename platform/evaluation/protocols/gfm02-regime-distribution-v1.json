@@ -1,0 +1,80 @@
+{
+  "experimentId": "GF-M02-RD",
+  "version": "v1",
+  "modelDefinitionId": "model-portfolio-optimiser",
+  "issue": 115,
+  "registeredAt": "2026-12-07",
+  "registeredBy": "S02",
+  "declaredBeforeExecution": true,
+  "data": {
+    "train": {
+      "size": 120,
+      "seed": 11510,
+      "firstMonth": 0
+    },
+    "development": {
+      "size": 40,
+      "seed": 11520,
+      "firstMonth": 130
+    },
+    "final": {
+      "size": 80,
+      "seed": 11530,
+      "firstMonth": 180
+    }
+  },
+  "scenario": {
+    "description": "Alternating known calm and stressed regimes. Independent integer asset noise uniform in [-60,60] bp. Calm shared factor uniform [-120,160] bp. Stressed shared factor equals -900 plus uniform [-100,100] bp with probability one in three, and otherwise uniform [-150,200] bp. Asset B receives one half of the shared factor rounded down plus separate noise. All randomness is Python MT19937.",
+    "draws": 96,
+    "seed": 11540,
+    "bootstrapSeed": 11550,
+    "bootstrapReplications": 1000,
+    "lossThresholdBp": -400
+  },
+  "portfolio": {
+    "covariance": [
+      [
+        "0.04",
+        "0"
+      ],
+      [
+        "0",
+        "0.09"
+      ]
+    ],
+    "upperBound": "0.6",
+    "capitalMinor": "10000",
+    "currency": "USD",
+    "minorDigits": 2
+  },
+  "criteria": [
+    {
+      "id": "financial-constraint-violations",
+      "metricId": "financial-constraint-violations",
+      "unit": "violations",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Budget, long-only cap and gross return floor all hold over paired distributions."
+    },
+    {
+      "id": "crps-conditional-minus-pooled",
+      "metricId": "crps-conditional-minus-pooled",
+      "unit": "basis points",
+      "operator": "lt",
+      "threshold": 0,
+      "description": "Paired percentile 95% bootstrap upper bound is below zero on held-out scenarios."
+    },
+    {
+      "id": "breach-brier-conditional-minus-pooled",
+      "metricId": "breach-brier-conditional-minus-pooled",
+      "unit": "score",
+      "operator": "lte",
+      "threshold": 0,
+      "description": "Brier score for return below -400 bp is no worse than pooled joint sampling."
+    }
+  ],
+  "limitations": [
+    "Synthetic method discrimination with supplied covariance, a known scenario label and fixed positions. The study measures distributions at fixed weights and does not make an allocation-performance claim.",
+    "No taxes, fees, trading or real returns."
+  ]
+}

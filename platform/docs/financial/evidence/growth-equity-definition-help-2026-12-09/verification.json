@@ -1,0 +1,108 @@
+{
+  "issue": 142,
+  "sourceRevision": "19207451fc4788ce1492946636fc666382e3f516",
+  "baseMain": "8ff9ab76ee1520882232de18c9179b89ba06f41b",
+  "branch": "codex/s08/142-definition-help",
+  "route": "/models/growth-equity-model",
+  "scope": "definition_and_help_only",
+  "sourceReport": {
+    "revision": "f5d37c71b86051d3e88bd628cb90dc1afba2a066",
+    "implementationRevision": "7cb87dcf1973ba1efb004b94fd639111218b8111",
+    "path": "platform/evaluation/results/growth-equity-result-validation/observed-7cb87dcf.json",
+    "sha256": "b8e4376b9b493ebf65e3ae6fdbe4a738d772df87b6b3be2c36d39816afa7e31c",
+    "scope": "public_authored_synthetic_numerical_conformance",
+    "admissionStatus": "not_admitted",
+    "experimentStatus": "not_run"
+  },
+  "workspaceCandidate": {
+    "pr": 893,
+    "head": "84476627446ff778e4551b7edd3946fd2d5699b6",
+    "changed": false
+  },
+  "node": "24.22.3",
+  "python": "Python 3.12.16",
+  "next": "15.5.29",
+  "checks": [
+    {
+      "command": "npm test",
+      "cwd": "platform/apps/web",
+      "passed": 467,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/growth-equity-definition-help.test.mjs",
+      "cwd": "platform/apps/web",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine python -B -m unittest discover -s platform/services/quant-engine/tests -p 'test_growth_equity*.py' -q",
+      "cwd": ".",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "npm run typecheck",
+      "cwd": "platform/apps/web",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run lint",
+      "cwd": "platform/apps/web",
+      "exitCode": 0,
+      "warnings": [
+        "Existing unused dashes variable in scripts/state-contrast-browser-check.mjs:109"
+      ]
+    },
+    {
+      "command": "npm run build",
+      "cwd": "platform/apps/web",
+      "exitCode": 0
+    }
+  ],
+  "browser": {
+    "engine": "supported ChatGPT in-app browser; exact version not exposed",
+    "mode": "production Next localhost:4416 GEFI_MODE=demo",
+    "widths": [
+      1440,
+      1024,
+      390
+    ],
+    "status": "passed",
+    "pageOverflow": false,
+    "capturedErrors": 0,
+    "checks": [
+      "funding and preference values",
+      "source hrefs",
+      "available reference/unavailable execution/unmeasured predictive labels",
+      "keyboard focus/disclosure",
+      "reload and catalogue/Back restoration",
+      "expanded digest layout",
+      "help absent on another model definition"
+    ]
+  },
+  "remoteEvidenceAnchors": [
+    {
+      "line": 368,
+      "case": "primary-only"
+    },
+    {
+      "line": 526,
+      "case": "secondary-only"
+    },
+    {
+      "line": 845,
+      "case": "primary-below-breakpoint"
+    }
+  ],
+  "logNormalization": "Only worktree absolute prefix replaced with <worktree>.",
+  "notMeasured": [
+    "No new quantitative study or holdout scoring",
+    "No admitted project result or authorized model execution",
+    "No workspace scenario comparison or exit-waterfall changes",
+    "No deployed browser acceptance"
+  ]
+}

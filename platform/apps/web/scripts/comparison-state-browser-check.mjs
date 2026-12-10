@@ -14,7 +14,8 @@ const browser = await chromium.launch({
 });
 const results = [];
 const errors = [];
-const amount = (text) => Number(text.replace(/[^0-9-]/g, ""));
+// Amounts are written with a true minus sign (U+2212), never a hyphen (#96).
+const amount = (text) => Number(text.replace(/\u2212/g, "-").replace(/[^0-9-]/g, ""));
 async function readDelta(page) {
   const { run, compare } = query(page);
   if (run && compare)
@@ -27,7 +28,7 @@ async function readDelta(page) {
     );
   const text = await page.getByTestId("comparison-delta").first().innerText();
   const match =
-    /Base (\S+) closes Dec 2028 at USD (-?[\d,]+); comparison (\S+) closes at USD (-?[\d,]+)\. Signed difference \(base minus comparison\): USD ([+-]?[\d,]+)/.exec(
+    /Base (\S+) closes Dec 2028 at USD (−?[\d,]+); comparison (\S+) closes at USD (−?[\d,]+)\. Signed difference \(base minus comparison\): USD ([+−]?[\d,]+)/.exec(
       text.replace(/\s+/g, " "),
     );
   assert.ok(match, `unexpected comparison text: ${text}`);
@@ -41,7 +42,7 @@ async function readDelta(page) {
   };
   // Each figure is rounded to whole USD independently, so allow one dollar of rounding.
   assert.ok(Math.abs(amount(signed) - (delta.baseClosing - delta.compareClosing)) <= 1, "signed delta is base minus comparison");
-  if (delta.baseClosing !== delta.compareClosing) assert.match(signed, /^[+-]/);
+  if (delta.baseClosing !== delta.compareClosing) assert.match(signed, /^[+−]/);
   return delta;
 }
 function query(page) {
@@ -77,7 +78,7 @@ try {
     const swapped = await readDelta(page);
     assert.deepEqual([swapped.baseId, swapped.compareId], ["RUN-2292", "RUN-2291"]);
     assert.equal(amount(swapped.signed), -amount(forward.signed));
-    assert.match(swapped.signed, /^-/);
+    assert.match(swapped.signed, /^−/);
     actions.push(`swapped with keyboard: ${swapped.signed}`);
 
     // 3. Back / Forward restore each pair and sign.

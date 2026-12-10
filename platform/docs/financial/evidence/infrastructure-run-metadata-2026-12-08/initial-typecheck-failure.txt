@@ -1,0 +1,10 @@
+
+> @gefi/api@0.1.0 typecheck /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-155-lifecycle-obligations-20261208/platform/apps/api
+> tsc --noEmit
+
+src/model-results/infrastructure-run-metadata.ts(75,58): error TS18048: 'attempt' is possibly 'undefined'.
+src/model-results/infrastructure-run-metadata.ts(80,58): error TS18048: 'attempt' is possibly 'undefined'.
+src/model-results/infrastructure-run-metadata.ts(100,133): error TS18048: 'attempt' is possibly 'undefined'.
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-155-lifecycle-obligations-20261208/platform/apps/api:
+ ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL  @gefi/api@0.1.0 typecheck: `tsc --noEmit`
+Exit status 2

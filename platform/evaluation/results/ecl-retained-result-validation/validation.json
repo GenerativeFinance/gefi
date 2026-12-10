@@ -1,0 +1,82 @@
+{
+  "scope": "public_synthetic_numerical_validation_not_activation_or_policy_approval",
+  "sourceRevision": "9a76f1264bb2259d9e548ee344c8cb23c1143fad",
+  "baseRevision": "1d4b76c59b4241df1cd1d60994b0a3b76cd323c1",
+  "recordedAt": "2026-12-07T22:22:42.289358+00:00",
+  "checks": [
+    {
+      "cwd": "platform/apps/api",
+      "command": "TEST_ECL_PYTHON=/private/tmp/s03-phaseb-python/bin/python TEST_ECL_EVIDENCE_DIR=<new absolute directory> node_modules/.bin/vitest run src/model-results/ecl-readback.test.ts --reporter=verbose",
+      "exitCode": 0,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "log": "focused-typescript.log"
+    },
+    {
+      "cwd": ".",
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation:platform/evaluation/tests /private/tmp/s03-phaseb-python/bin/python -m unittest test_ecl_declaration test_ecl test_gfm_s03_banking -v",
+      "exitCode": 0,
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "log": "python-model-validation.log"
+    },
+    {
+      "cwd": "platform/apps/api",
+      "command": "node_modules/.bin/tsc --noEmit",
+      "exitCode": 0,
+      "log": "typecheck.log"
+    },
+    {
+      "cwd": "platform/apps/api",
+      "command": "TEST_ECL_PYTHON=/private/tmp/s03-phaseb-python/bin/python node_modules/.bin/vitest run",
+      "exitCode": 0,
+      "passed": 148,
+      "failed": 0,
+      "skipped": 1,
+      "skipReason": "Existing optional verifier integration case: TEST_ZK_VERIFIER_URL is not configured; no verifier work is part of this slice.",
+      "log": "api-suite.log"
+    }
+  ],
+  "logs": {
+    "typecheck.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "python-model-validation.log": {
+      "sha256": "a4a6cdbba8b6bbee436819d05f53302c4691222077c2184cd00cb997eed32c01",
+      "bytes": 3337
+    },
+    "api-suite.log": {
+      "sha256": "205ca168a966f1a5b935e5dd83907b9a961caabe661bce67a5cc619dfb35ea40",
+      "bytes": 324
+    },
+    "focused-typescript.log": {
+      "sha256": "cf7bb2ca1024ca631f0ad03b597b10269ae6a73153de6573e961d5f22484c20d",
+      "bytes": 1833
+    }
+  },
+  "retainedReadbacks": 8,
+  "referenceTolerances": {
+    "frozenOutputs": "exact JSON structural equality",
+    "monetaryAndBridge": "exact integers, zero tolerance",
+    "horizonsAndStages": "exact identity"
+  },
+  "registeredStudy": {
+    "status": "passed",
+    "population": {
+      "study": "ecl-2026-12-04",
+      "inputSha256": "52d5aa18e15df116e914263c61a8e5e495edadc60db89ec7c92bad18e6048939",
+      "referenceCases": 8,
+      "modelExecutions": 25
+    },
+    "meaning": "Read-only replay of original synthetic protocol; no tuning, holdout reuse or changed historical admission."
+  },
+  "dependency": "S01 approved ECL dispatch/current project activation/retained output receipt binding; reviewed framework-specific policy and permitted realized-loss data for accounting/empirical acceptance.",
+  "developmentCorrections": [
+    "Corrected a unittest module-path invocation that collided with the stdlib platform module.",
+    "Unsafe numeric money is rejected by the shared canonical serializer before reader validation; its test now asserts that earlier refusal.",
+    "The manifest-patch fixture now computes the shared configuration digest from the patched parameters so model-specific rejection checks are reached."
+  ]
+}

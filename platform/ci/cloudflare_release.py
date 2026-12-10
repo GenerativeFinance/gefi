@@ -1,0 +1,223 @@
+"""Exact-artifact checks for Cloudflare Worker releases (#93, 9 December scope extension, steps 1-3).
+
+Offline and stdlib only: every function works on bytes, files and values it is given. Fetching check runs,
+uploading bundles or calling wrangler belongs to the workflow that uses this module.
+
+- `manifest`: write `release-manifest.json` for bundles `verify` built: source SHA, run id and attempt, the
+  environment, wrangler's version, and per component the Worker name and the SHA-256 of its bundle and resolved
+  configuration, plus the digest of each D1 database's migration list. `manifest_digest` covers all of it.
+- `verify`: before any wrangler call, the manifest must be intact and every bundle and configuration on disk
+  must be the bytes it records (`manifest_digest_mismatch` otherwise); given an expected source SHA or run id,
+  the manifest must name them (`manifest_identity_mismatch`).
+- `candidate`: only `refs/heads/main`, a SHA on main, `Platform / Required` and `verify` both a single
+  completed success on that SHA; prod also needs a staging success with the same manifest digest.
+- `readback`: each component's `/health` must say `ok: true` and name this manifest's source SHA and digest;
+  `ok: true` from another version is `version_mismatch`.
+
+Each refusal is a stable code. Exit status 0 means accepted, 1 refused, 2 unusable input.
+"""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+
+SCHEMA = "gefi.cloudflare-release-manifest/v1"
+REQUIRED = "Platform / Required"
+VERIFY = "Typecheck + test"
+MAIN = "refs/heads/main"
+ENVIRONMENTS = ("staging", "prod")
+# Deploy order is the workflow's: auth, compliance, regional api siblings (prod only), then the edge api.
+COMPONENTS = {"staging": ("auth", "compliance", "api"), "prod": ("auth", "compliance", "api-eu", "api-us", "api")}
+_SHA = re.compile(r"^[0-9a-f]{40}$")
+_DIGEST = re.compile(r"^[0-9a-f]{64}$")
+
+
+class Refused(Exception):
+    def __init__(self, code, detail):
+        super().__init__(f"{code}: {detail}")
+        self.code, self.detail = code, detail
+
+
+def sha256(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def tree_digest(root):
+    """Digest of a bundle directory: every regular file's relative path and SHA-256, in path order."""
+    root = Path(root)
+    if not root.is_dir():
+        raise Refused("bundle_missing", f"{root} is not a directory")
+    entries = []
+    for path in sorted(p for p in root.rglob("*") if p.is_file() or p.is_symlink()):
+        if path.is_symlink():
+            raise Refused("bundle_invalid", f"{path} is a symbolic link")
+        entries.append(f"{path.relative_to(root).as_posix()}\0{sha256(path.read_bytes())}\n")
+    if not entries:
+        raise Refused("bundle_missing", f"{root} is empty")
+    return sha256("".join(entries).encode())
+
+
+def migration_digest(directory):
+    """Digest of a D1 migration list: the ordered `*.sql` names and their bytes."""
+    files = sorted(Path(directory).glob("*.sql"))
+    if not files:
+        raise Refused("migrations_missing", f"no *.sql in {directory}")
+    return sha256("".join(f"{path.name}\0{sha256(path.read_bytes())}\n" for path in files).encode())
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+def body_digest(manifest):
+    return sha256(canonical({key: value for key, value in manifest.items() if key != "manifest_digest"}))
+
+
+def build_manifest(*, source_sha, run_id, run_attempt, environment, wrangler, components, databases):
+    """`components`: [{component, worker, bundle, config}] (paths); `databases`: {name: migrations directory}."""
+    if not _SHA.match(source_sha or ""):
+        raise Refused("candidate_sha_invalid", f"{source_sha!r} is not a full commit SHA")
+    if environment not in ENVIRONMENTS:
+        raise Refused("environment_invalid", f"{environment!r} is not one of {ENVIRONMENTS}")
+    names = [item["component"] for item in components]
+    if tuple(names) != COMPONENTS[environment]:
+        raise Refused("components_invalid", f"{environment} deploys {COMPONENTS[environment]}, got {tuple(names)}")
+    manifest = {
+        "schema": SCHEMA, "source_sha": source_sha, "run_id": str(run_id), "run_attempt": int(run_attempt),
+        "environment": environment, "wrangler": wrangler,
+        "components": [{"component": item["component"], "worker": item["worker"], "bundle_sha256": tree_digest(item["bundle"]),
+                        "config_sha256": sha256(Path(item["config"]).read_bytes())} for item in components],
+        "d1_migrations": {name: migration_digest(path) for name, path in sorted(databases.items())},
+    }
+    manifest["manifest_digest"] = body_digest(manifest)
+    return manifest
+
+
+def verify(manifest, components, *, source_sha=None, run_id=None):
+    """The manifest is intact, names the expected source and run, and every component's bytes on disk are the ones it records."""
+    if not isinstance(manifest, dict) or manifest.get("schema") != SCHEMA:
+        raise Refused("manifest_invalid", "not a release manifest")
+    if not _DIGEST.match(str(manifest.get("manifest_digest"))) or body_digest(manifest) != manifest["manifest_digest"]:
+        raise Refused("manifest_digest_mismatch", "the manifest was changed after it was written")
+    for field, expected in (("source_sha", source_sha), ("run_id", run_id)):
+        if expected is not None and manifest.get(field) != str(expected):
+            raise Refused("manifest_identity_mismatch", f"the manifest names {field} {manifest.get(field)!r}, expected {str(expected)!r}")
+    recorded = {item["component"]: item for item in manifest["components"]}
+    if set(components) != set(recorded):
+        raise Refused("manifest_digest_mismatch", f"components on disk {sorted(components)} differ from the manifest {sorted(recorded)}")
+    for name, paths in components.items():
+        if tree_digest(paths["bundle"]) != recorded[name]["bundle_sha256"]:
+            raise Refused("manifest_digest_mismatch", f"{name} bundle bytes differ from the manifest")
+        if sha256(Path(paths["config"]).read_bytes()) != recorded[name]["config_sha256"]:
+            raise Refused("manifest_digest_mismatch", f"{name} configuration differs from the manifest")
+    return manifest["manifest_digest"]
+
+
+def _single_success(check_runs, name, sha):
+    matching = [run for run in check_runs if run.get("name") == name and run.get("head_sha") == sha
+                and run.get("app_slug") == "github-actions"]
+    return len(matching) == 1 and matching[0].get("status") == "completed" and matching[0].get("conclusion") == "success"
+
+
+def candidate(*, ref, sha, on_main, check_runs, environment, manifest_digest=None, staged=()):
+    """Refuse a deploy candidate unless it is main's, green under Required and verify, and (prod) staged."""
+    if environment not in ENVIRONMENTS:
+        raise Refused("environment_invalid", f"{environment!r} is not one of {ENVIRONMENTS}")
+    if ref != MAIN:
+        raise Refused("candidate_ref_not_main", f"{ref} is not {MAIN}")
+    if not _SHA.match(sha or "") or on_main is not True:
+        raise Refused("candidate_not_on_main", f"{sha} is not a commit on main")
+    if not _single_success(check_runs, REQUIRED, sha):
+        raise Refused("candidate_required_not_success", f"{REQUIRED} is not one completed success on {sha}")
+    if not _single_success(check_runs, VERIFY, sha):
+        raise Refused("candidate_verify_not_success", f"{VERIFY} is not one completed success on {sha}")
+    if environment == "prod":
+        if not _DIGEST.match(str(manifest_digest)):
+            raise Refused("manifest_not_staged", "prod needs the manifest digest that staging deployed")
+        if not any(item.get("environment") == "staging" and item.get("manifest_digest") == manifest_digest
+                   and item.get("outcome") == "success" for item in staged):
+            raise Refused("manifest_not_staged", f"no staging success for manifest {manifest_digest}")
+    return {"status": "accepted", "ref": ref, "sha": sha, "environment": environment, "manifest_digest": manifest_digest}
+
+
+def readback(manifest, health):
+    """`health`: {component: parsed /health body or None}. Returns one line per component on success."""
+    lines = []
+    for item in manifest["components"]:
+        name = item["component"]
+        body = health.get(name)
+        if not isinstance(body, dict):
+            raise Refused("readback_missing", f"no /health body for {name}")
+        if body.get("ok") is not True:
+            raise Refused("readback_not_ok", f"{name} /health is not ok:true")
+        release = body.get("release") if isinstance(body.get("release"), dict) else {}
+        if release.get("source_sha") != manifest["source_sha"] or release.get("manifest_digest") != manifest["manifest_digest"]:
+            raise Refused("version_mismatch", f"{name} answers ok:true for {release.get('source_sha')!r}/{release.get('manifest_digest')!r}, "
+                                              f"not {manifest['source_sha']}/{manifest['manifest_digest']}")
+        lines.append(f"readback {item['worker']} version={manifest['source_sha']} match")
+    return lines
+
+
+def _components(values):
+    found = {}
+    for value in values:
+        try:
+            name, worker, bundle, config = value.split("=", 1)[0], *value.split("=", 1)[1].split(",")
+        except ValueError:
+            raise SystemExit(f"--component needs NAME=WORKER,BUNDLE_DIR,CONFIG, got {value!r}")
+        found[name] = {"component": name, "worker": worker, "bundle": bundle, "config": config}
+    return found
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    make = commands.add_parser("manifest")
+    make.add_argument("--source-sha", required=True)
+    make.add_argument("--run-id", required=True)
+    make.add_argument("--run-attempt", required=True, type=int)
+    make.add_argument("--environment", required=True)
+    make.add_argument("--wrangler", required=True)
+    make.add_argument("--component", action="append", default=[], help="NAME=WORKER,BUNDLE_DIR,CONFIG, in deploy order")
+    make.add_argument("--database", action="append", default=[], help="NAME=MIGRATIONS_DIR")
+    make.add_argument("--output", required=True)
+    check = commands.add_parser("verify")
+    check.add_argument("--manifest", required=True)
+    check.add_argument("--component", action="append", default=[])
+    check.add_argument("--source-sha", help="refuse unless the manifest names this source SHA")
+    check.add_argument("--run-id", help="refuse unless the manifest names this run id")
+    gate = commands.add_parser("candidate")
+    gate.add_argument("--input", required=True, help="JSON: ref, sha, on_main, check_runs, environment, manifest_digest, staged")
+    back = commands.add_parser("readback")
+    back.add_argument("--manifest", required=True)
+    back.add_argument("--health", required=True, help="JSON: {component: /health body}")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "manifest":
+            databases = dict(value.split("=", 1) for value in args.database)
+            manifest = build_manifest(source_sha=args.source_sha, run_id=args.run_id, run_attempt=args.run_attempt, environment=args.environment,
+                                      wrangler=args.wrangler, components=list(_components(args.component).values()), databases=databases)
+            Path(args.output).write_text(json.dumps(manifest, indent=2) + "\n")
+            print(json.dumps({"status": "written", "manifest_digest": manifest["manifest_digest"]}))
+        elif args.command == "verify":
+            digest = verify(json.loads(Path(args.manifest).read_text()), _components(args.component),
+                            source_sha=args.source_sha, run_id=args.run_id)
+            print(json.dumps({"status": "verified", "manifest_digest": digest}))
+        elif args.command == "candidate":
+            print(json.dumps(candidate(**json.loads(Path(args.input).read_text()))))
+        else:
+            for line in readback(json.loads(Path(args.manifest).read_text()), json.loads(Path(args.health).read_text())):
+                print(line)
+    except Refused as refusal:
+        print(json.dumps({"status": "refused", "code": refusal.code, "detail": refusal.detail}))
+        return 1
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        print(json.dumps({"status": "unusable", "detail": f"{type(error).__name__}: {error}"}))
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

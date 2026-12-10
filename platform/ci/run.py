@@ -9,12 +9,15 @@ import os
 from pathlib import Path
 import platform
 import re
+import shlex
 import subprocess
 import sys
 import tempfile
 import socket
 import time
 import urllib.request
+
+import failures
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "ci-results"
@@ -34,6 +37,7 @@ POSTGRES_FIXTURES = {
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
+        "postgres-migration-order": "tests/migration-order.test.ts",
         "postgres-restore": "src/restore.test.ts",
     },
     "test-genuine-verifier-live.sh": {
@@ -42,11 +46,20 @@ POSTGRES_FIXTURES = {
     "test-privacy-ledger.sh": {
         "postgres-privacy": "tests/privacy-ledger.test.ts",
     },
+    "test-privacy-mechanism.sh": {
+        "postgres-privacy-mechanism": "tests/privacy-mechanism-ledger.test.ts",
+    },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
     },
     "test-cash-runs.sh": {
         "postgres-cash": "tests/cash-runs.test.ts",
+    },
+    "test-runway-runs.sh": {
+        "postgres-runway": "tests/runway-runs.test.ts",
+    },
+    "test-portfolio-runs.sh": {
+        "postgres-portfolio": "tests/portfolio-runs.test.ts",
     },
     "test-dataset-rights.sh": {
         "postgres-datasets": "tests/dataset-rights.test.ts",
@@ -57,12 +70,17 @@ POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for nam
 POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
-    "postgres-cash", "postgres-generated-snapshots",
+    "postgres-cash", "postgres-runway", "postgres-generated-snapshots",
+}
+# #64: phases a script runs between seeding and restore, each reported to "<check>-<phase>.json". Every phase reports
+# the same test inventory, so a phase that was skipped, or never wrote its report, leaves the check unpassed.
+POSTGRES_EXTRA_PHASES = {
+    "postgres-privacy": ("restart",),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
-                           "gfm-replay", "gfm-admission-bundle")
+                           "gfm-replay", "gfm-admission-bundle", "gfm-research-handoff")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 CONTRIBUTION_ASSURANCE = {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}
 
@@ -115,6 +133,28 @@ def named_gate_passed(raw, suite):
     return bool(matches) and all(r.get("assertionResults") and all(a.get("status") == "passed" for a in r["assertionResults"]) for r in matches)
 
 
+def web_test_command(web=None):
+    """The web package's own `test` script, run with a TAP reporter: the hosted count covers every file it tests.
+
+    Globs are expanded here, without a shell. A script of another shape, or a glob matching no file, fails closed.
+    """
+    web = web or ROOT / "apps/web"
+    script = json.loads((web / "package.json").read_text())["scripts"]["test"]
+    tokens = shlex.split(script)
+    if tokens[:1] != ["node"] or tokens.count("--test") != 1 or any(set(t) & set("|&;<>`$") for t in tokens):
+        raise ValueError(f"web_test_script_unrecognised:{script}")
+    at = tokens.index("--test")
+    files = []
+    for pattern in tokens[at + 1:]:
+        if pattern.startswith("-"):
+            raise ValueError(f"web_test_script_unrecognised:{script}")
+        matched = sorted(str(path.relative_to(web)) for path in web.glob(pattern))
+        if not matched:
+            raise ValueError(f"web_test_glob_empty:{pattern}")
+        files += matched
+    return [*tokens[:at + 1], "--test-reporter=tap", *files], files
+
+
 def node_test_counts(output, suite_path):
     """Require one complete Node TAP summary; truncated output fails closed."""
     # Node reports an empty test file itself as one passing test. Require a
@@ -151,18 +191,58 @@ def identity():
             "source_sha256": digest.hexdigest(), "runtimes": versions}
 
 
+# Check reasons that mean the evidence was never produced, as opposed to a test or command that ran and failed (#967).
+ABSENT_REASONS = ("not_run", "not_run_after:", "preflight_failed:", "tool_missing")
+
+
+def default_reason(check):
+    """A reason for a non-passed check that did not state one: never blank, never a fixed sentence."""
+    if check["status"] == "blocked":
+        return "tool_missing" if check.get("exit_code") == 127 else "not_run"
+    code = check.get("exit_code")
+    if type(code) is int and code != 0:
+        return f"exit_code:{code}"
+    if check.get("counts") is not None and not valid_counts(check["counts"]):
+        return "counts_invalid"
+    return f"status:{check['status']}"
+
+
+def explain(check, detail=None, prefix="test_failed"):
+    """Attach the first failure and a reason to a check that did not pass; a passed check is returned unchanged."""
+    if check["status"] == "passed":
+        return check
+    if detail and "failure" not in check:
+        check["failure"] = detail
+    if "reason" not in check:
+        if detail and (detail.get("test_id") or "").startswith("TS") and detail.get("file"):
+            check["reason"] = f"compile_error:{detail['message']}"
+        elif detail and (detail.get("test_id") or detail.get("message")):
+            check["reason"] = failures.clip(f"{prefix}:{detail.get('test_id') or '-'}: {detail.get('message') or ''}".rstrip(": "))
+        elif check.get("exit_code") == 0 and check.get("counts") is not None and not valid_counts(check["counts"]):
+            check["reason"] = "counts_invalid"
+    return check
+
+
 def write_report(lane, checks):
     RESULTS.mkdir(exist_ok=True)
+    for check in checks:
+        if check["status"] != "passed" and not check.get("reason"):
+            check["reason"] = default_reason(check)
     report = {"lane": lane, **identity(), "checks": checks,
               "status": "passed" if checks and all(c["status"] == "passed" for c in checks) else "failed"}
+    first = next((check for check in checks if check["status"] != "passed"), None)
+    if first is not None:
+        report["first_failure"] = failures.record(lane, first, report)
+        failures.write(RESULTS / "first-failure.json", report["first_failure"])
     (RESULTS / f"{lane}.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps({"lane": lane, "status": report["status"], "checks": checks}, indent=2))
     return 0 if report["status"] == "passed" else 1
 
 
 def command_check(name, command, cwd=ROOT):
-    code, _ = execute(command, cwd)
-    return {"name": name, "status": "blocked" if code == 127 else ("passed" if code == 0 else "failed"), "exit_code": code, "counts": None}
+    code, output = execute(command, cwd)
+    check = {"name": name, "status": "blocked" if code == 127 else ("passed" if code == 0 else "failed"), "exit_code": code, "counts": None}
+    return explain(check, failures.from_output(output, cwd if cwd != ROOT else None), prefix="command_failed")
 
 
 def vitest_report(path):
@@ -212,16 +292,35 @@ def postgres_checks():
     with tempfile.TemporaryDirectory(prefix="gefi-postgres-") as directory:
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         env.setdefault("TEST_CASH_PYTHON", sys.executable)
+        env.setdefault("TEST_RUNWAY_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
-            code, _ = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+            code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
+            # #967: one script runs several suites, and its exit code fails all of them. Name the script and its own
+            # first error once, and tell a suite that passed its own tests from one that never ran.
+            shared = failures.from_output(output) if code != 0 else None
+            if shared:
+                shared = dict(shared, message=failures.clip(f"{script}: {shared['message']}"))
             for name, suite in suites.items():
                 paths = [Path(directory) / f"{name}.json"]
+                paths += [Path(directory) / f"{name}-{phase}.json" for phase in POSTGRES_EXTRA_PHASES.get(name, ())]
                 if name in POSTGRES_WITH_RESTORE:
                     paths.append(Path(directory) / f"{name}-restore.json")
                 value = postgres_counts([postgres_phase(path, suite) for path in paths])
-                checks.append({"name": name, "status": test_status(code, value),
-                               "exit_code": code, "counts": value})
+                check = {"name": name, "status": test_status(code, value), "exit_code": code, "counts": value, "script": script}
+                if check["status"] != "passed":
+                    own = failures.first(*(failures.vitest_failure(vitest_report(path)[0]) for path in paths))
+                    if own:
+                        explain(check, own)
+                    elif code != 0 and valid_counts(value):
+                        explain(check, shared or failures.failure(message=f"{script} exited {code}"))
+                        check["reason"] = f"failed_by_shared_script:{script}"
+                    elif code != 0:
+                        explain(check, shared or failures.failure(message=f"{script} exited {code}"))
+                        check["reason"] = f"not_run_after:{script}"
+                    else:
+                        explain(check)
+                checks.append(check)
         return checks
 
 
@@ -236,31 +335,50 @@ def typescript():
             if package == "db":
                 for suite in POSTGRES_SUITES.values():
                     command += ["--exclude", suite]
-            code, _ = execute(command)
+            code, log = execute(command)
             raw, value = vitest_report(output)
-            checks.append({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value})
+            checks.append(explain({"name": f"typescript-{package}", "status": test_status(code, value), "exit_code": code, "counts": value},
+                                  failures.first(failures.vitest_failure(raw), failures.from_output(log, ROOT / "packages" / package))))
             if package in ("api", "schemas"):
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    code, output = execute(["node", "--test", "--test-reporter=tap", "src/lib/m8/fixtures.test.mjs"], ROOT / "apps/web")
-    value = node_test_counts(output, "fixtures.test.mjs")
-    checks.append({"name": "web-fixture-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
-                   "scope": "UI fixture consistency only; not financial model experiment evidence"})
+    command, files = web_test_command()
+    code, output = execute(command, ROOT / "apps/web")
+    value = node_test_counts(output, files[0])
+    checks.append(explain({"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value, "files": len(files),
+                   "scope": "the web package's own test script (UI libraries and fixtures); not financial model experiment evidence"},
+                          failures.from_output(output, ROOT / "apps/web")))
     checks.extend(postgres_checks())
     replay_suite = "financial-replay-consumer.test.mts"
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
                             "../../ci/tests/" + replay_suite])
     value = node_test_counts(output, replay_suite)
-    checks.append({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
-                   "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"})
+    checks.append(explain({"name": "postgres-financial-replay-consumer", "status": test_status(code, value), "counts": value,
+                   "scope": "actual PostgreSQL grants and receipts with public synthetic producer inputs"}, failures.from_output(output)))
+    # Contribution review (#67): the public research report reviewed into evidence through the shared schemas.
+    review_suite = "review.test.mts"
+    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                            "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
+    value = node_test_counts(output, review_suite)
+    checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
+                          failures.from_output(output)))
+    # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
+    # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
+    stability_suite = "allocation-stability.test.mts"
+    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                            "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
+    value = node_test_counts(output, stability_suite)
+    checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
+                           "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
+                          failures.from_output(output)))
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
                command_check("platform-build", ["pnpm", "build"])]
     return write_report("typescript", checks)
 
 
-def run_python_suite(folder, pattern, extra_paths=(), exclude=()):
+def run_python_suite(folder, pattern, extra_paths=(), exclude=(), python=None, log=None):
     # Federation and quant-engine expose different modules named gefi_quant.
     # unittest discovery must give each suite its own Python import state.
     worker = """import fnmatch, json, sys, unittest
@@ -286,8 +404,10 @@ sys.exit(0 if result.wasSuccessful() else 1)
 """
     with tempfile.TemporaryDirectory(prefix="gefi-python-suite-") as directory:
         report = Path(directory) / "result.json"
-        code, _ = execute([sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
-                           *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
+        code, output = execute([python or sys.executable, "-c", worker, str(report), str(folder), pattern, json.dumps(list(exclude)),
+                                *map(str, extra_paths), str(ROOT / "evaluation"), str(ROOT / "services/contracts"), str(ROOT / "ci")])
+        if log is not None:
+            log.append(output)
         try:
             value = json.loads(report.read_text())
         except (OSError, ValueError):
@@ -301,13 +421,17 @@ def python_tests():
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
         ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
-        # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml and
-        # pinned privacy-accountant suites stay in their own native/durable tiers because they need those artifacts.
+        # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
+        # stay in their own native tier because they need those artifacts. The privacy-accountant suites follow below.
         ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
         ("python-contribution-evaluation-tests", ROOT / "services/fl-coordinator/contribution-evaluation/tests", "test_*.py",
          (ROOT / "services/fl-coordinator/contribution-evaluation",)),
         ("python-secure-aggregation-transport-tests", ROOT / "services/secure-aggregation/isolated-transport/tests", "test_*.py",
          (ROOT / "services/secure-aggregation/isolated-transport",)),
+        # Packet bridge validation, strict mTLS handshakes (#596) and the v2 candidate gate's refusals. Standard library
+        # and the openssl CLI only; the native candidate itself is not built here, and its absence is a tested refusal.
+        ("python-secure-aggregation-packet-tests", ROOT / "services/secure-aggregation/packet-transport/tests", "test_*.py",
+         (ROOT / "services/secure-aggregation/packet-transport",)),
         # GF-M61..M68 numerical invariants (relative-value and trading-research
         # producers). Arithmetic checks only; not predictive or investment evidence.
         ("python-relative-value-model-tests", ROOT / "services/quant-engine/tests", "test_m6[1-8]_*.py", (ROOT / "services/quant-engine",)),
@@ -321,14 +445,41 @@ def python_tests():
         # restricted-policy invariants, and the published worked examples. Arithmetic checks only. Kept out of tests/ because
         # they need jsonschema from ci/requirements.lock, which the calc package's bare-python producer discovery lacks.
         ("python-valuation-model-tests", ROOT / "services/quant-engine/declaration-tests", "test_m[12][90]_*_declaration.py", (ROOT / "services/quant-engine",)),
+        # GF-M49-FA schedule and GF-M50-SC stress declarations held to their worked cases and retained attempt bytes (#161).
+        # The failed GF-M49-FA outcome is asserted as failed; arithmetic checks only.
+        ("python-study-execution-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_study_execution_declarations.py", (ROOT / "services/quant-engine",)),
+        # Verifier HTTP byte meters and runtime-identity scoping (#80). Standard library only; no verifier binary.
+        ("python-zk-verifier-conformance-tests", ROOT / "services/zk-verifier/conformance-tests", "test_*.py",
+         (ROOT / "services/zk-verifier/conformance-tests",)),
+    )
+    # The privacy accountant and the OpenDP mechanism each pin CPython 3.11 and their own hash-locked wheels, so each
+    # runs under the interpreter of its own environment, named by an environment variable. A missing interpreter is
+    # blocked, never skipped, so Required fails rather than passing without them.
+    pinned = (
+        ("python-privacy-accountant-tests", ROOT / "services/privacy-accountant/tests", "CI_ACCOUNTANT_PYTHON",
+         (ROOT / "services/privacy-accountant",)),
+        ("python-privacy-mechanism-tests", ROOT / "services/privacy-accountant/mechanism/tests", "CI_MECHANISM_PYTHON",
+         (ROOT / "services/privacy-accountant/mechanism",)),
     )
     checks = []
     for name, folder, pattern, *extra in groups:
         if not folder.is_dir():
             checks.append({"name": name, "status": "blocked", "counts": counts(0, 0)})
             continue
-        code, value = run_python_suite(folder, pattern, *extra)
-        checks.append({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value})
+        log = []
+        code, value = run_python_suite(folder, pattern, *extra, log=log)
+        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
+                              failures.unittest_failure("".join(log))))
+    for name, folder, variable, paths in pinned:
+        python = os.environ.get(variable)
+        if not folder.is_dir() or not python or not Path(python).is_file():
+            checks.append({"name": name, "status": "blocked", "counts": counts(0, 0), "reason": f"{variable} names no interpreter"})
+            continue
+        log = []
+        code, value = run_python_suite(folder, "test_*.py", paths, python=python, log=log)
+        checks.append(explain({"name": name, "status": test_status(code, value), "exit_code": code, "counts": value},
+                              failures.unittest_failure("".join(log))))
     return write_report("python", checks)
 
 
@@ -341,7 +492,9 @@ def rust():
         matches = re.findall(r"test result: (?:ok|FAILED)\. (\d+) passed; (\d+) failed; (\d+) ignored;", output)
         passed, failed, skipped = (sum(int(m[i]) for m in matches) for i in range(3))
         value = counts(passed + failed + skipped, passed, failed, skipped)
-        checks.append({"name": f"{service}-tests", "status": "blocked" if code == 127 else test_status(code, value), "exit_code": code, "counts": value})
+        failed_test = re.search(r"^---- (\S+) stdout ----$", output, re.M)
+        checks.append(explain({"name": f"{service}-tests", "status": "blocked" if code == 127 else test_status(code, value), "exit_code": code, "counts": value},
+                              failures.failure(test_id=failed_test.group(1), message="cargo test reported FAILED") if failed_test else None))
     return write_report("rust", checks)
 
 
@@ -350,7 +503,7 @@ def contracts():
     build = command_check("verifier-build", ["cargo", "build", "--locked", "--manifest-path", "services/zk-verifier/Cargo.toml"])
     checks = [build]
     if build["status"] != "passed":
-        checks.append({"name": "live-typescript-rust", "status": "blocked", "counts": counts(0, 0)})
+        checks.append({"name": "live-typescript-rust", "status": "blocked", "counts": counts(0, 0), "reason": "preflight_failed:verifier-build"})
         return write_report("contracts", checks)
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
@@ -476,36 +629,139 @@ def financial_report(path, revision):
 
 
 def financial():
-    code, value = run_python_suite(ROOT / "ci/tests", "test_financial_owner_evidence.py")
-    checks = [{"name": "financial-owner-evidence-tests", "status": test_status(code, value),
-               "exit_code": code, "counts": value}]
+    log = []
+    code, value = run_python_suite(ROOT / "ci/tests", "test_financial_owner_evidence.py", log=log)
+    checks = [explain({"name": "financial-owner-evidence-tests", "status": test_status(code, value),
+                       "exit_code": code, "counts": value}, failures.unittest_failure("".join(log)))]
     tsx = ["pnpm", "--filter", "@gefi/api", "exec", "tsx"]
+    # The ENG-28 snapshot handoff (#426) commits its split, units and manifest but not its 5.9 MB records file, which
+    # its producer regenerates deterministically (standard library, about five seconds; the file is gitignored). The
+    # handoff suite checks the regenerated rows against the committed manifest, so it runs here instead of skipping.
+    handoff = {**os.environ, "PYTHONPATH": os.pathsep.join(str(ROOT / p) for p in ("evaluation", "services/quant-engine"))}
+    code, output = execute([sys.executable, "evaluation/eng28_handoff.py"], env=handoff)
+    checks.append(explain({"name": "eng28-handoff-regenerate", "status": "passed" if code == 0 else "failed", "exit_code": code,
+                           "counts": None}, failures.from_output(output), prefix="command_failed"))
     for name in FINANCIAL_HELPER_SUITES:
         suite = f"{name}.test.mts"
-        code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"])
+        env = {**os.environ, "ENG28_HANDOFF_ROOT": str(ROOT)} if name == "gfm-research-handoff" else None
+        code, output = execute([*tsx, "--test", "--test-reporter=tap", f"../../ci/tests/{suite}"], env=env)
         value = node_test_counts(output, suite)
-        checks.append({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value})
+        checks.append(explain({"name": f"{name}-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
+                              failures.tap_failure(output)))
 
     code, bound, observed = None, False, {}
-    if all(check["status"] == "passed" for check in checks):
-        revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    evidence = RESULTS / "financial-conformance"
+    blocking = next((check for check in checks if check["status"] != "passed"), None)
+    if blocking is None:
         env = {**os.environ, "GEFI_PYTHON": os.environ.get("GEFI_PYTHON", sys.executable)}
         code, _ = execute([*tsx, "../../ci/financial-conformance.mts"], env=env)
-        bound, observed = financial_report(RESULTS / "financial-conformance/summary.json", revision)
+        bound, observed = financial_report(evidence / "summary.json", revision)
+        absent = financial_absence(evidence, code)
+    else:
+        # #967: the preflight block stays; record why conformance did not run, never a stand-in summary.json.
+        absent = {"stage": "preflight", "blocking_check": blocking["name"], "message": blocking.get("reason") or default_reason(blocking),
+                  "sourceRevision": revision}
+        failures.write(evidence / "not-run.json", absent)
     for name in FINANCIAL_LANGUAGES:
         value = observed.get(name, counts(0, 0))
         check = {"name": f"financial-{name}", "status": "blocked", "counts": value}
         if code is not None:
             check.update(status=test_status(code, value) if bound else "failed", exit_code=code)
+        if check["status"] != "passed":
+            if blocking is not None:
+                check["reason"] = f"preflight_failed:{blocking['name']}"
+                check["failure"] = blocking.get("failure") or failures.failure(message=absent["message"])
+            elif bound:
+                pass  # The summary is bound and passed; write_report states the exit code or counts that failed.
+            elif absent:
+                check["reason"] = failures.clip(f"not_run:{absent.get('stage')}: {absent.get('message')}")
+                check["failure"] = failures.failure(test_id=absent.get("stage"), message=absent.get("message"))
+            else:
+                stage, message = financial_failure(evidence / "summary.json", revision)
+                check["reason"] = failures.clip(f"conformance_failed:{stage}: {message}")
+                check["failure"] = failures.failure(test_id=stage, message=message)
         checks.append(check)
     return write_report("financial", checks)
 
 
+def financial_absence(evidence, code):
+    """The conformance run's own `not-run.json`, or one recorded here when it left no summary at all."""
+    if (evidence / "summary.json").is_file():
+        return None
+    try:
+        absent = json.loads((evidence / "not-run.json").read_text())
+        if isinstance(absent, dict) and absent.get("stage"):
+            return absent
+    except (OSError, ValueError):
+        pass
+    revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    absent = {"stage": "conformance-start", "message": f"financial-conformance.mts exited {code} without summary.json or not-run.json",
+              "sourceRevision": revision}
+    failures.write(evidence / "not-run.json", absent)
+    return absent
+
+
+def financial_failure(path, revision):
+    """(stage, message) from a failed summary.json of this revision; what is missing is said, not guessed."""
+    try:
+        report = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return "summary", "summary.json unreadable"
+    if not isinstance(report, dict):
+        return "summary", "summary.json is not an object"
+    if report.get("sourceRevision") != revision:
+        return "summary", f"summary.json is for {report.get('sourceRevision')}, not {revision}"
+    if report.get("status") == "passed":
+        return "summary", "summary.json passed without the source and environment digests or full suite counts"
+    return str(report.get("stage") or "unknown"), str(report.get("message") or "conformance failed without a message")
+
+
+def containers(event=None, smoke=None):
+    """#963: build and smoke the container stack when the change reaches a Docker context, else say why not.
+
+    The applicability check always passes and always carries a reason; Required rejects an affected change
+    whose smoke is missing or failed. A manual dispatch (or any event other than a PR or a push) runs the
+    full smoke, because HEAD^1..HEAD does not describe what it is validating.
+    """
+    import containers as context
+
+    event = os.environ.get("GITHUB_EVENT_NAME", "") if event is None else event
+    force = None if event in ("", "pull_request", "push") else f"{event} event"
+    decision = context.assess(force_reason=force)
+    checks = [{"name": "container-applicability", "status": "passed", "counts": None, **decision}]
+    if decision["affected"]:
+        output = Path(os.environ.get("CI_CONTAINER_SMOKE_OUTPUT", RESULTS / "containers-smoke"))
+        command = smoke or [sys.executable, "scripts/docker-smoke.py", "--output", str(output)]
+        code, _ = execute(command, timeout=2700)
+        checks.append({"name": "container-smoke", "status": "passed" if code == 0 else "failed", "exit_code": code,
+                       "counts": None, "reason": f"docker-smoke.py exited {code}; step reports in {output.name}/"})
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a") as stream:
+            stream.write(f"## Platform / Containers\n\n{decision['reason']}\n")
+            for image, paths in decision["images"].items():
+                stream.write(f"- {image}: {len(paths)} matched path(s)\n")
+            if decision["affected"]:
+                stream.write(f"\ncontainer-smoke: {checks[-1]['status']} (exit {checks[-1]['exit_code']})\n")
+    return write_report("containers", checks)
+
+
 def main():
+    from benchmark_profiles import PROFILES, run_profile
+
     parser = argparse.ArgumentParser()
-    parser.add_argument("lane", choices=["typescript", "python", "rust", "contracts", "release", "research", "financial"])
+    parser.add_argument("lane", choices=["typescript", "python", "rust", "contracts", "containers", "release", "research", "financial", "benchmark"])
+    parser.add_argument("--profile", choices=sorted(PROFILES), help="Explicit optional benchmark profile")
+    parser.add_argument("--enable-benchmark", action="store_true", help="Measure the selected benchmark; otherwise retain skipped/unmeasured evidence")
     args = parser.parse_args()
-    return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts,
+    if args.lane == "benchmark":
+        if not args.profile:
+            parser.error("benchmark requires --profile (see --help)")
+        return run_profile(args.profile, args.enable_benchmark, root=ROOT, results=RESULTS, execute=execute, identity=identity)
+    if args.profile or args.enable_benchmark:
+        parser.error("benchmark flags require the benchmark lane")
+    return {"typescript": typescript, "python": python_tests, "rust": rust, "contracts": contracts, "containers": containers,
             "release": release, "research": research, "financial": financial}[args.lane]()
 
 

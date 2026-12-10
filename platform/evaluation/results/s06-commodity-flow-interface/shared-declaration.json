@@ -1,0 +1,38 @@
+{
+  "scope": "shared_declaration_pin_and_import_probe_not_admission",
+  "declaration": {
+    "file": "commodity-flow-interface-1.0.0.json",
+    "sha256": "86ef78c8e167370b608a3ad7071546e3896a4aceb8b93baa54b9d57e034c7737",
+    "kind": "model-version-declaration",
+    "experimentId": "GF-M05",
+    "modelDefinitionId": "model-commodities-flow-nowcast",
+    "version": "commodity-flow-interface-1.0.0",
+    "modelVersionId": "commodity-flow-interface-1_0_0",
+    "producer": {
+      "module": "gefi_quant.commodity_flow_interface",
+      "path": "services/quant-engine/gefi_quant/commodity_flow_interface.py",
+      "pin": "pinned"
+    },
+    "closure": {
+      "complete": true,
+      "missing": [],
+      "extra": []
+    },
+    "relation": "no_registered_experiment",
+    "admittedModelVersionId": null,
+    "revision": null,
+    "verifiedFiles": 7
+  },
+  "capability": "deterministic",
+  "totals": {
+    "declarations": 27,
+    "examples": 7,
+    "admittedVersion": 0,
+    "revisionOfAdmitted": 0,
+    "separateProducer": 0,
+    "noRegisteredExperiment": 27,
+    "externallyPinned": 8,
+    "closureComplete": 5,
+    "closureIncomplete": 14
+  }
+}

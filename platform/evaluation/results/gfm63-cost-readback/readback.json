@@ -1,0 +1,2779 @@
+{
+  "status": "passed",
+  "scope": "retained_synthetic_roll_cost_readback_not_holdout_rescoring_or_admission",
+  "sourceRevision": "5ec2e47a4644a137f1166ea89b87c11c6b1e3951",
+  "node": "v24.22.3",
+  "checked": 53,
+  "empiricalStatus": "not_run",
+  "sources": {
+    "reference": {
+      "path": "platform/evaluation/fixtures/gfm63-cost-readback-v1.json",
+      "sha256": "d632d4586449fb1fe377954ffda9037298ab620ff126894fb4368a9e53cd06e1",
+      "bytes": 2051
+    },
+    "extract": {
+      "path": "platform/apps/web/src/lib/m8/calendar-contracts-evidence.json",
+      "sha256": "5dff7defe52a0c39c7d6b670c653c562248d57ed63a224023839cc3aa5d779a8",
+      "bytes": 109849
+    },
+    "report": {
+      "path": "platform/evaluation/results/gfm63-fixed-calendar-replay/final-attempt-1.json",
+      "sha256": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c",
+      "bytes": 845775
+    }
+  },
+  "observed": {
+    "state": "available",
+    "recordId": "held-signed-zero-marks",
+    "units": {
+      "money": "USD_major",
+      "price": "USD_per_bbl",
+      "spread": "USD_per_bbl",
+      "slope": "USD_per_bbl_per_calendar_year",
+      "multiplier": "bbl_per_contract"
+    },
+    "minorDigits": 2,
+    "grossMajor": {
+      "numerator": "2000",
+      "denominator": "1"
+    },
+    "costs": {
+      "entryCrossingMajor": {
+        "numerator": "20",
+        "denominator": "1"
+      },
+      "exitCrossingMajor": {
+        "numerator": "20",
+        "denominator": "1"
+      },
+      "feesMajor": {
+        "numerator": "12",
+        "denominator": "1"
+      },
+      "slippageMajor": {
+        "numerator": "30",
+        "denominator": "1"
+      },
+      "marginFundingMajor": {
+        "numerator": "6",
+        "denominator": "1"
+      },
+      "rollCostMajor": {
+        "numerator": "20",
+        "denominator": "1"
+      }
+    },
+    "totalCostsMajor": {
+      "numerator": "108",
+      "denominator": "1"
+    },
+    "netMajor": {
+      "numerator": "1892",
+      "denominator": "1"
+    },
+    "marks": [
+      {
+        "date": "2027-07-04",
+        "eventAt": "2027-07-04T16:00:00Z",
+        "quotes": [
+          {
+            "contractId": "NEAR",
+            "bid": "-2.01",
+            "ask": "-1.99",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-NEAR-0",
+            "availableAt": "2027-07-04T15:59:00Z"
+          },
+          {
+            "contractId": "FAR",
+            "bid": "0.99",
+            "ask": "1.01",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-FAR-0",
+            "availableAt": "2027-07-04T15:59:00Z"
+          },
+          {
+            "contractId": "NEXT",
+            "bid": "-0.01",
+            "ask": "0.01",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-NEXT-0",
+            "availableAt": "2027-07-04T15:59:00Z"
+          }
+        ]
+      },
+      {
+        "date": "2027-07-05",
+        "eventAt": "2027-07-05T16:00:00Z",
+        "quotes": [
+          {
+            "contractId": "NEAR",
+            "bid": "-0.01",
+            "ask": "0.01",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-NEAR-1",
+            "availableAt": "2027-07-05T15:59:00Z"
+          },
+          {
+            "contractId": "FAR",
+            "bid": "1.99",
+            "ask": "2.01",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-FAR-1",
+            "availableAt": "2027-07-05T15:59:00Z"
+          },
+          {
+            "contractId": "NEXT",
+            "bid": "-1.01",
+            "ask": "-0.99",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-NEXT-1",
+            "availableAt": "2027-07-05T15:59:00Z"
+          }
+        ]
+      },
+      {
+        "date": "2027-07-06",
+        "eventAt": "2027-07-06T16:00:00Z",
+        "quotes": [
+          {
+            "contractId": "NEAR",
+            "bid": "-1.01",
+            "ask": "-0.99",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-NEAR-2",
+            "availableAt": "2027-07-06T15:59:00Z"
+          },
+          {
+            "contractId": "FAR",
+            "bid": "0.99",
+            "ask": "1.01",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-FAR-2",
+            "availableAt": "2027-07-06T15:59:00Z"
+          },
+          {
+            "contractId": "NEXT",
+            "bid": "-0.01",
+            "ask": "0.01",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-NEXT-2",
+            "availableAt": "2027-07-06T15:59:00Z"
+          }
+        ]
+      },
+      {
+        "date": "2027-07-07",
+        "eventAt": "2027-07-07T16:00:00Z",
+        "quotes": [
+          {
+            "contractId": "NEAR",
+            "bid": "0.99",
+            "ask": "1.01",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-NEAR-3",
+            "availableAt": "2027-07-07T15:59:00Z"
+          },
+          {
+            "contractId": "FAR",
+            "bid": "1.99",
+            "ask": "2.01",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-FAR-3",
+            "availableAt": "2027-07-07T15:59:00Z"
+          },
+          {
+            "contractId": "NEXT",
+            "bid": "-2.01",
+            "ask": "-1.99",
+            "bidSize": 100,
+            "askSize": 100,
+            "sourceId": "synthetic-held-signed-zero-marks-NEXT-3",
+            "availableAt": "2027-07-07T15:59:00Z"
+          }
+        ]
+      }
+    ],
+    "ledgers": [
+      {
+        "modelVersion": "futures-calendar-marks-1.0.0",
+        "configurationSha256": "a2a9cbffbde01dfbd7001f4064cd3890da35723e66529ba16fce07171da64225",
+        "currency": "USD",
+        "underlyingUnit": "bbl",
+        "minorDigits": 2,
+        "dayCount": "ACT/365F",
+        "costs": {
+          "entryCrossingMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "exitCrossingMajor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "feesMajor": {
+            "numerator": "8",
+            "denominator": "1"
+          },
+          "slippageMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "marginFundingMajor": {
+            "numerator": "4",
+            "denominator": "1"
+          },
+          "rollCostMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          }
+        },
+        "entryDate": "2027-07-04",
+        "exitDate": "2027-07-06",
+        "entryCurve": {
+          "spreadPerUnit": {
+            "numerator": "3",
+            "denominator": "1"
+          },
+          "priceSlopePerCalendarYear": {
+            "numerator": "1095",
+            "denominator": "62"
+          },
+          "logCarry": {
+            "status": "unavailable",
+            "value": null,
+            "reason": "NONPOSITIVE_FUTURES_PRICE"
+          }
+        },
+        "exitCurve": {
+          "spreadPerUnit": {
+            "numerator": "2",
+            "denominator": "1"
+          },
+          "priceSlopePerCalendarYear": {
+            "numerator": "365",
+            "denominator": "31"
+          },
+          "logCarry": {
+            "status": "unavailable",
+            "value": null,
+            "reason": "NONPOSITIVE_FUTURES_PRICE"
+          }
+        },
+        "summary": {
+          "exactGrossMajor": {
+            "numerator": "-1000",
+            "denominator": "1"
+          },
+          "exactCostsMajor": {
+            "numerator": "72",
+            "denominator": "1"
+          },
+          "exactNetMajor": {
+            "numerator": "-1072",
+            "denominator": "1"
+          },
+          "roundedGrossMinor": "-100000",
+          "roundedCostsMinor": "7200",
+          "roundedNetMinor": "-107200",
+          "roundingResidualMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "unitResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "grossIdentityResidualMajor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "legs": [
+          {
+            "contractId": "NEAR",
+            "quantity": -1,
+            "underlyingUnits": {
+              "numerator": "-1000",
+              "denominator": "1"
+            },
+            "grossPnlMajor": {
+              "numerator": "-1000",
+              "denominator": "1"
+            }
+          },
+          {
+            "contractId": "FAR",
+            "quantity": 1,
+            "underlyingUnits": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "grossPnlMajor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          }
+        ]
+      },
+      {
+        "modelVersion": "futures-calendar-marks-1.0.0",
+        "configurationSha256": "b2b4dbc4ad2651ac67cd00271c6b84490ac26032bab88240b76972f9e3ed3ed2",
+        "currency": "USD",
+        "underlyingUnit": "bbl",
+        "minorDigits": 2,
+        "dayCount": "ACT/365F",
+        "costs": {
+          "entryCrossingMajor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "exitCrossingMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "feesMajor": {
+            "numerator": "4",
+            "denominator": "1"
+          },
+          "slippageMajor": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "marginFundingMajor": {
+            "numerator": "2",
+            "denominator": "1"
+          },
+          "rollCostMajor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "entryDate": "2027-07-06",
+        "exitDate": "2027-07-07",
+        "entryCurve": {
+          "spreadPerUnit": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "priceSlopePerCalendarYear": {
+            "numerator": "365",
+            "denominator": "31"
+          },
+          "logCarry": {
+            "status": "unavailable",
+            "value": null,
+            "reason": "NONPOSITIVE_FUTURES_PRICE"
+          }
+        },
+        "exitCurve": {
+          "spreadPerUnit": {
+            "numerator": "4",
+            "denominator": "1"
+          },
+          "priceSlopePerCalendarYear": {
+            "numerator": "1460",
+            "denominator": "31"
+          },
+          "logCarry": {
+            "status": "unavailable",
+            "value": null,
+            "reason": "NONPOSITIVE_FUTURES_PRICE"
+          }
+        },
+        "summary": {
+          "exactGrossMajor": {
+            "numerator": "3000",
+            "denominator": "1"
+          },
+          "exactCostsMajor": {
+            "numerator": "36",
+            "denominator": "1"
+          },
+          "exactNetMajor": {
+            "numerator": "2964",
+            "denominator": "1"
+          },
+          "roundedGrossMinor": "300000",
+          "roundedCostsMinor": "3600",
+          "roundedNetMinor": "296400",
+          "roundingResidualMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "unitResidual": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "grossIdentityResidualMajor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "legs": [
+          {
+            "contractId": "NEXT",
+            "quantity": -1,
+            "underlyingUnits": {
+              "numerator": "-1000",
+              "denominator": "1"
+            },
+            "grossPnlMajor": {
+              "numerator": "2000",
+              "denominator": "1"
+            }
+          },
+          {
+            "contractId": "FAR",
+            "quantity": 1,
+            "underlyingUnits": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "grossPnlMajor": {
+              "numerator": "1000",
+              "denominator": "1"
+            }
+          }
+        ]
+      }
+    ],
+    "attribution": {
+      "grossMajor": {
+        "numerator": "2000",
+        "denominator": "1"
+      },
+      "costsMajor": {
+        "numerator": "72",
+        "denominator": "1"
+      },
+      "netMajor": {
+        "numerator": "1928",
+        "denominator": "1"
+      },
+      "costScope": "crossing_and_fees_only"
+    },
+    "financingScope": "explicit_total_scenario_amount_not_a_rate_or_funding_feasibility"
+  },
+  "checks": [
+    {
+      "label": "reference/sha256",
+      "expected": "d632d4586449fb1fe377954ffda9037298ab620ff126894fb4368a9e53cd06e1",
+      "observed": "d632d4586449fb1fe377954ffda9037298ab620ff126894fb4368a9e53cd06e1",
+      "passed": true
+    },
+    {
+      "label": "extract/sha256",
+      "expected": "5dff7defe52a0c39c7d6b670c653c562248d57ed63a224023839cc3aa5d779a8",
+      "observed": "5dff7defe52a0c39c7d6b670c653c562248d57ed63a224023839cc3aa5d779a8",
+      "passed": true
+    },
+    {
+      "label": "report/sha256",
+      "expected": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c",
+      "observed": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c",
+      "passed": true
+    },
+    {
+      "label": "archive-state",
+      "expected": "available",
+      "observed": "available",
+      "passed": true
+    },
+    {
+      "label": "financial-state",
+      "expected": "available",
+      "observed": "available",
+      "passed": true
+    },
+    {
+      "label": "retained-cost-bytes",
+      "expected": {
+        "entryCrossingMajor": {
+          "numerator": "20",
+          "denominator": "1"
+        },
+        "exitCrossingMajor": {
+          "numerator": "20",
+          "denominator": "1"
+        },
+        "feesMajor": {
+          "numerator": "12",
+          "denominator": "1"
+        },
+        "slippageMajor": {
+          "numerator": "30",
+          "denominator": "1"
+        },
+        "marginFundingMajor": {
+          "numerator": "6",
+          "denominator": "1"
+        },
+        "rollCostMajor": {
+          "numerator": "20",
+          "denominator": "1"
+        }
+      },
+      "observed": {
+        "entryCrossingMajor": {
+          "numerator": "20",
+          "denominator": "1"
+        },
+        "exitCrossingMajor": {
+          "numerator": "20",
+          "denominator": "1"
+        },
+        "feesMajor": {
+          "numerator": "12",
+          "denominator": "1"
+        },
+        "slippageMajor": {
+          "numerator": "30",
+          "denominator": "1"
+        },
+        "marginFundingMajor": {
+          "numerator": "6",
+          "denominator": "1"
+        },
+        "rollCostMajor": {
+          "numerator": "20",
+          "denominator": "1"
+        }
+      },
+      "passed": true
+    },
+    {
+      "label": "currency",
+      "expected": "USD",
+      "observed": "USD",
+      "passed": true
+    },
+    {
+      "label": "minor-digits",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "label": "dimensions",
+      "expected": {
+        "money": "USD_major",
+        "price": "USD_per_bbl",
+        "spread": "USD_per_bbl",
+        "slope": "USD_per_bbl_per_calendar_year",
+        "multiplier": "bbl_per_contract"
+      },
+      "observed": {
+        "money": "USD_major",
+        "price": "USD_per_bbl",
+        "spread": "USD_per_bbl",
+        "slope": "USD_per_bbl_per_calendar_year",
+        "multiplier": "bbl_per_contract"
+      },
+      "passed": true
+    },
+    {
+      "label": "grossMajor",
+      "expected": "2000",
+      "observed": "2000",
+      "passed": true
+    },
+    {
+      "label": "totalCostsMajor",
+      "expected": "108",
+      "observed": "108",
+      "passed": true
+    },
+    {
+      "label": "netMajor",
+      "expected": "1892",
+      "observed": "1892",
+      "passed": true
+    },
+    {
+      "label": "cost/entryCrossingMajor",
+      "expected": "20",
+      "observed": "20",
+      "passed": true
+    },
+    {
+      "label": "cost/exitCrossingMajor",
+      "expected": "20",
+      "observed": "20",
+      "passed": true
+    },
+    {
+      "label": "cost/feesMajor",
+      "expected": "12",
+      "observed": "12",
+      "passed": true
+    },
+    {
+      "label": "cost/slippageMajor",
+      "expected": "30",
+      "observed": "30",
+      "passed": true
+    },
+    {
+      "label": "cost/marginFundingMajor",
+      "expected": "6",
+      "observed": "6",
+      "passed": true
+    },
+    {
+      "label": "cost/rollCostMajor",
+      "expected": "20",
+      "observed": "20",
+      "passed": true
+    },
+    {
+      "label": "ledgerGrossMajor",
+      "expected": [
+        "-1000",
+        "3000"
+      ],
+      "observed": [
+        "-1000",
+        "3000"
+      ],
+      "passed": true
+    },
+    {
+      "label": "ledgerCostsMajor",
+      "expected": [
+        "72",
+        "36"
+      ],
+      "observed": [
+        "72",
+        "36"
+      ],
+      "passed": true
+    },
+    {
+      "label": "ledgerNetMajor",
+      "expected": [
+        "-1072",
+        "2964"
+      ],
+      "observed": [
+        "-1072",
+        "2964"
+      ],
+      "passed": true
+    },
+    {
+      "label": "ledger0/entryCrossingMajor",
+      "expected": {
+        "numerator": "20",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "20",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger0/exitCrossingMajor",
+      "expected": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger0/feesMajor",
+      "expected": {
+        "numerator": "8",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "8",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger0/slippageMajor",
+      "expected": {
+        "numerator": "20",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "20",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger0/marginFundingMajor",
+      "expected": {
+        "numerator": "4",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "4",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger0/rollCostMajor",
+      "expected": {
+        "numerator": "20",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "20",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger1/entryCrossingMajor",
+      "expected": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger1/exitCrossingMajor",
+      "expected": {
+        "numerator": "20",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "20",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger1/feesMajor",
+      "expected": {
+        "numerator": "4",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "4",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger1/slippageMajor",
+      "expected": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger1/marginFundingMajor",
+      "expected": {
+        "numerator": "2",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "2",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "ledger1/rollCostMajor",
+      "expected": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "attribution-cost-scope",
+      "expected": "crossing_and_fees_only",
+      "observed": "crossing_and_fees_only",
+      "passed": true
+    },
+    {
+      "label": "attribution/grossMajor",
+      "expected": "2000",
+      "observed": "2000",
+      "passed": true
+    },
+    {
+      "label": "attribution/costsMajor",
+      "expected": "72",
+      "observed": "72",
+      "passed": true
+    },
+    {
+      "label": "attribution/netMajor",
+      "expected": "1928",
+      "observed": "1928",
+      "passed": true
+    },
+    {
+      "label": "2027-07-04/NEAR/signed-bid",
+      "expected": "-2.01",
+      "observed": "-2.01",
+      "passed": true
+    },
+    {
+      "label": "2027-07-04/NEAR/signed-ask",
+      "expected": "-1.99",
+      "observed": "-1.99",
+      "passed": true
+    },
+    {
+      "label": "2027-07-06/NEXT/signed-bid",
+      "expected": "-0.01",
+      "observed": "-0.01",
+      "passed": true
+    },
+    {
+      "label": "2027-07-06/NEXT/signed-ask",
+      "expected": "0.01",
+      "observed": "0.01",
+      "passed": true
+    },
+    {
+      "label": "2027-07-07/NEXT/signed-bid",
+      "expected": "-2.01",
+      "observed": "-2.01",
+      "passed": true
+    },
+    {
+      "label": "2027-07-07/NEXT/signed-ask",
+      "expected": "-1.99",
+      "observed": "-1.99",
+      "passed": true
+    },
+    {
+      "label": "slope-denominator-bytes",
+      "expected": [
+        {
+          "numerator": "1095",
+          "denominator": "62"
+        },
+        {
+          "numerator": "365",
+          "denominator": "31"
+        },
+        {
+          "numerator": "365",
+          "denominator": "31"
+        },
+        {
+          "numerator": "1460",
+          "denominator": "31"
+        }
+      ],
+      "observed": [
+        {
+          "numerator": "1095",
+          "denominator": "62"
+        },
+        {
+          "numerator": "365",
+          "denominator": "31"
+        },
+        {
+          "numerator": "365",
+          "denominator": "31"
+        },
+        {
+          "numerator": "1460",
+          "denominator": "31"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "label": "curve0/unavailable-log-carry",
+      "expected": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "observed": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "passed": true
+    },
+    {
+      "label": "curve1/unavailable-log-carry",
+      "expected": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "observed": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "passed": true
+    },
+    {
+      "label": "curve2/unavailable-log-carry",
+      "expected": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "observed": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "passed": true
+    },
+    {
+      "label": "curve3/unavailable-log-carry",
+      "expected": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "observed": {
+        "status": "unavailable",
+        "value": null,
+        "reason": "NONPOSITIVE_FUTURES_PRICE"
+      },
+      "passed": true
+    },
+    {
+      "label": "same-selected-result-in-existing-consumer",
+      "expected": {
+        "state": "available",
+        "recordId": "held-signed-zero-marks",
+        "units": {
+          "money": "USD_major",
+          "price": "USD_per_bbl",
+          "spread": "USD_per_bbl",
+          "slope": "USD_per_bbl_per_calendar_year",
+          "multiplier": "bbl_per_contract"
+        },
+        "minorDigits": 2,
+        "grossMajor": {
+          "numerator": "2000",
+          "denominator": "1"
+        },
+        "costs": {
+          "entryCrossingMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "exitCrossingMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "feesMajor": {
+            "numerator": "12",
+            "denominator": "1"
+          },
+          "slippageMajor": {
+            "numerator": "30",
+            "denominator": "1"
+          },
+          "marginFundingMajor": {
+            "numerator": "6",
+            "denominator": "1"
+          },
+          "rollCostMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          }
+        },
+        "totalCostsMajor": {
+          "numerator": "108",
+          "denominator": "1"
+        },
+        "netMajor": {
+          "numerator": "1892",
+          "denominator": "1"
+        },
+        "marks": [
+          {
+            "date": "2027-07-04",
+            "eventAt": "2027-07-04T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-2.01",
+                "ask": "-1.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-05",
+            "eventAt": "2027-07-05T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "1.99",
+                "ask": "2.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-1.01",
+                "ask": "-0.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-06",
+            "eventAt": "2027-07-06T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-1.01",
+                "ask": "-0.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-07",
+            "eventAt": "2027-07-07T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "1.99",
+                "ask": "2.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-2.01",
+                "ask": "-1.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              }
+            ]
+          }
+        ],
+        "ledgers": [
+          {
+            "modelVersion": "futures-calendar-marks-1.0.0",
+            "configurationSha256": "a2a9cbffbde01dfbd7001f4064cd3890da35723e66529ba16fce07171da64225",
+            "currency": "USD",
+            "underlyingUnit": "bbl",
+            "minorDigits": 2,
+            "dayCount": "ACT/365F",
+            "costs": {
+              "entryCrossingMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "exitCrossingMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "feesMajor": {
+                "numerator": "8",
+                "denominator": "1"
+              },
+              "slippageMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "marginFundingMajor": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "rollCostMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              }
+            },
+            "entryDate": "2027-07-04",
+            "exitDate": "2027-07-06",
+            "entryCurve": {
+              "spreadPerUnit": {
+                "numerator": "3",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "1095",
+                "denominator": "62"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "exitCurve": {
+              "spreadPerUnit": {
+                "numerator": "2",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "365",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "summary": {
+              "exactGrossMajor": {
+                "numerator": "-1000",
+                "denominator": "1"
+              },
+              "exactCostsMajor": {
+                "numerator": "72",
+                "denominator": "1"
+              },
+              "exactNetMajor": {
+                "numerator": "-1072",
+                "denominator": "1"
+              },
+              "roundedGrossMinor": "-100000",
+              "roundedCostsMinor": "7200",
+              "roundedNetMinor": "-107200",
+              "roundingResidualMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "unitResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "grossIdentityResidualMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "legs": [
+              {
+                "contractId": "NEAR",
+                "quantity": -1,
+                "underlyingUnits": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "contractId": "FAR",
+                "quantity": 1,
+                "underlyingUnits": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          {
+            "modelVersion": "futures-calendar-marks-1.0.0",
+            "configurationSha256": "b2b4dbc4ad2651ac67cd00271c6b84490ac26032bab88240b76972f9e3ed3ed2",
+            "currency": "USD",
+            "underlyingUnit": "bbl",
+            "minorDigits": 2,
+            "dayCount": "ACT/365F",
+            "costs": {
+              "entryCrossingMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "exitCrossingMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "feesMajor": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "slippageMajor": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "marginFundingMajor": {
+                "numerator": "2",
+                "denominator": "1"
+              },
+              "rollCostMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "entryDate": "2027-07-06",
+            "exitDate": "2027-07-07",
+            "entryCurve": {
+              "spreadPerUnit": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "365",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "exitCurve": {
+              "spreadPerUnit": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "1460",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "summary": {
+              "exactGrossMajor": {
+                "numerator": "3000",
+                "denominator": "1"
+              },
+              "exactCostsMajor": {
+                "numerator": "36",
+                "denominator": "1"
+              },
+              "exactNetMajor": {
+                "numerator": "2964",
+                "denominator": "1"
+              },
+              "roundedGrossMinor": "300000",
+              "roundedCostsMinor": "3600",
+              "roundedNetMinor": "296400",
+              "roundingResidualMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "unitResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "grossIdentityResidualMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "legs": [
+              {
+                "contractId": "NEXT",
+                "quantity": -1,
+                "underlyingUnits": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "2000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "contractId": "FAR",
+                "quantity": 1,
+                "underlyingUnits": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "attribution": {
+          "grossMajor": {
+            "numerator": "2000",
+            "denominator": "1"
+          },
+          "costsMajor": {
+            "numerator": "72",
+            "denominator": "1"
+          },
+          "netMajor": {
+            "numerator": "1928",
+            "denominator": "1"
+          },
+          "costScope": "crossing_and_fees_only"
+        },
+        "financingScope": "explicit_total_scenario_amount_not_a_rate_or_funding_feasibility"
+      },
+      "observed": {
+        "state": "available",
+        "recordId": "held-signed-zero-marks",
+        "units": {
+          "money": "USD_major",
+          "price": "USD_per_bbl",
+          "spread": "USD_per_bbl",
+          "slope": "USD_per_bbl_per_calendar_year",
+          "multiplier": "bbl_per_contract"
+        },
+        "minorDigits": 2,
+        "grossMajor": {
+          "numerator": "2000",
+          "denominator": "1"
+        },
+        "costs": {
+          "entryCrossingMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "exitCrossingMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "feesMajor": {
+            "numerator": "12",
+            "denominator": "1"
+          },
+          "slippageMajor": {
+            "numerator": "30",
+            "denominator": "1"
+          },
+          "marginFundingMajor": {
+            "numerator": "6",
+            "denominator": "1"
+          },
+          "rollCostMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          }
+        },
+        "totalCostsMajor": {
+          "numerator": "108",
+          "denominator": "1"
+        },
+        "netMajor": {
+          "numerator": "1892",
+          "denominator": "1"
+        },
+        "marks": [
+          {
+            "date": "2027-07-04",
+            "eventAt": "2027-07-04T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-2.01",
+                "ask": "-1.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-05",
+            "eventAt": "2027-07-05T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "1.99",
+                "ask": "2.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-1.01",
+                "ask": "-0.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-06",
+            "eventAt": "2027-07-06T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-1.01",
+                "ask": "-0.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-07",
+            "eventAt": "2027-07-07T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "1.99",
+                "ask": "2.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-2.01",
+                "ask": "-1.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              }
+            ]
+          }
+        ],
+        "ledgers": [
+          {
+            "modelVersion": "futures-calendar-marks-1.0.0",
+            "configurationSha256": "a2a9cbffbde01dfbd7001f4064cd3890da35723e66529ba16fce07171da64225",
+            "currency": "USD",
+            "underlyingUnit": "bbl",
+            "minorDigits": 2,
+            "dayCount": "ACT/365F",
+            "costs": {
+              "entryCrossingMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "exitCrossingMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "feesMajor": {
+                "numerator": "8",
+                "denominator": "1"
+              },
+              "slippageMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "marginFundingMajor": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "rollCostMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              }
+            },
+            "entryDate": "2027-07-04",
+            "exitDate": "2027-07-06",
+            "entryCurve": {
+              "spreadPerUnit": {
+                "numerator": "3",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "1095",
+                "denominator": "62"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "exitCurve": {
+              "spreadPerUnit": {
+                "numerator": "2",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "365",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "summary": {
+              "exactGrossMajor": {
+                "numerator": "-1000",
+                "denominator": "1"
+              },
+              "exactCostsMajor": {
+                "numerator": "72",
+                "denominator": "1"
+              },
+              "exactNetMajor": {
+                "numerator": "-1072",
+                "denominator": "1"
+              },
+              "roundedGrossMinor": "-100000",
+              "roundedCostsMinor": "7200",
+              "roundedNetMinor": "-107200",
+              "roundingResidualMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "unitResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "grossIdentityResidualMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "legs": [
+              {
+                "contractId": "NEAR",
+                "quantity": -1,
+                "underlyingUnits": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "contractId": "FAR",
+                "quantity": 1,
+                "underlyingUnits": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          {
+            "modelVersion": "futures-calendar-marks-1.0.0",
+            "configurationSha256": "b2b4dbc4ad2651ac67cd00271c6b84490ac26032bab88240b76972f9e3ed3ed2",
+            "currency": "USD",
+            "underlyingUnit": "bbl",
+            "minorDigits": 2,
+            "dayCount": "ACT/365F",
+            "costs": {
+              "entryCrossingMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "exitCrossingMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "feesMajor": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "slippageMajor": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "marginFundingMajor": {
+                "numerator": "2",
+                "denominator": "1"
+              },
+              "rollCostMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "entryDate": "2027-07-06",
+            "exitDate": "2027-07-07",
+            "entryCurve": {
+              "spreadPerUnit": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "365",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "exitCurve": {
+              "spreadPerUnit": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "1460",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "summary": {
+              "exactGrossMajor": {
+                "numerator": "3000",
+                "denominator": "1"
+              },
+              "exactCostsMajor": {
+                "numerator": "36",
+                "denominator": "1"
+              },
+              "exactNetMajor": {
+                "numerator": "2964",
+                "denominator": "1"
+              },
+              "roundedGrossMinor": "300000",
+              "roundedCostsMinor": "3600",
+              "roundedNetMinor": "296400",
+              "roundingResidualMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "unitResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "grossIdentityResidualMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "legs": [
+              {
+                "contractId": "NEXT",
+                "quantity": -1,
+                "underlyingUnits": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "2000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "contractId": "FAR",
+                "quantity": 1,
+                "underlyingUnits": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "attribution": {
+          "grossMajor": {
+            "numerator": "2000",
+            "denominator": "1"
+          },
+          "costsMajor": {
+            "numerator": "72",
+            "denominator": "1"
+          },
+          "netMajor": {
+            "numerator": "1928",
+            "denominator": "1"
+          },
+          "costScope": "crossing_and_fees_only"
+        },
+        "financingScope": "explicit_total_scenario_amount_not_a_rate_or_funding_feasibility"
+      },
+      "passed": true
+    },
+    {
+      "label": "round-trip-financial-readback",
+      "expected": {
+        "state": "available",
+        "recordId": "held-signed-zero-marks",
+        "units": {
+          "money": "USD_major",
+          "price": "USD_per_bbl",
+          "spread": "USD_per_bbl",
+          "slope": "USD_per_bbl_per_calendar_year",
+          "multiplier": "bbl_per_contract"
+        },
+        "minorDigits": 2,
+        "grossMajor": {
+          "numerator": "2000",
+          "denominator": "1"
+        },
+        "costs": {
+          "entryCrossingMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "exitCrossingMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "feesMajor": {
+            "numerator": "12",
+            "denominator": "1"
+          },
+          "slippageMajor": {
+            "numerator": "30",
+            "denominator": "1"
+          },
+          "marginFundingMajor": {
+            "numerator": "6",
+            "denominator": "1"
+          },
+          "rollCostMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          }
+        },
+        "totalCostsMajor": {
+          "numerator": "108",
+          "denominator": "1"
+        },
+        "netMajor": {
+          "numerator": "1892",
+          "denominator": "1"
+        },
+        "marks": [
+          {
+            "date": "2027-07-04",
+            "eventAt": "2027-07-04T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-2.01",
+                "ask": "-1.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-05",
+            "eventAt": "2027-07-05T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "1.99",
+                "ask": "2.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-1.01",
+                "ask": "-0.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-06",
+            "eventAt": "2027-07-06T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-1.01",
+                "ask": "-0.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-07",
+            "eventAt": "2027-07-07T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "1.99",
+                "ask": "2.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-2.01",
+                "ask": "-1.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              }
+            ]
+          }
+        ],
+        "ledgers": [
+          {
+            "modelVersion": "futures-calendar-marks-1.0.0",
+            "configurationSha256": "a2a9cbffbde01dfbd7001f4064cd3890da35723e66529ba16fce07171da64225",
+            "currency": "USD",
+            "underlyingUnit": "bbl",
+            "minorDigits": 2,
+            "dayCount": "ACT/365F",
+            "costs": {
+              "entryCrossingMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "exitCrossingMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "feesMajor": {
+                "numerator": "8",
+                "denominator": "1"
+              },
+              "slippageMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "marginFundingMajor": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "rollCostMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              }
+            },
+            "entryDate": "2027-07-04",
+            "exitDate": "2027-07-06",
+            "entryCurve": {
+              "spreadPerUnit": {
+                "numerator": "3",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "1095",
+                "denominator": "62"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "exitCurve": {
+              "spreadPerUnit": {
+                "numerator": "2",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "365",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "summary": {
+              "exactGrossMajor": {
+                "numerator": "-1000",
+                "denominator": "1"
+              },
+              "exactCostsMajor": {
+                "numerator": "72",
+                "denominator": "1"
+              },
+              "exactNetMajor": {
+                "numerator": "-1072",
+                "denominator": "1"
+              },
+              "roundedGrossMinor": "-100000",
+              "roundedCostsMinor": "7200",
+              "roundedNetMinor": "-107200",
+              "roundingResidualMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "unitResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "grossIdentityResidualMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "legs": [
+              {
+                "contractId": "NEAR",
+                "quantity": -1,
+                "underlyingUnits": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "contractId": "FAR",
+                "quantity": 1,
+                "underlyingUnits": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          {
+            "modelVersion": "futures-calendar-marks-1.0.0",
+            "configurationSha256": "b2b4dbc4ad2651ac67cd00271c6b84490ac26032bab88240b76972f9e3ed3ed2",
+            "currency": "USD",
+            "underlyingUnit": "bbl",
+            "minorDigits": 2,
+            "dayCount": "ACT/365F",
+            "costs": {
+              "entryCrossingMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "exitCrossingMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "feesMajor": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "slippageMajor": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "marginFundingMajor": {
+                "numerator": "2",
+                "denominator": "1"
+              },
+              "rollCostMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "entryDate": "2027-07-06",
+            "exitDate": "2027-07-07",
+            "entryCurve": {
+              "spreadPerUnit": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "365",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "exitCurve": {
+              "spreadPerUnit": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "1460",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "summary": {
+              "exactGrossMajor": {
+                "numerator": "3000",
+                "denominator": "1"
+              },
+              "exactCostsMajor": {
+                "numerator": "36",
+                "denominator": "1"
+              },
+              "exactNetMajor": {
+                "numerator": "2964",
+                "denominator": "1"
+              },
+              "roundedGrossMinor": "300000",
+              "roundedCostsMinor": "3600",
+              "roundedNetMinor": "296400",
+              "roundingResidualMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "unitResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "grossIdentityResidualMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "legs": [
+              {
+                "contractId": "NEXT",
+                "quantity": -1,
+                "underlyingUnits": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "2000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "contractId": "FAR",
+                "quantity": 1,
+                "underlyingUnits": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "attribution": {
+          "grossMajor": {
+            "numerator": "2000",
+            "denominator": "1"
+          },
+          "costsMajor": {
+            "numerator": "72",
+            "denominator": "1"
+          },
+          "netMajor": {
+            "numerator": "1928",
+            "denominator": "1"
+          },
+          "costScope": "crossing_and_fees_only"
+        },
+        "financingScope": "explicit_total_scenario_amount_not_a_rate_or_funding_feasibility"
+      },
+      "observed": {
+        "state": "available",
+        "recordId": "held-signed-zero-marks",
+        "units": {
+          "money": "USD_major",
+          "price": "USD_per_bbl",
+          "spread": "USD_per_bbl",
+          "slope": "USD_per_bbl_per_calendar_year",
+          "multiplier": "bbl_per_contract"
+        },
+        "minorDigits": 2,
+        "grossMajor": {
+          "numerator": "2000",
+          "denominator": "1"
+        },
+        "costs": {
+          "entryCrossingMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "exitCrossingMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          },
+          "feesMajor": {
+            "numerator": "12",
+            "denominator": "1"
+          },
+          "slippageMajor": {
+            "numerator": "30",
+            "denominator": "1"
+          },
+          "marginFundingMajor": {
+            "numerator": "6",
+            "denominator": "1"
+          },
+          "rollCostMajor": {
+            "numerator": "20",
+            "denominator": "1"
+          }
+        },
+        "totalCostsMajor": {
+          "numerator": "108",
+          "denominator": "1"
+        },
+        "netMajor": {
+          "numerator": "1892",
+          "denominator": "1"
+        },
+        "marks": [
+          {
+            "date": "2027-07-04",
+            "eventAt": "2027-07-04T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-2.01",
+                "ask": "-1.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-0",
+                "availableAt": "2027-07-04T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-05",
+            "eventAt": "2027-07-05T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "1.99",
+                "ask": "2.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-1.01",
+                "ask": "-0.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-1",
+                "availableAt": "2027-07-05T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-06",
+            "eventAt": "2027-07-06T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "-1.01",
+                "ask": "-0.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-0.01",
+                "ask": "0.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-2",
+                "availableAt": "2027-07-06T15:59:00Z"
+              }
+            ]
+          },
+          {
+            "date": "2027-07-07",
+            "eventAt": "2027-07-07T16:00:00Z",
+            "quotes": [
+              {
+                "contractId": "NEAR",
+                "bid": "0.99",
+                "ask": "1.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEAR-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              },
+              {
+                "contractId": "FAR",
+                "bid": "1.99",
+                "ask": "2.01",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-FAR-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              },
+              {
+                "contractId": "NEXT",
+                "bid": "-2.01",
+                "ask": "-1.99",
+                "bidSize": 100,
+                "askSize": 100,
+                "sourceId": "synthetic-held-signed-zero-marks-NEXT-3",
+                "availableAt": "2027-07-07T15:59:00Z"
+              }
+            ]
+          }
+        ],
+        "ledgers": [
+          {
+            "modelVersion": "futures-calendar-marks-1.0.0",
+            "configurationSha256": "a2a9cbffbde01dfbd7001f4064cd3890da35723e66529ba16fce07171da64225",
+            "currency": "USD",
+            "underlyingUnit": "bbl",
+            "minorDigits": 2,
+            "dayCount": "ACT/365F",
+            "costs": {
+              "entryCrossingMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "exitCrossingMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "feesMajor": {
+                "numerator": "8",
+                "denominator": "1"
+              },
+              "slippageMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "marginFundingMajor": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "rollCostMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              }
+            },
+            "entryDate": "2027-07-04",
+            "exitDate": "2027-07-06",
+            "entryCurve": {
+              "spreadPerUnit": {
+                "numerator": "3",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "1095",
+                "denominator": "62"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "exitCurve": {
+              "spreadPerUnit": {
+                "numerator": "2",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "365",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "summary": {
+              "exactGrossMajor": {
+                "numerator": "-1000",
+                "denominator": "1"
+              },
+              "exactCostsMajor": {
+                "numerator": "72",
+                "denominator": "1"
+              },
+              "exactNetMajor": {
+                "numerator": "-1072",
+                "denominator": "1"
+              },
+              "roundedGrossMinor": "-100000",
+              "roundedCostsMinor": "7200",
+              "roundedNetMinor": "-107200",
+              "roundingResidualMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "unitResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "grossIdentityResidualMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "legs": [
+              {
+                "contractId": "NEAR",
+                "quantity": -1,
+                "underlyingUnits": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "contractId": "FAR",
+                "quantity": 1,
+                "underlyingUnits": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ]
+          },
+          {
+            "modelVersion": "futures-calendar-marks-1.0.0",
+            "configurationSha256": "b2b4dbc4ad2651ac67cd00271c6b84490ac26032bab88240b76972f9e3ed3ed2",
+            "currency": "USD",
+            "underlyingUnit": "bbl",
+            "minorDigits": 2,
+            "dayCount": "ACT/365F",
+            "costs": {
+              "entryCrossingMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "exitCrossingMajor": {
+                "numerator": "20",
+                "denominator": "1"
+              },
+              "feesMajor": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "slippageMajor": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "marginFundingMajor": {
+                "numerator": "2",
+                "denominator": "1"
+              },
+              "rollCostMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "entryDate": "2027-07-06",
+            "exitDate": "2027-07-07",
+            "entryCurve": {
+              "spreadPerUnit": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "365",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "exitCurve": {
+              "spreadPerUnit": {
+                "numerator": "4",
+                "denominator": "1"
+              },
+              "priceSlopePerCalendarYear": {
+                "numerator": "1460",
+                "denominator": "31"
+              },
+              "logCarry": {
+                "status": "unavailable",
+                "value": null,
+                "reason": "NONPOSITIVE_FUTURES_PRICE"
+              }
+            },
+            "summary": {
+              "exactGrossMajor": {
+                "numerator": "3000",
+                "denominator": "1"
+              },
+              "exactCostsMajor": {
+                "numerator": "36",
+                "denominator": "1"
+              },
+              "exactNetMajor": {
+                "numerator": "2964",
+                "denominator": "1"
+              },
+              "roundedGrossMinor": "300000",
+              "roundedCostsMinor": "3600",
+              "roundedNetMinor": "296400",
+              "roundingResidualMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "unitResidual": {
+                "numerator": "0",
+                "denominator": "1"
+              },
+              "grossIdentityResidualMajor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "legs": [
+              {
+                "contractId": "NEXT",
+                "quantity": -1,
+                "underlyingUnits": {
+                  "numerator": "-1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "2000",
+                  "denominator": "1"
+                }
+              },
+              {
+                "contractId": "FAR",
+                "quantity": 1,
+                "underlyingUnits": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                },
+                "grossPnlMajor": {
+                  "numerator": "1000",
+                  "denominator": "1"
+                }
+              }
+            ]
+          }
+        ],
+        "attribution": {
+          "grossMajor": {
+            "numerator": "2000",
+            "denominator": "1"
+          },
+          "costsMajor": {
+            "numerator": "72",
+            "denominator": "1"
+          },
+          "netMajor": {
+            "numerator": "1928",
+            "denominator": "1"
+          },
+          "costScope": "crossing_and_fees_only"
+        },
+        "financingScope": "explicit_total_scenario_amount_not_a_rate_or_funding_feasibility"
+      },
+      "passed": true
+    },
+    {
+      "label": "reference/unchanged-after-read",
+      "expected": "d632d4586449fb1fe377954ffda9037298ab620ff126894fb4368a9e53cd06e1",
+      "observed": "d632d4586449fb1fe377954ffda9037298ab620ff126894fb4368a9e53cd06e1",
+      "passed": true
+    },
+    {
+      "label": "extract/unchanged-after-read",
+      "expected": "5dff7defe52a0c39c7d6b670c653c562248d57ed63a224023839cc3aa5d779a8",
+      "observed": "5dff7defe52a0c39c7d6b670c653c562248d57ed63a224023839cc3aa5d779a8",
+      "passed": true
+    },
+    {
+      "label": "report/unchanged-after-read",
+      "expected": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c",
+      "observed": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c",
+      "passed": true
+    }
+  ]
+}

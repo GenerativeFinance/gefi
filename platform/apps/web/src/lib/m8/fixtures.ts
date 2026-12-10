@@ -147,5 +147,10 @@ export function portfolioValue(p = PF_01) {
 }
 
 // ---------- Formatting helpers ----------
+/**
+ * Display money for a place that already names the currency ("USD {usd(x)}", a "(USD)" column).
+ * Negative values use a true minus sign (U+2212), never a hyphen, so "USD −1,446,713" reads the
+ * same in every workspace module (#96). A value that rounds to zero is "0", not "−0".
+ */
 export const usd = (n: number, digits = 0) =>
-  n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }).replace(/^-(?=.*[1-9])/, "\u2212").replace(/^-/, "");

@@ -1,0 +1,262 @@
+{
+  "scope": "hand-worked synthetic fixture",
+  "input": {
+    "evaluationVersion": "mortgage-cash-validation-1.0.0",
+    "currency": "USD",
+    "minorDigits": 2,
+    "registration": {
+      "id": "m08-worked",
+      "registeredAt": "2022-12-01T00:00:00Z",
+      "splitId": "three-holdouts",
+      "informationCutoff": "2022-12-31T00:00:00Z",
+      "baselineId": "constant-hazard",
+      "thresholds": {
+        "maxIntegratedBrier": "0.2"
+      }
+    },
+    "split": {
+      "testVintagesFrom": "2022",
+      "testServicers": [
+        "held"
+      ],
+      "testPeriodsFrom": "2023-02"
+    },
+    "horizons": [
+      1,
+      3
+    ],
+    "loans": [
+      {
+        "loanId": "train",
+        "vintage": "2020",
+        "servicerId": "known",
+        "cohort": "train",
+        "history": [
+          {
+            "period": "2020-01",
+            "status": "current"
+          },
+          {
+            "period": "2020-02",
+            "status": "current"
+          },
+          {
+            "period": "2020-03",
+            "status": "current"
+          }
+        ],
+        "predicted": {}
+      },
+      {
+        "loanId": "A",
+        "vintage": "2022",
+        "servicerId": "known",
+        "cohort": "test",
+        "history": [
+          {
+            "period": "2023-01",
+            "status": "current"
+          },
+          {
+            "period": "2023-02",
+            "status": "current"
+          },
+          {
+            "period": "2023-03",
+            "status": "default"
+          }
+        ],
+        "predicted": {
+          "1": {
+            "default": "0.1",
+            "prepay": "0.1"
+          },
+          "3": {
+            "default": "0.5",
+            "prepay": "0.1"
+          }
+        }
+      },
+      {
+        "loanId": "B",
+        "vintage": "2021",
+        "servicerId": "held",
+        "cohort": "test",
+        "history": [
+          {
+            "period": "2023-01",
+            "status": "current"
+          },
+          {
+            "period": "2023-02",
+            "status": "prepaid"
+          }
+        ],
+        "predicted": {
+          "1": {
+            "default": "0",
+            "prepay": "0.5"
+          },
+          "3": {
+            "default": "0",
+            "prepay": "0.6"
+          }
+        }
+      },
+      {
+        "loanId": "C",
+        "vintage": "2022",
+        "servicerId": "held",
+        "cohort": "test",
+        "history": [
+          {
+            "period": "2023-01",
+            "status": "current"
+          },
+          {
+            "period": "2023-02",
+            "status": "censored"
+          }
+        ],
+        "predicted": {
+          "1": {
+            "default": "0.1",
+            "prepay": "0.1"
+          },
+          "3": {
+            "default": "0.2",
+            "prepay": "0.2"
+          }
+        }
+      },
+      {
+        "loanId": "D",
+        "vintage": "2021",
+        "servicerId": "known",
+        "cohort": "test",
+        "history": [
+          {
+            "period": "2023-04",
+            "status": "current"
+          },
+          {
+            "period": "2023-05",
+            "status": "current"
+          },
+          {
+            "period": "2023-06",
+            "status": "current"
+          },
+          {
+            "period": "2023-07",
+            "status": "current"
+          }
+        ],
+        "predicted": {
+          "1": {
+            "default": "0",
+            "prepay": "0.1"
+          },
+          "3": {
+            "default": "0.1",
+            "prepay": "0.2"
+          }
+        }
+      }
+    ],
+    "cashFlows": [
+      {
+        "loanId": "A",
+        "period": "2023-02",
+        "predictedMinor": "100",
+        "actualMinor": "110",
+        "predictedScenarioId": "base",
+        "actualScenarioId": "base"
+      },
+      {
+        "loanId": "B",
+        "period": "2023-02",
+        "predictedMinor": "50",
+        "actualMinor": "20",
+        "predictedScenarioId": "base",
+        "actualScenarioId": "base"
+      },
+      {
+        "loanId": "D",
+        "period": "2023-05",
+        "predictedMinor": "50",
+        "actualMinor": "0",
+        "predictedScenarioId": "base",
+        "actualScenarioId": "other"
+      }
+    ]
+  },
+  "projectionInput": {
+    "loan": {
+      "id": "one",
+      "servicerId": "s",
+      "vintage": "2021",
+      "currency": "USD",
+      "minorDigits": 2,
+      "balanceMinor": "120000",
+      "noteRatePercent": "12",
+      "remainingTermMonths": 3,
+      "loanAgeMonths": 10,
+      "propertyValueMinor": "200000"
+    },
+    "model": {
+      "id": "mnl",
+      "version": "1.0.0",
+      "default": {
+        "intercept": "0",
+        "age": "0",
+        "ltv": "0",
+        "incentive": "0"
+      },
+      "prepay": {
+        "intercept": "-6",
+        "age": "0",
+        "ltv": "0",
+        "incentive": "1"
+      }
+    },
+    "scenario": {
+      "id": "base",
+      "marketRatePercent": "6",
+      "rateShockBp": 0,
+      "hpiShockPercent": "0",
+      "hpiMonthlyChangePercent": "0",
+      "lossSeverity": "0.25"
+    },
+    "horizonMonths": 3,
+    "requestedAssurance": "none"
+  },
+  "expected": {
+    "testLoans": 4,
+    "rightCensoredTestLoans": 1,
+    "holdoutMembership": {
+      "future": 1,
+      "servicer": 1,
+      "vintage": 1,
+      "vintage+servicer": 1
+    },
+    "cashFlowMatched": 2,
+    "cashFlowUnmatchedExcluded": 1,
+    "cashFlowMaeMinor": "20.000000000000",
+    "cashFlowBiasMinor": "10.000000000000",
+    "byHorizon": {
+      "1": {
+        "included": 3,
+        "censoredBeforeHorizon": 1,
+        "brierDefault": "0.003333333333",
+        "brierPrepay": "0.090000000000"
+      },
+      "3": {
+        "included": 3,
+        "censoredBeforeHorizon": 1,
+        "brierDefault": "0.086666666667",
+        "brierPrepay": "0.070000000000"
+      }
+    }
+  }
+}

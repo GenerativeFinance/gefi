@@ -89,7 +89,7 @@ export default function DeveloperModels(): React.ReactElement {
               {w.algorithm === "fedavg" && (
                 <div style={{ marginTop: "var(--space-4)", padding: "var(--space-4)", background: "var(--color-brand-subtle)", borderRadius: "var(--radius-md)" }}>
                   <p style={{ margin: 0, fontSize: "var(--font-size-sm)", color: "var(--color-text-2)" }}>
-                    FedAvg rounds your model across participant data nodes. Aggregation in this release is a public reference simulation: private aggregation, differential privacy and hardware attestation are unavailable, and rounds that require them are refused. Contribution scores are computed via TMC-Shapley.
+                    FedAvg rounds your model across participant data nodes. Aggregation in this release is a public reference simulation: private aggregation, differential privacy and hardware attestation are unavailable, and rounds that require them are refused. The federation dashboard labels each contribution method, held-out evaluation status, and payout eligibility from its evidence.
                   </p>
                 </div>
               )}

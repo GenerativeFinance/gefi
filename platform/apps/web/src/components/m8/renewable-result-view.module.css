@@ -1,0 +1,18 @@
+.view { min-width: 0; }
+.view h2, .view h3, .view h4 { font-weight: 650; }
+.view h2 { font-size: 18px; }
+.view h3 { font-size: 16px; }
+.select { width: 100%; max-width: 100%; white-space: normal; }
+.summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.summary div { padding: 14px; border: 1px solid var(--ln); border-radius: 8px; min-width: 0; }
+.summary dt { color: var(--mu); font-size: 12px; }
+.summary dd { margin: 7px 0 0; font-size: 18px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.periods { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.period { padding: 14px; border: 1px solid var(--ln); border-radius: 8px; min-width: 0; }
+.identity { overflow-wrap: anywhere; }
+.identity summary { cursor: pointer; font-weight: 600; }
+.identity dl { margin: 12px 0; }
+.view th, .view td { font-variant-numeric: tabular-nums; }
+@media (max-width: 700px) { .summary, .periods { grid-template-columns: minmax(0, 1fr); } .view h2 { font-size: 17px; } }
+
+.view :global(.tw) { min-width: 0; max-width: 100%; }

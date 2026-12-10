@@ -37,9 +37,16 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
   const a=options.resolveAdmission(s,actor,projectId);if(a.subjectId!==p.userId)throw new AccessError(403,'project_admission_required');try{authorize(a,{tenantId,projectId},permission);}catch{throw new AccessError(403,'project_permission_required');}return fn(s,a);
  });
  function owned(s:MemoryStore,recordId:string,kind:string){const r=s.groundedRecords.find(r=>r.id===recordId&&r.kind===kind);if(!r||r.organizationId!==tenantId||hash(r.body)!==r.sha256)throw new AccessError(403,'grounded_record_unavailable');return r;}
+ function modelInProject(state: MemoryStore, context: DraftContext) {
+  return state.models.some(model => model.id === context.modelId && model.organizationId === tenantId &&
+    model.projectId === context.projectId);
+ }
+ function requireProjectModel(state: MemoryStore, context: DraftContext) {
+  if (!modelInProject(state, context)) throw new AccessError(403, 'owned_model_required');
+ }
  const save=(s:MemoryStore,p:Principal,c:DraftContext,kind:string,body:Record<string,unknown>)=>{const row:GroundedRecord={id:randomUUID(),organizationId:tenantId,modelId:c.modelId,projectId:c.projectId,kind,body:structuredClone(body),sha256:hash(body),createdBy:p.userId,createdAt:new Date()};s.groundedRecords.push(row);return row;};
  async function sources(s:MemoryStore,a:Admission,c:DraftContext,ids:string[],purpose:'draft'|'review'|'export'){
-  if(!s.models.some(m=>m.id===c.modelId&&m.organizationId===tenantId))throw new AccessError(403,'owned_model_required');
+  requireProjectModel(s,c);
   const rows:GroundedSource[]=[];for(const sourceId of ids){const b=await options.loadSource(s,a,sourceId,purpose);if(!b)throw new AccessError(403,'source_not_authorized');const expectedPeriod=b.manifest.body.parameters.evidenceRole==='prior_filing'&&c.configuration.priorPeriod?Period.parse(c.configuration.priorPeriod):c.period;const row=await groundSource(a,b,c.projectId,expectedPeriod);if(row.sourceId!==sourceId)throw new Error('source_identity_mismatch');if(row.payload.facts.some(f=>!c.units.includes(f.unit)))throw new Error('source_unit_not_in_context');rows.push(row);}
   if(rows.reduce((n,s)=>n+Buffer.byteLength(s.bytesBase64),0)>2*1024*1024)throw new Error('source_resource_limit');return rows;
  }
@@ -58,7 +65,7 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
   async generate(p:Principal,raw:unknown){
    const input=GenerateInput.parse(raw),policy=Object.hasOwn(policies,input.capability)?policies[input.capability]:undefined;if(!policy)throw new Error('unsupported_capability');
    const snapshot=await tx(p,input.context.projectId,'drafts:write',async(s,a)=>{
-    if(!s.models.some(m=>m.id===input.context.modelId&&m.organizationId===tenantId))throw new AccessError(403,'owned_model_required');
+    requireProjectModel(s,input.context);
     policy.authorize?.(a,input.context,'draft');
     if(input.parentAttemptId){const prev=owned(s,input.parentAttemptId,'attempt');if(prev.modelId!==input.context.modelId||prev.projectId!==input.context.projectId||prev.body.capability!==input.capability)throw new Error('attempt_lineage_mismatch');}
     return input.proofRequired?[]:sources(s,a,input.context,input.context.sourceIds,'draft');
@@ -85,6 +92,7 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
     specific=policy.validate(input.context,snapshot,plan!);assembleGroundedDraft(snapshot,plan);reason='language_generation_and_permitted_evaluation_unavailable';
    }catch(error){reason=error instanceof Error&&['tool_denied','tool_budget_exhausted','tool_source_outside_context','citation_unit_mismatch','citation_not_found','planner_timeout'].includes(error.message)?error.message:'invalid_grounded_proposal';plan=undefined;}
    return tx(p,input.context.projectId,'drafts:write',async(s,a)=>{
+    if(input.proofRequired)requireProjectModel(s,input.context);
     policy.authorize?.(a,input.context,'draft');
     const currentRows=input.proofRequired?[]:await sources(s,a,input.context,input.context.sourceIds,'draft');
     if(hash(currentRows.map(s=>s.fingerprint))!==hash(snapshot.map(s=>s.fingerprint))||extra.some(e=>!snapshot.some(s=>s.fingerprint===e.fingerprint))){reason='stale_source_citation';plan=undefined;}
@@ -98,6 +106,19 @@ export function groundedDraftService(repository:Repository,tenantId:string,optio
   async revise(p:Principal,draftId:string,raw:unknown){const plan=CitationPlan.parse(raw),meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:write',async(s,a)=>{const parent=owned(s,draftId,'draft'),body=parent.body as unknown as SavedDraft,rows=await current(s,a,body,'draft'),policy=policies[body.capability];if(!policy)throw new Error('unsupported_capability');const specific=policy.validate(body.context,rows,plan),next=save(s,p,body.context,'draft',{...body,sources:rows,plan,draft:assembleGroundedDraft(rows,plan),specific,parentDraftId:parent.id});return {id:next.id,digest:next.sha256,status:'draft'};});},
   async review(p:Principal,draftId:string,input:{decision:'approve'|'reject';reason:string}){const decision=z.object({decision:z.enum(['approve','reject']),reason:z.string().min(1).max(2048)}).strict().parse(input),meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:review',async(s,a)=>{const r=owned(s,draftId,'draft');if(r.createdBy===p.userId)throw new AccessError(403,'independent_reviewer_required');const body=r.body as unknown as SavedDraft;await current(s,a,body,'review');if(decision.decision==='approve'&&Array.isArray(body.specific.approvalBlockedReasons)&&body.specific.approvalBlockedReasons.length)throw new Error('unresolved_evidence_gaps');save(s,p,body.context,'review',{draftId:r.id,draftDigest:r.sha256,...decision});return {id:r.id,status:await status(s,r)};});},
   async export(p:Principal,draftId:string,recipientSubject:string,approvedOnly=true){const meta=await repository.transaction(tenantId,async s=>owned(s,draftId,'draft'));return tx(p,meta.projectId,'drafts:export',async(s,a)=>{const r=owned(s,draftId,'draft'),body=r.body as unknown as SavedDraft;await current(s,a,body,'export');const recipient=currentPrincipal(s,recipientSubject,tenantId),recipientAdmission=options.resolveAdmission(s,recipient,r.projectId);if(recipientAdmission.subjectId!==recipient.userId)throw new AccessError(403,'recipient_access_required');authorize(recipientAdmission,{tenantId,projectId:r.projectId},'drafts:read');await current(s,recipientAdmission,body,'export');const approval=await status(s,r);if(approvedOnly&&approval!=='approved')throw new Error('approved_revision_required');return {id:r.id,digest:r.sha256,status:approval,watermark:approval==='approved'?'REVIEWED':'DRAFT',draft:body.draft,specific:body.specific,period:body.context.period,distribution:'not_performed'};});},
-  async history(p:Principal,projectId:string){return tx(p,projectId,'drafts:read',async(s,a)=>s.groundedRecords.filter(r=>r.projectId===projectId&&r.kind==='attempt').filter(r=>{try{const input=GenerateInput.parse(r.body.input);const policy=Object.hasOwn(policies,input.capability)?policies[input.capability]:undefined;if(!policy)return false;policy.authorize?.(a,input.context,'review');return true;}catch{return false;}}).map((r):Record<string,unknown>&{id:string}=>({id:r.id,...r.body})));},
+  async history(p:Principal,projectId:string){
+   return tx(p,projectId,'drafts:read',async(s,a)=>s.groundedRecords
+    .filter(r=>r.organizationId===tenantId&&r.projectId===projectId&&r.kind==='attempt')
+    .filter(r=>{
+     try {
+      const input = GenerateInput.parse(r.body.input);
+      const policy = Object.hasOwn(policies,input.capability) ? policies[input.capability] : undefined;
+      if (!policy || input.context.projectId !== r.projectId || input.context.modelId !== r.modelId ||
+          !modelInProject(s,input.context)) return false;
+      policy.authorize?.(a,input.context,'review');
+      return true;
+     } catch { return false; }
+    }).map((r):Record<string,unknown>&{id:string}=>({id:r.id,...r.body})));
+  },
  };
 }

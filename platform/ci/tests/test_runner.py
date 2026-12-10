@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -10,13 +11,20 @@ import contextlib
 import io
 
 import run
-from aggregate import BASE_LANES, COMMANDS, MEASURED, assess, contribution_artifact_passed
+from aggregate import BASE_LANES, COMMANDS, MEASURED, assess, contribution_artifact_passed, required_lanes
+
+PR_LANES = required_lanes("pr")
+
+
+NOT_AFFECTED = {"affected": False, "images": {}, "changed_paths": 1,
+                "reason": "not affected: 0 of 1 changed paths in any Docker context"}
 
 
 def passing_reports(lanes):
     return {lane: {"lane": lane, "revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"},
                    "status": "passed", "dirty": False, "checks": [
-                       {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None}
+                       {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None,
+                        **(NOT_AFFECTED if name == "container-applicability" else {})}
                        for name in sorted(MEASURED[lane] | COMMANDS.get(lane, set()))]} for lane in lanes}
 
 
@@ -28,6 +36,32 @@ def contribution_report():
 
 
 class RunnerTests(unittest.TestCase):
+    def test_web_tests_run_the_web_packages_own_test_script(self):
+        command, files = run.web_test_command()
+        script = json.loads((run.ROOT / "apps/web/package.json").read_text())["scripts"]["test"]
+        # Every file the package script tests is counted in CI, through its own import hook.
+        expected = sorted(str(p.relative_to(run.ROOT / "apps/web")) for pattern in ("src/lib/m8/*.test.mjs", "src/lib/site/*.test.mjs")
+                          for p in (run.ROOT / "apps/web").glob(pattern))
+        self.assertIn("src/lib/m8/*.test.mjs", script)
+        self.assertEqual(sorted(files), expected)
+        self.assertIn("src/lib/m8/fixtures.test.mjs", files)
+        self.assertGreater(len(files), 1)
+        self.assertEqual(command[:command.index("--test") + 2], ["node", "--import", "./scripts/ts-extension-hook.mjs", "--test", "--test-reporter=tap"])
+        self.assertEqual(command[command.index("--test-reporter=tap") + 1:], files)
+
+    def test_web_test_command_fails_closed_on_an_unrecognised_script_or_empty_glob(self):
+        with tempfile.TemporaryDirectory() as directory:
+            web = Path(directory)
+            (web / "src").mkdir()
+            (web / "src/a.test.mjs").write_text("")
+            for script, error in (("vitest run", "web_test_script_unrecognised"), ("node --test src/a.test.mjs && rm -rf x", "web_test_script_unrecognised"),
+                                  ("node --test --watch src/a.test.mjs", "web_test_script_unrecognised"), ("node --test src/none/*.test.mjs", "web_test_glob_empty")):
+                (web / "package.json").write_text(json.dumps({"scripts": {"test": script}}))
+                with self.assertRaisesRegex(ValueError, error):
+                    run.web_test_command(web)
+            (web / "package.json").write_text(json.dumps({"scripts": {"test": "node --test src/*.test.mjs"}}))
+            self.assertEqual(run.web_test_command(web), (["node", "--test", "--test-reporter=tap", "src/a.test.mjs"], ["src/a.test.mjs"]))
+
     def test_research_contribution_artifact_must_match_the_counted_report(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "research-contribution.json"
@@ -127,6 +161,35 @@ class RunnerTests(unittest.TestCase):
         self.assertEqual(run.postgres_counts([initial, {**restored, "persist": "passed"}]), run.counts(2, 1, 1))
         self.assertEqual(run.postgres_counts([initial]), run.counts(2, 1, skipped=1))
 
+    def test_privacy_restart_phase_is_counted_and_cannot_be_skipped(self):
+        # #64: the privacy ledger's seed, restart and restore phases each report the same three tests.
+        suite = run.POSTGRES_FIXTURES["test-privacy-ledger.sh"]["postgres-privacy"]
+        tests = ("seed", "restart", "restore")
+        def phases(written):
+            def execute(command, *, env, timeout):
+                directory = Path(env["GEFI_POSTGRES_REPORT_DIR"])
+                if command[-1] != "scripts/test-privacy-ledger.sh":
+                    return 0, ""
+                for report, ran in written.items():
+                    statuses = {test: "passed" if test == ran else "skipped" for test in tests}
+                    (directory / f"{report}.json").write_text(json.dumps({
+                        "numTotalTests": 3, "numPassedTests": list(statuses.values()).count("passed"),
+                        "numFailedTests": 0, "numPendingTests": list(statuses.values()).count("skipped"),
+                        "testResults": [{"name": "/workspace/packages/db/" + suite, "assertionResults": [
+                            {"fullName": test, "status": status} for test, status in statuses.items()]}],
+                    }))
+                return 0, ""
+            with patch.object(run, "execute", side_effect=execute):
+                return {check["name"]: check for check in run.postgres_checks()}["postgres-privacy"]
+        complete = {"postgres-privacy": "seed", "postgres-privacy-restart": "restart", "postgres-privacy-restore": "restore"}
+        check = phases(complete)
+        self.assertEqual((check["status"], check["counts"]), ("passed", run.counts(3, 3)))
+        # A restart phase whose test was skipped, or that wrote no report, leaves the check unpassed.
+        check = phases({**complete, "postgres-privacy-restart": None})
+        self.assertEqual((check["status"], check["counts"]), ("failed", run.counts(0, 0)))
+        check = phases({name: ran for name, ran in complete.items() if name != "postgres-privacy-restart"})
+        self.assertEqual((check["status"], check["counts"]), ("failed", run.counts(0, 0)))
+
     def test_passing_candidate_has_nonzero_counts(self):
         self.assertEqual(run.test_status(0, run.counts(3, 3)), "passed")
 
@@ -161,7 +224,7 @@ class RunnerTests(unittest.TestCase):
                 run.RESULTS = original
 
     def test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision(self):
-        jobs = {lane: {"result": "success"} for lane in BASE_LANES}
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
         self.assertTrue(all(c["status"] == "passed" for c in assess(passing_reports(jobs), jobs, "candidate", "same-source")))
         omitted_replay = passing_reports(jobs)
         omitted_replay["typescript"]["checks"] = [
@@ -184,6 +247,23 @@ class RunnerTests(unittest.TestCase):
         jobs["rust"]["result"] = "failure"
         self.assertTrue(any(c["status"] == "failed" for c in assess(passing_reports(jobs), jobs, "candidate", "same-source")))
 
+    def test_pull_requests_and_main_pushes_require_financial_conformance(self):
+        # #617 merged green and #624 then broke the financial tier, because the financial job ran only on a
+        # manual dispatch. The "pr" tier (pull requests and pushes to main) now requires it like a base lane.
+        self.assertEqual(PR_LANES, (*BASE_LANES, "financial", "containers"))
+        self.assertEqual(required_lanes("financial"), (*BASE_LANES, "financial"))
+        self.assertEqual(required_lanes("research"), (*BASE_LANES, "research"))
+        self.assertEqual(required_lanes("genuine"), BASE_LANES)
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
+        self.assertTrue(all(c["status"] == "passed" for c in assess(passing_reports(PR_LANES), jobs, "candidate", "same-source", "pr")))
+        for result in ("skipped", "failure", "cancelled"):
+            with self.subTest(job=result):
+                failed = dict(jobs, financial={"result": result})
+                checks = assess(passing_reports(PR_LANES), failed, "candidate", "same-source", "pr")
+                self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial"])
+        checks = assess(passing_reports(BASE_LANES), jobs, "candidate", "same-source", "pr")
+        self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial", "containers"])
+
     def test_only_selected_profile_requires_a_successful_counted_receipt(self):
         for tier in ("financial", "research"):
             lanes = (*BASE_LANES, tier)
@@ -201,14 +281,44 @@ class RunnerTests(unittest.TestCase):
                 mutate(data)
                 with self.subTest(tier=tier, report=data.get(tier)):
                     self.assertEqual(assess(data, jobs, "candidate", "same-source", tier)[-1]["status"], "failed")
-                    self.assertEqual(len(assess(data, jobs, "candidate", "same-source", "pr")), len(BASE_LANES))
+                    self.assertEqual([c["name"] for c in assess(data, jobs, "candidate", "same-source", "pr")], list(PR_LANES))
             jobs[tier]["result"] = "cancelled"
             self.assertEqual(assess(receipt, jobs, "candidate", "same-source", tier)[-1]["status"], "failed")
 
+    def test_pinned_privacy_suites_run_under_their_own_interpreter_or_are_blocked(self):
+        pinned = {"python-privacy-accountant-tests": "CI_ACCOUNTANT_PYTHON",
+                  "python-privacy-mechanism-tests": "CI_MECHANISM_PYTHON"}
+        environment = {key: value for key, value in os.environ.items() if key not in pinned.values()}
+        for configured in (set(), {"CI_ACCOUNTANT_PYTHON"}, set(pinned.values())):
+            with (self.subTest(configured=sorted(configured)),
+                  patch.dict(os.environ, {**environment, **{name: sys.executable for name in configured}}, clear=True),
+                  patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))) as suite,
+                  patch.object(run, "write_report", return_value=0) as report):
+                run.python_tests()
+                checks = {check["name"]: check for check in report.call_args.args[1]}
+                interpreters = {call.kwargs.get("python") for call in suite.call_args_list}
+                for name, variable in pinned.items():
+                    if variable in configured:
+                        self.assertEqual(checks[name]["status"], "passed")
+                    else:
+                        self.assertEqual(checks[name]["status"], "blocked")
+                        self.assertEqual(checks[name]["counts"], run.counts(0, 0))
+                self.assertEqual(interpreters, {None} | ({sys.executable} if configured else set()))
+        # An interpreter path that does not exist is blocked as well.
+        with (patch.dict(os.environ, {**environment, "CI_ACCOUNTANT_PYTHON": "/nonexistent/python"}, clear=True),
+              patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))),
+              patch.object(run, "write_report", return_value=0) as report):
+            run.python_tests()
+            checks = {check["name"]: check for check in report.call_args.args[1]}
+            self.assertEqual(checks["python-privacy-accountant-tests"]["status"], "blocked")
+
     def test_required_python_lanes_reject_each_missing_or_empty_new_suite(self):
-        jobs = {lane: {"result": "success"} for lane in BASE_LANES}
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
         suite_names = ("python-quant-engine-tests", "python-fl-mechanism-tests",
-                       "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests")
+                       "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests",
+                       "python-secure-aggregation-packet-tests", "python-zk-verifier-conformance-tests",
+                       "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
+                       "python-study-execution-declaration-tests")
         for name in suite_names:
             for mode in ("missing", "empty", "skipped"):
                 with self.subTest(name=name, mode=mode):
@@ -255,18 +365,51 @@ class RunnerTests(unittest.TestCase):
             code, value = run.run_python_suite(folder, "test_*.py", (), ("test_m6[1-8]_*.py",))
             self.assertEqual((code, value), (1, run.counts(3, 2, 1)))
 
+    def test_financial_regenerates_the_eng28_handoff_and_runs_its_suite_against_it(self):
+        for regenerated in (0, 1):
+            with (self.subTest(regenerated=regenerated),
+                  patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))),
+                  patch.object(run, "execute", side_effect=lambda command, *a, **k:
+                               (regenerated, "") if command[-1] == "evaluation/eng28_handoff.py" else (0, "")) as execute,
+                  patch.object(run, "write_report", return_value=1) as report,
+                  tempfile.TemporaryDirectory() as results, patch.object(run, "RESULTS", Path(results))):
+                run.financial()
+                calls = execute.call_args_list
+                self.assertEqual(calls[0].args[0][-1], "evaluation/eng28_handoff.py")
+                self.assertIn(str(run.ROOT / "evaluation"), calls[0].kwargs["env"]["PYTHONPATH"])
+                handoff = next(call for call in calls if call.args[0][-1].endswith("/gfm-research-handoff.test.mts"))
+                self.assertEqual(handoff.kwargs["env"]["ENG28_HANDOFF_ROOT"], str(run.ROOT))
+                checks = {check["name"]: check for check in report.call_args.args[1]}
+                self.assertEqual(checks["eng28-handoff-regenerate"]["status"], "failed" if regenerated else "passed")
+                # Empty TAP output counts as no tests, so the handoff suite itself fails rather than passing on a skip.
+                self.assertEqual(checks["gfm-research-handoff-tests"]["status"], "failed")
+        self.assertIn("eng28-handoff-regenerate", COMMANDS["financial"])
+        self.assertIn("gfm-research-handoff-tests", MEASURED["financial"])
+        self.assertIn("contribution-review-tests", MEASURED["typescript"])
+        self.assertIn("contribution-allocation-stability-tests", MEASURED["typescript"])
+
     def test_empty_financial_preflight_blocks_full_execution(self):
         with (patch.object(run, "run_python_suite", return_value=(0, run.counts(0, 0))),
               patch.object(run, "execute", return_value=(0, "")) as execute,
-              patch.object(run, "write_report", return_value=1) as report):
+              patch.object(run, "write_report", return_value=1) as report,
+              tempfile.TemporaryDirectory() as results, patch.object(run, "RESULTS", Path(results))):
             self.assertEqual(run.financial(), 1)
-        self.assertEqual(len(execute.call_args_list), len(run.FINANCIAL_HELPER_SUITES))
+            # #967: the block is recorded as absent evidence, never as a stand-in summary.json.
+            absent = json.loads((Path(results) / "financial-conformance/not-run.json").read_text())
+            self.assertFalse((Path(results) / "financial-conformance/summary.json").exists())
+        # One regeneration of the ENG-28 handoff, then each helper suite; nothing past the preflight.
+        self.assertEqual(len(execute.call_args_list), 1 + len(run.FINANCIAL_HELPER_SUITES))
         lane, checks = report.call_args.args
         self.assertEqual(lane, "financial")
         by_name = {check["name"]: check["status"] for check in checks}
         self.assertEqual(by_name["financial-owner-evidence-tests"], "failed")
         self.assertEqual(by_name["financial-typescript"], "blocked")
         self.assertEqual(by_name["financial-python"], "blocked")
+        self.assertEqual((absent["stage"], absent["blocking_check"]), ("preflight", "financial-owner-evidence-tests"))
+        self.assertEqual(absent["sourceRevision"], subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=run.ROOT, text=True).strip())
+        reasons = {check["name"]: check["reason"] for check in checks if check["name"].startswith("financial-")}
+        self.assertEqual(reasons["financial-typescript"], "preflight_failed:financial-owner-evidence-tests")
+        self.assertEqual(reasons["financial-owner-evidence-tests"], "counts_invalid")
 
     def test_named_security_gate_cannot_disappear_or_become_skip_only(self):
         self.assertFalse(run.named_gate_passed({}, "apps/api/src/security.test.ts"))

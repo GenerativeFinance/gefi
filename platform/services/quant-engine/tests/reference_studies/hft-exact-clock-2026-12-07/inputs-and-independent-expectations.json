@@ -1,0 +1,874 @@
+{
+  "cases": [
+    {
+      "checks": [
+        {
+          "expected": "9007199254740992",
+          "path": "signalByDelay.0.samples.0.sampleTimeNs"
+        },
+        {
+          "expected": "9007199254740993",
+          "path": "signalByDelay.0.samples.1.sampleTimeNs"
+        },
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "100"
+          },
+          "path": "signalByDelay.0.samples.0.mid.exact"
+        },
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "path": "signalByDelay.0.samples.0.imbalance.exact"
+        },
+        {
+          "expected": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "path": "signalByDelay.0.samples.0.label.midChange.exact"
+        },
+        {
+          "expected": {
+            "denominator": "4",
+            "numerator": "403"
+          },
+          "path": "signalByDelay.0.samples.1.microprice.exact"
+        },
+        {
+          "expected": null,
+          "path": "signalByDelay.0.samples.1.label"
+        },
+        {
+          "expected": 1,
+          "path": "signalByDelay.0.labelledCount"
+        },
+        {
+          "expected": {
+            "denominator": "4",
+            "numerator": "1"
+          },
+          "path": "signalByDelay.0.meanSquaredError.exact"
+        }
+      ],
+      "id": "high-clock-boundary",
+      "input": {
+        "clockSource": "capture-ptp-declared",
+        "dataCoverageEndNs": "9007199254740993",
+        "depthLevels": 1,
+        "forecastCoefficient": "0",
+        "hawkes": null,
+        "instrumentId": "X",
+        "labelHorizonNs": "1",
+        "messages": [
+          {
+            "asks": [
+              {
+                "price": "101",
+                "size": 10
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 10
+              }
+            ],
+            "seq": "1",
+            "timestampNs": "9007199254740991",
+            "type": "snapshot"
+          },
+          {
+            "price": "100",
+            "seq": "2",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "9007199254740993",
+            "type": "level"
+          }
+        ],
+        "observationDelaysNs": [
+          "0"
+        ],
+        "requestedAssurance": "none",
+        "sampleTimesNs": [
+          "9007199254740992",
+          "9007199254740993"
+        ],
+        "venueId": "synthetic-venue"
+      },
+      "referenceFormula": "At N only snapshot99x10/101x10: mid100, imbalance0. At N+1 bid100x30 -> mid100.5, imbalance1/2,micro100.75. Label0.5, zero forecast, squared loss1/4. Final horizonN+2 exceeds coverageN+1 and is excluded."
+    },
+    {
+      "checks": [
+        {
+          "expected": 2,
+          "path": "signalByDelay.0.labelledCount"
+        },
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "path": "signalByDelay.0.samples.1.label.midChange.exact"
+        },
+        {
+          "expected": {
+            "denominator": "8",
+            "numerator": "1"
+          },
+          "path": "signalByDelay.0.meanSquaredError.exact"
+        }
+      ],
+      "id": "declared-coverage-extends-flat-label",
+      "input": {
+        "clockSource": "capture-ptp-declared",
+        "dataCoverageEndNs": "9007199254740994",
+        "depthLevels": 1,
+        "forecastCoefficient": "0",
+        "hawkes": null,
+        "instrumentId": "X",
+        "labelHorizonNs": "1",
+        "messages": [
+          {
+            "asks": [
+              {
+                "price": "101",
+                "size": 10
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 10
+              }
+            ],
+            "seq": "1",
+            "timestampNs": "9007199254740991",
+            "type": "snapshot"
+          },
+          {
+            "price": "100",
+            "seq": "2",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "9007199254740993",
+            "type": "level"
+          }
+        ],
+        "observationDelaysNs": [
+          "0"
+        ],
+        "requestedAssurance": "none",
+        "sampleTimesNs": [
+          "9007199254740992",
+          "9007199254740993"
+        ],
+        "venueId": "synthetic-venue"
+      },
+      "referenceFormula": "Inside declared coverage the unchanged last book permits a zero label. Loss(1/4+0)/2=1/8; declaration is not verified feed completeness."
+    },
+    {
+      "checks": [
+        {
+          "expected": 0,
+          "path": "signalByDelay.0.labelledCount"
+        },
+        {
+          "expected": null,
+          "path": "signalByDelay.0.meanSquaredError"
+        },
+        {
+          "expected": null,
+          "path": "signalByDelay.0.zeroForecastMeanSquaredError"
+        }
+      ],
+      "id": "no-covered-labels",
+      "input": {
+        "clockSource": "capture-ptp-declared",
+        "dataCoverageEndNs": "9007199254740993",
+        "depthLevels": 1,
+        "forecastCoefficient": "0",
+        "hawkes": null,
+        "instrumentId": "X",
+        "labelHorizonNs": "1",
+        "messages": [
+          {
+            "asks": [
+              {
+                "price": "101",
+                "size": 10
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 10
+              }
+            ],
+            "seq": "1",
+            "timestampNs": "9007199254740991",
+            "type": "snapshot"
+          },
+          {
+            "price": "100",
+            "seq": "2",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "9007199254740993",
+            "type": "level"
+          }
+        ],
+        "observationDelaysNs": [
+          "0"
+        ],
+        "requestedAssurance": "none",
+        "sampleTimesNs": [
+          "9007199254740993"
+        ],
+        "venueId": "synthetic-venue"
+      },
+      "referenceFormula": "Only final sample remains; its horizon is outside coverage. No observations => count0, lossesnull, not0."
+    },
+    {
+      "checks": [
+        {
+          "expected": "9007199254740992",
+          "path": "signalByDelay.0.samples.1.observationCutoffNs"
+        },
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "100"
+          },
+          "path": "signalByDelay.0.samples.1.mid.exact"
+        },
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "path": "signalByDelay.0.samples.1.imbalance.exact"
+        }
+      ],
+      "id": "one-nanosecond-delay",
+      "input": {
+        "clockSource": "capture-ptp-declared",
+        "dataCoverageEndNs": "9007199254740993",
+        "depthLevels": 1,
+        "forecastCoefficient": "0",
+        "hawkes": null,
+        "instrumentId": "X",
+        "labelHorizonNs": "1",
+        "messages": [
+          {
+            "asks": [
+              {
+                "price": "101",
+                "size": 10
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 10
+              }
+            ],
+            "seq": "1",
+            "timestampNs": "9007199254740991",
+            "type": "snapshot"
+          },
+          {
+            "price": "100",
+            "seq": "2",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "9007199254740993",
+            "type": "level"
+          }
+        ],
+        "observationDelaysNs": [
+          "1"
+        ],
+        "requestedAssurance": "none",
+        "sampleTimesNs": [
+          "9007199254740992",
+          "9007199254740993"
+        ],
+        "venueId": "synthetic-venue"
+      },
+      "referenceFormula": "At N+1 delayed cutoffN excludes future bid100; snapshot mid100 and imbalance0."
+    },
+    {
+      "checks": [
+        {
+          "expected": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "path": "signalByDelay.0.samples.0.imbalance.exact"
+        },
+        {
+          "expected": {
+            "denominator": "2",
+            "numerator": "201"
+          },
+          "path": "signalByDelay.0.samples.0.mid.exact"
+        },
+        {
+          "expected": {
+            "denominator": "4",
+            "numerator": "403"
+          },
+          "path": "signalByDelay.0.samples.0.microprice.exact"
+        },
+        {
+          "expected": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "path": "signalByDelay.0.samples.0.label.midChange.exact"
+        },
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "path": "signalByDelay.0.meanSquaredError.exact"
+        },
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "path": "signalByDelay.1.samples.0.imbalance.exact"
+        },
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "path": "signalByDelay.1.samples.0.label.midChange.exact"
+        },
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "path": "signalByDelay.1.meanSquaredError.exact"
+        },
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "path": "signalByDelay.1.zeroForecastMeanSquaredError.exact"
+        }
+      ],
+      "id": "legacy-causal-features-and-labels",
+      "input": {
+        "clockSource": "capture-ptp-declared",
+        "dataCoverageEndNs": "2000",
+        "depthLevels": 1,
+        "forecastCoefficient": "1",
+        "hawkes": null,
+        "instrumentId": "X",
+        "labelHorizonNs": "100",
+        "messages": [
+          {
+            "asks": [
+              {
+                "price": "101",
+                "size": 10
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 10
+              }
+            ],
+            "seq": "1",
+            "timestampNs": "100",
+            "type": "snapshot"
+          },
+          {
+            "price": "100",
+            "seq": "2",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "200",
+            "type": "level"
+          },
+          {
+            "price": "101",
+            "seq": "3",
+            "side": "ask",
+            "size": 0,
+            "timestampNs": "300",
+            "type": "level"
+          },
+          {
+            "price": "102",
+            "seq": "4",
+            "side": "ask",
+            "size": 10,
+            "timestampNs": "300",
+            "type": "level"
+          },
+          {
+            "seq": "5",
+            "timestampNs": "310",
+            "type": "trade"
+          }
+        ],
+        "observationDelaysNs": [
+          "0",
+          "100"
+        ],
+        "requestedAssurance": "none",
+        "sampleTimesNs": [
+          "250"
+        ],
+        "venueId": "synthetic-venue"
+      },
+      "referenceFormula": "t=250, delay0: bid100x30 / ask101x10 => imbalance 20/40=1/2, mid 100.5, micro (100*10+101*30)/40=100.75; at 350 ask101 deleted, ask102 => mid 101, change 1/2; forecast 1*1/2 => MSE 0. Delay100: cutoff150 sees snapshot only => imbalance0, mid100, change 1, MSE 1."
+    },
+    {
+      "checks": [
+        {
+          "expected": 1,
+          "path": "replayDiagnostics.duplicates"
+        },
+        {
+          "expected": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "path": "signalByDelay.0.samples.0.imbalance.exact"
+        }
+      ],
+      "id": "legacy-duplicate-dropped",
+      "input": {
+        "clockSource": "capture-ptp-declared",
+        "dataCoverageEndNs": "2000",
+        "depthLevels": 1,
+        "forecastCoefficient": "1",
+        "hawkes": null,
+        "instrumentId": "X",
+        "labelHorizonNs": "100",
+        "messages": [
+          {
+            "asks": [
+              {
+                "price": "101",
+                "size": 10
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 10
+              }
+            ],
+            "seq": "1",
+            "timestampNs": "100",
+            "type": "snapshot"
+          },
+          {
+            "price": "100",
+            "seq": "2",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "200",
+            "type": "level"
+          },
+          {
+            "price": "100",
+            "seq": "2",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "200",
+            "type": "level"
+          },
+          {
+            "price": "101",
+            "seq": "3",
+            "side": "ask",
+            "size": 0,
+            "timestampNs": "300",
+            "type": "level"
+          },
+          {
+            "price": "102",
+            "seq": "4",
+            "side": "ask",
+            "size": 10,
+            "timestampNs": "300",
+            "type": "level"
+          },
+          {
+            "seq": "5",
+            "timestampNs": "310",
+            "type": "trade"
+          }
+        ],
+        "observationDelaysNs": [
+          "0",
+          "100"
+        ],
+        "requestedAssurance": "none",
+        "sampleTimesNs": [
+          "250"
+        ],
+        "venueId": "synthetic-venue"
+      },
+      "referenceFormula": "Repeated seq2 is ignored; features unchanged."
+    },
+    {
+      "checks": [
+        {
+          "expected": 1,
+          "path": "replayDiagnostics.gaps"
+        },
+        {
+          "expected": "1",
+          "path": "replayDiagnostics.missingMessages"
+        },
+        {
+          "expected": 1,
+          "path": "replayDiagnostics.outOfOrder"
+        },
+        {
+          "expected": "unreliable_book_awaiting_snapshot",
+          "path": "signalByDelay.0.samples.0.status"
+        }
+      ],
+      "id": "legacy-gap-then-out-of-order",
+      "input": {
+        "clockSource": "capture-ptp-declared",
+        "dataCoverageEndNs": "2000",
+        "depthLevels": 1,
+        "forecastCoefficient": "1",
+        "hawkes": null,
+        "instrumentId": "X",
+        "labelHorizonNs": "100",
+        "messages": [
+          {
+            "asks": [
+              {
+                "price": "101",
+                "size": 10
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 10
+              }
+            ],
+            "seq": "1",
+            "timestampNs": "100",
+            "type": "snapshot"
+          },
+          {
+            "price": "100",
+            "seq": "3",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "200",
+            "type": "level"
+          },
+          {
+            "price": "101",
+            "seq": "2",
+            "side": "ask",
+            "size": 5,
+            "timestampNs": "210",
+            "type": "level"
+          }
+        ],
+        "observationDelaysNs": [
+          "0",
+          "100"
+        ],
+        "requestedAssurance": "none",
+        "sampleTimesNs": [
+          "250"
+        ],
+        "venueId": "synthetic-venue"
+      },
+      "referenceFormula": "seq3 after seq1 is a gap of one; late seq2 is dropped as out of order; book unreliable until snapshot."
+    },
+    {
+      "checks": [
+        {
+          "expected": "emitted",
+          "path": "signalByDelay.0.samples.0.status"
+        },
+        {
+          "expected": {
+            "denominator": "2",
+            "numerator": "-1"
+          },
+          "path": "signalByDelay.0.samples.0.imbalance.exact"
+        }
+      ],
+      "id": "legacy-snapshot-recovery",
+      "input": {
+        "clockSource": "capture-ptp-declared",
+        "dataCoverageEndNs": "2000",
+        "depthLevels": 1,
+        "forecastCoefficient": "1",
+        "hawkes": null,
+        "instrumentId": "X",
+        "labelHorizonNs": "100",
+        "messages": [
+          {
+            "asks": [
+              {
+                "price": "101",
+                "size": 10
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 10
+              }
+            ],
+            "seq": "1",
+            "timestampNs": "100",
+            "type": "snapshot"
+          },
+          {
+            "price": "100",
+            "seq": "3",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "200",
+            "type": "level"
+          },
+          {
+            "price": "101",
+            "seq": "2",
+            "side": "ask",
+            "size": 5,
+            "timestampNs": "210",
+            "type": "level"
+          },
+          {
+            "asks": [
+              {
+                "price": "100",
+                "size": 15
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 5
+              }
+            ],
+            "seq": "10",
+            "timestampNs": "240",
+            "type": "snapshot"
+          }
+        ],
+        "observationDelaysNs": [
+          "0",
+          "100"
+        ],
+        "requestedAssurance": "none",
+        "sampleTimesNs": [
+          "250"
+        ],
+        "venueId": "synthetic-venue"
+      },
+      "referenceFormula": "Snapshot at 240 restores reliability: imbalance (5-15)/20 = -1/2."
+    },
+    {
+      "checks": [
+        {
+          "expected": "crossed_book_suppressed",
+          "path": "signalByDelay.0.samples.0.status"
+        },
+        {
+          "expected": 0,
+          "path": "signalByDelay.0.emittedCount"
+        }
+      ],
+      "id": "legacy-crossed-book-suppressed",
+      "input": {
+        "clockSource": "capture-ptp-declared",
+        "dataCoverageEndNs": "2000",
+        "depthLevels": 1,
+        "forecastCoefficient": "1",
+        "hawkes": null,
+        "instrumentId": "X",
+        "labelHorizonNs": "100",
+        "messages": [
+          {
+            "asks": [
+              {
+                "price": "101",
+                "size": 10
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 10
+              }
+            ],
+            "seq": "1",
+            "timestampNs": "100",
+            "type": "snapshot"
+          },
+          {
+            "price": "100",
+            "seq": "2",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "200",
+            "type": "level"
+          },
+          {
+            "price": "101",
+            "seq": "3",
+            "side": "bid",
+            "size": 5,
+            "timestampNs": "220",
+            "type": "level"
+          },
+          {
+            "price": "101",
+            "seq": "4",
+            "side": "ask",
+            "size": 0,
+            "timestampNs": "300",
+            "type": "level"
+          },
+          {
+            "price": "102",
+            "seq": "5",
+            "side": "ask",
+            "size": 10,
+            "timestampNs": "300",
+            "type": "level"
+          },
+          {
+            "seq": "6",
+            "timestampNs": "310",
+            "type": "trade"
+          }
+        ],
+        "observationDelaysNs": [
+          "0",
+          "100"
+        ],
+        "requestedAssurance": "none",
+        "sampleTimesNs": [
+          "250"
+        ],
+        "venueId": "synthetic-venue"
+      },
+      "referenceFormula": "Bid 101 equals best ask 101: crossed, no feature emitted."
+    },
+    {
+      "checks": [
+        {
+          "expected": 1,
+          "path": "hawkes.eventCount"
+        },
+        {
+          "expected": 0.5,
+          "path": "hawkes.intensityAtSamples.0.intensity"
+        },
+        {
+          "expected": -1.6931471805599454,
+          "path": "hawkes.logLikelihood"
+        }
+      ],
+      "id": "hawkes-poisson-null",
+      "input": {
+        "clockSource": "capture-ptp-declared",
+        "dataCoverageEndNs": "2000",
+        "depthLevels": 1,
+        "forecastCoefficient": "1",
+        "hawkes": {
+          "alpha": "0",
+          "beta": "1",
+          "mu": "0.5",
+          "timeUnitNs": "1000",
+          "windowEndNs": "2000",
+          "windowStartNs": "0"
+        },
+        "instrumentId": "X",
+        "labelHorizonNs": "100",
+        "messages": [
+          {
+            "asks": [
+              {
+                "price": "101",
+                "size": 10
+              }
+            ],
+            "bids": [
+              {
+                "price": "99",
+                "size": 10
+              }
+            ],
+            "seq": "1",
+            "timestampNs": "100",
+            "type": "snapshot"
+          },
+          {
+            "price": "100",
+            "seq": "2",
+            "side": "bid",
+            "size": 30,
+            "timestampNs": "200",
+            "type": "level"
+          },
+          {
+            "price": "101",
+            "seq": "3",
+            "side": "ask",
+            "size": 0,
+            "timestampNs": "300",
+            "type": "level"
+          },
+          {
+            "price": "102",
+            "seq": "4",
+            "side": "ask",
+            "size": 10,
+            "timestampNs": "300",
+            "type": "level"
+          },
+          {
+            "seq": "5",
+            "timestampNs": "310",
+            "type": "trade"
+          }
+        ],
+        "observationDelaysNs": [
+          "0",
+          "100"
+        ],
+        "requestedAssurance": "none",
+        "sampleTimesNs": [
+          "250"
+        ],
+        "venueId": "synthetic-venue"
+      },
+      "referenceFormula": "One event in2 time units: Poisson MLE1/2, alpha0 gives log(.5)-1; intensity.5 at sample. No estimated model."
+    }
+  ],
+  "scope": "authored synthetic hand-derived conformance; no historical feed or statistical experiment"
+}

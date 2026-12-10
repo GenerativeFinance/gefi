@@ -8,6 +8,9 @@ from unittest.mock import patch
 import gfm_experiments as gfm
 
 EXPERIMENTS = gfm.experiments()
+# Registered outcomes that are not `passed`, kept as measured (#176): each names exactly the criteria that failed,
+# so any other criterion failing, or these starting to pass, still fails this suite.
+RECORDED_FAILURES = {'GF-M64': {'controlled-refusal-mismatch-count'}}
 
 
 class GfmExperimentTests(unittest.TestCase):
@@ -15,7 +18,9 @@ class GfmExperimentTests(unittest.TestCase):
         for experiment in EXPERIMENTS:
             report = gfm.run_experiment(experiment)
             protocol, digest = gfm.load_protocol(experiment)
-            self.assertEqual(report['status'], 'passed', (experiment, report['criterionOutcomes']))
+            failed = {k for k, v in report['criterionOutcomes'].items() if v != 'passed'}
+            self.assertEqual(failed, RECORDED_FAILURES.get(experiment, set()), (experiment, report['criterionOutcomes']))
+            self.assertEqual(report['status'], 'failed' if failed else 'passed', experiment)
             self.assertEqual(report['protocolSha256'], digest)
             self.assertEqual(report['proof'], 'not_run')
             self.assertEqual(protocol['dataSplit']['train'], [])
@@ -131,7 +136,7 @@ class GfmExperimentTests(unittest.TestCase):
             external = gfm.importlib.util.find_spec(module) is not None
             self.assertTrue(builtin != external, experiment)
             sources[experiment] = gfm.measure_for(experiment)
-        self.assertEqual(len(sources), 41)
+        self.assertEqual(len(sources), 47)
         with patch.dict(gfm.MEASURES, {'GF-M85': gfm.MEASURES['GF-M19']}):
             with self.assertRaisesRegex(RuntimeError, 'measured both'):
                 gfm.measure_for('GF-M85')

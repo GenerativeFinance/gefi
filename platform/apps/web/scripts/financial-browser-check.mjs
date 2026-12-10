@@ -82,7 +82,7 @@ try {
     const runId = new URL(page.url()).searchParams.get("run");
     const closing = await page.getByTestId("selected-closing").textContent();
     // 3% per month gives the same closing cash as calculating with the canonical 0.03.
-    assert.equal(closing.trim(), "-927,715");
+    assert.equal(closing.trim(), "−927,715");
     await page
       .getByRole("region", { name: "Connected financial demo" })
       .getByTestId("differs-A-03")
@@ -91,6 +91,16 @@ try {
     await page.getByText(`For ${runId}, A-03 is 3% per month.`).waitFor();
     await region.getByRole("link", { name: "Scenarios", exact: true }).click();
     await page.waitForURL(/scenarios.*LOCAL-RUN-/);
+    const selection = () => new URL(page.url()).searchParams;
+    await region.getByLabel("Compare with").selectOption("RUN-2291");
+    await page.waitForURL((url) => url.searchParams.get("compare") === "RUN-2291");
+    await region.getByRole("button", { name: "Swap base and comparison" }).click();
+    await page.waitForURL((url) => url.searchParams.get("run") === "RUN-2291" && url.searchParams.get("compare") === runId);
+    await region.getByTestId("comparison-signed").getByText("USD +2,124,028", { exact: true }).waitFor();
+    await region.getByRole("button", { name: "Swap base and comparison" }).click();
+    await page.waitForURL((url) => url.searchParams.get("run") === runId && url.searchParams.get("compare") === "RUN-2291");
+    await region.getByTestId("comparison-signed").getByText("USD −2,124,028", { exact: true }).waitFor();
+
     assert.equal(
       await page.getByTestId("selected-closing").textContent(),
       closing,
@@ -125,10 +135,18 @@ try {
       .getByRole("status")
       .filter({ hasText: "No approval was recorded" })
       .waitFor();
-    await page
-      .getByRole("region", { name: "Connected financial demo" })
-      .getByRole("link", { name: "Reports", exact: true })
-      .click();
+    const sidebar = page.getByRole("navigation", { name: "Workspace navigation" });
+    const sidebarReports = sidebar.getByRole("link", { name: "Reports", exact: true });
+    const menu = page.getByRole("button", { name: "Workspace navigation" });
+    if (await menu.isVisible()) await menu.click();
+    await sidebarReports.click();
+    await page.waitForURL((url) => url.pathname === "/reports" && url.searchParams.get("run") === runId);
+    assert.equal(selection().get("run"), runId);
+    assert.equal(selection().get("compare"), "RUN-2291");
+    await region.getByRole("link", { name: `How closing cash is calculated for ${runId}` }).click();
+    await page.waitForURL((url) => url.pathname === "/learn" && url.searchParams.get("from-compare") === "RUN-2291");
+    await page.goBack();
+    await page.waitForURL((url) => url.pathname === "/reports" && url.searchParams.get("run") === runId && url.searchParams.get("compare") === "RUN-2291");
     const draftReason = "Check source dates before any release.";
     const downloadReport = async (name, optIn) => {
       await page.getByRole("button", { name: "Preview JSON export" }).click();
@@ -136,7 +154,7 @@ try {
       assert.equal(await dialog.getByTestId("export-run").textContent(), runId);
       assert.equal(
         await dialog.getByTestId("export-closing").textContent(),
-        `${closing} USD`,
+        `USD ${closing}`,
       );
       const option = dialog.getByRole("checkbox", {
         name: `Include my unsubmitted review draft for ${runId}`,
@@ -195,11 +213,29 @@ try {
         closing.replace(/^−/, "-"),
       );
     }
+    for (const file of [report, withDraft]) {
+      assert.equal(file.modelVersion, "1.3");
+      assert.equal(file.comparisonReport.runs[0].assumptionVersion, file.assumptionVersion);
+      assert.deepEqual(file.comparisonReport.runs.map((item) => item.runId), [runId, "RUN-2291"]);
+      assert.deepEqual(file.comparisonReport.changedInputs.map(({ id, base, comparison }) => [id, base, comparison]),
+        [["A-03", "3% per month", "6% per month"]]);
+      assert.deepEqual(file.comparisonReport.runs.map(({ scenario, firstNegative, runway }) => [scenario, firstNegative, runway]), [
+        ["User-defined local calculation", "Sep 2028", "20"],
+        ["Baseline", null, "24+"],
+      ]);
+      assert.equal(file.summary.firstNegative.label, "Sep 2028");
+      assert.equal(file.periods.find((period) => period.cash < 0).month, 21);
+    }
     assert.deepEqual(withDraft.periods, report.periods);
     const exportedGrowth = report.assumptions.find((a) => a.id === "A-03");
     assert.equal(exportedGrowth.value, 0.03);
     assert.equal(exportedGrowth.display, "3% per month");
     assert.equal(exportedGrowth.valueBasis, "fraction (0.03 = 3%)");
+    for (const [id, value, display] of [["A-04", 0.72, "72% of revenue"], ["A-06", 0.01, "1% per month"]]) {
+      const assumption = report.assumptions.find((item) => item.id === id);
+      assert.equal(assumption.value, value);
+      assert.equal(assumption.display, display);
+    }
     assert.equal(Math.round(report.summary.closing), -927715);
     assert.equal(
       await page.evaluate(
@@ -213,6 +249,17 @@ try {
       path: `${output}/reports-${width}.png`,
       fullPage: true,
     });
+    await page.getByRole("navigation", { name: "Financial journey" }).getByRole("link", { name: "Scenarios", exact: true }).click();
+    await region.getByRole("button", { name: "Swap base and comparison" }).click();
+    await page.waitForURL((url) => url.searchParams.get("run") === "RUN-2291" && url.searchParams.get("compare") === runId);
+    await page.reload();
+    await region.getByText(`Comparison run ${runId} is not available`, { exact: false }).first().waitFor();
+    const reviewLink = region.getByRole("link", { name: "Review packet", exact: true });
+    assert.equal(new URL(await reviewLink.getAttribute("href"), base).searchParams.get("compare"), runId);
+    await reviewLink.click();
+    await region.getByText(`Comparison run ${runId} is not available`, { exact: false }).first().waitFor();
+    assert.equal(await region.getByTestId("comparison-signed").count(), 0);
+    await page.goto(`${base}/reports?run=${runId}&compare=RUN-2291`);
     await page.reload();
     await page
       .getByRole("heading", { name: `Run ${runId} is not available in this session` })
@@ -234,7 +281,7 @@ try {
     const shortfallDialog = page.getByRole("dialog", { name: "Export selected snapshot" });
     assert.equal(await shortfallDialog.getByTestId("export-run").textContent(), "RUN-2292");
     const shortfallText = await shortfallDialog.getByTestId("export-closing").textContent();
-    assert.match(shortfallText, /^-[0-9,]+ USD$/);
+    assert.match(shortfallText, /^USD −[0-9,]+$/);
     assert.equal(
       await shortfallDialog.getByTestId("export-draft-state").textContent(),
       "None in this session; nothing to include.",
@@ -249,7 +296,7 @@ try {
     assert.equal(shortfall.runId, "RUN-2292");
     assert.ok(shortfall.summary.closing < 0);
     assert.equal(
-      `${Math.round(shortfall.summary.closing).toLocaleString("en-US")} USD`,
+      `USD ${Math.round(shortfall.summary.closing).toLocaleString("en-US").replace(/^-/, "−")}`,
       shortfallText,
     );
     assert.equal(shortfall.unsubmittedDecisionDraftInclusion, "none_in_session");
@@ -261,6 +308,7 @@ try {
       navigation: "same snapshot",
       download: "actual JSON, twice: draft excluded by default, included after opt-in",
       shortfallRun: { runId: shortfall.runId, closing: shortfallText },
+      comparisonReload: "missing local comparator kept through the contextual review link",
       reload: "explicitly unavailable",
     });
   }

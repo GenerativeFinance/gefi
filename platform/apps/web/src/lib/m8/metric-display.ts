@@ -76,12 +76,14 @@ export function exactRepresentation(fraction: number) {
   };
 }
 
-/** Locale-aware money that keeps the sign and names the currency: "USD 1,196,313", "−USD 258,662". */
+/**
+ * The workspace money convention (#96): currency code, a space, then the amount with a true minus
+ * sign: "USD 1,196,313", "USD −258,662". Digit grouping follows the locale; the code always leads,
+ * so the sign sits next to the digits it qualifies.
+ */
 export function moneyText(amount: number, locale = "en-US", currency = "USD"): string {
   if (!Number.isFinite(amount)) throw new Error(`Not a finite amount: ${amount}`);
-  const rounded = Math.sign(amount) * Math.round(Math.abs(amount));
-  const text = new Intl.NumberFormat(locale, { style: "currency", currency, currencyDisplay: "code", maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(Math.abs(rounded));
-  return `${rounded < 0 ? "−" : ""}${text.replace(/ /g, " ")}`;
+  return `${currency} ${amountText(amount, locale)}`;
 }
 
 /** For a column whose heading names the currency: "1,196,313", "−258,662". Same rounding as moneyText. */

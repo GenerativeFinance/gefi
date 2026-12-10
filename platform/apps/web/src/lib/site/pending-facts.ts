@@ -7,7 +7,7 @@
  * placeholder. When an owner confirms a fact, replace its <PendingFact> with the confirmed
  * text and delete the entry here; pending-facts.test.mjs keeps the two in step.
  */
-export const PENDING_AS_OF = "6 Dec 2026";
+export const PENDING_AS_OF = "7 Dec 2026";
 
 export const OWNERS = {
   privacy: "Privacy policy owner",
@@ -27,8 +27,32 @@ export type PendingFactEntry = Readonly<{
 }>;
 
 export const PENDING_FACTS = {
+  "cash-processor": {
+    item: "Owner cash-service processing providers and regions",
+    owner: "privacy",
+    meanwhile: "The authorized cash route calls the configured owner service. Its processing providers and regions are not reported by the current interface.",
+    page: "/privacy",
+  },
+  "cash-audience": {
+    item: "Owner cash-service recipient and onward-sharing terms",
+    owner: "privacy",
+    meanwhile: "Current project grants govern service reads and export rechecks. The current interface does not report a complete recipient or onward-sharing policy.",
+    page: "/privacy",
+  },
+  "cash-training": {
+    item: "Training-use terms for owner-stored cash inputs, results and reviews",
+    owner: "privacy",
+    meanwhile: "Training use is not reported by the current interface. Availability of a run or approval does not establish training permission.",
+    page: "/privacy",
+  },
+  "cash-retention": {
+    item: "Retention and deletion scope for owner-stored cash records and audit history",
+    owner: "privacy",
+    meanwhile: "Reloading does not delete owner-stored records. Retention periods and deletion scope, including audit history, are not reported by the current interface.",
+    page: "/legal",
+  },
   "contact-processor": {
-    item: "Form service provider and processing region for contact requests",
+    item: "Web hosting and form service providers, and their processing regions, for contact requests",
     owner: "privacy",
     meanwhile: "Leave sensitive personal or financial details out of contact messages.",
     page: "/privacy",
@@ -54,13 +78,13 @@ export const PENDING_FACTS = {
   "account-retention": {
     item: "How long account data will be kept",
     owner: "privacy",
-    meanwhile: "There are no accounts yet, so no account data exists.",
+    meanwhile: "Public self-service account creation is unavailable. Provisioned owner-service identities have separate terms that are not reported here.",
     page: "/legal",
   },
   "log-retention": {
     item: "How long security and audit logs are kept",
     owner: "privacy",
-    meanwhile: "The runway example and demo workspace run in your browser and create no GeFi log of your numbers.",
+    meanwhile: "Local runway calculations do not send their numeric inputs to GeFi. Owner-service cash actions retain records separately; their log retention is not reported here.",
     page: "/legal",
   },
   "privacy-policy": {
@@ -72,17 +96,17 @@ export const PENDING_FACTS = {
   "other-legal": {
     item: "Terms of service, cookies, data processing agreement and acceptable use texts",
     owner: "privacy",
-    meanwhile: "Nothing on the site today needs an account, payment or signed agreement.",
+    meanwhile: "The public runway example needs no account or payment. Owner-service routes separately require a current authorized session.",
     page: "/legal",
   },
   "pro-price": {
-    item: "Pro plan price and included usage",
+    item: "Pro plan price and included features",
     owner: "commercial",
-    meanwhile: "Request access for a written quote. No payment is taken on the site.",
+    meanwhile: "Use the access form to ask about a written quote. No payment is taken on the site.",
     page: "/pricing",
   },
   "usage-terms": {
-    item: "Overage rate, spend-cap behaviour and usage alerts",
+    item: "Included API usage, overage rates, spend caps and usage alerts",
     owner: "commercial",
     meanwhile: "Nothing is metered or billed today.",
     page: "/pricing",
@@ -90,7 +114,19 @@ export const PENDING_FACTS = {
   "yearly-billing": {
     item: "Yearly billing and any discount",
     owner: "commercial",
-    meanwhile: "Prices are shown per month only.",
+    meanwhile: "No paid billing schedule is published.",
+    page: "/pricing",
+  },
+  "enterprise-terms": {
+    item: "Enterprise pricing, contract duration and included services",
+    owner: "commercial",
+    meanwhile: "Use the contact form to ask about Enterprise terms.",
+    page: "/pricing",
+  },
+  "pro-trial": {
+    item: "Pro trial eligibility, duration and billing terms",
+    owner: "commercial",
+    meanwhile: "A public Pro trial is unavailable. The public runway calculator works without an account or payment.",
     page: "/pricing",
   },
   "payment-methods": {
@@ -102,7 +138,7 @@ export const PENDING_FACTS = {
   "direct-contact": {
     item: "A direct contact address for when the contact form is not connected",
     owner: "contact",
-    meanwhile: "If the form says it isn’t connected, nothing was sent. Keep your text and try again later.",
+    meanwhile: "If the form says it isn’t connected, your request reached GeFi’s web server but wasn’t forwarded. Keep your text and try again later.",
     page: "/contact",
   },
   "contact-response-time": {

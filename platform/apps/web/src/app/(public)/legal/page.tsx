@@ -39,13 +39,14 @@ export default function LegalPage() {
 </nav>
 <article className="a read" aria-labelledby="lt">
 <h1 id="lt" className="h2">Legal documents</h1>
-<p className="lead" style={{marginTop: "10px"}}>Only the plain-language <Link href="/privacy">privacy overview</Link> is published. The privacy policy, terms, cookie notice, data processing agreement and acceptable-use text are not, and nothing on the site today needs an account, a payment or a signed agreement.</p>
+<p className="lead" style={{marginTop: "10px"}}>Only the plain-language <Link href="/privacy">privacy overview</Link> is published. The privacy policy, terms, cookie notice, data processing agreement and acceptable-use text are not. The public runway example needs no account or payment. Owner-service routes separately require a current authorized session.</p>
 <div className="prov inf" style={{marginTop: "20px"}}><SiteIcon name="info" size={16} /><span>Where a fact isn’t confirmed, this site says <b>Not confirmed yet</b>, names who confirms it and gives the date of that status. The <a href="#open-items">open items</a> below say what you can rely on meanwhile.</span></div>
 <h2 className="h3" style={{marginTop: "32px"}}>Retention</h2>
 <div className="tw" tabIndex={0} role="region" aria-label="Retention schedule; scrolls sideways on small screens" style={{marginTop: "12px"}}><table className="tbl"><caption>Retention schedule</caption><thead><tr><th scope="col">Data</th><th scope="col">Kept for</th><th scope="col">Deletion removes</th></tr></thead><tbody>
 <tr><td>Contact requests</td><td><PendingFact id="contact-retention" /></td><td>Deletion scope, including service copies and replies, is not confirmed.</td></tr>
-<tr><td>Account data (when accounts exist)</td><td><PendingFact id="account-retention" /></td><td>Profile and visible history</td></tr>
-<tr><td>Security and audit logs</td><td><PendingFact id="log-retention" /></td><td>Not removed by account deletion</td></tr>
+<tr><td>Provisioned owner-service identity records</td><td><PendingFact id="account-retention" /></td><td>Deletion scope is not reported here.</td></tr>
+<tr><td>Owner-stored cash records and audit history</td><td><PendingFact id="cash-retention" /></td><td>A reload does not delete these records. Deletion scope is not reported here.</td></tr>
+<tr><td>Security and audit logs</td><td><PendingFact id="log-retention" /></td><td>Deletion scope, including retained service copies, is not confirmed.</td></tr>
 </tbody></table></div>
 </article>
 </div>
@@ -72,8 +73,8 @@ export default function LegalPage() {
 <section className="sec" id="support" aria-labelledby="sp">
 <div className="wrap g3">
 <div><h2 id="sp" className="h3">Support</h2><p className="mu" style={{marginTop: "8px"}}>How to get help, and how long it takes.</p></div>
-<div className="card"><p className="b">Questions about a model or result</p><p className="sm mu" style={{marginTop: "6px"}}>Use the contact form and include the model name. Reply within two working days.</p><Link className="btn sm" href="/contact" style={{marginTop: "12px"}}>Contact us</Link></div>
-<div className="card"><p className="b">Privacy or deletion request</p><p className="sm mu" style={{marginTop: "6px"}}>Choose “A privacy question” on the form. We confirm your identity before acting.</p><Link className="btn sm" href="/contact?topic=privacy" style={{marginTop: "12px"}}>Make a request</Link></div>
+<div className="card"><p className="b">Questions about a model or result</p><p className="sm mu" style={{marginTop: "6px"}}>Use the contact form and include the model name. Response time: <PendingFact id="contact-response-time" /></p><Link className="btn sm" href="/contact" style={{marginTop: "12px"}}>Contact us</Link></div>
+<div className="card"><p className="b">Privacy or deletion request</p><p className="sm mu" style={{marginTop: "6px"}}>Choose “A privacy question” on the form. The route for confirming identity and completing deletion is not published; do not assume that submitting the form deletes a record.</p><Link className="btn sm" href="/contact?topic=privacy" style={{marginTop: "12px"}}>Make a request</Link></div>
 </div>
 </section>
 

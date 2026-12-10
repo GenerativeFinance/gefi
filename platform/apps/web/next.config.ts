@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/dashboard", destination: "/home", permanent: false },
       { source: "/dashboard.html", destination: "/home", permanent: false },
+      { source: "/explore/models/startup-runway-tracker", destination: "/explore/models/cash-flow-runway", permanent: true },
     ];
   },
   transpilePackages: ["@gefi/schemas"],

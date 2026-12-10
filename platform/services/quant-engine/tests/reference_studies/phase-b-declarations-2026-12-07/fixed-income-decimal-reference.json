@@ -1,0 +1,1162 @@
+{
+  "comparisonCount": 165,
+  "comparisons": [
+    {
+      "absoluteDifference": "0",
+      "expectedDecimal": "10000000",
+      "observed": 10000000.0,
+      "path": "legs.long.face",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.496623770908476206459268588E-13",
+      "expectedDecimal": "99.4188964223701456780655899061468444601041098431456464246751",
+      "observed": 99.4188964223703,
+      "path": "legs.long.dirtyPrice",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "1.439780352047668191589578646E-13",
+      "expectedDecimal": "99.2063964223701456780655899061468444601041098431456464246751",
+      "observed": 99.20639642237029,
+      "path": "legs.long.cleanPrice",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "2.103623499111645328301147109E-15",
+      "expectedDecimal": "0.07877147207826095651262015607248474951136662611552920144625",
+      "observed": 0.07877147207825885,
+      "path": "legs.long.dv01Per100",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "0",
+      "expectedDecimal": "10200000",
+      "observed": 10200000.0,
+      "path": "legs.short.face",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "5.916452905666803882992379392E-14",
+      "expectedDecimal": "99.3021713856466709084200831989391001451758085796783321331834",
+      "observed": 99.30217138564673,
+      "path": "legs.short.dirtyPrice",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "5.225538422275767238167418778E-14",
+      "expectedDecimal": "98.0459559160334112399117959061214205871647588559214260558353",
+      "observed": 98.04595591603346,
+      "path": "legs.short.cleanPrice",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "8.039587756742025318871650441E-15",
+      "expectedDecimal": "0.07703960475986897528875584923714710346196396184709577170285",
+      "observed": 0.07703960475986094,
+      "path": "legs.short.dv01Per100",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "7.941302114379977645839232386E-7",
+      "expectedDecimal": "10224802.2070972689512914764309463535767613610502001468723461",
+      "observed": 10224802.207098063,
+      "path": "legs.short.exactHedgeFace",
+      "tolerance": "0.001"
+    },
+    {
+      "absoluteDifference": "6.094482276010788176353148743E-10",
+      "expectedDecimal": "19.1075223194601718089189850594703980163385031491514309343",
+      "observed": 19.10752232006962,
+      "path": "hedge.residualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0",
+      "expectedDecimal": "100000",
+      "observed": 100000.0,
+      "path": "hedge.lotFace",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.881784197001252323389053345E-15",
+      "expectedDecimal": "10.000",
+      "observed": 10.000000000000009,
+      "path": "entrySpreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0",
+      "expectedDecimal": "2",
+      "observed": 2.0,
+      "path": "targetSpreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.433261951902293266014711331E-10",
+      "expectedDecimal": "401414.222471459500009308149538129453216366869188835090401044",
+      "observed": 401414.22247145994,
+      "path": "initialMarginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.898307830330621749737091994E-12",
+      "expectedDecimal": "2007.07111235729750004654074769064726608183434594417545200522",
+      "observed": 2007.0711123572994,
+      "path": "entryCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.440892098500626161694526672E-15",
+      "expectedDecimal": "5.0000",
+      "observed": 5.000000000000004,
+      "path": "paths.0.marks.0.spreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "7.475957596990097018817686145E-14",
+      "expectedDecimal": "100.176092536981958300223656360094276464214966701786346794429",
+      "observed": 100.17609253698188,
+      "path": "paths.0.marks.0.dirtyLong",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "6.044496123406579565932929580E-14",
+      "expectedDecimal": "99.6690685871969854270558086455814845305674776932652381726433",
+      "observed": 99.66906858719705,
+      "path": "paths.0.marks.0.dirtyShort",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "2.256802454098512240676067926E-8",
+      "expectedDecimal": "38296.0969030491813149626498372199931011354362782056209504802",
+      "observed": 38296.09690302661,
+      "path": "paths.0.marks.0.dirtyValueChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0",
+      "expectedDecimal": "0",
+      "observed": 0.0,
+      "path": "paths.0.marks.0.couponCashToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.879901798902417461243523694E-11",
+      "expectedDecimal": "-402.238140410372884748405829417306510075556377524809886375583",
+      "observed": -402.2381404104017,
+      "path": "paths.0.marks.0.financingToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.259758499842726104282545779E-8",
+      "expectedDecimal": "35886.7876502815109301677032601120393249780455547366356120994",
+      "observed": 35886.78765025891,
+      "path": "paths.0.marks.0.cumulativePnl",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.073410030880129906129212412E-12",
+      "expectedDecimal": "403677.08499184576687164116235717478137078758789783377946105",
+      "observed": 403677.08499184577,
+      "path": "paths.0.marks.0.marginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.422527851593491966953419207E-10",
+      "expectedDecimal": "2262.862520386266862333012819045328154420718708998689060006",
+      "observed": 2262.8625203858246,
+      "path": "paths.0.marks.0.marginCall",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.671077450095971428883614552E-10",
+      "expectedDecimal": "59.8182414544092773312061389290822091114704274813515333864",
+      "observed": 59.81824145344217,
+      "path": "paths.0.marks.0.residualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.864375403532903874292969704E-14",
+      "expectedDecimal": "1.0000",
+      "observed": 1.0000000000000286,
+      "path": "paths.0.marks.1.spreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.233844511679568639831761457E-13",
+      "expectedDecimal": "101.241018416938127904940070883308990500364404432529646270032",
+      "observed": 101.241018416938,
+      "path": "paths.0.marks.1.dirtyLong",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "5.703271485442598745084954306E-14",
+      "expectedDecimal": "98.2864841638434396980909277095885589008231523069431372701239",
+      "observed": 98.2864841638435,
+      "path": "paths.0.marks.1.dirtyShort",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "2.710224443983101253817032500E-8",
+      "expectedDecimal": "285812.296080727806141021957629969810950000398757389860567759",
+      "observed": 285812.2960807007,
+      "path": "paths.0.marks.1.dirtyValueChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.0.marks.1.couponCashToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.274891474439049325228402081E-11",
+      "expectedDecimal": "-1220.12235924479775040349768256582974722918767849192332200594",
+      "observed": -1220.1223592448805,
+      "path": "paths.0.marks.1.financingToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.718575479402851749287495231E-8",
+      "expectedDecimal": "65835.1026091257108905719191997133339366893767329537617937479",
+      "observed": 65835.10260909853,
+      "path": "paths.0.marks.1.cumulativePnl",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.259883773617416884067834080E-10",
+      "expectedDecimal": "402986.464528116872793985634294178641158408039571223292571116",
+      "observed": 402986.46452811675,
+      "path": "paths.0.marks.1.marginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "5.693145725519710150082545412E-10",
+      "expectedDecimal": "1572.242056657372784677484756049187942041170382388202170072",
+      "observed": 1572.2420566568035,
+      "path": "paths.0.marks.1.marginCall",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "5.398664653913923916151997828E-10",
+      "expectedDecimal": "92.0162602887299630821363875088026997827661715061707250693",
+      "observed": 92.0162602881901,
+      "path": "paths.0.marks.1.residualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.0.cashFlows.0.amount",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.710224443983101253817032500E-8",
+      "expectedDecimal": "285812.296080727806141021957629969810950000398757389860567759",
+      "observed": 285812.2960807007,
+      "path": "paths.0.decomposition.dirtyPriceChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.0.decomposition.couponCarry",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.274891474439049325228402081E-11",
+      "expectedDecimal": "-1220.12235924479775040349768256582974722918767849192332200594",
+      "observed": -1220.1223592448805,
+      "path": "paths.0.decomposition.repoFinancing",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.898307830330621749737091994E-12",
+      "expectedDecimal": "-2007.07111235729750004654074769064726608183434594417545200522",
+      "observed": -2007.0711123572994,
+      "path": "paths.0.decomposition.entryCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "7.572711450569183953420225089E-13",
+      "expectedDecimal": "-2014.93232264058436396992817147089320579204019785611646285558",
+      "observed": -2014.9323226405836,
+      "path": "paths.0.decomposition.exitCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.718454277553257411036065277E-8",
+      "expectedDecimal": "63820.1702864851265266019910282424407308973365350976453308923",
+      "observed": 63820.17028645794,
+      "path": "paths.0.netOutcome",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.212018495943382514299542040E-12",
+      "expectedDecimal": "2014.9323226405843639699281714708932057920401978561164628556",
+      "observed": 2014.9323226405832,
+      "path": "paths.0.maxDrawdown",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.073410030880129906129212412E-12",
+      "expectedDecimal": "403677.08499184576687164116235717478137078758789783377946105",
+      "observed": 403677.08499184577,
+      "path": "paths.0.peakMarginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "5.398664653913923916151997828E-10",
+      "expectedDecimal": "92.0162602887299630821363875088026997827661715061707250693",
+      "observed": 92.0162602881901,
+      "path": "paths.0.maxAbsResidualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.776356839400250464677810669E-14",
+      "expectedDecimal": "20.0000",
+      "observed": 20.000000000000018,
+      "path": "paths.1.marks.0.spreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.232705793167016860420826745E-13",
+      "expectedDecimal": "99.0047245561840821096078083402868683461022249500739306225323",
+      "observed": 99.00472455618396,
+      "path": "paths.1.marks.0.dirtyLong",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "6.044496123406579565932929580E-14",
+      "expectedDecimal": "99.6690685871969854270558086455814845305674776932652381726433",
+      "observed": 99.66906858719705,
+      "path": "paths.1.marks.0.dirtyShort",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "2.743185780149001498748207111E-8",
+      "expectedDecimal": "-78840.7011767384377466221521435208187101387388930359962391898",
+      "observed": -78840.70117676587,
+      "path": "paths.1.marks.0.dirtyValueChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0",
+      "expectedDecimal": "0",
+      "observed": 0.0,
+      "path": "paths.1.marks.0.couponCashToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.879901798902417461243523694E-11",
+      "expectedDecimal": "-402.238140410372884748405829417306510075556377524809886375583",
+      "observed": -402.2381404104017,
+      "path": "paths.1.marks.0.financingToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.745414230131797019764352933E-8",
+      "expectedDecimal": "-81250.0104295061081314170987206287724862961296165049815775706",
+      "observed": -81250.01042953356,
+      "path": "paths.1.marks.0.cumulativePnl",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.350648884279900318982978688E-10",
+      "expectedDecimal": "698348.522698802260819232891338420570172868779244630738984854",
+      "observed": 698348.5226988018,
+      "path": "paths.1.marks.0.marginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.783910836182193584997690019E-10",
+      "expectedDecimal": "296934.300227342760809924741800291116956501910055795648583810",
+      "observed": 296934.3002273419,
+      "path": "paths.1.marks.0.marginCall",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "7.984591001278516379235786160E-10",
+      "expectedDecimal": "-50.6459934719151396485411766442419487277877936831015950236",
+      "observed": -50.6459934727136,
+      "path": "paths.1.marks.0.residualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "3.552713678800500929355621338E-14",
+      "expectedDecimal": "40.0000",
+      "observed": 40.000000000000036,
+      "path": "paths.1.marks.1.spreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.742044537593377590934918581E-14",
+      "expectedDecimal": "98.2580138573639581961005340819263382704430920891511698201822",
+      "observed": 98.258013857364,
+      "path": "paths.1.marks.1.dirtyLong",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "5.703271485442598745084954306E-14",
+      "expectedDecimal": "98.2864841638434396980909277095885589008231523069431372701239",
+      "observed": 98.2864841638435,
+      "path": "paths.1.marks.1.dirtyShort",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "1.000174590200294412768366099E-8",
+      "expectedDecimal": "-12488.159876689164742931722508295412042130835580457784417221",
+      "observed": -12488.159876699166,
+      "path": "paths.1.marks.1.dirtyValueChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.1.marks.1.couponCashToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.274891474439049325228402081E-11",
+      "expectedDecimal": "-1220.12235924479775040349768256582974722918767849192332200594",
+      "observed": -1220.1223592448805,
+      "path": "paths.1.marks.1.financingToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.008525625620044908238828831E-8",
+      "expectedDecimal": "-232465.353348291259993381760938551889055441857604893883191232",
+      "observed": -232465.35334830135,
+      "path": "paths.1.marks.1.cumulativePnl",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.164705754185328489461787760E-10",
+      "expectedDecimal": "986568.53855315228255290976518297136632122396741937335859251",
+      "observed": 986568.5385531527,
+      "path": "paths.1.marks.1.marginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.506328068516388488185485710E-11",
+      "expectedDecimal": "585154.316081692782543601615644841913104857098230538268191466",
+      "observed": 585154.3160816927,
+      "path": "paths.1.marks.1.marginCall",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.567393588789782650186958935E-11",
+      "expectedDecimal": "-184.9527893725409690932645746243686908784120138803717492607",
+      "observed": -184.9527893724453,
+      "path": "paths.1.marks.1.residualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.1.cashFlows.0.amount",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.000174590200294412768366099E-8",
+      "expectedDecimal": "-12488.159876689164742931722508295412042130835580457784417221",
+      "observed": -12488.159876699166,
+      "path": "paths.1.decomposition.dirtyPriceChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.1.decomposition.couponCarry",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.274891474439049325228402081E-11",
+      "expectedDecimal": "-1220.12235924479775040349768256582974722918767849192332200594",
+      "observed": -1220.1223592448805,
+      "path": "paths.1.decomposition.repoFinancing",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.898307830330621749737091994E-12",
+      "expectedDecimal": "-2007.07111235729750004654074769064726608183434594417545200522",
+      "observed": -2007.0711123572994,
+      "path": "paths.1.decomposition.entryCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.370909826603719738438509229E-13",
+      "expectedDecimal": "-1985.10227704484266688153280345706668349282707442233169835708",
+      "observed": -1985.1022770448435,
+      "path": "paths.1.decomposition.exitCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.008973132599020116731379232E-8",
+      "expectedDecimal": "-234450.455625336102660263293742008955738934684679316214889589",
+      "observed": -234450.4556253462,
+      "path": "paths.1.netOutcome",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.008973132599020116731379232E-8",
+      "expectedDecimal": "234450.455625336102660263293742008955738934684679316214889589",
+      "observed": 234450.4556253462,
+      "path": "paths.1.maxDrawdown",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.164705754185328489461787760E-10",
+      "expectedDecimal": "986568.53855315228255290976518297136632122396741937335859251",
+      "observed": 986568.5385531527,
+      "path": "paths.1.peakMarginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.567393588789782650186958935E-11",
+      "expectedDecimal": "184.9527893725409690932645746243686908784120138803717492607",
+      "observed": 184.9527893724453,
+      "path": "paths.1.maxAbsResidualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.881784197001252323389053345E-15",
+      "expectedDecimal": "10.000",
+      "observed": 10.000000000000009,
+      "path": "paths.2.marks.0.spreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.596312543234988458615689880E-13",
+      "expectedDecimal": "99.7837939099366446804012547046534556002014349681417054114645",
+      "observed": 99.7837939099368,
+      "path": "paths.2.marks.0.dirtyLong",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "6.044496123406579565932929580E-14",
+      "expectedDecimal": "99.6690685871969854270558086455814845305674776932652381726433",
+      "observed": 99.66906858719705,
+      "path": "paths.2.marks.0.dirtyShort",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "8.601445519335840593589252177E-10",
+      "expectedDecimal": "-933.7658014821806672775157068620933002177370862585173459698",
+      "observed": -933.7658014813205,
+      "path": "paths.2.marks.0.dirtyValueChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0",
+      "expectedDecimal": "0",
+      "observed": 0.0,
+      "path": "paths.2.marks.0.couponCashToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.879901798902417461243523694E-11",
+      "expectedDecimal": "-402.238140410372884748405829417306510075556377524809886375583",
+      "observed": -402.2381404104017,
+      "path": "paths.2.marks.0.financingToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.296745997896724950562316486E-10",
+      "expectedDecimal": "-3343.07505424985105207246228397004707637512780972750268435060",
+      "observed": -3343.0750542490214,
+      "path": "paths.2.marks.0.cumulativePnl",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.425702295644919148681697395E-10",
+      "expectedDecimal": "402892.487737755139631996359046293139642760524430544496695121",
+      "observed": 402892.4877377556,
+      "path": "paths.2.marks.0.marginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "7.559656257374117333013936552E-13",
+      "expectedDecimal": "1478.265266295639622688209508163686426393655241709406294077",
+      "observed": 1478.2652662956389,
+      "path": "paths.2.marks.0.marginCall",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.153502687283527514028549350E-10",
+      "expectedDecimal": "22.8080482690531162354692149499368667446689885598253086464",
+      "observed": 22.808048269168467,
+      "path": "paths.2.marks.0.residualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.881784197001252323389053345E-15",
+      "expectedDecimal": "10.000",
+      "observed": 10.000000000000009,
+      "path": "paths.2.marks.1.spreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.430841728358753034257132467E-13",
+      "expectedDecimal": "100.543011739394272742436638731508574561411455368430265457576",
+      "observed": 100.54301173939442,
+      "path": "paths.2.marks.1.dirtyLong",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "5.703271485442598745084954306E-14",
+      "expectedDecimal": "98.2864841638434396980909277095885589008231523069431372701239",
+      "observed": 98.2864841638435,
+      "path": "paths.2.marks.1.dirtyShort",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "4.308256824999267348576797055E-10",
+      "expectedDecimal": "216011.628326342289890678742449928217054705492347451779322159",
+      "observed": 216011.62832634186,
+      "path": "paths.2.marks.1.dirtyValueChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.2.marks.1.couponCashToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.229311548449172320033350622E-10",
+      "expectedDecimal": "-83765.4227499293437036640666351971958836878499899259058673820",
+      "observed": -83765.42274992957,
+      "path": "paths.2.marks.1.financingToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "6.545182767979584283133580608E-10",
+      "expectedDecimal": "-86510.8655359443513130318649329596260950641919884183019972282",
+      "observed": -86510.865535945,
+      "path": "paths.2.marks.1.cumulativePnl",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.446929007694991682844694979E-10",
+      "expectedDecimal": "401590.451173029162468978769990577809280502141443024530946204",
+      "observed": 401590.4511730296,
+      "path": "paths.2.marks.1.marginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.366705579269841682998364728E-12",
+      "expectedDecimal": "176.228701569662459670620452448356064135272254189440545160",
+      "observed": 176.22870156966383,
+      "path": "paths.2.marks.1.marginCall",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.425864141765465784707852693E-10",
+      "expectedDecimal": "27.1294031090195719321589400816598721833818818937982214693",
+      "observed": 27.129403108076986,
+      "path": "paths.2.marks.1.residualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.2.cashFlows.0.amount",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.308256824999267348576797055E-10",
+      "expectedDecimal": "216011.628326342289890678742449928217054705492347451779322159",
+      "observed": 216011.62832634186,
+      "path": "paths.2.decomposition.dirtyPriceChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.2.decomposition.couponCarry",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "2.229311548449172320033350622E-10",
+      "expectedDecimal": "-83765.4227499293437036640666351971958836878499899259058673820",
+      "observed": -83765.42274992957,
+      "path": "paths.2.decomposition.repoFinancing",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.898307830330621749737091994E-12",
+      "expectedDecimal": "-2007.07111235729750004654074769064726608183434594417545200522",
+      "observed": -2007.0711123572994,
+      "path": "paths.2.decomposition.entryCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.850571676120595263877181474E-12",
+      "expectedDecimal": "-2007.95225586514581234489384995288904640251070721512265473102",
+      "observed": -2007.9522558651477,
+      "path": "paths.2.decomposition.exitCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "6.602342009566139685883741583E-10",
+      "expectedDecimal": "-88518.8177918094971253767587829125151414667026956334246519592",
+      "observed": -88518.81779181016,
+      "path": "paths.2.netOutcome",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "6.602342009566139685883741583E-10",
+      "expectedDecimal": "88518.8177918094971253767587829125151414667026956334246519592",
+      "observed": 88518.81779181016,
+      "path": "paths.2.maxDrawdown",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.425702295644919148681697395E-10",
+      "expectedDecimal": "402892.487737755139631996359046293139642760524430544496695121",
+      "observed": 402892.4877377556,
+      "path": "paths.2.peakMarginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.425864141765465784707852693E-10",
+      "expectedDecimal": "27.1294031090195719321589400816598721833818818937982214693",
+      "observed": 27.129403108076986,
+      "path": "paths.2.maxAbsResidualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.881784197001252323389053345E-15",
+      "expectedDecimal": "10.0000",
+      "observed": 10.000000000000009,
+      "path": "paths.3.marks.0.spreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "6.636222675826776899103144784E-14",
+      "expectedDecimal": "104.495871216428829060496386025062429866989662747346371029618",
+      "observed": 104.4958712164289,
+      "path": "paths.3.marks.0.dirtyLong",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "3.474404165639619216697964494E-14",
+      "expectedDecimal": "102.146523208083613736996810204189870531891037067912661733146",
+      "observed": 102.14652320808358,
+      "path": "paths.3.marks.0.dirtyShort",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "1.259800489571284767109068898E-9",
+      "expectedDecimal": "217573.593517300169728253457355979961243601984620170841298105",
+      "observed": 217573.59351730143,
+      "path": "paths.3.marks.0.dirtyValueChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.3.marks.0.couponCashToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.730082997275734505892464581E-11",
+      "expectedDecimal": "-1220.12235924479775040349768256582974722918767849192332200594",
+      "observed": -1220.122359244895,
+      "path": "paths.3.marks.0.financingToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.160828725443640032359885920E-9",
+      "expectedDecimal": "-2403.59995430192552219658107427651576970903740426525747590616",
+      "observed": -2403.5999543007647,
+      "path": "paths.3.marks.0.cumulativePnl",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.777164925751797135906846296E-11",
+      "expectedDecimal": "417370.649777348230144466264866672195619037041113234571994854",
+      "observed": 417370.6497773483,
+      "path": "paths.3.marks.0.marginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "3.455545459327113552424026702E-10",
+      "expectedDecimal": "15956.427305888730135158115328542742402670171924399481593810",
+      "observed": 15956.427305888385,
+      "path": "paths.3.marks.0.marginCall",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.183435088972718581595589835E-11",
+      "expectedDecimal": "35.481179968980552081493839334100868007720326718343589168",
+      "observed": 35.48117996896872,
+      "path": "paths.3.marks.0.residualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.3.cashFlows.0.amount",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.259800489571284767109068898E-9",
+      "expectedDecimal": "217573.593517300169728253457355979961243601984620170841298105",
+      "observed": 217573.59351730143,
+      "path": "paths.3.decomposition.dirtyPriceChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.3.decomposition.couponCarry",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.730082997275734505892464581E-11",
+      "expectedDecimal": "-1220.12235924479775040349768256582974722918767849192332200594",
+      "observed": -1220.122359244895,
+      "path": "paths.3.decomposition.repoFinancing",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.898307830330621749737091994E-12",
+      "expectedDecimal": "-2007.07111235729750004654074769064726608183434594417545200522",
+      "observed": -2007.0711123572994,
+      "path": "paths.3.decomposition.entryCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "6.161875045357998101034477835E-13",
+      "expectedDecimal": "-2086.85324888674115072233132433336097809518520556617285997427",
+      "observed": -2086.8532488867418,
+      "path": "paths.3.decomposition.exitCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.160667285289990696668739992E-9",
+      "expectedDecimal": "-4490.45320318866667291891239860987674780422260983143033588043",
+      "observed": -4490.453203187506,
+      "path": "paths.3.netOutcome",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.160667285289990696668739992E-9",
+      "expectedDecimal": "4490.45320318866667291891239860987674780422260983143033588043",
+      "observed": 4490.453203187506,
+      "path": "paths.3.maxDrawdown",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.777164925751797135906846296E-11",
+      "expectedDecimal": "417370.649777348230144466264866672195619037041113234571994854",
+      "observed": 417370.6497773483,
+      "path": "paths.3.peakMarginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.183435088972718581595589835E-11",
+      "expectedDecimal": "35.481179968980552081493839334100868007720326718343589168",
+      "observed": 35.48117996896872,
+      "path": "paths.3.maxAbsResidualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "3.552713678800500929355621338E-14",
+      "expectedDecimal": "40.0000",
+      "observed": 40.000000000000036,
+      "path": "paths.4.marks.0.spreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "3.932112690131255928474659258E-14",
+      "expectedDecimal": "99.0126224242711823390311521951252599358015642517323675535890",
+      "observed": 99.01262242427114,
+      "path": "paths.4.marks.0.dirtyLong",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "3.141374636141999344777993779E-14",
+      "expectedDecimal": "99.0444557991880601910264853243408675187073182158810176303262",
+      "observed": 99.04445579918803,
+      "path": "paths.4.marks.0.dirtyShort",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "9.656410448790276683968340625E-9",
+      "expectedDecimal": "-14340.4099911180407292967878931387245304685420340018078171756",
+      "observed": -14340.409991127697,
+      "path": "paths.4.marks.0.dirtyValueChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.4.marks.0.couponCashToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.730082997275734505892464581E-11",
+      "expectedDecimal": "-1220.12235924479775040349768256582974722918767849192332200594",
+      "observed": -1220.122359244895,
+      "path": "paths.4.marks.0.financingToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.758110697023240203431268720E-9",
+      "expectedDecimal": "-234317.603462720135979746826323395201543779564058437906591187",
+      "observed": -234317.6034627299,
+      "path": "paths.4.marks.0.cumulativePnl",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.545497275029699722958597661E-10",
+      "expectedDecimal": "400075.934678886007467756334451905889609766057663862011073044",
+      "observed": 400075.93467888585,
+      "path": "paths.4.marks.0.marginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "5.978759226931992988973308992E-10",
+      "expectedDecimal": "-1338.287792573492541551815086223563606600811524973079328000",
+      "observed": -1338.2877925740904,
+      "path": "paths.4.marks.0.marginCall",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.061152923293630768365189151E-10",
+      "expectedDecimal": "-185.495937113319738000407793075888700811455095200788372951",
+      "observed": -185.49593711422585,
+      "path": "paths.4.marks.0.residualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.4.cashFlows.0.amount",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.656410448790276683968340625E-9",
+      "expectedDecimal": "-14340.4099911180407292967878931387245304685420340018078171756",
+      "observed": -14340.409991127697,
+      "path": "paths.4.decomposition.dirtyPriceChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.4.decomposition.couponCarry",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.730082997275734505892464581E-11",
+      "expectedDecimal": "-1220.12235924479775040349768256582974722918767849192332200594",
+      "observed": -1220.122359244895,
+      "path": "paths.4.decomposition.repoFinancing",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.898307830330621749737091994E-12",
+      "expectedDecimal": "-2007.07111235729750004654074769064726608183434594417545200522",
+      "observed": -2007.0711123572994,
+      "path": "paths.4.decomposition.entryCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "6.908941143552863200669453147E-13",
+      "expectedDecimal": "-2000.37967339443003733878167225952944804883028831931005536522",
+      "observed": -2000.3796733944293,
+      "path": "paths.4.decomposition.exitCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.760830408040533398003383172E-9",
+      "expectedDecimal": "-236317.983136114566017085607995654730991828394346757216646552",
+      "observed": -236317.98313612433,
+      "path": "paths.4.netOutcome",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.760830408040533398003383172E-9",
+      "expectedDecimal": "236317.983136114566017085607995654730991828394346757216646552",
+      "observed": 236317.98313612433,
+      "path": "paths.4.maxDrawdown",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.545497275029699722958597661E-10",
+      "expectedDecimal": "400075.934678886007467756334451905889609766057663862011073044",
+      "observed": 400075.93467888585,
+      "path": "paths.4.peakMarginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.061152923293630768365189151E-10",
+      "expectedDecimal": "185.495937113319738000407793075888700811455095200788372951",
+      "observed": 185.49593711422585,
+      "path": "paths.4.maxAbsResidualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "8.881784197001252323389053345E-15",
+      "expectedDecimal": "10.000",
+      "observed": 10.000000000000009,
+      "path": "paths.5.marks.0.spreadBps",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.430841728358753034257132467E-13",
+      "expectedDecimal": "100.543011739394272742436638731508574561411455368430265457576",
+      "observed": 100.54301173939442,
+      "path": "paths.5.marks.0.dirtyLong",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "5.703271485442598745084954306E-14",
+      "expectedDecimal": "98.2864841638434396980909277095885589008231523069431372701239",
+      "observed": 98.2864841638435,
+      "path": "paths.5.marks.0.dirtyShort",
+      "tolerance": "1E-10"
+    },
+    {
+      "absoluteDifference": "4.308256824999267348576797055E-10",
+      "expectedDecimal": "216011.628326342289890678742449928217054705492347451779322159",
+      "observed": 216011.62832634186,
+      "path": "paths.5.marks.0.dirtyValueChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.5.marks.0.couponCashToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.730082997275734505892464581E-11",
+      "expectedDecimal": "-1220.12235924479775040349768256582974722918767849192332200594",
+      "observed": -1220.122359244895,
+      "path": "paths.5.marks.0.financingToDate",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "5.297974466275714696068626835E-10",
+      "expectedDecimal": "-3965.56514525980535977129598032825995860552967698431945185216",
+      "observed": -3965.565145260335,
+      "path": "paths.5.marks.0.cumulativePnl",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.446929007694991682844694979E-10",
+      "expectedDecimal": "401590.451173029162468978769990577809280502141443024530946204",
+      "observed": 401590.4511730296,
+      "path": "paths.5.marks.0.marginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.366705579269841682998364728E-12",
+      "expectedDecimal": "176.228701569662459670620452448356064135272254189440545160",
+      "observed": 176.22870156966383,
+      "path": "paths.5.marks.0.marginCall",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.425864141765465784707852693E-10",
+      "expectedDecimal": "27.1294031090195719321589400816598721833818818937982214693",
+      "observed": 27.129403108076986,
+      "path": "paths.5.marks.0.residualDv01",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.5.cashFlows.0.amount",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.308256824999267348576797055E-10",
+      "expectedDecimal": "216011.628326342289890678742449928217054705492347451779322159",
+      "observed": 216011.62832634186,
+      "path": "paths.5.decomposition.dirtyPriceChange",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "0.0000",
+      "expectedDecimal": "-216750.0000",
+      "observed": -216750.0,
+      "path": "paths.5.decomposition.couponCarry",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.730082997275734505892464581E-11",
+      "expectedDecimal": "-1220.12235924479775040349768256582974722918767849192332200594",
+      "observed": -1220.122359244895,
+      "path": "paths.5.decomposition.repoFinancing",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.898307830330621749737091994E-12",
+      "expectedDecimal": "-2007.07111235729750004654074769064726608183434594417545200522",
+      "observed": -2007.0711123572994,
+      "path": "paths.5.decomposition.entryCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "1.850571676120595263877181474E-12",
+      "expectedDecimal": "-2007.95225586514581234489384995288904640251070721512265473102",
+      "observed": -2007.9522558651477,
+      "path": "paths.5.decomposition.exitCost",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "5.318753919791352969302186248E-10",
+      "expectedDecimal": "-5973.51740112495117211618983028114900500804038419944210658318",
+      "observed": -5973.517401125483,
+      "path": "paths.5.netOutcome",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "5.318753919791352969302186248E-10",
+      "expectedDecimal": "5973.51740112495117211618983028114900500804038419944210658318",
+      "observed": 5973.517401125483,
+      "path": "paths.5.maxDrawdown",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "4.446929007694991682844694979E-10",
+      "expectedDecimal": "401590.451173029162468978769990577809280502141443024530946204",
+      "observed": 401590.4511730296,
+      "path": "paths.5.peakMarginDemand",
+      "tolerance": "1E-7"
+    },
+    {
+      "absoluteDifference": "9.425864141765465784707852693E-10",
+      "expectedDecimal": "27.1294031090195719321589400816598721833818818937982214693",
+      "observed": 27.129403108076986,
+      "path": "paths.5.maxAbsResidualDv01",
+      "tolerance": "1E-7"
+    }
+  ],
+  "precisionDigits": 60,
+  "scope": "independent60-digit input-derived reference, every binary64 financial output; no archived float answer as oracle"
+}

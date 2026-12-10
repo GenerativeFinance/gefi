@@ -1,0 +1,63 @@
+Publish a listing · LST-0031 · MDL-0012
+Simulated in this tab
+Simulation. Checks are computed from fixture records for the version you choose. “Act as” chooses which demo person the simulation speaks for and does not change your own access. Nothing is sent to a listing service; refreshing starts again. No price, term or checkout exists.
+1
+Publisher prepares a version
+2
+Reviewer decides
+3
+Demo-published
+
+Status: Withdrawn
+
+Act as (demo person)
+Priya Nair (demo)
+Tomás Weber (demo)
+Lena Park (demo)
+
+Publisher · owns MDL-0012
+
+VERSION TO PUBLISH · LOCKED WHILE WITHDRAWN
+v0.4 · registered 2026-09-14
+Blocked by its records: data permission in force
+v0.5 · registered 2026-11-02
+Its review, evaluation, runtime and data permission all hold
+v0.6 · registered 2026-12-03
+Blocked by its records: approved review for this version; evaluation of this exact version; runtime in this publication simulation
+LISTING TEXT
+Claim: Estimates a 12-month default probability for each SME borrower
+Claim: AUC 0.781 on a fixture split (EVAL-0440)
+Claim: Outperforms bank scorecards
+Disclose the review condition: DS-0115 is excluded from training; the listing must say so.
+PUBLICATION CHECKS FOR V0.5 · ALL 6 PASS
+Pass · Approved review for this version. REV-0058 approved v0.5 with conditions.
+Pass · Evaluation of this exact version. EVAL-0440 evaluates v0.5: AUC 0.781 on a fixture split.
+Pass · Runtime in this publication simulation. Local connector (simulated): eligible for this demo listing only. Training and deployment are not connected.
+Pass · Data permission in force. GR-0044 for DS-0112 runs to 30 Jun 2027.
+Pass · Every listed claim has evidence. 2 claims, each backed by the specification or EVAL-0440.
+Pass · Review conditions disclosed. Disclosed: DS-0115 is excluded from training; the listing must say so.
+Start a new draft
+Restart the simulation
+Done · Priya Nair (demo): Withdrawn. No new licence-use drafts can start from v0.5; existing demo licences keep read access to its evidence.
+LST-0031 · SME DEFAULT-RISK SCORER
+Withdrawn
+Version
+MDL-0012 v0.5
+Evidence
+EVAL-0440 · AUC 0.781 on a fixture split · review REV-0058
+Claims
+Estimates a 12-month default probability for each SME borrower
+AUC 0.781 on a fixture split (EVAL-0440)
+Conditions
+DS-0115 is excluded from training; the listing must say so.
+Runtime
+Local connector (simulated)
+Price and term
+Not shown: no price or term has been approved, and checkout is not implemented.
+
+No new licence-use drafts can start from this version. Existing demo licences keep read access to its evidence.
+
+Simulation log · 3 steps
+Priya Nair (demo) · Submit for review · done · v0.5 submitted to the marketplace reviewer.
+Tomás Weber (demo) · Approve and publish (demo) · done · Approved. v0.5 is demo-published in this tab; no listing service was called.
+Priya Nair (demo) · Withdraw the listing · done · Withdrawn. No new licence-use drafts can start from v0.5; existing demo licences keep read access to its evidence.

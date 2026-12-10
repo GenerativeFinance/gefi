@@ -1,0 +1,188 @@
+{
+  "experimentId": "GF-M52-NESTED",
+  "experimentVersion": "point-in-time-paper-v1",
+  "issue": 164,
+  "registeredAt": "2026-12-08",
+  "scope": "public_authored_synthetic_nested_numerical_evaluation_not_empirical_performance",
+  "fullModelExperimentStatus": "not_run",
+  "registration": "Commit/push complete snapshot population, candidates, baseline, windows, metrics and thresholds before scoring. No final-result tuning. Preserve all attempts and negative/unavailable observations.",
+  "population": {
+    "path": "platform/evaluation/fixtures/gfm52-nested-replay-v1.json",
+    "sha256": "a74fd237da841dcb44545c6ad01310341a02b2663a2968ebd317f80d3d905551",
+    "panels": 4,
+    "sourceDates": 104,
+    "maximumAssets": 12,
+    "groups": 3,
+    "currency": "one abstract caller-declared currency, supplied total-return-adjusted simple returns",
+    "universe": "C4 first appears12 with missing initial return; delists74 with -60% settlement and never reappears. No final-survivor universe filtering. All other supplied returns remain known.",
+    "source": "Per-snapshot IDs, timestamps, URI, full asset/status/borrow/factor values and hashes. Receipt>=publication and same daily date. Snapshot provenance is synthetic/caller-declared, not vendor authenticity or durable admission."
+  },
+  "producer": {
+    "module": "gefi_quant.cross_sectional_reversion",
+    "entries": [
+      "cross_sectional_reversion",
+      "reversion_cost_sensitivity"
+    ],
+    "versions": [
+      "cross-sectional-reversion-1.0.0",
+      "cross-sectional-reversion-sensitivity-1.0.0"
+    ],
+    "sourcePins": {
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "cross_sectional_reversion.py": "1eb43874e475c20eb2959dff0471514139c3f384800a6a368ba0529b9ea299d0",
+      "directional_common.py": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    }
+  },
+  "acceptedEvidence": {
+    "prs": [
+      386,
+      409
+    ],
+    "pins": {
+      "tests/cross-sectional-reversion-fixtures.json": "1915f34b6f23d6cfcba1a909f89f578de4f257fadc2c70af2dc2ca41b581e517",
+      "tests/cross-sectional-reversion-observed.json": "9b0e5fca1b011952f75b9b87827e33072040603d2a89f7865731dffb9a136477",
+      "tests/reversion-cost-sensitivity-fixtures.json": "6dfdcf04263c7cd80279520ccfc0050561419f7aebc9ddd53f3a6db22c9daa11",
+      "tests/reversion-cost-sensitivity-observed.json": "b068e63b0e3029c54fc9da88eeb1217f88582e51165ed68cbba087c299ae2259"
+    },
+    "rule": "Rerun original two core fixtures and one cost/borrow fixture unchanged; preserve all original source/archive bytes and owner handoff; no shared admission claim."
+  },
+  "nested": {
+    "candidates": [
+      {
+        "lookbackDates": 2,
+        "holdingDates": 4
+      },
+      {
+        "lookbackDates": 4,
+        "holdingDates": 4
+      }
+    ],
+    "outerWindows": [
+      {
+        "id": "origin-48",
+        "innerStart": 32,
+        "outerStart": 48,
+        "outerEnd": 72
+      },
+      {
+        "id": "origin-72",
+        "innerStart": 56,
+        "outerStart": 72,
+        "outerEnd": 96
+      }
+    ],
+    "freshCash": "Each inner/outer episode begins flat. Supply only lookback warmup before its formation origin; first formation equals the declared origin, first trade origin+1. No position formed before candidate selection enters the test. Episodes are not compounded across windows.",
+    "selection": "For each panel/origin score two candidates only on inner [innerStart,outerStart), using accepted netReturn serialized12 decimals; max score then first declared candidate wins ties. Both scores/inputs retained. No fitted prediction or half-life input affects selection.",
+    "test": "Run selected candidate and fixed first-candidate baseline afresh on [outerStart,outerEnd); snapshots after outerEnd-1 are excluded. Last open holdings are marked through observed window end, not charged a fabricated terminal liquidation.",
+    "maturity": "Kernel rank IC uses min(windowEnd,trade+hold), so final partially observed horizons are explicitly censored. Report native IC and separate complete-horizon IC; no incomplete future outcome enters selection. Selection uses realized marked-to-window-end returns only, never future holding labels.",
+    "canaries": "Mutate all snapshot returns/borrow/factors at/after outerStart in copied full population, rehash copied records; inner requests/selection unchanged. For each outer rebalance, truncated prefix ending formation+2 reproduces its first formation weights/ranks; timestamps/costs checked independently."
+  },
+  "borrow": "Source states available/unavailable/unknown project to bool available only when explicitly available; unknown mappings remain cited. Core checks formation borrow only. Independently check selected shorts at actual trade and during holding; missing/nonavailable borrow yields executionAvailability unavailable, not zero performance. Preserve raw diagnostic outputs separately; never alter formation using future borrow or invent recall fills/fees. Declared1bps/date is a fee assumption, not observed market availability.",
+  "neutrality": "Require exact rational dollar/group nets0 at formation, gross0 or1, market loading1 exposure0. Serialized checks tolerance1e-10. Style is NOT neutralized; missing style makes full style exposure unavailable. Delisting-to-cash can create nonzero later net exposure: report it, no balancing plug.",
+  "accounting": "Accepted fixed-target-weight ledger: turnover=sum|new-old|; transaction fee=rate*turnover; equity factor=(1-transactionFee)*(1+grossReturn-borrowFee), borrowFee=declaredRate*shortGross. Audit cash: Eafter=Ebefore-transactionCash+grossCash-borrowCash, scaled exactly. Delisting return earned then holding removed, no fabricated liquidation cost or total-loss-free exclusion.",
+  "baselines": [
+    "fixed candidate lookback2/holding4, same lag/cost/borrow/source windows and fresh cash",
+    "cash no exposure zero return",
+    "cost[0,5,15]\u00d7borrowFee[0,1,3] sensitivity on selected outer episode; retain every cell, no parameter selection from it"
+  ],
+  "halfLife": "Use existing pooled AR1-on-group-relative-log-level diagnostic, not per-name half-lives. Training diagnostic only through outerStart-1; post-window diagnostic through outerEnd-1 is retrospective. Independent high-precision log/OLS reference; estimated only conditional on declared min60 observations, -1<beta<0 and t<-2. Track flags and nulls; status changes or estimated max/min ratio>2 imply descriptive instability, not a performance gate. Never used for candidate selection.",
+  "metrics": [
+    "inner scores and selected parameters by panel/origin, complete source/config digests and freeze controls",
+    "native/complete-horizon rank IC, sample counts, net spread/compounded research return, turnover and costs per window",
+    "formation group/dollar/market neutral residuals, style exposure completeness and post-delist net drift",
+    "short candidates/held/blocked, source unknowns and trade/holding availability failures with unavailable execution status",
+    "half-life status/beta/t/conditional estimate by training/test-end, instability flags",
+    "all cost/borrow cells and break-even status; negative/delisting results retained"
+  ],
+  "criteria": [
+    {
+      "id": "nested-freeze-errors",
+      "metricId": "nested-freeze-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Inner snapshots end before outer origin; selection follows fixed score/tie rule and future mutations cannot change it"
+    },
+    {
+      "id": "lag-universe-errors",
+      "metricId": "lag-universe-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Formation/trade separated by one date; universe, listing, delisting and complete-history eligibility reconstructed"
+    },
+    {
+      "id": "neutrality-errors",
+      "metricId": "neutrality-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Exact reference group/dollar neutrality at formation and known market factor; partial style and post-delisting drift remain explicit"
+    },
+    {
+      "id": "ledger-errors",
+      "metricId": "ledger-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Exact compounded research equity, turnover, trading/borrow fee cash bridges and delisting settlement reconcile"
+    },
+    {
+      "id": "rank-reference-errors",
+      "metricId": "rank-reference-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Independent exact tied ranks and holding-return Spearman match; censored horizons are labelled separately"
+    },
+    {
+      "id": "borrow-gate-errors",
+      "metricId": "borrow-gate-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Unknown projects conservatively to false; actual trade/holding availability rechecked without using future values to form weights; unavailable executions flagged"
+    },
+    {
+      "id": "half-life-errors",
+      "metricId": "half-life-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Independent pooled log-level regression checks conditional estimates/flags; unavailable/unstable states retained, never used for selection"
+    },
+    {
+      "id": "sensitivity-errors",
+      "metricId": "sensitivity-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Every original-style cost/borrow grid cell and break-even diagnostic agrees; original evidence unchanged"
+    }
+  ],
+  "tolerances": {
+    "financialFractionAndExposureAbsolute": 1e-10,
+    "rankICAbsolute": 1e-10,
+    "halfLifeBetaAbsolute": 1e-09,
+    "halfLifeTAbsolute": 0.0001,
+    "halfLifeDatesAbsolute": 0.001,
+    "breakEvenCostBpsAbsolute": 0.0001,
+    "identityDatesCountsFlags": "exact",
+    "referenceCashIdentities": "exact Fraction zero residual"
+  },
+  "computeBounds": {
+    "wallSeconds": 90,
+    "maxPublicProducerCalls": 128,
+    "network": "none",
+    "gpuCount": 0
+  },
+  "attemptPolicy": "Clean committed source and exact registered/source pins; append attempt-N.json and refuse overwrite. Compact canonical JSON retains full outputs/reference checks/provenance. Shared discovery not_admitted.",
+  "unmeasured": [
+    "permitted point-in-time historical membership, returns, corporate actions, delistings and borrow feed",
+    "empirical rank IC/net performance or stationarity inference/generalization",
+    "actual borrow capacity/recalls/fills, fees, liquidity, portfolio financing and capital feasibility",
+    "reviewed model contracts, authorized durable snapshots/runs/artifacts/shared result admission and product availability"
+  ]
+}

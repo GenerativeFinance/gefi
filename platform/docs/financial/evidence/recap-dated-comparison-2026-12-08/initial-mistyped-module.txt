@@ -1,0 +1,32 @@
+test_distribution_capped_and_duplicate_payoff (test_recapitalization.RecapTests.test_distribution_capped_and_duplicate_payoff) ... ok
+test_hand_refinancing_fees_funding_and_sweep (test_recapitalization.RecapTests.test_hand_refinancing_fees_funding_and_sweep) ... ok
+test_rate_shock_revolver_and_undefined_coverage (test_recapitalization.RecapTests.test_rate_shock_revolver_and_undefined_coverage) ... ok
+test_versioned_reference_study_replays (test_recapitalization.RecapTests.test_versioned_reference_study_replays) ... ok
+test_actual_default_after_withholding_is_retained (test_recapitalization_scenarios.RecapitalizationScenariosTests.test_actual_default_after_withholding_is_retained) ... ok
+test_hand_refinance_reconciliation_rate_floor_and_sweep (test_recapitalization_scenarios.RecapitalizationScenariosTests.test_hand_refinance_reconciliation_rate_floor_and_sweep) ... ok
+test_missing_or_duplicate_assumptions_and_proof_block (test_recapitalization_scenarios.RecapitalizationScenariosTests.test_missing_or_duplicate_assumptions_and_proof_block) ... ok
+test_shock_applies_only_to_selected_facility (test_recapitalization_scenarios.RecapitalizationScenariosTests.test_shock_applies_only_to_selected_facility) ... ok
+test_hand_reconciled_schedules (test_debt.DebtTests.test_hand_reconciled_schedules) ... ok
+test_independent_year_fractions_and_reset_interest (test_debt.DebtTests.test_independent_year_fractions_and_reset_interest) ... ok
+test_interest_fees_do_not_become_principal_and_undefined_cost_is_explicit (test_debt.DebtTests.test_interest_fees_do_not_become_principal_and_undefined_cost_is_explicit) ... ok
+test_linked_periods_and_stop_on_unfunded_contractual_payments (test_debt.DebtTests.test_linked_periods_and_stop_on_unfunded_contractual_payments) ... ok
+test_missing_ambiguous_and_unsupported_contract_clauses (test_debt.DebtTests.test_missing_ambiguous_and_unsupported_contract_clauses) ... ok
+test_principal_and_cash_invariants_with_capacity_exhaustion (test_debt.DebtTests.test_principal_and_cash_invariants_with_capacity_exhaustion) ... ok
+test_versioned_reference_study_replays (test_debt.DebtTests.test_versioned_reference_study_replays) ... ok
+test_recapitalization_revision (unittest.loader._FailedTest.test_recapitalization_revision) ... ERROR
+
+======================================================================
+ERROR: test_recapitalization_revision (unittest.loader._FailedTest.test_recapitalization_revision)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_recapitalization_revision
+Traceback (most recent call last):
+  File "/private/tmp/gefi-s04-model-python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'test_recapitalization_revision'
+
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.014s
+
+FAILED (errors=1)

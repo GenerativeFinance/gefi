@@ -1,0 +1,2767 @@
+{
+  "studyId": "GF-M73-PAPER-TRANSFER-V1",
+  "attemptId": "paper-transfer-fixed-policy-v1",
+  "registrationCommit": "a929082ca3aa820add1e969b3dfb5e3f46ee8997",
+  "protocolSha256": "11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b",
+  "dataClass": "public_synthetic_hand_constructed",
+  "policy": {
+    "sourceSha": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+    "workedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+    "version": "execution-completion-policy-1.0.0",
+    "seed": "17",
+    "state": {
+      "bucket": 0,
+      "remainingBin": 0,
+      "values": [
+        -500.0,
+        0.0
+      ],
+      "visits": [
+        12,
+        8
+      ],
+      "greedyAction": "1"
+    }
+  },
+  "empiricalExperimentStatus": "not_run",
+  "uncertainty": "unmeasured_synthetic_design",
+  "status": "passed",
+  "criterionOutcomes": {
+    "policyScenarioRows": "passed",
+    "reconciliationMismatches": "passed",
+    "executedConstraintViolations": "passed",
+    "allMissingLiquidityScenarioRows": "passed"
+  },
+  "measured": {
+    "policyScenarioRows": 36,
+    "reconciliationMismatches": 0,
+    "executedConstraintViolations": 0,
+    "allMissingLiquidityScenarioRows": 6
+  },
+  "summary": {
+    "bySimulator": {
+      "linear-impact": {
+        "learned": {
+          "cases": 6,
+          "completed": 3,
+          "filledShares": 42,
+          "unfilledShares": 18,
+          "noFillCases": 1,
+          "overParticipationProposals": 2,
+          "expiredShares": 0,
+          "meanPenaltyAdjustedBps": {
+            "numerator": "37007987",
+            "denominator": "20160"
+          },
+          "worstThirdMeanBps": {
+            "numerator": "3908",
+            "denominator": "1"
+          },
+          "maximumBps": {
+            "numerator": "5500",
+            "denominator": "1"
+          }
+        },
+        "arrival": {
+          "cases": 6,
+          "completed": 2,
+          "filledShares": 31,
+          "unfilledShares": 29,
+          "noFillCases": 2,
+          "overParticipationProposals": 2,
+          "expiredShares": 0,
+          "meanPenaltyAdjustedBps": {
+            "numerator": "169525",
+            "denominator": "63"
+          },
+          "worstThirdMeanBps": {
+            "numerator": "5050",
+            "denominator": "1"
+          },
+          "maximumBps": {
+            "numerator": "5500",
+            "denominator": "1"
+          }
+        },
+        "twap": {
+          "cases": 6,
+          "completed": 3,
+          "filledShares": 42,
+          "unfilledShares": 18,
+          "noFillCases": 1,
+          "overParticipationProposals": 1,
+          "expiredShares": 0,
+          "meanPenaltyAdjustedBps": {
+            "numerator": "272216573",
+            "denominator": "157248"
+          },
+          "worstThirdMeanBps": {
+            "numerator": "3908",
+            "denominator": "1"
+          },
+          "maximumBps": {
+            "numerator": "5500",
+            "denominator": "1"
+          }
+        }
+      },
+      "displayed-book": {
+        "learned": {
+          "cases": 6,
+          "completed": 2,
+          "filledShares": 39,
+          "unfilledShares": 21,
+          "noFillCases": 1,
+          "overParticipationProposals": 1,
+          "expiredShares": 5,
+          "meanPenaltyAdjustedBps": {
+            "numerator": "108773",
+            "denominator": "60"
+          },
+          "worstThirdMeanBps": {
+            "numerator": "1034141",
+            "denominator": "250"
+          },
+          "maximumBps": {
+            "numerator": "5500",
+            "denominator": "1"
+          }
+        },
+        "arrival": {
+          "cases": 6,
+          "completed": 2,
+          "filledShares": 24,
+          "unfilledShares": 36,
+          "noFillCases": 2,
+          "overParticipationProposals": 1,
+          "expiredShares": 0,
+          "meanPenaltyAdjustedBps": {
+            "numerator": "226436",
+            "denominator": "75"
+          },
+          "worstThirdMeanBps": {
+            "numerator": "1340101",
+            "denominator": "250"
+          },
+          "maximumBps": {
+            "numerator": "5500",
+            "denominator": "1"
+          }
+        },
+        "twap": {
+          "cases": 6,
+          "completed": 1,
+          "filledShares": 34,
+          "unfilledShares": 26,
+          "noFillCases": 1,
+          "overParticipationProposals": 1,
+          "expiredShares": 5,
+          "meanPenaltyAdjustedBps": {
+            "numerator": "132731",
+            "denominator": "60"
+          },
+          "worstThirdMeanBps": {
+            "numerator": "1034141",
+            "denominator": "250"
+          },
+          "maximumBps": {
+            "numerator": "5500",
+            "denominator": "1"
+          }
+        }
+      }
+    },
+    "ranking": {
+      "linear-impact": [
+        [
+          "twap"
+        ],
+        [
+          "learned"
+        ],
+        [
+          "arrival"
+        ]
+      ],
+      "displayed-book": [
+        [
+          "learned"
+        ],
+        [
+          "twap"
+        ],
+        [
+          "arrival"
+        ]
+      ]
+    },
+    "rankingChanged": true
+  },
+  "rows": [
+    {
+      "scenarioId": "deep-flat",
+      "simulator": "linear-impact",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 10,
+          "fillPriceMinor": {
+            "numerator": "730",
+            "denominator": "7"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 28,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 26,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "300",
+        "denominator": "7"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "3000",
+        "denominator": "7"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "3000",
+        "denominator": "7"
+      }
+    },
+    {
+      "scenarioId": "deep-flat",
+      "simulator": "linear-impact",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 10,
+          "fillPriceMinor": {
+            "numerator": "730",
+            "denominator": "7"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 28,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 26,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "300",
+        "denominator": "7"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "3000",
+        "denominator": "7"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "3000",
+        "denominator": "7"
+      }
+    },
+    {
+      "scenarioId": "deep-flat",
+      "simulator": "linear-impact",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "715",
+            "denominator": "7"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 28,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "1330",
+            "denominator": "13"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 26,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "2025",
+        "denominator": "91"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "20250",
+        "denominator": "91"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "20250",
+        "denominator": "91"
+      }
+    },
+    {
+      "scenarioId": "deep-flat",
+      "simulator": "displayed-book",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 10,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "250"
+          },
+          "marketVolume": 28,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 26,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "2601",
+        "denominator": "250"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "2601",
+        "denominator": "25"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "2601",
+        "denominator": "25"
+      }
+    },
+    {
+      "scenarioId": "deep-flat",
+      "simulator": "displayed-book",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 10,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "250"
+          },
+          "marketVolume": 28,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 26,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "2601",
+        "denominator": "250"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "2601",
+        "denominator": "25"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "2601",
+        "denominator": "25"
+      }
+    },
+    {
+      "scenarioId": "deep-flat",
+      "simulator": "displayed-book",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "500"
+          },
+          "marketVolume": 28,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "500"
+          },
+          "marketVolume": 26,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "2601",
+        "denominator": "250"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "2601",
+        "denominator": "25"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "2601",
+        "denominator": "25"
+      }
+    },
+    {
+      "scenarioId": "shallow-rally",
+      "simulator": "linear-impact",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 10,
+          "fillPriceMinor": {
+            "numerator": "302",
+            "denominator": "3"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 30,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 24,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "20",
+        "denominator": "3"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "200",
+        "denominator": "3"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "200",
+        "denominator": "3"
+      }
+    },
+    {
+      "scenarioId": "shallow-rally",
+      "simulator": "linear-impact",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 10,
+          "fillPriceMinor": {
+            "numerator": "302",
+            "denominator": "3"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 30,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 24,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "20",
+        "denominator": "3"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "200",
+        "denominator": "3"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "200",
+        "denominator": "3"
+      }
+    },
+    {
+      "scenarioId": "shallow-rally",
+      "simulator": "linear-impact",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "301",
+            "denominator": "3"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 30,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "5543",
+            "denominator": "48"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 24,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "1265",
+        "denominator": "16"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "6325",
+        "denominator": "8"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "6325",
+        "denominator": "8"
+      }
+    },
+    {
+      "scenarioId": "shallow-rally",
+      "simulator": "displayed-book",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          },
+          "marketVolume": 30,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "116",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "29",
+            "denominator": "125"
+          },
+          "marketVolume": 24,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 7,
+      "unfilledShares": 3,
+      "completion": {
+        "numerator": "7",
+        "denominator": "10"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "102891",
+        "denominator": "1250"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "45",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "159141",
+        "denominator": "125"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "346641",
+        "denominator": "125"
+      }
+    },
+    {
+      "scenarioId": "shallow-rally",
+      "simulator": "displayed-book",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          },
+          "marketVolume": 30,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 24,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 2,
+      "unfilledShares": 8,
+      "completion": {
+        "numerator": "1",
+        "denominator": "5"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "2601",
+        "denominator": "1250"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "120",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "152601",
+        "denominator": "125"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "400",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "652601",
+        "denominator": "125"
+      }
+    },
+    {
+      "scenarioId": "shallow-rally",
+      "simulator": "displayed-book",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          },
+          "marketVolume": 30,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "116",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "29",
+            "denominator": "125"
+          },
+          "marketVolume": 24,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 7,
+      "unfilledShares": 3,
+      "completion": {
+        "numerator": "7",
+        "denominator": "10"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "102891",
+        "denominator": "1250"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "45",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "159141",
+        "denominator": "125"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "346641",
+        "denominator": "125"
+      }
+    },
+    {
+      "scenarioId": "latency-selloff",
+      "simulator": "linear-impact",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        1
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 9,
+          "fillPriceMinor": {
+            "numerator": "110",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 18,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": true
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 1,
+          "filledShares": 1,
+          "fillPriceMinor": {
+            "numerator": "4141",
+            "denominator": "50"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 1,
+      "executionShortfallMinor": {
+        "numerator": "3641",
+        "denominator": "50"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "3641",
+        "denominator": "5"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "3641",
+        "denominator": "5"
+      }
+    },
+    {
+      "scenarioId": "latency-selloff",
+      "simulator": "linear-impact",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 9,
+          "fillPriceMinor": {
+            "numerator": "110",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 18,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": true
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 9,
+      "unfilledShares": 1,
+      "completion": {
+        "numerator": "9",
+        "denominator": "10"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 1,
+      "executionShortfallMinor": {
+        "numerator": "90",
+        "denominator": "1"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "-18",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "720",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "50",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "1220",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "latency-selloff",
+      "simulator": "linear-impact",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "950",
+            "denominator": "9"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 18,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "861",
+            "denominator": "10"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "-751",
+        "denominator": "18"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "-3755",
+        "denominator": "9"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "-3755",
+        "denominator": "9"
+      }
+    },
+    {
+      "scenarioId": "latency-selloff",
+      "simulator": "displayed-book",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": null,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 18,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 10,
+          "fillPriceMinor": {
+            "numerator": "84",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "21",
+            "denominator": "25"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 5,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "-3979",
+        "denominator": "25"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "-7958",
+        "denominator": "5"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "-7958",
+        "denominator": "5"
+      }
+    },
+    {
+      "scenarioId": "latency-selloff",
+      "simulator": "displayed-book",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": null,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 18,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 10,
+          "fillPriceMinor": {
+            "numerator": "84",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "21",
+            "denominator": "25"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "complete",
+      "filledShares": 10,
+      "unfilledShares": 0,
+      "completion": {
+        "numerator": "1",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "-3979",
+        "denominator": "25"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "-7958",
+        "denominator": "5"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "-7958",
+        "denominator": "5"
+      }
+    },
+    {
+      "scenarioId": "latency-selloff",
+      "simulator": "displayed-book",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": null,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 18,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "84",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "21",
+            "denominator": "50"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 5,
+      "unfilledShares": 5,
+      "completion": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "expiredShares": 5,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "-3979",
+        "denominator": "50"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "-90",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "-8479",
+        "denominator": "5"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "250",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "4021",
+        "denominator": "5"
+      }
+    },
+    {
+      "scenarioId": "no-liquidity",
+      "simulator": "linear-impact",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 0,
+      "unfilledShares": 10,
+      "completion": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "50",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "5500",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "no-liquidity",
+      "simulator": "linear-impact",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 0,
+      "unfilledShares": 10,
+      "completion": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "50",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "5500",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "no-liquidity",
+      "simulator": "linear-impact",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 0,
+      "unfilledShares": 10,
+      "completion": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "50",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "5500",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "no-liquidity",
+      "simulator": "displayed-book",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 0,
+      "unfilledShares": 10,
+      "completion": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "50",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "5500",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "no-liquidity",
+      "simulator": "displayed-book",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 0,
+      "unfilledShares": 10,
+      "completion": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "50",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "5500",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "no-liquidity",
+      "simulator": "displayed-book",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 0,
+      "unfilledShares": 10,
+      "completion": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "50",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "5500",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "participation-squeeze",
+      "simulator": "linear-impact",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "209",
+            "denominator": "2"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 4,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": true
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "33887",
+            "denominator": "320"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 16,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 7,
+      "unfilledShares": 3,
+      "completion": {
+        "numerator": "7",
+        "denominator": "10"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 1,
+      "executionShortfallMinor": {
+        "numerator": "2463",
+        "denominator": "64"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "9",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "15195",
+        "denominator": "32"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "63195",
+        "denominator": "32"
+      }
+    },
+    {
+      "scenarioId": "participation-squeeze",
+      "simulator": "linear-impact",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "209",
+            "denominator": "2"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 4,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": true
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 16,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 2,
+      "unfilledShares": 8,
+      "completion": {
+        "numerator": "1",
+        "denominator": "5"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 1,
+      "executionShortfallMinor": {
+        "numerator": "9",
+        "denominator": "1"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "24",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "330",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "400",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "4330",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "participation-squeeze",
+      "simulator": "linear-impact",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "209",
+            "denominator": "2"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 4,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": true
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "33887",
+            "denominator": "320"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 16,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 7,
+      "unfilledShares": 3,
+      "completion": {
+        "numerator": "7",
+        "denominator": "10"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 1,
+      "executionShortfallMinor": {
+        "numerator": "2463",
+        "denominator": "64"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "9",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "15195",
+        "denominator": "32"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "63195",
+        "denominator": "32"
+      }
+    },
+    {
+      "scenarioId": "participation-squeeze",
+      "simulator": "displayed-book",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "102",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "102",
+            "denominator": "625"
+          },
+          "marketVolume": 4,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": true
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "104",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "52",
+            "denominator": "125"
+          },
+          "marketVolume": 16,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 7,
+      "unfilledShares": 3,
+      "completion": {
+        "numerator": "7",
+        "denominator": "10"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 1,
+      "executionShortfallMinor": {
+        "numerator": "15362",
+        "denominator": "625"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "9",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "41974",
+        "denominator": "125"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "229474",
+        "denominator": "125"
+      }
+    },
+    {
+      "scenarioId": "participation-squeeze",
+      "simulator": "displayed-book",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "102",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "102",
+            "denominator": "625"
+          },
+          "marketVolume": 4,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": true
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 16,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 2,
+      "unfilledShares": 8,
+      "completion": {
+        "numerator": "1",
+        "denominator": "5"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 1,
+      "executionShortfallMinor": {
+        "numerator": "2602",
+        "denominator": "625"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "24",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "35204",
+        "denominator": "125"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "400",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "535204",
+        "denominator": "125"
+      }
+    },
+    {
+      "scenarioId": "participation-squeeze",
+      "simulator": "displayed-book",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "102",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "102",
+            "denominator": "625"
+          },
+          "marketVolume": 4,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": true
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "104",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "52",
+            "denominator": "125"
+          },
+          "marketVolume": 16,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 7,
+      "unfilledShares": 3,
+      "completion": {
+        "numerator": "7",
+        "denominator": "10"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 1,
+      "executionShortfallMinor": {
+        "numerator": "15362",
+        "denominator": "625"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "9",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "41974",
+        "denominator": "125"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "229474",
+        "denominator": "125"
+      }
+    },
+    {
+      "scenarioId": "outage-recovery",
+      "simulator": "linear-impact",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "2508",
+            "denominator": "25"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 5,
+      "unfilledShares": 5,
+      "completion": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "8",
+        "denominator": "5"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "-20",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "-184",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "250",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "2316",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "outage-recovery",
+      "simulator": "linear-impact",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 0,
+      "unfilledShares": 10,
+      "completion": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "-40",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "-400",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "4600",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "outage-recovery",
+      "simulator": "linear-impact",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "2508",
+            "denominator": "25"
+          },
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 5,
+      "unfilledShares": 5,
+      "completion": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "8",
+        "denominator": "5"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "-20",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "-184",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "250",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "2316",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "outage-recovery",
+      "simulator": "displayed-book",
+      "policy": "learned",
+      "decisionSchedule": [
+        10,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "99",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "297",
+            "denominator": "500"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 5,
+      "unfilledShares": 5,
+      "completion": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "-2203",
+        "denominator": "500"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "-20",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "-12203",
+        "denominator": "50"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "250",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "112797",
+        "denominator": "50"
+      }
+    },
+    {
+      "scenarioId": "outage-recovery",
+      "simulator": "displayed-book",
+      "policy": "arrival",
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 10,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 0,
+      "unfilledShares": 10,
+      "completion": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "-40",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "-400",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "500",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "4600",
+        "denominator": "1"
+      }
+    },
+    {
+      "scenarioId": "outage-recovery",
+      "simulator": "displayed-book",
+      "policy": "twap",
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "buckets": [
+        {
+          "bucket": 0,
+          "arrivingDecisionBucket": 0,
+          "requestedShares": 5,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "marketVolume": null,
+          "missingLiquidity": true,
+          "proposalOverParticipationCap": false
+        },
+        {
+          "bucket": 1,
+          "arrivingDecisionBucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "99",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "297",
+            "denominator": "500"
+          },
+          "marketVolume": 20,
+          "missingLiquidity": false,
+          "proposalOverParticipationCap": false
+        }
+      ],
+      "completionStatus": "incomplete_unfilled",
+      "filledShares": 5,
+      "unfilledShares": 5,
+      "completion": {
+        "numerator": "1",
+        "denominator": "2"
+      },
+      "expiredShares": 0,
+      "overParticipationProposals": 0,
+      "executionShortfallMinor": {
+        "numerator": "-2203",
+        "denominator": "500"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "-20",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "-12203",
+        "denominator": "50"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "250",
+        "denominator": "1"
+      },
+      "penalizedCostBps": {
+        "numerator": "112797",
+        "denominator": "50"
+      }
+    }
+  ]
+}

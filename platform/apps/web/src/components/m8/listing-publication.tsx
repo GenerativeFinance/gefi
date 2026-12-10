@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { Icon } from "@/components/m8/icon";
 import {
   ACTION_LABEL,
@@ -25,7 +25,7 @@ import {
 const STEPS: { label: string; reached: Publication["status"][] }[] = [
   { label: "Publisher prepares a version", reached: ["in_review", "changes_requested", "published", "withdrawn"] },
   { label: "Reviewer decides", reached: ["published", "withdrawn"] },
-  { label: "Demo-published", reached: ["published", "withdrawn"] },
+  { label: "Publication decision", reached: [] },
 ];
 
 function ListingPreview({ snap, status }: { snap: Snapshot; status: Publication["status"] }) {
@@ -45,7 +45,7 @@ function ListingPreview({ snap, status }: { snap: Snapshot; status: Publication[
         <dt>Price and term</dt><dd>Not shown: no price or term has been approved, and checkout is not implemented.</dd>
       </dl>
       {status === "withdrawn" && (
-        <p className="sm" style={{ marginTop: 8 }}>No new licence-use drafts can start from this version. Existing demo licences keep read access to its evidence.</p>
+        <p className="sm" style={{ marginTop: 8 }}>Retained publication record in this tab. New demo licences for this version are unavailable. Existing demo licences keep read access to its evidence.</p>
       )}
     </div>
   );
@@ -55,8 +55,10 @@ function ListingPreview({ snap, status }: { snap: Snapshot; status: Publication[
  * Version-bound publisher review and demo publication (#106). Every check is computed from the
  * selected version's fixture records; nothing is sent to a listing service.
  */
-export function ListingPublication() {
-  const [pub, setPub] = useState<Publication>(startPublication);
+export function ListingPublication({ publication: pub, onChange: setPub }: {
+  publication: Publication;
+  onChange: Dispatch<SetStateAction<Publication>>;
+}) {
   const [actor, setActor] = useState("priya");
   const [reason, setReason] = useState("");
   const [focusTick, setFocusTick] = useState(0);
@@ -72,8 +74,10 @@ export function ListingPublication() {
   const editable = pub.status === "draft" || pub.status === "changes_requested";
   const actions = availableActions(pub);
   const last = pub.log.at(-1);
-  const current = STEPS.findIndex((s) => !s.reached.includes(pub.status)); // -1 once demo-published or withdrawn
-  const snapshot = pub.status === "in_review" ? pub.submitted : pub.status === "published" || pub.status === "withdrawn" ? pub.published : undefined;
+  const current = STEPS.findIndex((s) => !s.reached.includes(pub.status));
+  const decision = pub.status === "published" || pub.status === "withdrawn" ? STATUS_LABEL[pub.status] : undefined;
+  const snapshot = pub.status === "in_review" ? pub.submitted : pub.status === "published" ? pub.published : undefined;
+  const withdrawn = pub.published && pub.withdrawnVersions.includes(pub.published.version) ? pub.published : undefined;
 
   // Edits go through the same role check as every other action; a refused edit is reported.
   const edit = (next: Draft) => {
@@ -104,8 +108,8 @@ export function ListingPublication() {
 
       <ol className="steps" aria-label="Publication journey" style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {STEPS.map((s, i) => (
-          <li key={s.label} className={`stp${current === -1 || i < current ? " done" : i === current ? " on" : ""}`} aria-current={i === current ? "step" : undefined}>
-            <b>{i + 1}</b>{s.label}
+          <li key={s.label} className={`stp${i < current ? " done" : i === current ? " on" : ""}`} aria-current={i === current ? "step" : undefined}>
+            <b>{i + 1}</b>{i === STEPS.length - 1 && decision ? decision : s.label}
           </li>
         ))}
       </ol>
@@ -205,6 +209,7 @@ export function ListingPublication() {
       </div>
 
       {snapshot && <ListingPreview snap={snapshot} status={pub.status} />}
+      {withdrawn && <ListingPreview snap={withdrawn} status="withdrawn" />}
 
       {pub.log.length > 0 && (
         <details>

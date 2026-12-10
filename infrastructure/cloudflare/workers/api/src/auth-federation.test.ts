@@ -130,6 +130,49 @@ describe("User/service authentication matrix through the API entrypoint", () => 
   });
 });
 
+describe("Dashboard privacy readback from the Worker", () => {
+  it.each(["/v1/datasets", "/v1/federation/rounds?limit=20"])(
+    "has no live list for %s", async (route) => {
+      const res = await call(route, "gho_valid");
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({ ok: false, error: "not_found", path: route.split("?")[0] });
+    },
+  );
+
+  it("returns declared round parameters and unavailable assurance without expenditure", async () => {
+    round = { ...round, dpNoiseMultiplier: 1, dpL2Clip: 2 };
+    const res = await call(path, "gho_valid");
+    expect(res.status).toBe(200);
+    const result = await res.json();
+    expect(result).toMatchObject({
+      ok: true, round: { dpNoiseMultiplier: 1, dpL2Clip: 2 },
+      assurance: { differentialPrivacy: "unavailable" }, update_count: 0,
+    });
+    expect(JSON.stringify(result)).not.toMatch(/"(?:epsilon\w*|delta\w*|privacyBudget\w*)":/i);
+  });
+
+  it.each([
+    [0, "public_reference_mode_required"],
+    [1, "differentialPrivacy_unavailable"],
+  ])("refuses unconfigured creation with dp_noise_multiplier=%s", async (multiplier, error) => {
+    tenantId = "owner";
+    delete env.FEDERATION_PUBLIC_REFERENCE_MODE;
+    const create = vi.spyOn(FederationStore.prototype, "createRound");
+    const res = await call("/v1/federation/rounds", "gho_valid", "POST", {
+      model_id: "m1", jurisdiction: "us", round_number: 1, secure_aggregation: false,
+      dp_noise_multiplier: multiplier,
+    });
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({
+      ok: false, error, assurance: {
+        protocol: "simulated", numericalVerification: "not_run", differentialPrivacy: "unavailable",
+        hardwareAttestation: "unavailable", financialEvaluation: "not_evaluated",
+      },
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+});
+
 describe("Round tenant and participant boundaries", () => {
   it("same-region other-tenant admin cannot read, invite or aggregate", async () => {
     tenantId = "tenant-b";

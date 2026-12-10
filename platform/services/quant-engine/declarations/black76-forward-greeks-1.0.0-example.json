@@ -1,0 +1,101 @@
+{
+  "input": {
+    "contractMultiplier": "100",
+    "currency": "USD",
+    "discountFactor": "0.95",
+    "forward": "100",
+    "optionType": "call",
+    "quantity": "2",
+    "requestedAssurance": "none",
+    "scenarios": [
+      {
+        "costPerUnit": "0.01",
+        "forwardShift": "0",
+        "id": "same",
+        "volatilityShift": "0"
+      },
+      {
+        "costPerUnit": "0.01",
+        "forwardShift": "-0.1",
+        "id": "down_wider",
+        "volatilityShift": "0.05"
+      }
+    ],
+    "strike": "100",
+    "volatility": "0.2",
+    "yearFraction": "1"
+  },
+  "output": {
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "90646c7382421c832babfa0316b08f82c76f46aaaf086d7bdbc7e2245c2faa79",
+    "currency": "USD",
+    "executionStatus": "simulated_only",
+    "experimentStatus": "not_run",
+    "greekStatus": "computed",
+    "greeksPerUnit": {
+      "deltaForward": 0.5128364454131775,
+      "discountFactorSensitivity": 7.965567455405796,
+      "gammaForward": 0.01885524600515806,
+      "thetaPerYearFixedForwardDiscount": -3.7710492010316123,
+      "vegaPerUnitVol": 37.71049201031612
+    },
+    "limitations": [
+      "European Black76 with supplied forward, discount, annualized volatility and time; no calibration, quote or rights verification.",
+      "Forward PV derivatives, not spot Greeks; theta holds forward/discount fixed and excludes curve or forward drift.",
+      "Zero time/volatility returns intrinsic value with Greeks unavailable; no arbitrary derivative assigned at a payoff kink.",
+      "Binary64 normal tails can underflow; any such event is labeled. No arbitrary precision or tail-relative guarantee outside references.",
+      "Scenarios hold time and discount fixed; initial PV-delta hedge is a revaluation diagnostic, not an intertemporal cash/borrow/margin strategy.",
+      "Declared adverse costs only; no measured liquidity, latency, partial fills, impact or executable options arbitrage.",
+      "GF-M64 empirical experiment not_run; complete-workload proof unsupported."
+    ],
+    "method": "black76_forward_greeks_direct_complementary_normal_tails",
+    "model": "GF-M64",
+    "modelVersion": "black76-forward-greeks-1.0.0",
+    "permittedUse": "numerical_research_only",
+    "positionGreeks": {
+      "deltaForward": 102.56728908263551,
+      "discountFactorSensitivity": 1593.113491081159,
+      "gammaForward": 3.7710492010316123,
+      "thetaPerYearFixedForwardDiscount": -754.2098402063225,
+      "vegaPerUnitVol": 7542.098402063225
+    },
+    "positionPv": 1513.4578165271012,
+    "precisionWarnings": [],
+    "pricePerUnit": 7.567289082635505,
+    "scenarios": [
+      {
+        "fixedInitialPvDeltaHedgePnl": -0.0,
+        "forward": 100.0,
+        "hedgedNetPnl": -2.0,
+        "id": "same",
+        "positionOptionPnl": 0.0,
+        "pricePerUnit": 7.567289082635505,
+        "transactionCost": 2.0,
+        "volatility": 0.2
+      },
+      {
+        "fixedInitialPvDeltaHedgePnl": 1025.6728908263551,
+        "forward": 90.0,
+        "hedgedNetPnl": 511.9060262500095,
+        "id": "down_wider",
+        "positionOptionPnl": -511.76686457634554,
+        "pricePerUnit": 5.008454759753778,
+        "transactionCost": 2.0,
+        "volatility": 0.25
+      }
+    ],
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+      "delta": "pv_change_per_forward_currency_unit",
+      "discountSensitivity": "pv_change_per_unit_discount_factor",
+      "gamma": "pv_change_per_squared_forward_currency_unit",
+      "position": "quantity_times_contractMultiplier_underlying_units",
+      "price": "common_currency_per_underlying_unit",
+      "scenarioPnl": "common_currency_present_value",
+      "theta": "pv_change_per_calendar_year_at_fixed_forward_and_discount",
+      "vega": "pv_change_per_unit_annualized_decimal_volatility"
+    }
+  },
+  "scope": "Observed synthetic numerical interface example, not an oracle, authorized run or empirical attempt."
+}

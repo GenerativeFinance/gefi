@@ -111,7 +111,7 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
         <span id="c-msg-h" className="hint">A sentence is enough. Please don’t include confidential figures.</span>
       </div>
       <p className="xs mu" style={{ marginTop: 14 }}>
-        When delivery is available, these details are sent to the configured contact service. <Link href="/privacy#your-data">Review processing, recipient, training and retention information</Link> before sending sensitive details.
+        When you submit, these details go to GeFi’s web server, which forwards them to the configured contact service only when delivery is available. <Link href="/privacy#your-data">Review processing, recipient, training and retention information</Link> before sending sensitive details.
       </p>
       {!delivered && (
         <div className="row" style={{ marginTop: 18 }}>
@@ -130,13 +130,13 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
         {phase === "failed" && (
           <div className="prov err">
             <SiteIcon name="x" />
-            <span><b>Your request wasn’t sent.</b> Nothing was lost. Your text is still in the form. Try again in a moment.</span>
+            <span><b>Your request wasn’t accepted.</b> The contact service may still have received it, so trying again can send it twice. Your text is still in the form.</span>
           </div>
         )}
         {phase === "unavailable" && (
           <div className="prov wa">
             <SiteIcon name="clock" />
-            <span><b>The contact form isn’t connected yet, so nothing was sent.</b> Your text is still here. Keep a copy and try again later. A direct contact address: <PendingFact id="direct-contact" /></span>
+            <span><b>The contact form isn’t connected yet, so your request wasn’t forwarded.</b> GeFi’s web server received it; the contact action did not forward it to the contact service. Your text is still here. Keep a copy and try again later. A direct contact address: <PendingFact id="direct-contact" /></span>
           </div>
         )}
       </div>

@@ -1,0 +1,1032 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "archivedObservations": {
+      "path": "services/quant-engine/tests/reference_studies/fx-triangular-2026-12-04-observed.json",
+      "sha256": "6d6dabbe626002b01f4e9148e9d749b6e19ac37dc13b8a51d22407f3f8be0ec2"
+    },
+    "independentInputs": {
+      "path": "services/quant-engine/tests/reference_studies/fx-triangular-2026-12-04-inputs.json",
+      "sha256": "5fabb29cf2ad6b9cde1509ca7f6704bc924b702f7546f46b89226b518d26b9f8"
+    }
+  },
+  "experimentId": "GF-M62",
+  "horizon": {
+    "age": "asOfTimestampMs+latencyMs-quote.timestampMs; exactly max age remains fresh.",
+    "bounds": "3..64 pair quotes,0..16 latency and partial scenarios; <=128 currency codes and16002 ordered candidate pair checks. No network calls.",
+    "quoteClock": "Caller asOfTimestampMs,quote timestamp and declared latency in milliseconds; no venue/clock verification.",
+    "sensitivity": "Each latencyScenariosMs is an absolute alternative latency, not incremental to base latency."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "asOfTimestampMs": {
+        "maximum": 9007199254740992,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "latencyMs": {
+        "maximum": 60000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "latencyScenariosMs": {
+        "items": {
+          "maximum": 60000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "maxItems": 16,
+        "minItems": 0,
+        "type": "array"
+      },
+      "maxQuoteAgeMs": {
+        "maximum": 3600000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "minNetBps": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "partialFillScenarios": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "legFillFractions": {
+              "items": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "maxItems": 3,
+              "minItems": 3,
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "legFillFractions"
+          ],
+          "type": "object"
+        },
+        "maxItems": 16,
+        "minItems": 0,
+        "type": "array"
+      },
+      "quotes": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "ask": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "askSize": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "base": {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            "bid": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "bidSize": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "feeBps": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "quote": {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            "sourceId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "timestampMs": {
+              "maximum": 9007199254740992,
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "base",
+            "quote",
+            "bid",
+            "ask",
+            "bidSize",
+            "askSize",
+            "feeBps",
+            "timestampMs",
+            "sourceId"
+          ],
+          "type": "object"
+        },
+        "maxItems": 64,
+        "minItems": 3,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "startAmount": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "startCurrency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "startCurrency",
+      "startAmount",
+      "asOfTimestampMs",
+      "latencyMs",
+      "maxQuoteAgeMs",
+      "minNetBps",
+      "quotes",
+      "latencyScenariosMs",
+      "partialFillScenarios",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 174,
+  "limitations": [
+    "Source identity and clocks are caller-declared; no synchronized/executable multi-venue quotes or actual latency/fill evidence.",
+    "Top-of-book only; existing fx_depth_ladder is a separate producer and not silently represented by this declaration.",
+    "Partial scenarios are ordered rows; legacy producer does not enforce unique partial-scenario IDs. Consumers must preserve order, not collapse into an ID map.",
+    "A positive supplied-price cycle is not proof of simultaneous execution, profitability or complete-workload privacy/proof.",
+    "Full GF-M62 empirical experiment remains not_run; no API activation, durable result admission or UI availability is created."
+  ],
+  "missingValues": {
+    "quotes": "Required direct pair, positive bid/ask with bid<=ask; explicit nonnegative sizes and fee in[0,10000). Missing/invalid inputs are errors, not zero quotes.",
+    "residual": "Partial fills retain per-currency residuals with not_marked_requires_separate_quote. No residual value or total PnL is invented.",
+    "stale": "Cycle status is rejected_stale_quote and no opportunity is counted. Arithmetic/fields named executedStartNotional and partialFills are counterfactual simulations even on stale rows, never fills."
+  },
+  "modelDefinitionId": "model-fx-triangular-arbitrage-scanner",
+  "operationScope": "supplied_top_of_book_triangular_cycle_rational_arithmetic_not_live_execution",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M62"
+          },
+          "modelVersion": {
+            "const": "fx-triangular-cycle-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "amountUnit": {
+            "const": "units_of_currency_named_in_path_unrounded"
+          },
+          "artifactType": {
+            "const": "fx_triangular_cycle_scan"
+          },
+          "artifactVersion": {
+            "const": 1
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "cycles": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "executedStartNotional": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exact": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^-?(0|[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "exact",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "finalAmount": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exact": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^-?(0|[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "exact",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "grossFactorAfterFees": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exact": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^-?(0|[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "exact",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "latencySensitivity": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "eligible": {
+                        "type": "boolean"
+                      },
+                      "latencyMs": {
+                        "maximum": 60000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "staleQuoteIds": {
+                        "items": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "maxItems": 3,
+                        "minItems": 0,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "latencyMs",
+                      "staleQuoteIds",
+                      "eligible"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 16,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "legs": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "from": {
+                        "pattern": "^[A-Z]{3}$",
+                        "type": "string"
+                      },
+                      "inputAmount": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "exact": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^-?(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "exact",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "outputAmount": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "exact": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^-?(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "exact",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "quoteId": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "side": {
+                        "enum": [
+                          "sell_base_at_bid",
+                          "buy_base_at_ask"
+                        ]
+                      },
+                      "to": {
+                        "pattern": "^[A-Z]{3}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "from",
+                      "to",
+                      "quoteId",
+                      "side",
+                      "inputAmount",
+                      "outputAmount"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "limitingStartNotional": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exact": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^-?(0|[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "exact",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "maxQuoteAgeMs": {
+                  "maximum": 9007199254800992,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "netBps": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exact": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^-?(0|[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "exact",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "netPnLStartCurrency": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exact": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^-?(0|[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    },
+                    "value": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "exact",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                "partialFills": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "finalStartCurrencyAmount": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "exact": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^-?(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "exact",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "id": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "residualInventory": {
+                        "additionalProperties": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "exact": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "denominator": {
+                                  "pattern": "^[1-9][0-9]*$",
+                                  "type": "string"
+                                },
+                                "numerator": {
+                                  "pattern": "^-?(0|[1-9][0-9]*)$",
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "numerator",
+                                "denominator"
+                              ],
+                              "type": "object"
+                            },
+                            "value": {
+                              "type": "number"
+                            }
+                          },
+                          "required": [
+                            "exact",
+                            "value"
+                          ],
+                          "type": "object"
+                        },
+                        "maxProperties": 3,
+                        "propertyNames": {
+                          "pattern": "^[A-Z]{3}$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "residualValuation": {
+                        "const": "not_marked_requires_separate_quote"
+                      },
+                      "startCurrencyPnLExcludingResidual": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "exact": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^-?(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "exact",
+                          "value"
+                        ],
+                        "type": "object"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "finalStartCurrencyAmount",
+                      "residualInventory",
+                      "startCurrencyPnLExcludingResidual",
+                      "residualValuation"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 16,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "path": {
+                  "items": {
+                    "pattern": "^[A-Z]{3}$",
+                    "type": "string"
+                  },
+                  "maxItems": 4,
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "quoteAgesMs": {
+                  "items": {
+                    "maximum": 9007199254800992,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "type": "array"
+                },
+                "staleQuoteIds": {
+                  "items": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "maxItems": 3,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "status": {
+                  "enum": [
+                    "opportunity",
+                    "no_opportunity",
+                    "rejected_stale_quote"
+                  ]
+                }
+              },
+              "required": [
+                "path",
+                "status",
+                "legs",
+                "quoteAgesMs",
+                "staleQuoteIds",
+                "grossFactorAfterFees",
+                "netBps",
+                "limitingStartNotional",
+                "executedStartNotional",
+                "finalAmount",
+                "netPnLStartCurrency",
+                "maxQuoteAgeMs",
+                "latencySensitivity",
+                "partialFills"
+              ],
+              "type": "object"
+            },
+            "maxItems": 4032,
+            "minItems": 1,
+            "type": "array"
+          },
+          "executionStatus": {
+            "const": "simulated_only"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "input": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "additionalProperties": false,
+            "properties": {
+              "asOfTimestampMs": {
+                "maximum": 9007199254740992,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "latencyMs": {
+                "maximum": 60000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "latencyScenariosMs": {
+                "items": {
+                  "maximum": 60000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "maxItems": 16,
+                "minItems": 0,
+                "type": "array"
+              },
+              "maxQuoteAgeMs": {
+                "maximum": 3600000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "minNetBps": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "partialFillScenarios": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "legFillFractions": {
+                      "items": {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      },
+                      "maxItems": 3,
+                      "minItems": 3,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "legFillFractions"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 16,
+                "minItems": 0,
+                "type": "array"
+              },
+              "quotes": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "ask": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "askSize": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "base": {
+                      "pattern": "^[A-Z]{3}$",
+                      "type": "string"
+                    },
+                    "bid": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "bidSize": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "feeBps": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "quote": {
+                      "pattern": "^[A-Z]{3}$",
+                      "type": "string"
+                    },
+                    "sourceId": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "timestampMs": {
+                      "maximum": 9007199254740992,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "base",
+                    "quote",
+                    "bid",
+                    "ask",
+                    "bidSize",
+                    "askSize",
+                    "feeBps",
+                    "timestampMs",
+                    "sourceId"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 64,
+                "minItems": 3,
+                "type": "array"
+              },
+              "requestedAssurance": {
+                "enum": [
+                  "none",
+                  "proof_required"
+                ]
+              },
+              "startAmount": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "startCurrency": {
+                "pattern": "^[A-Z]{3}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "startCurrency",
+              "startAmount",
+              "asOfTimestampMs",
+              "latencyMs",
+              "maxQuoteAgeMs",
+              "minNetBps",
+              "quotes",
+              "latencyScenariosMs",
+              "partialFillScenarios",
+              "requestedAssurance"
+            ],
+            "type": "object"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "type": "array"
+          },
+          "model": {
+            "const": "GF-M62"
+          },
+          "modelVersion": {
+            "const": "fx-triangular-cycle-1.0.0"
+          },
+          "netBpsUnit": {
+            "const": "basis_points_of_executed_start_notional"
+          },
+          "opportunityCount": {
+            "maximum": 4032,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "permittedUse": {
+            "const": "research_simulation_only"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "staleRejectionCount": {
+            "maximum": 4032,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "startCurrency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "artifactType",
+          "artifactVersion",
+          "executionStatus",
+          "computationStatus",
+          "startCurrency",
+          "amountUnit",
+          "netBpsUnit",
+          "cycles",
+          "opportunityCount",
+          "staleRejectionCount",
+          "permittedUse",
+          "limitations",
+          "input"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized offline numerical research/simulation only. No quote rights, tenant entitlement, live execution, routing or trading recommendation."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.fx_triangular.fx_triangular",
+    "modelVersionId": "fx-triangular-cycle-1_0_0",
+    "module": "gefi_quant.fx_triangular",
+    "path": "services/quant-engine/gefi_quant/fx_triangular.py",
+    "sha256": "26385de604564d02c7e6cec439b8e0f303212dee39d46ebaa1a35599a2883abf",
+    "version": "fx-triangular-cycle-1.0.0"
+  },
+  "rounding": {
+    "display": "Binary64 value is redundant display. Consumers must use exact amounts for reconciliations and explicit policy for any cash posting.",
+    "exact": "Rational numerator/denominator preserved; no currency minor-digit rounding or implicit FX conversion."
+  },
+  "runtimeValidation": [
+    "Closed schemas define shapes. Existing producer enforces currency syntax, unique quote/pair IDs, direct cycles, decimal limits, rates/sizes/fees, clocks and scenario dimensions.",
+    "The legacy millisecond domain includes2^53; a JavaScript consumer needs explicit safe-integer interoperability handling before relying on extreme clocks/ages."
+  ],
+  "units": {
+    "amounts": "Exact unrounded currency-unit Fractions; value is an approximate binary64 display only, not posted money.",
+    "conversion": "Sell base at bid or buy base at ask. Each feeBps is charged on output. No missing pair is synthesized.",
+    "partialPnl": "Start-currency cash only, excludes ALL residual inventory; not total trade PnL, loss, or portfolio value.",
+    "pnl": "Full-cycle final amount minus simulated clipped start notional in start currency; requested but unused funds are separate.",
+    "quotes": "Bid/ask in quote currency per base currency. Both displayed sizes in base currency units.",
+    "threshold": "Strict netBps > minNetBps after fees, with positive displayed size and fresh quotes. Negative thresholds are permitted research inputs, not a profitability promise."
+  }
+}

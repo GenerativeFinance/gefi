@@ -1,0 +1,2611 @@
+{
+ "declarationSha256": "f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6",
+ "inputs": [
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-03-02",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "entry_accrual_and_paths",
+   "matchesRetainedObservation": true,
+   "runtime": {
+    "code": null,
+    "status": "computed_provisional"
+   },
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "owner_reference"
+  },
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": true
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-02-15",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "par_on_coupon_date",
+   "matchesRetainedObservation": true,
+   "runtime": {
+    "code": null,
+    "status": "computed_provisional"
+   },
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "owner_reference"
+  },
+  {
+   "id": "unsupported_day_count_rejected",
+   "matchesRetainedObservation": true,
+   "runtime": {
+    "code": "DAY_COUNT",
+    "status": "refused"
+   },
+   "schemaErrors": [
+    "'ACT/365F' is not one of ['30/360', 'ACT/ACT_ICMA']"
+   ],
+   "schemaValid": false,
+   "source": "owner_reference"
+  },
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-03-02",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "proof_required_blocked",
+   "matchesRetainedObservation": true,
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "owner_reference"
+  },
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-03-02",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "worked_example",
+   "runtime": {
+    "code": null,
+    "status": "computed_provisional"
+   },
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "declaration_example"
+  },
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-03-02",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "coupon-window",
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "gfm60_paper_stress_830"
+  },
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-03-02",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "converged-control",
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "gfm60_paper_stress_830"
+  },
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-03-02",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "curve-twist",
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "gfm60_paper_stress_830"
+  },
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-03-02",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "wide-execution-spread",
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "gfm60_paper_stress_830"
+  },
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-03-02",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "funding-spike",
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "gfm60_paper_stress_830"
+  },
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-03-02",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "funding-withdrawn",
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "gfm60_paper_stress_830"
+  },
+  {
+   "conventions": {
+    "legs": {
+     "long": {
+      "dayCount": "30/360",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2026-02-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     },
+     "short": {
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "maturityDay": 15,
+      "previousCoupon": "2025-11-15",
+      "scheduleBasis": "regular_backward_from_maturity",
+      "settlementOnCouponDate": false
+     }
+    },
+    "settlement": "2026-03-02",
+    "settlementBasis": "literal_supplied_date"
+   },
+   "id": "curve-twist-no-exit",
+   "schemaErrors": [],
+   "schemaValid": true,
+   "source": "gfm60_paper_stress_830"
+  }
+ ],
+ "issue": 172,
+ "probe": "worked_example",
+ "producer": {
+  "sourceSha256": "be96cc8151ebf5951fb79c577fcbaa2d5cc1973e2d56fb809138e3c39e479f03",
+  "version": "fixed-income-arb-1.0.0"
+ },
+ "refusals": [
+  {
+   "field": "top.calendarId",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "owner_reference:entry_accrual_and_paths",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.calendarId",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "owner_reference:par_on_coupon_date",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.calendarId",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "owner_reference:proof_required_blocked",
+   "runtime": {
+    "code": "UNSUPPORTED_CAPABILITY",
+    "status": "blocked"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.calendarId",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "declaration_example:worked_example",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.calendarId",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "gfm60_paper_stress_830:coupon-window",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.calendarId",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "gfm60_paper_stress_830:converged-control",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.calendarId",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "gfm60_paper_stress_830:curve-twist",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.calendarId",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "gfm60_paper_stress_830:wide-execution-spread",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.calendarId",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "gfm60_paper_stress_830:funding-spike",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.calendarId",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "gfm60_paper_stress_830:funding-withdrawn",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.calendarId",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementLagDays",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.settlementCalendar",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.businessDayAdjustment",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.adjustedSettlement",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "top.exCouponDays",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.issueDate",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.datedDate",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.firstCouponDate",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.stubType",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.endOfMonth",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "long.businessDayConvention",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.issueDate",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.datedDate",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.firstCouponDate",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.penultimateCouponDate",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.stubType",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.endOfMonth",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  },
+  {
+   "field": "short.businessDayConvention",
+   "input": "gfm60_paper_stress_830:curve-twist-no-exit",
+   "runtime": {
+    "code": "INPUT_FIELDS",
+    "status": "refused"
+   },
+   "schemaRefused": true,
+   "unchanged": true
+  }
+ ],
+ "scope": "input_contract_audit_of_retained_inputs_not_a_new_study",
+ "supported": {
+  "dayCountFrequencyPairsExercised": [
+   [
+    "30/360",
+    2
+   ],
+   [
+    "ACT/ACT_ICMA",
+    2
+   ]
+  ],
+  "declaredDayCounts": [
+   "30/360",
+   "ACT/ACT_ICMA"
+  ],
+  "declaredFrequencies": [
+   1,
+   2,
+   4
+  ],
+  "schedule": "regular coupon dates generated backward from maturity at the declared frequency",
+  "settlement": "literal supplied date; no lag, calendar or business-day adjustment"
+ },
+ "unavailable": {
+  "declaredOutputMentionsStub": false,
+  "fieldsRefused": [
+   "adjustedSettlement",
+   "businessDayAdjustment",
+   "businessDayConvention",
+   "calendarId",
+   "datedDate",
+   "endOfMonth",
+   "exCouponDays",
+   "firstCouponDate",
+   "issueDate",
+   "penultimateCouponDate",
+   "settlementCalendar",
+   "settlementLagDays",
+   "stubType"
+  ],
+  "inputsUnchanged": true,
+  "meaning": "an irregular first/last coupon, issue or dated date, or settlement calendar cannot be supplied; a bond with an irregular period would be priced on a regular schedule, so such bonds are outside the contract rather than approximated",
+  "mutations": 220,
+  "outputReportsScheduleBasis": false,
+  "runtimeCodes": [
+   "INPUT_FIELDS",
+   "UNSUPPORTED_CAPABILITY"
+  ],
+  "runtimeRefused": 206,
+  "schemaRefused": 220
+ },
+ "unexercisedDeclaredConventions": [
+  "30/360/1",
+  "30/360/4",
+  "ACT/ACT_ICMA/1",
+  "ACT/ACT_ICMA/4"
+ ]
+}

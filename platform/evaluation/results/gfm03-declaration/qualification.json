@@ -1,0 +1,37 @@
+{
+  "scope": "synthetic_interface_and_numerical_conformance_not_NLP_accuracy",
+  "testedSourceRevision": "9e716a0db06995cd30b533c2f2d1893850d61eb2",
+  "baseRevision": "e34931884c7d1affbc4619310b8a392de67c0b05",
+  "modelVersion": "filing-sentiment-1.0.0",
+  "methodCounts": {
+    "declaration": 8,
+    "unchangedProducerAndEvaluation": 10,
+    "sharedChecker": 4
+  },
+  "failed": 0,
+  "skipped": 0,
+  "workedInterfaces": 16,
+  "runtimeRefusalCases": 7,
+  "completeImportClosure": true,
+  "declarationRelation": "no_registered_experiment",
+  "environment": {
+    "python": "3.12.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "pythonBinarySha256": "746f3c20e5d05c32d55e36234b2c3213a757eabcbebeed9248a112ba4e9f18dd",
+    "requirementsLockSha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb",
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "sharedCheckerRuntime": "existing isolated macro checkout, unchanged checker/schema bytes"
+  },
+  "experimentStatus": "not_run",
+  "classProbabilities": null,
+  "calibrationStatus": "unavailable_unscored_lexicon",
+  "fullWorkloadProof": "unsupported_complete_workload",
+  "artifactSha256": {
+    "declaration-tests.txt": "207a378c41057b5f74b2c87a6b5da0ea6a1a6c7cab237e9503ec54646252e71b",
+    "producer-tests.txt": "42e82018236fde461307871ddcce5056a3c01280930bb8adb4447b3964b03c22",
+    "shared-checker-tests.txt": "5ef7ee8a2df3f92e5701b3a2fc000628818de214b6df7a9d6d066b92885bbce3",
+    "shared-probe.json": "ccf9cb63e2242fbb88d453456cea7093806d5d316f87316711e2f78ffd66c576",
+    "verify-declaration.mts": "b2f084a4bca2aaab7d12bc65c2b90924a15ad7f4374c8dff6cb7f1defb41592f"
+  }
+}

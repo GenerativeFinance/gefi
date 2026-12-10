@@ -1,0 +1,499 @@
+
+> @gefi/web@0.1.0 test $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web
+> node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/*.test.mjs src/lib/site/*.test.mjs
+
+✔ the three queues are separate and every case names exact resources and a scope (3.079583ms)
+✔ moderation: reason required, appeal by the author only, decided by a different moderator (0.524834ms)
+✔ security: a stale case refuses writes until the latest state is read; the directory can fail and recover (0.690625ms)
+✔ support: access is explained not granted, claims are routed, deletion is never performed (0.502167ms)
+✔ no successful message claims a delivered notice, completed deletion or applied suspension (0.860791ms)
+(node:20542) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/admin-casework.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ retained result context survives loss of current execution availability and uses recorded units (6.756167ms)
+✔ historical run selection rejects crossed project/model/scenario/version bindings (0.923291ms)
+✔ exact minor units keep sign, grouping and currency without floating point (0.806375ms)
+✔ browser digest matches node and every recorded identity must agree (13.30975ms)
+✔ owner refusals map to actionable recovery states (0.522625ms)
+✔ review projection rejects an unknown status (0.819708ms)
+✔ RFC 6901 pointers resolve escapes, arrays and misses (2.205375ms)
+✔ first-shortfall citations are checked against the verified bytes, field by field (12.149958ms)
+✔ not-reached explanations and current revisions parse; recorded values are shown as stored (5.400708ms)
+✔ currency entry converts decimal text exactly within the recorded-assumption contract (0.554541ms)
+✔ recalculation uses current scenario bindings and preserves the verified historical input (3.559958ms)
+✔ zero and signed periodic bindings remain distinct and respect the current cash ranges (2.395584ms)
+✔ privacy answers: recorded facts, browser checks and explicit unknowns (2.467208ms)
+✔ privacy answers: a mismatched project, a leaked review value, no datasets and missing owner fields (0.510833ms)
+✔ supporting evidence is checked against the verified bytes, run, manifest and dataset snapshots (5.927625ms)
+(node:20543) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/authorized-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every capability points at a real route and a real evidence script (1.304292ms)
+✔ observations are tied to a known capability, a commit and a command (0.52375ms)
+✔ a capability without an observation reports none rather than a default pass (0.391416ms)
+(node:20544) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/capability-register.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20545) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/cash-policy.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ accepted domain digest binds actual permitted uses without implying training executed (14.830542ms)
+✔ substituted tenant, project, dataset, provider or snapshot does not disclose terms (8.97025ms)
+✔ tampered permitted uses and forged policy digest fail the accepted digest check (2.294959ms)
+✔ a valid changed policy cannot replace the historical bound version (4.309542ms)
+✔ matching revoked, expired, retention-ended and future policies remain restricted (17.469833ms)
+✔ missing and malformed metadata stay unavailable, then a fresh valid read recovers (1.813209ms)
+✔ reproduced only when the owner passes AND the digest equals the browser-verified receipt (7.396041ms)
+✔ in-progress, blocked, failed, mismatched and re-run receipts never read as reproduced (0.474416ms)
+✔ unknown reasons are shown verbatim rather than guessed (0.111375ms)
+✔ errors without a receipt: lost answers retry with the same key; refusals do not (0.151333ms)
+✔ replayCall keeps receipts on 202/422/503, rejects other statuses and malformed bodies (56.901208ms)
+(node:20546) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/cash-replay.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ declared currency scales zero through six preserve exact tiny and large signed amounts (0.86475ms)
+(node:20547) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a full link round-trips and partial links keep order (5.236375ms)
+✔ the requested run survives empty/loading result data and supersedes the previous result (0.638833ms)
+✔ malformed parts are refused before any request (0.647375ms)
+✔ unlisted parts get a specific recovery that withholds content (0.389583ms)
+(node:20548) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/cash-review-link.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ reported defect: Discussion filled, Remediation empty → the error is on Remediation only (3.719875ms)
+✔ inverse: Remediation filled, Discussion empty → the error is on Discussion only and names the run (0.748542ms)
+✔ a run from another project is not accepted as the source (0.289666ms)
+✔ invitation errors are per field and in on-screen order (51.592ms)
+✔ expiry converts the chosen timezone to an exact UTC instant (0.775625ms)
+✔ revoked, expired, no access and offline each block, naming the project (0.122875ms)
+✔ a reviewed draft is never kept in a different project, for a different recipient or against a different run (0.629292ms)
+✔ editor state parsing tolerates missing or corrupt storage (0.339584ms)
+(node:20549) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/collaboration-drafts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a shortfall in one run names its first negative month and the inputs that differ (2.624875ms)
+✔ swapping the runs keeps the same facts with the roles exchanged (0.769334ms)
+✔ comparing a run with itself is stated, not shown as a zero difference (0.308834ms)
+(node:20550) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/comparison-outcome.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ financial navigation preserves both exact identities without carrying unrelated query data (1.82675ms)
+✔ nonfinancial routes and absent run identity never acquire a financial context (0.378625ms)
+✔ unknown object identities survive for explicit recovery rather than becoming another run (0.405625ms)
+(node:20551) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/contextual-navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ metadata compatibility never establishes execution or an actual grant (1.194084ms)
+✔ metadata registration validates temporal availability, schema and required lineage (8.142417ms)
+✔ valid metadata is a separate immutable pending record, never an approved dataset (6.857667ms)
+✔ malformed, oversized and mismatched evidence stays distinct (0.180541ms)
+✔ forged verified fields cannot become a successful verification result (0.441542ms)
+(node:20552) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20553) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/dataset-versions.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every catalogue record satisfies the shared contracts and its digests reproduce (119.687084ms)
+✔ DS-0102 v3 answers the five questions from recorded terms and never claims current authorization (4.109583ms)
+✔ journey: a corrected version replaces an earlier one (0.471833ms)
+✔ journey: permission expires after a completed run (0.653791ms)
+✔ journey: a schema mismatch prevents a new calculation (0.374583ms)
+✔ journey: a predecessor is inaccessible to the current project (1.040875ms)
+✔ metadata drafts state what is retained and that no raw records are read (9.923375ms)
+✔ a trial for the runnable cash model opens the research workspace and nothing else (23.49375ms)
+✔ entitlement and execution are independent: a licensed version with no runtime cannot run (0.739709ms)
+✔ pause stops use without moving the end date; cancel keeps use until the end (1.629ms)
+✔ reaching the end expires the entitlement and a second trial is refused (0.850916ms)
+✔ actions outside the current state are refused with the state named (0.083125ms)
+✔ no paid state is reachable and capital is never allocated (3.643625ms)
+(node:20554) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/demo-licence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ release keeps missing digest/run/receipt distinct from sample approval and target eligibility (2.900333ms)
+✔ reason validation preserves bounds and rejects unknown state/operation (0.373625ms)
+✔ pause simulation binds exact context and never acknowledges a service action (0.7455ms)
+✔ rollback refuses every story and cannot reuse rejected or incompatible target versions (0.526292ms)
+✔ retirement is terminal, denied/unavailable/stale/missing-gate stories cannot issue local acknowledgements (0.19225ms)
+✔ changed state, scope or invalid sequence cannot turn an old review into a receipt (0.35ms)
+✔ fixture metric arithmetic is exact for freshness and explicit for rounding; unknowns are never zero (0.322834ms)
+(node:20555) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/deployment-preview.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the committed extract equals what the recorded evidence files produce (4.09375ms)
+✔ GF-M38: 24 hand-derived checks across 7 cases, each matched against the recorded output (0.170125ms)
+✔ a check whose recorded value differs, or is absent, does not match (2.730208ms)
+✔ ENG-28: population, baseline, interval, exclusions, unavailable values and earlier attempts come from the record (0.678583ms)
+✔ recorded results parse with their units and refuse an unrecognised line (0.998333ms)
+✔ checks on the selected run: only the browser reconciliation runs; a changed run says so (0.420625ms)
+✔ #450 supplemental studies: GF-M49-FA stays failed on cash gap, GF-M50-SC passed, every attempt shown with scope (0.339ms)
+(node:20556) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/evaluation-evidence.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ healthy hypothetical members cannot replace known failing dataset versions or their rights (3.287875ms)
+✔ unsupported quorum, aggregation and assurance refuse a reviewed configuration (0.174125ms)
+✔ each fixed story has a unique identity, bounded round count and four independent lanes (0.146541ms)
+✔ quorum three permits same-attempt dropout continuation, quorum four refuses it (0.213333ms)
+✔ retry creates a distinct attempt at checkpoint four and preserves the full source snapshot (0.630166ms)
+✔ canceled, partial and quorum records remain immutable; verification and completed cannot bypass or retry (0.428125ms)
+✔ stale and disconnected retain unknown readiness; only the labelled status refresh is possible (1.000084ms)
+✔ unsupported setup, invented progress and invalid sequence cannot create an example transition (0.154666ms)
+(node:20557) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/data-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the fixture run is blocked by quorum, authorization and the unintegrated service, in that order (1.142792ms)
+✔ each participant keeps its exact version, first failing condition, recovery and owner (0.169792ms)
+✔ dropout removes the only eligible participant; restoring it returns to the same blocked state (0.191ms)
+✔ requiring proof adds a separate unsupported-verification blocker (2.328833ms)
+✔ the policy separates participant-local inputs from what the coordinator receives (0.91175ms)
+(node:20558) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/federation-readiness.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ RUN-2291 baseline matches the values on Builder, Scenario Studio and EXP-0031 (0.490291ms)
+✔ RUN-2292 downside runs out of cash in Aug 2028 (19 months) (0.360125ms)
+✔ C-01 reconciliation holds for both runs (0.693209ms)
+✔ PF-01 totals are derived from holdings (1.881458ms)
+✔ EVAL-0440 default count matches its rate (1.423625ms)
+(node:20560) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the example brief is valid and reviews with formatted USD and plain labels (23.936167ms)
+✔ an empty rights field and an invalid budget each get a field-specific message, in form order (0.272333ms)
+✔ amounts parse exactly into cents and respect the demo limit (0.246667ms)
+✔ the same scope and content retains as one brief, whatever the spacing or amount spelling (2.765583ms)
+(node:20561) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/funding-brief.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ sponsorship amounts are derived from milestones and pledges, and the identities hold (4.2185ms)
+✔ an identity fails when a fixture claims more paid than committed (0.288959ms)
+✔ a repeated pledge identity cannot pass the counted-once check even if its arithmetic reconciles (1.225792ms)
+✔ platform totals ignore the filter; a filtered empty list still reports the platform count (0.558875ms)
+✔ sponsor → contributor → reviewer with a change request ends accepted, never paid (61.776833ms)
+✔ refusals keep the status and say why: wrong role, ineligible, already claimed, deadline, unreachable artifact (1.339709ms)
+✔ a dispute needs a different reviewer, and only the claimant may submit or dispute (0.299083ms)
+✔ withdrawn and deadline-passed fixtures expose no actions (0.176ms)
+✔ change requests name the selected bounty's actual acceptance, not another task (0.543375ms)
+✔ the declared one-request limit refuses another request without losing submissions or preventing dispute recovery (1.243584ms)
+(node:20587) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/funding-programme.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ missing permission to independently authorized research; policy change retains original decision (3.410875ms)
+✔ access loss clears case data and disallows every private transition; restoration starts fresh (0.386834ms)
+✔ profile, organization, assignment and service failures keep distinct recovery owners and clear case contents (0.299917ms)
+(node:20588) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/governance-case.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a selected financial run is carried intact instead of becoming the unrelated default governance case (1.915167ms)
+✔ persisted, missing and repeated identities stay unavailable without sample or default-run substitution (0.193458ms)
+(node:20589) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/governance-entry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20590) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/governance-review.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ current evidence and release state remain separate from submitted scope and retained decisions (18.7135ms)
+✔ reader rejects cross-review releases, contradictory current grants and independent-authority violations (97.450125ms)
+✔ scope tampering, version mismatch, foreign event and self-review cannot be presented as bound evidence (7.4485ms)
+✔ older responses retain unknown current evidence and unknown release authorization (3.239167ms)
+✔ bytes, seconds and cost are readable and null stays 'Not measured' (1.337625ms)
+✔ the next step and actor follow each recorded example (0.88775ms)
+✔ an overrun hidden by rounding is still reported exactly (0.310375ms)
+(node:20591) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/job-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ documentation search matches all terms across real reading content and recovers from empty results (2.9725ms)
+✔ event state respects UTC boundaries, historical schedules and explicit cancellation/recording limits (0.185666ms)
+✔ displaying user zones preserves the instant across day rollover and DST (25.057625ms)
+(node:20592) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/learning-content.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ an origin round-trips through help, example and return links with the same identity (2.601208ms)
+✔ without an origin the example link carries no return context (0.4235ms)
+✔ malformed or unknown origin fields are ignored, not guessed (0.355625ms)
+✔ an expired session run is reported as lost; a lost comparison is reported separately (0.221916ms)
+(node:20593) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/learning-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ each version's states come from its own records (8.659209ms)
+✔ v0.5 passes once the unsupported claim is removed and the condition disclosed (4.80375ms)
+✔ publisher → reviewer → published → withdrawn, with refusals that change nothing (2.575292ms)
+(node:20594) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/listing-publication.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every demo descriptor has exactly one listing with a question (4.670584ms)
+✔ only connected capabilities describe an output without marking it planned (0.676417ms)
+✔ an expired entitlement is a dated demo record, separate from price (0.151458ms)
+✔ filters and selection round-trip through the URL (25.399542ms)
+✔ unknown URL values fall back to defaults (3.708459ms)
+✔ facets are orthogonal: one value per descriptor, and no facet repeats model class (0.789125ms)
+✔ each option's count is exactly what choosing it returns, given the other filters (3.113208ms)
+✔ lending and runtime filters combine (0.589666ms)
+(node:20595) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ stored fractions display as percentages with two decimals (3.538125ms)
+✔ an analyst types 3 and the stored fraction is exactly 0.03 (0.777917ms)
+✔ money keeps sign and currency and rounds only for display (22.147625ms)
+✔ cards, chart and table come from the same rows (1.502917ms)
+✔ metric states stay distinct; only zero and measured read as numbers (0.601459ms)
+✔ table amounts drop the currency the heading names, nothing else (8.590625ms)
+✔ one money convention: shared formatters write a true minus and never a hyphen (#96) (20.440458ms)
+(node:20596) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/metric-display.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ an active activation is the only available state (5.907125ms)
+✔ revoked and superseded activations explain why they grant nothing (0.952958ms)
+✔ the redacted view without evidence:read still parses and shows no evidence (0.116ms)
+✔ recorded GF-M38 owner responses parse, including revoked and superseded activations (10.078709ms)
+✔ metrics keep unit and population (0.344166ms)
+✔ activation evidence cannot attach to another version, definition or capability (3.197583ms)
+✔ recorded null and zero metrics remain distinct; invalid intervals are withheld (1.511416ms)
+(node:20597) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/model-activation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ persisted and unknown sources cannot fall back to fixtures (129.349708ms)
+✔ registry filters are jointly scoped, searchable and deterministically sorted (0.749292ms)
+✔ blank, non-finite, unsupported rates and margin cannot create a run (0.844917ms)
+✔ zero and negative-growth supported inputs remain valid without NaN (3.497708ms)
+✔ new local revisions preserve historical fixture snapshots and exact calculation lineage (1.10925ms)
+✔ explanation and downloadable report reference the same actual run values and scope (7.752125ms)
+✔ extreme finite inputs cannot publish imprecise monetary outputs (0.394416ms)
+✔ a percentage entry of 3 is shown as 3% and calculated as exactly 0.03 (0.964958ms)
+✔ empty, zero, invalid and fractional percentages (0.685333ms)
+✔ review, comparison and export read rates the same way (0.53525ms)
+✔ an unsubmitted review draft is exported only by explicit choice (2.015292ms)
+✔ swapping base and comparison runs reverses the signed closing difference (0.345834ms)
+(node:20598) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ funding draft rejects undefined instruments, missing rights and invalid monetary amounts (2.598625ms)
+✔ draft deduplication is independent of field order and preserves exact source scope (24.058916ms)
+✔ guide search matches title or task and an empty query keeps every guide (6.2985ms)
+✔ a selection excluded by the filter is outside the results, never a result (101.196125ms)
+(node:20600) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/module-workflows.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ local page search supports case, whitespace, multiple terms and recovery (4.84275ms)
+✔ every shared destination resolves to an existing route and anchor (17.437292ms)
+✔ known breadcrumb parents resolve to pages without fabricated hierarchy (1.342125ms)
+(node:20601) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/navigation.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ period deltas require identical units, numerics, and UTC period boundaries (1.08575ms)
+(node:20602) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/observed-cash.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every selected deployment state round-trips to review and evidence without invented run or artifact (2.555833ms)
+✔ cancel-pending, recovered and failed jobs preserve their own run and exact example independently of deployment origin (0.837959ms)
+✔ tampered identity, unknown state, repeated query and fabricated artifact cannot silently open a different result (1.423542ms)
+(node:20603) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/operation-context.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the count states what it covers and what it does not (4.426166ms)
+✔ a case with a mismatch is not counted as fully matched (0.293458ms)
+✔ a criterion that applies to fewer cases says so (0.188084ms)
+✔ availability labels are independent (0.589583ms)
+✔ studies with different units or period basis are incompatible (0.211792ms)
+✔ a match flag without values is an evidence-blocked metadata record (0.599458ms)
+(node:20604) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/owner-evaluation-readable.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ minor-unit presentation keeps zero, negative cents and amounts beyond Number precision exact (1.957ms)
+✔ invalid amounts and unknown currencies do not silently become money (0.232334ms)
+✔ period rows retain a mismatch and missing observation without inventing a date or zero (1.317709ms)
+✔ dates, missing crossings, invalid leap dates and unbounded static status remain distinct (2.803667ms)
+✔ a missing NAV is never reconstructed from cash and holdings (0.314458ms)
+✔ rational multiples remain exact and undefined denominators never become infinity (0.332166ms)
+✔ all recorded cases remain immutable and unavailable artifact bytes are not synthesized (1.66025ms)
+(node:20605) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/owner-evaluation-values.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ BND sample fills conserve PF-01 value and cancellation preserves executed fills and fees (2.932167ms)
+✔ invalid or unaffordable sizes produce no sample receipt (0.145209ms)
+(node:20606) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/paper-order-lifecycle.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ 10 bps PF-01 proposal: whole-share changes, fees, ending cash and drift (4.921542ms)
+✔ ending cash + holdings + fees equals the starting value exactly (integer arithmetic, no display rounding) (0.301ms)
+✔ fee field: empty, 101 bps and non-numeric block with a field error; the raw input is untouched (0.209542ms)
+✔ insufficient cash blocks with the cash figures instead of trimming orders (0.11075ms)
+✔ unavailable price and unsupported asset name the blocking holding and make no proposal (0.106416ms)
+✔ simulated receipt: labelled, sells first, totals match the proposal, id changes with the fee (0.794834ms)
+✔ loading, stale and unrecognised snapshots withhold orders without mutating the request (0.16475ms)
+(node:20607) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a valid registry and version parse; the request is scoped to the project and version (28.168834ms)
+✔ each HTTP failure keeps its own meaning (2.359625ms)
+✔ a 200 that breaks the contract is malformed, not shown (1.291083ms)
+✔ a version answered under another id is refused (0.337208ms)
+✔ a network failure is unavailable, while an abort propagates so a stale read is dropped (0.255208ms)
+✔ identifiers that cannot be addressed are rejected before any request (0.735542ms)
+(node:20608) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/project-model-registry.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a comparison report names both runs, the direction and the inputs that differ (29.855ms)
+✔ swapping the runs reverses direction and sign but not the magnitude (0.308041ms)
+✔ required fields match for the demo runs; assumption snapshots are recorded, not blocking (0.152708ms)
+✔ a run over a different horizon is not compared and no difference is exported (0.307917ms)
+✔ a run in another currency is not compared (0.119834ms)
+✔ the same run twice is refused, and a single-run file has no comparison (0.209916ms)
+(node:20609) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ demo fixtures alone offer no local run (1.490167ms)
+✔ the most recent local run is offered, not the first (0.586208ms)
+✔ the 3% growth case summarizes to USD −927,715 and links to its own report (53.904375ms)
+✔ positive amounts carry no sign (0.124625ms)
+(node:20610) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/fixtures.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ minor units format exactly, beyond the safe integer range (1.623792ms)
+✔ periods, growth and runway read as a finance lead would say them (0.239541ms)
+✔ the conclusion comes from the fixture's own result (0.464583ms)
+✔ the report states what it contains, ending with provenance (0.755917ms)
+✔ zero and threshold equality never become strict inequalities in report prose (1.3905ms)
+(node:20611) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/report-format.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the 3% export reopens to USD −927,715, 20 months and its own run (29.274959ms)
+✔ a comparison file reproduces the base side and the recorded delta (5.477709ms)
+✔ an edited file is reopened but reported as not reproduced (19.227916ms)
+✔ foreign or broken files are refused with a next step (9.247334ms)
+✔ draft inclusion is reported as recorded (0.723833ms)
+(node:20612) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the downside run carries a critical liquidity finding citing its first negative month (61.375458ms)
+✔ the baseline has no shortfall finding and its percentages read as percentages (1.173834ms)
+✔ a conditional approval is blocked until each critical finding is named (0.837708ms)
+✔ a decision on another run of the model is kept and reported, not reused (0.162917ms)
+✔ findings give unassigned next-action roles without inventing a resolution or reviewer (2.037625ms)
+✔ a reconciliation mismatch requires action, rather than inheriting the passing browser status (0.754708ms)
+✔ monthly finding checks the fixed horizon, finite values and strict USD 0.50 tolerance (0.683625ms)
+(node:20613) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/model-workspace.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20615) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/scenario-controlled-comparison.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ supplied worked bytes and both full input digests verify, preserving not_run scope (15.635334ms)
+✔ complete comparison validation never mutates either input or paths (3.464208ms)
+✔ matching input/history/seed and producer identity cannot be silently reassigned (11.01325ms)
+✔ incomplete, missing, negative and invalid int64 cash records are refused (12.761ms)
+✔ independent exact cash, nearest-rank and crossing recomputation catch corrupt outputs (9.642ms)
+✔ calendar cutoffs, reporting boundaries and each input/output condition are bound (10.154625ms)
+✔ rank convention includes zero and negative observations without Number conversion (0.160708ms)
+✔ altered, truncated or reformatted wire bytes fail before publishing any result (3.0625ms)
+✔ the browser artifact preserves the exact int64 seed and every source value with checked digests (13.712166ms)
+✔ 18 exact monetary identities and three nearest-rank quantiles reconcile independently from flows (10.968666ms)
+✔ incomplete, malformed, mismatched, stale-cutoff and non-reconciling records are unavailable (5.130292ms)
+✔ chart geometry refuses unsafe integer conversion while exact money display remains available (0.230041ms)
+✔ request configuration refuses invalid counts, seeds, data/task and assurance without mutation (0.420834ms)
+✔ registered model/baseline comparison keeps unit, method, population and signed minor-unit delta (0.420625ms)
+(node:20616) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/m8/scenario-reference.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ workspace table wrappers are named, focusable regions (80.81775ms)
+✔ deferred entries still exist, so the list cannot silently go stale (0.437958ms)
+✔ public inventory keeps all 92 definitions with one availability each (1.555416ms)
+✔ the only runnable entry is the cash-flow & runway calculation (0.364709ms)
+✔ facet counts are derived from the same filtered list (32.292292ms)
+(node:20618) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/site/inventory.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ every registry entry has an owner, a dated status and a meanwhile step (1.251209ms)
+✔ pages reference only registered facts, and every registered fact is shown somewhere (1.426ms)
+✔ no raw placeholders or internal review notes on public pages (1.089959ms)
+✔ the legal page lists every open item and never presents an unpublished policy as a version (0.443792ms)
+(node:20619) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/site/pending-facts.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public pages link to internal routes (1.550625ms)
+✔ every internal public link opens a defined page (1.27825ms)
+✔ the landing page and workspace shell link to each other (0.115209ms)
+✔ public and social identities use the production origin and retain the page meaning (0.831125ms)
+✔ rejects hosts, private query values, fragments and path normalization tricks (0.2755ms)
+✔ canonicalizes all current public template families without query parameters (1.019833ms)
+✔ every catalogue identity has a supported canonical path, including aliases (0.771042ms)
+✔ omitted descriptions remain unavailable rather than fabricated (0.20175ms)
+(node:20621) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/site/public-metadata.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ the three sample runs give the published results (0.612459ms)
+✔ each check is evaluated and fails on a broken run (1.38225ms)
+✔ the monthly table has one row per month and a column per scenario (0.169625ms)
+✔ no page hard-codes the check count or the hero results (1.800875ms)
+(node:20622) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/site/runway-example.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ public three-percent input binds the result, explanation and export once (15.264208ms)
+✔ public baseline preserves the existing sample and formatted money inputs (1.113166ms)
+✔ decimal percentage text uses the shared exact conversion (0.179583ms)
+✔ invalid, missing and out-of-range public values cannot produce a run (0.266917ms)
+✔ zero and negative growth stay distinct and each monthly balance reconciles (0.3275ms)
+(node:20623) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/src/lib/site/runway-inputs.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to $WORKSPACE/gefi-s03-655-cash-link-acceptance/platform/apps/web/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+ℹ tests 279
+ℹ suites 0
+ℹ pass 279
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2848.307542

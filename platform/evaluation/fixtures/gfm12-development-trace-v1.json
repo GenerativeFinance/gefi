@@ -1,0 +1,123 @@
+{
+  "id": "gfm12-development-trace-v1",
+  "dataKind": "synthetic_development",
+  "seed": 12531,
+  "groups": [
+    {
+      "id": "DV0",
+      "family": 0,
+      "sceneInstance": 0
+    },
+    {
+      "id": "DV1",
+      "family": 0,
+      "sceneInstance": 1
+    },
+    {
+      "id": "DV2",
+      "family": 1,
+      "sceneInstance": 0
+    },
+    {
+      "id": "DV3",
+      "family": 1,
+      "sceneInstance": 1
+    },
+    {
+      "id": "DV4",
+      "family": 2,
+      "sceneInstance": 0
+    },
+    {
+      "id": "DV5",
+      "family": 2,
+      "sceneInstance": 1
+    }
+  ],
+  "variants": [
+    {
+      "id": "original",
+      "category": "reference",
+      "sameClaim": false,
+      "requiresReview": false,
+      "contentReuse": true
+    },
+    {
+      "id": "exact_copy",
+      "category": "duplicate",
+      "sameClaim": false,
+      "requiresReview": true,
+      "contentReuse": true
+    },
+    {
+      "id": "jpeg_q70",
+      "category": "compression",
+      "sameClaim": false,
+      "requiresReview": true,
+      "contentReuse": true
+    },
+    {
+      "id": "jpeg_q40",
+      "category": "compression",
+      "sameClaim": false,
+      "requiresReview": true,
+      "contentReuse": true
+    },
+    {
+      "id": "crop_8pct",
+      "category": "crop",
+      "sameClaim": false,
+      "requiresReview": true,
+      "contentReuse": true
+    },
+    {
+      "id": "rotate_3deg",
+      "category": "rotation",
+      "sameClaim": false,
+      "requiresReview": true,
+      "contentReuse": true
+    },
+    {
+      "id": "legitimate_brightness_same_claim",
+      "category": "legitimate_edit",
+      "sameClaim": true,
+      "requiresReview": false,
+      "contentReuse": true
+    },
+    {
+      "id": "authorized_device_reencode",
+      "category": "authorized_sharing",
+      "sameClaim": false,
+      "requiresReview": false,
+      "contentReuse": true
+    },
+    {
+      "id": "independent_device_recapture",
+      "category": "independent_capture",
+      "sameClaim": false,
+      "requiresReview": false,
+      "contentReuse": false
+    },
+    {
+      "id": "missing_hash_copy",
+      "category": "missing_metadata",
+      "sameClaim": false,
+      "requiresReview": true,
+      "contentReuse": true
+    }
+  ],
+  "timestamps": {
+    "lossDate": "2026-11-01",
+    "captureTimestamp": "2026-11-01T12:00:00Z",
+    "modifiedAt": "2026-11-01T13:00:00Z",
+    "reportedAt": "2026-11-02T00:00:00Z",
+    "uploadedAt": "2026-11-02T01:00:00Z",
+    "asOf": "2026-11-03T00:00:00Z"
+  },
+  "labelAuthority": "Authored fixture semantics only; no investigator adjudication. requiresReview is an explicit synthetic anomaly label, not confirmed fraud.",
+  "noise": "SHA256-derived keyed bytes; no Image.effect_noise, libc rand or ambient RNG. Device profiles are synthetic transformations, not measured hardware.",
+  "dimensions": [
+    160,
+    120
+  ]
+}

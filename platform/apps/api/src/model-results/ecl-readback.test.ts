@@ -1,0 +1,232 @@
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { beforeAll, expect, it } from "vitest";
+import { DOMAIN_VERSION, authorize, bytesDigest, canonical, digest, type Admission } from "@gefi/schemas/domain/common";
+import { EvidenceRepository, type ExperimentPlan, type ExperimentResult } from "@gefi/schemas/domain/evidence";
+import { ManifestRepository, buildManifest, type OutputReceipt } from "@gefi/schemas/domain/manifests";
+import { ECL_ARTIFACT_ROLE, readEclResult, type EclReadPorts, type EclSelection } from "./ecl-readback.js";
+
+const quant = new URL("../../../../services/quant-engine/", import.meta.url);
+const declarationBytes = readFileSync(new URL("declarations/ecl-1.0.0.json", quant));
+const declaration = JSON.parse(declarationBytes.toString("utf8"));
+type Sample = { id: string; input: Record<string, unknown>; output: Record<string, any>; origin: string; expectedAllowanceMinor?: string };
+type Exported = { startedAt: string; completedAt: string; python: string; platform: string; pins: Record<string, string>; cases: Sample[] };
+let exported: Exported;
+beforeAll(() => {
+  const python = process.env.TEST_ECL_PYTHON ?? "python3";
+  exported = JSON.parse(execFileSync(python, ["-B", "tests/export_ecl_readback_cases.py"], {
+    cwd: fileURLToPath(quant), env: { ...process.env, PYTHONPATH: ".:tests" }, encoding: "utf8", timeout: 15000, maxBuffer: 2 * 1024 * 1024,
+  }));
+  if (process.env.TEST_ECL_EVIDENCE_DIR) {
+    // Explicit opt-in, public synthetic bytes only. Refuse to overwrite evidence.
+    mkdirSync(process.env.TEST_ECL_EVIDENCE_DIR);
+    writeFileSync(join(process.env.TEST_ECL_EVIDENCE_DIR, "producer-replay.json"), JSON.stringify(exported, null, 2) + "\n", { flag: "wx" });
+    const paths = ["apps/api/src/model-results/ecl-readback.ts", "apps/api/src/model-results/ecl-readback.test.ts",
+      "services/quant-engine/tests/export_ecl_readback_cases.py"];
+    writeFileSync(join(process.env.TEST_ECL_EVIDENCE_DIR, "validation-source.json"), JSON.stringify({
+      sourceRevision: execFileSync("git", ["rev-parse", "HEAD"], { cwd: fileURLToPath(quant), encoding: "utf8" }).trim(),
+      node: process.version, sources: paths.map(path => ({ path,
+        sha256: createHash("sha256").update(readFileSync(new URL(`../../../../${path}`, import.meta.url))).digest("hex") })),
+    }, null, 2) + "\n", { flag: "wx" });
+  }
+});
+const scope = { tenantId: "synthetic-ecl-tenant", projectId: "synthetic-ecl-project" };
+const context: Admission = { subjectId: "synthetic-ecl-reader", tenantId: scope.tenantId, projectIds: [scope.projectId],
+  permissions: ["runs:read", "runs:write", "evidence:read", "evidence:write"] };
+const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value));
+
+/** Use the actual shared admission/readback validators, not an output-shaped mock.
+ * This is a new consumer-test attempt, NOT GF-M81 v1's historical experiment.
+ */
+async function admitted(sample: Sample, mutate?: (sample: Sample) => void, manifestPatch: Record<string, unknown> = {}, envelopePatch: Record<string, unknown> = {}) {
+  const row = clone(sample); mutate?.(row);
+  const configuration = { id: "ecl-1_0_0-declaration", sha256: await bytesDigest(declarationBytes), bytes: declarationBytes.length, mediaType: "application/json" };
+  const parameters = { scope: "synthetic_ecl_serialization_control", input: row.input, configuration };
+  const runtime = { python: exported.python, platform: exported.platform };
+  const producer = readFileSync(new URL("gefi_quant/ecl.py", quant));
+  const manifest = await buildManifest({ schemaVersion: DOMAIN_VERSION, scope,
+    modelDefinitionId: declaration.modelDefinitionId, modelVersionId: declaration.producer.modelVersionId,
+    sourceRevision: execFileSync("git", ["rev-parse", "HEAD"], { cwd: fileURLToPath(quant), encoding: "utf8" }).trim(),
+    sourceDigest: await digest("ecl-source-pins", { producer: declaration.producer.sha256, dependencies: declaration.producer.dependencies }),
+    environmentDigest: await digest("environment", runtime),
+    engine: { id: "gefi_quant-ecl", sha256: await bytesDigest(producer), bytes: producer.length, mediaType: "text/x-python" },
+    datasets: [], transforms: [], numericalSemanticsId: "ecl-1_0_0", parameters,
+    policies: [await bytesDigest(declarationBytes)], ceilings: { cpuSeconds: 10, memoryBytes: 268435456,
+      wallSeconds: 15, artifactBytes: 4194304, gpuCount: 0, spendingMicros: "0" }, requestedAssurance: "none", ...manifestPatch });
+  const runs = new ManifestRepository(), evidence = new EvidenceRepository(runs);
+  await runs.admit(context, clone(manifest));
+  const attempt = { id: `readback-attempt-${row.id}`, runId: `readback-run-${row.id}`, manifestId: manifest.manifestId,
+    parentAttemptId: null, createdAt: exported.startedAt };
+  runs.attempt(context, clone(attempt));
+  const bytes = new TextEncoder().encode(canonical({ runId: attempt.runId, attemptId: attempt.id,
+    manifestId: manifest.manifestId, modelVersionId: manifest.body.modelVersionId, output: row.output, ...envelopePatch }));
+  const receipt: OutputReceipt = { id: `readback-receipt-${row.id}`, scope, runId: attempt.runId, attemptId: attempt.id,
+    manifestId: manifest.manifestId, modelVersionId: manifest.body.modelVersionId,
+    artifact: { id: `readback-artifact-${row.id}`, sha256: await bytesDigest(bytes), bytes: bytes.length, mediaType: "application/json" },
+    createdAt: exported.completedAt };
+  await runs.recordOutput(context, clone(receipt), bytes);
+  const plan: ExperimentPlan = { schemaVersion: DOMAIN_VERSION, id: "ecl-output-readback", version: "v1", scope,
+    manifestId: manifest.manifestId, criteria: [{ id: "producer-output", metricId: "producer-output", unit: "outputs",
+      operator: "eq", threshold: 1, description: "An actual serialized producer output, not historical model acceptance." }],
+    requiredArtifactRoles: [ECL_ARTIFACT_ROLE], requiredSuite: false };
+  const criteriaDigest = await evidence.registerPlan(context, clone(plan));
+  const result: ExperimentResult = { schemaVersion: DOMAIN_VERSION, id: `readback-result-${row.id}`,
+    experimentId: plan.id, experimentVersion: plan.version, scope,
+    wire: { schemaVersion: "gefi.contracts.v1", runId: attempt.runId, status: "passed", sourceRevision: manifest.body.sourceRevision },
+    attemptId: attempt.id, parentAttemptId: null, manifestId: manifest.manifestId,
+    environmentDigest: manifest.body.environmentDigest, dataVersions: [], configurationDigest: await digest("configuration", manifest.body.parameters), criteriaDigest,
+    metrics: [{ id: "producer-output", value: 1, unit: "outputs", denominator: 1, interval: null }],
+    artifacts: [{ role: ECL_ARTIFACT_ROLE, receiptId: receipt.id }], suite: null, processExitCode: 0,
+    startedAt: exported.startedAt, completedAt: exported.completedAt,
+    states: { computation: "passed", proof: "not_run", privacy: "not_run", review: "unreviewed" },
+    limitations: ["Public synthetic consumer-test attempt only; not GF-M81 v1 re-admission, calibration, policy review or authorized production activation."] };
+  await evidence.ingest(context, clone(result));
+  let access = context;
+  const ports: EclReadPorts = {
+    getResult: async (requestedScope, id) => { authorize(access, requestedScope, "evidence:read"); return evidence.get(access, id); },
+    getRun: async (requestedScope, runId) => {
+      authorize(access, requestedScope, "runs:read");
+      if (runId !== attempt.runId) throw new Error("not_found");
+      return { manifest: runs.get(access, manifest.manifestId), attempts: runs.lineage(access, manifest.manifestId) };
+    },
+    retrieveArtifact: async (requestedScope, id, role) => {
+      authorize(access, requestedScope, "evidence:read");
+      const stored = evidence.get(access, id), reference = stored.artifacts.find(a => a.role === role);
+      if (!reference) throw new Error("not_found");
+      return { receipt: runs.receipt(access, reference.receiptId), bytes };
+    },
+  };
+  const selection: EclSelection = { scope, resultId: result.id, modelVersionId: "ecl-1_0_0", framework: row.input.framework as "cecl" | "ifrs9" };
+  return { ports, selection, manifest, attempt, receipt, result, bytes, runs, evidence, setAccess: (value: Admission) => { access = value; } };
+}
+function retain(f: Awaited<ReturnType<typeof admitted>>, readback: Awaited<ReturnType<typeof readEclResult>>, caseId: string) {
+  const dir = process.env.TEST_ECL_EVIDENCE_DIR;
+  if (dir) writeFileSync(join(dir, `${caseId}.json`), JSON.stringify({
+    scope: "public_synthetic_numerical_readback_not_activation", manifest: f.manifest, attempt: f.attempt,
+    receipt: f.receipt, result: f.result, artifactContent: new TextDecoder().decode(f.bytes), readback,
+  }, null, 2) + "\n", { flag: "wx" });
+}
+
+it("round-trips all five accepted frozen computed outputs through shared admission and readback", async () => {
+  const rows = exported.cases.filter(c => c.origin === "frozen_reference_replay"); expect(rows).toHaveLength(5);
+  for (const row of rows) {
+    const f = await admitted(row), read = await readEclResult(f.ports, f.selection);
+    expect(read.output).toEqual(row.output);
+    expect(read.artifactSha256).toBe(await bytesDigest(f.bytes));
+    expect(read).toMatchObject({ resultId: f.result.id, attemptId: f.result.attemptId, receiptId: f.receipt.id,
+      framework: row.input.framework, modelVersionId: "ecl-1_0_0" });
+    retain(f, read, row.id);
+  }
+});
+it("preserves IFRS 9 stage, reason, default horizon and measurement including stage 3", async () => {
+  const row = exported.cases.find(c => c.id === "reference-ifrs9-stages-bridge")!;
+  const f = await admitted(row), read = await readEclResult(f.ports, f.selection);
+  expect((read.output as Sample["output"]).exposures.map((r: any) => [r.stage, r.horizonPeriods, r.measurement]))
+    .toEqual([[1, 1, "twelve_month"], [2, 2, "lifetime"], [3, 0, "lifetime_credit_impaired"]]);
+  expect((read.output as Sample["output"]).exposures.map((r: any) => r.stageReasons)).toEqual(row.output.exposures.map((r: any) => r.stageReasons));
+});
+it("refuses either framework substitution and a wrong selected version", async () => {
+  for (const framework of ["cecl", "ifrs9"] as const) {
+    const f = await admitted(exported.cases.find(c => c.input.framework === framework)!);
+    await expect(readEclResult(f.ports, { ...f.selection, framework: framework === "cecl" ? "ifrs9" : "cecl" })).rejects.toThrow("ecl_framework_mismatch");
+    await expect(readEclResult(f.ports, { ...f.selection, modelVersionId: "ecl-2_0_0" } as unknown as EclSelection)).rejects.toThrow();
+  }
+});
+it("preserves both frameworks' 9007199254740993 minor units exactly, including bridge and stage total", async () => {
+  for (const row of exported.cases.filter(c => c.expectedAllowanceMinor)) {
+    const f = await admitted(row), read = await readEclResult(f.ports, f.selection), out = read.output as Sample["output"];
+    expect(out.allowanceMinor).toBe("9007199254740993");
+    expect(out.bridge).toEqual({ openingMinor: "9007199254741095",
+      movements: row.input.framework === "cecl" ? { remeasurement: "-2", derecognised: "-100" } : { transfer_stage_1_to_2: "-2", derecognised: "-100" },
+      closingMinor: "9007199254740993", residualMinor: "0" });
+    expect(out.stageAllowancesMinor).toEqual(row.input.framework === "cecl" ? null : { "1": "0", "2": "9007199254740993", "3": "0" });
+    expect(out.exactWeightedEcl).toEqual({ numerator: "9007199254740993", denominator: "1" });
+    retain(f, read, row.id);
+  }
+});
+it("retains monthly default horizons and per-exposure half-even postings", async () => {
+  const row = exported.cases.find(c => c.id === "ifrs9-monthly-horizons")!;
+  const f = await admitted(row), read = await readEclResult(f.ports, f.selection), out = read.output as Sample["output"];
+  // 12*.001*.5*100=.6 ->1; 24*.001*.5*100=1.2 ->1; impaired .5*100=50.
+  expect(out.exposures.map((r: any) => [r.stage, r.horizonPeriods, r.allowanceMinor])).toEqual([[1, 12, "1"], [2, 24, "1"], [3, 0, "50"]]);
+  expect(out.allowanceMinor).toBe("52");
+  expect(out.postingRoundingResidual).toEqual({ numerator: "1", denominator: "5" });
+  retain(f, read, row.id);
+});
+it("rejects altered stages, horizons and framework-specific nullability even with fresh valid receipts", async () => {
+  const ifrs = exported.cases.find(c => c.input.framework === "ifrs9")!, cecl = exported.cases.find(c => c.input.framework === "cecl")!;
+  for (const [row, change] of [
+    [ifrs, (r: Sample) => { r.output.exposures[0].stage = 2; }],
+    [ifrs, (r: Sample) => { r.output.exposures[0].horizonPeriods = 4; }],
+    [ifrs, (r: Sample) => { r.output.exposures[1].horizonPeriods = 1; }],
+    [ifrs, (r: Sample) => { r.output.stageAllowancesMinor = null; }],
+    [cecl, (r: Sample) => { r.output.exposures[0].stage = 1; }],
+    [cecl, (r: Sample) => { r.output.stageAllowancesMinor = { "1": "0", "2": "0", "3": "0" }; }],
+  ] as const) { const f = await admitted(row, change); await expect(readEclResult(f.ports, f.selection)).rejects.toThrow(); }
+});
+it("rejects altered monetary totals, movement attribution and stage amounts instead of trusting residual=0", async () => {
+  const row = exported.cases.find(c => c.id === "reference-ifrs9-stages-bridge")!;
+  for (const change of [
+    (r: Sample) => { r.output.allowanceMinor = "1"; },
+    (r: Sample) => { r.output.bridge.openingMinor = "0"; },
+    (r: Sample) => { r.output.bridge.movements.derecognised = "0"; },
+    (r: Sample) => { r.output.stageAllowancesMinor["1"] = "1"; },
+    (r: Sample) => { r.output.allowanceMinor = 1; },
+  ]) { const f = await admitted(row, change); await expect(readEclResult(f.ports, f.selection)).rejects.toThrow(); }
+  // Unsafe numeric money is refused even earlier by the shared serializer.
+  await expect(admitted(row, r => { r.output.allowanceMinor = 9007199254740992; })).rejects.toThrow("noncanonical_number");
+});
+it("rejects missing output provenance, version or configuration while preserving shared envelope checks", async () => {
+  const row = exported.cases[0];
+  for (const change of [
+    (r: Sample) => { delete r.output.configurationSha256; },
+    (r: Sample) => { r.output.configurationSha256 = "f".repeat(64); },
+    (r: Sample) => { delete r.output.sourceIdentityStatus; },
+    (r: Sample) => { r.output.modelVersion = "ecl-2.0.0"; },
+    (r: Sample) => { r.output.framework = "cecl"; },
+  ]) { const f = await admitted(row, change); await expect(readEclResult(f.ports, f.selection)).rejects.toThrow(); }
+  const f = await admitted(row);
+  for (const patch of [{ environmentDigest: undefined }, { manifestId: "f".repeat(64) }, { configurationDigest: "f".repeat(64) }]) {
+    await expect(readEclResult({ ...f.ports, getResult: async () => ({ ...f.result, ...patch }) }, f.selection)).rejects.toThrow();
+  }
+});
+it("rejects byte, receipt, input and engine substitutions through the actual shared bindings", async () => {
+  const f = await admitted(exported.cases[0]);
+  await expect(readEclResult({ ...f.ports, retrieveArtifact: async () => ({ receipt: f.receipt, bytes: new TextEncoder().encode("{}") }) }, f.selection)).rejects.toThrow("ecl_artifact_identity");
+  await expect(readEclResult({ ...f.ports, retrieveArtifact: async () => ({ receipt: { ...f.receipt, modelVersionId: "other" }, bytes: f.bytes }) }, f.selection)).rejects.toThrow("ecl_receipt_identity");
+  for (const patch of [{ engine: { ...f.manifest.body.engine, sha256: "a".repeat(64) } }, { modelVersionId: "ecl-2_0_0" }]) {
+    const substituted = await admitted(exported.cases[0], undefined, patch);
+    await expect(readEclResult(substituted.ports, substituted.selection)).rejects.toThrow("ecl_model_identity");
+  }
+  for (const parameters of [{ input: exported.cases[0].input }, { configuration: f.manifest.body.parameters.configuration }]) {
+    const missing = await admitted(exported.cases[0], undefined, { parameters });
+    await expect(readEclResult(missing.ports, missing.selection)).rejects.toThrow();
+  }
+  for (const envelopePatch of [{ runId: "other" }, { attemptId: "other" }, { manifestId: "f".repeat(64) }, { modelVersionId: "ecl-2_0_0" }]) {
+    const changed = await admitted(exported.cases[0], undefined, {}, envelopePatch);
+    await expect(readEclResult(changed.ports, changed.selection)).rejects.toThrow("ecl_artifact_binding");
+  }
+  await expect(admitted(exported.cases[0], undefined, { environmentDigest: undefined })).rejects.toThrow();
+  await expect(f.runs.recordOutput(context, { ...f.receipt, id: "bad-bytes" }, new Uint8Array([0]))).rejects.toThrow("artifact_digest_or_size_mismatch");
+});
+it("rechecks read permission after delayed bytes and refuses cross-project/tenant selection", async () => {
+  const f = await admitted(exported.cases[0]);
+  await expect(readEclResult({ ...f.ports, retrieveArtifact: async (...args) => {
+    const artifact = await f.ports.retrieveArtifact(...args);
+    f.setAccess({ ...context, permissions: context.permissions.filter(p => p !== "evidence:read") }); return artifact;
+  } }, f.selection)).rejects.toThrow("not_found");
+  f.setAccess(context);
+  for (const other of [{ ...scope, projectId: "foreign" }, { ...scope, tenantId: "foreign" }]) {
+    await expect(readEclResult(f.ports, { ...f.selection, scope: other })).rejects.toThrow("not_found");
+  }
+});
+it("retains the original producer/declaration/frozen hashes and separate registered outcome", async () => {
+  for (const [path, hash] of Object.entries(exported.pins)) expect(await bytesDigest(readFileSync(new URL(path, quant)))).toBe(hash);
+  expect(exported.pins["gefi_quant/ecl.py"]).toBe(declaration.producer.sha256);
+  expect(exported.pins["tests/reference_studies/ecl-2026-12-04-inputs.json"]).toBe(declaration.evidence.primary.inputs.sha256);
+  expect(exported.pins["tests/reference_studies/ecl-2026-12-04-observed.json"]).toBe(declaration.evidence.primary.observations.sha256);
+  expect(declaration.evidence.primary).toMatchObject({ cases: 8, executions: 25, experimentStatus: "passed" });
+});

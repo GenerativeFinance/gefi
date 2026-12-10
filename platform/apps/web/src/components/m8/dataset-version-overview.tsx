@@ -1,13 +1,14 @@
 "use client";
 import Link from "next/link";
 import styles from "./dataset-versions.module.css";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   OUTPUT_LABEL,
   PROJECT_LABEL,
   RESULTS,
   TASK,
   VERSIONS,
+  comparisonFor,
   compareVersions,
   currentAuthorization,
   inputStatus,
@@ -17,6 +18,7 @@ import {
   readable,
   recordedDecision,
   resultLineage,
+  revocationAt,
   resultsFor,
   versionByKey,
   versionLabel,
@@ -50,10 +52,13 @@ function statusChip(v: CatalogueVersion) {
 
 export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKey: string; compareKey?: string }) {
   const today = useToday();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, [selectedKey]);
   const v = versionByKey(selectedKey)!;
   const known = RESULTS.find((r) => r.binding.snapshotId === v.snapshot.body.id);
-  const others = versionsOf(v.dataset.id).filter((o) => o.key !== v.key && readable(o));
-  const compare = versionByKey(compareKey) ?? others.at(-1);
+  const compare = comparisonFor(v, compareKey);
   const accessible = readable(v);
   const binding = accessible ? {
     snapshotId: v.snapshot.body.id,
@@ -68,7 +73,7 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
     <section className="col" aria-labelledby="h-selected-version">
       <section className="card col" aria-describedby="selected-version-note">
         <div className="row">
-          <h2 id="h-selected-version" className="b">
+          <h2 ref={heading} id="h-selected-version" className="b" tabIndex={-1}>
             {versionLabel(v.key)}
             {accessible ? ` · ${v.dataset.name}` : ""}
           </h2>
@@ -133,6 +138,14 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
               `None for ${TASK.intendedUse}.`
             )}
           </dd>
+          <dt>Can I download raw records?</dt>
+          <dd data-question="download">
+            {!accessible
+              ? "Unavailable. This project cannot read the selected snapshot."
+              : v.dataset.storageBoundary === "participant_local"
+                ? "Unavailable. Raw records stay with the provider. Only snapshot metadata is shown here."
+                : "Unavailable. The dataset API provides metadata and advisory use decisions. Raw records are not served."}
+          </dd>
           <dt>When was permission evaluated?</dt>
           <dd data-question="evaluated" className="col">
             {accessible ? (
@@ -152,6 +165,14 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
               </span>
             ) : (
               <span><b>Recorded policy:</b> not readable by {PROJECT_LABEL}.</span>
+            )}
+            {accessible && today && revocationAt(v, today) && (
+              <span data-testid="policy-revocation">
+                <b>Later policy:</b> <span className="chip bad">Revoked</span>{" "}
+                <span className="mono">{v.revocation!.policy.id} v{v.revocation!.policy.version}</span>, recorded{" "}
+                {day(v.revocation!.recordedAt)} in this synthetic catalogue. {v.revocation!.reason}. Existing outputs that used this
+                version now need: {v.revocation!.policy.existingArtifactAction.replaceAll("_", " ")}.
+              </span>
             )}
             <span>
               <b>Current authorization</b> for {PROJECT_LABEL} · {TASK.intendedUse} · {OUTPUT_LABEL[TASK.intendedOutput]}:{" "}
@@ -224,7 +245,10 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
             </li>
           ))}
         </ol>
-        {accessible && compare && compare.key !== v.key && (() => {
+        {accessible && compareKey && !compare && (
+          <p className="sm call wa">The requested comparison is unavailable for this dataset and project.</p>
+        )}
+        {compare && (() => {
           const d = compareVersions(v, compare);
           return (
             <div className="tw" role="region" tabIndex={0} aria-label="Dataset version comparison">
@@ -293,7 +317,15 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
                             <ul className={`xs ${styles.bullets}`}>
                               {(l.today.blockers.length ? l.today.blockers : ["Recorded terms allow it; current authorization not evaluated."]).map((b) => <li key={b}>{b}</li>)}
                               {l.existingArtifactAction && (
-                                <li>Under the recorded terms, {r.id}&apos;s outputs now need: {l.existingArtifactAction.replaceAll("_", " ")}.</li>
+                                l.revokedBy ? (
+                                  <li>
+                                    Under the revocation ({l.revokedBy.policy.id} v{l.revokedBy.policy.version}), {r.id}&apos;s outputs now need:{" "}
+                                    {l.existingArtifactAction.replaceAll("_", " ")}.
+                                    {l.revokedAfterCompletion && ` ${r.id} completed while the recorded terms permitted it; the result's binding is unchanged.`}
+                                  </li>
+                                ) : (
+                                  <li>Under the recorded terms, {r.id}&apos;s outputs now need: {l.existingArtifactAction.replaceAll("_", " ")}.</li>
+                                )
                               )}
                             </ul>
                           </>

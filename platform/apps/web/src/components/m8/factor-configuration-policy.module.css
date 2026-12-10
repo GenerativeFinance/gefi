@@ -1,0 +1,90 @@
+.reader,
+.preview,
+.result {
+  min-width: 0;
+}
+
+.reader h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.reader h3 {
+  font-weight: 600;
+}
+
+.reader p,
+.reader ul {
+  max-width: 74ch;
+}
+
+.reader code {
+  overflow-wrap: anywhere;
+}
+
+.guidance,
+.guidance section,
+.preview,
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.guidance {
+  gap: 24px;
+}
+
+.preview {
+  border: 0;
+  border-top: 1px solid var(--ln2);
+  padding: 16px 0 0;
+  margin: 8px 0 0;
+  max-width: 620px;
+}
+
+.preview legend {
+  font-weight: 600;
+  padding-right: 12px;
+}
+
+.preview select {
+  min-height: 44px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--control-border);
+  border-radius: var(--rc);
+  background: var(--s1);
+  padding: 8px 10px;
+}
+
+.preview label:not(:first-of-type) {
+  margin-top: 12px;
+}
+
+.result {
+  border-top: 1px solid var(--ln2);
+  padding-top: 16px;
+}
+
+.reader summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 0;
+}
+
+.sourceList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-left: 20px;
+}
+
+.result ul {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  list-style: disc;
+  padding-left: 20px;
+  margin: 0;
+}

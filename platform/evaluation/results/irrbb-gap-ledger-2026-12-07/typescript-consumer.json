@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "node": "v26.8.1",
+  "checks": 299,
+  "interfaces": 5,
+  "scope": "existing_shared_declaration_and_exact_JSON_consumer_not_authorized_admission",
+  "declaration": {
+    "file": "irrbb-gap-ledger-1.0.0.json",
+    "sha256": "abf033db69d4c5df10a315541bf1e8b297658db2abaabd3bbf2cdead7434fad4",
+    "kind": "model-version-declaration",
+    "experimentId": "GF-M82",
+    "modelDefinitionId": "model-irrbb-alm-modeler",
+    "version": "irrbb-gap-ledger-1.0.0",
+    "modelVersionId": "irrbb-gap-ledger-1_0_0",
+    "producer": {
+      "module": "gefi_quant.irrbb_gap_ledger",
+      "path": "services/quant-engine/gefi_quant/irrbb_gap_ledger.py",
+      "pin": "pinned"
+    },
+    "closure": {
+      "complete": true,
+      "missing": [],
+      "extra": []
+    },
+    "relation": "separate_producer",
+    "admittedModelVersionId": "irrbb-1_0_0",
+    "revision": null,
+    "verifiedFiles": 6
+  }
+}

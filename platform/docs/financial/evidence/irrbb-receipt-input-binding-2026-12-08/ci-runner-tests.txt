@@ -1,0 +1,159 @@
+test_deliberate_failure_does_not_aggregate_as_success (test_runner.RunnerTests.test_deliberate_failure_does_not_aggregate_as_success) ... ok
+test_empty_financial_preflight_blocks_full_execution (test_runner.RunnerTests.test_empty_financial_preflight_blocks_full_execution) ... ok
+test_financial_receipt_rejects_missing_malformed_or_stale_evidence (test_runner.RunnerTests.test_financial_receipt_rejects_missing_malformed_or_stale_evidence) ... ok
+test_malformed_test_counts_fail_closed (test_runner.RunnerTests.test_malformed_test_counts_fail_closed) ... ok
+test_missing_tool_is_not_success (test_runner.RunnerTests.test_missing_tool_is_not_success) ... ok
+test_named_security_gate_cannot_disappear_or_become_skip_only (test_runner.RunnerTests.test_named_security_gate_cannot_disappear_or_become_skip_only) ... ok
+test_only_selected_profile_requires_a_successful_counted_receipt (test_runner.RunnerTests.test_only_selected_profile_requires_a_successful_counted_receipt) ... ok
+test_passing_candidate_has_nonzero_counts (test_runner.RunnerTests.test_passing_candidate_has_nonzero_counts) ... ok
+test_postgres_phase_cannot_disappear_from_reports (test_runner.RunnerTests.test_postgres_phase_cannot_disappear_from_reports) ... ok
+test_postgres_restore_phases_must_execute_every_discovered_test_once (test_runner.RunnerTests.test_postgres_restore_phases_must_execute_every_discovered_test_once) ... ok
+test_pull_requests_and_main_pushes_require_financial_conformance (test_runner.RunnerTests.test_pull_requests_and_main_pushes_require_financial_conformance) ... ok
+test_python_exclusion_routes_tests_and_import_errors_to_the_owning_suite (test_runner.RunnerTests.test_python_exclusion_routes_tests_and_import_errors_to_the_owning_suite) ... test_a (test_other.T.test_a) ... ok
+test_b (test_other.T.test_b) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+test_a (test_other.T.test_a) ... ok
+test_b (test_other.T.test_b) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+test_a (test_m61_counted.T.test_a) ... ok
+test_m62_broken (unittest.loader._FailedTest.test_m62_broken) ... ERROR
+
+======================================================================
+ERROR: test_m62_broken (unittest.loader._FailedTest.test_m62_broken)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_m62_broken
+Traceback (most recent call last):
+  File "/private/tmp/gefi-s04-model-python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/gefi-s04-model-python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/tmpcidlbzkg/test_m62_broken.py", line 1, in <module>
+    import missing_module_for_runner_test
+ModuleNotFoundError: No module named 'missing_module_for_runner_test'
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+FAILED (errors=1)
+test_a (test_other.T.test_a) ... ok
+test_b (test_other.T.test_b) ... ok
+test_other_broken (unittest.loader._FailedTest.test_other_broken) ... ERROR
+
+======================================================================
+ERROR: test_other_broken (unittest.loader._FailedTest.test_other_broken)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_other_broken
+Traceback (most recent call last):
+  File "/private/tmp/gefi-s04-model-python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/unittest/loader.py", line 396, in _find_test_path
+    module = self._get_module_from_name(name)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/private/tmp/gefi-s04-model-python/cpython-3.12.14-macos-aarch64-none/lib/python3.12/unittest/loader.py", line 339, in _get_module_from_name
+    __import__(name)
+  File "/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/tmpcidlbzkg/test_other_broken.py", line 1, in <module>
+    import missing_module_for_runner_test
+ModuleNotFoundError: No module named 'missing_module_for_runner_test'
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.000s
+
+FAILED (errors=1)
+ok
+test_real_node_summaries_preserve_empty_failed_and_skipped_suites (test_runner.RunnerTests.test_real_node_summaries_preserve_empty_failed_and_skipped_suites) ... TAP version 13
+# Subtest: /var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/tmpzn56tkda/case.test.mjs
+ok 1 - /var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/tmpzn56tkda/case.test.mjs
+  ---
+  duration_ms: 44.744541
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54.371458
+TAP version 13
+# Subtest: pass
+ok 1 - pass
+  ---
+  duration_ms: 0.857792
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 86.505208
+TAP version 13
+# Subtest: fail
+not ok 1 - fail
+  ---
+  duration_ms: 0.849042
+  type: 'test'
+  location: '/private/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/tmpzn56tkda/case.test.mjs:1:33'
+  failureType: 'testCodeFailure'
+  error: 'deliberate'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    TestContext.<anonymous> (file:///private/var/folders/h3/5v4gwnys3_14lm9lwjxxbh040000gn/T/tmpzn56tkda/case.test.mjs:1:56)
+    Test.runInAsyncScope (node:async_hooks:226:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80.738083
+TAP version 13
+# Subtest: skip
+ok 1 - skip # SKIP
+  ---
+  duration_ms: 0.342916
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 0
+# cancelled 0
+# skipped 1
+# todo 0
+# duration_ms 64.875334
+ok
+test_release_cannot_substitute_stub_or_missing_backend (test_runner.RunnerTests.test_release_cannot_substitute_stub_or_missing_backend) ... ok
+test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision (test_runner.RunnerTests.test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision) ... ok
+test_required_python_lanes_reject_each_missing_or_empty_new_suite (test_runner.RunnerTests.test_required_python_lanes_reject_each_missing_or_empty_new_suite) ... ok
+test_research_contribution_artifact_must_match_the_counted_report (test_runner.RunnerTests.test_research_contribution_artifact_must_match_the_counted_report) ... ok
+test_research_contribution_execution_binds_the_reviewed_study_and_no_proof (test_runner.RunnerTests.test_research_contribution_execution_binds_the_reviewed_study_and_no_proof) ... ok
+test_web_test_command_fails_closed_on_an_unrecognised_script_or_empty_glob (test_runner.RunnerTests.test_web_test_command_fails_closed_on_an_unrecognised_script_or_empty_glob) ... ok
+test_web_tests_run_the_web_packages_own_test_script (test_runner.RunnerTests.test_web_tests_run_the_web_packages_own_test_script) ... ok
+test_zero_tests_and_skip_only_are_failures (test_runner.RunnerTests.test_zero_tests_and_skip_only_are_failures) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 2.207s
+
+OK

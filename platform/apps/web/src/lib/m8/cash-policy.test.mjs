@@ -28,6 +28,7 @@ test("accepted domain digest binds actual permitted uses without implying traini
   assert.deepEqual(read.policy.permittedUses, ["evaluation", "derived_artifact"]);
   assert.equal(read.policy.permittedUses.includes("training"), false);
   assert.equal(read.observedAt, now);
+  assert.equal(read.storageBoundary, f.response.dataset.storageBoundary);
 });
 
 test("substituted tenant, project, dataset, provider or snapshot does not disclose terms", async () => {

@@ -1,0 +1,396 @@
+{
+  "model": "GF-M32",
+  "version": "vc-valuation-1.0.0",
+  "registryVersion": "vc-valuation-1_0_0",
+  "dataRights": "public synthetic hand-constructed cases; no customer, market or personal data",
+  "currency": "USD",
+  "minorDigits": 2,
+  "study": "vc-valuation-2026-12-04",
+  "experimentVersion": "v1",
+  "experimentStatus": "passed",
+  "checks": 24,
+  "executions": 15,
+  "sources": {
+    "declarationSha256": "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
+    "observedSha256": "b0d8acee3690f8a9e69aa6059cb5de265f035dbd78396a17779c1c2f760671dc",
+    "protocolSha256": "de3ae0359922a65c796a4ce5cd3cd0fa763ef53cb0f2543d134dda35ff4e536d"
+  },
+  "cases": {
+    "reference-two-round-dilution": {
+      "valuationDate": "2026-01-01",
+      "exitDate": "2030-12-31",
+      "holdingDays": 1825,
+      "investmentMinor": "100",
+      "exitMultiplePpm": 10000000,
+      "exitMetricMinor": "1000",
+      "metricBasis": "revenue",
+      "exitNetDebtMinor": "0",
+      "target": {
+        "kind": "moic",
+        "valuePpm": 10000000,
+        "dayCount": "not_applicable"
+      },
+      "targetMoic": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "rounds": [
+        {
+          "date": "2027-01-01",
+          "dilutionPpm": 200000,
+          "retention": {
+            "numerator": "4",
+            "denominator": "5"
+          }
+        },
+        {
+          "date": "2028-01-01",
+          "dilutionPpm": 250000,
+          "retention": {
+            "numerator": "3",
+            "denominator": "5"
+          }
+        }
+      ],
+      "retention": {
+        "numerator": "3",
+        "denominator": "5"
+      },
+      "status": "computed",
+      "feasibility": "feasible",
+      "reason": null,
+      "preMoneyMinor": "500",
+      "postMoneyMinor": "600",
+      "currentOwnership": {
+        "numerator": "1",
+        "denominator": "6"
+      },
+      "exitOwnership": {
+        "numerator": "1",
+        "denominator": "10"
+      }
+    },
+    "net-debt-bridge": {
+      "valuationDate": "2026-01-01",
+      "exitDate": "2030-12-31",
+      "holdingDays": 1825,
+      "investmentMinor": "100",
+      "exitMultiplePpm": 10000000,
+      "exitMetricMinor": "1000",
+      "metricBasis": "revenue",
+      "exitNetDebtMinor": "2500",
+      "target": {
+        "kind": "moic",
+        "valuePpm": 10000000,
+        "dayCount": "not_applicable"
+      },
+      "targetMoic": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "rounds": [
+        {
+          "date": "2027-01-01",
+          "dilutionPpm": 200000,
+          "retention": {
+            "numerator": "4",
+            "denominator": "5"
+          }
+        },
+        {
+          "date": "2028-01-01",
+          "dilutionPpm": 250000,
+          "retention": {
+            "numerator": "3",
+            "denominator": "5"
+          }
+        }
+      ],
+      "retention": {
+        "numerator": "3",
+        "denominator": "5"
+      },
+      "status": "computed",
+      "feasibility": "feasible",
+      "reason": null,
+      "preMoneyMinor": "350",
+      "postMoneyMinor": "450",
+      "currentOwnership": {
+        "numerator": "2",
+        "denominator": "9"
+      },
+      "exitOwnership": {
+        "numerator": "2",
+        "denominator": "15"
+      }
+    },
+    "annual-rate-target": {
+      "valuationDate": "2026-01-01",
+      "exitDate": "2030-12-31",
+      "holdingDays": 1825,
+      "investmentMinor": "100",
+      "exitMultiplePpm": 10000000,
+      "exitMetricMinor": "1000",
+      "metricBasis": "revenue",
+      "exitNetDebtMinor": "0",
+      "target": {
+        "kind": "annual_rate",
+        "valuePpm": 200000,
+        "dayCount": "ACT/365F_whole_years"
+      },
+      "targetMoic": {
+        "numerator": "7776",
+        "denominator": "3125"
+      },
+      "rounds": [
+        {
+          "date": "2027-01-01",
+          "dilutionPpm": 200000,
+          "retention": {
+            "numerator": "4",
+            "denominator": "5"
+          }
+        },
+        {
+          "date": "2028-01-01",
+          "dilutionPpm": 250000,
+          "retention": {
+            "numerator": "3",
+            "denominator": "5"
+          }
+        }
+      ],
+      "retention": {
+        "numerator": "3",
+        "denominator": "5"
+      },
+      "status": "computed",
+      "feasibility": "feasible",
+      "reason": null,
+      "preMoneyMinor": "2311",
+      "postMoneyMinor": "2411",
+      "currentOwnership": {
+        "numerator": "648",
+        "denominator": "15625"
+      },
+      "exitOwnership": {
+        "numerator": "1944",
+        "denominator": "78125"
+      }
+    },
+    "full-future-dilution": {
+      "valuationDate": "2026-01-01",
+      "exitDate": "2030-12-31",
+      "holdingDays": 1825,
+      "investmentMinor": "100",
+      "exitMultiplePpm": 10000000,
+      "exitMetricMinor": "1000",
+      "metricBasis": "revenue",
+      "exitNetDebtMinor": "0",
+      "target": {
+        "kind": "moic",
+        "valuePpm": 10000000,
+        "dayCount": "not_applicable"
+      },
+      "targetMoic": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "rounds": [
+        {
+          "date": "2027-01-01",
+          "dilutionPpm": 200000,
+          "retention": {
+            "numerator": "4",
+            "denominator": "5"
+          }
+        },
+        {
+          "date": "2028-01-01",
+          "dilutionPpm": 1000000,
+          "retention": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "retention": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "status": "undefined",
+      "feasibility": null,
+      "reason": "full_future_dilution",
+      "preMoneyMinor": null,
+      "postMoneyMinor": null,
+      "currentOwnership": null,
+      "exitOwnership": null
+    },
+    "ownership-above-one": {
+      "valuationDate": "2026-01-01",
+      "exitDate": "2030-12-31",
+      "holdingDays": 1825,
+      "investmentMinor": "700",
+      "exitMultiplePpm": 10000000,
+      "exitMetricMinor": "1000",
+      "metricBasis": "revenue",
+      "exitNetDebtMinor": "0",
+      "target": {
+        "kind": "moic",
+        "valuePpm": 10000000,
+        "dayCount": "not_applicable"
+      },
+      "targetMoic": {
+        "numerator": "10",
+        "denominator": "1"
+      },
+      "rounds": [
+        {
+          "date": "2027-01-01",
+          "dilutionPpm": 200000,
+          "retention": {
+            "numerator": "4",
+            "denominator": "5"
+          }
+        },
+        {
+          "date": "2028-01-01",
+          "dilutionPpm": 250000,
+          "retention": {
+            "numerator": "3",
+            "denominator": "5"
+          }
+        }
+      ],
+      "retention": {
+        "numerator": "3",
+        "denominator": "5"
+      },
+      "status": "computed",
+      "feasibility": "infeasible_ownership_above_one",
+      "reason": null,
+      "preMoneyMinor": "-100",
+      "postMoneyMinor": "600",
+      "currentOwnership": {
+        "numerator": "7",
+        "denominator": "6"
+      },
+      "exitOwnership": {
+        "numerator": "7",
+        "denominator": "10"
+      }
+    },
+    "dilution-after-exit": {
+      "valuationDate": "2026-01-01",
+      "exitDate": "2030-12-31",
+      "holdingDays": 1825,
+      "investmentMinor": "100",
+      "exitMultiplePpm": 10000000,
+      "exitMetricMinor": "1000",
+      "metricBasis": "revenue",
+      "exitNetDebtMinor": "0",
+      "target": {
+        "kind": "moic",
+        "valuePpm": 10000000,
+        "dayCount": "not_applicable"
+      },
+      "targetMoic": null,
+      "rounds": [
+        {
+          "date": "2027-01-01",
+          "dilutionPpm": 200000,
+          "retention": null
+        },
+        {
+          "date": "2031-01-01",
+          "dilutionPpm": 250000,
+          "retention": null
+        }
+      ],
+      "retention": null,
+      "status": "rejected",
+      "feasibility": null,
+      "reason": "DILUTION_DATE_ORDER",
+      "preMoneyMinor": null,
+      "postMoneyMinor": null,
+      "currentOwnership": null,
+      "exitOwnership": null
+    },
+    "moic-with-day-count": {
+      "valuationDate": "2026-01-01",
+      "exitDate": "2030-12-31",
+      "holdingDays": 1825,
+      "investmentMinor": "100",
+      "exitMultiplePpm": 10000000,
+      "exitMetricMinor": "1000",
+      "metricBasis": "revenue",
+      "exitNetDebtMinor": "0",
+      "target": {
+        "kind": "moic",
+        "valuePpm": 10000000,
+        "dayCount": "ACT/365F"
+      },
+      "targetMoic": null,
+      "rounds": [
+        {
+          "date": "2027-01-01",
+          "dilutionPpm": 200000,
+          "retention": null
+        },
+        {
+          "date": "2028-01-01",
+          "dilutionPpm": 250000,
+          "retention": null
+        }
+      ],
+      "retention": null,
+      "status": "rejected",
+      "feasibility": null,
+      "reason": "TARGET_TERMS_REQUIRED",
+      "preMoneyMinor": null,
+      "postMoneyMinor": null,
+      "currentOwnership": null,
+      "exitOwnership": null
+    }
+  },
+  "ranges": {
+    "exitMultiple": {
+      "impliedPreMoneyMinor": [
+        "380",
+        "620"
+      ],
+      "impliedPostMoneyMinor": [
+        "480",
+        "720"
+      ]
+    },
+    "roundCount": {
+      "impliedPreMoneyMinor": [
+        "440",
+        "900"
+      ],
+      "impliedPostMoneyMinor": [
+        "540",
+        "1000"
+      ]
+    },
+    "moicHoldingPeriod": {
+      "impliedPreMoneyMinor": [
+        "500"
+      ],
+      "impliedPostMoneyMinor": [
+        "600"
+      ]
+    },
+    "annualHoldingPeriod": {
+      "impliedPreMoneyMinor": [
+        "1574",
+        "3372"
+      ],
+      "impliedPostMoneyMinor": [
+        "1674",
+        "3472"
+      ]
+    }
+  }
+}

@@ -69,18 +69,28 @@ consideration mix until it is. Financing with cheap debt makes almost anything
 accretive in year one, which is why year-one accretion on its own persuades
 nobody who has seen a few deals.
 
-**Break-even synergies inverts the question**: how much synergy must be
-delivered for this deal to stop diluting EPS? That number is comparable across
-deals, it is checkable against what the acquirer has publicly promised, and it
-cannot be improved by re-cutting the financing.
+**Break-even synergies invert the question**: how much incremental
+after-tax earnings, or annualized pre-tax synergy under a stated tax policy,
+are needed for pro forma EPS to equal standalone EPS? It is a **conditional**
+result. The required synergy changes with offer price, cash-versus-stock mix,
+debt interest, the acquirer share price, purchase-accounting charges, tax and
+the close date. Re-cutting financing can lower or raise the number, but cannot
+turn an infeasible funding plan into a viable transaction. Report the
+assumptions alongside the result and distinguish a mathematical break-even
+from economically achievable synergies.
+
+See the [GF-M22 financial research, mathematical derivation and worked case](../platform/docs/financial/accretion-dilution-research.md)
+and the [public method guide](/resources/methods/accretion-dilution)
+for a reconciled example, source references, and evidence limits.
 
 ## Accretion is not value
 
-A deal can be accretive and value-destructive. Accretion is an arithmetic
-consequence of the relationship between the acquirer's P/E, the target's P/E,
-and the financing cost — a high-multiple acquirer buying a low-multiple target
-with debt is accretive almost mechanically, regardless of whether the
-businesses fit.
+A deal can be accretive and value-destructive. Accretion can arise mechanically from the acquirer's valuation multiple,
+the target's earnings yield, and the financing costs, without any improvement
+in transaction net present value. Debt may create attractive reported EPS and
+at the same time raise insolvency risk or require investment in integration.
+A cheaper target multiple does not guarantee a positive result after the full
+interest, tax, purchase-accounting and share-count bridge.
 
 Which is why the sensitivity grids matter more than the headline. Close timing
 in particular moves year-one accretion substantially through part-period

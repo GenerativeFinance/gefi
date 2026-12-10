@@ -1,0 +1,1719 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-ipo-model",
+  "experimentId": "GF-M30",
+  "issue": 143,
+  "producer": {
+    "version": "ipo-comparables-1.0.0",
+    "modelVersionId": "ipo-comparables-1_0_0",
+    "module": "gefi_quant.ipo_comparables",
+    "entry": "gefi_quant.ipo_comparables.ipo_comparables",
+    "path": "services/quant-engine/gefi_quant/ipo_comparables.py",
+    "sha256": "3038efa712b5e1f0adc88225711833b3ee1888c7907555eecaaa608d0bb231ec",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/ipo.py",
+        "sha256": "bb986d9a6cd1350964353cb82ac79f028ad7ad3b78ced05b12f23b82a7e7f4e9"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "recordedObservation": {
+      "scope": "public_synthetic_numerical_reference",
+      "status": "passed",
+      "sourceRevision": "e5affc27af0fc42a843893aa3c73a926295ff681",
+      "python": "3.12.14",
+      "command": "PYTHONPATH=.:tests python -m unittest -v test_ipo_comparables test_ipo test_cap_table",
+      "collectedMethods": 15,
+      "testLogSha256": "4e64747fb0439a6973d61a14f84f961e0587804a0808ff326c8a6909411e719f",
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/ipo-comparables-2026-12-07-observed.json",
+        "sha256": "47112e83db8feae7275ac448126a4d68875e512a30bdfc051b1ae8a14e1013b9"
+      },
+      "studySources": [
+        {
+          "path": "services/quant-engine/gefi_quant/ipo_comparables.py",
+          "sha256": "3038efa712b5e1f0adc88225711833b3ee1888c7907555eecaaa608d0bb231ec"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/ipo.py",
+          "sha256": "bb986d9a6cd1350964353cb82ac79f028ad7ad3b78ced05b12f23b82a7e7f4e9"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/debt.py",
+          "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/cash.py",
+          "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/reference_common.py",
+          "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/discounting.py",
+          "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+        },
+        {
+          "path": "services/quant-engine/gefi_quant/cap_table.py",
+          "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+        }
+      ],
+      "meaning": "One invented comparables input (three eligible peers, one after the cutoff, one nonpositive) recorded with a passing 15-method unit run at these source bytes. The recorded output equals ipo_comparables on the recorded input. It is registered evidence only: no owner-reference plan, protocol or financial-lane admission covers it."
+    },
+    "registeredGfM30": {
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M30.json",
+        "sha256": "28783ae4c02d6f2654bae124e40afa1216b5db9952b35459b75c7ad8887506a7"
+      },
+      "meaning": "The registered GF-M30 v1 protocol measures ipo (declared by #1061 as ipo-1.0.0). It does not measure this producer's comparable multiples or derived prices."
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "workedCases": [
+        "ipo-comparables-2026-12-07 (declarations/ipo-comparables-1.0.0-example.json)"
+      ],
+      "tests": [
+        "evaluation/tests/test_ipo_comparables_declaration.py"
+      ]
+    }
+  },
+  "contracts": {
+    "offering": "$defs/offering and $defs/offeringResult are the ipo-1.0.0 input and output schemas (#1061), copied by value with their $defs hoisted. ipo runs unchanged at the supplied prices and again at the posted comparable prices; each scenario's offeringAtComparablePrice is that run's priceRow."
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "As ipo-1.0.0: one currency, canonical signed 64-bit integer minor-unit strings, no FX. The market's currency and minor digits must equal the offering's.",
+    "ratios": "EV/EBITDA multiples, enterprise value, pre-issue equity and price per share are exact rationals; equity and price may be negative."
+  },
+  "horizon": "Point-in-time at informationCutoff, strictly before offeringDate; peers available after the cutoff are excluded and disclosed.",
+  "rounding": "Downside, base and upside use the minimum, median (mean of the middle two for an even count) and maximum eligible multiple. Price per pre-offering common share is posted half-even once; ipo's own rounding applies to proceeds.",
+  "missingValues": "Every key is required; none defaults. Nonpositive target EBITDA or no eligible peer gives unavailable_comparable_valuation with a reason and no scenarios. A scenario whose equity is nonpositive or whose price posts to 0 has a null posted price and null offering row with a reason; if no scenario prices, the status is unavailable_positive_comparable_prices. requestedAssurance proof_required returns blocked with UNSUPPORTED_CAPABILITY after the field set is checked.",
+  "permittedUse": [
+    "Indicative EV/EBITDA comparables pricing of an ipo-1.0.0 offering from caller-supplied, point-in-time peer data, with every exclusion disclosed, on synthetic or permitted research data."
+  ],
+  "limitations": [
+    "Peer selection, data rights and multiples are caller-supplied; no comparable is validated, adjusted or recommended, and the result is not a valuation opinion or price recommendation.",
+    "Constraints the schema cannot express are enforced by the producer: market money context equals the offering's (IPO_COMPARABLE_MONEY_CONTEXT), the cutoff precedes the offering date (IPO_COMPARABLE_CUTOFF), peer ids are unique (DUPLICATE_ID) and calendar validity of dates (INVALID_DATE).",
+    "The retained 2026-12-07 observation is recorded, not an owner-reference plan or registered attempt; it is registered evidence and is not admitted by the financial lane.",
+    "This declaration activates no registry version, catalogue availability, API allowlist entry, dispatch route, project grant, dataset binding or authorized execution."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "modelCodes": [
+      "DUPLICATE_ID",
+      "IPO_COMPARABLE_CUTOFF",
+      "IPO_COMPARABLE_DATA_CLASS",
+      "IPO_COMPARABLE_MONEY_CONTEXT",
+      "IPO_COMPARABLE_PEER_LIMIT"
+    ],
+    "innerProducerCodes": [
+      "DUPLICATE_SECURITY",
+      "IPO_PRICE_LIMIT",
+      "IPO_PRICE_ORDER",
+      "IPO_SECURITY_LIMIT",
+      "IPO_SHARE_DOMAIN",
+      "IPO_TIMELINE_POLICY",
+      "UNRESOLVED_OR_FRACTIONAL_CONVERSION"
+    ],
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "ASSURANCE_POLICY",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_ID",
+      "INVALID_INTEGER",
+      "INVALID_JSON_INPUT",
+      "LEDGER_ID",
+      "NEGATIVE_DOMAIN"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "positive": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "security": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "units",
+          "commonNumerator",
+          "commonDenominator",
+          "conversionStatus"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "units": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "commonNumerator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "commonDenominator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "conversionStatus": {
+            "const": "supplied_approved_conversion"
+          }
+        }
+      },
+      "priceRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "priceMinorPerShare",
+          "primaryGrossMinor",
+          "secondaryGrossMinor",
+          "issuerUnderwritingMinor",
+          "sellerUnderwritingMinor",
+          "issuerNetProceedsMinor",
+          "sellerNetProceedsMinor",
+          "issuerClosingCashMinor",
+          "issuerFundingGapMinor",
+          "sellerFeeGapMinor",
+          "computationStatus",
+          "proceedsResidualMinor"
+        ],
+        "properties": {
+          "priceMinorPerShare": {
+            "$ref": "#/$defs/positive"
+          },
+          "primaryGrossMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "secondaryGrossMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "issuerUnderwritingMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "sellerUnderwritingMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "issuerNetProceedsMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "sellerNetProceedsMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "issuerClosingCashMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "issuerFundingGapMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "sellerFeeGapMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "computationStatus": {
+            "enum": [
+              "computed",
+              "blocked_fee_funding"
+            ]
+          },
+          "proceedsResidualMinor": {
+            "const": "0"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "computationStatus": {
+                  "const": "computed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "issuerFundingGapMinor": {
+                  "const": "0"
+                },
+                "sellerFeeGapMinor": {
+                  "const": "0"
+                },
+                "issuerClosingCashMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "sellerNetProceedsMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              }
+            },
+            "else": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "issuerFundingGapMinor": {
+                      "$ref": "#/$defs/positive"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "sellerFeeGapMinor": {
+                      "$ref": "#/$defs/positive"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "offering": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currency",
+          "minorDigits",
+          "offeringDate",
+          "securities",
+          "splitNumerator",
+          "splitDenominator",
+          "primaryShares",
+          "secondaryShares",
+          "extraPrimaryShares",
+          "extraSecondaryShares",
+          "overAllotmentPolicy",
+          "pricePointsMinor",
+          "underwritingFeePpm",
+          "issuerFixedFeesMinor",
+          "sellerFixedFeesMinor",
+          "issuerOpeningCashMinor",
+          "lockupExpiryDate"
+        ],
+        "properties": {
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "$ref": "#/$defs/minorDigits"
+          },
+          "offeringDate": {
+            "$ref": "#/$defs/date"
+          },
+          "securities": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/security"
+            }
+          },
+          "splitNumerator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "splitDenominator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "primaryShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "secondaryShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "extraPrimaryShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "extraSecondaryShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "overAllotmentPolicy": {
+            "const": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares"
+          },
+          "pricePointsMinor": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/positive"
+            }
+          },
+          "underwritingFeePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "issuerFixedFeesMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "sellerFixedFeesMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "issuerOpeningCashMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "lockupExpiryDate": {
+            "$ref": "#/$defs/date"
+          }
+        }
+      },
+      "offeringResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "currency",
+          "minorDigits",
+          "convertedSecurities",
+          "preOfferingCommonShares",
+          "postOfferingCommonShares",
+          "publicOfferedShares",
+          "retainedExistingShares",
+          "shareResidual",
+          "publicOwnership",
+          "primaryDilutionFraction",
+          "lockup",
+          "priceSensitivity",
+          "pricingStatus"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M30"
+          },
+          "modelVersion": {
+            "const": "ipo-1.0.0"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "$ref": "#/$defs/minorDigits"
+          },
+          "convertedSecurities": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "postSplitCommonShares"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "postSplitCommonShares": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              }
+            }
+          },
+          "preOfferingCommonShares": {
+            "$ref": "#/$defs/positive"
+          },
+          "postOfferingCommonShares": {
+            "$ref": "#/$defs/positive"
+          },
+          "publicOfferedShares": {
+            "$ref": "#/$defs/positive"
+          },
+          "retainedExistingShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "shareResidual": {
+            "const": "0"
+          },
+          "publicOwnership": {
+            "$ref": "#/$defs/ratio"
+          },
+          "primaryDilutionFraction": {
+            "$ref": "#/$defs/ratio"
+          },
+          "lockup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expiryDate",
+              "retainedShares",
+              "interpretation"
+            ],
+            "properties": {
+              "expiryDate": {
+                "$ref": "#/$defs/date"
+              },
+              "retainedShares": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "interpretation": {
+                "const": "expiry_is_permission_not_a_predicted_sale"
+              }
+            }
+          },
+          "priceSensitivity": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/priceRow"
+            }
+          },
+          "pricingStatus": {
+            "const": "indicative_assumptions_not_actual_pricing"
+          }
+        }
+      },
+      "signedRatio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "comparablesInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "offering",
+          "market",
+          "requestedAssurance"
+        ],
+        "properties": {
+          "offering": {
+            "$ref": "#/$defs/offering"
+          },
+          "market": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency",
+              "minorDigits",
+              "informationCutoff",
+              "dataClass",
+              "target",
+              "peers"
+            ],
+            "properties": {
+              "currency": {
+                "$ref": "#/$defs/currency"
+              },
+              "minorDigits": {
+                "$ref": "#/$defs/minorDigits"
+              },
+              "informationCutoff": {
+                "$ref": "#/$defs/date"
+              },
+              "dataClass": {
+                "enum": [
+                  "synthetic",
+                  "historical",
+                  "live"
+                ]
+              },
+              "target": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ltmEbitdaMinor",
+                  "netDebtMinor",
+                  "otherSeniorClaimsMinor"
+                ],
+                "properties": {
+                  "ltmEbitdaMinor": {
+                    "$ref": "#/$defs/money"
+                  },
+                  "netDebtMinor": {
+                    "$ref": "#/$defs/money"
+                  },
+                  "otherSeniorClaimsMinor": {
+                    "$ref": "#/$defs/nonnegative"
+                  }
+                }
+              },
+              "peers": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "sourceId",
+                    "availableDate",
+                    "enterpriseValueMinor",
+                    "ltmEbitdaMinor"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "sourceId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "availableDate": {
+                      "$ref": "#/$defs/date"
+                    },
+                    "enterpriseValueMinor": {
+                      "$ref": "#/$defs/money"
+                    },
+                    "ltmEbitdaMinor": {
+                      "$ref": "#/$defs/money"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "requestedAssurance": {
+            "enum": [
+              "none",
+              "proof_required"
+            ]
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "offering",
+      "market",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "offering": {
+        "$ref": "#/$defs/offering"
+      },
+      "market": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currency",
+          "minorDigits",
+          "informationCutoff",
+          "dataClass",
+          "target",
+          "peers"
+        ],
+        "properties": {
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "$ref": "#/$defs/minorDigits"
+          },
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "dataClass": {
+            "enum": [
+              "synthetic",
+              "historical",
+              "live"
+            ]
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ltmEbitdaMinor",
+              "netDebtMinor",
+              "otherSeniorClaimsMinor"
+            ],
+            "properties": {
+              "ltmEbitdaMinor": {
+                "$ref": "#/$defs/money"
+              },
+              "netDebtMinor": {
+                "$ref": "#/$defs/money"
+              },
+              "otherSeniorClaimsMinor": {
+                "$ref": "#/$defs/nonnegative"
+              }
+            }
+          },
+          "peers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "sourceId",
+                "availableDate",
+                "enterpriseValueMinor",
+                "ltmEbitdaMinor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "sourceId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "availableDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "enterpriseValueMinor": {
+                  "$ref": "#/$defs/money"
+                },
+                "ltmEbitdaMinor": {
+                  "$ref": "#/$defs/money"
+                }
+              }
+            }
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "positive": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "security": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "units",
+          "commonNumerator",
+          "commonDenominator",
+          "conversionStatus"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "units": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "commonNumerator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "commonDenominator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "conversionStatus": {
+            "const": "supplied_approved_conversion"
+          }
+        }
+      },
+      "priceRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "priceMinorPerShare",
+          "primaryGrossMinor",
+          "secondaryGrossMinor",
+          "issuerUnderwritingMinor",
+          "sellerUnderwritingMinor",
+          "issuerNetProceedsMinor",
+          "sellerNetProceedsMinor",
+          "issuerClosingCashMinor",
+          "issuerFundingGapMinor",
+          "sellerFeeGapMinor",
+          "computationStatus",
+          "proceedsResidualMinor"
+        ],
+        "properties": {
+          "priceMinorPerShare": {
+            "$ref": "#/$defs/positive"
+          },
+          "primaryGrossMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "secondaryGrossMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "issuerUnderwritingMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "sellerUnderwritingMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "issuerNetProceedsMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "sellerNetProceedsMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "issuerClosingCashMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "issuerFundingGapMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "sellerFeeGapMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "computationStatus": {
+            "enum": [
+              "computed",
+              "blocked_fee_funding"
+            ]
+          },
+          "proceedsResidualMinor": {
+            "const": "0"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "computationStatus": {
+                  "const": "computed"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "issuerFundingGapMinor": {
+                  "const": "0"
+                },
+                "sellerFeeGapMinor": {
+                  "const": "0"
+                },
+                "issuerClosingCashMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "sellerNetProceedsMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              }
+            },
+            "else": {
+              "anyOf": [
+                {
+                  "properties": {
+                    "issuerFundingGapMinor": {
+                      "$ref": "#/$defs/positive"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "sellerFeeGapMinor": {
+                      "$ref": "#/$defs/positive"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "offering": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "currency",
+          "minorDigits",
+          "offeringDate",
+          "securities",
+          "splitNumerator",
+          "splitDenominator",
+          "primaryShares",
+          "secondaryShares",
+          "extraPrimaryShares",
+          "extraSecondaryShares",
+          "overAllotmentPolicy",
+          "pricePointsMinor",
+          "underwritingFeePpm",
+          "issuerFixedFeesMinor",
+          "sellerFixedFeesMinor",
+          "issuerOpeningCashMinor",
+          "lockupExpiryDate"
+        ],
+        "properties": {
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "$ref": "#/$defs/minorDigits"
+          },
+          "offeringDate": {
+            "$ref": "#/$defs/date"
+          },
+          "securities": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/security"
+            }
+          },
+          "splitNumerator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "splitDenominator": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "primaryShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "secondaryShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "extraPrimaryShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "extraSecondaryShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "overAllotmentPolicy": {
+            "const": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares"
+          },
+          "pricePointsMinor": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/positive"
+            }
+          },
+          "underwritingFeePpm": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "issuerFixedFeesMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "sellerFixedFeesMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "issuerOpeningCashMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "lockupExpiryDate": {
+            "$ref": "#/$defs/date"
+          }
+        }
+      },
+      "offeringResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "currency",
+          "minorDigits",
+          "convertedSecurities",
+          "preOfferingCommonShares",
+          "postOfferingCommonShares",
+          "publicOfferedShares",
+          "retainedExistingShares",
+          "shareResidual",
+          "publicOwnership",
+          "primaryDilutionFraction",
+          "lockup",
+          "priceSensitivity",
+          "pricingStatus"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M30"
+          },
+          "modelVersion": {
+            "const": "ipo-1.0.0"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "$ref": "#/$defs/minorDigits"
+          },
+          "convertedSecurities": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "postSplitCommonShares"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "postSplitCommonShares": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              }
+            }
+          },
+          "preOfferingCommonShares": {
+            "$ref": "#/$defs/positive"
+          },
+          "postOfferingCommonShares": {
+            "$ref": "#/$defs/positive"
+          },
+          "publicOfferedShares": {
+            "$ref": "#/$defs/positive"
+          },
+          "retainedExistingShares": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "shareResidual": {
+            "const": "0"
+          },
+          "publicOwnership": {
+            "$ref": "#/$defs/ratio"
+          },
+          "primaryDilutionFraction": {
+            "$ref": "#/$defs/ratio"
+          },
+          "lockup": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "expiryDate",
+              "retainedShares",
+              "interpretation"
+            ],
+            "properties": {
+              "expiryDate": {
+                "$ref": "#/$defs/date"
+              },
+              "retainedShares": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "interpretation": {
+                "const": "expiry_is_permission_not_a_predicted_sale"
+              }
+            }
+          },
+          "priceSensitivity": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/priceRow"
+            }
+          },
+          "pricingStatus": {
+            "const": "indicative_assumptions_not_actual_pricing"
+          }
+        }
+      },
+      "signedRatio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "comparablesInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "offering",
+          "market",
+          "requestedAssurance"
+        ],
+        "properties": {
+          "offering": {
+            "$ref": "#/$defs/offering"
+          },
+          "market": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency",
+              "minorDigits",
+              "informationCutoff",
+              "dataClass",
+              "target",
+              "peers"
+            ],
+            "properties": {
+              "currency": {
+                "$ref": "#/$defs/currency"
+              },
+              "minorDigits": {
+                "$ref": "#/$defs/minorDigits"
+              },
+              "informationCutoff": {
+                "$ref": "#/$defs/date"
+              },
+              "dataClass": {
+                "enum": [
+                  "synthetic",
+                  "historical",
+                  "live"
+                ]
+              },
+              "target": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "ltmEbitdaMinor",
+                  "netDebtMinor",
+                  "otherSeniorClaimsMinor"
+                ],
+                "properties": {
+                  "ltmEbitdaMinor": {
+                    "$ref": "#/$defs/money"
+                  },
+                  "netDebtMinor": {
+                    "$ref": "#/$defs/money"
+                  },
+                  "otherSeniorClaimsMinor": {
+                    "$ref": "#/$defs/nonnegative"
+                  }
+                }
+              },
+              "peers": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 64,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "sourceId",
+                    "availableDate",
+                    "enterpriseValueMinor",
+                    "ltmEbitdaMinor"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "sourceId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "availableDate": {
+                      "$ref": "#/$defs/date"
+                    },
+                    "enterpriseValueMinor": {
+                      "$ref": "#/$defs/money"
+                    },
+                    "ltmEbitdaMinor": {
+                      "$ref": "#/$defs/money"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "requestedAssurance": {
+            "enum": [
+              "none",
+              "proof_required"
+            ]
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "minorDigits",
+          "informationCutoff",
+          "dataClass",
+          "pricingStatus",
+          "offeringAtSuppliedPrices",
+          "peers",
+          "eligiblePeerCount",
+          "evToEbitdaRange",
+          "comparableScenarios",
+          "computationStatus"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M30"
+          },
+          "modelVersion": {
+            "const": "ipo-comparables-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "$ref": "#/$defs/minorDigits"
+          },
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "dataClass": {
+            "enum": [
+              "synthetic",
+              "historical",
+              "live"
+            ]
+          },
+          "pricingStatus": {
+            "const": "indicative_comparable_assumptions"
+          },
+          "offeringAtSuppliedPrices": {
+            "$ref": "#/$defs/offeringResult"
+          },
+          "peers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "sourceId",
+                "availableDate",
+                "status",
+                "reason",
+                "evToEbitda"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "sourceId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "availableDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "status": {
+                  "enum": [
+                    "included",
+                    "excluded"
+                  ]
+                },
+                "reason": {
+                  "enum": [
+                    null,
+                    "published_after_cutoff",
+                    "nonpositive_enterprise_value_or_ebitda"
+                  ]
+                },
+                "evToEbitda": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "eligiblePeerCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "evToEbitdaRange": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "minimum",
+              "median",
+              "maximum",
+              "spread"
+            ],
+            "properties": {
+              "minimum": {
+                "$ref": "#/$defs/ratio"
+              },
+              "median": {
+                "$ref": "#/$defs/ratio"
+              },
+              "maximum": {
+                "$ref": "#/$defs/ratio"
+              },
+              "spread": {
+                "$ref": "#/$defs/ratio"
+              }
+            }
+          },
+          "comparableScenarios": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "evToEbitda",
+                "enterpriseValueMinorExact",
+                "netDebtMinor",
+                "otherSeniorClaimsMinor",
+                "preIssueEquityMinorExact",
+                "preIssueCommonShares",
+                "priceMinorPerShareExact",
+                "postedPriceMinorPerShare",
+                "reason",
+                "offeringAtComparablePrice"
+              ],
+              "properties": {
+                "name": {
+                  "enum": [
+                    "downside",
+                    "base",
+                    "upside"
+                  ]
+                },
+                "evToEbitda": {
+                  "$ref": "#/$defs/ratio"
+                },
+                "enterpriseValueMinorExact": {
+                  "$ref": "#/$defs/signedRatio"
+                },
+                "netDebtMinor": {
+                  "$ref": "#/$defs/money"
+                },
+                "otherSeniorClaimsMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "preIssueEquityMinorExact": {
+                  "$ref": "#/$defs/signedRatio"
+                },
+                "preIssueCommonShares": {
+                  "$ref": "#/$defs/positive"
+                },
+                "priceMinorPerShareExact": {
+                  "$ref": "#/$defs/signedRatio"
+                },
+                "postedPriceMinorPerShare": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/positive"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "reason": {
+                  "enum": [
+                    null,
+                    "price_below_posting_unit",
+                    "nonpositive_preissue_equity"
+                  ]
+                },
+                "offeringAtComparablePrice": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/priceRow"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "computationStatus": {
+            "enum": [
+              "computed",
+              "unavailable_positive_comparable_prices"
+            ]
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "currency",
+          "minorDigits",
+          "informationCutoff",
+          "dataClass",
+          "pricingStatus",
+          "offeringAtSuppliedPrices",
+          "peers",
+          "eligiblePeerCount",
+          "evToEbitdaRange",
+          "comparableScenarios",
+          "computationStatus",
+          "reason"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M30"
+          },
+          "modelVersion": {
+            "const": "ipo-comparables-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "$ref": "#/$defs/minorDigits"
+          },
+          "informationCutoff": {
+            "$ref": "#/$defs/date"
+          },
+          "dataClass": {
+            "enum": [
+              "synthetic",
+              "historical",
+              "live"
+            ]
+          },
+          "pricingStatus": {
+            "const": "indicative_comparable_assumptions"
+          },
+          "offeringAtSuppliedPrices": {
+            "$ref": "#/$defs/offeringResult"
+          },
+          "peers": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 64,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "sourceId",
+                "availableDate",
+                "status",
+                "reason",
+                "evToEbitda"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "sourceId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "availableDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "status": {
+                  "enum": [
+                    "included",
+                    "excluded"
+                  ]
+                },
+                "reason": {
+                  "enum": [
+                    null,
+                    "published_after_cutoff",
+                    "nonpositive_enterprise_value_or_ebitda"
+                  ]
+                },
+                "evToEbitda": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/ratio"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "eligiblePeerCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 64
+          },
+          "evToEbitdaRange": {
+            "type": "null"
+          },
+          "comparableScenarios": {
+            "type": "array",
+            "maxItems": 0
+          },
+          "computationStatus": {
+            "const": "unavailable_comparable_valuation"
+          },
+          "reason": {
+            "enum": [
+              "nonpositive_target_ebitda",
+              "no_eligible_comparables"
+            ]
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M30"
+          },
+          "modelVersion": {
+            "const": "ipo-comparables-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

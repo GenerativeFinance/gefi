@@ -5,6 +5,8 @@ import {
   useEffect,
   useState,
   type ReactNode,
+  type Dispatch,
+  type SetStateAction,
 } from "react";
 import { ASM_0007_V4 } from "@/lib/m8/fixtures";
 import {
@@ -15,8 +17,15 @@ import {
 } from "@/lib/m8/model-workspace";
 import { metadataIdentity, type DatasetVersion } from "@/lib/m8/data-workspace";
 import { draftSignature, type LocalDraft } from "@/lib/m8/module-workflows";
+import type { Licence } from "@/lib/m8/demo-licence";
+import { startPublication, type Publication } from "@/lib/m8/listing-publication";
 type Decision = { choice: string; reason: string };
 const WorkspaceContext = createContext<{
+  /** Demo records survive workspace route changes; a full reload starts a new session. */
+  marketplaceLicences: Readonly<Record<string, Licence>>;
+  keepMarketplaceLicence: (licence: Licence) => void;
+  marketplacePublication: Publication;
+  setMarketplacePublication: Dispatch<SetStateAction<Publication>>;
   moduleDrafts: LocalDraft[];
   keepModuleDraft: (draft: Omit<LocalDraft, "id">) => void;
   datasets: DatasetVersion[];
@@ -24,6 +33,7 @@ const WorkspaceContext = createContext<{
   runs: RunSnapshot[];
   addRun: (run: RunSnapshot) => void;
   draft: Record<string, string>;
+  hasEditedAssumptions: boolean;
   setDraft: (draft: Record<string, string>) => void;
   decisions: Record<string, Decision>;
   setDecision: (runId: string, decision: Decision) => void;
@@ -32,12 +42,15 @@ const WorkspaceContext = createContext<{
   setReviewDraft: (runId: string, draft: Decision) => void;
 } | null>(null);
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
+  const [marketplaceLicences, setMarketplaceLicences] = useState<Record<string, Licence>>({});
+  const [marketplacePublication, setMarketplacePublication] = useState(startPublication);
   const [moduleDrafts, setModuleDrafts] = useState<LocalDraft[]>([]);
   const [datasets, setDatasets] = useState<DatasetVersion[]>([]);
   const [runs, setRuns] = useState(initialRuns);
   const [draft, setDraft] = useState(baselineDraft);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [reviewDrafts, setReviewDrafts] = useState<Record<string, Decision>>({});
+  const hasEditedAssumptions = ASM_0007_V4.some((a) => draft[a.id] !== draftText(a));
   useEffect(() => {
     const changed =
       moduleDrafts.length > 0 ||
@@ -45,17 +58,21 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       runs.some((run) => run.origin === "local_session") ||
       Object.keys(decisions).length > 0 ||
       Object.values(reviewDrafts).some((item) => item.reason.trim() !== "") ||
-      ASM_0007_V4.some((a) => draft[a.id] !== draftText(a));
+      hasEditedAssumptions;
     if (!changed) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [runs, draft, decisions, reviewDrafts, datasets, moduleDrafts]);
+  }, [runs, hasEditedAssumptions, decisions, reviewDrafts, datasets, moduleDrafts]);
   return (
     <WorkspaceContext.Provider
       value={{
+        marketplaceLicences,
+        keepMarketplaceLicence: (licence) => setMarketplaceLicences((current) => ({ ...current, [licence.modelId]: licence })),
+        marketplacePublication,
+        setMarketplacePublication,
         moduleDrafts,
         keepModuleDraft: (draft) =>
           setModuleDrafts((current) =>
@@ -90,6 +107,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
               : [...current, run],
           ),
         draft,
+        hasEditedAssumptions,
         setDraft,
         decisions,
         setDecision: (id, decision) =>

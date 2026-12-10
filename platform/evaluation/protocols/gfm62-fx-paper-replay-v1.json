@@ -1,0 +1,52 @@
+{
+  "studyId": "GF-M62-FX-PAPER-REPLAY-V1",
+  "attemptId": "quote-stress-001",
+  "dataClass": "public_synthetic_hand_constructed",
+  "split": "Ten registered conformance scenarios, no fitting or empirical holdout. The existing #406 and #721 observations remain historical evidence and are not replaced.",
+  "informationCutoff": "All quotes are declared as of 1100 ms or earlier. Check age at as-of plus the base or absolute alternative latency. No future marks are used and residual inventory is unmarked.",
+  "producer": {
+    "version": "fx-triangular-cycle-1.0.0",
+    "declarationPr": 721,
+    "declarationHead": "d343f7de8fc87b952a5a54f3b6d3edd70aac61e7",
+    "declarationSha256": "83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04",
+    "filesSha256": {
+      "fx_triangular.py": "26385de604564d02c7e6cec439b8e0f303212dee39d46ebaa1a35599a2883abf",
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+    },
+    "legacyInputsSha256": "5fabb29cf2ad6b9cde1509ca7f6704bc924b702f7546f46b89226b518d26b9f8",
+    "legacyObservedSha256": "6d6dabbe626002b01f4e9148e9d749b6e19ac37dc13b8a51d22407f3f8be0ec2"
+  },
+  "baseInput": {
+    "startCurrency": "USD", "startAmount": "1000", "asOfTimestampMs": 1100, "latencyMs": 0, "maxQuoteAgeMs": 500, "minNetBps": "0",
+    "latencyScenariosMs": [0, 1, 400, 401], "partialFillScenarios": [], "requestedAssurance": "none",
+    "quotes": [
+      {"id": "eurusd", "base": "EUR", "quote": "USD", "bid": "1.25", "ask": "1.25", "bidSize": "10000", "askSize": "10000", "timestampMs": 1000, "feeBps": "0", "sourceId": "synthetic-eurusd"},
+      {"id": "eurgbp", "base": "EUR", "quote": "GBP", "bid": "0.8", "ask": "0.8", "bidSize": "10000", "askSize": "10000", "timestampMs": 1000, "feeBps": "0", "sourceId": "synthetic-eurgbp"},
+      {"id": "gbpusd", "base": "GBP", "quote": "USD", "bid": "1.6", "ask": "1.6", "bidSize": "10000", "askSize": "10000", "timestampMs": 1000, "feeBps": "0", "sourceId": "synthetic-gbpusd"}
+    ]
+  },
+  "targetPath": ["USD", "EUR", "GBP", "USD"],
+  "baseline": "Fresh tight quotes as the originally feasible control. Use identical start amount, threshold and path in stress cases. Compare the wider-spread case at the same midpoint, stale versus age-boundary cases with the same book, and constrained/partial cases against a matching unrestricted fee control. Also measure the reverse direction to audit both executable sides.",
+  "metrics": {
+    "arithmetic": "Use exact fractions. Reconcile each leg's debit, gross output, fee in output currency and net credit. Check each currency's wallet totals before and after, check displayed size in pre-fee base units, and retain aggregate fees, returned USD, residual USD/EUR/GBP and requested but unallocated USD. Arithmetic tolerance is zero on rational values.",
+    "quoteFeasibility": "Separately report target-path opportunities lost to stale quotes, widened spreads, zero or clipped size, or an absent required pair. Do not count price/size refusals as arithmetic mismatches. Distinguish retained counterfactual stale arithmetic from any permitted paper wallet.",
+    "partial": "Apply each frozen fraction to the immediately preceding net output. Count returned USD, unspent allocated USD and unmarked EUR/GBP separately. Report cash-only differences and incomplete execution; do not mark residuals or infer economic loss."
+  },
+  "criteria": {"cases": 10, "cyclesAudited": 18, "arithmeticMismatches": 0, "currencyLedgerMismatches": 0, "quoteAssessmentMismatches": 0, "consistentRoundTrip": 1, "staleOpportunityLost": 1, "spreadOpportunityLost": 1, "askCapacityClip": 1, "zeroCapacityOpportunityLost": 1, "unsupportedInverseRefused": 1, "partialBalancesRetained": 1},
+  "computeBounds": {"wallSeconds": 20, "cases": 10, "maxLegsPerCycle": 3, "network": "none"},
+  "unmeasured": ["funding and settlement feasibility", "simultaneous liquidity and calibrated fills", "empirical profitability", "residual market value"],
+  "cases": [
+    {"id": "fresh-control"},
+    {"id": "consistent-round-trip", "quotes": {"eurgbp": {"bid": "0.78125", "ask": "0.78125"}}},
+    {"id": "wide-spread", "quotes": {"eurgbp": {"bid": "0.77", "ask": "0.83"}}},
+    {"id": "exact-age-limit", "quotes": {"gbpusd": {"timestampMs": 600}}},
+    {"id": "stale-one-leg", "input": {"latencyMs": 1}, "quotes": {"gbpusd": {"timestampMs": 600}}},
+    {"id": "fee-control", "quotes": {"eurusd": {"feeBps": "100"}, "eurgbp": {"feeBps": "25"}, "gbpusd": {"feeBps": "10"}}},
+    {"id": "ask-size-cap", "quotes": {"eurusd": {"askSize": "300", "feeBps": "100"}, "eurgbp": {"feeBps": "25"}, "gbpusd": {"feeBps": "10"}}},
+    {"id": "partial-residuals", "quotes": {"eurusd": {"askSize": "300", "feeBps": "100"}, "eurgbp": {"feeBps": "25"}, "gbpusd": {"feeBps": "10"}}, "input": {"partialFillScenarios": [{"id": "partial-all", "legFillFractions": ["0.8", "0.5", "0.75"]}, {"id": "no-final-leg", "legFillFractions": ["1", "1", "0"]}]}},
+    {"id": "zero-ask-size", "quotes": {"eurusd": {"askSize": "0"}}},
+    {"id": "unsupported-inverse", "removeQuote": "eurgbp", "appendQuote": {"id": "usdjpy", "base": "USD", "quote": "JPY", "bid": "150", "ask": "150", "bidSize": "10000", "askSize": "10000", "timestampMs": 1000, "feeBps": "0", "sourceId": "synthetic-usdjpy"}, "unsupportedLeg": ["GBP", "EUR"]}
+  ]
+}

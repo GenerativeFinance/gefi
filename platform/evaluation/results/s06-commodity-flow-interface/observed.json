@@ -1,0 +1,1367 @@
+{
+  "scope": "synthetic_interface_conformance_not_forecast_calibration",
+  "measuredAt": "2026-12-07T12:01:10.232317+00:00",
+  "runtime": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+  "sourceRevision": "44aafccb874a30a6dfeb4c482b8ff99786a03d98",
+  "before": {
+    "duplicateCells": 2,
+    "uniqueCellKeys": 1,
+    "acceptedInvalidWeek": "2021-W53",
+    "independentCalendarError": "Invalid week: 53",
+    "legacyJsonError": "Object of type Fraction is not JSON serializable"
+  },
+  "producerVersion": "commodity-flow-interface-1.0.0",
+  "experimentStatus": "not_run",
+  "checks": [
+    {
+      "name": "iso-year-boundary",
+      "input": {
+        "asOf": "2021-01-02T00:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "158.987294928",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "fraction": "1"
+          }
+        ],
+        "weeks": [
+          "2020-W53"
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "week": "2020-W53",
+        "observed": "1000.000000000000",
+        "estimate": "1000.000000000000",
+        "coverageFlag": "sufficient"
+      },
+      "observed": {
+        "week": "2020-W53",
+        "observed": "1000.000000000000",
+        "estimate": "1000.000000000000",
+        "coverageFlag": "sufficient"
+      },
+      "output": {
+        "model": "GF-M05",
+        "modelVersion": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "d998a89ac458cb505ee2bf2c4f4c1495394e62a3edadf508842dd52e3342a6b0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "asOf": "2021-01-02T00:00:00Z",
+        "cells": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "cargoClass": "oil",
+            "unit": "barrels",
+            "coverage": "1.000000000000",
+            "coverageFlag": "sufficient",
+            "observedQuantity": "1000.000000000000",
+            "voyages": 1,
+            "estimate": "1000.000000000000",
+            "interval": {
+              "lower": "900.000000000000",
+              "upper": "1100.000000000000",
+              "method": "linear sum of source-declared relative errors"
+            }
+          }
+        ],
+        "voyages": [
+          {
+            "voyageId": "customs",
+            "corridor": "lane",
+            "cargoClass": "oil",
+            "week": "2020-W53",
+            "quantity": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "customs",
+            "conversion": "definitional",
+            "mergedRecordIds": [
+              "ais",
+              "customs"
+            ]
+          }
+        ],
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 0,
+          "unmappedLane": 0,
+          "mergedDuplicates": 1,
+          "provisionalArrival": 0
+        },
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "limitations": [
+          "estimate is the deduplicated observed flow; no coverage scaling or interpolation",
+          "source priority customs > ais > satellite, then latest receipt",
+          "no entity resolution beyond declared vessel ids",
+          "arrival must be confirmed by a record received on or after arrival",
+          "a missing coverage observation has no estimate"
+        ]
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "duplicate-week",
+      "input": {
+        "asOf": "2021-01-02T00:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "158.987294928",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "fraction": "1"
+          }
+        ],
+        "weeks": [
+          "2020-W53",
+          "2020-W53"
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "code": "DUPLICATE_WEEK"
+      },
+      "observed": {
+        "code": "DUPLICATE_WEEK"
+      },
+      "output": {
+        "code": "DUPLICATE_WEEK",
+        "field": "weeks.1"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "impossible-week",
+      "input": {
+        "asOf": "2021-01-02T00:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "158.987294928",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "fraction": "1"
+          }
+        ],
+        "weeks": [
+          "2021-W53"
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "code": "INVALID_WEEK"
+      },
+      "observed": {
+        "code": "INVALID_WEEK"
+      },
+      "output": {
+        "code": "INVALID_WEEK",
+        "field": "weeks.0"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "invalid-coverage-week",
+      "input": {
+        "asOf": "2021-01-02T00:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "158.987294928",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2021-W53",
+            "fraction": "1"
+          }
+        ],
+        "weeks": [
+          "2020-W53"
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "code": "INVALID_WEEK"
+      },
+      "observed": {
+        "code": "INVALID_WEEK"
+      },
+      "output": {
+        "code": "INVALID_WEEK",
+        "field": "coverage.0.week"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "missing-coverage",
+      "input": {
+        "asOf": "2021-01-02T00:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "158.987294928",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [],
+        "weeks": [
+          "2020-W53"
+        ],
+        "minCoverage": "0",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "week": "2020-W53",
+        "observed": "1000.000000000000",
+        "estimate": null,
+        "coverageFlag": "coverage_unavailable"
+      },
+      "observed": {
+        "week": "2020-W53",
+        "observed": "1000.000000000000",
+        "estimate": null,
+        "coverageFlag": "coverage_unavailable"
+      },
+      "output": {
+        "model": "GF-M05",
+        "modelVersion": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "2a7ea60020529fb18299b05b264e4ba5b9c4cadcd0d3464aa58b86a515a09522",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "asOf": "2021-01-02T00:00:00Z",
+        "cells": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "cargoClass": "oil",
+            "unit": "barrels",
+            "coverage": null,
+            "coverageFlag": "coverage_unavailable",
+            "observedQuantity": "1000.000000000000",
+            "voyages": 1,
+            "estimate": null,
+            "interval": null
+          }
+        ],
+        "voyages": [
+          {
+            "voyageId": "customs",
+            "corridor": "lane",
+            "cargoClass": "oil",
+            "week": "2020-W53",
+            "quantity": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "customs",
+            "conversion": "definitional",
+            "mergedRecordIds": [
+              "ais",
+              "customs"
+            ]
+          }
+        ],
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 0,
+          "unmappedLane": 0,
+          "mergedDuplicates": 1,
+          "provisionalArrival": 0
+        },
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "limitations": [
+          "estimate is the deduplicated observed flow; no coverage scaling or interpolation",
+          "source priority customs > ais > satellite, then latest receipt",
+          "no entity resolution beyond declared vessel ids",
+          "arrival must be confirmed by a record received on or after arrival",
+          "a missing coverage observation has no estimate"
+        ]
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "nonterminating-unit-conversion",
+      "input": {
+        "asOf": "2021-01-02T00:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "1",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "fraction": "1"
+          }
+        ],
+        "weeks": [
+          "2020-W53"
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "crossProductDifference": "0"
+      },
+      "observed": {
+        "crossProductDifference": "0"
+      },
+      "output": {
+        "model": "GF-M05",
+        "modelVersion": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "e43af0922acd7d68497537c29baec7e5f1d5512803f6d0e046ce3a78c384dc64",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "asOf": "2021-01-02T00:00:00Z",
+        "cells": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "cargoClass": "oil",
+            "unit": "barrels",
+            "coverage": "1.000000000000",
+            "coverageFlag": "sufficient",
+            "observedQuantity": "6.289810770432",
+            "voyages": 1,
+            "estimate": "6.289810770432",
+            "interval": {
+              "lower": "5.660829693389",
+              "upper": "6.918791847475",
+              "method": "linear sum of source-declared relative errors"
+            }
+          }
+        ],
+        "voyages": [
+          {
+            "voyageId": "customs",
+            "corridor": "lane",
+            "cargoClass": "oil",
+            "week": "2020-W53",
+            "quantity": {
+              "numerator": "62500000000",
+              "denominator": "9936705933"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "customs",
+            "conversion": "definitional",
+            "mergedRecordIds": [
+              "ais",
+              "customs"
+            ]
+          }
+        ],
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 0,
+          "unmappedLane": 0,
+          "mergedDuplicates": 1,
+          "provisionalArrival": 0
+        },
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "limitations": [
+          "estimate is the deduplicated observed flow; no coverage scaling or interpolation",
+          "source priority customs > ais > satellite, then latest receipt",
+          "no entity resolution beyond declared vessel ids",
+          "arrival must be confirmed by a record received on or after arrival",
+          "a missing coverage observation has no estimate"
+        ]
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "negative-quantity",
+      "input": {
+        "asOf": "2021-01-02T00:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "-1",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "fraction": "1"
+          }
+        ],
+        "weeks": [
+          "2020-W53"
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "code": "DECIMAL_RANGE"
+      },
+      "observed": {
+        "code": "DECIMAL_RANGE"
+      },
+      "output": {
+        "code": "DECIMAL_RANGE",
+        "field": "observations.1.quantity"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "zero-quantity",
+      "input": {
+        "asOf": "2021-01-02T00:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "0",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "fraction": "1"
+          }
+        ],
+        "weeks": [
+          "2020-W53"
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "week": "2020-W53",
+        "observed": "0.000000000000",
+        "estimate": "0.000000000000",
+        "coverageFlag": "sufficient"
+      },
+      "observed": {
+        "week": "2020-W53",
+        "observed": "0.000000000000",
+        "estimate": "0.000000000000",
+        "coverageFlag": "sufficient"
+      },
+      "output": {
+        "model": "GF-M05",
+        "modelVersion": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "da3c1c0a5b6f6c4c6dd9f2591d8b88ab2f318c749eace4d5db63a6ea2c9ff505",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "asOf": "2021-01-02T00:00:00Z",
+        "cells": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "cargoClass": "oil",
+            "unit": "barrels",
+            "coverage": "1.000000000000",
+            "coverageFlag": "sufficient",
+            "observedQuantity": "0.000000000000",
+            "voyages": 1,
+            "estimate": "0.000000000000",
+            "interval": {
+              "lower": "0.000000000000",
+              "upper": "0.000000000000",
+              "method": "linear sum of source-declared relative errors"
+            }
+          }
+        ],
+        "voyages": [
+          {
+            "voyageId": "customs",
+            "corridor": "lane",
+            "cargoClass": "oil",
+            "week": "2020-W53",
+            "quantity": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "customs",
+            "conversion": "definitional",
+            "mergedRecordIds": [
+              "ais",
+              "customs"
+            ]
+          }
+        ],
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 0,
+          "unmappedLane": 0,
+          "mergedDuplicates": 1,
+          "provisionalArrival": 0
+        },
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "limitations": [
+          "estimate is the deduplicated observed flow; no coverage scaling or interpolation",
+          "source priority customs > ais > satellite, then latest receipt",
+          "no entity resolution beyond declared vessel ids",
+          "arrival must be confirmed by a record received on or after arrival",
+          "a missing coverage observation has no estimate"
+        ]
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "before-receipt",
+      "input": {
+        "asOf": "2021-01-01T11:59:59Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "158.987294928",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "fraction": "1"
+          }
+        ],
+        "weeks": [
+          "2020-W53"
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "week": "2020-W53",
+        "observed": "0.000000000000",
+        "estimate": "0.000000000000",
+        "coverageFlag": "sufficient"
+      },
+      "observed": {
+        "week": "2020-W53",
+        "observed": "0.000000000000",
+        "estimate": "0.000000000000",
+        "coverageFlag": "sufficient"
+      },
+      "output": {
+        "model": "GF-M05",
+        "modelVersion": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "45385791381883ca91186f6edc467c5f0a089619fddc95f0708ac976c004ca7c",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "asOf": "2021-01-01T11:59:59Z",
+        "cells": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "cargoClass": "oil",
+            "unit": "barrels",
+            "coverage": "1.000000000000",
+            "coverageFlag": "sufficient",
+            "observedQuantity": "0.000000000000",
+            "voyages": 0,
+            "estimate": "0.000000000000",
+            "interval": {
+              "lower": "0.000000000000",
+              "upper": "0.000000000000",
+              "method": "linear sum of source-declared relative errors"
+            }
+          }
+        ],
+        "voyages": [],
+        "counts": {
+          "notYetReceived": 2,
+          "supersededRevisions": 0,
+          "unmappedLane": 0,
+          "mergedDuplicates": 0,
+          "provisionalArrival": 0
+        },
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "limitations": [
+          "estimate is the deduplicated observed flow; no coverage scaling or interpolation",
+          "source priority customs > ais > satellite, then latest receipt",
+          "no entity resolution beyond declared vessel ids",
+          "arrival must be confirmed by a record received on or after arrival",
+          "a missing coverage observation has no estimate"
+        ]
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "at-receipt",
+      "input": {
+        "asOf": "2021-01-01T12:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "158.987294928",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "fraction": "1"
+          }
+        ],
+        "weeks": [
+          "2020-W53"
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "week": "2020-W53",
+        "observed": "1000.000000000000",
+        "estimate": "1000.000000000000",
+        "coverageFlag": "sufficient"
+      },
+      "observed": {
+        "week": "2020-W53",
+        "observed": "1000.000000000000",
+        "estimate": "1000.000000000000",
+        "coverageFlag": "sufficient"
+      },
+      "output": {
+        "model": "GF-M05",
+        "modelVersion": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "cc86586f7e1729955f9641c67964801e6b09a2e24022f4798879e542c8347297",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "completed",
+        "asOf": "2021-01-01T12:00:00Z",
+        "cells": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "cargoClass": "oil",
+            "unit": "barrels",
+            "coverage": "1.000000000000",
+            "coverageFlag": "sufficient",
+            "observedQuantity": "1000.000000000000",
+            "voyages": 1,
+            "estimate": "1000.000000000000",
+            "interval": {
+              "lower": "900.000000000000",
+              "upper": "1100.000000000000",
+              "method": "linear sum of source-declared relative errors"
+            }
+          }
+        ],
+        "voyages": [
+          {
+            "voyageId": "customs",
+            "corridor": "lane",
+            "cargoClass": "oil",
+            "week": "2020-W53",
+            "quantity": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "customs",
+            "conversion": "definitional",
+            "mergedRecordIds": [
+              "ais",
+              "customs"
+            ]
+          }
+        ],
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 0,
+          "unmappedLane": 0,
+          "mergedDuplicates": 1,
+          "provisionalArrival": 0
+        },
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "limitations": [
+          "estimate is the deduplicated observed flow; no coverage scaling or interpolation",
+          "source priority customs > ais > satellite, then latest receipt",
+          "no entity resolution beyond declared vessel ids",
+          "arrival must be confirmed by a record received on or after arrival",
+          "a missing coverage observation has no estimate"
+        ]
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "proof-required",
+      "input": {
+        "asOf": "2021-01-02T00:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "158.987294928",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "fraction": "1"
+          }
+        ],
+        "weeks": [
+          "2020-W53"
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "proof_required"
+      },
+      "expected": {
+        "status": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "observed": {
+        "status": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "output": {
+        "model": "GF-M05",
+        "modelVersion": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "c510a343e8bf99f1a18ba183cfae787ffff148735f06542e7e7c37d55ced1cd4",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "blocked",
+        "code": "UNSUPPORTED_CAPABILITY"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    },
+    {
+      "name": "missing-required-field",
+      "input": {
+        "asOf": "2021-01-02T00:00:00Z",
+        "canonicalUnits": {
+          "oil": "barrels"
+        },
+        "conversions": [],
+        "corridors": [
+          {
+            "id": "lane",
+            "loadPorts": [
+              "load"
+            ],
+            "dischargePorts": [
+              "discharge"
+            ]
+          }
+        ],
+        "observations": [
+          {
+            "recordId": "ais",
+            "sourceId": "ais-feed",
+            "sourceType": "ais",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "500",
+            "unit": "barrels",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          },
+          {
+            "recordId": "customs",
+            "sourceId": "customs-feed",
+            "sourceType": "customs",
+            "vesselId": "vessel",
+            "loadPort": "load",
+            "dischargePort": "discharge",
+            "departedAt": "2020-12-30T00:00:00Z",
+            "arrivedAt": "2021-01-01T00:00:00Z",
+            "cargoClass": "oil",
+            "quantity": "158.987294928",
+            "unit": "m3",
+            "revisionOf": null,
+            "receivedAt": "2021-01-01T12:00:00Z",
+            "relativeError": "0.1"
+          }
+        ],
+        "coverage": [
+          {
+            "corridorId": "lane",
+            "week": "2020-W53",
+            "fraction": "1"
+          }
+        ],
+        "minCoverage": "0.8",
+        "overlapToleranceHours": 0,
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "code": "INPUT_FIELDS"
+      },
+      "observed": {
+        "code": "INPUT_FIELDS"
+      },
+      "output": {
+        "code": "INPUT_FIELDS",
+        "field": "flows"
+      },
+      "inputUnchanged": true,
+      "matches": true
+    }
+  ],
+  "mismatches": 0
+}
