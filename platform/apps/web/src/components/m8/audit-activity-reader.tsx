@@ -30,7 +30,29 @@ export function AuditActivityReader() {
 
   useEffect(() => {
     void load();
-    return () => request.current?.abort();
+    // The account or its grants can change while this tab is away (another tab, sign-in, revocation). Leaving clears
+    // what was shown; returning, or a back/forward cache restore, reads again before anything is displayed.
+    function clear() {
+      request.current?.abort();
+      request.current = null;
+      setView({ phase: "loading" });
+    }
+    function onVisibility() {
+      if (document.visibilityState === "visible") void load();
+      else clear();
+    }
+    function onRestore(event: PageTransitionEvent) {
+      if (event.persisted) void load();
+    }
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("pagehide", clear);
+    window.addEventListener("pageshow", onRestore);
+    return () => {
+      request.current?.abort();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("pagehide", clear);
+      window.removeEventListener("pageshow", onRestore);
+    };
   }, []);
 
   useEffect(() => {
@@ -90,7 +112,7 @@ export function AuditActivityReader() {
             </thead>
             <tbody>
               {view.items.map((item) => (
-                <tr key={item.id}>
+                <tr key={item.id} data-event-id={item.id}>
                   <td className="mono xs">{item.createdAt}</td>
                   <th scope="row" className="sm">{item.kind}</th>
                   <td className="sm">
