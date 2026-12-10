@@ -1,9 +1,11 @@
 """Offline container inventory (#92): digest binding, flattening and notice findings, on synthetic images only."""
+import collections
 import gzip
 import hashlib
 import io
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -463,6 +465,83 @@ class WebImage(unittest.TestCase):
                                 capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout)["components"], 8)
+
+
+DOCKER = CI.parent/"infra"/"docker"
+KIND_PREFIX = {"dpkg": "deb", "python": "py", "node": "npm"}
+
+
+def dockerfile_facts(text):
+    """What a Dockerfile puts in its runtime image, read from its instructions (comments ignored)."""
+    lines = [line.strip() for line in text.splitlines() if line.strip() and not line.strip().startswith("#")]
+    body = "\n".join(lines)
+    bases = [line.split()[1] for line in lines if line.upper().startswith("FROM ")]
+    runtime = bases[-1]
+    contents = {"dpkg"} if ("bookworm" in runtime or runtime.startswith("debian:")) else set()
+    contents |= {"python"} if re.search(r"\bpip install\b", body) else set()
+    contents |= {"node"} if re.search(r"\b(?:pnpm|npm) install\b", body) else set()
+    contents |= {"rust_binary"} if re.search(r"\bcargo build\b", body) else set()
+    contents |= {"python_runtime"} if runtime.startswith("python:") else set()
+    contents |= {"node_runtime"} if runtime.startswith("node:") else set()
+    return {"bases": bases, "digestPinnedBases": all("@sha256:" in base for base in bases), "contents": sorted(contents),
+            "copiesRustToolchain": "rust-toolchain.toml" in body}
+
+
+def fixture_summary(directory):
+    declared = json.loads((directory/"expected"/"inventory.json").read_text())
+    binding = json.loads((directory/"expected"/"image-binding.json").read_text())
+    evidence = json.loads((directory/"expected"/"license-evidence.json").read_text())
+    count = lambda values: dict(sorted(collections.Counter(values).items()))
+    return {"manifestDigest": binding["manifestDigest"], "rootfsSha256": binding["rootfsSha256"], "rootfsBytes": binding["rootfsBytes"],
+            "regularFiles": binding["regularFiles"], "excluded": len(binding["excluded"]),
+            "components": count(c["id"].split("-")[0] for c in declared["components"]),
+            "findings": count(f["reason"] for f in evidence["findings"])}
+
+
+class EvidenceMatrix(unittest.TestCase):
+    """The #92 container evidence matrix and its handoff claims stay true to the Dockerfiles and committed fixtures."""
+
+    def setUp(self):
+        self.matrix = json.loads((FIXTURE/"evidence-matrix.json").read_text())
+
+    def test_every_platform_dockerfile_has_one_row(self):
+        self.assertEqual([row["dockerfile"] for row in self.matrix["images"]],
+                         [f"platform/infra/docker/{p.name}" for p in sorted(DOCKER.glob("Dockerfile.*"))])
+
+    def test_rows_state_what_each_dockerfile_actually_builds(self):
+        for row in self.matrix["images"]:
+            with self.subTest(dockerfile=row["dockerfile"]):
+                facts = dockerfile_facts((CI.parent.parent/row["dockerfile"]).read_text())
+                self.assertEqual((row["bases"], row["digestPinnedBases"], row["contents"]),
+                                 (facts["bases"], facts["digestPinnedBases"], facts["contents"]))
+                self.assertEqual(sorted(row["covered"] + row["uncovered"]), row["contents"])
+                self.assertFalse(set(row["covered"]) & set(row["uncovered"]))
+                if "rust_binary" in row["contents"]:
+                    self.assertEqual(row["copiesRustToolchain"], facts["copiesRustToolchain"])
+                self.assertTrue(row["handoff"])
+
+    def test_covered_contents_are_components_of_the_named_fixture(self):
+        for row in self.matrix["images"]:
+            fixture = self.matrix["fixtures"][row["fixture"]]
+            for kind in row["covered"]:
+                with self.subTest(dockerfile=row["dockerfile"], kind=kind):
+                    self.assertGreater(fixture["components"].get(KIND_PREFIX[kind], 0), 0)
+
+    def test_fixture_numbers_are_the_committed_outputs(self):
+        for name, recorded in self.matrix["fixtures"].items():
+            with self.subTest(fixture=name):
+                directory = CI.parent.parent/recorded["path"]
+                self.assertEqual({k: v for k, v in recorded.items() if k != "path"}, fixture_summary(directory))
+                inventory.check(directory/"expected", inventory.render(*inventory.build(
+                    directory/"layout", REVISION, json.loads((directory/"expected"/"image-binding.json").read_text())["image"],
+                    json.loads((directory/"expected"/"image-binding.json").read_text())["dockerfile"])))
+
+    def test_owner_decisions_stay_unresolved_in_every_fixture(self):
+        for name, recorded in self.matrix["fixtures"].items():
+            declared = json.loads((CI.parent.parent/recorded["path"]/"expected"/"inventory.json").read_text())
+            self.assertEqual(recorded["findings"]["software_license_not_declared"], len(declared["components"]))
+            for component in declared["components"]:
+                self.assertEqual((component["softwareLicenseExpression"], component["rightsDecisionId"]), (None, None), name)
 
 
 if __name__ == "__main__":

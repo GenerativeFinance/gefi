@@ -109,3 +109,61 @@ These tests cover the fixture:
 - **The scanner's 32 MiB archive limit.** A full Debian-based rootfs is usually larger than this. Either that limit
   or the image itself has to change before a real image can be assessed.
 - **Owner decisions.** Licence expressions, rights decisions and release approval stay with the owner.
+
+## Evidence matrix (#92)
+
+The `evidence-matrix.json` file is checked by the `EvidenceMatrix` tests. Each image row is derived from its
+Dockerfile, and each fixture number is recomputed from the committed `expected/` outputs. If either drifts, the
+tests fail.
+
+**Container images**
+
+| Image | Runtime contents | Fixture | Covered by collector | Image-owned (owner item) |
+|---|---|---|---|---|
+| `Dockerfile.api` | Debian, Node packages (pnpm store v9, global pnpm), Node runtime | `web/` | dpkg, node | Node runtime |
+| `Dockerfile.quant` | Debian, pip distributions, CPython | `quant/` | dpkg, python | CPython runtime |
+| `Dockerfile.verifier` | Debian (`curl`, `ca-certificates`), `gefi-zk-verifier` release binary | `./` (Debian) | dpkg | Rust binary, see handoff |
+| `Dockerfile.web` | Debian, Node packages, Node runtime, `.next` build | `web/` | dpkg, node | Node runtime |
+
+All base images are tag-pinned, not digest-pinned (`digestPinnedBases: false`).
+
+**Fixtures**
+
+| Fixture | rootfs sha256 | Bytes | Files | Components | Findings beyond the licence finding |
+|---|---|---|---|---|---|
+| `./` | `3f3f4553…` | 10,240 | 9 | image, 2 deb | 1 missing notice |
+| `quant/` | `18b2ccdf…` | 20,480 | 18 | image, 1 deb, 2 py | 1 missing notice, 1 absent RECORD file |
+| `web/` | `2e1262a6…` | 40,960 | 31 | image, 1 deb, 6 npm | 1 missing notice, 2 not in lockfile, 1 absent lockfile entry |
+
+Every component in every fixture reports `software_license_not_declared`, with no licence expression and no
+rights decision.
+
+**Native verifier distribution**
+
+This row comes from PR evidence and is not checked by these tests. The verifier is assessed by #1068 with that
+revision's own rules; #656 adds the first-party licence.
+
+| | Candidate | Rights failures | Gate |
+|---|---|---|---|
+| main | `705aba9b…`, 416 files | 224 (plus 4 software licence failures) | exits 2 |
+| #656 + #1068 | `5a64e0e3…` | 224 (rights only) | exits 2 |
+
+### Handoff for the API and verifier images
+
+- **API.** Same Node and pnpm shape as `Dockerfile.web`, which the `web/` fixture covers. The workspace sources
+  copied from `packages/` and `apps/api` are first-party files in the image component; their licence is the
+  owner's #656 decision.
+- **Verifier.**
+  - The runtime stage is Debian packages, which the collector covers, plus `/usr/local/bin/gefi-zk-verifier`. A
+    release binary carries no package metadata, so the collector can only attribute it to the image component.
+  - Its crate components are the native distribution inventory (#1068). That inventory describes the pinned
+    candidate tar, not this binary: the builder stage does not copy `platform/rust-toolchain.toml` (1.91.1), so
+    `cargo` uses the floating `rust:1` toolchain (`copiesRustToolchain: false`).
+  - Joining the two needs the container binary's sha256 to equal the native candidate's binary entry. That needs
+    the image built from the same pinned toolchain and source. That Dockerfile change and the join are decisions
+    for the owner and the release path, outside these fixtures.
+- **Both.** A real inventory needs an OCI layout built at an exact revision on a host with a Docker daemon, and a
+  scanner archive limit above 32 MiB.
+- **Owner decisions.** Licence choices, the 224 native rights approvals, any container rights decisions and
+  release approval stay with the owner. Worker packaging (#1054, #1070) is out of scope here.
+
