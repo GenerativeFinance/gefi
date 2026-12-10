@@ -88,7 +88,7 @@ export default async function DataPage({searchParams}: {searchParams: Promise<Re
 <div className="st"><span className="chip">Empty catalog</span><h4>No datasets registered</h4><p>Connect data in place, or browse public reference data.</p><a className="btn s p" href="#reg">Register dataset</a></div>
 <div className="st"><span className="chip">No matches</span><h4>No datasets match “ESG”</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Clear search</span></div>
 <div className="st err"><span className="chip bad">Connection offline</span><h4>CN-11 (Meridian) unreachable</h4><p>Last success Nov 30, 09:12. Runs using DS-0115 are paused.</p></div>
-<div className="st warn"><span className="chip wa">Credential expired</span><h4>CN-07 token expired</h4><p>Ask the custodian to re-authorise. Nothing is shown from cache.</p></div>
+<div className="st warn"><span className="chip wa">Credential expired</span><h4>CN-07 token expired</h4><p>Ask the custodian to re-authorise. Nothing is shown from cache.</p><Link className="btn s" href="/data/connector-recovery">Try the synthetic recovery fixture</Link></div>
 <div className="st err"><span className="chip bad">Schema mismatch</span><h4>v3 dropped column <span className="mono">sector_code</span></h4><p>MDL-0012 needs it. Map or keep using v2.</p></div>
 <div className="st warn"><span className="chip wa">Incomplete rights</span><h4>Permitted purpose missing</h4><p>Can&apos;t be selected for any run until set.</p></div>
 <div className="st"><span className="chip wa">Pending approval</span><h4>DS-0119 awaiting custodian sign-off</h4></div>

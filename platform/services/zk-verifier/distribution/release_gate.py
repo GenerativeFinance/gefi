@@ -2,17 +2,17 @@
 import argparse
 import json
 from pathlib import Path
-from package import verify, scanner
+from package import repository_root, verify, scanner
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--contracts',type=Path,required=True)
+    parser.add_argument('--contracts',type=Path,default=None,help='candidate checkout holding the scanner; defaults to this repository')
     parser.add_argument('--out',type=Path,required=True)
     args=parser.parse_args(); out=args.out
     inventory=json.loads((out/'inventory.json').read_text())
     expected=json.loads((out/'expected-build.json').read_text())
-    verify((out/'inspection-only.tar').read_bytes(),inventory,expected,scanner(args.contracts))
+    verify((out/'inspection-only.tar').read_bytes(),inventory,expected,scanner(args.contracts or repository_root(),expected['sourceRevision']))
     assessment=json.loads((out/'owner-assessment.json').read_text())
     report=json.loads((out/'report.json').read_text())
     if assessment['candidateDigest']!=inventory['candidate']['sha256'] or assessment['sourceRevision']!=expected['sourceRevision']:

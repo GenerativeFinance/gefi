@@ -16,7 +16,7 @@ import fixed_income_declaration_reference as reference
 HERE = Path(__file__).resolve().parent
 QUANT = HERE.parent / "services/quant-engine"
 PROTOCOL = HERE / "protocols/gfm60-fixed-income-paper-stress-v1.json"
-RESULT = HERE / "results/gfm60-fixed-income-paper-stress-v1.json"
+RESULT = HERE / "results/gfm60-fixed-income-paper-stress/attempt-1.json"
 DECLARATION = QUANT / "declarations/fixed-income-arb-1.0.0.json"
 EXAMPLE = QUANT / "declarations/fixed-income-arb-1.0.0-example.json"
 REGISTRATION = "f5e0744dd366fd0b58c7f520883303355e1763b1"

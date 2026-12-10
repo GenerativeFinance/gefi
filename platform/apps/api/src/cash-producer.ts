@@ -36,7 +36,7 @@ export type CashProducer = {
   produce(input: z.infer<typeof CashInputV1>, bindings: Binding): Promise<CashProduction>;
 };
 
-export function runProducerCommand(program: string, args: string[], limitBytes: number, input?: string) {
+export function runProducerCommand(program: string, args: string[], limitBytes: number, input?: string, signal?: AbortSignal) {
   return new Promise<{ stdout: string; stderr: string; exitCode: number | null }>(resolve => {
     const child = execFile(program, args, {
       cwd: fileURLToPath(new URL(".", import.meta.url)),
@@ -44,10 +44,14 @@ export function runProducerCommand(program: string, args: string[], limitBytes: 
       timeout: 10_000,
       killSignal: "SIGKILL",
       maxBuffer: limitBytes,
-    }, (error, stdout, stderr) => resolve({
-      stdout, stderr,
-      exitCode: error ? typeof error.code === "number" ? error.code : null : 0,
-    }));
+    }, (error, stdout, stderr) => {
+      signal?.removeEventListener("abort", abort);
+      resolve({ stdout, stderr, exitCode: error ? typeof error.code === "number" ? error.code : null : 0 });
+    });
+    // Terminate the direct worker and let execFile wait for close before callers clean up its files.
+    const abort = () => { child.kill("SIGKILL"); };
+    if (signal?.aborted) abort();
+    else signal?.addEventListener("abort", abort, { once: true });
     child.stdin?.on("error", () => { /* Early exit is reported by the process callback. */ });
     child.stdin?.end(input);
   });

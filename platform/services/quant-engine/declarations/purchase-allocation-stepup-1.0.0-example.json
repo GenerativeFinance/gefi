@@ -1,0 +1,159 @@
+{
+  "input": {
+    "allocation": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "valuationDate": "2026-01-01",
+      "amortizationStartDate": "2026-01-01",
+      "horizonMonths": 3,
+      "measurementPolicy": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference",
+      "cashConsiderationMinor": "100",
+      "stockFairValueMinor": "50",
+      "contingentFairValueMinor": "20",
+      "noncontrollingFairValueMinor": "0",
+      "previousInterestFairValueMinor": "0",
+      "transactionExpenseMinor": "5",
+      "deferredTaxLiabilityMinor": "10",
+      "assets": [
+        {
+          "id": "technology",
+          "fairValueMinor": "100",
+          "taxBaseMinor": "0",
+          "amortizationPolicy": "straight_line_month_end",
+          "usefulLifeMonths": 3
+        }
+      ],
+      "liabilities": [
+        {
+          "id": "debt",
+          "fairValueMinor": "20"
+        }
+      ]
+    },
+    "bookAssets": [
+      {
+        "id": "technology",
+        "bookValueMinor": "60",
+        "remainingLifeMonths": 3,
+        "amortizationPolicy": "straight_line_month_end"
+      }
+    ],
+    "bookLiabilities": [
+      {
+        "id": "debt",
+        "bookValueMinor": "15"
+      }
+    ],
+    "bookDeferredTaxLiabilityMinor": "5",
+    "bookEquityMinor": "40",
+    "comparisonPolicy": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+  },
+  "output": {
+    "model": "GF-M28",
+    "modelVersion": "purchase-allocation-stepup-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "purchaseAllocation": {
+      "model": "GF-M28",
+      "modelVersion": "purchase-allocation-1.0.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "currency": "USD",
+      "minorDigits": 2,
+      "considerationMinor": "170",
+      "measurementTotalMinor": "170",
+      "netIdentifiableAssetsMinor": "70",
+      "signedResidualMinor": "100",
+      "goodwillMinor": "100",
+      "bargainAmountRequiringReviewMinor": "0",
+      "allocationResidualMinor": "0",
+      "assets": [
+        {
+          "id": "technology",
+          "fairValueMinor": "100",
+          "schedule": [
+            {
+              "date": "2026-01-31",
+              "chargeMinor": "33",
+              "closingBookMinor": "67"
+            },
+            {
+              "date": "2026-02-28",
+              "chargeMinor": "34",
+              "closingBookMinor": "33"
+            },
+            {
+              "date": "2026-03-31",
+              "chargeMinor": "33",
+              "closingBookMinor": "0"
+            }
+          ],
+          "amortizationResidualMinor": "0"
+        }
+      ],
+      "amortizationByMonthMinor": [
+        "33",
+        "34",
+        "33"
+      ],
+      "transactionExpenseExcludedFromConsiderationMinor": "5",
+      "unresolvedValuationIds": [],
+      "computationStatus": "computed_provisional",
+      "journalStatus": "not_generated_requires_reviewed_policy_and_carrying_values"
+    },
+    "unresolvedBookIds": [],
+    "taxTreatment": "pre_tax_incremental_charges_no_tax_shield_inferred",
+    "computationStatus": "computed_provisional",
+    "bookNetIdentifiableMinor": "40",
+    "fairValueNetAdjustmentMinor": "30",
+    "goodwillBridgeResidualMinor": "0",
+    "months": [
+      {
+        "date": "2026-01-31",
+        "fairValueChargeMinor": "33",
+        "standaloneBookChargeMinor": "20",
+        "incrementalChargeMinor": "13",
+        "cumulativeIncrementalChargeMinor": "13"
+      },
+      {
+        "date": "2026-02-28",
+        "fairValueChargeMinor": "34",
+        "standaloneBookChargeMinor": "20",
+        "incrementalChargeMinor": "14",
+        "cumulativeIncrementalChargeMinor": "27"
+      },
+      {
+        "date": "2026-03-31",
+        "fairValueChargeMinor": "33",
+        "standaloneBookChargeMinor": "20",
+        "incrementalChargeMinor": "13",
+        "cumulativeIncrementalChargeMinor": "40"
+      }
+    ],
+    "assetBookSchedules": [
+      {
+        "id": "technology",
+        "schedule": [
+          {
+            "date": "2026-01-31",
+            "chargeMinor": "20",
+            "closingBookMinor": "40"
+          },
+          {
+            "date": "2026-02-28",
+            "chargeMinor": "20",
+            "closingBookMinor": "20"
+          },
+          {
+            "date": "2026-03-31",
+            "chargeMinor": "20",
+            "closingBookMinor": "0"
+          }
+        ]
+      }
+    ],
+    "chargeBridgeResidualMinor": "0"
+  }
+}
