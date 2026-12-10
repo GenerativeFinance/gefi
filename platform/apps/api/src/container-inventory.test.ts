@@ -57,6 +57,8 @@ it.each([["Debian fixture", expected, 3], ["quant (Python) fixture", quant, 4], 
   expect(scan.files).toEqual(inventory.files.map(({ path, sha256, bytes }: PackageScan["files"][number]) => ({ path, sha256, bytes })));
   const decision = await assess(inventory, scan);
   expect(decision.status).toBe("blocked");
+  // the receipt names the exact candidate the inventory declared, from the scanned bytes
+  expect(decision).toMatchObject({ inventoryId: inventory.id, candidateDigest: inventory.candidate.sha256, sourceRevision: inventory.sourceRevision });
   const ids = inventory.components.map(({ id }: { id: string }) => id);
   expect(reasons((decision as { failures: { componentId: string; reason: string }[] }).failures)).toEqual(
     ids.flatMap((id: string) => [`${id}:exact_component_rights_unresolved_or_prohibited`, `${id}:software_license_unresolved`]).sort());
