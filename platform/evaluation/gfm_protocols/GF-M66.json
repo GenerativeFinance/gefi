@@ -1,0 +1,396 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-09",
+  "registeredBy": "Session 04 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic L2 replay and causal features with a pre-declared forecast coefficient and supplied Hawkes parameters: the experiment fits nothing, so there is no training or validation data. Labels are produced by the engine and measured for separation from features, not used to choose anything here."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed L2 messages on a synthetic venue; no licensed feed, venue, customer or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded: zero mismatches against an independent recomputation from the inputs (sequence-policy book replay and its diagnostics; sample status, cutoff and exact book features; labels, forecasts and mean squared errors; Hawkes log-likelihood, Poisson comparison and intensities), zero causal-window violations, zero price-scale, size-scale, time-shift and duplicate-insertion invariance violations, zero controlled-refusal and re-execution mismatches and the study's registered reference-check count. Error levels and status counts are descriptive. Predictive loss, calibration and signal decay on market data, throughput and resource use, and queue or fill-model uncertainty have no permitted data or are measured elsewhere, and are registered unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M66",
+  "issue": 178,
+  "modelDefinitionId": "model-hft-signal-research-engine",
+  "engine": "gefi_quant.hft_signal",
+  "scopeNote": "Registers only the frozen hft-signal-2026-12-04 reference study and its l2-replay-imbalance-hawkes-1.0.0 producer. The l2-replay-exact-clock adapter (#725), the #815 seeded benchmark, the #925 performance reader and the #930 benchmark profile are neither read nor extended; no wall-clock, throughput or latency value is measured.",
+  "population": {
+    "study": "hft-signal-2026-12-04",
+    "inputSha256": "e18267b3869bd2433bab4ba540b5901c14390952e91d98055ad66a460c881e2c",
+    "caseIds": [
+      "causal-features-and-labels",
+      "duplicate-dropped",
+      "gap-then-out-of-order",
+      "snapshot-recovery",
+      "crossed-book-suppressed"
+    ],
+    "perturbationGrid": {
+      "base": "causal-features-and-labels",
+      "dense": {
+        "observationDelaysNs": [
+          0,
+          25,
+          50,
+          100,
+          150,
+          250,
+          300
+        ],
+        "sampleTimesNs": [
+          100,
+          150,
+          200,
+          250,
+          300,
+          350,
+          400
+        ],
+        "note": "one execution on base; delay 300 puts every sample before 400 ahead of the first message, and some cutoffs fall before time 0"
+      },
+      "deepSnapshot": {
+        "bids": [
+          {
+            "price": "99",
+            "size": 10
+          },
+          {
+            "price": "98",
+            "size": 20
+          },
+          {
+            "price": "97",
+            "size": 5
+          }
+        ],
+        "asks": [
+          {
+            "price": "101",
+            "size": 10
+          },
+          {
+            "price": "102",
+            "size": 15
+          },
+          {
+            "price": "103",
+            "size": 40
+          }
+        ],
+        "depthLevels": [
+          1,
+          2,
+          3,
+          5
+        ],
+        "note": "replaces the seq-1 snapshot of base, with the dense delays and samples"
+      },
+      "arrivalMutations": [
+        {
+          "id": "duplicate-every-message",
+          "mutation": "every message repeated immediately after itself"
+        },
+        {
+          "id": "drop-seq-3",
+          "mutation": "seq 3 removed: a gap from seq 4"
+        },
+        {
+          "id": "swap-seq-3-and-4",
+          "mutation": "seq 4 arrives before seq 3: seq 3 is out of order"
+        },
+        {
+          "id": "late-recovery-snapshot",
+          "mutation": "drop-seq-3 plus a snapshot seq 10 at 330 with bid 100x30 and ask 102x10"
+        },
+        {
+          "id": "duplicate-snapshot",
+          "mutation": "the seq-1 snapshot repeated at the end of the stream"
+        }
+      ],
+      "priceScales": [
+        "0.5",
+        "2",
+        "10"
+      ],
+      "sizeScales": [
+        3,
+        1000
+      ],
+      "timeShifts": [
+        1000,
+        1000000000
+      ],
+      "hawkes": {
+        "appendedTrades": [
+          320,
+          335,
+          400,
+          410,
+          900
+        ],
+        "windowStartNs": 0,
+        "windowEndNs": 1000,
+        "timeUnitNs": 100,
+        "sampleTimesNs": [
+          250,
+          330,
+          400,
+          500
+        ],
+        "parameters": [
+          {
+            "mu": "0.5",
+            "alpha": "0.8",
+            "beta": "1.2"
+          },
+          {
+            "mu": "2",
+            "alpha": "0",
+            "beta": "1"
+          },
+          {
+            "mu": "0.1",
+            "alpha": "1.5",
+            "beta": "1"
+          },
+          {
+            "mu": "1",
+            "alpha": "0.3",
+            "beta": "0.05"
+          }
+        ],
+        "note": "trades appended to base with seq 6 onwards; the third set is non-stationary and the fourth decays slowly"
+      },
+      "refusals": [
+        {
+          "id": "empty-messages",
+          "mutation": "messages []",
+          "expectedErrorCode": "MESSAGE_LIMIT"
+        },
+        {
+          "id": "unknown-book-side",
+          "mutation": "seq-2 side mid",
+          "expectedErrorCode": "BOOK_SIDE"
+        },
+        {
+          "id": "zero-level-price",
+          "mutation": "seq-2 price 0",
+          "expectedErrorCode": "PRICE_DOMAIN"
+        },
+        {
+          "id": "duplicate-snapshot-price",
+          "mutation": "snapshot bids 99 twice",
+          "expectedErrorCode": "SNAPSHOT_LEVELS"
+        },
+        {
+          "id": "unknown-message-type",
+          "mutation": "seq-5 type cancel",
+          "expectedErrorCode": "MESSAGE_TYPE"
+        },
+        {
+          "id": "repeated-sample-time",
+          "mutation": "sampleTimesNs [250, 250]",
+          "expectedErrorCode": "SAMPLE_ORDER"
+        },
+        {
+          "id": "too-many-delays",
+          "mutation": "observationDelaysNs seventeen zeros",
+          "expectedErrorCode": "DELAY_LIMIT"
+        },
+        {
+          "id": "no-sample-times",
+          "mutation": "sampleTimesNs []",
+          "expectedErrorCode": "SAMPLE_LIMIT"
+        },
+        {
+          "id": "zero-depth",
+          "mutation": "depthLevels 0",
+          "expectedErrorCode": "INVALID_INTEGER"
+        },
+        {
+          "id": "exponent-coefficient",
+          "mutation": "forecastCoefficient 1e3",
+          "expectedErrorCode": "INVALID_DECIMAL"
+        },
+        {
+          "id": "negative-hawkes-alpha",
+          "mutation": "hawkes mu 1, alpha -0.5, beta 1 over [0, 1000] unit 100",
+          "expectedErrorCode": "HAWKES_DOMAIN"
+        },
+        {
+          "id": "empty-hawkes-window",
+          "mutation": "hawkes mu 1, alpha 0.5, beta 1 with windowStartNs = windowEndNs = 500",
+          "expectedErrorCode": "HAWKES_DOMAIN"
+        },
+        {
+          "id": "extra-field",
+          "mutation": "top-level field latencyBudgetNs",
+          "expectedErrorCode": "INPUT_FIELDS"
+        },
+        {
+          "id": "unknown-assurance",
+          "mutation": "requestedAssurance best_effort",
+          "expectedErrorCode": "ASSURANCE_POLICY"
+        },
+        {
+          "id": "proof-required",
+          "mutation": "requestedAssurance proof_required",
+          "expectedErrorCode": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "appliesTo": "executions: the five reference cases; dense on base; deepSnapshot at each depthLevels value; each arrival mutation of base with the dense delays and samples; each priceScales value (every price and forecastCoefficient multiplied), each sizeScales value (every size multiplied) and each timeShifts value (every message timestamp and sample time added) on the dense execution; each Hawkes parameter set on base with the appended trades; each refusal applied alone to base. proof-required must return computationStatus blocked with code UNSUPPORTED_CAPABILITY; every other refusal must raise its code."
+    }
+  },
+  "baseline": {
+    "kind": "independent recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m66.py from the declared conventions of l2-replay-imbalance-hawkes-1.0.0: messages applied in arrival order, skipping those timestamped after the cutoff; a repeated seq is a dropped duplicate; a seq below the next expected is dropped and makes the book unreliable; a seq above it is a gap of (seq - expected) missing messages and makes it unreliable; a snapshot replaces the book and restores reliability; the book is unreliable until the first snapshot; level size 0 deletes the level; crossed when best bid >= best ask. Sample status in priority no_observation_before_delay (cutoff < 0), unreliable_book_awaiting_snapshot, crossed_book_suppressed, one_sided_book, emitted. Features over the top depthLevels per side: imbalance (bid size - ask size) / (bid size + ask size), mid, spread, microprice from top-of-book sizes, all exact rationals. Label: mid at sample + horizon minus the observation mid, only when that book is reliable, uncrossed and two-sided; forecast = coefficient x imbalance; MSE and zero-forecast MSE over labelled samples. Hawkes: times (t - start) / unit of trades in [start, end], log-likelihood sum log(mu + alpha sum_{j<i} exp(-beta (t_i - t_j))) minus mu T + alpha / beta sum (1 - exp(-beta (T - t_i))) by direct double sum, Poisson MLE n / T and its log-likelihood, intensity mu + alpha sum_{s<t} exp(-beta (t - s)); the reference study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 19,
+      "description": "Every hand-derived check of the frozen hft-signal-2026-12-04 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "replay-diagnostic-mismatch-count",
+      "metricId": "replay-diagnostic-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per execution: applied, duplicates, outOfOrder, gaps, missingMessages, snapshots, finalBookReliable, finalBookCrossed or messagesReceived differing from the independent replay"
+    },
+    {
+      "id": "feature-mismatch-count",
+      "metricId": "feature-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per sample row: status or observationCutoffNs differing from the independent replay, or for emitted rows bestBid, bestAsk, mid, spread, imbalance or microprice not exactly equal to the recomputed rational, or a value not the float of its exact"
+    },
+    {
+      "id": "label-mismatch-count",
+      "metricId": "label-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per emitted row: label presence, horizonNs, midChange or forecast differing exactly from the recomputation; per delay: emittedCount, labelledCount, meanSquaredError or zeroForecastMeanSquaredError differing exactly"
+    },
+    {
+      "id": "causal-window-mismatch-count",
+      "metricId": "causal-window-mismatch-count",
+      "unit": "rows",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Emitted rows whose status or any feature changes when every message timestamped after that row's cutoff is removed from the input"
+    },
+    {
+      "id": "hawkes-mismatch-count",
+      "metricId": "hawkes-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per Hawkes execution: eventCount, timeUnitNs, stationary or parameterSource differing, or branchingRatio, logLikelihood, poissonMleRate, poissonLogLikelihood or any sample intensity differing from the direct double-sum recomputation by more than 1e-9 x max(1, |expected|), or intensity sample times not the samples inside the window"
+    },
+    {
+      "id": "invariance-mismatch-count",
+      "metricId": "invariance-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per scaled, shifted or duplicated execution against the dense execution: status changed; imbalance changed; bestBid, bestAsk, mid, spread, microprice, midChange or forecast not k times (price scale) or changed (size scale, time shift, duplicates); MSE not k^2 times (price scale) or changed; cutoffs not shifted by the time shift. Under a time shift, a row whose unshifted cutoff is negative must move from no_observation_before_delay to unreliable_book_awaiting_snapshot (its shifted cutoff precedes every message) and carries no features; any other status change counts"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusals not returning their registered error code (blocked with UNSUPPORTED_CAPABILITY for proof-required)"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "dense-emitted-rows",
+      "unit": "rows",
+      "method": "rows with status emitted over the dense execution"
+    },
+    {
+      "metricId": "arrival-mutation-unreliable-rows",
+      "unit": "rows",
+      "method": "rows with status unreliable_book_awaiting_snapshot over the arrival-mutation executions"
+    },
+    {
+      "metricId": "reference-mse-delay-100",
+      "unit": "currency squared",
+      "method": "meanSquaredError at delay 100 of causal-features-and-labels"
+    },
+    {
+      "metricId": "hawkes-minus-poisson-log-likelihood",
+      "unit": "nats",
+      "method": "logLikelihood minus poissonLogLikelihood for the first Hawkes parameter set"
+    },
+    {
+      "metricId": "market-predictive-loss",
+      "unit": "currency squared",
+      "availability": "unavailable: no permitted historical L2 feed exists (#85); losses here are over hand-built synthetic books with a pre-declared coefficient"
+    },
+    {
+      "metricId": "market-signal-calibration",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted feed and no fitted forecast; calibration needs out-of-sample market labels"
+    },
+    {
+      "metricId": "market-signal-decay-by-latency",
+      "unit": "currency squared",
+      "availability": "unavailable: decay across declared delays is measured only on synthetic books; no permitted feed or measured latency"
+    },
+    {
+      "metricId": "throughput-and-resource-use",
+      "unit": "events per second",
+      "availability": "unavailable: not measured by this experiment; the #815 seeded benchmark and #930 profile time one workload on one host, which is not a latency capability"
+    },
+    {
+      "metricId": "queue-and-fill-model-uncertainty",
+      "unit": "ratio",
+      "availability": "unavailable: the producer replays price levels only; no order-level queue position or fill model exists"
+    }
+  ],
+  "amendments": [
+    {
+      "date": "2026-12-09",
+      "commitBefore": "d78f1993",
+      "change": "invariance-mismatch-count: the expected status of rows whose unshifted cutoff is negative under a time shift stated explicitly",
+      "reason": "Writing the measure showed that the dense grid has cutoffs before time 0 (sample 100 at delays 150, 250 and 300, among others). After adding a positive time shift those cutoffs are non-negative but precede the first message, so the registered status rule itself gives unreliable_book_awaiting_snapshot, not no_observation_before_delay; as first written the criterion would have counted the declared rule as a violation. No model output had been produced or compared.",
+      "metricsComputedBeforeAmendment": "none"
+    },
+    {
+      "date": "2026-12-09",
+      "commitBefore": "3c2c7985",
+      "change": "descriptiveMetrics throughput-and-resource-use availability text reworded to the admission's 'unavailable: ' form",
+      "reason": "The admission rejects availability text not starting 'unavailable: '; the earlier wording began 'unavailable here:'. Wording only: the metric stays unavailable and no criterion, threshold, grid or population changed.",
+      "metricsComputedBeforeAmendment": "all: every criterion passed (reference checks 19/19, every mismatch count 0); this amendment cannot change any value"
+    }
+  ]
+}
