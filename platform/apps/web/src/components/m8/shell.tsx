@@ -119,7 +119,7 @@ export function Shell({
             {serviceScope ? "Service actions · current API authorization required" : "Session-only demo · changes are not saved"}
         </span>
       </div>
-      <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected."} <Link href="/integration-review">Integration status</Link> · <Link href="/">Leave the demo for the public site</Link></p>
+      <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : <>Demo workspace · page navigation and search work locally. <span id="prototype-unavailable-note">Dimmed module controls are prototype-only and not connected.</span></>} <Link href="/integration-review">Integration status</Link> · <Link href="/">Leave the demo for the public site</Link></p>
       </div>
       <div className="scope-mobile">
         <details>
@@ -136,7 +136,7 @@ export function Shell({
               {serviceScope ? "Service actions · current API authorization required" : "Session-only demo · changes are not saved"}
             </span>
           </div>
-          <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : "Demo workspace · page navigation and search work locally. Module controls marked unavailable are not connected."} <Link href="/integration-review">Integration status</Link></p>
+          <p className="prototype-boundary xs mu">{serviceScope ? "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access." : <>Demo workspace · page navigation and search work locally. Dimmed module controls are prototype-only and not connected.</>} <Link href="/integration-review">Integration status</Link></p>
         </details>
         <p className="prototype-boundary xs mu"><Link href="/">Leave the demo for the public site</Link></p>
       </div>
