@@ -37,7 +37,6 @@ COMMANDS = {
     "financial": {"eng28-handoff-regenerate"},
     "containers": {"container-applicability"},
 }
-GENERIC_REASON = "The job and every required check must pass on the checked-out candidate."
 
 
 def required_lanes(tier):
@@ -85,18 +84,82 @@ def containers_decision(report):
     return smoked and reason.startswith("affected:"), reason if smoked else f"{reason}; container-smoke missing or failed"
 
 
+# Check reasons (run.ABSENT_REASONS) that mean the evidence was never produced; any other failed check ran and failed.
+ABSENT_PREFIXES = ("not_run", "not_run_after:", "preflight_failed:", "tool_missing")
+FAILURE_REASONS_SHOWN = 10
+
+
+def classify(lane, report, result, revision, source):
+    """Why a lane did not pass (#967): one of job_failed, report_missing, report_stale, check_failed:<name>,
+    evidence_absent:<name> or counts_invalid:<name>. Diagnostic only; assess() decides pass or fail as before."""
+    if not isinstance(report, dict) or report.get("lane") != lane or not isinstance(report.get("checks"), list):
+        return "job_failed" if result != "success" else "report_missing"
+    if report.get("revision") != revision or report.get("source_sha256") != source or report.get("dirty") is not False:
+        return "report_stale"
+    seen = {}
+    for check in report["checks"]:
+        if not isinstance(check, dict) or not isinstance(check.get("name"), str):
+            return "report_missing"
+        name = check["name"]
+        if check.get("status") != "passed":
+            reason = str(check.get("reason") or "")
+            if reason.startswith(ABSENT_PREFIXES) or check.get("status") == "blocked":
+                return f"evidence_absent:{name}"
+            if reason == "counts_invalid":
+                return f"counts_invalid:{name}"
+            return f"check_failed:{name}"
+        if "exit_code" in check and check["exit_code"] != 0:
+            return f"check_failed:{name}"
+        if check.get("counts") is not None and not valid_counts(check["counts"]):
+            return f"counts_invalid:{name}"
+        seen[name] = check.get("counts")
+    for name in sorted(MEASURED[lane] | COMMANDS.get(lane, set())):
+        if name not in seen:
+            return f"evidence_absent:{name}"
+        if name in MEASURED[lane] and seen[name] is None:
+            return f"counts_invalid:{name}"
+    if lane == "containers":
+        decided, _ = containers_decision(report)
+        if not decided:
+            by_name = {check["name"]: check for check in report["checks"]}
+            smoke = by_name.get("container-smoke")
+            decision = by_name.get("container-applicability", {})
+            if decision.get("affected") is True and smoke is None:
+                return "evidence_absent:container-smoke"
+            return "evidence_absent:container-applicability"
+    return "job_failed" if result != "success" else "report_missing"
+
+
 def assess(reports, jobs, revision, source, tier="pr"):
     checks = []
     for lane in required_lanes(tier):
         job = jobs.get(lane)
-        okay = isinstance(job, dict) and job.get("result") == "success" and report_passed(reports.get(lane), lane, revision, source)
-        reason = GENERIC_REASON
+        result = job.get("result") if isinstance(job, dict) else "missing"
+        report = reports.get(lane)
+        okay = result == "success" and report_passed(report, lane, revision, source)
+        detail = None
         if lane == "containers":
-            decided, detail = containers_decision(reports.get(lane))
+            decided, detail = containers_decision(report)
             okay = okay and decided
-            result = job.get("result") if isinstance(job, dict) else "missing"
-            reason = detail if okay else f"job {result}; {detail}"
-        checks.append({"name": lane, "status": "passed" if okay else "failed", "counts": None, "reason": reason})
+        entry = {"name": lane, "status": "passed" if okay else "failed", "counts": None, "job_result": result}
+        if okay:
+            entry["reason"] = detail if lane == "containers" else "passed"
+        else:
+            entry["reason"] = classify(lane, report, result, revision, source)
+            reported = report.get("checks") if isinstance(report, dict) and isinstance(report.get("checks"), list) else []
+            reasons = list(dict.fromkeys(str(c.get("reason")) for c in reported
+                                         if isinstance(c, dict) and c.get("status") != "passed" and c.get("reason")))
+            if reasons:
+                entry["failure_reasons"] = reasons[:FAILURE_REASONS_SHOWN]
+            if detail:
+                entry["detail"] = detail
+            first = report.get("first_failure") if isinstance(report, dict) else None
+            if isinstance(first, dict) and entry["reason"] not in ("report_stale", "report_missing", "job_failed"):
+                entry["first_failure"] = first
+            else:
+                entry["first_failure"] = {"lane": lane, "check": None, "message": f"{entry['reason']} (job {result})",
+                                          "source_sha": revision, "source_sha256": source}
+        checks.append(entry)
     return checks
 
 
@@ -134,12 +197,16 @@ def main():
         checks.append({"name": "research-contribution-evidence", "status": "passed" if bound else "failed", "counts": None})
     checks.append({"name": "aggregate-checkout", "status": "passed" if candidate["revision"] == revision and not candidate["dirty"] else "failed", "counts": None})
     code = write_report("required", checks)
+    first = next((check["first_failure"] for check in checks if check["status"] != "passed" and check.get("first_failure")), None)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a") as stream:
             stream.write("## Canonical platform CI\n\n")
+            if first:
+                where = f' at {first["file"]}:{first["line"]}' if first.get("file") else ""
+                stream.write(f'**First failure:** {first.get("lane")} / {first.get("check")}{where}: {first.get("message")}\n\n')
             for check in checks:
-                detail = f' ({check["reason"]})' if check.get("reason") not in (None, GENERIC_REASON) else ""
+                detail = f' ({check["reason"]})' if check.get("reason") not in (None, "passed") else ""
                 stream.write(f'- {check["name"]}: {check["status"]}{detail}\n')
             stream.write("\nRelease blockers are recorded in platform/ci/gates.json; PR checks do not certify production proof readiness.\n")
     return code

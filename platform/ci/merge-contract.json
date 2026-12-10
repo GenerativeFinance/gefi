@@ -1,0 +1,472 @@
+{
+  "description": "#966 scope 1: the merge decision for every workflow job, and the trigger paths it was decided for. main_protection.py check fails on an unclassified workflow or job and on paths drift. 'gated_by_required' is what Platform / Required enforces today; a 'blocking' decision not yet gated is proposed and becomes a Required lane in #966 scope 4-5.",
+  "decisions": {
+    "required_check": "produces the required status check",
+    "required_lane": "a lane Platform / Required counts",
+    "blocking": "should block merge when applicable (proposed)",
+    "informational": "listed, never gates",
+    "dispatch_only": "runs only on a manual dispatch or schedule tier",
+    "never": "never part of the merge contract",
+    "not_merge_check": "not a merge check"
+  },
+  "workflows": {
+    "admitted-native-artifact.yml": {
+      "triggers": [
+        "pull_request",
+        "workflow_call",
+        "workflow_dispatch"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/services/zk-verifier/**",
+          ".github/workflows/admitted-native-artifact.yml"
+        ]
+      },
+      "jobs": {
+        "postgres-normal-native": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Native workflow: informational on PRs, in Required for genuine/release tiers."
+        }
+      }
+    },
+    "codeql.yml": {
+      "triggers": [
+        "pull_request",
+        "push",
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "paths": {},
+      "jobs": {
+        "analyze": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Code scanning; reported in Security, not part of the merge contract."
+        }
+      }
+    },
+    "dependency-security.yml": {
+      "triggers": [
+        "pull_request",
+        "push",
+        "workflow_dispatch"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/**",
+          "infrastructure/cloudflare/**/package.json",
+          "infrastructure/cloudflare/pnpm-lock.yaml",
+          "infrastructure/cloudflare/pnpm-workspace.yaml",
+          "playground/**/package.json",
+          "playground/pnpm-lock.yaml",
+          "playground/pnpm-workspace.yaml",
+          "legacy/package*.json",
+          "legacy/compat/**",
+          "legacy/.npmrc",
+          "package*.json",
+          "Gemfile*",
+          ".ruby-version",
+          ".github/workflows/dependency-security.yml"
+        ],
+        "push": [
+          "platform/**",
+          "infrastructure/cloudflare/**/package.json",
+          "infrastructure/cloudflare/pnpm-lock.yaml",
+          "infrastructure/cloudflare/pnpm-workspace.yaml",
+          "playground/**/package.json",
+          "playground/pnpm-lock.yaml",
+          "playground/pnpm-workspace.yaml",
+          "legacy/package*.json",
+          "legacy/compat/**",
+          "legacy/.npmrc",
+          "package*.json",
+          "Gemfile*",
+          ".ruby-version",
+          ".github/workflows/dependency-security.yml"
+        ]
+      },
+      "jobs": {
+        "pnpm": {
+          "decision": "blocking",
+          "gated_by_required": false,
+          "reason": "Audit platform/cloudflare/playground: proposed blocking per root (#966)."
+        },
+        "npm-root": {
+          "decision": "blocking",
+          "gated_by_required": false,
+          "reason": "Audit root tooling: proposed blocking (#966)."
+        },
+        "archived-inventory": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Archived advisories are reported, warn-only by design."
+        },
+        "ruby": {
+          "decision": "blocking",
+          "gated_by_required": false,
+          "reason": "Audit and build marketing site: proposed blocking (#966)."
+        }
+      }
+    },
+    "deploy-cloudflare.yml": {
+      "triggers": [
+        "pull_request",
+        "push",
+        "workflow_dispatch"
+      ],
+      "paths": {
+        "pull_request": [
+          "infrastructure/cloudflare/**",
+          ".github/workflows/deploy-cloudflare.yml"
+        ],
+        "push": [
+          "infrastructure/cloudflare/**",
+          ".github/workflows/deploy-cloudflare.yml"
+        ]
+      },
+      "jobs": {
+        "verify": {
+          "decision": "blocking",
+          "gated_by_required": false,
+          "reason": "Cloudflare typecheck, tests and dry-run build: proposed blocking (#966)."
+        },
+        "deploy": {
+          "decision": "never",
+          "gated_by_required": false,
+          "reason": "Dispatch-only deploy; never part of the merge contract."
+        }
+      }
+    },
+    "durable-native-job.yml": {
+      "triggers": [
+        "pull_request",
+        "workflow_call",
+        "workflow_dispatch"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/services/zk-verifier/**",
+          "platform/services/secure-aggregation/isolated-transport/**",
+          "platform/packages/db/tests/*.integration.ts",
+          "platform/scripts/test-native-observations.sh",
+          "platform/scripts/test-transport-coordinator.sh",
+          "platform/scripts/test-transport-netns.sh",
+          "platform/ci/bounded_checks.py",
+          ".github/workflows/durable-native-job.yml"
+        ]
+      },
+      "jobs": {
+        "composed-worker": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Native workflow: informational on PRs, in Required for genuine/release tiers."
+        }
+      }
+    },
+    "hft-benchmark.yml": {
+      "triggers": [
+        "workflow_dispatch"
+      ],
+      "paths": {},
+      "jobs": {
+        "benchmark": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Manual opt-in benchmark profile."
+        }
+      }
+    },
+    "native-resource-limits.yml": {
+      "triggers": [
+        "pull_request",
+        "workflow_call",
+        "workflow_dispatch"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/services/zk-verifier/**",
+          "platform/packages/service-contracts/**",
+          "platform/contracts/v2/**",
+          ".github/workflows/native-resource-limits.yml"
+        ]
+      },
+      "jobs": {
+        "linux-enforcement": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Native workflow: informational on PRs, in Required for genuine/release tiers."
+        }
+      }
+    },
+    "native-service-distribution.yml": {
+      "triggers": [
+        "pull_request",
+        "workflow_call",
+        "workflow_dispatch"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/services/zk-verifier/**",
+          "platform/packages/service-contracts/**",
+          ".github/workflows/native-service-distribution.yml"
+        ]
+      },
+      "jobs": {
+        "exact-normal-package": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Native workflow: informational on PRs, in Required for release tier."
+        }
+      }
+    },
+    "pages-build.yml": {
+      "triggers": [
+        "pull_request"
+      ],
+      "paths": {},
+      "jobs": {
+        "build": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Untrusted Pages preview build; publication is pages-publish via workflow_run."
+        }
+      }
+    },
+    "pages-fork-cleanup.yml": {
+      "triggers": [
+        "pull_request_target"
+      ],
+      "paths": {},
+      "jobs": {
+        "cleanup": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Fork preview cleanup on pull_request_target close (#964)."
+        }
+      }
+    },
+    "pages-publish.yml": {
+      "triggers": [
+        "workflow_run"
+      ],
+      "paths": {},
+      "jobs": {
+        "select": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Trusted Pages publication after pages-build (workflow_run)."
+        },
+        "publish": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Trusted Pages publication after pages-build (workflow_run)."
+        }
+      }
+    },
+    "pages-verify.yml": {
+      "triggers": [
+        "check_run",
+        "schedule"
+      ],
+      "paths": {},
+      "jobs": {
+        "verify": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Posts the Cloudflare Pages / fork preview status when Cloudflare completes a pages-fork-pr-* check run (#965); outside the ruleset."
+        },
+        "sweep": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Hourly sweeper that errors expired or superseded fork preview statuses (#965); outside the ruleset."
+        }
+      }
+    },
+    "platform-ci.yml": {
+      "triggers": [
+        "pull_request",
+        "push",
+        "schedule",
+        "workflow_dispatch"
+      ],
+      "paths": {},
+      "jobs": {
+        "typescript": {
+          "decision": "required_lane",
+          "gated_by_required": true,
+          "reason": "Base lane counted by Platform / Required on every PR."
+        },
+        "python": {
+          "decision": "required_lane",
+          "gated_by_required": true,
+          "reason": "Base lane counted by Platform / Required on every PR."
+        },
+        "rust": {
+          "decision": "required_lane",
+          "gated_by_required": true,
+          "reason": "Base lane counted by Platform / Required on every PR."
+        },
+        "contracts": {
+          "decision": "required_lane",
+          "gated_by_required": true,
+          "reason": "Base lane counted by Platform / Required on every PR."
+        },
+        "containers": {
+          "decision": "required_lane",
+          "gated_by_required": true,
+          "reason": "pr-tier lane counted by Platform / Required; runs the Docker smoke only when a changed path reaches a Docker context (#963)."
+        },
+        "native_resources": {
+          "decision": "dispatch_only",
+          "gated_by_required": false,
+          "reason": "genuine/release-tier dispatch of a native workflow."
+        },
+        "native_artifact": {
+          "decision": "dispatch_only",
+          "gated_by_required": false,
+          "reason": "genuine/release-tier dispatch of a native workflow."
+        },
+        "native_job": {
+          "decision": "dispatch_only",
+          "gated_by_required": false,
+          "reason": "genuine/release-tier dispatch of a native workflow."
+        },
+        "native_distribution": {
+          "decision": "dispatch_only",
+          "gated_by_required": false,
+          "reason": "release-tier dispatch of a native workflow."
+        },
+        "required": {
+          "decision": "required_check",
+          "gated_by_required": true,
+          "reason": "Produces Platform / Required, the only check ruleset 28897078 requires."
+        },
+        "research": {
+          "decision": "dispatch_only",
+          "gated_by_required": false,
+          "reason": "Scheduled or research-tier dispatch; counted by Required only in that tier."
+        },
+        "release": {
+          "decision": "dispatch_only",
+          "gated_by_required": false,
+          "reason": "release-tier exact artifact gate (#93)."
+        },
+        "release_drill": {
+          "decision": "dispatch_only",
+          "gated_by_required": false,
+          "reason": "recovery/release-tier recovery drill (#93)."
+        },
+        "financial": {
+          "decision": "required_lane",
+          "gated_by_required": true,
+          "reason": "pr-tier lane counted by Platform / Required on every PR and main push."
+        },
+        "genuine": {
+          "decision": "dispatch_only",
+          "gated_by_required": false,
+          "reason": "genuine/release-tier dispatch; counted by Required only in those tiers."
+        }
+      }
+    },
+    "platform-dependency-security.yml": {
+      "triggers": [
+        "pull_request",
+        "push",
+        "workflow_dispatch"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/**",
+          ".github/workflows/platform-dependency-security.yml"
+        ],
+        "push": [
+          "platform/**",
+          ".github/workflows/platform-dependency-security.yml"
+        ]
+      },
+      "jobs": {
+        "advisory-inventory": {
+          "decision": "blocking",
+          "gated_by_required": false,
+          "reason": "Production advisory gate: proposed blocking (#966)."
+        },
+        "dependency-compatibility": {
+          "decision": "blocking",
+          "gated_by_required": false,
+          "reason": "test:security, db integration and test:production run nowhere else: proposed blocking (#966)."
+        }
+      }
+    },
+    "platform-docker.yml": {
+      "triggers": [
+        "pull_request",
+        "push",
+        "workflow_dispatch"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/**",
+          ".github/workflows/platform-docker.yml"
+        ],
+        "push": [
+          "platform/**",
+          ".github/workflows/platform-docker.yml"
+        ]
+      },
+      "jobs": {
+        "demo-stack": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Push-to-main container coverage; the merge decision is the Platform / Containers lane (#963)."
+        }
+      }
+    },
+    "playground-ci.yml": {
+      "triggers": [
+        "pull_request",
+        "push"
+      ],
+      "paths": {
+        "pull_request": [
+          "playground/**",
+          ".github/workflows/playground-ci.yml"
+        ],
+        "push": [
+          "playground/**",
+          ".github/workflows/playground-ci.yml"
+        ]
+      },
+      "jobs": {
+        "ci": {
+          "decision": "blocking",
+          "gated_by_required": false,
+          "reason": "Playground lint, typecheck, tests and builds: proposed blocking (#966)."
+        }
+      }
+    },
+    "service-contracts.yml": {
+      "triggers": [
+        "pull_request",
+        "push"
+      ],
+      "paths": {
+        "pull_request": [
+          "platform/**",
+          ".github/workflows/service-contracts.yml"
+        ],
+        "push": [
+          "platform/**",
+          ".github/workflows/service-contracts.yml"
+        ]
+      },
+      "jobs": {
+        "contracts": {
+          "decision": "informational",
+          "gated_by_required": false,
+          "reason": "Duplicate of canonical lanes on Node 22 (#968 parity matrix)."
+        }
+      }
+    }
+  }
+}
