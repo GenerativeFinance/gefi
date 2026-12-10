@@ -272,8 +272,9 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
               <dt>Sources</dt>
               <dd>
                 <ul>
-                  {shownFile.sources.map((source) => (
+                  {shownFile.sources.map((source, index) => (
                     <li key={source.id}>
+                      {preview?.draft.template === "scenario_comparison" && <b>{index === 0 ? "Base" : "Comparison"} </b>}
                       <span className="mono">{source.id}</span> · {source.kind} · {source.version}
                       <span className={styles.sourceLabel}>{source.label}</span>
                     </li>
