@@ -77,6 +77,10 @@ TEST_IDENTITY_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_
 docker exec "$container" createdb -U gefi gefi_genuine_test
 TEST_GENUINE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_genuine_test" \
   run_suite postgres-verifier tests/genuine-verifier.test.ts -t 'durable verifier-v2 admission and numeric scope'
+# Migration ordering: fresh install, upgrade, both merge orders of two appended entries, and a backdated entry Drizzle skips.
+docker exec "$container" createdb -U gefi gefi_migration_order_test
+TEST_MIGRATION_ORDER_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_migration_order_test" \
+  run_suite postgres-migration-order tests/migration-order.test.ts
 # Verify durable rows survive a database restart, as well as API process restarts.
 docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do

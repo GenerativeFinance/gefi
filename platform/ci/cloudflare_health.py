@@ -1,0 +1,95 @@
+"""Post-deploy /health check for the Cloudflare API Worker, with bounded retries (#966, #93).
+
+deploy-cloudflare.yml's smoke step runs `curl -fsS "https://$HOST/health" | tee /tmp/health.json` inside
+`if ...; then break; fi` under GitHub's default `bash -e {0}` shell, which has no `pipefail`. The pipeline's status is
+tee's, so a failed curl (503, refused connection, timeout) still counts as success: the loop stops retrying on the
+first attempt and the later `grep -q '"ok":true'` fails on an empty file. A body that merely contains `"ok":true`
+(malformed JSON, or the text inside another field) would pass the grep.
+
+This checker treats an attempt as healthy only when the response is HTTP 2xx, the body is a JSON object, and its
+`ok` member is the JSON value `true`. Anything else is retried until the attempts are used up; the last attempt's
+reason is reported. It writes the last body it received (if any) and a JSON summary, and never deploys anything.
+
+    python3 platform/ci/cloudflare_health.py --url https://staging-api.gefi.io/health --attempts 6 --delay 5 \
+        --body /tmp/health.json
+
+Exit 0: healthy. Exit 1: not healthy after every attempt. Exit 2: bad arguments.
+"""
+import argparse
+import json
+import sys
+import time
+import urllib.error
+import urllib.request
+
+REASONS = ("healthy", "unreachable", "http_status", "malformed_json", "ok_not_true")
+
+
+def classify(status, body):
+    """(healthy, reason, detail) for one response; `status` is None when no response arrived."""
+    if status is None:
+        return False, "unreachable", body
+    if not 200 <= status < 300:
+        return False, "http_status", f"HTTP {status}"
+    try:
+        document = json.loads(body)
+    except (ValueError, UnicodeDecodeError) as error:
+        return False, "malformed_json", str(error)[:200]
+    if not isinstance(document, dict):
+        return False, "ok_not_true", f"body is a JSON {type(document).__name__}, not an object"
+    if "ok" not in document:
+        return False, "ok_not_true", "ok is absent"
+    if document["ok"] is not True:
+        return False, "ok_not_true", f"ok = {json.dumps(document['ok'])}"
+    return True, "healthy", "ok = true"
+
+
+def fetch(url, timeout):
+    """(status, body bytes or error text). HTTP errors still carry their status and body."""
+    request = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": "gefi-health-check"})
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310 - fixed https URL from the caller
+            return response.status, response.read()
+    except urllib.error.HTTPError as error:
+        return error.code, error.read()
+    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        return None, str(getattr(error, "reason", error))[:200]
+
+
+def check(url, attempts, delay, timeout=10, sleep=time.sleep, get=fetch):
+    """Try up to `attempts` times, `delay` seconds apart. Returns a summary dict; `last_body` is bytes or None."""
+    history, last_body = [], None
+    for attempt in range(1, attempts + 1):
+        status, body = get(url, timeout)
+        if status is not None:
+            last_body = body
+        healthy, reason, detail = classify(status, body)
+        history.append({"attempt": attempt, "status": status, "reason": reason, "detail": detail if isinstance(detail, str) else ""})
+        if healthy:
+            return {"healthy": True, "reason": reason, "attempts": attempt, "history": history, "last_body": last_body}
+        if attempt < attempts:
+            sleep(delay)
+    return {"healthy": False, "reason": history[-1]["reason"], "attempts": attempts, "history": history, "last_body": last_body}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--url", required=True)
+    parser.add_argument("--attempts", type=int, default=6)
+    parser.add_argument("--delay", type=float, default=5.0)
+    parser.add_argument("--timeout", type=float, default=10.0)
+    parser.add_argument("--body", help="write the last response body here")
+    args = parser.parse_args(argv)
+    if args.attempts < 1 or args.delay < 0 or args.timeout <= 0 or not args.url.startswith(("https://", "http://")):
+        parser.error("attempts >= 1, delay >= 0, timeout > 0 and an http(s) URL are required")
+    result = check(args.url, args.attempts, args.delay, args.timeout)
+    if args.body is not None:
+        with open(args.body, "wb") as handle:
+            handle.write(result["last_body"] or b"")
+    summary = {key: value for key, value in result.items() if key != "last_body"}
+    print(json.dumps(summary, indent=2))
+    return 0 if result["healthy"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,2693 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-tax-residency-classifier",
+  "experimentId": "GF-M16",
+  "issue": 129,
+  "producer": {
+    "version": "tax-residency-1.0.0",
+    "modelVersionId": "tax-residency-1_0_0",
+    "module": "gefi_quant.tax_residency",
+    "entry": "gefi_quant.tax_residency.classify_tax_residency",
+    "path": "services/quant-engine/gefi_quant/tax_residency.py",
+    "sha256": "44550018daa9d7d4c8187643031d35412f535f5fbb065d37545b1a180f571e10",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "gfm16-boundary-matrix-v1",
+      "protocol": {
+        "path": "evaluation/protocols/gfm16-boundary-matrix-v1.json",
+        "sha256": "ce468ac969af61f562aa5844dbeb4ba06cf53a046faab097b3089e6fad41d681"
+      },
+      "fixture": {
+        "path": "evaluation/fixtures/gfm16-boundary-matrix-v1.json",
+        "sha256": "12870e9ffafd0036990ff5836198fdf601e1a9b9b97b4d549c3e664bd2da2e0b"
+      },
+      "runner": {
+        "path": "evaluation/tax_residency_boundary_matrix.py",
+        "sha256": "672643e69edfe95b2e2b49ac2fc961ffe1e96f521186318917b3f6e82f30e7d8"
+      },
+      "recorder": {
+        "path": "evaluation/record_tax_residency_boundary_matrix.py",
+        "sha256": "908f67ac775e8261e0fa5daee7923be2fd6f63d554207ac23bc0b035eed97ce5"
+      },
+      "report": {
+        "path": "evaluation/GFM16-BOUNDARY-MATRIX.md",
+        "sha256": "4cf63edf320028abc0f8eb30aeca9bca01306ba1a238320d063cea69a4b0088b"
+      },
+      "attempts": [
+        {
+          "stage": "qualifying",
+          "outcome": "passed",
+          "qualifyingEvidence": true,
+          "sourceCommit": "c6130e3021361f7b62b2570cb297a6f23c6c1f2c",
+          "protocolCommit": "825bc6c14708e6456e4046b4689110f190aca885",
+          "result": {
+            "path": "evaluation/results/gfm16-boundary-matrix/attempt-1/result.json",
+            "sha256": "496a36eceacfe6227bbc735a4564d020dae67cd96356ecba4db8c638f921e4e6"
+          },
+          "receipt": {
+            "path": "evaluation/results/gfm16-boundary-matrix/attempt-1/receipt.json",
+            "sha256": "ec9f7a464d0973d08f2010a8578b8913f3eb3af03e2454dafd8e9487bcaf9ae3"
+          },
+          "negativeControls": {
+            "path": "evaluation/results/gfm16-boundary-matrix/attempt-1/negative-controls.json",
+            "sha256": "63c85531de44fceb0347657c870a8f408d9d72b2406b901d00513cf63c0d3765"
+          }
+        },
+        {
+          "stage": "development",
+          "outcome": "passed",
+          "qualifyingEvidence": false,
+          "result": {
+            "path": "evaluation/results/gfm16-boundary-matrix/development-attempt-1/result.json",
+            "sha256": "496a36eceacfe6227bbc735a4564d020dae67cd96356ecba4db8c638f921e4e6"
+          },
+          "provenance": {
+            "path": "evaluation/results/gfm16-boundary-matrix/development-attempt-1/provenance.json",
+            "sha256": "6b0d630b6d56a3975da7ae4275d44514637ea33a11dbe74c3a46be3228e7fc0c"
+          }
+        }
+      ],
+      "counts": {
+        "cases": 36,
+        "computedCases": 27,
+        "expectedRejectedCases": 9,
+        "producerCalls": 72,
+        "exactReadbacks": 72,
+        "expectedAbstentionCases": 6,
+        "correctAbstentions": 12,
+        "baselineAgreements": 18,
+        "baselineAbstentions": 0
+      },
+      "outcomeMeaning": "Author-labelled conformance on 36 fictional cases (27 computed, 9 expected refusals) over hypothetical rule sets SYN-AB: every one of 72 producer calls (tax-residency-1.0.0 and the empty-domestic-test parity of tax-residency-tests-1.0.0) read back exactly, including day-count boundaries, leap and century years, missing facts, withheld facts, conflicting claims and unknown rule versions. No qualified review, approved jurisdiction or treaty pack, or legal accuracy.",
+      "execution": "The retained registered outcomes are separate from per-call experimentStatus:not_run; this declaration replays the frozen fixture for conformance and registers no new attempt. The development attempt is preserved as recorded and is not qualifying evidence.",
+      "separateProducers": [
+        "tax_residency_tests (tax-residency-tests-1.0.0) and tax_rule_coverage (tax-rule-coverage-1.0.0) are separate modules and versions; this declaration does not cover them."
+      ]
+    }
+  },
+  "capability": "deterministic",
+  "units": {
+    "days": "calendar days (integer), counted inside the inclusive assessment period",
+    "dates": "ISO calendar dates (proleptic Gregorian, leap days counted)",
+    "rates": "fraction of evaluated cases (exact ratio)",
+    "thresholdDays": "whole calendar days in [1, 366] per declared jurisdiction; a test is met when counted >= threshold"
+  },
+  "horizon": "One assessment period of at most 366 calendar days (period.start..period.end inclusive), evaluated as of asOfDate. The selected rule set must be effective on asOfDate (effectiveFrom <= asOfDate <= effectiveTo, null = open-ended); facts recorded after asOfDate are withheld. No forecast or multi-year residence history.",
+  "rounding": "None. Day counts are whole calendar days in the proleptic Gregorian calendar (leap days counted); rates in the evaluation entry are exact rationals emitted as reduced {numerator, denominator} strings.",
+  "missingValues": "Every input key is required and none defaults. A tie-breaker fact is null when not supplied. Missing facts are never guessed: period days covered by no stay are unaccounted, and if they could change a day-count test the outcome is insufficient_information with the unaccounted ranges listed; a tie-breaker step reached with a null or withheld fact stops at insufficient_information naming that fact. Facts recorded after asOfDate are withheld, counted and treated as missing. A fact that is supplied but never reached is not used.",
+  "permittedUse": [
+    "Apply one caller-declared, versioned and dated hypothetical rule set to fictional or permitted research facts and return a residency indication with its trace, missing facts and withheld evidence for review by a qualified professional; not tax advice, not a legal conclusion and no reportability determination.",
+    "Measure agreement, abstention and decisive-rule counts against caller-supplied labels (evaluate_residency_cases); no pass/fail is inferred from one call."
+  ],
+  "limitations": [
+    "Not tax advice. This is an indication computed from caller-declared rule sets and caller-supplied facts; it is not a legal conclusion, does not state any real jurisdiction's law or treaty, and requires review by a qualified professional. Residency is assessed separately from reportability, which is not assessed.",
+    "Rule sets are caller-declared configuration. This version ships no jurisdiction or treaty rule pack, and the registered matrix uses fictional jurisdictions AA/BB under hypothetical rule set SYN-AB; any real ruling must come from an approved, effective-dated pack reviewed by a qualified professional.",
+    "Exactly two jurisdictions per rule set, day-count tests only for the domestic stage, and one fixed tie-breaker order; domestic tests other than day counts belong to tax-residency-tests-1.0.0, a separate producer.",
+    "The registered passed outcome is author-labelled conformance on 36 fictional cases, not expert-reviewed case agreement, rule coverage on a real pack or professional assessment.",
+    "JSON Schema validates structure; the producer additionally requires a period of at most 366 days, a known and effective rule set reference, unique rule set identities, effectiveTo not before effectiveFrom, day-count tests naming each declared jurisdiction once, fact values drawn from the rule set jurisdictions, unique fact ids, arrival not after departure, stays overlapping only on a shared boundary travel day, and JSON integer (not float) thresholds.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry or complete-workload proof is provided by this declaration."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result. requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY instead of a result.",
+    "modelCodes": [
+      "CASE_COUNT",
+      "DAY_COUNT_TESTS",
+      "DUPLICATE_CASE_ID",
+      "DUPLICATE_FACT_ID",
+      "DUPLICATE_JURISDICTION",
+      "DUPLICATE_RULE_SET",
+      "EXPECTED_JURISDICTION",
+      "INVALID_BOOLEAN",
+      "INVALID_FACT_VALUE",
+      "INVALID_OUTCOME",
+      "JURISDICTION_COUNT",
+      "OVERLAPPING_STAYS",
+      "PERIOD_RANGE",
+      "RULE_SET_COUNT",
+      "RULE_SET_DATES",
+      "RULE_SET_NOT_EFFECTIVE",
+      "STAY_COUNT",
+      "STAY_DATES",
+      "TIE_BREAKER_ORDER",
+      "UNKNOWN_RULE_SET"
+    ],
+    "sharedCodes": [
+      "INPUT_FIELDS",
+      "INVALID_ID",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "ASSURANCE_POLICY",
+      "INVALID_JSON_INPUT"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "zeroRatio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "properties": {
+          "numerator": {
+            "const": "0"
+          },
+          "denominator": {
+            "const": "1"
+          }
+        }
+      },
+      "period": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "end",
+          "start"
+        ],
+        "properties": {
+          "start": {
+            "$ref": "#/$defs/date"
+          },
+          "end": {
+            "$ref": "#/$defs/date"
+          }
+        }
+      },
+      "ruleSetRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "version": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "ruleSet": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dayCountTests",
+          "effectiveFrom",
+          "effectiveTo",
+          "id",
+          "jurisdictions",
+          "partialDaysCount",
+          "tieBreakerOrder",
+          "treatyTieBreaker",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "version": {
+            "$ref": "#/$defs/id"
+          },
+          "effectiveFrom": {
+            "$ref": "#/$defs/date"
+          },
+          "effectiveTo": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "jurisdictions": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "dayCountTests": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "jurisdiction",
+                "thresholdDays"
+              ],
+              "properties": {
+                "jurisdiction": {
+                  "$ref": "#/$defs/id"
+                },
+                "thresholdDays": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 366
+                }
+              }
+            }
+          },
+          "partialDaysCount": {
+            "type": "boolean"
+          },
+          "treatyTieBreaker": {
+            "type": "boolean"
+          },
+          "tieBreakerOrder": {
+            "const": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        }
+      },
+      "ruleSets": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "$ref": "#/$defs/ruleSet"
+        }
+      },
+      "facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "centreOfVitalInterests",
+          "habitualAbode",
+          "nationality",
+          "permanentHome",
+          "presence"
+        ],
+        "properties": {
+          "presence": {
+            "type": "array",
+            "maxItems": 2000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "arrival",
+                "departure",
+                "id",
+                "jurisdiction",
+                "recordedDate",
+                "sourceId"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "jurisdiction": {
+                  "$ref": "#/$defs/id"
+                },
+                "arrival": {
+                  "$ref": "#/$defs/date"
+                },
+                "departure": {
+                  "$ref": "#/$defs/date"
+                },
+                "sourceId": {
+                  "$ref": "#/$defs/id"
+                },
+                "recordedDate": {
+                  "$ref": "#/$defs/date"
+                }
+              }
+            }
+          },
+          "permanentHome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "recordedDate",
+                  "sourceId",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "value": {
+                    "type": "array",
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    }
+                  },
+                  "sourceId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "recordedDate": {
+                    "$ref": "#/$defs/date"
+                  }
+                }
+              }
+            ]
+          },
+          "centreOfVitalInterests": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "recordedDate",
+                  "sourceId",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "value": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "sourceId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "recordedDate": {
+                    "$ref": "#/$defs/date"
+                  }
+                }
+              }
+            ]
+          },
+          "habitualAbode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "recordedDate",
+                  "sourceId",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "value": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "sourceId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "recordedDate": {
+                    "$ref": "#/$defs/date"
+                  }
+                }
+              }
+            ]
+          },
+          "nationality": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "recordedDate",
+                  "sourceId",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "value": {
+                    "type": "array",
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    }
+                  },
+                  "sourceId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "recordedDate": {
+                    "$ref": "#/$defs/date"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "outcome": {
+        "enum": [
+          "resident",
+          "dual_resident",
+          "not_resident_in_declared_jurisdictions",
+          "insufficient_information",
+          "unresolved_mutual_agreement_required"
+        ]
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "asOfDate",
+      "facts",
+      "period",
+      "requestedAssurance",
+      "ruleSetRef",
+      "ruleSets"
+    ],
+    "properties": {
+      "asOfDate": {
+        "$ref": "#/$defs/date"
+      },
+      "period": {
+        "$ref": "#/$defs/period"
+      },
+      "ruleSets": {
+        "$ref": "#/$defs/ruleSets"
+      },
+      "ruleSetRef": {
+        "$ref": "#/$defs/ruleSetRef"
+      },
+      "facts": {
+        "$ref": "#/$defs/facts"
+      },
+      "requestedAssurance": {
+        "$ref": "#/$defs/requestedAssurance"
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "zeroRatio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "denominator",
+          "numerator"
+        ],
+        "properties": {
+          "numerator": {
+            "const": "0"
+          },
+          "denominator": {
+            "const": "1"
+          }
+        }
+      },
+      "period": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "end",
+          "start"
+        ],
+        "properties": {
+          "start": {
+            "$ref": "#/$defs/date"
+          },
+          "end": {
+            "$ref": "#/$defs/date"
+          }
+        }
+      },
+      "ruleSetRef": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "version": {
+            "$ref": "#/$defs/id"
+          }
+        }
+      },
+      "ruleSet": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dayCountTests",
+          "effectiveFrom",
+          "effectiveTo",
+          "id",
+          "jurisdictions",
+          "partialDaysCount",
+          "tieBreakerOrder",
+          "treatyTieBreaker",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "version": {
+            "$ref": "#/$defs/id"
+          },
+          "effectiveFrom": {
+            "$ref": "#/$defs/date"
+          },
+          "effectiveTo": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/date"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "jurisdictions": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "dayCountTests": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "jurisdiction",
+                "thresholdDays"
+              ],
+              "properties": {
+                "jurisdiction": {
+                  "$ref": "#/$defs/id"
+                },
+                "thresholdDays": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 366
+                }
+              }
+            }
+          },
+          "partialDaysCount": {
+            "type": "boolean"
+          },
+          "treatyTieBreaker": {
+            "type": "boolean"
+          },
+          "tieBreakerOrder": {
+            "const": [
+              "permanent_home",
+              "centre_of_vital_interests",
+              "habitual_abode",
+              "nationality",
+              "mutual_agreement"
+            ]
+          }
+        }
+      },
+      "ruleSets": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 100,
+        "items": {
+          "$ref": "#/$defs/ruleSet"
+        }
+      },
+      "facts": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "centreOfVitalInterests",
+          "habitualAbode",
+          "nationality",
+          "permanentHome",
+          "presence"
+        ],
+        "properties": {
+          "presence": {
+            "type": "array",
+            "maxItems": 2000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "arrival",
+                "departure",
+                "id",
+                "jurisdiction",
+                "recordedDate",
+                "sourceId"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "jurisdiction": {
+                  "$ref": "#/$defs/id"
+                },
+                "arrival": {
+                  "$ref": "#/$defs/date"
+                },
+                "departure": {
+                  "$ref": "#/$defs/date"
+                },
+                "sourceId": {
+                  "$ref": "#/$defs/id"
+                },
+                "recordedDate": {
+                  "$ref": "#/$defs/date"
+                }
+              }
+            }
+          },
+          "permanentHome": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "recordedDate",
+                  "sourceId",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "value": {
+                    "type": "array",
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    }
+                  },
+                  "sourceId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "recordedDate": {
+                    "$ref": "#/$defs/date"
+                  }
+                }
+              }
+            ]
+          },
+          "centreOfVitalInterests": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "recordedDate",
+                  "sourceId",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "value": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "sourceId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "recordedDate": {
+                    "$ref": "#/$defs/date"
+                  }
+                }
+              }
+            ]
+          },
+          "habitualAbode": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "recordedDate",
+                  "sourceId",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "value": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "sourceId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "recordedDate": {
+                    "$ref": "#/$defs/date"
+                  }
+                }
+              }
+            ]
+          },
+          "nationality": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "recordedDate",
+                  "sourceId",
+                  "value"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "value": {
+                    "type": "array",
+                    "maxItems": 2,
+                    "uniqueItems": true,
+                    "items": {
+                      "$ref": "#/$defs/id"
+                    }
+                  },
+                  "sourceId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "recordedDate": {
+                    "$ref": "#/$defs/date"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "outcome": {
+        "enum": [
+          "resident",
+          "dual_resident",
+          "not_resident_in_declared_jurisdictions",
+          "insufficient_information",
+          "unresolved_mutual_agreement_required"
+        ]
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asOfDate",
+          "assurance",
+          "computationStatus",
+          "configurationSha256",
+          "decisiveRule",
+          "domesticResidence",
+          "experimentStatus",
+          "factsUsed",
+          "limitation",
+          "missingFacts",
+          "model",
+          "modelVersion",
+          "notTaxAdvice",
+          "outcome",
+          "period",
+          "periodDays",
+          "reportability",
+          "residentJurisdiction",
+          "ruleSet",
+          "rules",
+          "sourceIdentityStatus",
+          "staysInPeriod",
+          "trace",
+          "unaccountedDays",
+          "units",
+          "withheldFactCount",
+          "withheldFactIds"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M16"
+          },
+          "modelVersion": {
+            "const": "tax-residency-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "const": {
+              "days": "calendar days (integer), counted inside the inclusive assessment period",
+              "dates": "ISO calendar dates (proleptic Gregorian, leap days counted)",
+              "rates": "fraction of evaluated cases (exact ratio)"
+            }
+          },
+          "rules": {
+            "const": {
+              "ruleSetSelection": "ruleSetRef {id, version} must name exactly one declared rule set; unknown -> UNKNOWN_RULE_SET",
+              "effectiveDates": "effectiveFrom <= asOfDate <= effectiveTo (null = open-ended), else RULE_SET_NOT_EFFECTIVE",
+              "pointInTime": "facts recorded after asOfDate are withheld, counted and treated as missing",
+              "stays": "arrival <= departure; stays (any jurisdiction) may share only a boundary travel day, else OVERLAPPING_STAYS",
+              "dayCount": "partialDaysCount true: arrival..departure inclusive; false: only days strictly between arrival and departure; days in one jurisdiction counted once; only days inside the period",
+              "unaccountedDays": "period days covered by no stay (arrival..departure inclusive, any jurisdiction)",
+              "dayCountTest": "counted >= threshold -> met; counted + unaccounted >= threshold -> indeterminate; else not_met",
+              "domesticStage": "any indeterminate -> insufficient_information; none met -> not_resident_in_declared_jurisdictions; one met -> resident (decisive day_count:<J>); both met -> tie-breaker stage",
+              "tieBreakerStage": "treatyTieBreaker false -> dual_resident; true -> steps in order permanent_home, centre_of_vital_interests, habitual_abode, nationality, mutual_agreement",
+              "tieBreakerSteps": "missing fact -> insufficient_information; permanent_home / nationality decide when exactly one jurisdiction is listed; centre_of_vital_interests / habitual_abode decide when one jurisdiction is named; otherwise not_decisive and the next step applies; reaching mutual_agreement -> unresolved_mutual_agreement_required",
+              "reportability": "not assessed; kept separate from residency"
+            }
+          },
+          "limitation": {
+            "const": "Not tax advice. This is an indication computed from caller-declared rule sets and caller-supplied facts; it is not a legal conclusion, does not state any real jurisdiction's law or treaty, and requires review by a qualified professional. Residency is assessed separately from reportability, which is not assessed."
+          },
+          "notTaxAdvice": {
+            "const": true
+          },
+          "reportability": {
+            "const": "not_assessed"
+          },
+          "asOfDate": {
+            "$ref": "#/$defs/date"
+          },
+          "period": {
+            "$ref": "#/$defs/period"
+          },
+          "ruleSet": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "declaration",
+              "effectiveFrom",
+              "effectiveTo",
+              "id",
+              "jurisdictions",
+              "partialDaysCount",
+              "thresholdDays",
+              "tieBreakerOrder",
+              "treatyTieBreaker",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "version": {
+                "$ref": "#/$defs/id"
+              },
+              "effectiveFrom": {
+                "$ref": "#/$defs/date"
+              },
+              "effectiveTo": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "jurisdictions": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "thresholdDays": {
+                "type": "object",
+                "minProperties": 2,
+                "maxProperties": 2,
+                "propertyNames": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 366
+                }
+              },
+              "partialDaysCount": {
+                "type": "boolean"
+              },
+              "treatyTieBreaker": {
+                "type": "boolean"
+              },
+              "tieBreakerOrder": {
+                "const": [
+                  "permanent_home",
+                  "centre_of_vital_interests",
+                  "habitual_abode",
+                  "nationality",
+                  "mutual_agreement"
+                ]
+              },
+              "declaration": {
+                "const": "caller-declared configuration; not a statement of any real jurisdiction's law"
+              }
+            }
+          },
+          "outcome": {
+            "$ref": "#/$defs/outcome"
+          },
+          "residentJurisdiction": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "domesticResidence": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "array",
+                "maxItems": 2,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            ]
+          },
+          "decisiveRule": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:day_count_tests|day_count:[A-Za-z0-9_.:-]{1,128}|tie_breaker:[a-z_]+)$"
+              }
+            ]
+          },
+          "trace": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "countedDays",
+                    "factsUsed",
+                    "result",
+                    "step",
+                    "thresholdDays",
+                    "unaccountedDays"
+                  ],
+                  "properties": {
+                    "step": {
+                      "type": "string",
+                      "pattern": "^day_count:[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "unaccountedDays": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "countedDays": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "thresholdDays": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 366
+                    },
+                    "result": {
+                      "enum": [
+                        "met",
+                        "not_met",
+                        "indeterminate"
+                      ]
+                    },
+                    "factsUsed": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "factsUsed",
+                    "result",
+                    "step",
+                    "value"
+                  ],
+                  "properties": {
+                    "step": {
+                      "enum": [
+                        "tie_breaker:permanent_home",
+                        "tie_breaker:centre_of_vital_interests",
+                        "tie_breaker:habitual_abode",
+                        "tie_breaker:nationality"
+                      ]
+                    },
+                    "value": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/$defs/id"
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/$defs/id"
+                          }
+                        }
+                      ]
+                    },
+                    "result": {
+                      "enum": [
+                        "decided",
+                        "not_decisive"
+                      ]
+                    },
+                    "factsUsed": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "factsUsed",
+                    "result",
+                    "step"
+                  ],
+                  "properties": {
+                    "step": {
+                      "enum": [
+                        "tie_breaker:permanent_home",
+                        "tie_breaker:centre_of_vital_interests",
+                        "tie_breaker:habitual_abode",
+                        "tie_breaker:nationality"
+                      ]
+                    },
+                    "result": {
+                      "const": "missing_fact"
+                    },
+                    "factsUsed": {
+                      "maxItems": 0
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "factsUsed",
+                    "result",
+                    "step"
+                  ],
+                  "properties": {
+                    "step": {
+                      "const": "tie_breaker:mutual_agreement"
+                    },
+                    "result": {
+                      "const": "not_decidable_by_rules"
+                    },
+                    "factsUsed": {
+                      "maxItems": 0
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "factsUsed": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "staysInPeriod": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "missingFacts": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "fact",
+                    "jurisdictions",
+                    "reason",
+                    "unaccountedDays",
+                    "unaccountedRanges"
+                  ],
+                  "properties": {
+                    "fact": {
+                      "const": "presence"
+                    },
+                    "reason": {
+                      "const": "unaccounted_days_could_change_day_count_test"
+                    },
+                    "jurisdictions": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/id"
+                      }
+                    },
+                    "unaccountedDays": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "unaccountedRanges": {
+                      "type": "array",
+                      "minItems": 1,
+                      "items": {
+                        "$ref": "#/$defs/period"
+                      }
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "fact",
+                    "reason"
+                  ],
+                  "properties": {
+                    "fact": {
+                      "enum": [
+                        "centreOfVitalInterests",
+                        "habitualAbode",
+                        "nationality",
+                        "permanentHome"
+                      ]
+                    },
+                    "reason": {
+                      "enum": [
+                        "not_supplied",
+                        "recorded_after_as_of_date"
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "withheldFactIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "withheldFactCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "periodDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "unaccountedDays": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "resident"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "residentJurisdiction": {
+                  "$ref": "#/$defs/id"
+                },
+                "decisiveRule": {
+                  "type": "string",
+                  "pattern": "^(?:day_count:|tie_breaker:)"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "residentJurisdiction": {
+                  "type": "null"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "insufficient_information"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "decisiveRule": {
+                  "type": "null"
+                },
+                "missingFacts": {
+                  "minItems": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "decisiveRule": {
+                  "type": "string"
+                },
+                "missingFacts": {
+                  "maxItems": 0
+                },
+                "domesticResidence": {
+                  "type": "array"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "not_resident_in_declared_jurisdictions"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "decisiveRule": {
+                  "const": "day_count_tests"
+                },
+                "domesticResidence": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "dual_resident"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "decisiveRule": {
+                  "const": "day_count_tests"
+                },
+                "domesticResidence": {
+                  "minItems": 2
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "outcome": {
+                  "const": "unresolved_mutual_agreement_required"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "decisiveRule": {
+                  "const": "tie_breaker:mutual_agreement"
+                },
+                "domesticResidence": {
+                  "minItems": 2
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assurance",
+          "code",
+          "computationStatus",
+          "configurationSha256",
+          "experimentStatus",
+          "model",
+          "modelVersion",
+          "sourceIdentityStatus"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M16"
+          },
+          "modelVersion": {
+            "const": "tax-residency-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  },
+  "additionalEntries": [
+    {
+      "entry": "gefi_quant.tax_residency.evaluate_residency_cases",
+      "purpose": "Agreement, insufficient-information rate and abstention recall against caller labels, with a day-count-only baseline that never abstains.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$defs": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "ratio": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            }
+          },
+          "zeroRatio": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "properties": {
+              "numerator": {
+                "const": "0"
+              },
+              "denominator": {
+                "const": "1"
+              }
+            }
+          },
+          "period": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "end",
+              "start"
+            ],
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/date"
+              },
+              "end": {
+                "$ref": "#/$defs/date"
+              }
+            }
+          },
+          "ruleSetRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "version": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          "ruleSet": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dayCountTests",
+              "effectiveFrom",
+              "effectiveTo",
+              "id",
+              "jurisdictions",
+              "partialDaysCount",
+              "tieBreakerOrder",
+              "treatyTieBreaker",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "version": {
+                "$ref": "#/$defs/id"
+              },
+              "effectiveFrom": {
+                "$ref": "#/$defs/date"
+              },
+              "effectiveTo": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "jurisdictions": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "dayCountTests": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "jurisdiction",
+                    "thresholdDays"
+                  ],
+                  "properties": {
+                    "jurisdiction": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "thresholdDays": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 366
+                    }
+                  }
+                }
+              },
+              "partialDaysCount": {
+                "type": "boolean"
+              },
+              "treatyTieBreaker": {
+                "type": "boolean"
+              },
+              "tieBreakerOrder": {
+                "const": [
+                  "permanent_home",
+                  "centre_of_vital_interests",
+                  "habitual_abode",
+                  "nationality",
+                  "mutual_agreement"
+                ]
+              }
+            }
+          },
+          "ruleSets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/ruleSet"
+            }
+          },
+          "facts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "centreOfVitalInterests",
+              "habitualAbode",
+              "nationality",
+              "permanentHome",
+              "presence"
+            ],
+            "properties": {
+              "presence": {
+                "type": "array",
+                "maxItems": 2000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "arrival",
+                    "departure",
+                    "id",
+                    "jurisdiction",
+                    "recordedDate",
+                    "sourceId"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "jurisdiction": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "arrival": {
+                      "$ref": "#/$defs/date"
+                    },
+                    "departure": {
+                      "$ref": "#/$defs/date"
+                    },
+                    "sourceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "recordedDate": {
+                      "$ref": "#/$defs/date"
+                    }
+                  }
+                }
+              },
+              "permanentHome": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "recordedDate",
+                      "sourceId",
+                      "value"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "value": {
+                        "type": "array",
+                        "maxItems": 2,
+                        "uniqueItems": true,
+                        "items": {
+                          "$ref": "#/$defs/id"
+                        }
+                      },
+                      "sourceId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "recordedDate": {
+                        "$ref": "#/$defs/date"
+                      }
+                    }
+                  }
+                ]
+              },
+              "centreOfVitalInterests": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "recordedDate",
+                      "sourceId",
+                      "value"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "value": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "sourceId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "recordedDate": {
+                        "$ref": "#/$defs/date"
+                      }
+                    }
+                  }
+                ]
+              },
+              "habitualAbode": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "recordedDate",
+                      "sourceId",
+                      "value"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "value": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "sourceId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "recordedDate": {
+                        "$ref": "#/$defs/date"
+                      }
+                    }
+                  }
+                ]
+              },
+              "nationality": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "recordedDate",
+                      "sourceId",
+                      "value"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "value": {
+                        "type": "array",
+                        "maxItems": 2,
+                        "uniqueItems": true,
+                        "items": {
+                          "$ref": "#/$defs/id"
+                        }
+                      },
+                      "sourceId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "recordedDate": {
+                        "$ref": "#/$defs/date"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "requestedAssurance": {
+            "enum": [
+              "none",
+              "proof_required"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "resident",
+              "dual_resident",
+              "not_resident_in_declared_jurisdictions",
+              "insufficient_information",
+              "unresolved_mutual_agreement_required"
+            ]
+          }
+        },
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cases",
+          "requestedAssurance",
+          "ruleSets"
+        ],
+        "properties": {
+          "ruleSets": {
+            "$ref": "#/$defs/ruleSets"
+          },
+          "cases": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "asOfDate",
+                "expected",
+                "facts",
+                "id",
+                "period",
+                "ruleSetRef"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "asOfDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "period": {
+                  "$ref": "#/$defs/period"
+                },
+                "ruleSetRef": {
+                  "$ref": "#/$defs/ruleSetRef"
+                },
+                "facts": {
+                  "$ref": "#/$defs/facts"
+                },
+                "expected": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "outcome",
+                    "residentJurisdiction"
+                  ],
+                  "properties": {
+                    "outcome": {
+                      "$ref": "#/$defs/outcome"
+                    },
+                    "residentJurisdiction": {
+                      "oneOf": [
+                        {
+                          "$ref": "#/$defs/id"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  },
+                  "if": {
+                    "properties": {
+                      "outcome": {
+                        "const": "resident"
+                      }
+                    }
+                  },
+                  "then": {
+                    "properties": {
+                      "residentJurisdiction": {
+                        "$ref": "#/$defs/id"
+                      }
+                    }
+                  },
+                  "else": {
+                    "properties": {
+                      "residentJurisdiction": {
+                        "type": "null"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "requestedAssurance": {
+            "$ref": "#/$defs/requestedAssurance"
+          }
+        }
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$defs": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "ratio": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "properties": {
+              "numerator": {
+                "type": "string",
+                "pattern": "^(?:0|[1-9][0-9]*)$"
+              },
+              "denominator": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            }
+          },
+          "zeroRatio": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "denominator",
+              "numerator"
+            ],
+            "properties": {
+              "numerator": {
+                "const": "0"
+              },
+              "denominator": {
+                "const": "1"
+              }
+            }
+          },
+          "period": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "end",
+              "start"
+            ],
+            "properties": {
+              "start": {
+                "$ref": "#/$defs/date"
+              },
+              "end": {
+                "$ref": "#/$defs/date"
+              }
+            }
+          },
+          "ruleSetRef": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "version": {
+                "$ref": "#/$defs/id"
+              }
+            }
+          },
+          "ruleSet": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dayCountTests",
+              "effectiveFrom",
+              "effectiveTo",
+              "id",
+              "jurisdictions",
+              "partialDaysCount",
+              "tieBreakerOrder",
+              "treatyTieBreaker",
+              "version"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "version": {
+                "$ref": "#/$defs/id"
+              },
+              "effectiveFrom": {
+                "$ref": "#/$defs/date"
+              },
+              "effectiveTo": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/date"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "jurisdictions": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              },
+              "dayCountTests": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "jurisdiction",
+                    "thresholdDays"
+                  ],
+                  "properties": {
+                    "jurisdiction": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "thresholdDays": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 366
+                    }
+                  }
+                }
+              },
+              "partialDaysCount": {
+                "type": "boolean"
+              },
+              "treatyTieBreaker": {
+                "type": "boolean"
+              },
+              "tieBreakerOrder": {
+                "const": [
+                  "permanent_home",
+                  "centre_of_vital_interests",
+                  "habitual_abode",
+                  "nationality",
+                  "mutual_agreement"
+                ]
+              }
+            }
+          },
+          "ruleSets": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/ruleSet"
+            }
+          },
+          "facts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "centreOfVitalInterests",
+              "habitualAbode",
+              "nationality",
+              "permanentHome",
+              "presence"
+            ],
+            "properties": {
+              "presence": {
+                "type": "array",
+                "maxItems": 2000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "arrival",
+                    "departure",
+                    "id",
+                    "jurisdiction",
+                    "recordedDate",
+                    "sourceId"
+                  ],
+                  "properties": {
+                    "id": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "jurisdiction": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "arrival": {
+                      "$ref": "#/$defs/date"
+                    },
+                    "departure": {
+                      "$ref": "#/$defs/date"
+                    },
+                    "sourceId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "recordedDate": {
+                      "$ref": "#/$defs/date"
+                    }
+                  }
+                }
+              },
+              "permanentHome": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "recordedDate",
+                      "sourceId",
+                      "value"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "value": {
+                        "type": "array",
+                        "maxItems": 2,
+                        "uniqueItems": true,
+                        "items": {
+                          "$ref": "#/$defs/id"
+                        }
+                      },
+                      "sourceId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "recordedDate": {
+                        "$ref": "#/$defs/date"
+                      }
+                    }
+                  }
+                ]
+              },
+              "centreOfVitalInterests": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "recordedDate",
+                      "sourceId",
+                      "value"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "value": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "sourceId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "recordedDate": {
+                        "$ref": "#/$defs/date"
+                      }
+                    }
+                  }
+                ]
+              },
+              "habitualAbode": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "recordedDate",
+                      "sourceId",
+                      "value"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "value": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "sourceId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "recordedDate": {
+                        "$ref": "#/$defs/date"
+                      }
+                    }
+                  }
+                ]
+              },
+              "nationality": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "recordedDate",
+                      "sourceId",
+                      "value"
+                    ],
+                    "properties": {
+                      "id": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "value": {
+                        "type": "array",
+                        "maxItems": 2,
+                        "uniqueItems": true,
+                        "items": {
+                          "$ref": "#/$defs/id"
+                        }
+                      },
+                      "sourceId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "recordedDate": {
+                        "$ref": "#/$defs/date"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "requestedAssurance": {
+            "enum": [
+              "none",
+              "proof_required"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "resident",
+              "dual_resident",
+              "not_resident_in_declared_jurisdictions",
+              "insufficient_information",
+              "unresolved_mutual_agreement_required"
+            ]
+          }
+        },
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "abstentionRecallOnLabelledInsufficient",
+              "agreementDefinition",
+              "agreementRate",
+              "assurance",
+              "baseline",
+              "caseCount",
+              "cases",
+              "computationStatus",
+              "configurationSha256",
+              "decisiveRuleCounts",
+              "experimentStatus",
+              "insufficientInformationRate",
+              "labelledInsufficientInformationRate",
+              "limitation",
+              "model",
+              "modelVersion",
+              "notClaimed",
+              "notTaxAdvice",
+              "rules",
+              "sourceIdentityStatus",
+              "thresholds",
+              "units"
+            ],
+            "properties": {
+              "model": {
+                "const": "GF-M16"
+              },
+              "modelVersion": {
+                "const": "tax-residency-1.0.0"
+              },
+              "configurationSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "sourceIdentityStatus": {
+                "const": "caller_declared_not_registry_verified"
+              },
+              "computationStatus": {
+                "const": "computed_provisional"
+              },
+              "units": {
+                "const": {
+                  "days": "calendar days (integer), counted inside the inclusive assessment period",
+                  "dates": "ISO calendar dates (proleptic Gregorian, leap days counted)",
+                  "rates": "fraction of evaluated cases (exact ratio)"
+                }
+              },
+              "rules": {
+                "const": {
+                  "ruleSetSelection": "ruleSetRef {id, version} must name exactly one declared rule set; unknown -> UNKNOWN_RULE_SET",
+                  "effectiveDates": "effectiveFrom <= asOfDate <= effectiveTo (null = open-ended), else RULE_SET_NOT_EFFECTIVE",
+                  "pointInTime": "facts recorded after asOfDate are withheld, counted and treated as missing",
+                  "stays": "arrival <= departure; stays (any jurisdiction) may share only a boundary travel day, else OVERLAPPING_STAYS",
+                  "dayCount": "partialDaysCount true: arrival..departure inclusive; false: only days strictly between arrival and departure; days in one jurisdiction counted once; only days inside the period",
+                  "unaccountedDays": "period days covered by no stay (arrival..departure inclusive, any jurisdiction)",
+                  "dayCountTest": "counted >= threshold -> met; counted + unaccounted >= threshold -> indeterminate; else not_met",
+                  "domesticStage": "any indeterminate -> insufficient_information; none met -> not_resident_in_declared_jurisdictions; one met -> resident (decisive day_count:<J>); both met -> tie-breaker stage",
+                  "tieBreakerStage": "treatyTieBreaker false -> dual_resident; true -> steps in order permanent_home, centre_of_vital_interests, habitual_abode, nationality, mutual_agreement",
+                  "tieBreakerSteps": "missing fact -> insufficient_information; permanent_home / nationality decide when exactly one jurisdiction is listed; centre_of_vital_interests / habitual_abode decide when one jurisdiction is named; otherwise not_decisive and the next step applies; reaching mutual_agreement -> unresolved_mutual_agreement_required",
+                  "reportability": "not assessed; kept separate from residency"
+                }
+              },
+              "limitation": {
+                "const": "Not tax advice. This is an indication computed from caller-declared rule sets and caller-supplied facts; it is not a legal conclusion, does not state any real jurisdiction's law or treaty, and requires review by a qualified professional. Residency is assessed separately from reportability, which is not assessed."
+              },
+              "notTaxAdvice": {
+                "const": true
+              },
+              "caseCount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              },
+              "cases": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "agrees",
+                    "baseline",
+                    "baselineAgrees",
+                    "caseId",
+                    "expected",
+                    "missingFacts",
+                    "predicted",
+                    "ruleSet"
+                  ],
+                  "properties": {
+                    "caseId": {
+                      "$ref": "#/$defs/id"
+                    },
+                    "ruleSet": {
+                      "$ref": "#/$defs/ruleSetRef"
+                    },
+                    "predicted": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "decisiveRule",
+                        "outcome",
+                        "residentJurisdiction"
+                      ],
+                      "properties": {
+                        "outcome": {
+                          "$ref": "#/$defs/outcome"
+                        },
+                        "residentJurisdiction": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/$defs/id"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "decisiveRule": {
+                          "oneOf": [
+                            {
+                              "type": "null"
+                            },
+                            {
+                              "type": "string"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "expected": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "outcome",
+                        "residentJurisdiction"
+                      ],
+                      "properties": {
+                        "outcome": {
+                          "$ref": "#/$defs/outcome"
+                        },
+                        "residentJurisdiction": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/$defs/id"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "agrees": {
+                      "type": "boolean"
+                    },
+                    "baseline": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "outcome",
+                        "residentJurisdiction"
+                      ],
+                      "properties": {
+                        "outcome": {
+                          "$ref": "#/$defs/outcome"
+                        },
+                        "residentJurisdiction": {
+                          "oneOf": [
+                            {
+                              "$ref": "#/$defs/id"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "baselineAgrees": {
+                      "type": "boolean"
+                    },
+                    "missingFacts": {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "presence",
+                          "centreOfVitalInterests",
+                          "habitualAbode",
+                          "nationality",
+                          "permanentHome"
+                        ]
+                      }
+                    }
+                  }
+                }
+              },
+              "agreementRate": {
+                "$ref": "#/$defs/ratio"
+              },
+              "insufficientInformationRate": {
+                "$ref": "#/$defs/ratio"
+              },
+              "labelledInsufficientInformationRate": {
+                "$ref": "#/$defs/ratio"
+              },
+              "abstentionRecallOnLabelledInsufficient": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "decisiveRuleCounts": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "baseline": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "agreementRate",
+                  "insufficientInformationRate",
+                  "rule"
+                ],
+                "properties": {
+                  "rule": {
+                    "const": "day-count tests only; unaccounted days treated as absent; both met -> dual_resident; never abstains and applies no tie-breaker"
+                  },
+                  "agreementRate": {
+                    "$ref": "#/$defs/ratio"
+                  },
+                  "insufficientInformationRate": {
+                    "$ref": "#/$defs/zeroRatio"
+                  }
+                }
+              },
+              "agreementDefinition": {
+                "const": "predicted (outcome, residentJurisdiction) equals the label exactly"
+              },
+              "thresholds": {
+                "const": "none declared; no pass/fail is inferred"
+              },
+              "notClaimed": {
+                "const": "agreement with caller labels on synthetic cases; no benchmark substitutes for professional assessment"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "assurance",
+              "code",
+              "computationStatus",
+              "configurationSha256",
+              "experimentStatus",
+              "model",
+              "modelVersion",
+              "sourceIdentityStatus"
+            ],
+            "properties": {
+              "model": {
+                "const": "GF-M16"
+              },
+              "modelVersion": {
+                "const": "tax-residency-1.0.0"
+              },
+              "configurationSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "sourceIdentityStatus": {
+                "const": "caller_declared_not_registry_verified"
+              },
+              "computationStatus": {
+                "const": "blocked"
+              },
+              "code": {
+                "const": "UNSUPPORTED_CAPABILITY"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1398 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-scenario-narrative-engine",
+  "experimentId": "GF-M79",
+  "issue": 191,
+  "producer": {
+    "version": "scenario-comparison-1.1.0",
+    "modelVersionId": "scenario-comparison-1_1_0",
+    "module": "gefi_quant.scenario_comparison_bound",
+    "entry": "gefi_quant.scenario_comparison_bound.scenario_comparison_bound",
+    "path": "services/quant-engine/gefi_quant/scenario_comparison_bound.py",
+    "sha256": "b5ed86f932b3147958ea0febc459998a5e119ff8a049f9e6473366fb1cdbb97a",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/scenario_comparison.py",
+        "sha256": "7c6df51247ee5af94ffc51298af919affba82da40d083a9cf2e8f80c76483d97"
+      }
+    ]
+  },
+  "evidence": {
+    "historical": {
+      "version": "scenario-comparison-1.0.0",
+      "profile": "scenario-comparison-2026-12-04",
+      "declaration": {
+        "path": "services/quant-engine/declarations/scenario-comparison-1.0.0.json",
+        "sha256": "efd57db281c20d640a71fa02dc99399a5707bec5715d0ce8a21e588107bfce9b"
+      },
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M79.json",
+        "sha256": "c9238277d537cbc112b4e2976004912f44dbc267c609c027903586f5266eaedc"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/scenario-comparison-2026-12-04-inputs.json",
+        "sha256": "2a872eb00fe82ecd144ff755384312edfdb225a2d71df67dbfa1e59f322359fb"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/scenario-comparison-2026-12-04-observed.json",
+        "sha256": "1272619b4f41e9de56779a3cb643b02cf33c884cb4e68ab54eb03cdfb517df08"
+      },
+      "meaning": "The registered GF-M79 v1 result measured gefi_quant.scenario_comparison (scenario-comparison-1.0.0) only. This version calls that producer unchanged and keeps its deltas, thresholds, attribution, run identities and causalClaims; the six frozen cases are replayed through scenario-comparison-1.1.0 in tests/test_scenario_comparison_bound.py. The registered result says nothing about the bound manifest or the preserved precision."
+    },
+    "origin": {
+      "pullRequest": 587,
+      "commit": "2b8b82d821312c6cf8a838c9307b52d1279992da",
+      "meaning": "Producer bytes are those reviewed in #587, which merged only into a stacked branch; this declaration re-lands them on main with pins recomputed against main."
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "workedCases": [
+        "bound-reference-adverse (declarations/scenario-comparison-1.1.0-example.json)"
+      ],
+      "tests": [
+        "services/quant-engine/tests/test_scenario_comparison_bound.py",
+        "evaluation/tests/test_scenario_comparison_bound_declaration.py"
+      ]
+    }
+  },
+  "capability": "deterministic",
+  "units": "Explicit per-metric currency_amount,percent,ratio,count. Decimal strings up to18 integer/12 fractional digits. Currency supplied when monetary. Percent-level differences use percentage_point; relative changes are percent. Count labels do not imply integer validation.",
+  "horizon": "Distinct identified baseline/scenario with equal numericalSemanticsId,period,horizonMonths1–1200,currency and metric/unit sets. Run completed status/identity remains caller-declared until authorized source admission.",
+  "rounding": "Exact Fraction deltas, threshold comparisons and attribution residuals, as in 1.0.0. Source levels, absolute and percentage-point deltas, supplied contributions and the attribution residual keep exact input precision (qualifier source_precision_preserved) instead of display rounding. Relative percent keeps 1.0.0 half-even display at places 0-12; a nonzero relative change that would display as zero extends to 32 places with precision_extended_to_preserve_direction (and rounded_half_even_32dp when inexact). Inputs have at most 18 integer and 12 fractional digits, so a nonzero relative percent is at least 1e-28 in magnitude and 32 places keep its sign.",
+  "missingValues": "Valid incomplete/failed run records return blocked INCOMPLETE_RUN without completed payload. Zero/negative baseline or sign reversal leaves relative change null with reason; absolute delta remains available. Missing decomposition is unavailable, not inferred; inconsistent attribution is critical contradictory_totals. Blocked and refused outputs are the 1.0.0 outputs with modelVersion 1.1.0 and no comparison manifest.",
+  "permittedUse": [
+    "Generate quantitative comparison facts for a separately authorized narrative/review workflow from supplied identified result records.",
+    "Compare conditional outcomes without claiming real-economy causation, predictive utility or authenticated upstream completion."
+  ],
+  "limitations": [
+    "No narrative language, register or comprehension study or financial decision is produced. causalClaims remains unsupported.",
+    "The 1.1.0 comparison manifest additionally commits the supplied scenario threshold and contributor lists and the requested displayPlaces, using the existing scenario-comparison domain digest; changing any of them changes comparisonManifestDigest. This is configuration identity, not source authorization, native proof or application acceptance.",
+    "A comparison digest or caller completed flag is not source authorization, native proof or application-round acceptance; run completion remains caller-declared until authorized source admission.",
+    "Existing shared source, result and canonical validators remain authoritative; no competing schema, ledger, activation, provider, document-workflow adapter or stress-engine execution is supplied.",
+    "The registered GF-M79 v1 result and scenario-comparison-1.0.0 remain unchanged and do not cover this version; admission of 1.1.0 is a separate decision."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "control": "NumericalError(code,field) for invalid normal inputs; valid incomplete records produce blocked output.",
+    "examples": [
+      "SAME_RUN",
+      "CROSS_RUN_MIXING",
+      "METRIC_SET_MISMATCH",
+      "UNIT_MISMATCH",
+      "BASELINE_ATTRIBUTION_UNSUPPORTED",
+      "ATTRIBUTION_TERMS",
+      "GROUNDING_LIMIT"
+    ]
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "comparisonId": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+      },
+      "baseline": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "incomplete",
+              "failed"
+            ]
+          },
+          "numericalSemanticsId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "scenarioManifestId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date"
+              },
+              "end": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "horizonMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1200
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "unit": {
+                  "enum": [
+                    "currency_amount",
+                    "percent",
+                    "ratio",
+                    "count"
+                  ]
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"
+                }
+              },
+              "required": [
+                "metric",
+                "unit",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 64,
+            "minItems": 1
+          },
+          "contributors": {
+            "type": "null"
+          },
+          "thresholds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "metric": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "comparison": {
+                  "enum": [
+                    "max",
+                    "min"
+                  ]
+                },
+                "limit": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"
+                }
+              },
+              "required": [
+                "id",
+                "metric",
+                "comparison",
+                "limit"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 0,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "runId",
+          "status",
+          "numericalSemanticsId",
+          "scenarioManifestId",
+          "period",
+          "horizonMonths",
+          "currency",
+          "results",
+          "contributors",
+          "thresholds"
+        ],
+        "additionalProperties": false
+      },
+      "scenario": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "status": {
+            "enum": [
+              "completed",
+              "incomplete",
+              "failed"
+            ]
+          },
+          "numericalSemanticsId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "scenarioManifestId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "period": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "format": "date"
+              },
+              "end": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "additionalProperties": false
+          },
+          "horizonMonths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1200
+          },
+          "currency": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "unit": {
+                  "enum": [
+                    "currency_amount",
+                    "percent",
+                    "ratio",
+                    "count"
+                  ]
+                },
+                "value": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"
+                }
+              },
+              "required": [
+                "metric",
+                "unit",
+                "value"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 64,
+            "minItems": 1
+          },
+          "contributors": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "contribution": {
+                      "type": "string",
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "contribution"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 64,
+                "minItems": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "thresholds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "metric": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "comparison": {
+                  "enum": [
+                    "max",
+                    "min"
+                  ]
+                },
+                "limit": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"
+                }
+              },
+              "required": [
+                "id",
+                "metric",
+                "comparison",
+                "limit"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 32,
+            "minItems": 0
+          }
+        },
+        "required": [
+          "runId",
+          "status",
+          "numericalSemanticsId",
+          "scenarioManifestId",
+          "period",
+          "horizonMonths",
+          "currency",
+          "results",
+          "contributors",
+          "thresholds"
+        ],
+        "additionalProperties": false
+      },
+      "attributionMetric": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "places": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12
+      }
+    },
+    "required": [
+      "requestedAssurance",
+      "comparisonId",
+      "baseline",
+      "scenario",
+      "attributionMetric",
+      "places"
+    ],
+    "additionalProperties": false,
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "Normal computation profile. Producer additionally enforces distinct run IDs, matching semantics/period/horizon/currency, metric sets/units and unique/source-bound terms. Complete proof_required request blocks before run validation."
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M79"
+          },
+          "modelVersion": {
+            "const": "scenario-comparison-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "projectionVersion": {
+            "const": "grounding-payload-projection-1.0.0"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "comparisonId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "comparisonManifest": {
+            "type": "object",
+            "properties": {
+              "comparisonId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "numericalSemanticsId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{1,128}$"
+              },
+              "period": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              "horizonMonths": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1200
+              },
+              "baseline": {
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "scenarioManifestId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "results": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "additionalProperties": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "enum": [
+                            "currency_amount",
+                            "percent",
+                            "ratio",
+                            "count"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "minProperties": 1,
+                    "maxProperties": 64
+                  }
+                },
+                "required": [
+                  "runId",
+                  "scenarioManifestId",
+                  "results"
+                ],
+                "additionalProperties": false
+              },
+              "scenario": {
+                "type": "object",
+                "properties": {
+                  "runId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "scenarioManifestId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "results": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "additionalProperties": {
+                      "type": "array",
+                      "prefixItems": [
+                        {
+                          "enum": [
+                            "currency_amount",
+                            "percent",
+                            "ratio",
+                            "count"
+                          ]
+                        },
+                        {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"
+                        }
+                      ],
+                      "items": false,
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "minProperties": 1,
+                    "maxProperties": 64
+                  }
+                },
+                "required": [
+                  "runId",
+                  "scenarioManifestId",
+                  "results"
+                ],
+                "additionalProperties": false
+              },
+              "attributionMetric": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "algorithmVersion": {
+                "const": "scenario-comparison-1.1.0"
+              },
+              "displayPlaces": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              "scenarioThresholds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "metric": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "comparison": {
+                      "enum": [
+                        "max",
+                        "min"
+                      ]
+                    },
+                    "limit": {
+                      "type": "string",
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "metric",
+                    "comparison",
+                    "limit"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 32,
+                "minItems": 0
+              },
+              "scenarioContributors": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                        },
+                        "contribution": {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "contribution"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "maxItems": 64,
+                    "minItems": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "comparisonId",
+              "numericalSemanticsId",
+              "period",
+              "horizonMonths",
+              "baseline",
+              "scenario",
+              "attributionMetric",
+              "algorithmVersion",
+              "displayPlaces",
+              "scenarioThresholds",
+              "scenarioContributors"
+            ],
+            "additionalProperties": false
+          },
+          "comparisonManifestDigest": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "baselineRunId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "scenarioRunId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          },
+          "deltas": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "metric": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "unit": {
+                  "enum": [
+                    "currency_amount",
+                    "percent",
+                    "ratio",
+                    "count"
+                  ]
+                },
+                "kind": {
+                  "enum": [
+                    "delta_absolute",
+                    "delta_percentage_point"
+                  ]
+                },
+                "delta": {
+                  "type": "object",
+                  "properties": {
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]*)$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "additionalProperties": false
+                },
+                "direction": {
+                  "enum": [
+                    "unchanged",
+                    "increase",
+                    "decrease"
+                  ]
+                },
+                "signReversal": {
+                  "type": "boolean"
+                },
+                "relativePercentStatus": {
+                  "enum": [
+                    "unavailable",
+                    "computed"
+                  ]
+                },
+                "relativePercentReason": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "zero_baseline",
+                        "sign_change_or_negative_baseline"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "metric",
+                "unit",
+                "kind",
+                "delta",
+                "direction",
+                "signReversal",
+                "relativePercentStatus",
+                "relativePercentReason"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 64,
+            "minItems": 1
+          },
+          "thresholds": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "metric": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "status": {
+                  "enum": [
+                    "within_both",
+                    "breached_in_scenario",
+                    "restored_in_scenario",
+                    "breached_in_both"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "metric",
+                "status"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 32,
+            "minItems": 0
+          },
+          "attribution": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "const": "unavailable"
+                  },
+                  "reason": {
+                    "const": "no_decomposition_supplied"
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "enum": [
+                      "reconciled",
+                      "contradictory_totals"
+                    ]
+                  },
+                  "metric": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "residual": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|-?[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "status",
+                  "metric",
+                  "residual"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "baselinePayload": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "metric": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "enum": [
+                        "currency_amount",
+                        "percent",
+                        "ratio",
+                        "count",
+                        "percentage_point"
+                      ]
+                    },
+                    "currency": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "basis": {
+                      "const": "scenario"
+                    },
+                    "severity": {
+                      "enum": [
+                        "normal",
+                        "critical"
+                      ]
+                    },
+                    "missingReason": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "qualifiers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                      },
+                      "maxItems": 16,
+                      "minItems": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "metric",
+                    "value",
+                    "unit",
+                    "currency",
+                    "basis",
+                    "severity",
+                    "missingReason",
+                    "qualifiers"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "value": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "maxItems": 256,
+                "minItems": 0
+              },
+              "paragraphs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8192
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 128,
+                "minItems": 0
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "maxItems": 64,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "period",
+              "facts",
+              "paragraphs",
+              "limitations"
+            ],
+            "additionalProperties": false,
+            "$comment": "Model-owned projection description, not a replacement shared GroundingPayload/result or canonical serializer."
+          },
+          "scenarioPayload": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "metric": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "enum": [
+                        "currency_amount",
+                        "percent",
+                        "ratio",
+                        "count",
+                        "percentage_point"
+                      ]
+                    },
+                    "currency": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "basis": {
+                      "const": "scenario"
+                    },
+                    "severity": {
+                      "enum": [
+                        "normal",
+                        "critical"
+                      ]
+                    },
+                    "missingReason": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "qualifiers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                      },
+                      "maxItems": 16,
+                      "minItems": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "metric",
+                    "value",
+                    "unit",
+                    "currency",
+                    "basis",
+                    "severity",
+                    "missingReason",
+                    "qualifiers"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "value": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "maxItems": 256,
+                "minItems": 0
+              },
+              "paragraphs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8192
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 128,
+                "minItems": 0
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "maxItems": 64,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "period",
+              "facts",
+              "paragraphs",
+              "limitations"
+            ],
+            "additionalProperties": false,
+            "$comment": "Model-owned projection description, not a replacement shared GroundingPayload/result or canonical serializer."
+          },
+          "causalClaims": {
+            "const": "unsupported"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "projectionVersion",
+          "computationStatus",
+          "comparisonId",
+          "comparisonManifest",
+          "comparisonManifestDigest",
+          "baselineRunId",
+          "scenarioRunId",
+          "deltas",
+          "thresholds",
+          "attribution",
+          "baselinePayload",
+          "scenarioPayload",
+          "causalClaims"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M79"
+          },
+          "modelVersion": {
+            "const": "scenario-comparison-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M79"
+          },
+          "modelVersion": {
+            "const": "scenario-comparison-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "INCOMPLETE_RUN"
+          },
+          "incompleteRunIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "maxItems": 2,
+            "minItems": 1
+          },
+          "comparisonId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code",
+          "incompleteRunIds",
+          "comparisonId"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  }
+}
