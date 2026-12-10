@@ -1,6 +1,7 @@
 # Archived dependency maintenance
 
-Reviewed on 2026-12-01. This directory remains archived reference code. Security
+Reviewed on 2026-12-01 and updated on 2026-12-10 for the minimatch and ws
+overrides. This directory remains archived reference code. Security
 maintenance used `npm install --package-lock-only --ignore-scripts` and
 `npm audit --package-lock-only --ignore-scripts`; it did not install the archived
 application, execute its workflows, connect a wallet, or deploy it.
@@ -29,8 +30,9 @@ packages change:
 | Parent | Replacement | Reason and validation |
 | --- | --- | --- |
 | `@esbuild-kit/core-utils` | `esbuild@0.25.12` | Removes the vulnerable development server version. Isolated synchronous and asynchronous TypeScript transformation tests pass. The final lock actually deduplicates this dependency to 0.25.12. |
-| `test-exclude@7` | `glob@14.0.7`, `minimatch@11.0.5` | Removes vulnerable matcher implementations. Coverage inclusion, exclusion, dotfiles, outside-tree filtering, and synchronous/asynchronous glob calls pass in isolation. |
-| Jest 30 reporters, config, and runtime | `glob@14.0.7` | Uses the same supported glob APIs exercised above, including abort signals. Both published glob entry points were inspected: their bundled minimatch source matches patched 11.0.5. A metadata-only minimatch override under glob 13 would leave vulnerable bundled code. |
+| `test-exclude@7` | `glob@14.0.7`, `minimatch@11.0.12` | Removes vulnerable matcher implementations. On 2026-12-10 the pin moved from 11.0.5 to 11.0.12 for [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4), and [GHSA-hqmv-qgp3-jx75](https://github.com/advisories/GHSA-hqmv-qgp3-jx75). With 11.0.5 and with 11.0.12, coverage inclusion, exclusion, dotfiles, outside-tree filtering, and synchronous and asynchronous glob calls produced identical results in isolation. |
+| `ethers` 6 | `ws@8.23.2` | ethers 6.17.0, the latest ethers 6 release, pins `ws@8.21.0`, which [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) affects (<8.23.0). The override applies only beneath ethers. The `"."` entry keeps the direct `ethers` range. The WalletConnect `ws@7` and provider-engine `ws@5` paths are unchanged. In an isolated loopback test, `WebSocketProvider` passed network detection, a JSON-RPC call, and a `newHeads` subscription through the overridden ws. |
+| Jest 30 reporters, config, and runtime | `glob@14.0.7` | Uses the same supported glob APIs exercised above, including abort signals. Both published glob entry points were inspected: their bundled minimatch source matches patched 11.0.5. A metadata-only minimatch override under glob 13 would leave vulnerable bundled code. A recheck on 2026-12-10 found that glob 14.0.7's published `dist` entry points import `minimatch` rather than bundling it. In this lock they resolve the hoisted `minimatch@11.0.10`, which is outside every affected range. |
 | `web3-provider-engine@16.0.1` | `request` aliased to `@cypress/request@4.0.1` | Uses the maintained request fork, fixing the original request SSRF advisory and replacing its old cookie/UUID chain. The actual upstream RPC source passed Unicode JSON POST, result, and error callback tests against a loopback fixture. Browser bundles still use upstream `xhr` and exclude `request` through the existing browser map. |
 | `@walletconnect/utils@1.8.0` using `query-string@6.13.5` | Local namespace adapter over `query-string@9.5.1` and `decode-uri-component@0.5.1` | Preserves the CommonJS and browser named `parse`/`stringify` contract while delegating all parsing to maintained upstream code. The real registry packages, names, versions, and integrity hashes remain in the lockfile. |
 
