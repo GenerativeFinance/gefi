@@ -15,7 +15,7 @@ from gefi_quant.cash import NumericalError
 from gefi_quant.payment_router_tiers import VERSION, recommend_route
 
 FIXTURE = Path(__file__).parent / 'fixtures' / 'payment-fee-tiers-v1.json'
-FIXTURE_SHA256 = 'dbece333c6902024d9cd7fa046048057d518e1d4c2ca5bcd2b68870e23cda7ad'
+FIXTURE_SHA256 = '59442410b18b5eece4598dbf0243e90b5e36a52877586550fc0a0971f1a82b5f'
 
 # Recorded at the first run and kept visible instead of editing the committed fixture: the fixture's own hop
 # default cutoffTime 23:59 precedes its 23:59:59 request, so the unchanged payment-router-1.0.0 cutoff rule adds
@@ -127,7 +127,7 @@ class PaymentRouterTierTests(unittest.TestCase):
                          ('100001', '1000000', '100', '0.0015'))
         self.assertEqual(out['modelVersion'], VERSION)
         self.assertEqual(out['baseProducerVersion'], payment_router.VERSION)
-        self.assertEqual(out['feeModel'], 'versioned_tier_schedule_half_even')
+        self.assertEqual(out['feeModel'], 'versioned_tier_schedule_ceil')
         self.assertEqual(out['paymentInitiation'], 'not_supported_recommendation_only')
 
     def test_a_recommendation_is_fixed_by_its_request_time_and_stays_historical(self):
@@ -152,16 +152,14 @@ class PaymentRouterTierTests(unittest.TestCase):
         self.assertEqual(first['paymentInitiation'], 'not_supported_recommendation_only')
 
     def test_one_tier_schedule_reconciles_with_payment_router_1_0_0(self):
-        """Same rate basis as the declared base producer (#1076); only the percentage-fee rounding differs.
+        """A one-tier schedule is the declared base producer (#1076) hop for hop: same rate basis, same fee.
 
-        payment-router-1.0.0 rounds the percentage fee up (ceil, against the payer). This producer rounds it
-        half-even. With a whole percentage fee both give the same route; otherwise the fee differs by the rounding
-        alone and the landed amount follows net x rate in both. The choice between them stays with the #127 owner.
+        Both round the percentage fee up (ceil, against the payer), by owner decision on #127.
         """
         case = next(c for c in self.fx['cases'] if c['id'] == 'tier0-upper-edge')
         tier = {'lowerMinor': '1', 'upperMinor': None, 'fixedFeeMinor': '50', 'percentageFee': '0.001'}
-        # amount -> exact pct fee: whole, below half, exact half (ties to even 2), above half
-        for amount, ceil_fee, even_fee in (('2000', 52, 52), ('1200', 52, 51), ('2500', 53, 52), ('1700', 52, 52)):
+        # amount -> exact pct fee: whole 2, below half 1.2, exact half 2.5, above half 1.7; fee = 50 + ceil
+        for amount, fee in (('2000', 52), ('1200', 52), ('2500', 53), ('1700', 52)):
             with self.subTest(amount=amount):
                 tiered = request(self.fx, dict(case, amountMinor=amount))
                 tiered['hops'][0]['feeSchedule']['tiers'] = [dict(tier)]
@@ -169,15 +167,11 @@ class PaymentRouterTierTests(unittest.TestCase):
                 plain['hops'][0].pop('feeSchedule')
                 plain['hops'][0].update(fixedFeeMinor=tier['fixedFeeMinor'], percentageFee=tier['percentageFee'])
                 ours, base = (r['recommendedRoute']['hops'][0] for r in (recommend_route(tiered), payment_router.recommend_route(plain)))
-                self.assertEqual((int(base['feeMinor']), int(ours['feeMinor'])), (ceil_fee, even_fee))
-                self.assertEqual(ours['quote']['effectiveRate'], base['quote']['effectiveRate'])
-                for leg in (ours, base):
-                    net = int(amount) - int(leg['feeMinor'])
-                    self.assertEqual(int(leg['netMinor']), net)
-                    exact = F(net) * F(9, 10)
-                    self.assertEqual(F(int(leg['amountOutMinor'])) + fr(leg['fxRoundingResidualMinor']), exact)
-                if ceil_fee == even_fee:
-                    self.assertEqual({k: ours[k] for k in base}, base)
+                self.assertEqual((int(base['feeMinor']), int(ours['feeMinor'])), (fee, fee))
+                net = int(amount) - fee
+                self.assertEqual(int(ours['netMinor']), net)
+                self.assertEqual(F(int(ours['amountOutMinor'])) + fr(ours['fxRoundingResidualMinor']), F(net) * F(9, 10))
+                self.assertEqual({k: ours[k] for k in base}, base)
 
     def test_invalid_schedules_raise_specific_codes(self):
         case = next(c for c in self.fx['cases'] if c['id'] == 'tier0-upper-edge')

@@ -3,8 +3,8 @@
 A new producer beside `payment_router` (payment-router-1.0.0, unchanged). Configuration validation, the bounded
 path search, ranking and the FX conversion rule are reused from that module. What changes is the fee. Each hop
 declares a fee schedule: an identifier, a version, a source, an effective window and contiguous amount tiers. The
-amount entering the hop selects its tier, and the fee is fixedFeeMinor + half-even(percentageFee x amountIn) in the
-hop's fromCurrency minor units. Recommendation only: no payment is authorised, initiated or transmitted. The schedule
+amount entering the hop selects its tier, and the fee is fixedFeeMinor + ceil(percentageFee x amountIn) in the
+hop's fromCurrency minor units, rounding against the payer as payment-router-1.0.0 does. Recommendation only: no payment is authorised, initiated or transmitted. The schedule
 is caller-declared; no provider schedule is verified, approved or measured here.
 """
 from copy import deepcopy
@@ -13,7 +13,6 @@ from fractions import Fraction as F
 import math
 
 from . import payment_router as base
-from .cash import round_even
 from .reference_common import NumericalError, blocked, decimal, fields, identity, metadata, nonnegative, ratio
 
 VERSION = 'payment-router-fee-tiers-1.0.0'
@@ -25,7 +24,7 @@ SCHEDULE_FIELDS = 'scheduleId scheduleVersion sourceId effectiveFrom effectiveTo
 TIER_FIELDS = 'lowerMinor upperMinor fixedFeeMinor percentageFee'
 RULES = {**base.RULES,
          'fee': 'tier = the schedule tier whose [lowerMinor, upperMinor] (inclusive; upperMinor null = unbounded) contains '
-                'amountIn; fee = fixedFeeMinor + half-even(percentageFee * amountIn); net = amountIn - fee; '
+                'amountIn; fee = fixedFeeMinor + ceil(percentageFee * amountIn); net = amountIn - fee; '
                 'net <= 0 -> fees_exceed_amount',
          'feeSchedule': 'feeSchedule null -> no_fee_schedule; hop start outside [effectiveFrom, effectiveTo) -> '
                         'fee_schedule_not_effective; amountIn outside every tier -> amount_outside_fee_schedule; '
@@ -149,7 +148,7 @@ def _evaluate(cfg, path):
                 a = None
             else:
                 exact = tier['pct'] * a
-                fee = tier['fixed'] + round_even(exact.numerator, exact.denominator)
+                fee = tier['fixed'] + math.ceil(exact)
                 net = a - fee
                 if fee + net != a:
                     _err('AMOUNT_CONSERVATION', h['hopId'])
@@ -214,7 +213,7 @@ def recommend_route(c):
     withheld = sorted(h['quote']['quoteId'] for h in cfg['hops'] if h['withheld'])
     pay = cfg['payment']
     return {**meta, 'computationStatus': 'computed_provisional', 'paymentInitiation': 'not_supported_recommendation_only',
-            'feeModel': 'versioned_tier_schedule_half_even', 'baseProducerVersion': base.VERSION,
+            'feeModel': 'versioned_tier_schedule_ceil', 'baseProducerVersion': base.VERSION,
             'units': dict(UNITS), 'rules': dict(RULES), 'paymentId': pay['paymentId'], 'objective': cfg['objective'],
             'sourceCurrency': pay['sourceCurrency'], 'destinationCurrency': pay['destinationCurrency'],
             'amountMinor': str(pay['amount']), 'requestTime': base._text(pay['request']),
