@@ -7,7 +7,7 @@ project scope, frozen-roster history, later revocation, retries and restore.
 
 - `reference.mts`: an in-memory model of the proposed append-only decision chain, roster freeze and admission. Options
   are switches; `RECOMMENDED` holds the default proposed for each choice.
-- `matrix.test.mts`: rows E1–E17, run once for each option where the choice changes observable behaviour.
+- `matrix.test.mts`: rows E1–E21, run once for each option where the choice changes observable behaviour.
 
 Fixtures are synthetic organizations, projects and participants. Keys are 64-hex fingerprints, so there is no key
 material, signature or secret. Presenting the frozen fingerprint stands in for the existing Ed25519 check in
@@ -42,6 +42,10 @@ pnpm --filter @gefi/api exec tsx --test --test-reporter=tap ../../research/parti
 | E15 | Enrolment after freeze | A participant enrolled after a round froze is refused by that round (403). The frozen policy, its hash and its denominator are unchanged. A new round admits the participant. | — |
 | E16 | Repeated revocation | The same idempotency key replays the decision. A new key gets 409 `not_enrolled`, and changed content gets 409 `idempotency_conflict`. The chain grows once. | — |
 | E17 | Point-in-time restore | An older snapshot lacks the later revocation and receipt. Replaying both under their keys gives identical decision and receipt ids, and the restored state then matches the original byte for byte. | — |
+| E18 | Enrolment states | Never enrolled, pending, enrolled and enrolled-then-revoked are each distinguishable from the decision chain alone (`status`, `history`). Revoking a participant who was never enrolled, or who is only pending, gets 409. | — |
+| E19 | Pending enrolment | A `pending` decision never enters an approved roster (403), and no round is written. A later `enrolled` decision is appended, and only then is the participant admitted. | — |
+| E20 | Repeat reads | The frozen roster, its decision-id cutoff and its policy hash read identically, including after later revocation, re-enrolment and new enrolments. The history is append-only: an earlier read is a prefix. | — |
+| E21 | Quorum versus roster | `quorum` is the minimum participating subset (1 to the roster size, otherwise 400 `invalid_quorum`). The denominator stays the whole approved roster. `aggregate` reports participating and roster separately. A later revocation changes neither. | — |
 
 ## Findings for the owner
 
@@ -60,6 +64,37 @@ pnpm --filter @gefi/api exec tsx --test --test-reporter=tap ../../research/parti
    keys converges exactly. The owner should decide whether admission stays closed after a restore until decisions
    recorded after the backup are replayed, for example from a decision journal kept outside the backup. This
    reference does not choose.
+
+## D1–D6 to acceptance cases
+
+| Decision | Cases that change with it | Cases that hold under every option |
+|---|---|---|
+| D1 project binding | E3 (both variants), E12 | E1, E2, E15 |
+| D2 organization-level models | E11 (both variants) | E1 |
+| D3 enrol permission | E7 | E10 |
+| D4 revocation after freeze | E4 | E16, E21 |
+| D5 re-enrolment | E5 (both variants) | E18 |
+| D6 key rotation | E6 | E8, E20 |
+| (no decision: invariants) | — | E8, E9, E9b, E13, E14, E17, E19 |
+
+## Dependencies outside this reference
+
+- **Participant key administration:** finding 2. A rotation decision needs the participant's registered key to change
+  through an authorised registration path. That path is not on main and is not modelled here; fingerprints are
+  synthetic.
+- **Identity relay (#61, #1047):** `decide` and `history` take an already-authenticated actor. In production that actor
+  comes from the canonical API's verified identity, through the private relay. Until the relay is deployed (an owner
+  gate), no enrolment route can authenticate an administrator.
+
+## Which cases become blocking only after an approved implementation
+
+Today nothing imports this reference, so no case gates main. Once the owner records D1–D6 and an implementation
+lands, these rows become blocking tests against the real repository and API:
+- **Always:** E1, E2, E4, E8, E9, E9b, E10, E13, E14, E15, E16, E17, E18, E19, E20, E21.
+- **The chosen variant only:** E3, E5, E6, E7, E11, E12. The other variant's row is dropped.
+
+The decision on E17 (whether admission stays closed after a restore until decisions recorded after the backup are
+replayed) also sets that implementation's restore runbook.
 
 ## Migration ownership (for the owner's migration, not added here)
 

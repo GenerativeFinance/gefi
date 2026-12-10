@@ -34,7 +34,7 @@ const refuse = (status: number, code: string): never => { throw new Refusal(stat
 
 type Actor = { userId: string; organizationId: string; grants: Record<string, string[]> };
 type Decision = { id: string; organizationId: string; projectId: string; participantId: string; keyFingerprint: string;
-  decision: "enrolled" | "revoked"; supersedes: string | null; decidedBy: string; reason: string; decidedAt: string; idempotencyKey: string };
+  decision: "pending" | "enrolled" | "revoked"; supersedes: string | null; decidedBy: string; reason: string; decidedAt: string; idempotencyKey: string };
 type RosterMember = { participantId: string; keyFingerprint: string; enrollmentDecisionId: string | null };
 type Policy = { schemaVersion: string; organizationId: string; projectId: string | null; enrollmentScope: "project" | "organization_legacy_unscoped";
   modelId: string; roundId: string; roster: RosterMember[]; quorum: number; denominator: number };
@@ -81,7 +81,7 @@ export class EnrollmentReference {
   }
 
   /** Enrol or revoke: an appended decision. An identical retry under the same idempotency key returns the original. */
-  async decide(actor: Actor, input: { projectId: string; participantId: string; decision: "enrolled" | "revoked"; keyFingerprint?: string;
+  async decide(actor: Actor, input: { projectId: string; participantId: string; decision: "pending" | "enrolled" | "revoked"; keyFingerprint?: string;
     reason: string; decidedAt: string; idempotencyKey: string }) {
     const organizationId = actor.organizationId;
     if (!this.state.projects.some(([o, p]) => o === organizationId && p === input.projectId) || !this.can(actor, input.projectId, this.options.enrollPermission))
@@ -100,6 +100,7 @@ export class EnrollmentReference {
     }
     const head = this.head(organizationId, input.projectId, input.participantId);
     if (input.decision === "revoked" && head?.decision !== "enrolled") refuse(409, "not_enrolled");
+    if (input.decision === "pending" && head?.decision === "enrolled") refuse(409, "already_enrolled");
     if (input.decision === "enrolled" && head?.decision === "enrolled" && head.keyFingerprint === keyFingerprint) refuse(409, "already_enrolled");
     await tick(); // Another decision may commit here; the chain head is compared and set like a unique `supersedes`.
     const now = this.head(organizationId, input.projectId, input.participantId);
@@ -109,6 +110,12 @@ export class EnrollmentReference {
     return freeze(record);
   }
 
+  /** Distinguishes never enrolled from pending, enrolled and enrolled-then-revoked, from the decision chain alone. */
+  status(actor: Actor, projectId: string, participantId: string): "never_enrolled" | "pending" | "enrolled" | "revoked" {
+    if (!this.can(actor, projectId, "participants:read") && !this.can(actor, projectId, this.options.enrollPermission)) refuse(404, "not_found");
+    return this.head(actor.organizationId, projectId, participantId)?.decision ?? "never_enrolled";
+  }
+
   history(actor: Actor, projectId: string, participantId: string) {
     if (!this.can(actor, projectId, "participants:read") && !this.can(actor, projectId, this.options.enrollPermission)) refuse(404, "not_found");
     const ordered: Decision[] = []; let next = this.chain(actor.organizationId, projectId, participantId).find((d) => d.supersedes === null);
@@ -116,7 +123,7 @@ export class EnrollmentReference {
     return freeze(ordered);
   }
 
-  createRound(actor: Actor, input: { roundId: string; modelId: string; participantIds: string[] }) {
+  createRound(actor: Actor, input: { roundId: string; modelId: string; participantIds: string[]; quorum?: number }) {
     const model = this.state.models.find((m) => m.id === input.modelId && m.organizationId === actor.organizationId);
     if (!model) refuse(404, "not_found");
     if (model!.projectId === null && this.options.legacyModels === "refuse") refuse(409, "project_required");
@@ -135,12 +142,15 @@ export class EnrollmentReference {
       return { participantId, keyFingerprint: head.keyFingerprint, enrollmentDecisionId: head.id };
     });
     if (new Set(roster.map((m) => m.keyFingerprint)).size !== roster.length) refuse(403, "invalid_enrollment_key");
+    // Quorum is the minimum participating subset; the denominator stays the whole approved roster.
+    const quorum = input.quorum ?? roster.length;
+    if (!Number.isInteger(quorum) || quorum < 1 || quorum > roster.length) refuse(400, "invalid_quorum");
     const policy: Policy = {
       schemaVersion: this.options.binding === "policy_v2" ? "gefi.round-policy.v2" : "gefi.round-policy.v1",
       organizationId: actor.organizationId,
       projectId: this.options.binding === "policy_v2" ? model!.projectId : null,
       enrollmentScope: model!.projectId === null ? "organization_legacy_unscoped" : "project",
-      modelId: model!.id, roundId: input.roundId, roster, quorum: roster.length, denominator: roster.length,
+      modelId: model!.id, roundId: input.roundId, roster, quorum, denominator: roster.length,
     };
     const round: Round = { id: input.roundId, modelId: model!.id, organizationId: actor.organizationId, projectId: model!.projectId, policy,
       policyHash: sha("gefi/round-policy", policy) };
@@ -179,9 +189,11 @@ export class EnrollmentReference {
 
   aggregate(roundId: string) {
     const round = this.state.rounds.find((r) => r.id === roundId); if (!round) return refuse(404, "not_found");
-    const accepted = this.state.receipts.filter((r) => r.roundId === roundId).length;
+    const participating = this.state.receipts.filter((r) => r.roundId === roundId).map((r) => r.participantId).sort();
+    const accepted = participating.length;
     if (accepted < round.policy.quorum) refuse(409, "quorum_not_met");
-    return { accepted, quorum: round.policy.quorum, denominator: round.policy.denominator };
+    return { accepted, quorum: round.policy.quorum, denominator: round.policy.denominator, participating,
+      roster: round.policy.roster.map((m) => m.participantId) };
   }
 
   round(roundId: string) { const r = this.state.rounds.find((x) => x.id === roundId); return r ? freeze(r) : refuse(404, "not_found"); }

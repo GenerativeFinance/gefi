@@ -269,3 +269,58 @@ test("E17: restore is point-in-time; replaying later decisions and contributions
   assert.throws(() => restored.submit(contribution(restored, "r1", "p2")), refusal("enrollment_revoked", 403));
   assert.equal(restored.backup(), ref.backup());
 });
+
+// E18–E21 complete the queue's #63 reference cases (05-021, 05-023, 05-025, 05-026). Reference-only.
+test("E18: never enrolled, pending, enrolled and enrolled-then-revoked are distinguishable from the history alone", async () => {
+  const ref = fixture(); await enrol(ref, "alpha", ["p1", "p2", "p3"]); await revoke(ref, "alpha", "p2");
+  await ref.decide(admin, { projectId: "alpha", participantId: "p4", decision: "pending", reason: "synthetic request", decidedAt: at(), idempotencyKey: "pending-p4" });
+  assert.equal(ref.status(admin, "alpha", "p1"), "enrolled");
+  assert.equal(ref.status(admin, "alpha", "p2"), "revoked");
+  assert.equal(ref.status(admin, "alpha", "p4"), "pending");
+  assert.equal(ref.status(admin, "beta", "p1"), "never_enrolled");
+  assert.deepEqual(ref.history(admin, "beta", "p1"), []);
+  assert.deepEqual(ref.history(admin, "alpha", "p2").map((d) => d.decision), ["enrolled", "revoked"]);
+  // Revoking someone who never enrolled, or who is only pending, is refused rather than recorded.
+  await assert.rejects(ref.decide(admin, { projectId: "beta", participantId: "p1", decision: "revoked", reason: "x", decidedAt: at(), idempotencyKey: "r-never" }), refusal("not_enrolled", 409));
+  await assert.rejects(ref.decide(admin, { projectId: "alpha", participantId: "p4", decision: "revoked", reason: "x", decidedAt: at(), idempotencyKey: "r-pending" }), refusal("not_enrolled", 409));
+});
+
+test("E19: a pending enrolment never enters an approved roster; approval appends a decision and then it can", async () => {
+  const ref = fixture(); await enrol(ref, "alpha", ["p1", "p2", "p3"]);
+  await ref.decide(admin, { projectId: "alpha", participantId: "p4", decision: "pending", reason: "synthetic request", decidedAt: at(), idempotencyKey: "pending-p4" });
+  assert.throws(() => ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: ["p1", "p2", "p4"] }), refusal("invalid_approved_roster", 403));
+  assert.throws(() => ref.round("r1"), refusal("not_found"));
+  await enrol(ref, "alpha", ["p4"]);
+  assert.deepEqual(ref.history(admin, "alpha", "p4").map((d) => d.decision), ["pending", "enrolled"]);
+  ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: ["p1", "p2", "p4"] });
+  assert.equal(ref.submit(contribution(ref, "r1", "p4")).status, 201);
+});
+
+test("E20: repeat reads return the same frozen roster, cutoff and history, even after later decisions", async () => {
+  const ref = fixture(); await enrol(ref, "alpha");
+  ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: people.slice(0, 3) });
+  const first = ref.round("r1"), cutoff = first.policy.roster.map((m) => m.enrollmentDecisionId);
+  const history = ref.history(admin, "alpha", "p1");
+  for (let i = 0; i < 3; i++) assert.deepEqual(ref.round("r1"), first);
+  await revoke(ref, "alpha", "p1"); await enrol(ref, "alpha", ["p1"]); await enrol(ref, "alpha", ["p4"]);
+  const later = ref.round("r1");
+  assert.deepEqual(later, first);
+  assert.deepEqual(later.policy.roster.map((m) => m.enrollmentDecisionId), cutoff);
+  assert.equal(later.policyHash, first.policyHash);
+  // The history is append-only: the earlier read is a prefix of the current one.
+  assert.deepEqual(ref.history(admin, "alpha", "p1").slice(0, history.length), history);
+});
+
+test("E21: the quorum subset is distinct from the participating roster and the denominator", async () => {
+  const ref = fixture(); await enrol(ref, "alpha", people);
+  assert.throws(() => ref.createRound(admin, { roundId: "bad", modelId: "model-alpha", participantIds: people, quorum: 5 }), refusal("invalid_quorum", 400));
+  assert.throws(() => ref.createRound(admin, { roundId: "bad", modelId: "model-alpha", participantIds: people, quorum: 0 }), refusal("invalid_quorum", 400));
+  ref.createRound(admin, { roundId: "r1", modelId: "model-alpha", participantIds: people, quorum: 3 });
+  ref.submit(contribution(ref, "r1", "p1")); ref.submit(contribution(ref, "r1", "p3"));
+  assert.throws(() => ref.aggregate("r1"), refusal("quorum_not_met", 409));
+  ref.submit(contribution(ref, "r1", "p4"));
+  assert.deepEqual(ref.aggregate("r1"), { accepted: 3, quorum: 3, denominator: 4, participating: ["p1", "p3", "p4"], roster: ["p1", "p2", "p3", "p4"] });
+  // A revocation after freeze changes neither the quorum nor the denominator of the frozen round.
+  await revoke(ref, "alpha", "p2");
+  assert.deepEqual(ref.aggregate("r1").denominator, 4);
+});
