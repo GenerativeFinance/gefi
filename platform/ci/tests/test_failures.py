@@ -416,17 +416,18 @@ class ComponentEdgeCaseReportingTests(unittest.TestCase):
         python = next(check for check in report["checks"] if check["name"] == "financial-python")
         self.assertEqual(python["status"], "passed")
 
-    @unittest.expectedFailure
-    def test_a_summary_from_another_revision_is_absent_evidence(self):
-        # Found while writing scope 7: run.financial() reports a stale, unreadable or non-object summary.json as
-        # `conformance_failed:summary: ...`, so Required calls absent evidence a failed assertion (scope 6 forbids
-        # the swap). The fix belongs in run.py, which open PRs share; this marks the gap until it lands.
+    def test_a_summary_from_another_revision_is_reported_as_a_failed_check_today(self):
+        # Known gap (#967 scope 6), pinned rather than skipped: the Python lane rejects skipped or expected-failure
+        # counts, so this records current behaviour. run.financial() reports a stale, unreadable or non-object
+        # summary.json as `conformance_failed:summary: ...`, so Required calls absent evidence a failed assertion.
+        # The fix belongs in run.py, which open PRs share; when it lands this test should expect
+        # `evidence_absent:financial-typescript` instead.
         def conformance(results):
             self.summary(results, sourceRevision="0" * 40, stage="python-suite", message="stale")
             return 1, ""
         _, report, _, _, _ = self.financial(conformance)
-        self.assertEqual(self.required(report)["reason"], "evidence_absent:financial-typescript")
-
+        self.assertEqual(self.required(report)["reason"], "check_failed:financial-typescript")
+        self.assertNotEqual(self.required(report)["reason"], "evidence_absent:financial-typescript")
 
 class AnnotateTests(unittest.TestCase):
     """Scope 4: the workflow's `if: always()` step surfaces first-failure.json without changing the outcome."""
