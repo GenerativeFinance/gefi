@@ -1,8 +1,9 @@
 // #99: a changed parameter marks the selected result's draft stale without rewriting the result.
-// Edit A-03 in the builder without calculating: "Draft differs from this run" appears, the selected
+// Edit A-03 in the builder without calculating (typing the recorded value back clears it again): "Draft differs from this run" appears, the selected
 // run and its closing cash stay as recorded, and the warning follows the draft to Scenario Studio.
 // Back in the builder the draft is kept; calculating creates a new local run and clears the warning;
-// editing again marks that new run stale. Reloading an unsaved draft asks first; accepting shows the
+// editing again marks that new run stale. The warning sits in a polite live region mounted
+// before any edit, so it is announced. Reloading an unsaved draft asks first; accepting shows the
 // persisted recorded run again. Keyboard only. At 1440 and 390 px. Demo fixtures only.
 //   WEB_TEST_URL=http://127.0.0.1:3217 CHROMIUM_EXECUTABLE_PATH=... node scripts/scenario-stale-draft-browser-check.mjs
 import assert from "node:assert/strict";
@@ -34,12 +35,25 @@ try {
     await page.goto(`${base}/models/builder?${query}`);
     assert.equal(await warning.count(), 0);
     assert.equal(await growth.inputValue(), "6");
+    assert.equal(await page.getByTestId("draft-state").count(), 1, "the live region is mounted before any edit");
+
+    // Typing the recorded value back makes the draft equal to the run again: no warning.
+    await growth.focus();
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.type("3");
+    await warning.waitFor();
+    await page.keyboard.press("ControlOrMeta+A");
+    await page.keyboard.type("6");
+    await warning.waitFor({ state: "detached" });
 
     // Change a parameter without calculating: the draft is stale, the result is unchanged.
     await growth.focus();
     await page.keyboard.press("ControlOrMeta+A");
     await page.keyboard.type("3");
     await warning.waitFor();
+    // The warning is announced: it appears inside a live region that was already in the page.
+    assert.equal(await page.getByTestId("draft-state").getAttribute("aria-live"), "polite", "the stale warning is in a polite live region");
+    assert.equal(await page.getByTestId("draft-state").getByRole("heading", { name: "Draft differs from this run" }).count(), 1);
     assert.equal(runParam(), "RUN-2291", "editing does not replace the selected run");
     assert.match(await page.getByText(/The selected result and its explanation\/review packet retain their original inputs/).innerText(), /old evidence is not rewritten/);
 
