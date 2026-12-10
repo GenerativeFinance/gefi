@@ -188,6 +188,24 @@ try {
     assert.match(await effective.textContent(), /Approval is effective for the submitted scope.*Currently effective release: promote to research/);
     await record.getByRole("heading", { name: "Execution reported completed" }).waitFor();
     const before = await recordedIds();
+    // 2b. A rejected review shows the decision, its reason and who acts next; it offers no decision control.
+    {
+      const rejectedModel = randomUUID();
+      state.models.push({ id: rejectedModel, organizationId, name: "Synthetic rejection " + kind, version: 1, status: "draft", contentHash: null, createdAt, updatedAt: createdAt });
+      observations.set(rejectedModel, freshObservation());
+      const rejectedId = await request(rejectedModel, addArtifact(rejectedModel, 1), "Reject path " + kind);
+      assert.equal((await call(actors.reviewer, `/v1/governance/reviews/${rejectedId}/decisions`, { decision: "reject", reason: "Synthetic rejection: source date missing" })).status, 200);
+      await open(rejectedId);
+      await record.getByRole("heading", { name: "Rejected", exact: true }).waitFor();
+      const text = (await record.innerText()).replace(/\s+/g, " ");
+      assert.match(text, /Rejected — Synthetic rejection: source date missing/);
+      assert.match(text, /Who acts next ?Model author: address the recorded reasons and request a new review\./);
+      assert.match((await effective.innerText()).replace(/\s+/g, " "), /Effective decision · Rejected A recorded rejection governs this review\. A new request is needed after the reasons are addressed\./);
+      assert.deepEqual((await page.getByRole("button").allInnerTexts()).filter((t) => /approve|reject|decision/i.test(t)), [], "no decision control after a rejection");
+      checked.push(`${width}: rejected review shows decision, reason and next actor`);
+      await open(first.id);
+      await record.getByRole("heading", { name: "Approved by the assigned reviewers" }).waitFor();
+    }
     assert.deepEqual(await historyList.locator("li > b").allTextContents(), ["Review requested", "Approval recorded", "Release authorized · promote to research", "Release dispatched", "Execution outcome · completed"], before.join());
     assert.ok(!before.includes(first.releaseId), "the release appears once, through its logged event");
 
