@@ -21,8 +21,9 @@ For each row, the checker confirms four things:
 - the file still defines the recorded number of tests (`definedTests`, a
   static count of `def test_*` or top-level `it(`/`test(` calls).
 
-It also confirms that no label on main claims an established guarantee outside
-the recorded gap, and that each pending PR's change is not yet on main. When a
+It also confirms that no label on main claims an established guarantee, that no
+gap row remains (L10 was the last, closed by #1080), that the exported public
+claim does not regain the secure-aggregation or tracked (ε,δ) wording, and that each pending PR's change is not yet on main. When a
 pending PR merges, the checker fails and names it, so the table cannot go stale
 silently.
 
@@ -36,11 +37,10 @@ change them, and require the exact problem list. They cover:
 - a missing-backend row with no evidence;
 - each pending PR's change landing;
 - runtime-label drift at each row's source, reported against exactly that row (or the rows sharing that line);
-- landing #1080 and #1106 in either order, which gives the same report.
+- the retired public-claim wording reintroduced into `packages/schemas/src/index.ts`.
 
-On a local merge of main with #1058, #1062, #1064, #1069, #1080 and the other
-Session 05 heads, `verify` reports L10 and names #1058, #1062 and #1080 as
-landed. The CI edits from #1064 and #1069 produce no false report.
+On main `ae0ee67f`, with #1058, #1062, #1064 and #1080 merged, `verify` reports
+no problems.
 
 ## Runtime labels
 
@@ -55,7 +55,7 @@ landed. The CI edits from #1064 and #1069 produce no false report.
 | L7 | Handoff corpus, `gefi_privacy_accountant/handoff.py:128` | `blocked_sampler_unavailable` | `python-privacy-accountant-tests`: `test_handoff.py` | partial: the corpus is asserted, the literal is not |
 | L8 | FL round, `services/fl-coordinator/coordinator.py:34` | DP `unavailable`, private aggregation `false`, release blocked | `python-fl-mechanism-tests`, `python-simulation-boundary-tests`, `synthetic-fedavg-seeds` | counted |
 | L9 | CI contribution assurance, `ci/run.py:76` | `privacy: not_run` | `python-ci-tests`: `test_runner.py` | counted |
-| L10 | `PUBLIC_PRIVACY_CLAIM`, `packages/schemas/src/index.ts:20` | claims secure aggregation and a tracked (ε,δ) guarantee | none | **gap**: overclaims; fixed by #1080 (another session's PR) |
+| L10 | `PUBLIC_PRIVACY_CLAIM`, `packages/schemas/src/index.ts` | matches the API `privacyClaim` (unavailable) | `typescript-api`: `public-privacy-claim.test.ts` (2 tests) | counted; closed by #1080 (`b00792a6`). The checker also reports any return of the secure-aggregation or tracked (ε,δ) wording |
 | L11 | Contribution `assurance`, `apps/api/src/index.ts:42-46` (landed with #1062, `44027bea`) | `clipping: not_verified` / `dpApplied: participant_declared` | `typescript-api`: `contribution-assurance.test.ts` (2 tests: contribution 201 and round read) | counted; the replay-200 path is labelled in source but no test asserts it |
 
 ## Missing backends stay visibly unavailable
@@ -67,6 +67,7 @@ landed. The CI edits from #1064 and #1069 produce no false report.
 | M3 | Production sampler and protected participant boundary | `require_production_release` always raises | `python-privacy-accountant-tests`: `test_production_release_remains_unavailable` |
 | M4 | Secure-aggregation v2 native candidate | exit 2, "required exact native candidate unavailable", no success evidence | `python-secure-aggregation-packet-tests`: `test_actual_missing_backend_fails_before_creating_success_evidence` |
 | M5 | Executed mechanism on the ordinary API round path | every round response carries `legacy_reservation_counter` / `not_established` | `typescript-api`: `index.test.ts` |
+| M6 | Mechanism or accountant interpreter for the mechanism-with-ledger cases | each of the six counted `postgres-privacy-mechanism` cases fails with "mechanism ledger backends absent"; none skips | `postgres-privacy-mechanism`: `packages/db/tests/privacy-mechanism-ledger.test.ts` (landed with #1058, `ae0ee67f`). The ledger restart phase is now counted too (`test_privacy_restart_phase_is_counted_and_cannot_be_skipped`) |
 
 One more case was observed locally: with no `CI_ACCOUNTANT_PYTHON`, the
 projection review fails with an error in `setUpClass`. It does not skip.
@@ -75,13 +76,11 @@ projection review fails with an error in `setUpClass`. It does not skip.
 
 | PR | Head | Adds |
 | --- | --- | --- |
-| #1058 | `549e87dd` | `postgres-privacy-mechanism`: six counted mechanism-with-ledger cases. A missing `TEST_MECHANISM_PYTHON` fails the check. |
-| #1080 | `dea34d1c` | `PUBLIC_PRIVACY_CLAIM` matches L1, with a counted test. This closes L10. |
 | #1106 | `48add8a2` | `ci/tests/test_public_privacy_copy.py` (`python-ci-tests`) checks the legacy public pages and the federation email against the API's `LEGACY_ACCOUNTING` labels. This is new counted evidence for L2. |
 
-On a local merge of main with all three, the checker fails on L10 and on
-"#1058 has landed", as intended. When they merge, move each one into the
-tables above.
+#1058, #1062 and #1080 have merged and are recorded above (M6, L11, L10). There
+are no recorded gaps left. When #1106 merges, the checker names it; move it into
+the tables above.
 
 ## Local evidence on main `7a6ce559`
 
@@ -108,9 +107,8 @@ Three `verify` mutations were also caught:
 - skipping missing evidence files silently;
 - disabling the source-literal check, which fails 4 tests.
 
-On real merges of main + this branch with #1080 and #1106, in either order, the
-report is identical: L10, plus #1080 landed. With #1106 alone, it was empty
-before #1106 was added as a pending row.
+Before #1080 merged, real merges of main + this branch with #1080 and #1106, in
+either order, gave the same report: L10, plus #1080 landed.
 
 ## Owner decisions (not made here)
 

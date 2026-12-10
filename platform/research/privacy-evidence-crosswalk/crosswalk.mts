@@ -56,7 +56,11 @@ export function verify(root: string, crosswalk: Crosswalk): string[] {
     if (/differential_?[pP]rivacy["']?\s*:\s*["'](established|enforced|applied|passed)["']/.test(text)) problems.push(`${file} claims established differential privacy`);
     if (/productionRelease["']?\s*:\s*["'](approved|released|ready)["']/.test(text)) problems.push(`${file} claims a production release`);
   }
-  if (gaps.join() !== "packages/schemas/src/index.ts") problems.push(`recorded gaps changed: ${gaps.join(", ") || "none"}`);
+  // #1080 closed L10, the last recorded gap; a new gap row must be added deliberately here.
+  if (gaps.length) problems.push(`recorded gaps changed: ${gaps.join(", ")}`);
+  // L10 regression: the exported public claim must not regain the secure-aggregation or tracked (ε,δ) wording.
+  if (/protected through secure aggregation|subject to an explicitly tracked/.test(read("packages/schemas/src/index.ts") ?? ""))
+    problems.push("packages/schemas/src/index.ts reintroduces the secure-aggregation or tracked (ε,δ) claim");
   for (const row of crosswalk.pending)
     if ((read(row.file) ?? "").includes(row.absentOnMain)) problems.push(`#${row.pr} has landed: move it from pending into labels or missingBackends`);
   return problems;

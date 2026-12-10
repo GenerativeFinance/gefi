@@ -241,7 +241,7 @@
           "asserts": [
             "self.assertEqual(check[\"assurance\"], {\"proof\": \"not_run\", \"privacy\": \"not_run\", \"payout\": \"not_run\"})"
           ],
-          "definedTests": 23
+          "definedTests": 24
         }
       ],
       "state": "counted"
@@ -249,18 +249,29 @@
     {
       "id": "L10",
       "label": "Exported PUBLIC_PRIVACY_CLAIM (@gefi/schemas)",
-      "value": "claims secure aggregation and a tracked (ε,δ) guarantee",
-      "exposedAt": "package export only; no runtime consumer on main",
+      "value": "matches the API privacyClaim: ordinary private aggregation, enforced DP and full-workload proof assurance are unavailable",
+      "exposedAt": "package export; the API's privacyClaim responses are asserted equal to it",
       "source": {
         "file": "packages/schemas/src/index.ts",
         "contains": [
-          "\"Individual updates are protected through secure aggregation. \"",
-          "\"The released model is subject to an explicitly tracked (ε,δ)-differential \""
+          "export const PUBLIC_PRIVACY_CLAIM =",
+          "\"Ordinary private aggregation, enforced differential privacy and full-workload proof assurance are unavailable. \" +"
         ]
       },
-      "evidence": [],
-      "state": "gap",
-      "note": "This overclaims against L1–L9, and no counted test asserts it. The fix is #1080, owned by another session; this crosswalk does not edit it."
+      "evidence": [
+        {
+          "check": "typescript-api",
+          "file": "apps/api/src/public-privacy-claim.test.ts",
+          "collectedBy": "apps/api",
+          "asserts": [
+            "for (const body of [health, round, read, budget]) expect(body.privacyClaim).toBe(PUBLIC_PRIVACY_CLAIM);",
+            "expect(PUBLIC_PRIVACY_CLAIM).not.toMatch(/\\(ε,\\s*δ\\)|protected through secure aggregation|privacy guarantee under/);"
+          ],
+          "definedTests": 2
+        }
+      ],
+      "state": "counted",
+      "note": "Closed by #1080 (merge b00792a6). The earlier secure-aggregation and tracked (ε,δ) wording is now asserted absent."
     },
     {
       "id": "L11",
@@ -313,7 +324,7 @@
             "self.assertEqual(checks[name][\"status\"], \"blocked\")",
             "\"CI_ACCOUNTANT_PYTHON\": \"/nonexistent/python\""
           ],
-          "definedTests": 23
+          "definedTests": 24
         }
       ]
     },
@@ -407,23 +418,32 @@
           "definedTests": 7
         }
       ]
+    },
+    {
+      "id": "M6",
+      "backend": "Mechanism or accountant interpreter for the mechanism-with-ledger cases (TEST_MECHANISM_PYTHON, TEST_ACCOUNTANT_PYTHON)",
+      "visibleAs": "each of the six counted cases fails with 'mechanism ledger backends absent'; none skips",
+      "source": {
+        "file": "packages/db/tests/privacy-mechanism-ledger.test.ts",
+        "contains": [
+          "if (missing.length) throw new Error(`mechanism ledger backends absent: ${missing.join(', ')}`);",
+          "for (const name of CASES) it(name, async () => { if (unavailable || !composition) throw unavailable; await composition.steps[name](); });"
+        ]
+      },
+      "evidence": [
+        {
+          "check": "postgres-privacy-mechanism",
+          "file": "ci/run.py",
+          "collectedBy": "\"postgres-privacy-mechanism\": \"tests/privacy-mechanism-ledger.test.ts\"",
+          "asserts": [
+            "\"test-privacy-mechanism.sh\": {"
+          ]
+        }
+      ],
+      "note": "Landed with #1058 (merge ae0ee67f). The privacy ledger's restart phase is also counted now (POSTGRES_EXTRA_PHASES), asserted by test_runner.py test_privacy_restart_phase_is_counted_and_cannot_be_skipped."
     }
   ],
   "pending": [
-    {
-      "pr": 1058,
-      "head": "549e87dd",
-      "what": "postgres-privacy-mechanism: six mechanism-with-ledger cases counted individually; absent TEST_MECHANISM_PYTHON fails",
-      "file": "ci/run.py",
-      "absentOnMain": "postgres-privacy-mechanism"
-    },
-    {
-      "pr": 1080,
-      "head": "dea34d1c",
-      "what": "PUBLIC_PRIVACY_CLAIM matches the API privacyClaim, plus a counted test (closes gap L10)",
-      "file": "packages/schemas/src/index.ts",
-      "absentOnMain": "full-workload proof assurance are unavailable"
-    },
     {
       "pr": 1106,
       "head": "48add8a2",

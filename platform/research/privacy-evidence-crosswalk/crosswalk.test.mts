@@ -74,30 +74,14 @@ test("runtime-label drift at any row's source is reported against exactly that r
   }
 });
 
-test("merge order of #1080 and #1106 does not change the report", () => {
-  const land1080 = (root: string) => change(root, "packages/schemas/src/index.ts", /"Raw training data[\s\S]*?private\.";/,
-    "\"Ordinary private aggregation, enforced differential privacy and full-workload proof assurance are unavailable. \";");
-  const land1106 = (root: string) => writeFileSync(join(root, "ci/tests/test_public_privacy_copy.py"), "# LEGACY_ACCOUNTING fixture\n");
-  const expected = [
-    "L10: packages/schemas/src/index.ts lacks \"Individual updates are protected through secure aggregation. \"",
-    "L10: packages/schemas/src/index.ts lacks \"The released model is subject to an explicitly tracked (ε,δ)-differential \"",
-    "#1080 has landed: move it from pending into labels or missingBackends",
-    "#1106 has landed: move it from pending into labels or missingBackends",
-  ];
-  assert.deepEqual(verifyCopy((root) => { land1080(root); land1106(root); }), expected);
-  assert.deepEqual(verifyCopy((root) => { land1106(root); land1080(root); }), expected);
-  assert.deepEqual(verifyCopy(land1106), ["#1106 has landed: move it from pending into labels or missingBackends"]);
+test("reintroducing the retired public claim is reported against L10", () => {
+  const problems = verifyCopy((root) => change(root, "packages/schemas/src/index.ts", "export const PUBLIC_PRIVACY_CLAIM =\n",
+    "export const PUBLIC_PRIVACY_CLAIM =\n  \"Individual updates are protected through secure aggregation. \" +\n"));
+  assert.deepEqual(problems, ["packages/schemas/src/index.ts reintroduces the secure-aggregation or tracked (ε,δ) claim"]);
 });
 
 test("pending rows are not yet on main, and each one is named when its change lands", () => {
-  assert.deepEqual(verifyCopy((root) => change(root, "ci/run.py", /$/, "\n# postgres-privacy-mechanism\n")),
-    ["#1058 has landed: move it from pending into labels or missingBackends"]);
-  assert.deepEqual(verifyCopy((root) => {
-    change(root, "packages/schemas/src/index.ts", /"Raw training data[\s\S]*?private\.";/,
-      "\"Ordinary private aggregation, enforced differential privacy and full-workload proof assurance are unavailable. \";");
-  }), [
-    "L10: packages/schemas/src/index.ts lacks \"Individual updates are protected through secure aggregation. \"",
-    "L10: packages/schemas/src/index.ts lacks \"The released model is subject to an explicitly tracked (ε,δ)-differential \"",
-    "#1080 has landed: move it from pending into labels or missingBackends",
-  ]);
+  assert.deepEqual(crosswalk.pending.map((p) => p.pr), [1106]);
+  assert.deepEqual(verifyCopy((root) => writeFileSync(join(root, "ci/tests/test_public_privacy_copy.py"), "# LEGACY_ACCOUNTING fixture\n")),
+    ["#1106 has landed: move it from pending into labels or missingBackends"]);
 });
