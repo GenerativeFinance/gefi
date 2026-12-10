@@ -32,7 +32,10 @@ export function CapabilityRegister() {
                       {seen.date} at <span className="mono">{seen.revision}</span> · {seen.summary}
                     </>
                   ) : (
-                    <span className="chip">Not observed at this revision</span>
+                    <>
+                      {/* Name the missing field: no recorded run of this capability's evidence check, at any revision. */}
+                      <span className="chip">Not observed</span> No recorded run of <span className="mono xs">{capability.evidence}</span> at any revision
+                    </>
                   )}
                 </dd>
                 <dt className="mu">Operator action</dt>
