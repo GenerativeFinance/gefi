@@ -1,3 +1,5 @@
+import { randomInt, randomUUID } from "node:crypto";
+import { authLimit, issueCsrfToken, checkCsrf } from "./requestSecurity";
 /**
  * Multi-Provider OAuth Authentication Module
  * 
@@ -24,15 +26,6 @@ import fetch from "node-fetch";
 
 // Type declarations for global extensions
 declare global {
-  var verificationCodes: {
-    [email: string]: {
-      code: string;
-      expires: number;
-      userData: { email: string; firstName: string; lastName: string };
-      verified?: boolean;
-    };
-  } | undefined;
-  
   var calendlyBookings: {
     [id: string]: {
       id: string;
@@ -46,6 +39,12 @@ declare global {
     };
   } | undefined;
 }
+
+const verificationCodes = new Map<string, {
+  code: string;
+  expires: number;
+  verified?: boolean;
+}>();
 
 // Configuration constants
 const SESSION_TTL = 7 * 24 * 60 * 60 * 1000; // 1 week in milliseconds
@@ -72,7 +71,7 @@ export function getSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: false, // Set to false for development, true for production
+      secure: true,
       maxAge: SESSION_TTL,
       sameSite: 'lax',
     },
@@ -109,7 +108,7 @@ async function upsertUser(profile: any, provider: string) {
 function getBaseUrl(): string {
   return process.env.REPLIT_DOMAINS 
     ? `https://${process.env.REPLIT_DOMAINS.split(',')[0]}` 
-    : 'http://localhost:5000';
+    : 'https://localhost:5000';
 }
 
 /**
@@ -166,8 +165,10 @@ function createOAuthVerifyCallback(provider: string) {
  */
 export async function setupMultiAuth(app: Express) {
   // Configure trust proxy and session middleware
-  app.set("trust proxy", 1);
+  app.set("trust proxy", process.env.TRUSTED_PROXY_CIDRS || "loopback");
   app.use(getSession());
+  app.get("/api/auth/csrf", authLimit, issueCsrfToken);
+  app.use(checkCsrf);
   app.use(passport.initialize());
   app.use(passport.session());
 
@@ -178,9 +179,9 @@ export async function setupMultiAuth(app: Express) {
   const googleCredentials = getGoogleCredentials();
   if (googleCredentials.clientId && googleCredentials.clientSecret) {
     console.log('🟡 Configuring Google OAuth with callback:', `${baseUrl}/api/auth/google/callback`);
-    console.log('🔑 Using Google Client ID:', googleCredentials.clientId.substring(0, 20) + '...');
     
     passport.use(new GoogleStrategy({
+      state: true,
       clientID: googleCredentials.clientId,
       clientSecret: googleCredentials.clientSecret,
       callbackURL: `${baseUrl}/api/auth/google/callback`
@@ -194,6 +195,7 @@ export async function setupMultiAuth(app: Express) {
     console.log('🐙 Configuring GitHub OAuth with callback:', `${baseUrl}/api/auth/github/callback`);
     
     passport.use(new GitHubStrategy({
+      state: true,
       clientID: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
       callbackURL: `${baseUrl}/api/auth/github/callback`,
@@ -208,6 +210,7 @@ export async function setupMultiAuth(app: Express) {
     console.log('🔗 Configuring LinkedIn OAuth with callback:', `${baseUrl}/api/auth/linkedin/callback`);
     
     passport.use(new LinkedInStrategy({
+      state: true,
       clientID: process.env.LINKEDIN_CLIENT_ID,
       clientSecret: process.env.LINKEDIN_CLIENT_SECRET,
       callbackURL: `${baseUrl}/api/auth/linkedin/callback`,
@@ -322,7 +325,7 @@ function setupOAuthRoutes(app: Express) {
         if (sessionErr) {
           console.error('Session destruction error:', sessionErr);
         }
-        res.clearCookie('connect.sid');
+        res.clearCookie(SESSION_NAME);
         res.json({ message: 'Logged out successfully', redirectTo: '/login' });
       });
     });
@@ -332,7 +335,7 @@ function setupOAuthRoutes(app: Express) {
   app.get('/api/auth/logout', handleLogout);
 
   // Email verification endpoint
-  app.post('/api/auth/check-email', async (req, res) => {
+  app.post('/api/auth/check-email', authLimit, async (req, res) => {
     try {
       const { email } = req.body;
       
@@ -357,35 +360,28 @@ function setupOAuthRoutes(app: Express) {
   });
 
   // Send email verification
-  app.post('/api/auth/send-verification', async (req, res) => {
+  app.post('/api/auth/send-verification', authLimit, async (req, res) => {
     try {
-      const { email, firstName, lastName } = req.body;
+      const { email } = req.body;
       
       if (!email) {
         return res.status(400).json({ message: 'Email is required' });
       }
 
-      // Generate verification code
-      const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
-      
-      // Store verification code (in production, use Redis or database with expiration)
-      // For now, we'll store in memory with 15-minute expiration
-      global.verificationCodes = global.verificationCodes || {};
-      global.verificationCodes[email] = {
-        code: verificationCode,
-        expires: Date.now() + 15 * 60 * 1000, // 15 minutes
-        userData: { email, firstName, lastName }
-      };
-
-      // In production, send actual email here
-      console.log(`📧 Verification code for ${email}: ${verificationCode}`);
-      
-      // For demo purposes, return the code (remove in production)
-      res.json({ 
-        message: 'Verification code sent successfully',
-        // Remove this line in production:
-        verificationCode: verificationCode 
-      });
+      if (typeof email !== "string" || email.length > 254) {
+        return res.status(400).json({ message: "Invalid email" });
+      }
+      // This archive has no email delivery service. Never return a code outside a local demo.
+      if (process.env.NODE_ENV !== "development") {
+        return res.status(503).json({ message: "Email delivery unavailable" });
+      }
+      const verificationCode = randomInt(100000, 1000000).toString();
+      const record = { code: verificationCode, expires: Date.now() + 15 * 60 * 1000 };
+      verificationCodes.set(email, record);
+      setTimeout(() => {
+        if (verificationCodes.get(email) === record) verificationCodes.delete(email);
+      }, 15 * 60 * 1000).unref();
+      res.json({ message: "Local verification only", verificationCode });
     } catch (error) {
       console.error('Send verification error:', error);
       res.status(500).json({ message: 'Failed to send verification email' });
@@ -393,7 +389,7 @@ function setupOAuthRoutes(app: Express) {
   });
 
   // Verify email code
-  app.post('/api/auth/verify-email', async (req, res) => {
+  app.post('/api/auth/verify-email', authLimit, async (req, res) => {
     try {
       const { email, code } = req.body;
       
@@ -401,15 +397,13 @@ function setupOAuthRoutes(app: Express) {
         return res.status(400).json({ message: 'Email and verification code are required' });
       }
 
-      const storedData = global.verificationCodes?.[email];
+      const storedData = verificationCodes.get(email);
       if (!storedData) {
         return res.status(400).json({ message: 'No verification code found for this email' });
       }
 
       if (Date.now() > storedData.expires) {
-        if (global.verificationCodes) {
-          delete global.verificationCodes[email];
-        }
+        verificationCodes.delete(email);
         return res.status(400).json({ message: 'Verification code has expired' });
       }
 
@@ -428,7 +422,7 @@ function setupOAuthRoutes(app: Express) {
   });
 
   // Email authentication routes
-  app.post('/api/auth/email/signup', async (req, res) => {
+  app.post('/api/auth/email/signup', authLimit, async (req, res) => {
     try {
       const { email, firstName, lastName, country, role, password, verificationCode } = req.body;
       
@@ -447,14 +441,14 @@ function setupOAuthRoutes(app: Express) {
       }
 
       // Verify email verification code
-      const storedData = global.verificationCodes?.[email];
-      if (!storedData || !storedData.verified) {
+      const storedData = verificationCodes.get(email);
+      if (!storedData || !storedData.verified || storedData.expires <= Date.now()) {
         return res.status(400).json({ message: 'Email verification required' });
       }
 
       // Create user (password will be hashed in production)
       const userData = {
-        id: `email_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        id: `email_${Date.now()}_${randomUUID()}`,
         email,
         firstName,
         lastName,
@@ -477,9 +471,7 @@ function setupOAuthRoutes(app: Express) {
 
       // Log the user in
       // Clean up verification code
-      if (global.verificationCodes) {
-        delete global.verificationCodes[email];
-      }
+      verificationCodes.delete(email);
 
       req.login(user, (err) => {
         if (err) {
@@ -503,7 +495,7 @@ function setupOAuthRoutes(app: Express) {
     }
   });
 
-  app.post('/api/auth/email/signin', async (req, res) => {
+  app.post('/api/auth/email/signin', authLimit, async (req, res) => {
     try {
       const { email, password } = req.body;
       
@@ -517,8 +509,10 @@ function setupOAuthRoutes(app: Express) {
         return res.status(401).json({ message: 'Invalid email or password' });
       }
 
-      // In production, verify password hash here
-      // For now, we'll accept any password for existing email users
+      // This archived demo has no password verifier.
+      if (process.env.NODE_ENV !== "development") {
+        return res.status(503).json({ message: "Password sign-in unavailable" });
+      }
       
       // Log the user in
       req.login(user, (err) => {
@@ -583,7 +577,7 @@ function handleOAuthCallback(providerName: string) {
  */
 function setupDevelopmentRoute(app: Express) {
   if (process.env.NODE_ENV === 'development') {
-    app.get('/api/auth/dev', async (req, res) => {
+    app.get('/api/auth/dev', authLimit, async (req, res) => {
       try {
         // Create development user
         const devUser = await storage.upsertUser({
@@ -804,7 +798,7 @@ function setupCalendlyRoutes(app: Express) {
       
       // For demo purposes, simulate successful booking
       // In production, create actual Calendly appointment
-      const bookingId = `booking_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      const bookingId = `booking_${Date.now()}_${randomUUID()}`;
       
       // Store booking details (in production, save to database)
       global.calendlyBookings = global.calendlyBookings || {};

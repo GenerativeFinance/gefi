@@ -1,3 +1,4 @@
+import { apiLimit } from "../requestSecurity";
 import type { Express } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "../multiAuth";
@@ -91,7 +92,7 @@ export function registerMarketDataRoutes(app: Express) {
   });
 
   // Trading endpoints
-  app.post('/api/trading/orders', isAuthenticated, async (req: any, res) => {
+  app.post('/api/trading/orders', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { symbol, type, side, quantity, price, stopPrice } = req.body;
@@ -116,7 +117,7 @@ export function registerMarketDataRoutes(app: Express) {
     }
   });
 
-  app.get('/api/trading/orders', isAuthenticated, async (req: any, res) => {
+  app.get('/api/trading/orders', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { status, symbol, limit = '50' } = req.query;
@@ -134,7 +135,7 @@ export function registerMarketDataRoutes(app: Express) {
     }
   });
 
-  app.delete('/api/trading/orders/:orderId', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/trading/orders/:orderId', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { orderId } = req.params;
@@ -147,7 +148,7 @@ export function registerMarketDataRoutes(app: Express) {
     }
   });
 
-  app.get('/api/trading/positions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/trading/positions', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const positions = await tradingService.getUserPositions(userId);
@@ -158,7 +159,7 @@ export function registerMarketDataRoutes(app: Express) {
     }
   });
 
-  app.get('/api/trading/history', isAuthenticated, async (req: any, res) => {
+  app.get('/api/trading/history', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { symbol, startDate, endDate, limit = '100' } = req.query;
@@ -178,7 +179,7 @@ export function registerMarketDataRoutes(app: Express) {
   });
 
   // Trading Bots
-  app.get('/api/trading/bots', isAuthenticated, async (req: any, res) => {
+  app.get('/api/trading/bots', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const bots = await storage.getUserTradingBots(userId);
@@ -189,7 +190,7 @@ export function registerMarketDataRoutes(app: Express) {
     }
   });
 
-  app.post('/api/trading/bots', isAuthenticated, async (req: any, res) => {
+  app.post('/api/trading/bots', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const botData = { ...req.body, userId };
@@ -202,7 +203,7 @@ export function registerMarketDataRoutes(app: Express) {
     }
   });
 
-  app.put('/api/trading/bots/:botId', isAuthenticated, async (req: any, res) => {
+  app.put('/api/trading/bots/:botId', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { botId } = req.params;
@@ -221,7 +222,7 @@ export function registerMarketDataRoutes(app: Express) {
     }
   });
 
-  app.delete('/api/trading/bots/:botId', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/trading/bots/:botId', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { botId } = req.params;
@@ -240,7 +241,7 @@ export function registerMarketDataRoutes(app: Express) {
     }
   });
 
-  app.post('/api/trading/bots/:botId/start', isAuthenticated, async (req: any, res) => {
+  app.post('/api/trading/bots/:botId/start', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { botId } = req.params;
@@ -259,7 +260,7 @@ export function registerMarketDataRoutes(app: Express) {
     }
   });
 
-  app.post('/api/trading/bots/:botId/stop', isAuthenticated, async (req: any, res) => {
+  app.post('/api/trading/bots/:botId/stop', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { botId } = req.params;

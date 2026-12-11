@@ -1,3 +1,4 @@
+import { validReportId } from "../requestSecurity";
 import path from "path";
 import fs from "fs/promises";
 import puppeteer from "puppeteer";
@@ -14,47 +15,20 @@ type JobPayload = {
 
 export async function processReportJob(payload: JobPayload, onProgress?: (percent: number) => void) {
   const reportId = payload.reportId;
+  if (!validReportId(reportId)) throw new Error("Invalid report ID");
   const tmpDir = OUTPUT_DIR;
   await fs.mkdir(tmpDir, { recursive: true });
 
   try {
-    // Assemble data for template
-    const data = {
-      reportName: payload.templateId || "standard-report",
-      params: payload.params || {},
-      user: payload.params?.user || {}, // guard user to avoid template runtime errors
-      generatedAt: new Date().toISOString(),
-    };
-
-    // Render HTML using existing templating approach
-    const templatePath = path.join(process.cwd(), "server", "templates", `${data.reportName}.html`);
-    const fallbackTemplatePath = path.join(process.cwd(), "server", "templates", "standard-report.html");
-    
-    let templateToLoad: string;
-    try {
-      await fs.access(templatePath);
-      templateToLoad = templatePath;
-    } catch {
-      templateToLoad = fallbackTemplatePath;
+    // The archive only ships the executive report. Never turn a request
+    // parameter into a filename or render arbitrary HTML in the PDF worker.
+    if (payload.templateId && payload.templateId !== "executive-report") {
+      throw new Error("Unsupported report template");
     }
-
-    let templateHtml = await fs.readFile(templateToLoad, "utf8");
-    
-    // Simple template replacement (extend this with a proper template engine)
-    templateHtml = templateHtml.replace(/\{\{reportName\}\}/g, data.reportName || "");
-    templateHtml = templateHtml.replace(/\{\{generatedAt\}\}/g, data.generatedAt || "");
-    
-    // Replace user data safely
-    if (data.user) {
-      templateHtml = templateHtml.replace(/\{\{user\.firstName\}\}/g, data.user.firstName || "");
-      templateHtml = templateHtml.replace(/\{\{user\.lastName\}\}/g, data.user.lastName || "");
-      templateHtml = templateHtml.replace(/\{\{user\.email\}\}/g, data.user.email || "");
-      templateHtml = templateHtml.replace(/\{\{user\.profileImageUrl\}\}/g, data.user.profileImageUrl || "");
-    }
-
-    // Write to temporary HTML file
-    const tmpHtmlPath = path.join(tmpDir, `report-${reportId}.html`);
-    await fs.writeFile(tmpHtmlPath, templateHtml, "utf8");
+    const templatePath = path.join(process.cwd(), "server", "templates", "executive-report.html");
+    const templateHtml = (await fs.readFile(templatePath, "utf8"))
+      .replaceAll("{{reportName}}", "executive-report")
+      .replaceAll("{{generatedAt}}", new Date().toISOString());
 
     onProgress && onProgress(20);
 
@@ -65,7 +39,8 @@ export async function processReportJob(payload: JobPayload, onProgress?: (percen
     });
 
     const page = await browser.newPage();
-    await page.goto(`file://${tmpHtmlPath}`, { waitUntil: "networkidle0", timeout: 120000 });
+    await page.setJavaScriptEnabled(false);
+    await page.setContent(templateHtml, { waitUntil: "networkidle0", timeout: 120000 });
 
     const pdfBuffer = Buffer.from(await page.pdf({
       format: "A4",

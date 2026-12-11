@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { Express } from "express";
 import { z } from "zod";
 import { storage } from "../storage";
@@ -71,7 +72,7 @@ export function registerAdminUserRoutes(app: Express) {
       }
 
       // Generate unique user ID
-      const userId = `admin_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      const userId = `admin_${Date.now()}_${randomUUID()}`;
       
       // Map user type to role
       const role = mapUserTypeToRole(validatedData.userType);

@@ -1,3 +1,4 @@
+import { apiLimit } from "../requestSecurity";
 import type { Express } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "../multiAuth";
@@ -8,7 +9,7 @@ export function registerUtilityRoutes(app: Express) {
   // ===========================================
 
   // Debug routes
-  app.get('/api/debug/session', (req: any, res) => {
+  app.get('/api/debug/session', apiLimit, (req: any, res) => {
     res.json({
       isAuthenticated: req.isAuthenticated(),
       user: req.user ? 'User exists' : 'No user',
@@ -568,7 +569,7 @@ export function registerUtilityRoutes(app: Express) {
   });
 
   // Get feedback statistics (for admin dashboard)
-  app.get('/api/feedback/stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/feedback/stats', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       // Mock statistics for development
       const stats = {

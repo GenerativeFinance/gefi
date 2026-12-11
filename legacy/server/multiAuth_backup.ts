@@ -1,3 +1,4 @@
+import { authLimit, issueCsrfToken, checkCsrf } from "./requestSecurity";
 import passport from "passport";
 import session from "express-session";
 import type { Express, RequestHandler } from "express";
@@ -23,7 +24,7 @@ export function getSession() {
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: false, // Set to false for development
+      secure: true,
       maxAge: sessionTtl,
       sameSite: 'lax',
     },
@@ -44,8 +45,10 @@ async function upsertUser(profile: any, provider: string) {
 }
 
 export async function setupMultiAuth(app: Express) {
-  app.set("trust proxy", 1);
+  app.set("trust proxy", process.env.TRUSTED_PROXY_CIDRS || "loopback");
   app.use(getSession());
+  app.get("/api/auth/csrf", authLimit, issueCsrfToken);
+  app.use(checkCsrf);
   app.use(passport.initialize());
   app.use(passport.session());
 
@@ -60,8 +63,8 @@ export async function setupMultiAuth(app: Express) {
     
   if (googleClientId && googleClientSecret) {
     console.log('🟡 Configuring Google OAuth with callback:', `${baseUrl}/api/auth/google/callback`);
-    console.log('🔑 Using Google Client ID:', googleClientId?.substring(0, 20) + '...');
     passport.use(new GoogleStrategy({
+      state: true,
       clientID: googleClientId,
       clientSecret: googleClientSecret,
       callbackURL: `${baseUrl}/api/auth/google/callback`
@@ -86,6 +89,7 @@ export async function setupMultiAuth(app: Express) {
   if (process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET) {
     console.log('🐙 Configuring GitHub OAuth with callback:', `${baseUrl}/api/auth/github/callback`);
     passport.use(new GitHubStrategy({
+      state: true,
       clientID: process.env.GITHUB_CLIENT_ID,
       clientSecret: process.env.GITHUB_CLIENT_SECRET,
       callbackURL: `${baseUrl}/api/auth/github/callback`,
@@ -113,6 +117,7 @@ export async function setupMultiAuth(app: Express) {
   if (process.env.LINKEDIN_CLIENT_ID && process.env.LINKEDIN_CLIENT_SECRET) {
     console.log('🔗 Configuring LinkedIn OAuth with callback:', `${baseUrl}/api/auth/linkedin/callback`);
     passport.use(new LinkedInStrategy({
+      state: true,
       clientID: process.env.LINKEDIN_CLIENT_ID,
       clientSecret: process.env.LINKEDIN_CLIENT_SECRET,
       callbackURL: `${baseUrl}/api/auth/linkedin/callback`,

@@ -1,5 +1,3 @@
-const STORE_KEY = 'gefi.local.subscriptions';
-
 export type LocalSubscription = {
   id: string; // local id
   modelId: number | string;
@@ -14,21 +12,20 @@ export type LocalSubscription = {
   performance?: string; // purely cosmetic
 };
 
+// Keep demo subscription and billing details in memory for this page only.
+let current: LocalSubscription[] = [];
+try {
+  localStorage.removeItem('gefi.local.subscriptions');
+} catch {
+  // Storage may be unavailable.
+}
+
 function read(): LocalSubscription[] {
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
+  return current.map(item => ({ ...item }));
 }
 
 function write(items: LocalSubscription[]) {
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(items));
-  } catch {
-    // ignore
-  }
+  current = items.map(item => ({ ...item }));
 }
 
 export function getLocalSubscriptions(): LocalSubscription[] {

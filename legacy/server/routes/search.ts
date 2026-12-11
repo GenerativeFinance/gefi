@@ -67,7 +67,7 @@ router.get("/", async (req, res) => {
           processingTimeMs: result.processingTimeMs 
         };
       } catch (error) {
-        console.error(`Search error for type ${type}:`, error);
+        console.error("Search error for type %s:", type, error);
         return { type, hits: [], nbHits: 0, processingTimeMs: 0, error: String(error) };
       }
     });

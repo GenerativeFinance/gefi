@@ -1,4 +1,8 @@
-import express from "express";
+import type { Express } from "express";
+import path from "node:path";
+import fs from "node:fs/promises";
+import { processReportJob } from "../workers/reportGenerator";
+import { reportLimit, validReportId } from "../requestSecurity";
 import { nanoid } from 'nanoid';
 import reportStore from '../models/reportStore';
 
@@ -10,13 +14,11 @@ try {
   console.warn('Report queue not available, using direct processing');
 }
 
-const router = express.Router();
-
 export function registerReportRoutes(app: Express): void {
   console.log("📄 Registering Report APIs...");
 
   // Generate a new report
-  app.post("/api/reports/generate", async (req, res) => {
+  app.post("/api/reports/generate", reportLimit, async (req, res) => {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Unauthorized" });
     }
@@ -66,8 +68,7 @@ export function registerReportRoutes(app: Express): void {
         await reportQueue.enqueueReport({
           reportId,
           templateId,
-          data: enhancedData,
-          options
+          params: enhancedData
         });
 
         res.status(202).json({
@@ -82,8 +83,7 @@ export function registerReportRoutes(app: Express): void {
         const result = await processReportJob({
           reportId,
           templateId,
-          data: enhancedData,
-          options
+          params: enhancedData
         });
 
         if (result.success) {
@@ -112,13 +112,14 @@ export function registerReportRoutes(app: Express): void {
   });
 
   // Download a generated report
-  app.get("/api/reports/:reportId/download", async (req, res) => {
+  app.get("/api/reports/:reportId/download", reportLimit, async (req, res) => {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
     try {
       const { reportId } = req.params;
+      if (!validReportId(reportId)) return res.status(400).json({ message: "Invalid report ID" });
       const reportsDir = path.join(process.cwd(), 'storage', 'reports');
       const pdfPath = path.join(reportsDir, `report-${reportId}.pdf`);
       
@@ -146,13 +147,14 @@ export function registerReportRoutes(app: Express): void {
   });
 
   // Get report status - enhanced for queue support
-  app.get("/api/reports/:reportId/status", async (req, res) => {
+  app.get("/api/reports/:reportId/status", reportLimit, async (req, res) => {
     if (!req.isAuthenticated()) {
       return res.status(401).json({ message: "Unauthorized" });
     }
 
     try {
       const { reportId } = req.params;
+      if (!validReportId(reportId)) return res.status(400).json({ message: "Invalid report ID" });
 
       if (reportQueue) {
         // Check metadata store first
