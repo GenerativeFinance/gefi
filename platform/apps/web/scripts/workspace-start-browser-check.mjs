@@ -32,6 +32,14 @@ try {
       "/models/builder?source=demo&model=MDL-0007",
     );
     assert.equal(await start.getByRole("link", { name: "Check project access" }).getAttribute("href"), "/workspace/access");
+    // The workspace has no role selector; the demo perspective is a per-page label (hidden on narrow screens).
+    const permitted = page.getByRole("region", { name: "Open a permitted project" });
+    assert.match(await permitted.innerText(), /A demo perspective, such as “Model builder”, only changes page emphasis; it does not sign you in or grant access\./);
+    assert.doesNotMatch(await permitted.innerText(), /selector/i, `${width}: no reference to a role selector`);
+    // The header persona and scope strip carry names assistive tech can announce, not just "AR".
+    assert.equal(await page.getByRole("img", { name: "Demo persona: Ana Ribeiro" }).count(), 1, `${width}: named demo persona`);
+    // Wide and mobile scope strips both expose the name; the mobile one sits in a collapsed disclosure.
+    assert.equal(await page.getByRole("group", { name: "Session scope", includeHidden: true }).count(), 2, `${width}: named session scope groups`);
     const counts = page.getByTestId("overview-counts");
     assert.equal(await counts.evaluate((el) => el.open), false, "fixture counts start closed");
     const startBox = await start.boundingBox();

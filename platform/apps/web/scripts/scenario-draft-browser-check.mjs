@@ -87,6 +87,9 @@ try {
 
     await press(page.getByRole("link", { name: "Compare recorded cash scenarios", exact: true }));
     await page.waitForURL("**/scenarios/observed");
+    // Let the comparison render before going back; a back press during the pending
+    // client transition can leave the comparison content under /scenarios.
+    await page.getByRole("heading", { level: 1, name: "Compare recorded cash scenarios" }).waitFor();
     await page.goBack();
     await page.waitForURL("**/scenarios");
     const restoreSecond = editor.getByRole("button", { name: "Restore LOCAL-DRAFT-2" });

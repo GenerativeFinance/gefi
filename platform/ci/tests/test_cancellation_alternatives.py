@@ -224,6 +224,34 @@ class Committed968EvidenceTests(unittest.TestCase):
             expected = {key: window[key] for key in ("window", "run_ids", "observed", "simulated_median_seed")}
             self.assertEqual(json.loads(json.dumps(_picked(result))), expected, name)
 
+    def test_allocated_input_reproduces_its_windows_and_differs_only_in_job_min(self):
+        index = json.loads((FIXTURE / "index.json").read_text())
+        section = index["allocated_input"]
+        raw = (FIXTURE / section["file"]).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), section["sha256"])
+        fixed, legacy = json.loads(raw), json.loads((FIXTURE / index["input"]["file"]).read_text())
+        self.assertEqual((fixed.get("job_min_basis"), legacy.get("job_min_basis")), ("allocated", None))
+        self.assertEqual(fixed["first_parent"], legacy["first_parent"])
+        strip = lambda runs: [{key: value for key, value in run.items() if key != "job_min"} for run in runs]
+        self.assertEqual(strip(fixed["runs"]), strip(legacy["runs"]))  # same runs, heads, times and conclusions
+        old = {run["id"]: run["job_min"] for run in legacy["runs"]}
+        for run in fixed["runs"]:
+            # Removing unallocated jobs can only lower a run's minutes, and only a cancelled run has any.
+            self.assertLessEqual(run["job_min"], old[run["id"]] + 1e-9)
+            if run["conclusion"] != "cancelled":
+                self.assertAlmostEqual(run["job_min"], old[run["id"]], places=9)
+        data = alt.expand(fixed)
+        for name, window in section["windows"].items():
+            result = alt.compare(data, 100, fixed["first_parent"], until=window["until"])
+            expected = {key: window[key] for key in ("window", "run_ids", "observed", "simulated_median_seed")}
+            self.assertEqual(json.loads(json.dumps(_picked(result))), expected, name)
+            removed = sum(old[run["id"]] - run["job_min"] for run in fixed["runs"] if window["until"] is None or run["created_at"] < window["until"])
+            self.assertEqual(round(removed, 1), section["unallocated_wall_min_removed"][name])
+            legacy_window = index["windows"][name]
+            self.assertEqual(window["simulated_median_seed"], legacy_window["simulated_median_seed"])  # the model draws concluded runs only
+            self.assertEqual({k: v for k, v in window["observed"].items() if "job_min" not in k},
+                             {k: v for k, v in legacy_window["observed"].items() if "job_min" not in k})
+
 
 if __name__ == "__main__":
     unittest.main()

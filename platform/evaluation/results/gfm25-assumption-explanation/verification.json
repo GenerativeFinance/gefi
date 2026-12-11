@@ -1,0 +1,149 @@
+{
+  "applicationRevision": "f170d708ffb7bab699f9fee83869c42fa2abff8b",
+  "checkerRevision": "8695bd8147ed24ee82a2864a7e1ec363dc101157",
+  "base": "209dbde2054a62e0e4e741f6fc237f3af53fa164",
+  "readerPr811Head": "8b62db8e9a91a10c6eee386e7be035e83afc526a",
+  "authorizedPr704Head": "f581ad0762f1bf68a65fbd260bd0d28b3df34243",
+  "readbackChecks": 25,
+  "commands": [
+    {
+      "command": "node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/spin-off-assumptions.test.mjs",
+      "exitCode": 0,
+      "passed": 6,
+      "logSha256": "4771ed27400607cad3db6d6595625aa3f38368f91148e13c269e51d18a9eab91",
+      "observedTail": [
+        "(node:5147) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s08-138-assumption-explanation/platform/apps/web/src/lib/m8/spin-off-assumptions.ts is not specified and it doesn't parse as CommonJS.",
+        "Reparsing as ES module because module syntax was detected. This incurs a performance overhead.",
+        "To eliminate this warning, add \"type\": \"module\" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s08-138-assumption-explanation/platform/apps/web/package.json.",
+        "(Use `node --trace-warnings ...` to show where the warning was created)",
+        "(node:5147) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time",
+        "\u2714 cash and historical pool reconcile without charging the stranded subset twice (0.479208ms)",
+        "\u2714 missing assumptions, changed result, source, currency or version stay unavailable (5.180916ms)",
+        "\u2714 serialization and reading leave original receipts and exact immutable values unchanged (0.6055ms)",
+        "\u2139 tests 6",
+        "\u2139 suites 0",
+        "\u2139 pass 6",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 929.564542"
+      ]
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "passed": 456,
+      "logSha256": "889dd0084d2c07891004ce23140e4a6e4cbec8fbcc5dbe5971805ac7056afdf4",
+      "observedTail": [
+        "\u2714 each use case has a unique canonical route, category and decision context (0.689167ms)",
+        "\u2714 each model link resolves to a real public model; only runway points to a runnable model (0.50575ms)",
+        "\u2714 navigation links to the directory while keeping the existing runnable route (0.240125ms)",
+        "(node:9280) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s08-138-assumption-explanation/platform/apps/web/src/lib/site/use-cases.ts is not specified and it doesn't parse as CommonJS.",
+        "Reparsing as ES module because module syntax was detected. This incurs a performance overhead.",
+        "To eliminate this warning, add \"type\": \"module\" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s08-138-assumption-explanation/platform/apps/web/package.json.",
+        "(Use `node --trace-warnings ...` to show where the warning was created)",
+        "(node:9280) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time",
+        "\u2139 tests 456",
+        "\u2139 suites 0",
+        "\u2139 pass 456",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 3001.203458"
+      ]
+    },
+    {
+      "command": "python -B -m unittest test_spin_off test_separation_declarations -q",
+      "exitCode": 0,
+      "passed": 11,
+      "logSha256": "10cf5c5dcffc6cd6eb6c777a17c2fc78746d965e2bad5de7754f07d55f7638f5",
+      "observedTail": [
+        "----------------------------------------------------------------------",
+        "Ran 11 tests in 0.071s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "passed": null,
+      "logSha256": "12ef7cbcd735fb88bb8906feaef178478c8ed6f9c3b9a945ab1d287d2e4d661e",
+      "observedTail": [
+        "",
+        "> @gefi/web@0.1.0 lint",
+        "> eslint",
+        "",
+        "",
+        "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s08-138-assumption-explanation/platform/apps/web/scripts/state-contrast-browser-check.mjs",
+        "  109:15  warning  'dashes' is assigned a value but never used  @typescript-eslint/no-unused-vars",
+        "",
+        "\u2716 1 problem (0 errors, 1 warning)",
+        ""
+      ]
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "passed": null,
+      "logSha256": "1956a4e1f928b8574eb50972e0774fdc8aa94a45c4e070c8d6546092b45fe6b0",
+      "observedTail": [
+        "\u251c   \u251c /use-cases/fund-liquidity-planning",
+        "\u251c   \u2514 [+6 more paths]",
+        "\u251c \u25cb /use-cases/forecast-cash-runway                      192 B         106 kB",
+        "\u251c \u0192 /workspace                                         6.17 kB         141 kB",
+        "\u251c \u25cb /workspace/access                                    291 B         151 kB",
+        "\u2514 \u25cb /workspace/models                                  10.7 kB         154 kB",
+        "+ First Load JS shared by all                           103 kB",
+        "  \u251c chunks/5000-1e68c565ced44139.js                    46.3 kB",
+        "  \u251c chunks/e64953ca-b31d8ff4d274ff15.js                54.2 kB",
+        "  \u2514 other shared chunks (total)                        2.04 kB",
+        "",
+        "",
+        "\u25cb  (Static)   prerendered as static content",
+        "\u25cf  (SSG)      prerendered as static HTML (uses generateStaticParams)",
+        "\u0192  (Dynamic)  server-rendered on demand",
+        ""
+      ]
+    }
+  ],
+  "preservedSources": [
+    {
+      "path": "platform/services/quant-engine/gefi_quant/spin_off.py",
+      "sha256": "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json",
+      "sha256": "1b8cbdf28267ec50d07fdf9c0b0061fc44501f078949b8493dcfbb9dd3ece76f"
+    },
+    {
+      "path": "platform/evaluation/gfm25_transition_sensitivity.py",
+      "sha256": "3a6c35718a028a51a78d4313cbee0e3053f0ac80d78954378cb3b915ba66f275"
+    },
+    {
+      "path": "platform/evaluation/protocols/gfm25-transition-stranded-sensitivity-v1.json",
+      "sha256": "9adee840c3d92fe7972202d60231b509941cc553c9f2dfb8c172ee5c42578c36"
+    },
+    {
+      "path": "platform/evaluation/results/gfm25-transition-stranded-sensitivity/appendix-v1.json",
+      "sha256": "775196753ee255955ed3326b54ecc21b12aa5c0036f6cb9301b2418797d8af78"
+    }
+  ],
+  "sensitivityScoring": "not_rerun",
+  "authorizedExecution": "not_run",
+  "browserScope": "normal_in_app_browser_local_production_demo",
+  "environmentFailures": [
+    {
+      "command": "restricted npm run build",
+      "reason": "Google Fonts network fetch failed",
+      "log": "restricted-build.log"
+    },
+    {
+      "command": "unqualified Python unittest",
+      "reason": "jsonschema missing; qualified existing environment passed11",
+      "log": "unqualified-python.log"
+    }
+  ]
+}

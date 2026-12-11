@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SiteIcon } from "@/components/site/icon";
 import { filterInventory } from "@/lib/site/inventory";
 import { ExampleChecks } from "@/components/site/example-checks";
+import { findResourceGuide } from "@/lib/site/resource-guides";
 import { EXAMPLE_NAME, money, monthlyRows, pct, plain, runFor, runwayText, RUNS } from "@/lib/site/runway-example";
 
 // The job cards link to the catalogue filtered to the same job, and their counts come from it.
@@ -13,6 +14,12 @@ const portfolioSpecs = filterInventory({ job: "portfolio" }).results;
 const baseline = runFor("baseline");
 const downside = runFor("downside");
 const upside = runFor("upside");
+// Published guides linked from "Learn to read the results"; titles and reading times come from the guide data.
+const homeGuides = ["scenario-comparisons", "calculated-forecast-generated"].map((slug) => {
+  const guide = findResourceGuide(slug);
+  if (!guide) throw new Error(`Missing resource guide: ${slug}`);
+  return guide;
+});
 const millions = (n: number) => "$" + (n / 1e6).toFixed(2) + "M";
 
 export const metadata: Metadata = publicPageMetadata("/", { title: "GeFi \u2014 financial models you can run, check and keep private", description: "Run financial models on your own numbers, see how each result was produced, and know exactly where your data goes." });
@@ -109,8 +116,7 @@ export default function HomePage() {
 <div className="a"><h2 id="more" className="h3">Learn to read the results</h2>
 <div className="stack" style={{marginTop: "16px", gap: "0"}}>
 <Link className="arow" href="/resources/methods/runway-calculation" style={{textDecoration: "none", color: "inherit"}}><span><span className="eyebrow" style={{fontSize: "12px"}}>Method</span><br /><span className="b">How the runway calculation works</span></span><span className="xs mu">6 min</span></Link>
-<Link className="arow" href="/resources#in-preparation" style={{textDecoration: "none", color: "inherit"}}><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">Reading a scenario comparison</span></span><span className="xs mu">In preparation</span></Link>
-<Link className="arow" href="/resources#in-preparation" style={{textDecoration: "none", color: "inherit"}}><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">Calculated, forecast or generated? Telling outputs apart</span></span><span className="xs mu">In preparation</span></Link>
+{homeGuides.map((guide) => <Link className="arow" href={`/resources/guides/${guide.slug}`} key={guide.slug} style={{textDecoration: "none", color: "inherit"}}><span><span className="eyebrow" style={{fontSize: "12px"}}>Guide</span><br /><span className="b">{guide.title}</span></span><span className="xs mu">{guide.minutes} min</span></Link>)}
 </div></div>
 <div className="b"><h2 className="h3">Questions</h2>
 <div className="stack" style={{marginTop: "12px", gap: "0"}}>

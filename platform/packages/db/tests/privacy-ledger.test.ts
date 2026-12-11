@@ -97,6 +97,8 @@ async function inspectTerminalReleases(repository: ReturnType<typeof postgresRep
   expect(accounting.actual).toMatchObject({ exposure_count: 1, assurance: "conditional_accounting_only", delta: 1e-5 });
   expect(accounting.includingReservations).toEqual(accounting.actual);
   expect(accounting.productionRelease).toBe("blocked_sampler_unavailable");
+  // #64: the bound is labelled with its unit and period; the restart read-back compares this record whole.
+  expect(accounting.basis).toEqual({ unit: "protected_scope", period: "protected_scope_lifetime" });
   return { ...terminal, accounting };
 }
 

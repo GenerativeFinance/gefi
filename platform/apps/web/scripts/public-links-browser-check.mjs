@@ -76,7 +76,10 @@ try {
     await noOverflow(page, `${width} resources`);
     const related = page.locator("#in-preparation ~ .card a");
     const hrefs = await related.evaluateAll((links) => links.map((a) => a.getAttribute("href")));
-    assert.ok(hrefs.length >= 4, `related links: ${hrefs}`);
+    // One related link per in-preparation row; published guides are no longer listed here.
+    const rows = await page.locator("#in-preparation ~ .card .arow").count();
+    assert.ok(rows >= 1, "in-preparation rows");
+    assert.equal(hrefs.length, rows, `related links: ${hrefs}`);
     for (const href of hrefs) {
       const response = await page.goto(`${base}${href}`);
       assert.equal(response.status(), 200, href);
@@ -84,12 +87,28 @@ try {
       actions.push(`in-preparation related link ${href}: 200`);
     }
     await page.goto(`${base}/`);
-    for (const title of ["Reading a scenario comparison", "Calculated, forecast or generated? Telling outputs apart"]) {
+    // Guides published on /resources are linked directly from the home page, not shown as in preparation.
+    assert.equal(await page.locator('main a.arow[href="/resources#in-preparation"]').count(), 0, "home links no published guide to in-preparation");
+    for (const [title, href, minutes] of [
+      ["Reading a financial scenario comparison", "/resources/guides/scenario-comparisons", "6 min"],
+      ["Calculated, forecast or generated?", "/resources/guides/calculated-forecast-generated", "7 min"],
+    ]) {
       const row = page.locator("main .arow").filter({ hasText: title });
-      assert.equal(await row.locator(".xs").innerText(), "In preparation");
-      assert.equal(await row.getAttribute("href"), "/resources#in-preparation");
+      assert.equal(await row.getAttribute("href"), href);
+      assert.equal(await row.locator(".xs").innerText(), minutes);
     }
-    actions.push("home: unpublished guides show “In preparation” and link to /resources#in-preparation");
+    for (const href of ["/resources/guides/scenario-comparisons", "/resources/guides/calculated-forecast-generated"]) {
+      const response = await page.goto(`${base}${href}`);
+      assert.equal(response.status(), 200, href);
+    }
+    // The runway example's standalone privacy link is a full 24 px tap target (WCAG 2.5.8), not a 21 px text line.
+    await page.goto(`${base}/explore/models/cash-flow-runway`);
+    const privacy = page.locator('main a.xs[href="/privacy"]', { hasText: "Privacy overview" });
+    const box = await privacy.boundingBox();
+    assert.ok(box && box.height >= 24, `${width}: runway privacy link is ${box?.height}px tall`);
+    actions.push(`runway example: privacy link tap target ${Math.round(box.height)}px`);
+    await page.goto(`${base}/`);
+    actions.push("home: published guides link to /resources/guides/<slug> with reading time; none points to in-preparation");
     await page.screenshot({ path: `${output}/${width}-home.png` });
     results.push({ width, actions });
     await page.close();

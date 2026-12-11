@@ -1,0 +1,363 @@
+{
+  "input": {
+    "separation": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "historicalPeriodStart": "2025-02-01",
+      "historicalPeriodEndExclusive": "2026-02-01",
+      "history": {
+        "parentRevenueMinor": "600",
+        "spinRevenueMinor": "400",
+        "parentDirectCostMinor": "300",
+        "spinDirectCostMinor": "200",
+        "reportedRevenueMinor": "1000",
+        "reportedCostMinor": "600"
+      },
+      "pools": [
+        {
+          "id": "it",
+          "costMinor": "100",
+          "basis": "usage",
+          "parentDriver": "1",
+          "spinDriver": "3"
+        }
+      ],
+      "parentOpeningCashMinor": "1000",
+      "spinOpeningCashMinor": "0",
+      "transitionStartDate": "2026-02-15",
+      "transitionEndExclusive": "2026-04-16",
+      "periods": [
+        {
+          "startDate": "2026-02-01",
+          "endExclusive": "2026-03-01",
+          "parentRevenueMinor": "200",
+          "spinRevenueMinor": "120",
+          "parentDirectCostMinor": "100",
+          "spinDirectCostMinor": "50",
+          "poolOutcomes": [
+            {
+              "poolId": "it",
+              "unseparatedCostMinor": "10",
+              "parentCostMinor": "6",
+              "spinCostMinor": "3",
+              "eliminatedMinor": "1",
+              "parentStrandedSubsetMinor": "1"
+            }
+          ],
+          "spinNewCostMinor": "8",
+          "parentOneTimeCostMinor": "0",
+          "spinOneTimeCostMinor": "20",
+          "fullPeriodTransitionFeeMinor": "25"
+        },
+        {
+          "startDate": "2026-03-01",
+          "endExclusive": "2026-04-01",
+          "parentRevenueMinor": "200",
+          "spinRevenueMinor": "130",
+          "parentDirectCostMinor": "100",
+          "spinDirectCostMinor": "55",
+          "poolOutcomes": [
+            {
+              "poolId": "it",
+              "unseparatedCostMinor": "10",
+              "parentCostMinor": "6",
+              "spinCostMinor": "3",
+              "eliminatedMinor": "1",
+              "parentStrandedSubsetMinor": "1"
+            }
+          ],
+          "spinNewCostMinor": "8",
+          "parentOneTimeCostMinor": "0",
+          "spinOneTimeCostMinor": "5",
+          "fullPeriodTransitionFeeMinor": "25"
+        },
+        {
+          "startDate": "2026-04-01",
+          "endExclusive": "2026-05-01",
+          "parentRevenueMinor": "200",
+          "spinRevenueMinor": "110",
+          "parentDirectCostMinor": "100",
+          "spinDirectCostMinor": "45",
+          "poolOutcomes": [
+            {
+              "poolId": "it",
+              "unseparatedCostMinor": "10",
+              "parentCostMinor": "6",
+              "spinCostMinor": "3",
+              "eliminatedMinor": "1",
+              "parentStrandedSubsetMinor": "1"
+            }
+          ],
+          "spinNewCostMinor": "8",
+          "parentOneTimeCostMinor": "0",
+          "spinOneTimeCostMinor": "0",
+          "fullPeriodTransitionFeeMinor": "35"
+        }
+      ]
+    },
+    "ledgerLines": [
+      {
+        "id": "pr",
+        "kind": "revenue",
+        "perimeter": "parent",
+        "poolId": null,
+        "amountMinor": "600"
+      },
+      {
+        "id": "sr",
+        "kind": "revenue",
+        "perimeter": "spin",
+        "poolId": null,
+        "amountMinor": "400"
+      },
+      {
+        "id": "pc",
+        "kind": "cost",
+        "perimeter": "parent",
+        "poolId": null,
+        "amountMinor": "300"
+      },
+      {
+        "id": "sc",
+        "kind": "cost",
+        "perimeter": "spin",
+        "poolId": null,
+        "amountMinor": "200"
+      },
+      {
+        "id": "it",
+        "kind": "cost",
+        "perimeter": "shared",
+        "poolId": "it",
+        "amountMinor": "100"
+      }
+    ],
+    "dependencies": [
+      {
+        "id": "erp",
+        "kind": "system",
+        "status": "unresolved"
+      },
+      {
+        "id": "payroll",
+        "kind": "staff",
+        "status": "resolved"
+      }
+    ],
+    "unmappedPolicy": "block_reconstruction",
+    "intercompany": {
+      "eliminationDate": "2026-02-01",
+      "balances": [
+        {
+          "id": "ic-loan",
+          "creditor": "parent",
+          "debtor": "spin",
+          "amountMinor": "50",
+          "originatedOn": "2025-12-15",
+          "treatment": "settle_in_cash"
+        },
+        {
+          "id": "ic-services",
+          "creditor": "spin",
+          "debtor": "parent",
+          "amountMinor": "20",
+          "originatedOn": "2026-01-10",
+          "treatment": "retain_as_third_party"
+        },
+        {
+          "id": "ic-recharge",
+          "creditor": "parent",
+          "debtor": "spin",
+          "amountMinor": "5",
+          "originatedOn": "2026-01-31",
+          "treatment": "unresolved"
+        }
+      ]
+    }
+  },
+  "output": {
+    "model": "GF-M26",
+    "modelVersion": "carve-out-intercompany-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "carveOut": {
+      "model": "GF-M26",
+      "modelVersion": "carve-out-1.0.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "currency": "USD",
+      "minorDigits": 2,
+      "unmappedLedgerIds": [],
+      "unresolvedDependencyIds": [
+        "erp"
+      ],
+      "unresolvedDiligenceCount": 1,
+      "computationStatus": "computed_with_diligence_gaps",
+      "ledgerResidualMinor": "0",
+      "columns": {
+        "reportedHistory": {
+          "revenueMinor": "400",
+          "directCostMinor": "200",
+          "directContributionMinor": "200"
+        },
+        "allocatedHistory": {
+          "allocatedSharedCostMinor": "75",
+          "allocatedContributionMinor": "125"
+        },
+        "standaloneForecast": [
+          {
+            "endExclusive": "2026-03-01",
+            "operatingCashMinor": "27",
+            "closingCashMinor": "27",
+            "transitionFeeMinor": "12"
+          },
+          {
+            "endExclusive": "2026-04-01",
+            "operatingCashMinor": "34",
+            "closingCashMinor": "61",
+            "transitionFeeMinor": "25"
+          },
+          {
+            "endExclusive": "2026-05-01",
+            "operatingCashMinor": "36",
+            "closingCashMinor": "97",
+            "transitionFeeMinor": "18"
+          }
+        ]
+      },
+      "separation": {
+        "model": "GF-M25",
+        "modelVersion": "spin-off-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "historicalAllocations": [
+          {
+            "id": "it",
+            "basis": "usage",
+            "parentAllocatedMinor": "25",
+            "spinAllocatedMinor": "75"
+          }
+        ],
+        "historicalResidualMinor": "0",
+        "periods": [
+          {
+            "endExclusive": "2026-03-01",
+            "parentOperatingCashMinor": "106",
+            "spinOperatingCashMinor": "27",
+            "unseparatedOperatingCashMinor": "160",
+            "documentedSeparationAdjustmentMinor": "-27",
+            "combinedResidualMinor": "0",
+            "parentStrandedCostMinor": "1",
+            "transitionFeeMinor": "12",
+            "parentClosingCashMinor": "1106",
+            "spinClosingCashMinor": "27",
+            "parentFundingGapMinor": "0",
+            "spinFundingGapMinor": "0"
+          },
+          {
+            "endExclusive": "2026-04-01",
+            "parentOperatingCashMinor": "119",
+            "spinOperatingCashMinor": "34",
+            "unseparatedOperatingCashMinor": "165",
+            "documentedSeparationAdjustmentMinor": "-12",
+            "combinedResidualMinor": "0",
+            "parentStrandedCostMinor": "1",
+            "transitionFeeMinor": "25",
+            "parentClosingCashMinor": "1225",
+            "spinClosingCashMinor": "61",
+            "parentFundingGapMinor": "0",
+            "spinFundingGapMinor": "0"
+          },
+          {
+            "endExclusive": "2026-05-01",
+            "parentOperatingCashMinor": "112",
+            "spinOperatingCashMinor": "36",
+            "unseparatedOperatingCashMinor": "155",
+            "documentedSeparationAdjustmentMinor": "-7",
+            "combinedResidualMinor": "0",
+            "parentStrandedCostMinor": "1",
+            "transitionFeeMinor": "18",
+            "parentClosingCashMinor": "1337",
+            "spinClosingCashMinor": "97",
+            "parentFundingGapMinor": "0",
+            "spinFundingGapMinor": "0"
+          }
+        ],
+        "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+        "computationStatus": "computed"
+      }
+    },
+    "eliminationDate": "2026-02-01",
+    "eliminationStatus": "computed_with_unresolved_intercompany",
+    "balances": [
+      {
+        "id": "ic-loan",
+        "creditor": "parent",
+        "debtor": "spin",
+        "amountMinor": "50",
+        "originatedOn": "2025-12-15",
+        "treatment": "settle_in_cash"
+      },
+      {
+        "id": "ic-services",
+        "creditor": "spin",
+        "debtor": "parent",
+        "amountMinor": "20",
+        "originatedOn": "2026-01-10",
+        "treatment": "retain_as_third_party"
+      },
+      {
+        "id": "ic-recharge",
+        "creditor": "parent",
+        "debtor": "spin",
+        "amountMinor": "5",
+        "originatedOn": "2026-01-31",
+        "treatment": "unresolved"
+      }
+    ],
+    "unresolvedBalanceIds": [
+      "ic-recharge"
+    ],
+    "combinedElimination": {
+      "throughDateExclusive": "2026-02-01",
+      "parent": {
+        "receivableFromCounterpartyMinor": "55",
+        "payableToCounterpartyMinor": "20"
+      },
+      "spin": {
+        "receivableFromCounterpartyMinor": "20",
+        "payableToCounterpartyMinor": "55"
+      },
+      "eliminatedMinor": "75",
+      "eliminationResidualMinor": "0"
+    },
+    "atSeparation": {
+      "parent": {
+        "suppliedOpeningCashMinor": "1000",
+        "cashChangeMinor": "50",
+        "openingCashAfterSettlementMinor": "1050",
+        "settlementFundingGapMinor": "0",
+        "thirdPartyReceivableMinor": "0",
+        "thirdPartyPayableMinor": "20",
+        "unresolvedReceivableMinor": "5",
+        "unresolvedPayableMinor": "0"
+      },
+      "spin": {
+        "suppliedOpeningCashMinor": "0",
+        "cashChangeMinor": "-50",
+        "openingCashAfterSettlementMinor": "-50",
+        "settlementFundingGapMinor": "50",
+        "thirdPartyReceivableMinor": "20",
+        "thirdPartyPayableMinor": "0",
+        "unresolvedReceivableMinor": "0",
+        "unresolvedPayableMinor": "5"
+      },
+      "cashResidualMinor": "0",
+      "thirdPartyResidualMinor": "0"
+    }
+  }
+}
