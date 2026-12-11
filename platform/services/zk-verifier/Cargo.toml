@@ -23,8 +23,7 @@ path = "../../packages/service-contracts"
 tower = { version = "0.5", features = ["util"] }
 
 [dependencies.fzkml-core]
-git = "https://github.com/FZKML/fzkml.git"
-rev = "1a8192fb1552ae4e124ef305841e81f540079d43"
+path = "vendor/crates/fzkml-core"
 
 [dependencies.jsonschema]
 version = "0.29.1"
@@ -50,7 +49,7 @@ version = "2.6"
 version = "0.1"
 
 [dependencies.rand]
-version = "=0.8.5"
+version = "=0.8.6"
 
 [dependencies.libc]
 version = "=0.2.189"
@@ -63,3 +62,7 @@ resource-conformance = []
 name = "durable-job-worker"
 path = "job-conformance/worker.rs"
 required-features = ["resource-conformance"]
+
+# Keep the existing R1CS implementation with patched tracing (see vendor/README.md).
+[patch.crates-io]
+ark-relations = { path = "vendor/ark-relations-0.5.1" }
