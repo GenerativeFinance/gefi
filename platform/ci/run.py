@@ -33,6 +33,7 @@ POSTGRES_FIXTURES = {
         "postgres-tools": "tests/tools.test.ts",
         "postgres-tool-projects": "tests/tool-projects.test.ts",
         "postgres-acceptance": "tests/acceptance.test.ts",
+        "postgres-run-lineage": "tests/run-attempt-lineage.test.ts",
         "postgres-governance": "tests/governance.test.ts",
         "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
@@ -72,7 +73,7 @@ POSTGRES_WITH_RESTORE = {
     "postgres-audit-scope",
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
-    "postgres-cash", "postgres-runway", "postgres-generated-snapshots",
+    "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-run-lineage",
 }
 # #64: phases a script runs between seeding and restore, each reported to "<check>-<phase>.json". Every phase reports
 # the same test inventory, so a phase that was skipped, or never wrote its report, leaves the check unpassed.
