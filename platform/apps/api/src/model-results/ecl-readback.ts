@@ -26,12 +26,16 @@ const inputProjection = z.object({
   periodsPerYear: z.union([z.literal(1), z.literal(4), z.literal(12)]), requestedAssurance: z.literal("none"),
   exposures: z.array(z.object({ id: z.string(), eadMinor: z.array(minor).min(1).max(1200) }).passthrough()).min(1).max(2000),
   priorAllowances: z.array(z.object({ id: z.string(), allowanceMinor: minor, stage }).strict()).max(2000),
+  scenarios: z.array(z.object({ id: z.string(), weight: z.string().regex(/^(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,12})?$/) }).strict()).min(1).max(16),
 }).passthrough();
+const exact = z.object({ numerator: z.string().regex(/^-?[0-9]{1,400}$/), denominator: z.string().regex(/^[1-9][0-9]{0,400}$/) }).strict();
 const outputProjection = z.object({
   framework: z.enum(["cecl", "ifrs9"]), modelVersion: z.literal("ecl-1.0.0"), configurationSha256: z.string(),
   currency: z.string(), minorDigits: z.number().int(), reportingDate: z.string(), computationStatus: z.literal("computed"),
   allowanceMinor: minor,
-  exposures: z.array(z.object({ id: z.string(), allowanceMinor: minor, stage, horizonPeriods: z.number().int() }).passthrough()),
+  exposures: z.array(z.object({ id: z.string(), allowanceMinor: minor, stage, horizonPeriods: z.number().int(),
+    scenarioEcl: z.record(z.string(), exact), weightedEcl: exact }).passthrough()),
+  scenarioOnlyEcl: z.record(z.string(), exact), exactWeightedEcl: exact, postingRoundingResidual: exact,
   stageAllowancesMinor: z.record(z.string(), minor).nullable(),
   bridge: z.object({ openingMinor: minor, movements: z.record(z.string(), minor), closingMinor: minor, residualMinor: minor }),
 }).passthrough();
@@ -53,6 +57,26 @@ export type EclReadPorts = {
 const same = (a: unknown, b: unknown) => canonical(a) === canonical(b);
 const fail = (code: string): never => { throw new Error(`ecl_${code}`); };
 const sum = (values: string[]) => values.reduce((total, value) => total + BigInt(value), 0n);
+// Exact rationals for the scenario reconciliation; reduced like the producer's Fraction output.
+type Ratio = { n: bigint; d: bigint };
+const gcd = (a: bigint, b: bigint): bigint => { a = a < 0n ? -a : a; while (b) [a, b] = [b, a % b]; return a; };
+const reduce = (n: bigint, d: bigint): Ratio => { if (d < 0n) { n = -n; d = -d; } const g = gcd(n, d) || 1n; return { n: n / g, d: d / g }; };
+const plus = (x: Ratio, y: Ratio) => reduce(x.n * y.d + y.n * x.d, x.d * y.d);
+const times = (x: Ratio, y: Ratio) => reduce(x.n * y.n, x.d * y.d);
+const ratioOf = (value: { numerator: string; denominator: string }) => {
+  const r = reduce(BigInt(value.numerator), BigInt(value.denominator));
+  return r.n.toString() === value.numerator && r.d.toString() === value.denominator && r.d > 0n ? r : fail("scenario_reconciliation");
+};
+const weightOf = (value: string): Ratio => {
+  const [whole, fraction = ""] = value.split(".");
+  return reduce(BigInt(whole + fraction), 10n ** BigInt(fraction.length));
+};
+// Half-even posting of an exact amount, as the producer's posted().
+const halfEven = ({ n, d }: Ratio) => {
+  const q = n / d, r = n - q * d, floor = r < 0n ? q - 1n : q, rem = r < 0n ? r + d : r;
+  return 2n * rem > d || (2n * rem === d && floor % 2n !== 0n) ? floor + 1n : floor;
+};
+const sameRatio = (x: Ratio, y: Ratio) => x.n === y.n && x.d === y.d;
 
 /** Read an ALREADY admitted, exact-version numerical result. Amounts stay
  * strings; only independent integer reconciliation uses BigInt, never Number.
@@ -129,6 +153,31 @@ export async function readEclResult(ports: EclReadPorts, rawSelection: EclSelect
     const stageTotals = Object.fromEntries([1, 2, 3].map(s => [String(s), sum(output.exposures.filter(r => r.stage === s).map(r => r.allowanceMinor)).toString()]));
     if (!same(stageTotals, output.stageAllowancesMinor)) fail("stage_reconciliation");
   }
+  // Scenario results keep their own labels (#193): every exposure's per-scenario ECL, the scenario-only totals, the
+  // probability-weighted exact amount and its half-even posting must reconcile with the manifest's scenarios and weights.
+  // A relabelled or swapped baseline/adverse amount therefore changes the weighted sum and is refused. Only scenarios
+  // with equal weights cannot be told apart from their numbers alone.
+  const weights = new Map(input.scenarios.map(s => [s.id, weightOf(s.weight)]));
+  const ids = [...weights.keys()].sort();
+  const sameIds = (record: Record<string, unknown>) => same(Object.keys(record).sort(), ids);
+  if (weights.size !== input.scenarios.length || !sameRatio([...weights.values()].reduce(plus, { n: 0n, d: 1n }), { n: 1n, d: 1n })
+    || !sameIds(output.scenarioOnlyEcl)) fail("scenario_reconciliation");
+  const byScenario = new Map(ids.map(id => [id, { n: 0n, d: 1n } as Ratio]));
+  let exactTotal: Ratio = { n: 0n, d: 1n };
+  for (const row of output.exposures) {
+    if (!sameIds(row.scenarioEcl)) fail("scenario_reconciliation");
+    let weighted: Ratio = { n: 0n, d: 1n };
+    for (const id of ids) {
+      const loss = ratioOf(row.scenarioEcl[id]!);
+      byScenario.set(id, plus(byScenario.get(id)!, loss));
+      weighted = plus(weighted, times(weights.get(id)!, loss));
+    }
+    if (!sameRatio(ratioOf(row.weightedEcl), weighted) || halfEven(weighted).toString() !== row.allowanceMinor) fail("scenario_reconciliation");
+    exactTotal = plus(exactTotal, weighted);
+  }
+  if (ids.some(id => !sameRatio(ratioOf(output.scenarioOnlyEcl[id]!), byScenario.get(id)!))
+    || !sameRatio(ratioOf(output.exactWeightedEcl), exactTotal)
+    || !sameRatio(ratioOf(output.postingRoundingResidual), plus({ n: closing, d: 1n }, { n: -exactTotal.n, d: exactTotal.d }))) fail("scenario_reconciliation");
   // Also recheck current evidence permission after a possibly delayed byte read.
   if (!same(await ports.getResult(selected.scope, selected.resultId), result)) fail("result_changed");
   return immutable({ resultId: result.id, runId: receipt.runId, attemptId: receipt.attemptId,
