@@ -111,6 +111,9 @@ class MatrixTests(unittest.TestCase):
                 continue
             started = applicability.current([path], CONTRACT)
             for lane, item in applicability.proposed([path]).items():
+                # A lane's own callable leaf (e.g. cloudflare-verify.yml) runs that lane by design when edited.
+                if path in applicability.LEAVES.get(lane, ()):
+                    continue
                 if item["applies"] and applicability.LANES[lane][0] not in started:
                     problems.append((path, lane))
         self.assertEqual([], problems)
