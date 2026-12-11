@@ -41,6 +41,7 @@ const TENANT = [
   "GET /v1/financial/cash-runs/:id/historical", "POST /v1/financial/cash-runs/:id/replays",
   "GET /v1/financial/cash-runs/:id/replays/:replayId",
   "GET /v1/projects", "GET /v1/projects/:projectId/:resource/:resourceId/:view?",
+  "GET /v1/projects/:projectId/name", "PUT /v1/projects/:projectId/name",
   "GET /v1/projects/:projectId/model-registry/:view?", "POST /v1/projects/:projectId/model-registry/:versionId/activations",
   "GET /v1/projects/:projectId/datasets/:datasetId?",
   "POST /v1/projects/:projectId/model-registry/:versionId/activations/:activationId/revocations",
@@ -96,7 +97,7 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
 
   const call = async (method: string, path: string, headers: Record<string, string>, body?: string) => {
     const response = await app.request(path, { method, headers: { "content-type": "application/json", "idempotency-key": randomUUID(), ...headers },
-      ...(method === "POST" ? { body: body ?? JSON.stringify({ modelId: modelA, organizationId: orgA, projectId: "project-alpha" }) } : {}) });
+      ...(method === "POST" || method === "PUT" ? { body: body ?? JSON.stringify({ modelId: modelA, organizationId: orgA, projectId: "project-alpha" }) } : {}) });
     return { status: response.status, text: await response.text() };
   };
 

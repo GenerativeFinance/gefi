@@ -134,6 +134,7 @@ export type MemoryStore = {
   modelActivationRevocations: ModelActivationRevocationRow[];
   cashReplays: CashReplayRow[];
   domainProjects: DomainProjectRow[];
+  projectNames: ProjectNameRow[];
   projectGrants: ProjectGrantRow[];
   datasetProviderGrants: DatasetProviderGrantRow[];
   cashPolicies: CashPolicyRow[];
@@ -208,6 +209,7 @@ export function createMemoryStore(): MemoryStore {
   modelActivationRevocations: [],
   cashReplays: [],
   domainProjects: [],
+  projectNames: [],
   projectGrants: [],
   datasetProviderGrants: [],
   cashPolicies: [],
@@ -324,6 +326,8 @@ export type RunOutputRow = { id: string; organizationId: string; projectId: stri
 export type RunOutputArtifactRow = { id: string; organizationId: string; projectId: string; artifactId: string; content: string; createdAt: Date };
 
 export type DomainProjectRow = { id: string; organizationId: string; createdAt: Date; archivedAt: Date | null };
+export type ProjectNameRow = { id: string; organizationId: string; projectId: string; revision: number; name: string;
+  actorId: string; createdAt: Date };
 type ProjectAuthorityRow = { id: string; organizationId: string; projectId: string; createdAt: Date; revokedAt: Date | null };
 export type ProjectGrantRow = ProjectAuthorityRow & { userId: string; permissions: string[]; expiresAt: Date | null };
 export type DatasetProviderGrantRow = ProjectAuthorityRow & { userId: string; providerId: string; expiresAt: Date | null };

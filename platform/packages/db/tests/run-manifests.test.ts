@@ -670,6 +670,76 @@ describe.skipIf(!url)("PostgreSQL immutable run manifests", () => {
     expect(await admin`select count(*)::int as total from domain_jobs where project_id=${parityProject}`).toEqual([{ total: 2 }]);
   }, 20000);
 
+  // #82: a terminal run reads back byte-identically after the project is renamed; names are append-only history.
+  const renameProjectId = "rename-fixture";
+  const renameScope = { tenantId: org, projectId: renameProjectId };
+  const renameApp = () => createApp(otherInstance, org, security);
+  const ownerGet = (path: string) => renameApp().request(path, { headers: { Authorization: "Bearer gho_owner" } });
+  const runReadback = async (manifestId: string) => Promise.all([`/v1/projects/${renameProjectId}/runs/rename-run`,
+    `/v1/projects/${renameProjectId}/attempts/rename-attempt`, `/v1/projects/${renameProjectId}/receipts/rename-receipt`]
+    .map(async path => { const res = await ownerGet(path); expect(res.status, path).toBe(200); return res.text(); }))
+    .then(([runBody, attemptBody, receiptBody]) => { expect(JSON.parse(runBody).manifestId).toBe(manifestId); return { runBody, attemptBody, receiptBody }; });
+
+  it.runIf(!restoreUrl)("keeps a terminal run's readback identical across project renames and refuses rewriting name history", async () => {
+    await admin`insert into domain_projects (organization_id,id) values (${org},${renameProjectId})`;
+    await admin`insert into domain_project_grants (organization_id,project_id,user_id,permissions)
+      values (${org},${renameProjectId},${user},ARRAY['runs:read','runs:write','evidence:read','models:read']),
+             (${org},${renameProjectId},${readerUser},ARRAY['runs:read'])`;
+    const runs = createRunManifestRepository(primary, { subject, organizationId: org },
+      { ...grants, resolveGrants: resolveProjectGrants });
+    const admitted = await runs.admit(await buildManifest({ ...baseBody, scope: renameScope }));
+    const attempt = await runs.attempt({ ...first, id: "rename-attempt", runId: "rename-run", manifestId: admitted.manifestId });
+    await runs.recordOutput({ ...output, id: "rename-receipt", scope: renameScope, manifestId: admitted.manifestId,
+      runId: attempt.runId, attemptId: attempt.id });
+    const before = await runReadback(admitted.manifestId);
+    const put = (body: unknown, token = "Bearer gho_owner") => renameApp().request(`/v1/projects/${renameProjectId}/name`, {
+      method: "PUT", headers: { Authorization: token, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    expect(await (await ownerGet(`/v1/projects/${renameProjectId}/name`)).json())
+      .toEqual({ projectId: renameProjectId, name: null, revision: 0, history: [] });
+    expect((await put({ name: "Treasury", expectedRevision: 0 })).status).toBe(200);
+    expect(await runReadback(admitted.manifestId)).toEqual(before);
+    const second = await put({ name: "Treasury (EU)", expectedRevision: 1 });
+    expect(await second.json()).toMatchObject({ projectId: renameProjectId, name: "Treasury (EU)", revision: 2 });
+    expect(await runReadback(admitted.manifestId)).toEqual(before);
+    // A stale revision, a viewer and a foreign project are refused without appending.
+    expect(await (await put({ name: "Late", expectedRevision: 1 })).json()).toEqual({ error: "name_revision_conflict", revision: 2 });
+    expect((await put({ name: "Reader", expectedRevision: 2 }, "Bearer gho_reader")).status).toBe(403);
+    expect((await renameApp().request(`/v1/projects/${parityProject}-missing/name`, { method: "PUT",
+      headers: { Authorization: "Bearer gho_owner", "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "x", expectedRevision: 0 }) })).status).toBe(404);
+    // The database refuses rewriting or skipping history even outside the API.
+    await expect(admin`update domain_project_names set name='Rewritten' where project_id=${renameProjectId}`)
+      .rejects.toMatchObject({ code: "23514" });
+    await expect(admin`delete from domain_project_names where project_id=${renameProjectId}`).rejects.toMatchObject({ code: "23514" });
+    await expect(admin`insert into domain_project_names (organization_id,project_id,revision,name,actor_id)
+      values (${org},${renameProjectId},4,'Skipped',${user})`).rejects.toMatchObject({ code: "23514" });
+    expect(await admin`select revision, name from domain_project_names where project_id=${renameProjectId} order by revision`)
+      .toEqual([{ revision: 1, name: "Treasury" }, { revision: 2, name: "Treasury (EU)" }]);
+    expect(await admin`select id from domain_projects where organization_id=${org} and id=${renameProjectId}`).toHaveLength(1);
+    // The receipt's source scope is the immutable project id, never a display name.
+    expect(JSON.parse(before.receiptBody).scope).toEqual(renameScope);
+    // Each rename's audit evidence keeps the label it recorded; a later rename neither rewrites nor deletes it.
+    const renamedAudit = () => admin`select payload from audit_events
+      where organization_id=${org} and kind='project.renamed' and payload->>'projectId'=${renameProjectId} order by created_at, payload->>'revision'`;
+    const audited = [{ payload: { projectId: renameProjectId, revision: 1, name: "Treasury", previousName: null } },
+      { payload: { projectId: renameProjectId, revision: 2, name: "Treasury (EU)", previousName: "Treasury" } }];
+    expect(await renamedAudit()).toEqual(audited);
+    await expect(admin`update audit_events set payload=jsonb_set(payload,'{name}','"Rewritten"')
+      where kind='project.renamed' and payload->>'projectId'=${renameProjectId}`).rejects.toMatchObject({ code: "23514" });
+    await expect(admin`delete from audit_events where kind='project.renamed' and payload->>'projectId'=${renameProjectId}`)
+      .rejects.toMatchObject({ code: "23514" });
+    expect(await renamedAudit()).toEqual(audited);
+  });
+
+  it.runIf(Boolean(restoreUrl))("reopens the renamed project's name history and its unchanged terminal run after restore", async () => {
+    const manifestId = (await buildManifest({ ...baseBody, scope: renameScope })).manifestId;
+    const restored = await runReadback(manifestId);
+    expect(JSON.parse(restored.receiptBody)).toMatchObject({ id: "rename-receipt", runId: "rename-run", attemptId: "rename-attempt" });
+    expect(await (await ownerGet(`/v1/projects/${renameProjectId}/name`)).json()).toMatchObject({
+      projectId: renameProjectId, name: "Treasury (EU)", revision: 2,
+      history: [{ revision: 1, name: "Treasury", actorId: user }, { revision: 2, name: "Treasury (EU)", actorId: user }] });
+  });
+
   it.runIf(Boolean(restoreUrl))("restores tenant-local results and bytes without clearing the recorded tenant revocation", async () => {
     const [left, right] = parityTenants.map(tenant => parityRepositories(otherInstance, tenant));
     await expect(left.runs.retrieve(left.scope, "same-receipt")).rejects.toThrow("not_found");

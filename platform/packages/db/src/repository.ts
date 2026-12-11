@@ -50,6 +50,7 @@ const tables = {
   cashRuns: "domain_cash_runs", cashReviews: "domain_cash_reviews", cashReviewDecisions: "domain_cash_review_decisions",
   cashReplays: "domain_cash_replays",
   domainProjects: "domain_projects", projectGrants: "domain_project_grants",
+  projectNames: "domain_project_names",
   datasetProviderGrants: "domain_dataset_provider_grants", cashPolicies: "domain_cash_policies",
   datasets: "domain_datasets", datasetPolicies: "domain_dataset_policies", datasetSnapshots: "domain_dataset_snapshots",
 } as const;
@@ -57,7 +58,7 @@ type Key = keyof typeof tables;
 const projectAuthority = new Set<Key>(["domainProjects", "projectGrants", "datasetProviderGrants", "cashPolicies"]);
 type Row = Record<string, unknown> & { id: string };
 const modelChildren = new Set<Key>(["modelVersions", "scenarios", "assumptions", "calculations", "trainingRounds", "privacyBudgets", "budgetReservations"]);
-const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions"]);
+const appendOnly = new Set<Key>(["transportDispatchGrants", "transportDispatchOutcomes", "transportDispatchAttempts", "billingObservations", "releaseExecutions", "projectNames"]);
 const roundChildren = new Set<Key>(["roundManifests", "roundRoster", "clientUpdates", "updateCommitments", "aggregationCommitments", "proofArtifacts"]);
 
 export function postgresRepository(connectionString: string): Repository {
@@ -100,7 +101,7 @@ export function postgresRepository(connectionString: string): Repository {
             if (old.get(row.id) === JSON.stringify(row)) continue;
             // No destructive snapshot replacement: only changed/new rows are written.
             if (old.has(row.id)) {
-              if (appendOnly.has(key)) throw new Error(key === "billingObservations" ? "billing_observation_append_only" : key === "releaseExecutions" ? "release_execution_append_only" : "transport_dispatch_append_only");
+              if (appendOnly.has(key)) throw new Error(key === "billingObservations" ? "billing_observation_append_only" : key === "releaseExecutions" ? "release_execution_append_only" : key === "projectNames" ? "project_name_append_only" : "transport_dispatch_append_only");
               if (key === "roundOperations" || key === "billingOperations" || key === "durableJobs" || key === "protectedPrivacyScopes") {
                 const previous = JSON.parse(old.get(row.id)!) as { revision: number };
                 const updated = await sql`update ${sql(table)} set ${sql(row)} where id = ${row.id} and organization_id = ${tenantId} and revision = ${previous.revision} returning id`;
