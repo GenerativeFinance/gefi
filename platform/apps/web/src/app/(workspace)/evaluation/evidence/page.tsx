@@ -7,6 +7,9 @@ import { EvaluationSelectedRun } from "@/components/m8/evaluation-selected-run";
 import { MortgageOutcomeEvidence } from "@/components/m8/mortgage-outcome-evidence";
 import { YieldCurveEvidence } from "@/components/m8/yield-curve-evidence";
 import evidence from "@/lib/m8/evaluation-evidence.json";
+import { SpinOffAssumptions } from "@/components/m8/spin-off-assumptions";
+import { readSpinOffAssumptions } from "@/lib/m8/spin-off-assumptions";
+import separation from "@/lib/m8/spin-off-assumptions-evidence.json";
 import { filterPublishedStudies, studyFilterOptions } from "@/lib/m8/evaluation-evidence-list";
 
 export const metadata = { title: "Evaluation evidence — GeFi" };
@@ -74,6 +77,7 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
 
       <section className="col" aria-labelledby="published-heading" style={{ gap: 16, minWidth: 0 }}>
         <h2 id="published-heading">Published study evidence · not computed from your run</h2>
+        <SpinOffAssumptions read={await readSpinOffAssumptions(separation)} />
         <OptionsResearchEvidence study={params.optionsStudy} attempt={params.optionsAttempt} runId={runId} />
 
         <YieldCurveEvidence />
