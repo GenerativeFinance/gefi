@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { checkExperimentReceipt, comparisonIssue } from "./experiment-receipt.ts";
+import { checkExperimentReceipt } from "./experiment-receipt.ts";
+import { comparisonIssue } from "./experiment-comparison.ts";
 import { irrbbReceiptView } from "./irrbb-receipt.ts";
 
 import { bundle, archived, archivedBundle, curveHash } from "../../../scripts/irrbb-receipt-fixture.mjs";

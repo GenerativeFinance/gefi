@@ -2,9 +2,9 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
+import { comparisonIssue } from "@/lib/m8/experiment-comparison";
 import {
   checkExperimentReceipt,
-  comparisonIssue,
   experimentFileLimit,
   type ExperimentReceipt,
 } from "@/lib/m8/experiment-receipt";
@@ -25,16 +25,18 @@ async function read(file: File) {
 function ReceiptSummary({
   receipt,
   label,
+  headingId,
 }: {
   receipt: ExperimentReceipt;
   label: string;
+  headingId: string;
 }) {
   const { result, manifest, plan, receipts } = receipt;
   const metrics = result.metrics;
   const alm = irrbbReceiptView(receipt);
   return (
     <section className="card col" aria-label={label}>
-      <h2>
+      <h2 id={headingId} tabIndex={-1}>
         {label} · {pretty(result.wire.status)}
       </h2>
       {result.wire.reason && <p>{result.wire.reason}</p>}
@@ -181,11 +183,23 @@ function Comparison({
   right: ExperimentReceipt;
 }) {
   const problem = comparisonIssue(left, right);
+  const sources = (
+    <nav className="col" aria-label="Compared run sources">
+      <a href="#baseline-receipt" style={{ overflowWrap: "anywhere" }}>
+        Open baseline run {left.result.wire.runId} · {pretty(left.result.wire.status)}
+      </a>
+      <a href="#comparison-receipt" style={{ overflowWrap: "anywhere" }}>
+        Open comparison run {right.result.wire.runId} · {pretty(right.result.wire.status)}
+      </a>
+    </nav>
+  );
   if (problem)
     return (
-      <p className="call wa" role="status">
-        Comparison unavailable. {problem}
-      </p>
+      <section className="card col" aria-label="Experiment comparison">
+        <h2>Compare recorded evidence</h2>
+        {sources}
+        <p className="call wa" role="status">Comparison unavailable. {problem}</p>
+      </section>
     );
   const metrics = [
     ...new Set(
@@ -197,6 +211,8 @@ function Comparison({
   return (
     <section className="card col" aria-label="Experiment comparison">
       <h2>Compare recorded evidence</h2>
+      {sources}
+      <p>Protocol version {left.result.experimentVersion}. The benchmark baseline and evaluation window are not specified in these receipt fields.</p>
       <p>
         Configuration{" "}
         {left.result.configurationDigest === right.result.configurationDigest
@@ -204,6 +220,7 @@ function Comparison({
           : "changed"}{" "}
         · Data versions {left.result.dataVersions.join(", ") || "none"} →{" "}
         {right.result.dataVersions.join(", ") || "none"}
+        {" · Model versions "}{left.manifest.body.modelVersionId} → {right.manifest.body.modelVersionId}
       </p>
       <details>
         <summary>Manifest parameters</summary>
@@ -230,7 +247,7 @@ function Comparison({
           aria-label="Comparable recorded metrics"
         >
           <table className={"tbl " + styles.observations}>
-            <caption>Measurements supplied by both records</caption>
+            <caption>Recorded observations by attempt</caption>
             <thead>
               <tr>
                 <th scope="col">Metric</th>
@@ -375,12 +392,13 @@ export function ExperimentReceiptReader({ example }: { example: unknown }) {
             · Artifact receipt metadata matched. Current authorization and
             artifact bytes require their source service.
           </p>
-          <ReceiptSummary receipt={ready.baseline} label="Baseline receipt" />
+          <ReceiptSummary receipt={ready.baseline} label="Baseline receipt" headingId="baseline-receipt" />
           {ready.comparison && (
             <>
               <ReceiptSummary
                 receipt={ready.comparison}
                 label="Comparison receipt"
+                headingId="comparison-receipt"
               />
               <Comparison left={ready.baseline} right={ready.comparison} />
             </>

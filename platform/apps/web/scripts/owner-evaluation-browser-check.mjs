@@ -8,7 +8,7 @@ const browser = await chromium.launch({
 });
 
 try {
-  for (const width of [1440, 768, 390]) {
+  for (const width of [1440, 1024, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
@@ -64,7 +64,7 @@ try {
         () => document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    if (process.env.WEB_SCREENSHOT_DIR && width !== 768)
+    if (process.env.WEB_SCREENSHOT_DIR && width !== 1024)
       await page.screenshot({
         path:
           process.env.WEB_SCREENSHOT_DIR +
@@ -72,7 +72,21 @@ try {
           width +
           ".png",
       });
-    await page.getByRole("link", { name: "Venture portfolio" }).click();
+    const check = page.getByRole("button", { name: "Check comparison" });
+    await page.getByTestId("study-compare").getByRole("combobox").selectOption("vc-portfolio-owner-reference");
+    await check.press("Enter");
+    await page.getByRole("heading", { name: "These studies cannot be compared" }).waitFor();
+    const differences = page.getByRole("region", { name: "Comparison differences" });
+    await differences.getByRole("row", { name: /Reference baseline.*session03-independent-cash-hand-reference.*session03-independent-portfolio-hand-reference/ }).waitFor();
+    await differences.getByRole("row", { name: /Period basis.*calendar month periods.*valuation as-of date/ }).waitFor();
+    await differences.getByRole("row", { name: /Information cutoffs.*2028-02-01.*2027-01-01/ }).waitFor();
+    await differences.getByRole("row", { name: /Period closing balances.*USD minor units.*Not measured/ }).waitFor();
+    const sources = page.getByRole("navigation", { name: "Compared study sources" });
+    await sources.getByRole("link", { name: "Open source · Exact cash flow" }).press("Enter");
+    await evidence.getByRole("heading", { name: "large-exact-money" }).waitFor();
+    await page.waitForURL((url) => !url.searchParams.has("compare") && url.searchParams.get("observation") === "large-exact-money");
+    await page.goBack();
+    await sources.getByRole("link", { name: "Open source · Venture portfolio" }).press("Enter");
     await summary.getByRole("heading", { name: "Venture portfolio" }).waitFor();
     await summary.getByText("3 tested · 0 excluded").waitFor();
     assert.match(
