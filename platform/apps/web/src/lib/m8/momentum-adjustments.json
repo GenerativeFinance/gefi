@@ -1,0 +1,5800 @@
+{
+ "schemaVersion": "gefi.web.momentum-adjustment-reader.v1",
+ "scope": "retained_authored_synthetic_readback",
+ "admission": "not_admitted",
+ "recoveryNote": "Second arm reuses the same preregistered fixtures after observing failures. It is mechanics recovery, not independent post-fix confirmation.",
+ "sources": {
+  "manifest": {
+   "path": "platform/evaluation/results/gfm68-point-in-time-replay/manifest.json",
+   "sha256": "3b2e53439d24c42b1cc36c0cf350364a716c9089229134dde2582b2039ca9b94",
+   "bytes": 2291
+  },
+  "attempt1": {
+   "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+   "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f",
+   "bytes": 854871
+  },
+  "attempt2": {
+   "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+   "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386",
+   "bytes": 730410
+  },
+  "inputs": {
+   "path": "platform/evaluation/results/gfm68-point-in-time-replay/inputs.json",
+   "sha256": "a8cc79388d83588efb1a6b664630e857ea1b8f6ccbe1653b06ba32d8726f915c",
+   "bytes": 129490
+  },
+  "legacy": {
+   "path": "platform/services/quant-engine/tests/reference_studies/momentum-screener-2026-12-04-observed.json",
+   "sha256": "ebb7acd735605bc3444b3ffa65e78a36c9687dcbc574dd9dc36bbccd72b8d58a",
+   "bytes": 107403
+  }
+ },
+ "records": [
+  {
+   "id": "attempt-1:p1",
+   "kind": "study",
+   "label": "Attempt 1 · failed · p1 · 2026-07-01",
+   "attempt": 1,
+   "outcome": "failed",
+   "arm": "legacy-date-only",
+   "sourceRevision": "14f8bd426099612edf0725291d6b5bcae08aacd0",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+    "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f",
+    "bytes": 854871
+   },
+   "originId": "p1",
+   "cutoff": "2026-07-01T16:00:00Z",
+   "asOfDate": "2026-07-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": null,
+   "configurationSha256": "7a79c1014175b44c1d9dadda40b5186e15535f7d3fcb8d5651a238c2d71af441",
+   "screenSha256": "f3d4e59ae26878c8ebfa98b991894eff2504415b1e0e80aed28c0704434281ca",
+   "adjustmentSnapshotSha256": "ffa202450c42d17c2359fa5bdc3c04d0f45d24a4ad5c02e64d2fe7ac823f9650",
+   "adjustmentTraceSha256": "ddc2fb003f8ba184f4557b9f8fdb06a77a740263e92fd7a7b69e7a13f3da10a5",
+   "projectionSha256": "23ca5fa26fd7c6c3d22952416056e652e0d0584f2d404e4a9dacc088811722b9",
+   "adjustments": [
+    {
+     "exDate": "2026-08-15",
+     "securityId": "SPLIT",
+     "sourceId": "split-SPLIT",
+     "splitRatio": "2",
+     "sourceRecord": {
+      "recordId": "split-SPLIT",
+      "publishedAt": "2026-08-10T09:00:00Z",
+      "availableAt": "2026-08-10T09:00:00Z",
+      "auditIncluded": true
+     }
+    }
+   ],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-06-21",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-05-02"
+   },
+   "rankings": {
+    "combined": [
+     "B",
+     "DELAY",
+     "D",
+     "SPLIT",
+     "C",
+     "DELIST",
+     "H",
+     "F",
+     "A",
+     "G",
+     "E",
+     "J",
+     "I"
+    ],
+    "priceOnly": [
+     "B",
+     "DELIST",
+     "A",
+     "SPLIT",
+     "C",
+     "DELAY",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I",
+     "J"
+    ],
+    "surpriseOnly": [
+     "D",
+     "DELAY",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "J",
+     "G",
+     "C",
+     "I",
+     "E",
+     "DELIST",
+     "A"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "130",
+      "sourceRecordIds": [
+       "p1-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "999",
+      "sourceRecordIds": [
+       "p1-B-late-close"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "100",
+      "numerator": "899"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "110",
+      "sourceRecordIds": [
+       "p1-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "105",
+      "sourceRecordIds": [
+       "p1-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "108",
+      "sourceRecordIds": [
+       "p1-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "25",
+      "numerator": "2"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-DELIST-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "140",
+      "sourceRecordIds": [
+       "p1-DELIST-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "2"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": "2026-10-05",
+     "delistingNotice": {
+      "recordId": "delist-DELIST",
+      "publishedAt": "2026-09-29T09:00:00Z",
+      "availableAt": "2026-09-29T09:00:00Z",
+      "effectiveDate": "2026-10-05"
+     },
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "95",
+      "sourceRecordIds": [
+       "p1-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "90",
+      "sourceRecordIds": [
+       "p1-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "85",
+      "sourceRecordIds": [
+       "p1-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "80",
+      "sourceRecordIds": [
+       "p1-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "70",
+      "sourceRecordIds": [
+       "p1-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "200",
+      "sourceRecordIds": [
+       "p1-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "224",
+      "sourceRecordIds": [
+       "p1-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "25",
+      "numerator": "3"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": null,
+     "rawEnd": null,
+     "recordedReturn": null,
+     "pricePosition": null,
+     "combinedPosition": null,
+     "excludedReasons": [
+      "insufficient_listing_history"
+     ],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-1:p2",
+   "kind": "study",
+   "label": "Attempt 1 · failed · p2 · 2026-08-01",
+   "attempt": 1,
+   "outcome": "failed",
+   "arm": "legacy-date-only",
+   "sourceRevision": "14f8bd426099612edf0725291d6b5bcae08aacd0",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+    "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f",
+    "bytes": 854871
+   },
+   "originId": "p2",
+   "cutoff": "2026-08-01T16:00:00Z",
+   "asOfDate": "2026-08-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": null,
+   "configurationSha256": "2b8e3fdfd536314df033d86321a3f797306a8df141509246ed6d394de718d628",
+   "screenSha256": "6528a8d895d3f404d7d3cb6046ff5a75da1088b0d94fa387093644768077f34e",
+   "adjustmentSnapshotSha256": "ffa202450c42d17c2359fa5bdc3c04d0f45d24a4ad5c02e64d2fe7ac823f9650",
+   "adjustmentTraceSha256": "ddc2fb003f8ba184f4557b9f8fdb06a77a740263e92fd7a7b69e7a13f3da10a5",
+   "projectionSha256": "b22213172fbcfba30627e11ab1ca39f68252d5785dcf496f528d04b21a8b3969",
+   "adjustments": [
+    {
+     "exDate": "2026-08-15",
+     "securityId": "SPLIT",
+     "sourceId": "split-SPLIT",
+     "splitRatio": "2",
+     "sourceRecord": {
+      "recordId": "split-SPLIT",
+      "publishedAt": "2026-08-10T09:00:00Z",
+      "availableAt": "2026-08-10T09:00:00Z",
+      "auditIncluded": true
+     }
+    }
+   ],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-07-22",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-06-02"
+   },
+   "rankings": {
+    "combined": [
+     "B",
+     "DELAY",
+     "SPLIT",
+     "D",
+     "J",
+     "I",
+     "DELIST",
+     "H",
+     "C",
+     "F",
+     "A",
+     "G",
+     "E"
+    ],
+    "priceOnly": [
+     "B",
+     "DELIST",
+     "I",
+     "J",
+     "SPLIT",
+     "A",
+     "DELAY",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H"
+    ],
+    "surpriseOnly": [
+     "D",
+     "DELAY",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "J",
+     "G",
+     "C",
+     "I",
+     "E",
+     "DELIST",
+     "A"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "110",
+      "sourceRecordIds": [
+       "p2-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "999",
+      "sourceRecordIds": [
+       "p2-B-late-close"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "100",
+      "numerator": "899"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "95",
+      "sourceRecordIds": [
+       "p2-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "110",
+      "sourceRecordIds": [
+       "p2-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-DELIST-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "140",
+      "sourceRecordIds": [
+       "p2-DELIST-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "2"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": "2026-10-05",
+     "delistingNotice": {
+      "recordId": "delist-DELIST",
+      "publishedAt": "2026-09-29T09:00:00Z",
+      "availableAt": "2026-09-29T09:00:00Z",
+      "effectiveDate": "2026-10-05"
+     },
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "90",
+      "sourceRecordIds": [
+       "p2-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "85",
+      "sourceRecordIds": [
+       "p2-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "80",
+      "sourceRecordIds": [
+       "p2-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "70",
+      "sourceRecordIds": [
+       "p2-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "130",
+      "sourceRecordIds": [
+       "p2-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "120",
+      "sourceRecordIds": [
+       "p2-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "200",
+      "sourceRecordIds": [
+       "p2-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "228",
+      "sourceRecordIds": [
+       "p2-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "7"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": null,
+     "rawEnd": null,
+     "recordedReturn": null,
+     "pricePosition": null,
+     "combinedPosition": null,
+     "excludedReasons": [
+      "insufficient_listing_history"
+     ],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-1:p3",
+   "kind": "study",
+   "label": "Attempt 1 · failed · p3 · 2026-09-01",
+   "attempt": 1,
+   "outcome": "failed",
+   "arm": "legacy-date-only",
+   "sourceRevision": "14f8bd426099612edf0725291d6b5bcae08aacd0",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+    "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f",
+    "bytes": 854871
+   },
+   "originId": "p3",
+   "cutoff": "2026-09-01T16:00:00Z",
+   "asOfDate": "2026-09-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": null,
+   "configurationSha256": "0e731b590b378d213cef97851f15ebf7db1d2c24c0ed5401d651c5b968da39be",
+   "screenSha256": "b5385a18472fd24af8d3402852b9178d58c625f0c4fd730d1390348b8fac04f0",
+   "adjustmentSnapshotSha256": "ffa202450c42d17c2359fa5bdc3c04d0f45d24a4ad5c02e64d2fe7ac823f9650",
+   "adjustmentTraceSha256": "ddc2fb003f8ba184f4557b9f8fdb06a77a740263e92fd7a7b69e7a13f3da10a5",
+   "projectionSha256": "f700fd5fb92bd9de04539336204ca531587e8fbdd81902af28e4db1d07f0043c",
+   "adjustments": [
+    {
+     "exDate": "2026-08-15",
+     "securityId": "SPLIT",
+     "sourceId": "split-SPLIT",
+     "splitRatio": "2",
+     "sourceRecord": {
+      "recordId": "split-SPLIT",
+      "publishedAt": "2026-08-10T09:00:00Z",
+      "availableAt": "2026-08-10T09:00:00Z",
+      "auditIncluded": true
+     }
+    }
+   ],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-08-22",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-07-03"
+   },
+   "rankings": {
+    "combined": [
+     "B",
+     "H",
+     "SPLIT",
+     "G",
+     "D",
+     "DELIST",
+     "J",
+     "NEW",
+     "I",
+     "DELAY",
+     "F",
+     "C",
+     "A",
+     "E"
+    ],
+    "priceOnly": [
+     "B",
+     "DELIST",
+     "G",
+     "H",
+     "SPLIT",
+     "DELAY",
+     "I",
+     "J",
+     "A",
+     "NEW",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "surpriseOnly": [
+     "D",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "NEW",
+     "J",
+     "G",
+     "C",
+     "I",
+     "DELAY",
+     "E",
+     "DELIST",
+     "A"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "999",
+      "sourceRecordIds": [
+       "p3-B-late-close"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "100",
+      "numerator": "899"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "90",
+      "sourceRecordIds": [
+       "p3-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "85",
+      "sourceRecordIds": [
+       "p3-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "112",
+      "sourceRecordIds": [
+       "p3-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "25",
+      "numerator": "3"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-DELIST-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "140",
+      "sourceRecordIds": [
+       "p3-DELIST-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "2"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": "2026-10-05",
+     "delistingNotice": {
+      "recordId": "delist-DELIST",
+      "publishedAt": "2026-09-29T09:00:00Z",
+      "availableAt": "2026-09-29T09:00:00Z",
+      "effectiveDate": "2026-10-05"
+     },
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "80",
+      "sourceRecordIds": [
+       "p3-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 14,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "70",
+      "sourceRecordIds": [
+       "p3-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 14,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "130",
+      "sourceRecordIds": [
+       "p3-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "120",
+      "sourceRecordIds": [
+       "p3-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "110",
+      "sourceRecordIds": [
+       "p3-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "105",
+      "sourceRecordIds": [
+       "p3-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "200",
+      "sourceRecordIds": [
+       "p3-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "116",
+      "sourceRecordIds": [
+       "p3-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "25",
+      "numerator": "4"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-NEW-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "98",
+      "sourceRecordIds": [
+       "p3-NEW-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-1:p4",
+   "kind": "study",
+   "label": "Attempt 1 · failed · p4 · 2026-10-01",
+   "attempt": 1,
+   "outcome": "failed",
+   "arm": "legacy-date-only",
+   "sourceRevision": "14f8bd426099612edf0725291d6b5bcae08aacd0",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+    "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f",
+    "bytes": 854871
+   },
+   "originId": "p4",
+   "cutoff": "2026-10-01T16:00:00Z",
+   "asOfDate": "2026-10-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": null,
+   "configurationSha256": "3af6b5efb570d3e404128aaa05461045f5d2b5c269ac2876ddaef8934ead5f3d",
+   "screenSha256": "7749f88222eb9c3c9ccc29ea412fbac2dc3de9f5320eebc6bca4bdcef238b032",
+   "adjustmentSnapshotSha256": "ffa202450c42d17c2359fa5bdc3c04d0f45d24a4ad5c02e64d2fe7ac823f9650",
+   "adjustmentTraceSha256": "ddc2fb003f8ba184f4557b9f8fdb06a77a740263e92fd7a7b69e7a13f3da10a5",
+   "projectionSha256": "d14211803a83ac6131da7440f747ae65bd62eb5cb90ca430eb69473038afb88e",
+   "adjustments": [
+    {
+     "exDate": "2026-08-15",
+     "securityId": "SPLIT",
+     "sourceId": "split-SPLIT",
+     "splitRatio": "2",
+     "sourceRecord": {
+      "recordId": "split-SPLIT",
+      "publishedAt": "2026-08-10T09:00:00Z",
+      "availableAt": "2026-08-10T09:00:00Z",
+      "auditIncluded": true
+     }
+    }
+   ],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-09-21",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-08-02"
+   },
+   "rankings": {
+    "combined": [
+     "B",
+     "SPLIT",
+     "D",
+     "J",
+     "DELIST",
+     "H",
+     "NEW",
+     "C",
+     "F",
+     "DELAY",
+     "A",
+     "G",
+     "E",
+     "I"
+    ],
+    "priceOnly": [
+     "B",
+     "DELIST",
+     "J",
+     "A",
+     "SPLIT",
+     "DELAY",
+     "C",
+     "D",
+     "NEW",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I"
+    ],
+    "surpriseOnly": [
+     "D",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "NEW",
+     "J",
+     "G",
+     "C",
+     "I",
+     "DELAY",
+     "E",
+     "DELIST",
+     "A"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "120",
+      "sourceRecordIds": [
+       "p4-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "999",
+      "sourceRecordIds": [
+       "p4-B-late-close"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "100",
+      "numerator": "899"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "105",
+      "sourceRecordIds": [
+       "p4-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "114",
+      "sourceRecordIds": [
+       "p4-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "7"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-DELIST-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "140",
+      "sourceRecordIds": [
+       "p4-DELIST-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "2"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": "2026-10-05",
+     "delistingNotice": {
+      "recordId": "delist-DELIST",
+      "publishedAt": "2026-09-29T09:00:00Z",
+      "availableAt": "2026-09-29T09:00:00Z",
+      "effectiveDate": "2026-10-05"
+     },
+     "terminal": {
+      "entryAdjustedPrice": "100",
+      "exitAdjustedPrice": "20",
+      "entryDate": "2026-10-02",
+      "exitDate": "2026-10-08",
+      "availableAt": "2026-10-08T16:06:00Z",
+      "terminalDelisting": true
+     }
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "95",
+      "sourceRecordIds": [
+       "p4-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "90",
+      "sourceRecordIds": [
+       "p4-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "85",
+      "sourceRecordIds": [
+       "p4-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "80",
+      "sourceRecordIds": [
+       "p4-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "70",
+      "sourceRecordIds": [
+       "p4-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 14,
+     "combinedPosition": 14,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "130",
+      "sourceRecordIds": [
+       "p4-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "200",
+      "sourceRecordIds": [
+       "p4-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "118",
+      "sourceRecordIds": [
+       "p4-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "9"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-NEW-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "98",
+      "sourceRecordIds": [
+       "p4-NEW-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-1:p5",
+   "kind": "study",
+   "label": "Attempt 1 · failed · p5 · 2026-11-01",
+   "attempt": 1,
+   "outcome": "failed",
+   "arm": "legacy-date-only",
+   "sourceRevision": "14f8bd426099612edf0725291d6b5bcae08aacd0",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+    "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f",
+    "bytes": 854871
+   },
+   "originId": "p5",
+   "cutoff": "2026-11-01T16:00:00Z",
+   "asOfDate": "2026-11-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": null,
+   "configurationSha256": "728788b3c961c2a636de6e814d81f48536aa0d7be0036e9179451c3cb66210fb",
+   "screenSha256": "9c737e8554598a8604628857e68fd4b26212ef7321a45de17458745212629fcb",
+   "adjustmentSnapshotSha256": "ffa202450c42d17c2359fa5bdc3c04d0f45d24a4ad5c02e64d2fe7ac823f9650",
+   "adjustmentTraceSha256": "ddc2fb003f8ba184f4557b9f8fdb06a77a740263e92fd7a7b69e7a13f3da10a5",
+   "projectionSha256": "0bf04c818e3438d4cff84d2b28723b9f8871d1a7fc016e318c54faeb9c4038ac",
+   "adjustments": [
+    {
+     "exDate": "2026-08-15",
+     "securityId": "SPLIT",
+     "sourceId": "split-SPLIT",
+     "splitRatio": "2",
+     "sourceRecord": {
+      "recordId": "split-SPLIT",
+      "publishedAt": "2026-08-10T09:00:00Z",
+      "availableAt": "2026-08-10T09:00:00Z",
+      "auditIncluded": true
+     }
+    }
+   ],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-10-22",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-09-02"
+   },
+   "rankings": {
+    "combined": [
+     "B",
+     "SPLIT",
+     "D",
+     "H",
+     "C",
+     "F",
+     "NEW",
+     "A",
+     "DELAY",
+     "G",
+     "E",
+     "J",
+     "I"
+    ],
+    "priceOnly": [
+     "B",
+     "A",
+     "SPLIT",
+     "DELAY",
+     "C",
+     "D",
+     "E",
+     "NEW",
+     "F",
+     "G",
+     "H",
+     "I",
+     "J"
+    ],
+    "surpriseOnly": [
+     "D",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "NEW",
+     "J",
+     "G",
+     "C",
+     "I",
+     "DELAY",
+     "E",
+     "A"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "130",
+      "sourceRecordIds": [
+       "p5-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "999",
+      "sourceRecordIds": [
+       "p5-B-late-close"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "100",
+      "numerator": "899"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "110",
+      "sourceRecordIds": [
+       "p5-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "105",
+      "sourceRecordIds": [
+       "p5-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "116",
+      "sourceRecordIds": [
+       "p5-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "25",
+      "numerator": "4"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": null,
+     "rawEnd": null,
+     "recordedReturn": null,
+     "pricePosition": null,
+     "combinedPosition": null,
+     "excludedReasons": [
+      "delisted_by_as_of"
+     ],
+     "delistDate": "2026-10-05",
+     "delistingNotice": {
+      "recordId": "delist-DELIST",
+      "publishedAt": "2026-09-29T09:00:00Z",
+      "availableAt": "2026-09-29T09:00:00Z",
+      "effectiveDate": "2026-10-05"
+     },
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "95",
+      "sourceRecordIds": [
+       "p5-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "90",
+      "sourceRecordIds": [
+       "p5-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "85",
+      "sourceRecordIds": [
+       "p5-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "80",
+      "sourceRecordIds": [
+       "p5-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "70",
+      "sourceRecordIds": [
+       "p5-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "120",
+      "sourceRecordIds": [
+       "p5-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-NEW-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "98",
+      "sourceRecordIds": [
+       "p5-NEW-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "-1"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-1:p6",
+   "kind": "study",
+   "label": "Attempt 1 · failed · p6 · 2026-12-01",
+   "attempt": 1,
+   "outcome": "failed",
+   "arm": "legacy-date-only",
+   "sourceRevision": "14f8bd426099612edf0725291d6b5bcae08aacd0",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+    "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f",
+    "bytes": 854871
+   },
+   "originId": "p6",
+   "cutoff": "2026-12-01T16:00:00Z",
+   "asOfDate": "2026-12-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": null,
+   "configurationSha256": "188c99c37923897882ad2c95d42356d96c4b7ae00e81be64762df2b5040b7e9b",
+   "screenSha256": "cc50b2615c3c2299a5a048e1fba89d6b68d5c017b31ea513fe12e52f095ebef6",
+   "adjustmentSnapshotSha256": "ffa202450c42d17c2359fa5bdc3c04d0f45d24a4ad5c02e64d2fe7ac823f9650",
+   "adjustmentTraceSha256": "ddc2fb003f8ba184f4557b9f8fdb06a77a740263e92fd7a7b69e7a13f3da10a5",
+   "projectionSha256": "147883e1ac059d14250a3c09514262ffa37cc82e7190dc0475014034881eae2b",
+   "adjustments": [
+    {
+     "exDate": "2026-08-15",
+     "securityId": "SPLIT",
+     "sourceId": "split-SPLIT",
+     "splitRatio": "2",
+     "sourceRecord": {
+      "recordId": "split-SPLIT",
+      "publishedAt": "2026-08-10T09:00:00Z",
+      "availableAt": "2026-08-10T09:00:00Z",
+      "auditIncluded": true
+     }
+    }
+   ],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-11-21",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-10-02"
+   },
+   "rankings": {
+    "combined": [
+     "H",
+     "B",
+     "SPLIT",
+     "D",
+     "J",
+     "I",
+     "NEW",
+     "DELAY",
+     "F",
+     "C",
+     "A",
+     "G",
+     "E"
+    ],
+    "priceOnly": [
+     "B",
+     "H",
+     "SPLIT",
+     "I",
+     "DELAY",
+     "J",
+     "A",
+     "NEW",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G"
+    ],
+    "surpriseOnly": [
+     "D",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "NEW",
+     "J",
+     "G",
+     "C",
+     "I",
+     "DELAY",
+     "E",
+     "A"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "105",
+      "sourceRecordIds": [
+       "p6-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "999",
+      "sourceRecordIds": [
+       "p6-B-late-close"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "100",
+      "numerator": "899"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "95",
+      "sourceRecordIds": [
+       "p6-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "90",
+      "sourceRecordIds": [
+       "p6-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "118",
+      "sourceRecordIds": [
+       "p6-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "9"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": null,
+     "rawEnd": null,
+     "recordedReturn": null,
+     "pricePosition": null,
+     "combinedPosition": null,
+     "excludedReasons": [
+      "delisted_by_as_of"
+     ],
+     "delistDate": "2026-10-05",
+     "delistingNotice": {
+      "recordId": "delist-DELIST",
+      "publishedAt": "2026-09-29T09:00:00Z",
+      "availableAt": "2026-09-29T09:00:00Z",
+      "effectiveDate": "2026-10-05"
+     },
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "85",
+      "sourceRecordIds": [
+       "p6-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "80",
+      "sourceRecordIds": [
+       "p6-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "70",
+      "sourceRecordIds": [
+       "p6-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "130",
+      "sourceRecordIds": [
+       "p6-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "120",
+      "sourceRecordIds": [
+       "p6-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "110",
+      "sourceRecordIds": [
+       "p6-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "122",
+      "sourceRecordIds": [
+       "p6-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "11"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-NEW-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "98",
+      "sourceRecordIds": [
+       "p6-NEW-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "-1"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-2:p1",
+   "kind": "study",
+   "label": "Attempt 2 · passed · p1 · 2026-07-01",
+   "attempt": 2,
+   "outcome": "passed",
+   "arm": "availability-guarded",
+   "sourceRevision": "7c19980fe710c756188915eda40934be7287cea1",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+    "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386",
+    "bytes": 730410
+   },
+   "originId": "p1",
+   "cutoff": "2026-07-01T16:00:00Z",
+   "asOfDate": "2026-07-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": "momentum-pit-availability-1.0.0",
+   "configurationSha256": "7ed82600c7a7e38cc2657779db4efb28159a14ba5f6eecdad3a370312ac37ead",
+   "screenSha256": "a98b5c1a493ff16b96a8b41d678dd029d979f5d91e3211fb152c8b85e329f2cc",
+   "adjustmentSnapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "adjustmentTraceSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "projectionSha256": "17ca5093007748b7cdf70274efdcbfdae5a1f34fe0fb0596e508583ade0d34ae",
+   "adjustments": [],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-06-21",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-05-02"
+   },
+   "rankings": {
+    "combined": [
+     "A",
+     "B",
+     "SPLIT",
+     "D",
+     "DELIST",
+     "H",
+     "C",
+     "F",
+     "G",
+     "E",
+     "J",
+     "I"
+    ],
+    "priceOnly": [
+     "DELIST",
+     "A",
+     "B",
+     "SPLIT",
+     "C",
+     "DELAY",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I",
+     "J"
+    ],
+    "surpriseOnly": [
+     "A",
+     "D",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "J",
+     "G",
+     "C",
+     "I",
+     "E",
+     "DELIST"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "130",
+      "sourceRecordIds": [
+       "p1-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "120",
+      "sourceRecordIds": [
+       "p1-B-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "110",
+      "sourceRecordIds": [
+       "p1-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "105",
+      "sourceRecordIds": [
+       "p1-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "108",
+      "sourceRecordIds": [
+       "p1-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "25",
+      "numerator": "2"
+     },
+     "pricePosition": 6,
+     "combinedPosition": null,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-DELIST-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "140",
+      "sourceRecordIds": [
+       "p1-DELIST-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "2"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "95",
+      "sourceRecordIds": [
+       "p1-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "90",
+      "sourceRecordIds": [
+       "p1-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "85",
+      "sourceRecordIds": [
+       "p1-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "80",
+      "sourceRecordIds": [
+       "p1-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p1-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "70",
+      "sourceRecordIds": [
+       "p1-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-05-02",
+      "close": "200",
+      "sourceRecordIds": [
+       "p1-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-06-21",
+      "close": "224",
+      "sourceRecordIds": [
+       "p1-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "25",
+      "numerator": "3"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": null,
+     "rawEnd": null,
+     "recordedReturn": null,
+     "pricePosition": null,
+     "combinedPosition": null,
+     "excludedReasons": [
+      "insufficient_listing_history"
+     ],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-2:p2",
+   "kind": "study",
+   "label": "Attempt 2 · passed · p2 · 2026-08-01",
+   "attempt": 2,
+   "outcome": "passed",
+   "arm": "availability-guarded",
+   "sourceRevision": "7c19980fe710c756188915eda40934be7287cea1",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+    "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386",
+    "bytes": 730410
+   },
+   "originId": "p2",
+   "cutoff": "2026-08-01T16:00:00Z",
+   "asOfDate": "2026-08-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": "momentum-pit-availability-1.0.0",
+   "configurationSha256": "e4ae3196742c979830ac56b70f8d73cb7b0dd251090c6aa0ced5d2d79c3c1815",
+   "screenSha256": "c1bb38c715de59800da3dc3433ebf04150154dc05e298f4a6cc83e177f6957ac",
+   "adjustmentSnapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "adjustmentTraceSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "projectionSha256": "830eb11055f9f5782855fddcc920f0065ef85c08fede740db3ed9abb942501f8",
+   "adjustments": [],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-07-22",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-06-02"
+   },
+   "rankings": {
+    "combined": [
+     "A",
+     "DELAY",
+     "SPLIT",
+     "J",
+     "D",
+     "B",
+     "I",
+     "DELIST",
+     "H",
+     "C",
+     "F",
+     "G",
+     "E"
+    ],
+    "priceOnly": [
+     "DELIST",
+     "I",
+     "J",
+     "SPLIT",
+     "A",
+     "DELAY",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G",
+     "H"
+    ],
+    "surpriseOnly": [
+     "A",
+     "D",
+     "DELAY",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "J",
+     "G",
+     "C",
+     "I",
+     "E",
+     "DELIST"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "110",
+      "sourceRecordIds": [
+       "p2-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "105",
+      "sourceRecordIds": [
+       "p2-B-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "95",
+      "sourceRecordIds": [
+       "p2-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "110",
+      "sourceRecordIds": [
+       "p2-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-DELIST-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "140",
+      "sourceRecordIds": [
+       "p2-DELIST-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "2"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "90",
+      "sourceRecordIds": [
+       "p2-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "85",
+      "sourceRecordIds": [
+       "p2-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "80",
+      "sourceRecordIds": [
+       "p2-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "70",
+      "sourceRecordIds": [
+       "p2-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "130",
+      "sourceRecordIds": [
+       "p2-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p2-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "120",
+      "sourceRecordIds": [
+       "p2-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-06-02",
+      "close": "200",
+      "sourceRecordIds": [
+       "p2-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-07-22",
+      "close": "228",
+      "sourceRecordIds": [
+       "p2-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "7"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": null,
+     "rawEnd": null,
+     "recordedReturn": null,
+     "pricePosition": null,
+     "combinedPosition": null,
+     "excludedReasons": [
+      "insufficient_listing_history"
+     ],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-2:p3",
+   "kind": "study",
+   "label": "Attempt 2 · passed · p3 · 2026-09-01",
+   "attempt": 2,
+   "outcome": "passed",
+   "arm": "availability-guarded",
+   "sourceRevision": "7c19980fe710c756188915eda40934be7287cea1",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+    "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386",
+    "bytes": 730410
+   },
+   "originId": "p3",
+   "cutoff": "2026-09-01T16:00:00Z",
+   "asOfDate": "2026-09-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": "momentum-pit-availability-1.0.0",
+   "configurationSha256": "18b2624f778dc66d08c2f5741e63d785182e7640aaa5d574661c67541bd9f23b",
+   "screenSha256": "ee03edc0f44d4fae8da1125247a55b349d2177bf198c7231b7dab3c79b3c7fbb",
+   "adjustmentSnapshotSha256": "ffa202450c42d17c2359fa5bdc3c04d0f45d24a4ad5c02e64d2fe7ac823f9650",
+   "adjustmentTraceSha256": "ddc2fb003f8ba184f4557b9f8fdb06a77a740263e92fd7a7b69e7a13f3da10a5",
+   "projectionSha256": "ed852ac68a5482ac6089e52d481d98bb13f1c4b38234218b496a97883ee2df30",
+   "adjustments": [
+    {
+     "exDate": "2026-08-15",
+     "securityId": "SPLIT",
+     "sourceId": "split-SPLIT",
+     "splitRatio": "2",
+     "sourceRecord": {
+      "recordId": "split-SPLIT",
+      "publishedAt": "2026-08-10T09:00:00Z",
+      "availableAt": "2026-08-10T09:00:00Z",
+      "auditIncluded": true
+     }
+    }
+   ],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-08-22",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-07-03"
+   },
+   "rankings": {
+    "combined": [
+     "H",
+     "DELAY",
+     "A",
+     "SPLIT",
+     "G",
+     "D",
+     "DELIST",
+     "B",
+     "J",
+     "NEW",
+     "I",
+     "F",
+     "C",
+     "E"
+    ],
+    "priceOnly": [
+     "DELIST",
+     "G",
+     "H",
+     "SPLIT",
+     "DELAY",
+     "I",
+     "J",
+     "A",
+     "NEW",
+     "B",
+     "C",
+     "D",
+     "E",
+     "F"
+    ],
+    "surpriseOnly": [
+     "A",
+     "D",
+     "DELAY",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "NEW",
+     "J",
+     "G",
+     "C",
+     "I",
+     "E",
+     "DELIST"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "95",
+      "sourceRecordIds": [
+       "p3-B-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "90",
+      "sourceRecordIds": [
+       "p3-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "85",
+      "sourceRecordIds": [
+       "p3-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "112",
+      "sourceRecordIds": [
+       "p3-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "25",
+      "numerator": "3"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-DELIST-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "140",
+      "sourceRecordIds": [
+       "p3-DELIST-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "2"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "80",
+      "sourceRecordIds": [
+       "p3-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 14,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "70",
+      "sourceRecordIds": [
+       "p3-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 14,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "130",
+      "sourceRecordIds": [
+       "p3-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "120",
+      "sourceRecordIds": [
+       "p3-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "110",
+      "sourceRecordIds": [
+       "p3-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "105",
+      "sourceRecordIds": [
+       "p3-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "200",
+      "sourceRecordIds": [
+       "p3-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "116",
+      "sourceRecordIds": [
+       "p3-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "25",
+      "numerator": "4"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": {
+      "date": "2026-07-03",
+      "close": "100",
+      "sourceRecordIds": [
+       "p3-NEW-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-08-22",
+      "close": "98",
+      "sourceRecordIds": [
+       "p3-NEW-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-2:p4",
+   "kind": "study",
+   "label": "Attempt 2 · passed · p4 · 2026-10-01",
+   "attempt": 2,
+   "outcome": "passed",
+   "arm": "availability-guarded",
+   "sourceRevision": "7c19980fe710c756188915eda40934be7287cea1",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+    "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386",
+    "bytes": 730410
+   },
+   "originId": "p4",
+   "cutoff": "2026-10-01T16:00:00Z",
+   "asOfDate": "2026-10-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": "momentum-pit-availability-1.0.0",
+   "configurationSha256": "b9159ce8c8f126d8b2725fe193a1556347ea52a83f00943f3c74d2b8295f7dc7",
+   "screenSha256": "b52669c1b51e70ea7a23f393deb9bc579bec280ed50ac3ca7426a9309d9248d8",
+   "adjustmentSnapshotSha256": "ffa202450c42d17c2359fa5bdc3c04d0f45d24a4ad5c02e64d2fe7ac823f9650",
+   "adjustmentTraceSha256": "ddc2fb003f8ba184f4557b9f8fdb06a77a740263e92fd7a7b69e7a13f3da10a5",
+   "projectionSha256": "9969a30721b4df073f7948a5c4e93a3e400c5b5f881336bc9068d8fe715f46a2",
+   "adjustments": [
+    {
+     "exDate": "2026-08-15",
+     "securityId": "SPLIT",
+     "sourceId": "split-SPLIT",
+     "splitRatio": "2",
+     "sourceRecord": {
+      "recordId": "split-SPLIT",
+      "publishedAt": "2026-08-10T09:00:00Z",
+      "availableAt": "2026-08-10T09:00:00Z",
+      "auditIncluded": true
+     }
+    }
+   ],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-09-21",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-08-02"
+   },
+   "rankings": {
+    "combined": [
+     "A",
+     "SPLIT",
+     "D",
+     "J",
+     "B",
+     "DELIST",
+     "H",
+     "NEW",
+     "C",
+     "F",
+     "DELAY",
+     "G",
+     "E",
+     "I"
+    ],
+    "priceOnly": [
+     "DELIST",
+     "J",
+     "A",
+     "SPLIT",
+     "DELAY",
+     "B",
+     "C",
+     "D",
+     "NEW",
+     "E",
+     "F",
+     "G",
+     "H",
+     "I"
+    ],
+    "surpriseOnly": [
+     "A",
+     "D",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "NEW",
+     "J",
+     "G",
+     "C",
+     "I",
+     "DELAY",
+     "E",
+     "DELIST"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "120",
+      "sourceRecordIds": [
+       "p4-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "110",
+      "sourceRecordIds": [
+       "p4-B-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "105",
+      "sourceRecordIds": [
+       "p4-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "114",
+      "sourceRecordIds": [
+       "p4-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "7"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-DELIST-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "140",
+      "sourceRecordIds": [
+       "p4-DELIST-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "2"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": "2026-10-05",
+     "delistingNotice": {
+      "recordId": "delist-DELIST",
+      "publishedAt": "2026-09-29T09:00:00Z",
+      "availableAt": "2026-09-29T09:00:00Z",
+      "effectiveDate": "2026-10-05"
+     },
+     "terminal": {
+      "entryAdjustedPrice": "100",
+      "exitAdjustedPrice": "20",
+      "entryDate": "2026-10-02",
+      "exitDate": "2026-10-08",
+      "availableAt": "2026-10-08T16:06:00Z",
+      "terminalDelisting": true
+     }
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "95",
+      "sourceRecordIds": [
+       "p4-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "90",
+      "sourceRecordIds": [
+       "p4-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "85",
+      "sourceRecordIds": [
+       "p4-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "80",
+      "sourceRecordIds": [
+       "p4-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "70",
+      "sourceRecordIds": [
+       "p4-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 14,
+     "combinedPosition": 14,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "130",
+      "sourceRecordIds": [
+       "p4-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "200",
+      "sourceRecordIds": [
+       "p4-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "118",
+      "sourceRecordIds": [
+       "p4-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "9"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": {
+      "date": "2026-08-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p4-NEW-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-09-21",
+      "close": "98",
+      "sourceRecordIds": [
+       "p4-NEW-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-2:p5",
+   "kind": "study",
+   "label": "Attempt 2 · passed · p5 · 2026-11-01",
+   "attempt": 2,
+   "outcome": "passed",
+   "arm": "availability-guarded",
+   "sourceRevision": "7c19980fe710c756188915eda40934be7287cea1",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+    "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386",
+    "bytes": 730410
+   },
+   "originId": "p5",
+   "cutoff": "2026-11-01T16:00:00Z",
+   "asOfDate": "2026-11-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": "momentum-pit-availability-1.0.0",
+   "configurationSha256": "0667f8a80df16ff5d080469b570f2510f9dadeef1d290f6cd6c112672715c382",
+   "screenSha256": "ab05d0ceaf6e7a700882ffdb6fe1d0935921bbde7c3126abdc9bdee050415410",
+   "adjustmentSnapshotSha256": "ffa202450c42d17c2359fa5bdc3c04d0f45d24a4ad5c02e64d2fe7ac823f9650",
+   "adjustmentTraceSha256": "ddc2fb003f8ba184f4557b9f8fdb06a77a740263e92fd7a7b69e7a13f3da10a5",
+   "projectionSha256": "d0b510a3c9fd0cc67a84f7ec79083d1f8a8fc5ff38ace7a06f191d6ff63770f2",
+   "adjustments": [
+    {
+     "exDate": "2026-08-15",
+     "securityId": "SPLIT",
+     "sourceId": "split-SPLIT",
+     "splitRatio": "2",
+     "sourceRecord": {
+      "recordId": "split-SPLIT",
+      "publishedAt": "2026-08-10T09:00:00Z",
+      "availableAt": "2026-08-10T09:00:00Z",
+      "auditIncluded": true
+     }
+    }
+   ],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-10-22",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-09-02"
+   },
+   "rankings": {
+    "combined": [
+     "A",
+     "B",
+     "SPLIT",
+     "D",
+     "H",
+     "C",
+     "F",
+     "NEW",
+     "DELAY",
+     "G",
+     "E",
+     "J",
+     "I"
+    ],
+    "priceOnly": [
+     "A",
+     "B",
+     "SPLIT",
+     "DELAY",
+     "C",
+     "D",
+     "E",
+     "NEW",
+     "F",
+     "G",
+     "H",
+     "I",
+     "J"
+    ],
+    "surpriseOnly": [
+     "A",
+     "D",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "NEW",
+     "J",
+     "G",
+     "C",
+     "I",
+     "DELAY",
+     "E"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "130",
+      "sourceRecordIds": [
+       "p5-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "120",
+      "sourceRecordIds": [
+       "p5-B-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "110",
+      "sourceRecordIds": [
+       "p5-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "105",
+      "sourceRecordIds": [
+       "p5-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "116",
+      "sourceRecordIds": [
+       "p5-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "25",
+      "numerator": "4"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": null,
+     "rawEnd": null,
+     "recordedReturn": null,
+     "pricePosition": null,
+     "combinedPosition": null,
+     "excludedReasons": [
+      "delisted_by_as_of"
+     ],
+     "delistDate": "2026-10-05",
+     "delistingNotice": {
+      "recordId": "delist-DELIST",
+      "publishedAt": "2026-09-29T09:00:00Z",
+      "availableAt": "2026-09-29T09:00:00Z",
+      "effectiveDate": "2026-10-05"
+     },
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "95",
+      "sourceRecordIds": [
+       "p5-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "90",
+      "sourceRecordIds": [
+       "p5-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "85",
+      "sourceRecordIds": [
+       "p5-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "80",
+      "sourceRecordIds": [
+       "p5-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "70",
+      "sourceRecordIds": [
+       "p5-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "120",
+      "sourceRecordIds": [
+       "p5-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": {
+      "date": "2026-09-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p5-NEW-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-10-22",
+      "close": "98",
+      "sourceRecordIds": [
+       "p5-NEW-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "-1"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "attempt-2:p6",
+   "kind": "study",
+   "label": "Attempt 2 · passed · p6 · 2026-12-01",
+   "attempt": 2,
+   "outcome": "passed",
+   "arm": "availability-guarded",
+   "sourceRevision": "7c19980fe710c756188915eda40934be7287cea1",
+   "source": {
+    "path": "platform/evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+    "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386",
+    "bytes": 730410
+   },
+   "originId": "p6",
+   "cutoff": "2026-12-01T16:00:00Z",
+   "asOfDate": "2026-12-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": "momentum-pit-availability-1.0.0",
+   "configurationSha256": "5d973e13cfcb263f9d6091565a746a84644d1e91235e040e358d535920b2ec83",
+   "screenSha256": "ef282d37d9aaf708ecdcf837a20b42ceffc295d9afb76ff393842cbd94667c0a",
+   "adjustmentSnapshotSha256": "ffa202450c42d17c2359fa5bdc3c04d0f45d24a4ad5c02e64d2fe7ac823f9650",
+   "adjustmentTraceSha256": "ddc2fb003f8ba184f4557b9f8fdb06a77a740263e92fd7a7b69e7a13f3da10a5",
+   "projectionSha256": "a37b3b3e81fd504bfade1c479b70fa6bc522f758e21399600d3a54adcae1b1b4",
+   "adjustments": [
+    {
+     "exDate": "2026-08-15",
+     "securityId": "SPLIT",
+     "sourceId": "split-SPLIT",
+     "splitRatio": "2",
+     "sourceRecord": {
+      "recordId": "split-SPLIT",
+      "publishedAt": "2026-08-10T09:00:00Z",
+      "availableAt": "2026-08-10T09:00:00Z",
+      "auditIncluded": true
+     }
+    }
+   ],
+   "knownMissingAdjustmentIds": [],
+   "window": {
+    "endInclusive": "2026-11-21",
+    "lookbackDays": 60,
+    "skipDays": 10,
+    "start": "2026-10-02"
+   },
+   "rankings": {
+    "combined": [
+     "H",
+     "SPLIT",
+     "A",
+     "B",
+     "D",
+     "J",
+     "I",
+     "NEW",
+     "DELAY",
+     "F",
+     "C",
+     "G",
+     "E"
+    ],
+    "priceOnly": [
+     "H",
+     "SPLIT",
+     "I",
+     "DELAY",
+     "J",
+     "A",
+     "B",
+     "NEW",
+     "C",
+     "D",
+     "E",
+     "F",
+     "G"
+    ],
+    "surpriseOnly": [
+     "A",
+     "D",
+     "H",
+     "B",
+     "SPLIT",
+     "F",
+     "NEW",
+     "J",
+     "G",
+     "C",
+     "I",
+     "DELAY",
+     "E"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-A-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "105",
+      "sourceRecordIds": [
+       "p6-A-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "1"
+     },
+     "pricePosition": 6,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-B-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-B-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "1",
+      "numerator": "0"
+     },
+     "pricePosition": 7,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-C-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "95",
+      "sourceRecordIds": [
+       "p6-C-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-1"
+     },
+     "pricePosition": 9,
+     "combinedPosition": 11,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-D-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "90",
+      "sourceRecordIds": [
+       "p6-D-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-1"
+     },
+     "pricePosition": 10,
+     "combinedPosition": 5,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELAY",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-DELAY-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "118",
+      "sourceRecordIds": [
+       "p6-DELAY-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "9"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 9,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "DELIST",
+     "rawStart": null,
+     "rawEnd": null,
+     "recordedReturn": null,
+     "pricePosition": null,
+     "combinedPosition": null,
+     "excludedReasons": [
+      "delisted_by_as_of"
+     ],
+     "delistDate": "2026-10-05",
+     "delistingNotice": {
+      "recordId": "delist-DELIST",
+      "publishedAt": "2026-09-29T09:00:00Z",
+      "availableAt": "2026-09-29T09:00:00Z",
+      "effectiveDate": "2026-10-05"
+     },
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-E-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "85",
+      "sourceRecordIds": [
+       "p6-E-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "20",
+      "numerator": "-3"
+     },
+     "pricePosition": 11,
+     "combinedPosition": 13,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "F",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-F-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "80",
+      "sourceRecordIds": [
+       "p6-F-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "-1"
+     },
+     "pricePosition": 12,
+     "combinedPosition": 10,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "G",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-G-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "70",
+      "sourceRecordIds": [
+       "p6-G-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "-3"
+     },
+     "pricePosition": 13,
+     "combinedPosition": 12,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "H",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-H-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "130",
+      "sourceRecordIds": [
+       "p6-H-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "3"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "I",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-I-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "120",
+      "sourceRecordIds": [
+       "p6-I-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "5",
+      "numerator": "1"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 7,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "J",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-J-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "110",
+      "sourceRecordIds": [
+       "p6-J-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "10",
+      "numerator": "1"
+     },
+     "pricePosition": 5,
+     "combinedPosition": 6,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "SPLIT",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-SPLIT-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "122",
+      "sourceRecordIds": [
+       "p6-SPLIT-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "11"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "NEW",
+     "rawStart": {
+      "date": "2026-10-02",
+      "close": "100",
+      "sourceRecordIds": [
+       "p6-NEW-start"
+      ]
+     },
+     "rawEnd": {
+      "date": "2026-11-21",
+      "close": "98",
+      "sourceRecordIds": [
+       "p6-NEW-end"
+      ]
+     },
+     "recordedReturn": {
+      "denominator": "50",
+      "numerator": "-1"
+     },
+     "pricePosition": 8,
+     "combinedPosition": 8,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  },
+  {
+   "id": "reference:missing-split-adjustment",
+   "kind": "missing-split-reference",
+   "label": "#406 missing-split-adjustment",
+   "attempt": 0,
+   "outcome": "passed",
+   "arm": "original_reference",
+   "sourceRevision": "fcac7d882d42ade844ebbad38d7405b761e821a8",
+   "source": {
+    "path": "platform/services/quant-engine/tests/reference_studies/momentum-screener-2026-12-04-observed.json",
+    "sha256": "ebb7acd735605bc3444b3ffa65e78a36c9687dcbc574dd9dc36bbccd72b8d58a",
+    "bytes": 107403
+   },
+   "originId": "missing-split-adjustment",
+   "cutoff": "2027-03-01",
+   "asOfDate": "2027-03-01",
+   "modelVersion": "momentum-screener-1.0.0",
+   "adapterVersion": null,
+   "configurationSha256": "a4b651ca2feeb3e7ad8cce2e82f7730353c6111090a0434396b544bd7600fc9f",
+   "screenSha256": "35837e12f1a0310664719c9aaa1eea6ce9e0eea77e31c68d239e802a4bd3ddb5",
+   "adjustmentSnapshotSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "adjustmentTraceSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+   "projectionSha256": "1c850df40a1d7ce725ab62fd69923a7672a8ce0eb6553e1edb22bc20d2065a93",
+   "adjustments": [],
+   "knownMissingAdjustmentIds": [
+    "C"
+   ],
+   "window": {
+    "start": "2026-03-01",
+    "endInclusive": "2027-02-01",
+    "lookbackDays": 365,
+    "skipDays": 28
+   },
+   "rankings": {
+    "priceOnly": [
+     "D",
+     "A",
+     "B",
+     "C"
+    ],
+    "surpriseOnly": [
+     "A",
+     "D",
+     "C",
+     "B"
+    ],
+    "combined": [
+     "A",
+     "D",
+     "B",
+     "C"
+    ]
+   },
+   "rows": [
+    {
+     "id": "A",
+     "rawStart": {
+      "date": "2026-03-01",
+      "close": "100",
+      "sourceRecordIds": []
+     },
+     "rawEnd": {
+      "date": "2027-02-01",
+      "close": "120",
+      "sourceRecordIds": []
+     },
+     "recordedReturn": {
+      "numerator": "1",
+      "denominator": "5"
+     },
+     "pricePosition": 2,
+     "combinedPosition": 1,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "B",
+     "rawStart": {
+      "date": "2026-02-27",
+      "close": "50",
+      "sourceRecordIds": []
+     },
+     "rawEnd": {
+      "date": "2027-02-01",
+      "close": "45",
+      "sourceRecordIds": []
+     },
+     "recordedReturn": {
+      "numerator": "-1",
+      "denominator": "10"
+     },
+     "pricePosition": 3,
+     "combinedPosition": 3,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "C",
+     "rawStart": {
+      "date": "2026-03-01",
+      "close": "200",
+      "sourceRecordIds": []
+     },
+     "rawEnd": {
+      "date": "2027-02-01",
+      "close": "110",
+      "sourceRecordIds": []
+     },
+     "recordedReturn": {
+      "numerator": "-9",
+      "denominator": "20"
+     },
+     "pricePosition": 4,
+     "combinedPosition": 4,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "D",
+     "rawStart": {
+      "date": "2026-03-01",
+      "close": "10",
+      "sourceRecordIds": []
+     },
+     "rawEnd": {
+      "date": "2027-02-01",
+      "close": "13",
+      "sourceRecordIds": []
+     },
+     "recordedReturn": {
+      "numerator": "3",
+      "denominator": "10"
+     },
+     "pricePosition": 1,
+     "combinedPosition": 2,
+     "excludedReasons": [],
+     "delistDate": null,
+     "delistingNotice": null,
+     "terminal": null
+    },
+    {
+     "id": "E",
+     "rawStart": null,
+     "rawEnd": null,
+     "recordedReturn": null,
+     "pricePosition": null,
+     "combinedPosition": null,
+     "excludedReasons": [
+      "delisted_by_as_of"
+     ],
+     "delistDate": "2027-01-15",
+     "delistingNotice": null,
+     "terminal": null
+    }
+   ]
+  }
+ ]
+}
