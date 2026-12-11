@@ -20,6 +20,15 @@ export const issueCsrfToken: RequestHandler = (req, res) => {
   res.set("Cache-Control", "no-store").json({ csrfToken: req.session.csrfToken });
 };
 
+function verifyCsrfToken(expected: string | undefined, supplied: string | undefined): boolean {
+  // Validate both inputs before comparing. A malformed saved value must not
+  // cause timingSafeEqual to throw on different buffer lengths.
+  const valid = (value: unknown): value is string =>
+    typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
+  return valid(expected) && valid(supplied) &&
+    timingSafeEqual(Buffer.from(expected, "hex"), Buffer.from(supplied, "hex"));
+}
+
 export const checkCsrf: RequestHandler = (req, res, next) => {
   if (["GET", "HEAD", "OPTIONS"].includes(req.method)) return next();
   const site = req.get("Sec-Fetch-Site");
@@ -33,9 +42,7 @@ export const checkCsrf: RequestHandler = (req, res, next) => {
     // Machine-to-machine requests without ambient credentials cannot use a
     // victim's session. Cookie clients can fetch a synchronizer token first.
     if (!req.get("Cookie")) return next();
-    const supplied = req.get("X-CSRF-Token");
-    if (supplied && /^[a-f0-9]{64}$/.test(supplied) && req.session.csrfToken &&
-        timingSafeEqual(Buffer.from(supplied), Buffer.from(req.session.csrfToken))) return next();
+    if (verifyCsrfToken(req.session.csrfToken, req.get("X-CSRF-Token"))) return next();
   }
   res.status(403).json({ message: "Cross-site request rejected" });
 };

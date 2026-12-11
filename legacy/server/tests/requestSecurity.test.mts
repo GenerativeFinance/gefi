@@ -12,6 +12,10 @@ test("cookies require same-origin evidence or the session's CSRF token", async (
     cookie: { secure: true, httpOnly: true } }));
   app.set("trust proxy", "loopback");
   app.get("/token", issueCsrfToken);
+  app.get("/corrupt", (req, res) => {
+    req.session.csrfToken = "truncated";
+    res.sendStatus(204);
+  });
   app.use(checkCsrf);
   app.post("/write", (_req, res) => { res.sendStatus(204); });
   const first = await request(app).get("/token").set("X-Forwarded-Proto", "https").expect(200);
@@ -23,6 +27,8 @@ test("cookies require same-origin evidence or the session's CSRF token", async (
   await send().set("Sec-Fetch-Site", "same-origin").expect(204);
   await send().set("X-CSRF-Token", "a".repeat(64)).expect(403);
   await send().set("X-CSRF-Token", first.body.csrfToken).expect(204);
+  await request(app).get("/corrupt").set("Cookie", cookie).expect(204);
+  await send().set("X-CSRF-Token", first.body.csrfToken).expect(403);
 });
 
 test("alternating auth endpoints still consumes a shared limit", async () => {
