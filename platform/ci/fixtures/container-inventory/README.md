@@ -19,12 +19,14 @@
 an opaque directory, a symlink, a hardlink, a removed dpkg package and a package with no copyright file. `layout/`
 and `expected/` are its committed output.
 
-To regenerate the expected output, or to check it:
+To regenerate the expected output, or to check it (the fixtures carry deliberately missing notices, so their
+commands pass `--allow-missing-notices`, which the collector accepts only for image names ending in `fixture`):
 
 ```bash
 python3 ci/container_inventory.py ci/fixtures/container-inventory/layout --out ci/fixtures/container-inventory/expected \
   --source-revision ffffffffffffffffffffffffffffffffffffffff --image fixture \
-  --dockerfile platform/ci/fixtures/container-inventory/build_layout.py --check
+  --dockerfile platform/ci/fixtures/container-inventory/build_layout.py --check \
+  --allow-missing-notices
 ```
 
 ### Second image: `quant/` (shaped like `infra/docker/Dockerfile.quant`)
@@ -56,7 +58,8 @@ Regenerate with:
 ```bash
 python3 ci/container_inventory.py ci/fixtures/container-inventory/quant/layout --out ci/fixtures/container-inventory/quant/expected \
   --source-revision ffffffffffffffffffffffffffffffffffffffff --image quant-fixture \
-  --dockerfile platform/infra/docker/Dockerfile.quant --check
+  --dockerfile platform/infra/docker/Dockerfile.quant --check \
+  --allow-missing-notices
 ```
 
 ### Third image: `web/` (shaped like `infra/docker/Dockerfile.web`)
@@ -92,7 +95,8 @@ python3 ci/container_inventory.py ci/fixtures/container-inventory/quant/layout -
 ```bash
 python3 ci/container_inventory.py ci/fixtures/container-inventory/web/layout --out ci/fixtures/container-inventory/web/expected \
   --source-revision ffffffffffffffffffffffffffffffffffffffff --image web-fixture \
-  --dockerfile platform/infra/docker/Dockerfile.web --check
+  --dockerfile platform/infra/docker/Dockerfile.web --check \
+  --allow-missing-notices
 ```
 
 These tests cover the fixture:
@@ -130,7 +134,8 @@ These tests cover the fixture:
 ```bash
 python3 ci/container_inventory.py ci/fixtures/container-inventory/api/layout --out ci/fixtures/container-inventory/api/expected \
   --source-revision ffffffffffffffffffffffffffffffffffffffff --image api-fixture \
-  --dockerfile platform/infra/docker/Dockerfile.api --check
+  --dockerfile platform/infra/docker/Dockerfile.api --check \
+  --allow-missing-notices
 ```
 
 ### Fifth image: `verifier/` (shaped like `infra/docker/Dockerfile.verifier`)
@@ -157,7 +162,8 @@ built from source).
 ```bash
 python3 ci/container_inventory.py ci/fixtures/container-inventory/verifier/layout --out ci/fixtures/container-inventory/verifier/expected \
   --source-revision ffffffffffffffffffffffffffffffffffffffff --image verifier-fixture \
-  --dockerfile platform/infra/docker/Dockerfile.verifier --check
+  --dockerfile platform/infra/docker/Dockerfile.verifier --check \
+  --allow-missing-notices
 ```
 
 ## Evidence matrix (#92)
@@ -260,6 +266,12 @@ scratch directory. They change no Dockerfile, pin, workflow, licence or rights d
    python3 platform/ci/container_inventory.py layout --source-revision R --image verifier \
      --dockerfile platform/infra/docker/Dockerfile.verifier --out "$SCRATCH/verifier-inventory"
    ```
+
+   Do not pass `--allow-missing-notices`: the collector refuses it for any image name that does not end in
+   `fixture` (exit 2, `missing_notice_allowance_not_for_real_images`). The images ship the notices that dpkg
+   installs, so when any component's required notice is missing or empty the run writes its outputs and then
+   exits 3 with `"status": "blocked"`, the `required_notice_unavailable` reason and the affected component ids.
+   Treat exit 3 as a blocker; do not delete the finding.
 
    Running it again with `--check` must exit 0. Then record `image-binding.json`'s `manifestDigest` and
    `rootfsSha256`.

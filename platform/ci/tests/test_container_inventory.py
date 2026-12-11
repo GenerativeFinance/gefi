@@ -224,9 +224,33 @@ class CommandLine(unittest.TestCase):
     def run_cli(self, *extra):
         return subprocess.run([sys.executable, str(CI/"container_inventory.py"), *extra], capture_output=True, text=True, timeout=60)
 
+    def test_a_missing_notice_blocks_with_exit_3_and_keeps_the_outputs(self):
+        # Owner decision (#92): images ship the notices they install.
+        declared = json.loads((FIXTURE/"expected"/"license-evidence.json").read_text())
+        missing = sorted({f["component"] for f in declared["findings"] if f["reason"] == "required_notice_unavailable"})
+        self.assertTrue(missing)
+        common = ["--source-revision", REVISION, "--image", "fixture", "--dockerfile", ARGS["dockerfile"]]
+        checked = self.run_cli(str(FIXTURE/"layout"), *common, "--out", str(FIXTURE/"expected"), "--check")
+        self.assertEqual(checked.returncode, 3, checked.stdout + checked.stderr)
+        self.assertEqual({k: json.loads(checked.stdout)[k] for k in ("status", "reason", "components")},
+                         {"status": "blocked", "reason": "required_notice_unavailable", "components": missing})
+        with tempfile.TemporaryDirectory() as tmp:
+            written = self.run_cli(str(FIXTURE/"layout"), *common, "--out", str(Path(tmp)/"out"))
+            self.assertEqual(written.returncode, 3, written.stdout + written.stderr)
+            self.assertEqual(sorted(p.name for p in (Path(tmp)/"out").iterdir()), sorted(inventory.OUTPUTS))
+
+    def test_the_missing_notice_allowance_is_refused_for_a_real_image(self):
+        for image in ("verifier", "api", "fixture-api", "web-fixtures"):
+            with self.subTest(image=image), tempfile.TemporaryDirectory() as tmp:
+                refused = self.run_cli(str(FIXTURE/"layout"), "--source-revision", REVISION, "--image", image,
+                                       "--dockerfile", ARGS["dockerfile"], "--out", str(Path(tmp)/"out"), "--allow-missing-notices")
+                self.assertEqual(refused.returncode, 2, refused.stdout + refused.stderr)
+                self.assertEqual(json.loads(refused.stdout)["reason"], "missing_notice_allowance_not_for_real_images")
+                self.assertFalse((Path(tmp)/"out").exists())
+
     def test_check_passes_on_the_committed_fixture_and_refusal_exits_2(self):
         common = ["--source-revision", REVISION, "--image", "fixture", "--dockerfile", ARGS["dockerfile"]]
-        ok = self.run_cli(str(FIXTURE/"layout"), *common, "--out", str(FIXTURE/"expected"), "--check")
+        ok = self.run_cli(str(FIXTURE/"layout"), *common, "--out", str(FIXTURE/"expected"), "--check", "--allow-missing-notices")
         self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
         self.assertEqual(json.loads(ok.stdout)["status"], "checked")
         with tempfile.TemporaryDirectory() as tmp:
@@ -342,7 +366,8 @@ class QuantImage(unittest.TestCase):
 
     def test_the_quant_check_command_passes_on_the_committed_fixture(self):
         result = subprocess.run([sys.executable, str(CI/"container_inventory.py"), str(QUANT/"layout"), "--source-revision", REVISION,
-                                 "--image", "quant-fixture", "--dockerfile", QUANT_ARGS["dockerfile"], "--out", str(QUANT/"expected"), "--check"],
+                                 "--image", "quant-fixture", "--dockerfile", QUANT_ARGS["dockerfile"], "--out", str(QUANT/"expected"), "--check",
+                                 "--allow-missing-notices"],
                                 capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout)["components"], 4)
@@ -469,7 +494,8 @@ class WebImage(unittest.TestCase):
 
     def test_the_web_check_command_passes_on_the_committed_fixture(self):
         result = subprocess.run([sys.executable, str(CI/"container_inventory.py"), str(WEB/"layout"), "--source-revision", REVISION,
-                                 "--image", "web-fixture", "--dockerfile", WEB_ARGS["dockerfile"], "--out", str(WEB/"expected"), "--check"],
+                                 "--image", "web-fixture", "--dockerfile", WEB_ARGS["dockerfile"], "--out", str(WEB/"expected"), "--check",
+                                 "--allow-missing-notices"],
                                 capture_output=True, text=True, timeout=60)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout)["components"], 8)
@@ -546,7 +572,8 @@ class ApiImage(unittest.TestCase):
         for seed in ("0", "1", "4242"):  # set and dict ordering must not leak into the output
             out = Path(self.tmp.name)/f"out-{seed}"
             result = subprocess.run([sys.executable, str(CI/"container_inventory.py"), str(API/"layout"), "--source-revision", REVISION,
-                                     "--image", "api-fixture", "--dockerfile", API_ARGS["dockerfile"], "--out", str(out)],
+                                     "--image", "api-fixture", "--dockerfile", API_ARGS["dockerfile"], "--out", str(out),
+                                     "--allow-missing-notices"],
                                     capture_output=True, text=True, timeout=60, env={**os.environ, "PYTHONHASHSEED": seed})
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             outputs.append({p.name: p.read_bytes() for p in out.iterdir()})
@@ -675,7 +702,8 @@ class VerifierImage(unittest.TestCase):
         for seed in ("0", "1", "4242"):
             out = Path(self.tmp.name)/f"out-{seed}"
             result = subprocess.run([sys.executable, str(CI/"container_inventory.py"), str(VERIFIER/"layout"), "--source-revision", REVISION,
-                                     "--image", "verifier-fixture", "--dockerfile", VERIFIER_ARGS["dockerfile"], "--out", str(out)],
+                                     "--image", "verifier-fixture", "--dockerfile", VERIFIER_ARGS["dockerfile"], "--out", str(out),
+                                     "--allow-missing-notices"],
                                     capture_output=True, text=True, timeout=60, env={**os.environ, "PYTHONHASHSEED": seed})
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             outputs.append({p.name: p.read_bytes() for p in out.iterdir()})

@@ -38,6 +38,11 @@ assessor reports ``software_license_unresolved``. No rights decision is supplied
 reports ``exact_component_rights_unresolved_or_prohibited``. A package without its copyright file is a
 producer finding, ``required_notice_unavailable``.
 
+Images ship the third-party notices they install (owner decision, #92). The command line therefore exits 3
+with ``status: blocked`` when any package's notice is absent or empty, after writing (or checking) the outputs
+so the evidence is kept. ``--allow-missing-notices`` records such findings without blocking, and is accepted
+only for synthetic fixture images, whose names end in ``fixture``.
+
 Stdlib only.
 """
 import argparse
@@ -491,6 +496,9 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
     return archive, inventory, binding, {"components": evidence, "findings": findings}
 
 
+NOTICE_MISSING = "required_notice_unavailable"
+FIXTURE_IMAGE = re.compile(r"(?:^|-)fixture$")
+
 OUTPUTS = ("rootfs.tar", "inventory.json", "image-binding.json", "license-evidence.json")
 
 
@@ -522,7 +530,13 @@ def main(argv=None):
     parser.add_argument("--dockerfile", required=True, help="repository path of the Dockerfile that built it")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--check", action="store_true", help="compare with a retained output instead of writing")
+    parser.add_argument("--allow-missing-notices", action="store_true",
+                        help="synthetic fixtures only (image name ending in 'fixture'): record missing notices without blocking")
     args = parser.parse_args(argv)
+    if args.allow_missing_notices and not FIXTURE_IMAGE.search(args.image):
+        print(json.dumps({"status": "refused", "reason": "missing_notice_allowance_not_for_real_images",
+                          "detail": f"{args.image!r} is not a synthetic fixture image; a real image must ship every notice (#92)"}))
+        return 2
     try:
         outputs = render(*build(args.layout, args.source_revision, args.image, args.dockerfile))
         check(args.out, outputs) if args.check else write(args.out, outputs)
@@ -530,6 +544,12 @@ def main(argv=None):
         print(json.dumps({"status": "refused", "reason": error.reason, "detail": str(error)}))
         return 2
     binding = json.loads(outputs["image-binding.json"])
+    missing = sorted({f["component"] for f in json.loads(outputs["license-evidence.json"])["findings"] if f["reason"] == NOTICE_MISSING})
+    if missing and not args.allow_missing_notices:
+        # Owner decision (#92): images ship the notices they install; the outputs are kept as evidence.
+        print(json.dumps({"status": "blocked", "reason": NOTICE_MISSING, "components": missing,
+                          "manifestDigest": binding["manifestDigest"], "rootfsSha256": binding["rootfsSha256"]}))
+        return 3
     print(json.dumps({"status": "checked" if args.check else "written", "manifestDigest": binding["manifestDigest"],
                       "rootfsSha256": binding["rootfsSha256"], "components": len(json.loads(outputs["inventory.json"])["components"])}))
     return 0
