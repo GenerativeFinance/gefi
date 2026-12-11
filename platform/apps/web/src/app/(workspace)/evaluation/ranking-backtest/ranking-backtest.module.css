@@ -1,0 +1,71 @@
+.detail {
+  display: grid;
+  gap: 16px;
+  max-width: 52rem;
+}
+
+.detail h2 {
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+.detail p {
+  margin: 8px 0;
+}
+
+.status {
+  text-transform: capitalize;
+}
+
+.facts {
+  display: grid;
+  gap: 8px 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  margin: 12px 0;
+}
+
+.facts dt {
+  font-weight: 600;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.facts a {
+  text-decoration: underline;
+}
+
+.windows {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  margin-top: 12px;
+  width: 100%;
+}
+
+.windows caption {
+  font-weight: 600;
+  padding-bottom: 8px;
+  text-align: left;
+}
+
+.windows th,
+.windows td {
+  padding: 6px 4px;
+  text-align: left;
+}
+
+.windows tbody th {
+  font-weight: 400;
+}
+
+@media (max-width: 600px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts dd + dt {
+    margin-top: 6px;
+  }
+}
