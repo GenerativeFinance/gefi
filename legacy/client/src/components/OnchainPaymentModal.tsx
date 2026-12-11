@@ -205,7 +205,7 @@ export default function OnchainPaymentModal({
                   Connect Wallet
                 </CardTitle>
                 <CardDescription>
-                  Connect MetaMask or WalletConnect to proceed
+                  Connect a browser wallet to proceed
                 </CardDescription>
               </CardHeader>
               <CardContent>
