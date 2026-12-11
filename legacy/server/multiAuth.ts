@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { authLimit, issueCsrfToken, checkCsrf } from "./requestSecurity";
+import { sessionLimit, authLimit, issueCsrfToken, checkCsrf } from "./requestSecurity";
 /**
  * Multi-Provider OAuth Authentication Module
  * 
@@ -166,9 +166,8 @@ function createOAuthVerifyCallback(provider: string) {
 export async function setupMultiAuth(app: Express) {
   // Configure trust proxy and session middleware
   app.set("trust proxy", process.env.TRUSTED_PROXY_CIDRS || "loopback");
-  app.use(getSession());
+  app.use(sessionLimit, getSession(), checkCsrf);
   app.get("/api/auth/csrf", authLimit, issueCsrfToken);
-  app.use(checkCsrf);
   app.use(passport.initialize());
   app.use(passport.session());
 

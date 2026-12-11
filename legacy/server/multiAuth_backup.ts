@@ -1,4 +1,4 @@
-import { authLimit, issueCsrfToken, checkCsrf } from "./requestSecurity";
+import { sessionLimit, authLimit, issueCsrfToken, checkCsrf } from "./requestSecurity";
 import passport from "passport";
 import session from "express-session";
 import type { Express, RequestHandler } from "express";
@@ -46,9 +46,8 @@ async function upsertUser(profile: any, provider: string) {
 
 export async function setupMultiAuth(app: Express) {
   app.set("trust proxy", process.env.TRUSTED_PROXY_CIDRS || "loopback");
-  app.use(getSession());
+  app.use(sessionLimit, getSession(), checkCsrf);
   app.get("/api/auth/csrf", authLimit, issueCsrfToken);
-  app.use(checkCsrf);
   app.use(passport.initialize());
   app.use(passport.session());
 

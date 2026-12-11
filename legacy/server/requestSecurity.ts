@@ -10,6 +10,9 @@ declare module "express-session" {
 
 // Share each budget across routes so switching endpoints cannot reset it.
 // These per-process stores are for the archived, single-instance prototype.
+// Apply a ceiling before session storage and token comparisons, even on
+// requests that fail CSRF checks before reaching an endpoint limiter.
+export const sessionLimit = rateLimit({ windowMs: 60_000, limit: 600, standardHeaders: false, legacyHeaders: false });
 export const apiLimit = rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true, legacyHeaders: false });
 export const authLimit = rateLimit({ windowMs: 60_000, limit: 10, standardHeaders: true, legacyHeaders: false });
 export const reportLimit = rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false });

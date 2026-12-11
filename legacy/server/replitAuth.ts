@@ -1,4 +1,4 @@
-import { authLimit, issueCsrfToken, checkCsrf } from "./requestSecurity";
+import { sessionLimit, authLimit, issueCsrfToken, checkCsrf } from "./requestSecurity";
 import * as client from "openid-client";
 import { Strategy, type VerifyFunction } from "openid-client/passport";
 
@@ -69,9 +69,8 @@ async function upsertUser(
 
 export async function setupAuth(app: Express) {
   app.set("trust proxy", process.env.TRUSTED_PROXY_CIDRS || "loopback");
-  app.use(getSession());
+  app.use(sessionLimit, getSession(), checkCsrf);
   app.get("/api/auth/csrf", authLimit, issueCsrfToken);
-  app.use(checkCsrf);
   app.use(passport.initialize());
   app.use(passport.session());
 

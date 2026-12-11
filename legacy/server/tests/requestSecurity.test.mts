@@ -4,19 +4,18 @@ import { randomBytes } from "node:crypto";
 import express from "express";
 import session from "express-session";
 import request from "supertest";
-import { authLimit, checkCsrf, issueCsrfToken, validReportId, validRepository } from "../requestSecurity.ts";
+import { sessionLimit, authLimit, checkCsrf, issueCsrfToken, validReportId, validRepository } from "../requestSecurity.ts";
 
 test("cookies require same-origin evidence or the session's CSRF token", async () => {
   const app = express();
-  app.use(session({ secret: randomBytes(32).toString("hex"), resave: false, saveUninitialized: false,
-    cookie: { secure: true, httpOnly: true } }));
+  app.use(sessionLimit, session({ secret: randomBytes(32).toString("hex"), resave: false, saveUninitialized: false,
+    cookie: { secure: true, httpOnly: true } }), checkCsrf);
   app.set("trust proxy", "loopback");
   app.get("/token", issueCsrfToken);
   app.get("/corrupt", (req, res) => {
     req.session.csrfToken = "truncated";
     res.sendStatus(204);
   });
-  app.use(checkCsrf);
   app.post("/write", (_req, res) => { res.sendStatus(204); });
   const first = await request(app).get("/token").set("X-Forwarded-Proto", "https").expect(200);
   const cookie = first.headers["set-cookie"][0].split(";")[0];
