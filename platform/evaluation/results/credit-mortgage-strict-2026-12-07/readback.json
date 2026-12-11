@@ -1,0 +1,1853 @@
+{
+  "boundaryCases": [
+    {
+      "expectedSharedStatus": "passed",
+      "id": "interval_below_zero-0",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "lt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              -0.2,
+              -0.1
+            ],
+            "unit": "probability",
+            "value": -0.15000000000000002
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_below_zero-1",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "lt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              -0.2,
+              0
+            ],
+            "unit": "probability",
+            "value": -0.1
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_below_zero-2",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "lt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              -0.2,
+              0.1
+            ],
+            "unit": "probability",
+            "value": -0.05
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_below_zero-3",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "lt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              0,
+              0
+            ],
+            "unit": "probability",
+            "value": 0.0
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_below_zero-4",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "lt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              0,
+              0.1
+            ],
+            "unit": "probability",
+            "value": 0.05
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "failed",
+      "id": "interval_below_zero-5",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "lt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              0.1,
+              0.2
+            ],
+            "unit": "probability",
+            "value": 0.15000000000000002
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_below_zero-6",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "lt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              -5e-324,
+              0
+            ],
+            "unit": "probability",
+            "value": -0.0
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_below_zero-7",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "lt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              0,
+              5e-324
+            ],
+            "unit": "probability",
+            "value": 0.0
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "failed",
+      "id": "interval_above_zero-0",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "gt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              -0.2,
+              -0.1
+            ],
+            "unit": "probability",
+            "value": -0.15000000000000002
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_above_zero-1",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "gt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              -0.2,
+              0
+            ],
+            "unit": "probability",
+            "value": -0.1
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_above_zero-2",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "gt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              -0.2,
+              0.1
+            ],
+            "unit": "probability",
+            "value": -0.05
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_above_zero-3",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "gt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              0,
+              0
+            ],
+            "unit": "probability",
+            "value": 0.0
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_above_zero-4",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "gt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              0,
+              0.1
+            ],
+            "unit": "probability",
+            "value": 0.05
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "passed",
+      "id": "interval_above_zero-5",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "gt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              0.1,
+              0.2
+            ],
+            "unit": "probability",
+            "value": 0.15000000000000002
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_above_zero-6",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "gt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              -5e-324,
+              0
+            ],
+            "unit": "probability",
+            "value": -0.0
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "interval_above_zero-7",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "gt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": [
+              0,
+              5e-324
+            ],
+            "unit": "probability",
+            "value": 0.0
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [],
+        "unmeasuredMetricIds": []
+      }
+    },
+    {
+      "expectedSharedStatus": "inconclusive",
+      "id": "missing-required-interval",
+      "projection": {
+        "criteria": [
+          {
+            "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+            "id": "criterion",
+            "metricId": "difference",
+            "operator": "lt",
+            "threshold": 0,
+            "unit": "probability"
+          }
+        ],
+        "metrics": [
+          {
+            "denominator": null,
+            "id": "difference",
+            "interval": null,
+            "unit": "probability",
+            "value": null
+          }
+        ],
+        "scope": "full_final_plan_strict_projection_not_admission",
+        "unavailableProjectionMetrics": [
+          {
+            "metricId": "difference",
+            "reason": "registered_interval_unavailable",
+            "sourceValue": -1
+          }
+        ],
+        "unmeasuredMetricIds": [
+          "difference"
+        ]
+      }
+    }
+  ],
+  "durableAdmission": "not_executed",
+  "historicalContracts": "unchanged",
+  "limitations": [
+    "Historical start times remain null; no ExperimentResult or protected holdout attempt is fabricated.",
+    "Existing strict and cohort primitives are available; historical model-specific dataset/source/rights/attempt/receipt adoption remains unexecuted.",
+    "Development projections use the full final plan and retain missing observations; development outcomes cannot imply final performance.",
+    "Original reports/protocols/contracts/producer versions/population membership hashes remain unchanged; no fitting, prediction or final scoring."
+  ],
+  "newModelExecution": "not_run",
+  "projectionVersion": "credit-mortgage-strict-projection-2",
+  "scope": "retained_synthetic_strict_criteria_readback_not_admission",
+  "sharedCohortSupport": "existing_time_entity_entity_and_time",
+  "sharedOperators": "existing_lt_gt_no_epsilon",
+  "studies": [
+    {
+      "attempts": [
+        {
+          "attemptId": "GF-M06-development-attempt-1",
+          "expectedSharedStatus": "inconclusive",
+          "legacyContractSha256": null,
+          "projection": {
+            "criteria": [
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "brier-later",
+                "metricId": "brier-difference-later",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "brier-held-out-lenders",
+                "metricId": "brier-difference-held-out-lenders",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "pr-auc-later",
+                "metricId": "pr-auc-difference-later",
+                "operator": "gt",
+                "threshold": 0,
+                "unit": "average precision"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "pr-auc-held-out-lenders",
+                "metricId": "pr-auc-difference-held-out-lenders",
+                "operator": "gt",
+                "threshold": 0,
+                "unit": "average precision"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ten-percent-band-later-lower",
+                "metricId": "ten-percent-band-error-later",
+                "operator": "gte",
+                "threshold": -0.03,
+                "unit": "probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ten-percent-band-later-upper",
+                "metricId": "ten-percent-band-error-later",
+                "operator": "lte",
+                "threshold": 0.03,
+                "unit": "probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ten-percent-band-held-out-lenders-lower",
+                "metricId": "ten-percent-band-error-held-out-lenders",
+                "operator": "gte",
+                "threshold": -0.03,
+                "unit": "probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ten-percent-band-held-out-lenders-upper",
+                "metricId": "ten-percent-band-error-held-out-lenders",
+                "operator": "lte",
+                "threshold": 0.03,
+                "unit": "probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "invalid-probability",
+                "metricId": "invalid-probability-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "loans"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "partition-violations",
+                "metricId": "partition-violation-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "violations"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "denominator-identity",
+                "metricId": "denominator-identity-violation-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "partitions"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "score-trace",
+                "metricId": "score-trace-mismatch-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "loans"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "leakage-canaries",
+                "metricId": "undetected-canary-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "canaries"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "reexecution",
+                "metricId": "reexecution-mismatch-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "executions"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "producer-cross-check",
+                "metricId": "producer-cross-check-mismatch-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "values"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "fit-available",
+                "metricId": "fit-unavailable-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "fits"
+              }
+            ],
+            "metrics": [
+              {
+                "denominator": null,
+                "id": "brier-difference-held-out-lenders",
+                "interval": null,
+                "unit": "squared probability",
+                "value": null
+              },
+              {
+                "denominator": null,
+                "id": "brier-difference-later",
+                "interval": [
+                  -0.004340819373729919,
+                  -0.0015243644029255647
+                ],
+                "unit": "squared probability",
+                "value": -0.002841549919997688
+              },
+              {
+                "denominator": null,
+                "id": "denominator-identity-violation-count",
+                "interval": null,
+                "unit": "partitions",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "fit-unavailable-count",
+                "interval": null,
+                "unit": "fits",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "invalid-probability-count",
+                "interval": null,
+                "unit": "loans",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "partition-violation-count",
+                "interval": null,
+                "unit": "violations",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "pr-auc-difference-held-out-lenders",
+                "interval": null,
+                "unit": "average precision",
+                "value": null
+              },
+              {
+                "denominator": null,
+                "id": "pr-auc-difference-later",
+                "interval": [
+                  0.06624213606708236,
+                  0.12927917626419838
+                ],
+                "unit": "average precision",
+                "value": 0.09164301551722687
+              },
+              {
+                "denominator": null,
+                "id": "producer-cross-check-mismatch-count",
+                "interval": null,
+                "unit": "values",
+                "value": null
+              },
+              {
+                "denominator": null,
+                "id": "reexecution-mismatch-count",
+                "interval": null,
+                "unit": "executions",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "score-trace-mismatch-count",
+                "interval": null,
+                "unit": "loans",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "ten-percent-band-error-held-out-lenders",
+                "interval": null,
+                "unit": "probability",
+                "value": null
+              },
+              {
+                "denominator": null,
+                "id": "ten-percent-band-error-later",
+                "interval": [
+                  -0.022780192015175005,
+                  0.01246403828682685
+                ],
+                "unit": "probability",
+                "value": -0.006667577402008698
+              },
+              {
+                "denominator": null,
+                "id": "undetected-canary-count",
+                "interval": null,
+                "unit": "canaries",
+                "value": 0
+              }
+            ],
+            "scope": "full_final_plan_strict_projection_not_admission",
+            "unavailableProjectionMetrics": [],
+            "unmeasuredMetricIds": [
+              "brier-difference-held-out-lenders",
+              "pr-auc-difference-held-out-lenders",
+              "producer-cross-check-mismatch-count",
+              "ten-percent-band-error-held-out-lenders"
+            ]
+          },
+          "recordedExecutionStartedAt": null,
+          "registeredStatus": "development_passed",
+          "sourceProtocolSha256": "a9e2e0533af376fdb480bbce7f47b694f08555a9b92763496866b2231b361f5e",
+          "sourceReportPath": "evaluation/results/gfm06-credit-calibration/development-attempt-1.json",
+          "sourceReportSha256": "dbbaa1438f2e8c18034cb0fa4f06e2fc29c17fb2c3a94d5adae63bcd60c2df63",
+          "stage": "development"
+        },
+        {
+          "attemptId": "GF-M06-final-attempt-1",
+          "expectedSharedStatus": "inconclusive",
+          "legacyContractSha256": "ddb3346397d835e1cd2eec46f193788b27345f5254926abdb70ed2f58c7c559e",
+          "projection": {
+            "criteria": [
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "brier-later",
+                "metricId": "brier-difference-later",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "brier-held-out-lenders",
+                "metricId": "brier-difference-held-out-lenders",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "pr-auc-later",
+                "metricId": "pr-auc-difference-later",
+                "operator": "gt",
+                "threshold": 0,
+                "unit": "average precision"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "pr-auc-held-out-lenders",
+                "metricId": "pr-auc-difference-held-out-lenders",
+                "operator": "gt",
+                "threshold": 0,
+                "unit": "average precision"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ten-percent-band-later-lower",
+                "metricId": "ten-percent-band-error-later",
+                "operator": "gte",
+                "threshold": -0.03,
+                "unit": "probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ten-percent-band-later-upper",
+                "metricId": "ten-percent-band-error-later",
+                "operator": "lte",
+                "threshold": 0.03,
+                "unit": "probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ten-percent-band-held-out-lenders-lower",
+                "metricId": "ten-percent-band-error-held-out-lenders",
+                "operator": "gte",
+                "threshold": -0.03,
+                "unit": "probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ten-percent-band-held-out-lenders-upper",
+                "metricId": "ten-percent-band-error-held-out-lenders",
+                "operator": "lte",
+                "threshold": 0.03,
+                "unit": "probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "invalid-probability",
+                "metricId": "invalid-probability-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "loans"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "partition-violations",
+                "metricId": "partition-violation-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "violations"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "denominator-identity",
+                "metricId": "denominator-identity-violation-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "partitions"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "score-trace",
+                "metricId": "score-trace-mismatch-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "loans"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "leakage-canaries",
+                "metricId": "undetected-canary-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "canaries"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "reexecution",
+                "metricId": "reexecution-mismatch-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "executions"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "producer-cross-check",
+                "metricId": "producer-cross-check-mismatch-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "values"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "fit-available",
+                "metricId": "fit-unavailable-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "fits"
+              }
+            ],
+            "metrics": [
+              {
+                "denominator": null,
+                "id": "brier-difference-held-out-lenders",
+                "interval": [
+                  -0.0070206273781711825,
+                  -0.00429077997909972
+                ],
+                "unit": "squared probability",
+                "value": -0.00562065716911421
+              },
+              {
+                "denominator": null,
+                "id": "brier-difference-later",
+                "interval": [
+                  -0.0049675024474857485,
+                  -0.0026041132571583254
+                ],
+                "unit": "squared probability",
+                "value": -0.00379350864163705
+              },
+              {
+                "denominator": null,
+                "id": "denominator-identity-violation-count",
+                "interval": null,
+                "unit": "partitions",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "fit-unavailable-count",
+                "interval": null,
+                "unit": "fits",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "invalid-probability-count",
+                "interval": null,
+                "unit": "loans",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "partition-violation-count",
+                "interval": null,
+                "unit": "violations",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "pr-auc-difference-held-out-lenders",
+                "interval": [
+                  0.09432340985613756,
+                  0.14726429274608804
+                ],
+                "unit": "average precision",
+                "value": 0.11781355260086583
+              },
+              {
+                "denominator": null,
+                "id": "pr-auc-difference-later",
+                "interval": [
+                  0.06641201714658486,
+                  0.10922017958951646
+                ],
+                "unit": "average precision",
+                "value": 0.08618947897198576
+              },
+              {
+                "denominator": null,
+                "id": "producer-cross-check-mismatch-count",
+                "interval": null,
+                "unit": "values",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "reexecution-mismatch-count",
+                "interval": null,
+                "unit": "executions",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "score-trace-mismatch-count",
+                "interval": null,
+                "unit": "loans",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "ten-percent-band-error-held-out-lenders",
+                "interval": [
+                  -0.00031747197898485124,
+                  0.03394585484170626
+                ],
+                "unit": "probability",
+                "value": 0.015688456068590415
+              },
+              {
+                "denominator": null,
+                "id": "ten-percent-band-error-later",
+                "interval": [
+                  0.024086346356733956,
+                  0.05765669288989626
+                ],
+                "unit": "probability",
+                "value": 0.040019189954779835
+              },
+              {
+                "denominator": null,
+                "id": "undetected-canary-count",
+                "interval": null,
+                "unit": "canaries",
+                "value": 0
+              }
+            ],
+            "scope": "full_final_plan_strict_projection_not_admission",
+            "unavailableProjectionMetrics": [],
+            "unmeasuredMetricIds": []
+          },
+          "recordedExecutionStartedAt": null,
+          "registeredStatus": "inconclusive",
+          "sourceProtocolSha256": "a9e2e0533af376fdb480bbce7f47b694f08555a9b92763496866b2231b361f5e",
+          "sourceReportPath": "evaluation/results/gfm06-credit-calibration/final-attempt-1.json",
+          "sourceReportSha256": "ceab0b7fb1afd20da939054944e6eb0287ba44d39cf5bd957106c82a138dad59",
+          "stage": "final"
+        }
+      ],
+      "experimentId": "GF-M06",
+      "population": {
+        "archivedScoresSha256": "c8f1853f6b90c04682ed008fe902502bea1bb33b4e96cfc20e0f8e17edfdc95a",
+        "attempt": 1,
+        "dataset": {
+          "generator": "synthetic-loan-dgp-1.0.0",
+          "loans": 29400,
+          "seed": 119,
+          "sha256": "8d919090d0b65414e843a09ddb6eb1d38ba3ff987d1eb7cb2ecf009af6dfa3a4"
+        },
+        "evidenceContractSha256": "ddb3346397d835e1cd2eec46f193788b27345f5254926abdb70ed2f58c7c559e",
+        "experimentId": "GF-M06",
+        "populations": {
+          "heldOutLenders": {
+            "denominators": {
+              "censored": 110,
+              "defaults": 605,
+              "evaluated": 4843,
+              "immature": 0,
+              "immatureDefaultedByAsOf": 0,
+              "immatureRepaidByAsOf": 0,
+              "ineligible": {
+                "missing_required_feature": 62,
+                "term_shorter_than_horizon": 205
+              },
+              "originated": 5220
+            },
+            "memberCount": 4843,
+            "membersSha256": "3fd1c5aaefece16b356c5f80ce06e62444a2cd421310a0c167274437a1331ed2",
+            "partition": {
+              "lenders": "heldOutLenders",
+              "originated": [
+                "2027-01-01",
+                "2029-12-31"
+              ]
+            },
+            "role": "holdout"
+          },
+          "heldOutLendersLater": {
+            "denominators": {
+              "censored": 60,
+              "defaults": 354,
+              "evaluated": 2428,
+              "immature": 0,
+              "immatureDefaultedByAsOf": 0,
+              "immatureRepaidByAsOf": 0,
+              "ineligible": {
+                "missing_required_feature": 20,
+                "term_shorter_than_horizon": 102
+              },
+              "originated": 2610
+            },
+            "memberCount": 2428,
+            "membersSha256": "fbb27acd5ddb1a9f666638ad5d9cbbccb700661c15f01d5939da29472aaba373",
+            "partition": {
+              "lenders": "heldOutLenders",
+              "originated": [
+                "2030-01-01",
+                "2031-06-30"
+              ]
+            },
+            "role": "holdout"
+          },
+          "laterOrigination": {
+            "denominators": {
+              "censored": 145,
+              "defaults": 784,
+              "evaluated": 5760,
+              "immature": 0,
+              "immatureDefaultedByAsOf": 0,
+              "immatureRepaidByAsOf": 0,
+              "ineligible": {
+                "missing_required_feature": 72,
+                "term_shorter_than_horizon": 233
+              },
+              "originated": 6210
+            },
+            "memberCount": 5760,
+            "membersSha256": "889e3774a6c1247a982259f75c75da67055a7bb0a318681d7976fc2f1c00675f",
+            "partition": {
+              "lenders": "trainingLenders",
+              "originated": [
+                "2030-01-01",
+                "2031-06-30"
+              ]
+            },
+            "role": "holdout"
+          },
+          "train (in-sample)": {
+            "denominators": {
+              "censored": 250,
+              "defaults": 1122,
+              "evaluated": 11481,
+              "immature": 0,
+              "immatureDefaultedByAsOf": 0,
+              "immatureRepaidByAsOf": 0,
+              "ineligible": {
+                "missing_required_feature": 148,
+                "term_shorter_than_horizon": 541
+              },
+              "originated": 12420
+            },
+            "memberCount": 11481,
+            "membersSha256": "10dd8fcd9ae551b10cdb9921e241605349ece55bb134dde12a684c2c85538195",
+            "partition": {
+              "lenders": "trainingLenders",
+              "originated": [
+                "2027-01-01",
+                "2029-12-31"
+              ]
+            },
+            "role": "in_sample"
+          }
+        },
+        "protocolSha256": "a9e2e0533af376fdb480bbce7f47b694f08555a9b92763496866b2231b361f5e",
+        "registeredStatus": "inconclusive",
+        "reportSha256": "ceab0b7fb1afd20da939054944e6eb0287ba44d39cf5bd957106c82a138dad59"
+      },
+      "producerVersion": "credit-oracle-1.0.0"
+    },
+    {
+      "attempts": [
+        {
+          "attemptId": "GF-M08-development-attempt-1",
+          "expectedSharedStatus": "inconclusive",
+          "legacyContractSha256": null,
+          "projection": {
+            "criteria": [
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-default-later-vintages",
+                "metricId": "ibs-default-difference-later-vintages",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-prepay-later-vintages",
+                "metricId": "ibs-prepay-difference-later-vintages",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "cash-flow-error-later-vintages",
+                "metricId": "cash-flow-error-difference-later-vintages",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "relative error"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-default-held-out-servicers",
+                "metricId": "ibs-default-difference-held-out-servicers",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-prepay-held-out-servicers",
+                "metricId": "ibs-prepay-difference-held-out-servicers",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "cash-flow-error-held-out-servicers",
+                "metricId": "cash-flow-error-difference-held-out-servicers",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "relative error"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-default-future-time",
+                "metricId": "ibs-default-difference-future-time",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-prepay-future-time",
+                "metricId": "ibs-prepay-difference-future-time",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "cash-flow-error-future-time",
+                "metricId": "cash-flow-error-difference-future-time",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "relative error"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "reconciliation-violation-count",
+                "metricId": "reconciliation-violation-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "checks"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "censoring-accounting-violation-count",
+                "metricId": "censoring-accounting-violation-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "violations"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "undetected-canary-count",
+                "metricId": "undetected-canary-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "canaries"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "split-violation-count",
+                "metricId": "split-violation-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "violations"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "reexecution-mismatch-count",
+                "metricId": "reexecution-mismatch-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "executions"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "producer-cross-check-mismatch-count",
+                "metricId": "producer-cross-check-mismatch-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "values"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "fit-unavailable-count",
+                "metricId": "fit-unavailable-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "fits"
+              }
+            ],
+            "metrics": [
+              {
+                "denominator": null,
+                "id": "cash-flow-error-difference-future-time",
+                "interval": null,
+                "unit": "relative error",
+                "value": null
+              },
+              {
+                "denominator": null,
+                "id": "cash-flow-error-difference-held-out-servicers",
+                "interval": null,
+                "unit": "relative error",
+                "value": null
+              },
+              {
+                "denominator": null,
+                "id": "cash-flow-error-difference-later-vintages",
+                "interval": [
+                  -0.25199118788956076,
+                  0.18747969817764576
+                ],
+                "unit": "relative error",
+                "value": -0.02022295058042231
+              },
+              {
+                "denominator": null,
+                "id": "censoring-accounting-violation-count",
+                "interval": null,
+                "unit": "violations",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "fit-unavailable-count",
+                "interval": null,
+                "unit": "fits",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "ibs-default-difference-future-time",
+                "interval": null,
+                "unit": "squared probability",
+                "value": null
+              },
+              {
+                "denominator": null,
+                "id": "ibs-default-difference-held-out-servicers",
+                "interval": null,
+                "unit": "squared probability",
+                "value": null
+              },
+              {
+                "denominator": null,
+                "id": "ibs-default-difference-later-vintages",
+                "interval": [
+                  -4.1922807978209786e-05,
+                  1.2668173783110713e-05
+                ],
+                "unit": "squared probability",
+                "value": -1.1067873019673068e-05
+              },
+              {
+                "denominator": null,
+                "id": "ibs-prepay-difference-future-time",
+                "interval": null,
+                "unit": "squared probability",
+                "value": null
+              },
+              {
+                "denominator": null,
+                "id": "ibs-prepay-difference-held-out-servicers",
+                "interval": null,
+                "unit": "squared probability",
+                "value": null
+              },
+              {
+                "denominator": null,
+                "id": "ibs-prepay-difference-later-vintages",
+                "interval": [
+                  -0.0006285232137249355,
+                  0.00023996635548555645
+                ],
+                "unit": "squared probability",
+                "value": -0.00018874371613147173
+              },
+              {
+                "denominator": null,
+                "id": "producer-cross-check-mismatch-count",
+                "interval": null,
+                "unit": "values",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "reconciliation-violation-count",
+                "interval": null,
+                "unit": "checks",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "reexecution-mismatch-count",
+                "interval": null,
+                "unit": "executions",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "split-violation-count",
+                "interval": null,
+                "unit": "violations",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "undetected-canary-count",
+                "interval": null,
+                "unit": "canaries",
+                "value": 0
+              }
+            ],
+            "scope": "full_final_plan_strict_projection_not_admission",
+            "unavailableProjectionMetrics": [],
+            "unmeasuredMetricIds": [
+              "cash-flow-error-difference-future-time",
+              "cash-flow-error-difference-held-out-servicers",
+              "ibs-default-difference-future-time",
+              "ibs-default-difference-held-out-servicers",
+              "ibs-prepay-difference-future-time",
+              "ibs-prepay-difference-held-out-servicers"
+            ]
+          },
+          "recordedExecutionStartedAt": null,
+          "registeredStatus": "development_inconclusive",
+          "sourceProtocolSha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9",
+          "sourceReportPath": "evaluation/results/gfm08-mortgage-competing-risk/development-attempt-1.json",
+          "sourceReportSha256": "dd7196042dd5f8e62c8702afde2da6dbd99367437420fff7d0e7318cf2c2f6f1",
+          "stage": "development"
+        },
+        {
+          "attemptId": "GF-M08-final-attempt-1",
+          "expectedSharedStatus": "failed",
+          "legacyContractSha256": "89f5d4fc340e8f9ac0a2c310dbfc742fec9db20ed68b735b12ebcaf5b0f60ac0",
+          "projection": {
+            "criteria": [
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-default-later-vintages",
+                "metricId": "ibs-default-difference-later-vintages",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-prepay-later-vintages",
+                "metricId": "ibs-prepay-difference-later-vintages",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "cash-flow-error-later-vintages",
+                "metricId": "cash-flow-error-difference-later-vintages",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "relative error"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-default-held-out-servicers",
+                "metricId": "ibs-default-difference-held-out-servicers",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-prepay-held-out-servicers",
+                "metricId": "ibs-prepay-difference-held-out-servicers",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "cash-flow-error-held-out-servicers",
+                "metricId": "cash-flow-error-difference-held-out-servicers",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "relative error"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-default-future-time",
+                "metricId": "ibs-default-difference-future-time",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "ibs-prepay-future-time",
+                "metricId": "ibs-prepay-difference-future-time",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "squared probability"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "cash-flow-error-future-time",
+                "metricId": "cash-flow-error-difference-future-time",
+                "operator": "lt",
+                "threshold": 0,
+                "unit": "relative error"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "reconciliation-violation-count",
+                "metricId": "reconciliation-violation-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "checks"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "censoring-accounting-violation-count",
+                "metricId": "censoring-accounting-violation-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "violations"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "undetected-canary-count",
+                "metricId": "undetected-canary-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "canaries"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "split-violation-count",
+                "metricId": "split-violation-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "violations"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "reexecution-mismatch-count",
+                "metricId": "reexecution-mismatch-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "executions"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "producer-cross-check-mismatch-count",
+                "metricId": "producer-cross-check-mismatch-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "values"
+              },
+              {
+                "description": "Registered full-final criterion; original stage decision and historical contract retained separately.",
+                "id": "fit-unavailable-count",
+                "metricId": "fit-unavailable-count",
+                "operator": "eq",
+                "threshold": 0,
+                "unit": "fits"
+              }
+            ],
+            "metrics": [
+              {
+                "denominator": null,
+                "id": "cash-flow-error-difference-future-time",
+                "interval": [
+                  0.07742195238994057,
+                  0.09994943064758278
+                ],
+                "unit": "relative error",
+                "value": 0.08861667255562188
+              },
+              {
+                "denominator": null,
+                "id": "cash-flow-error-difference-held-out-servicers",
+                "interval": [
+                  0.025804575042585376,
+                  0.038694494695490834
+                ],
+                "unit": "relative error",
+                "value": 0.032185797480800055
+              },
+              {
+                "denominator": null,
+                "id": "cash-flow-error-difference-later-vintages",
+                "interval": [
+                  -0.14546059282932947,
+                  -0.12124254401596962
+                ],
+                "unit": "relative error",
+                "value": -0.1384050296917855
+              },
+              {
+                "denominator": null,
+                "id": "censoring-accounting-violation-count",
+                "interval": null,
+                "unit": "violations",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "fit-unavailable-count",
+                "interval": null,
+                "unit": "fits",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "ibs-default-difference-future-time",
+                "interval": [
+                  0.0024038505465156673,
+                  0.004706175584630308
+                ],
+                "unit": "squared probability",
+                "value": 0.0036170874557200083
+              },
+              {
+                "denominator": null,
+                "id": "ibs-default-difference-held-out-servicers",
+                "interval": [
+                  -0.0009036504755386252,
+                  0.00015975799184399393
+                ],
+                "unit": "squared probability",
+                "value": -0.000373657635354116
+              },
+              {
+                "denominator": null,
+                "id": "ibs-default-difference-later-vintages",
+                "interval": [
+                  -0.00014788829531787412,
+                  0.0007433378356302508
+                ],
+                "unit": "squared probability",
+                "value": 0.000304257248687604
+              },
+              {
+                "denominator": null,
+                "id": "ibs-prepay-difference-future-time",
+                "interval": [
+                  -0.016136032773942665,
+                  -0.010923401736862811
+                ],
+                "unit": "squared probability",
+                "value": -0.013609169978290245
+              },
+              {
+                "denominator": null,
+                "id": "ibs-prepay-difference-held-out-servicers",
+                "interval": [
+                  -0.011117380031004587,
+                  -0.0069278969015501325
+                ],
+                "unit": "squared probability",
+                "value": -0.009013470058316458
+              },
+              {
+                "denominator": null,
+                "id": "ibs-prepay-difference-later-vintages",
+                "interval": [
+                  -0.022512964378433805,
+                  -0.019200123214565712
+                ],
+                "unit": "squared probability",
+                "value": -0.02088484253286138
+              },
+              {
+                "denominator": null,
+                "id": "producer-cross-check-mismatch-count",
+                "interval": null,
+                "unit": "values",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "reconciliation-violation-count",
+                "interval": null,
+                "unit": "checks",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "reexecution-mismatch-count",
+                "interval": null,
+                "unit": "executions",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "split-violation-count",
+                "interval": null,
+                "unit": "violations",
+                "value": 0
+              },
+              {
+                "denominator": null,
+                "id": "undetected-canary-count",
+                "interval": null,
+                "unit": "canaries",
+                "value": 0
+              }
+            ],
+            "scope": "full_final_plan_strict_projection_not_admission",
+            "unavailableProjectionMetrics": [],
+            "unmeasuredMetricIds": []
+          },
+          "recordedExecutionStartedAt": null,
+          "registeredStatus": "failed",
+          "sourceProtocolSha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9",
+          "sourceReportPath": "evaluation/results/gfm08-mortgage-competing-risk/final-attempt-1.json",
+          "sourceReportSha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24",
+          "stage": "final"
+        }
+      ],
+      "experimentId": "GF-M08",
+      "population": {
+        "archivedScoresSha256": null,
+        "attempt": 1,
+        "dataset": {
+          "generator": "synthetic-mortgage-dgp-1.0.0",
+          "loanMonths": 401389,
+          "loans": 10800,
+          "seed": 121,
+          "sha256": "6a429ad058b186145ba623947929f98b13dc9633b65ffc13cb5292da904633ff"
+        },
+        "evidenceContractSha256": "89f5d4fc340e8f9ac0a2c310dbfc742fec9db20ed68b735b12ebcaf5b0f60ac0",
+        "experimentId": "GF-M08",
+        "populations": {
+          "futureTime": {
+            "memberCount": 3060,
+            "membersSha256": "a84bba0d493b26715c1a0bbd451a37842b38ace10a8f8618ad99d1da29be34c9",
+            "observed": {
+              "censoredBeforeHorizon": 240,
+              "defaults": 192,
+              "excluded": {
+                "not_observed_current_at_start": 1260
+              },
+              "loans": 3060,
+              "prepays": 644,
+              "survivedHorizon": 1984
+            },
+            "partition": {
+              "observedThrough": "2033-12",
+              "servicers": "trainingServicers",
+              "start": "2030-01",
+              "vintages": [
+                "2027",
+                "2029"
+              ]
+            },
+            "role": "holdout"
+          },
+          "heldOutServicers": {
+            "memberCount": 2160,
+            "membersSha256": "f9b0014f02eb75f70644d1c05d9b31d893aa10e3e8a0f983b8218ec1964c5e9c",
+            "observed": {
+              "censoredBeforeHorizon": 151,
+              "defaults": 141,
+              "excluded": {},
+              "loans": 2160,
+              "prepays": 703,
+              "survivedHorizon": 1165
+            },
+            "partition": {
+              "observedThrough": "2033-12",
+              "servicers": "heldOutServicers",
+              "start": "origination",
+              "vintages": [
+                "2027",
+                "2029"
+              ]
+            },
+            "role": "holdout"
+          },
+          "laterVintages": {
+            "memberCount": 2880,
+            "membersSha256": "ef3688f8423a0a71675dc9ce640e0cebb8ed99ef16a12a7f7fda9eff1be5ade0",
+            "observed": {
+              "censoredBeforeHorizon": 1075,
+              "defaults": 165,
+              "excluded": {},
+              "loans": 2880,
+              "prepays": 587,
+              "survivedHorizon": 1053
+            },
+            "partition": {
+              "observedThrough": "2033-12",
+              "servicers": "trainingServicers",
+              "start": "origination",
+              "vintages": [
+                "2030",
+                "2031"
+              ]
+            },
+            "role": "holdout"
+          }
+        },
+        "protocolSha256": "6bf730752d2b37c0217ca0928cda142ba0c2797ee856f14512fb316580c12cc9",
+        "registeredStatus": "failed",
+        "reportSha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24"
+      },
+      "producerVersion": "mortgage-hazard-1.0.0"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "baseSha": "9b9d66dcf7e5165950596da69cd5ce54de6af5b5",
+  "branch": "codex/s03/119-121-strict-retained-projection",
+  "commands": [
+    {
+      "command": "PYTHONPATH=platform/evaluation:platform/services/quant-engine /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/evaluation/tests -p 'test_credit_mortgage*py' -v",
+      "result": "14passed:4new,8legacyacceptance,2populationreadback"
+    },
+    {
+      "command": "PYTHONPATH=platform/evaluation:platform/services/quant-engine /private/tmp/s03-phaseb-python/bin/python platform/evaluation/credit_mortgage_strict_projection.py platform/evaluation/results/credit-mortgage-strict-2026-12-07/readback.json",
+      "result": "68533bytes,exclusive create; readback identity verified in final test"
+    },
+    {
+      "command": "node --import <existing tsx4.23.15 loader> platform/evaluation/results/credit-mortgage-strict-2026-12-07/verify-consumer.mts",
+      "result": "198assertions,currentsharedschemas/evaluate,4retainedattempts,17boundary/missingintervalcases"
+    },
+    {
+      "command": "node --import <existing tsx4.23.15 loader> --test platform/ci/tests/gfm-research-admission.test.mts",
+      "result": "9passed,positivecohortadmission andnegativeleakage/partitioncontrols"
+    },
+    {
+      "command": "PYTHONPATH=platform/evaluation:platform/services/quant-engine:platform/services/quant-engine/tests /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/evaluation/tests -p 'test_*.py' -v",
+      "result": {
+        "collected": 432,
+        "failed": 4,
+        "passed": 428,
+        "scope": "Initial run. MissingPillow resolved by pinned dependency; remaining3failures independently reproduced on cleanmain."
+      }
+    },
+    {
+      "command": "PYTHONPATH=platform/evaluation:platform/services/quant-engine /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/evaluation/tests -p 'test_gfm12_claim_image_experiment.py' -v",
+      "result": "12passed afterrepositorypinnedPillow13.0.0install"
+    },
+    {
+      "command": "Clean git archive9b9d66dc: targeted SecondaryReanalysis stored replay, PortableReferenceReplay producer replay and Eng28FailureReport exact report tests",
+      "result": "same3failures,1assertion+2replayerrors; no source/tolerance/archive changes"
+    }
+  ],
+  "currentSharedPrimitives": {
+    "scope": "Primitivesavailable,notactualhistoricalmodeladmission;cohorts+rollingoriginscombinationstillunsupported",
+    "separateCohortsCommit": "a021fa7a",
+    "strictCriteriaCommit": "f04708ec"
+  },
+  "durableAdmission": "not_executed",
+  "environment": {
+    "executable": "/private/tmp/s03-phaseb-python/bin/python",
+    "jsonschema": "4.26.0",
+    "node": "v26.8.1",
+    "numpy": "2.4.1",
+    "pillow": "13.0.0",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.11.16 (main, Sep  1 2026, 14:08:22) [Clang 22.1.3 ]",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "files": [
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/clean-main-failure-reproduction.log",
+      "sha256": "c5dcd8e97c7659535afe48b4a4210b0246cbd71864858fef2910d2a6bd2ae5e9"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/full-evaluation.log",
+      "sha256": "d684a7fa14249d6baf0a14dde14dc07d1c211111a82dd4ba41083f6f9e7ca138"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/pinned-pillow-tests.log",
+      "sha256": "b79620354f409b304def3f137accb31d106e2e0b0f9ef9f6b118525e9a53f665"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/python-tests-final.log",
+      "sha256": "b16423176b85dd97a017e149cffbeedb27d849c3c2366a8e372ba601a18ba479"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/python-tests.log",
+      "sha256": "ba6af25988211ad8f9dfa7681d38f95e743be9ad6d6151d5ea60dcdf10fa53b0"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/readback.json",
+      "sha256": "a683fc7da7fdb3afec198d2739cbd8d0c19eb5d213a20d6520420cb2cdbbc068"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/shared-cohort-tests.log",
+      "sha256": "c2883dd8e216806fd03454dcea691897bde30a28a48e019cb7fb8b10430ca416"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/shared-consumer.json",
+      "sha256": "834eff78108c0665564bd01b7cae99fa6a2dc4173824c46e0b02db18f413028c"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/verify-consumer.mts",
+      "sha256": "4f3066cbcb09e13ad08e0128d90bcea2be088bd97ca6674e5261a251fadead4d"
+    }
+  ],
+  "historicalStartedAt": "null preserved",
+  "implementationCommit": "ef545c91ff18364b0599f75f8fee012c18b2e835",
+  "originalFinalOutcomes": {
+    "GF-M06": "inconclusive",
+    "GF-M08": "failed"
+  },
+  "scope": "Read-only retained synthetic criteria adapter; no new predictive/model execution, archived-result replacement, authorized ExperimentResult, admission or FZKML work.",
+  "sourceFiles": [
+    {
+      "path": "platform/evaluation/CREDIT-MORTGAGE-STRICT-PROJECTION.md",
+      "sha256": "0d37573c643dd0c7e2fa0c749dd46015a05f6416701a6451dd1315da1ea37108"
+    },
+    {
+      "path": "platform/evaluation/credit_mortgage_strict_projection.py",
+      "sha256": "34071c1fb346edfe4d571f215af8428f95c60451e879b6bd6b2b719abcf9a08e"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/python-tests.log",
+      "sha256": "ba6af25988211ad8f9dfa7681d38f95e743be9ad6d6151d5ea60dcdf10fa53b0"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/readback.json",
+      "sha256": "a683fc7da7fdb3afec198d2739cbd8d0c19eb5d213a20d6520420cb2cdbbc068"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/shared-cohort-tests.log",
+      "sha256": "c2883dd8e216806fd03454dcea691897bde30a28a48e019cb7fb8b10430ca416"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/shared-consumer.json",
+      "sha256": "834eff78108c0665564bd01b7cae99fa6a2dc4173824c46e0b02db18f413028c"
+    },
+    {
+      "path": "platform/evaluation/results/credit-mortgage-strict-2026-12-07/verify-consumer.mts",
+      "sha256": "4f3066cbcb09e13ad08e0128d90bcea2be088bd97ca6674e5261a251fadead4d"
+    },
+    {
+      "path": "platform/evaluation/tests/test_credit_mortgage_strict_projection.py",
+      "sha256": "7727715f5e6343c394183cdfc615796c8b8094020cd5e0d0b8c9965c5aee7da0"
+    },
+    {
+      "path": "platform/packages/schemas/src/domain/evidence.ts",
+      "sha256": "72a1f88d31c58696ff5a6c2a8b2333fa4c92fb2e9898cc503556e287f9f4a50d"
+    },
+    {
+      "path": "platform/ci/gfm-research-admission.mts",
+      "sha256": "287c2681b2d4e5d9feb6f0623d8441b749502e58c06fe60e794345c394c36fca"
+    },
+    {
+      "path": "platform/evaluation/credit_mortgage_retained_acceptance.py",
+      "sha256": "6485f120f6cffc273936bd3c007f4096c4424d5bf08ac5f2913973067b736cf6"
+    },
+    {
+      "path": "platform/evaluation/credit_mortgage_population_readback.py",
+      "sha256": "c0b783ad9cbf237c499b1baf01faa499e4ff36cc6431a183e4858550dda94207"
+    }
+  ],
+  "sourcePinScope": "Current final evidence commit files, including final stored-artifact identity assertion and corrected descriptive handoff."
+}
