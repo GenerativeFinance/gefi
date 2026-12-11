@@ -1,0 +1,34 @@
+{
+  "configDigest": "sha256:5cafdd3c796ec539757db5aab7df4ec3e2f12f200063dcedc0ddd5cc3289a4fb",
+  "dockerfile": "platform/infra/docker/Dockerfile.quant",
+  "excluded": [
+    {
+      "kind": "symlink",
+      "path": "usr/local/bin/python3"
+    }
+  ],
+  "image": "quant-fixture",
+  "layers": [
+    {
+      "diffId": "sha256:aa38d7ba08634098a928ed8b4ae339074edf357ed7d98faff624771e8f4a93f7",
+      "digest": "sha256:5bb3d24c02284bcd39b0b4d67e7c4a58ee7affede480e0875c2ed28e937a1734",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+    },
+    {
+      "diffId": "sha256:3f65b0f3e1f63d90c31b8ae01e5e443b36e583f6c6640c4cec3e8ac7356eec7b",
+      "digest": "sha256:64b18be4c790d741c42f2b3b8e79c55b1fb798e43f58f390b3f52134cc2163b8",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+    },
+    {
+      "diffId": "sha256:b52fdfb08ba2f45f30b42f324aa8d81fc7f30a525f039c9cd48fccd813c98537",
+      "digest": "sha256:b52fdfb08ba2f45f30b42f324aa8d81fc7f30a525f039c9cd48fccd813c98537",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar"
+    }
+  ],
+  "manifestDigest": "sha256:e229b52bd8da681d08c4c5046e3f236ab9b262b1abb8e74fbaee17b5c41c6799",
+  "reference": "quant-fixture",
+  "regularFiles": 18,
+  "rootfsBytes": 20480,
+  "rootfsSha256": "18b2ccdf3452210c2802d7dc732ce64de2e6ed7e608ce0d6eed17d4cf7a39814",
+  "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff"
+}
