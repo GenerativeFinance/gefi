@@ -360,6 +360,148 @@ class RequiredReasonTests(unittest.TestCase):
 
 
 
+# #967 scope 7, reporting side: synthetic GF-M component edge cases (no model code runs). Each is how a conformance
+# failure in that dimension reaches summary.json: a stage and the failing case's message.
+COMPONENT_EDGE_CASES = {
+    "wrong-currency": ("typescript-suite", "src/gfm14-quote.test.ts: GF-M14 quote rejects EUR notional on a USD book: expected currency_mismatch, got accepted"),
+    "rounding-boundary": ("python-suite", "tests/test_gfm38_runway.py: GF-M38 runway at 0.005 rounds half-even: 12.34 != 12.35"),
+    "missing-vs-zero": ("typescript-suite", "src/gfm49-working-capital.test.ts: GF-M49 missing payables days is not 0: expected missing_input, got 0"),
+    "versioned-replay": ("python-suite", "tests/test_gfm65_replay.py: GF-M65 v2 fixture replay digest 3f1c... != recorded 9ab0..."),
+}
+
+
+class ComponentEdgeCaseReportingTests(unittest.TestCase):
+    """Scope 7 (reporting): edge-case failures, missing reports and failed assertions keep their classes end to end."""
+
+    def revision(self):
+        return run.subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=run.ROOT, text=True).strip()
+
+    def financial(self, conformance):
+        """The financial lane with a passing preflight, a stubbed conformance step and the real write_report."""
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        results = Path(directory.name)
+        # A fixed, clean identity: the real one marks an edited working tree dirty, which Required calls stale.
+        clean = {"revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"}, "dirty": False}
+        with patch.object(run, "RESULTS", results), patch.object(run, "identity", return_value=clean), \
+                patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))), \
+                patch.object(run, "node_test_counts", return_value=run.counts(1, 1)), \
+                patch.object(run, "execute", side_effect=lambda command, *a, **k: conformance(results) if command[-1].endswith("financial-conformance.mts") else (0, "")), \
+                patch("builtins.print"):
+            code = run.financial()
+        report = json.loads((results / "financial.json").read_text())
+        first = results / "first-failure.json"
+        evidence = results / "financial-conformance"
+        return code, report, json.loads(first.read_text()) if first.exists() else None, \
+            sorted(path.name for path in evidence.iterdir()) if evidence.is_dir() else [], results
+
+    def summary(self, results, **fields):
+        (results / "financial-conformance").mkdir(exist_ok=True)
+        document = {"status": "failed", "sourceRevision": self.revision(),
+                    "suites": {"typescript": {"collected": 9, "passed": 8, "failed": 1, "skipped": 0},
+                               "python": {"collected": 4, "passed": 4, "failed": 0, "skipped": 0}}}
+        document.update(fields)
+        (results / "financial-conformance/summary.json").write_text(json.dumps(document))
+
+    def required(self, report):
+        lanes = required_lanes("pr")
+        from test_runner import passing_reports
+        reports = passing_reports(lanes)
+        reports["financial"] = report
+        jobs = {lane: {"result": "success"} for lane in lanes}
+        jobs["financial"] = {"result": "failure" if report["status"] != "passed" else "success"}
+        return next(check for check in assess(reports, jobs, report["revision"], report["source_sha256"], "pr")
+                    if check["name"] == "financial")
+
+    def test_each_component_edge_case_is_a_failed_assertion_with_its_first_failure(self):
+        for case, (stage, message) in COMPONENT_EDGE_CASES.items():
+            with self.subTest(case=case):
+                def conformance(results, stage=stage, message=message):
+                    self.summary(results, stage=stage, message=message)
+                    return 1, ""
+                code, report, first, files, results = self.financial(conformance)
+                self.assertEqual((code, report["status"], files), (1, "failed", ["summary.json"]))
+                self.assertEqual((first["lane"], first["check"], first["test_id"]), ("financial", "financial-typescript", stage))
+                self.assertEqual(first["message"], message)
+                self.assertEqual(first["reason"], f"conformance_failed:{stage}: {message}")
+                self.assertEqual((first["source_sha"], first["source_sha256"]), (report["revision"], report["source_sha256"]))
+                self.assertEqual(classify("financial", report, "failure", report["revision"], report["source_sha256"]),
+                                 "check_failed:financial-typescript")
+                required = self.required(report)
+                self.assertEqual((required["status"], required["reason"]), ("failed", "check_failed:financial-typescript"))
+                self.assertEqual(required["first_failure"]["message"], message)
+                lines = []
+                with patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": str(results / "step.md")}):
+                    self.assertEqual(0, failures.annotate("financial", results, out=lines.append))
+                self.assertEqual(len(lines), 1)
+                self.assertTrue(lines[0].startswith("::error title=financial / financial-typescript::conformance_failed:"))
+
+    def test_two_failing_component_suites_report_the_first_and_keep_both_reasons(self):
+        # GF-M14 (TypeScript) and GF-M38 (Python) both fail: the first check in the lane's order is the first failure.
+        # summary.json carries one stage and message, so both checks share one reason and Required lists it once; the
+        # second component's failure shows only in its own counts (a limit of the summary format, recorded on #967).
+        def conformance(results):
+            self.summary(results, stage="typescript-suite", message=COMPONENT_EDGE_CASES["wrong-currency"][1],
+                         suites={"typescript": {"collected": 9, "passed": 8, "failed": 1, "skipped": 0},
+                                 "python": {"collected": 4, "passed": 3, "failed": 1, "skipped": 0}})
+            return 1, ""
+        _, report, first, _, _ = self.financial(conformance)
+        failed = [check["name"] for check in report["checks"] if check["status"] != "passed"]
+        self.assertEqual(failed, ["financial-typescript", "financial-python"])
+        self.assertEqual((first["check"], first["test_id"]), ("financial-typescript", "typescript-suite"))
+        required = self.required(report)
+        self.assertEqual(required["reason"], "check_failed:financial-typescript")
+        self.assertEqual(required["failure_reasons"], [f"conformance_failed:typescript-suite: {COMPONENT_EDGE_CASES['wrong-currency'][1]}"])
+        python = next(check for check in report["checks"] if check["name"] == "financial-python")
+        self.assertEqual((python["counts"]["failed"], python["reason"]), (1, required["failure_reasons"][0]))
+        self.assertEqual(required["first_failure"]["check"], "financial-typescript")
+
+    def test_a_clean_exit_without_any_report_is_absent_evidence_never_a_pass(self):
+        code, report, first, files, _ = self.financial(lambda results: (0, ""))
+        self.assertEqual((code, report["status"], files), (1, "failed", ["not-run.json"]))
+        self.assertEqual(first["test_id"], "conformance-start")
+        self.assertIn("exited 0 without summary.json or not-run.json", first["message"])
+        self.assertEqual(classify("financial", report, "failure", report["revision"], report["source_sha256"]),
+                         "evidence_absent:financial-typescript")
+        self.assertEqual(self.required(report)["reason"], "evidence_absent:financial-typescript")
+
+    def test_a_not_run_record_is_absent_evidence_even_with_a_failing_exit(self):
+        def conformance(results):
+            (results / "financial-conformance").mkdir()
+            (results / "financial-conformance/not-run.json").write_text(json.dumps(
+                {"stage": "fixture-load", "message": "GF-M65 v2 replay fixture missing", "sourceRevision": self.revision()}))
+            return 1, ""
+        _, report, first, files, _ = self.financial(conformance)
+        self.assertEqual(files, ["not-run.json"])
+        self.assertEqual((first["test_id"], first["reason"]), ("fixture-load", "not_run:fixture-load: GF-M65 v2 replay fixture missing"))
+        self.assertEqual(self.required(report)["reason"], "evidence_absent:financial-typescript")
+
+    def test_a_passed_summary_contradicted_by_its_counts_is_counts_invalid(self):
+        # Exit 0 and status passed, but the TypeScript suite counts one failure: neither a pass nor absent evidence.
+        def conformance(results):
+            self.summary(results, status="passed", sourceDigest="a" * 64, environmentDigest="b" * 64)
+            return 0, ""
+        _, report, first, _, _ = self.financial(conformance)
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(first["check"], "financial-typescript")
+        self.assertEqual(first["reason"], "counts_invalid")
+        self.assertEqual(self.required(report)["reason"], "counts_invalid:financial-typescript")
+        python = next(check for check in report["checks"] if check["name"] == "financial-python")
+        self.assertEqual(python["status"], "passed")
+
+    def test_a_summary_from_another_revision_is_reported_as_a_failed_check_today(self):
+        # Known gap (#967 scope 6), pinned rather than skipped: the Python lane rejects skipped or expected-failure
+        # counts, so this records current behaviour. run.financial() reports a stale, unreadable or non-object
+        # summary.json as `conformance_failed:summary: ...`, so Required calls absent evidence a failed assertion.
+        # The fix belongs in run.py, which open PRs share; when it lands this test should expect
+        # `evidence_absent:financial-typescript` instead.
+        def conformance(results):
+            self.summary(results, sourceRevision="0" * 40, stage="python-suite", message="stale")
+            return 1, ""
+        _, report, _, _, _ = self.financial(conformance)
+        self.assertEqual(self.required(report)["reason"], "check_failed:financial-typescript")
+        self.assertNotEqual(self.required(report)["reason"], "evidence_absent:financial-typescript")
+
 class AnnotateTests(unittest.TestCase):
     """Scope 4: the workflow's `if: always()` step surfaces first-failure.json without changing the outcome."""
 
@@ -407,6 +549,28 @@ class AnnotateTests(unittest.TestCase):
         code, lines, _, copy = self.run_annotate({"first-failure.json": "{", "typescript.json": {}})
         self.assertEqual((code, copy), (0, None))
         self.assertTrue(lines[0].startswith("::warning title=typescript::first-failure.json is unreadable"))
+
+
+class ReasonTests(unittest.TestCase):
+    """#967: the Required reason names what happened to the job, not only that the lane failed. A passing report can be
+    an earlier attempt's artifact that a failed or cancelled rerun did not replace; it must never read as a pass or as a
+    missing report."""
+
+    def test_a_failed_or_cancelled_job_with_a_passing_report_is_job_failed(self):
+        from test_runner import passing_reports
+        report = passing_reports(["python"])["python"]
+        for result in ("failure", "cancelled", "skipped"):
+            with self.subTest(job=result):
+                self.assertEqual(classify("python", report, result, "candidate", "same-source"), "job_failed")
+                jobs = {lane: {"result": "success"} for lane in required_lanes("pr")}
+                jobs["python"] = {"result": result}
+                checks = {c["name"]: c for c in assess(passing_reports(required_lanes("pr")), jobs, "candidate", "same-source", "pr")}
+                self.assertEqual((checks["python"]["status"], checks["python"]["reason"], checks["python"]["job_result"]),
+                                 ("failed", "job_failed", result))
+
+    def test_no_report_is_report_missing_after_success_and_job_failed_otherwise(self):
+        self.assertEqual(classify("python", None, "success", "candidate", "same-source"), "report_missing")
+        self.assertEqual(classify("python", None, "cancelled", "candidate", "same-source"), "job_failed")
 
 
 class WorkflowWiringTests(unittest.TestCase):
@@ -471,6 +635,52 @@ class WorkflowWiringTests(unittest.TestCase):
         self.assertLess(block.index("sha256sum --check --strict uploaded-sha256.txt"),
                         block.index('financial_provenance.py" check provenance.json "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"'))
         self.assertIn("SOURCE_SHA: ${{ github.sha }}", block)
+
+
+class TruncatedSummaryTests(unittest.TestCase):
+    """#967 task 19: when several lanes fail and their messages and reason lists are cut, the Required step summary still
+    opens with the first actionable error, the cut keeps each message's head, and no failing lane drops out of the list."""
+
+    IDENTITY = {"revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"}, "dirty": False}
+
+    def test_first_actionable_error_survives_message_and_reason_truncation(self):
+        import aggregate
+        from test_runner import passing_reports
+        reports = passing_reports(required_lanes("pr"))
+        head = "platform/apps/web/a.ts(3,5): TS2322 Type 'x' is not assignable"
+        typescript = reports["typescript"]
+        reasons = [failures.clip(f"compile_error:{head} #{index} " + "x" * 2000) for index in range(aggregate.FAILURE_REASONS_SHOWN + 5)]
+        for index, reason in enumerate(reasons):
+            typescript["checks"].append({"name": f"typescript-extra-{index:02}", "status": "failed", "reason": reason, "exit_code": 2, "counts": None})
+        typescript.update(status="failed", first_failure={"lane": "typescript", "check": "typescript-extra-00", "file": "platform/apps/web/a.ts",
+                                                          "line": 3, "message": failures.clip(head + " " + "y" * 2000)})
+        python = reports["python"]
+        python["checks"][0].update(status="failed", reason=failures.clip("test_failed:tests/test_x.py: " + "z" * 2000))
+        python.update(status="failed", first_failure={"lane": "python", "check": python["checks"][0]["name"], "message": "later lane"})
+        jobs = {lane: {"result": "failure" if lane in ("typescript", "python") else "success"} for lane in required_lanes("pr")}
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory)
+            for lane, report in reports.items():
+                (results / f"{lane}.json").write_text(json.dumps(report))
+            with patch.object(run, "RESULTS", results), patch.object(aggregate, "RESULTS", results), \
+                    patch.object(aggregate, "identity", return_value=dict(self.IDENTITY)), patch("builtins.print"), \
+                    patch.dict(os.environ, {"GITHUB_SHA": "candidate", "CI_VALIDATION_TIER": "pr", "CI_JOB_RESULTS": json.dumps(jobs),
+                                            "GITHUB_STEP_SUMMARY": str(results / "step.md")}):
+                code = aggregate.main()
+            summary = (results / "step.md").read_text().splitlines()
+            required = json.loads((results / "required.json").read_text())
+        self.assertEqual(code, 1)
+        first = next(line for line in summary if line.startswith("**First failure:**"))
+        self.assertLess(summary.index(first), min(index for index, line in enumerate(summary) if line.startswith("- ")))
+        self.assertTrue(first.startswith(f"**First failure:** typescript / typescript-extra-00 at platform/apps/web/a.ts:3: {head}"), first)
+        self.assertLessEqual(len(required["first_failure"]["message"]), failures.MESSAGE_LIMIT)
+        entry = next(check for check in required["checks"] if check["name"] == "typescript")
+        self.assertEqual(len(entry["failure_reasons"]), aggregate.FAILURE_REASONS_SHOWN)
+        self.assertEqual(entry["failure_reasons"][0], reasons[0])
+        self.assertTrue(all(reason.startswith(f"compile_error:{head}") for reason in entry["failure_reasons"]))
+        listed = [line for line in summary if line.startswith("- ")]
+        self.assertTrue(any(line.startswith("- typescript: failed") for line in listed))
+        self.assertTrue(any(line.startswith("- python: failed") for line in listed))
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@
  "esg-materiality-scorer": "Plots financial against stakeholder impact on a materiality matrix, scores SASB and ISSB topics, and flags greenwashing risk with evidence.",
  "fixed-income-arbitrage-engine": "Mispricing signals across on-the-run/off-the-run, swap spreads, and curve relative value, with leverage disclosed explicitly rather than understated. Signals only.",
  "follow-on-advisor": "Dilution with and without pro-rata participation, expected fund-level return contribution, and a participate / pass / partial recommendation with its reasoning.",
- "fraud-graph": "Real-time transaction fraud scoring over a 1.2B-node entity graph, returning in under 50 ms from any region.",
+ "fraud-graph": "Point-in-time entity-graph features and a time-split replay for transaction fraud research. The registered synthetic study failed its primary criterion: the graph rule ranked fraud below payment amount. Timings so far are research measurements on synthetic graphs, not a production serving latency.",
  "fund-cash-flow-modeler": "Capital-call and distribution projections with ending unfunded commitments, pacing charts, and LP-level allocation.",
  "fund-performance-engine": "Gross and net IRR, MOIC, DPI, RVPI and TVPI from investment-level cash flows, with vintage comparison and a federated PME benchmark.",
  "fx-triangular-arbitrage-scanner": "Cross-rate inconsistencies with the implied profit shown net of transaction cost — most triangular arb is arbitraged away by cost alone in liquid pairs. Signals only.",

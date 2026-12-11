@@ -4,6 +4,7 @@
 //        a field drawn inside a wrapper such as the top-bar search is measured by that wrapper).
 // 2.4.7/1.4.11 focus: the focus outline of the first focusable control on each route, 3:1 against the page.
 // Disabled controls are listed but do not fail: WCAG exempts inactive components.
+// CONTRAST_ROUTES=nested and CONTRAST_WIDTHS widen the run; the defaults are unchanged.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
@@ -11,17 +12,26 @@ import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3218";
 const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-contrast";
 mkdirSync(output, { recursive: true });
-const routes = [
-  ...readdirSync(new URL("../src/app/(workspace)/", import.meta.url), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/${d.name}`),
+const workspace = new URL("../src/app/(workspace)/", import.meta.url);
+const topLevel = [
+  ...readdirSync(workspace, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `/${d.name}`),
   "/models/builder",
   "/reports/cash-receipt",
 ].sort();
+// CONTRAST_ROUTES=nested: every deeper workspace page, dynamic segments filled with a model and version that render.
+const PARAMS = { "[slug]": "renewable-project-modeler", "[versionId]": "v1" };
+const nested = readdirSync(workspace, { recursive: true }).map(String).filter((file) => file.endsWith("page.tsx"))
+  .map((file) => `/${file.split(/[\\/]/).slice(0, -1).map((part) => PARAMS[part] ?? part).join("/")}`)
+  .filter((route) => route.split("/").length > 2 && !topLevel.includes(route)).sort();
+const routes = process.env.CONTRAST_ROUTES === "nested" ? nested : topLevel;
+// CONTRAST_WIDTHS="1440,1100,…": widths to measure (default 1440 and 390); height 900, or 844 below 700 px.
+const widths = (process.env.CONTRAST_WIDTHS || "1440,390").split(",").map(Number).filter((w) => w > 0).map((w) => [w, w < 700 ? 844 : 900]);
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
 const page = await browser.newPage();
 const report = [];
 
 try {
-  for (const [width, height] of [[1440, 900], [390, 844]]) {
+  for (const [width, height] of widths) {
   await page.setViewportSize({ width, height });
   for (const route of routes) {
     await page.goto(base + route, { waitUntil: "networkidle" });
@@ -84,7 +94,7 @@ try {
   }
   }
 
-  writeFileSync(`${output}/contrast.json`, JSON.stringify(report, null, 2));
+  writeFileSync(`${output}/contrast${process.env.CONTRAST_ROUTES === "nested" ? "-nested" : ""}.json`, JSON.stringify(report, null, 2));
   const fails = report.flatMap((r) => [
     ...r.text.filter((t) => !t.inactive).map((t) => `${r.width} ${r.route} text ${t.ratio}:1 "${t.text}" ${t.color} on ${t.bg}`),
     ...r.controls.filter((c) => !c.inactive).map((c) => `${r.width} ${r.route} field ${c.ratio}:1 "${c.field}" border ${c.border} on ${c.around}`),
@@ -92,7 +102,7 @@ try {
   ]);
   const summary = {
     routes: routes.length,
-    widths: [1440, 390],
+    widths: widths.map(([width]) => width),
     textElements: report.reduce((n, r) => n + r.checked, 0),
     fields: report.reduce((n, r) => n + r.fields, 0),
     inactiveBelowAA: report.reduce((n, r) => n + r.text.filter((t) => t.inactive).length + r.controls.filter((c) => c.inactive).length, 0),

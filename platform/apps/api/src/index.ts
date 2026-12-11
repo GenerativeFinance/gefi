@@ -15,10 +15,10 @@ import { bodyLimit } from "hono/body-limit";
 import { checkContribution, signedContextDigest, freezePolicy, RoundCreateSchema } from "./contributions.js";
 import { AccessError, verifiedSubject, currentPrincipal, authorizeRoute, isCashRoute, isCashReviewRoute, isModelActivationRoute, isEvidenceAdoptionRoute, isJobObservationRoute, isProjectEvidenceRoute, isValuationRunRoute, type ApiSecurity, type Principal } from "./authorization.js";
 import { Hono, type Context } from "hono";
-import { Id } from "@gefi/schemas/domain/common";
+import { Id, canonical } from "@gefi/schemas/domain/common";
 import { financialProjectAllowed, financialProjectOf, type FinancialPermission } from "./project-admission.js";
 import { cors } from "hono/cors";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { CalculationRequestSchema, ClientVerifyRequestSchema, CONTRACT_VERSION } from "@gefi/schemas";
 import { z } from "zod";
 import { CalculationInputError, runRunwayCalculation, validateModelAssumptions } from "@gefi/calc";
@@ -29,6 +29,7 @@ import {
 } from "./privacy-budget.js";
 import { verifyClientUpdateProof, verifyAggregationProof } from "./zk-verify-client.js";
 import type { Readiness } from "./readiness.js";
+import { visibleAuditEvents } from "./audit-visibility.js";
 
 class RequestRollback extends Error {}
 
@@ -60,6 +61,11 @@ const ScenarioCreateSchema = z.object({
   name: z.string().max(200).refine((value) => value.trim().length > 0, "name is required"),
   description: z.string().max(2000).optional(),
 });
+
+// Exactly-once creation (#82): an optional Idempotency-Key binds one creator's request to one row.
+// Absent: unchanged behaviour. Same key and body: the original row (200). Same key, other body: 409.
+const IdempotencyKey = z.string().regex(/^[A-Za-z0-9:_-]{1,128}$/);
+const creationHash = (value: unknown) => createHash("sha256").update(canonical(value)).digest("hex");
 
 export function createApp(
   source: Repository | MemoryStore,
@@ -211,6 +217,14 @@ export function createApp(
     const parsed = ModelCreateSchema.safeParse(raw);
     if (!parsed.success) return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
     const body = parsed.data;
+    const rawKey = c.req.header("Idempotency-Key");
+    const key = rawKey === undefined ? null : IdempotencyKey.safeParse(rawKey).data;
+    if (key === undefined) return c.json({ error: "invalid_idempotency_key" }, 400);
+    const createdBy = principal?.userId ?? null, inputHash = creationHash({ ...body, projectId });
+    if (key !== null) {
+      const prior = store.models.find(m => m.organizationId === body.organizationId && (m.createdBy ?? null) === createdBy && m.idempotencyKey === key);
+      if (prior) return prior.inputHash === inputHash ? c.json(prior, 200) : c.json({ error: "idempotency_conflict" }, 409);
+    }
     const model = {
       id: randomUUID(),
       organizationId: body.organizationId,
@@ -221,6 +235,7 @@ export function createApp(
       contentHash: null,
       createdAt: new Date(),
       updatedAt: new Date(),
+      ...(key === null ? {} : { idempotencyKey: key, inputHash, createdBy }),
     };
     store.models.push(model);
     store.privacyBudgets.push({ id: randomUUID(), ...createBudget(model.id, 4.0, 1e-5), updatedAt: new Date() });
@@ -241,12 +256,21 @@ export function createApp(
     const parsed = ScenarioCreateSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json({ error: "validation_failed", details: parsed.error.flatten() }, 400);
     const body = parsed.data;
+    const rawKey = c.req.header("Idempotency-Key");
+    const key = rawKey === undefined ? null : IdempotencyKey.safeParse(rawKey).data;
+    if (key === undefined) return c.json({ error: "invalid_idempotency_key" }, 400);
+    const createdBy = c.get("principal")?.userId ?? null, inputHash = creationHash({ ...body, modelId });
+    if (key !== null) {
+      const prior = store.scenarios.find(s => s.modelId === modelId && (s.createdBy ?? null) === createdBy && s.idempotencyKey === key);
+      if (prior) return prior.inputHash === inputHash ? c.json(prior, 200) : c.json({ error: "idempotency_conflict" }, 409);
+    }
     const scenario = {
       id: randomUUID(),
       modelId,
       name: body.name,
       description: body.description ?? null,
       createdAt: new Date(),
+      ...(key === null ? {} : { idempotencyKey: key, inputHash, createdBy }),
     };
     store.scenarios.push(scenario);
     return c.json(scenario, 201);
@@ -515,8 +539,8 @@ export function createApp(
   });
 
   app.get("/v1/audit", (c) => {
-    // Cash runs carry project permissions and current dataset rights.
-    const items = c.get("store").auditEvents.filter(event => event.subjectType !== "cash_run").slice(-100);
+    // Each event's subject is checked against the caller's current read scope before the limit applies.
+    const items = visibleAuditEvents(c.get("store"), c.get("principal"));
     return c.json({ items }, 200, { "Cache-Control": "private, no-store" });
   });
 

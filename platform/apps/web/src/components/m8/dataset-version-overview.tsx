@@ -50,11 +50,18 @@ function statusChip(v: CatalogueVersion) {
   return <span className="chip ok">Current version</span>;
 }
 
+/** The version this document last showed; null until the first render after a full page load. */
+let lastShownKey: string | null = null;
+
 export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKey: string; compareKey?: string }) {
   const today = useToday();
   const heading = useRef<HTMLHeadingElement>(null);
+  // Move focus only when the reader opens a different version. Choosing one submits a form that remounts this
+  // component, so the previous key is kept per document; on a full page load focus stays at the start (#96).
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
+    const changed = lastShownKey !== null && lastShownKey !== selectedKey;
+    lastShownKey = selectedKey;
+    if (changed) heading.current?.focus({ preventScroll: true });
   }, [selectedKey]);
   const v = versionByKey(selectedKey)!;
   const known = RESULTS.find((r) => r.binding.snapshotId === v.snapshot.body.id);

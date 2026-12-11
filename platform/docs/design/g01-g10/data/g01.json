@@ -1,0 +1,5206 @@
+{
+ "identity": "Northwind Analytics (demo) / Atlas Runway Plan",
+ "start": "pub",
+ "meta": {
+  "g": "G01",
+  "title": "Access and navigation",
+  "issues": [
+   "#61",
+   "#95",
+   "#96",
+   "#101",
+   "#328",
+   "#82",
+   "#100",
+   "#1143",
+   "#1140",
+   "#1111",
+   "#1095"
+  ],
+  "depends": [
+   "Identity provider integration (#61): the organization sign-in hand-off on G01-S05 needs a verified identity provider behind the fail-closed gate; until then the entry action explains the hand-off and never signs anyone in.",
+   "GET /api/workspace/access (exists at eace4cf7): returns userId, organizationId, roles and projectIds only. Approved display names for people, organizations and projects need a new owner-API field; until then identifiers are shown as returned.",
+   "The access API answers 401, 403 or a ready body with zero projects. Separate causes for missing profile, no organization, expired invitation and revoked grant (G01-S06, G01-S16) need distinct response codes from the owner API; without them the design shows the general message and does not guess.",
+   "Project model registry and cash-run readers (/workspace/models, /reviews/cash; #82) for the model version and run lists on G01-S07 and G01-S08. A run parameter on /workspace/models is proposed, not present at eace4cf7.",
+   "Contact delivery service for /contact: a delivery acknowledgement with a reference is required before any \"received\" state may be shown (G01-S03).",
+   "Merged PR #1095 (workspace loading, error boundary, inline 401/403/409/429/503 recovery) supplies the offline and unavailable patterns reused on every workspace screen here.",
+   "Draft PR #1143 (demo-perspective wording and named demo persona), draft PR #1140 (home links the two published guides) and draft PR #1111 (real 200% and 400% zoom, focus-order and long-label checks) carry three of the repairs shown here; all three are open drafts, not merged. The board assumes their wording; their checks ran on local builds only.",
+   "A hosting/routing fix for /evidence: the Next page exists, so the direct-open 404 is a deployment or routing fault whose cause was not established by the audit. Implementation child under #101 (route owner) with the shell owner #95.",
+   "Implementation children when the design is accepted but the service action is unavailable: organization sign-in under #61; project, display-name and distinct-cause access answers under #95; retained run link (run parameter) under #82; contact delivery acknowledgement under #328; connections read under #100; search synonyms, service-page shell and drawer focus under #95 / #96.",
+   "Connections list (G01-S12) needs a connections read contract from the data owner API (#100); until it exists the page shows the labelled demo records and says the live list is unavailable."
+  ],
+  "decisions": [
+   "Which organization sign-in methods GeFi supports first (single sign-on found by work e-mail as drawn, the provider direction recorded in #61 comments, or also an invitation e-mail link). Decided by the GeFi product owner with engineering (#61). Blocks G01-S05 beyond the explanatory state.",
+   "Whether the service pages (/workspace, /workspace/access, /workspace/models) move inside the shared workspace shell or keep a separate header with the same navigation. Decided by the web workspace owner (#95). Blocks the final markup of G01-S13; the visible result is the same either way.",
+   "Where \"Connections\" lives: a new /data/connections page (proposed here) or an always-open section of /data. Decided by the data module owner (#100). Blocks the route string on G01-S12 only.",
+   "Whether workspace search may also list nested pages (provider proposals, dataset rights, connector recovery) or only the sidebar destinations. Decided by the web workspace owner (#95). Blocks the 7 added rows on G01-S10; the synonym rule does not depend on it.",
+   "Whether a returned run link may carry a browser-local run ID across reload. Current behaviour: local runs are lost on reload. Decided by the modelling owner (#97); G02 owns the result design.",
+   "Who receives an access request made from \"No membership\" (organization administrator or project owner) and through which channel. Decided by the GeFi product owner; until decided the screen names the person to ask and sends nothing.",
+   "Whether /federations stays in workspace navigation. Owner direction (10 Dec): federation is only one optional data-sharing method (G03) or a labelled historical study. Shown here: removed from the service header and labelled \"Federation readiness · historical study\" inside the collapsed \"Advanced operations\" group; alternative: leave navigation entirely and be reached only from the sharing-method choice in G03. Decided by the GeFi product owner. Blocks one label on G01-S10, G01-S13 and G01-S14; no access, model, run or report screen depends on it.",
+   "Whether a browser-local calculation may be carried from the public site or demo into an authorized project, and with what explicit confirmation. Not designed here: local runs stay in the tab (G01-S02, G01-S08.local). Decided by the modelling owner (#82, #97); G02 owns the result design.",
+   "Personal profile and settings, a persisted attention list and a notification inbox are absent from the page tree and are not designed on this board; Home shows them as unavailable, never as zero (G01-S09). Decided by the web workspace owner (#95) once the owner API can supply them.",
+   "Sidebar \"Monitoring\" opens a fixture section (/deployments#h-slo), the same kind of anchor fault as Connections. Whether it gets its own page or a functional label is decided by the deployments owner (#105) in G05; this board leaves the target unchanged.",
+   "Response time and a direct contact address for access requests are unpublished facts on /contact. Decided by the GeFi product owner; until published G01-S03 promises no reply time.",
+   "Verification still owed (not a design choice): quoted source strings were spot-checked only (21 navigation destinations, CN-04 / CN-07 / CN-11 strings in data/page.tsx, the /evidence and sub-page headings, the demo perspective labels); the remaining quoted headings and messages must be re-checked against eace4cf7 by the web workspace owner (#95) before implementation children are opened. Screen-reader behaviour, 200% zoom and every signed-in tenant path on this board are specified but untested (#96, #1111). Blocks acceptance sign-off, not the layout.",
+   "Cross-board link: \"Resume this run\" on Home (G01-S09) belongs on G02-S09 \"Atlas cash-flow & runway\" (/models/builder?…&run=LOCAL-RUN-88b1fd41), the run result screen G02 owns; this board can only link within itself, so the prototype opens G01-S02, which shows the same LOCAL-RUN-88b1fd41 result. Canvas owner to link the boards when cross-board links exist; nothing else is blocked."
+  ],
+  "acceptance": [
+   "Signed-out visitor on / at 1440 and 390 px: \"Try the runway example\", \"Open the demo workspace\" and \"Request access\" are each one activation away, and neither published guide row says \"In preparation\" (G01-S01).",
+   "Public calculator at 3% growth: the result reads 20 months runway, first shortfall Sep 2028 (−179,205), Dec 2028 closing cash −927,715, labelled \"Calculated in this tab · not saved\" (G01-S02).",
+   "/workspace/access with no session (401): the page shows an entry action \"Sign in through your organization\", keeps the workspace navigation, and the words \"M8 workspace\" appear nowhere in the header (G01-S04, G01-S13).",
+   "/workspace/access with a session and project PRJ-014 granted: the status reads \"Active project PRJ-014\", and \"Inspect project model versions\" opens /workspace/models?project=PRJ-014 (G01-S06 → G01-S07).",
+   "Session with access but zero projects: the project picker is disabled, the message says there are no authorized projects and names who to ask; no project count of 0 is shown as a result (G01-S06.noprojects).",
+   "Grant for PRJ-014 removed while the page is open, then \"Check access again\": the next-action links disappear, the message says the previous project is no longer available, focus moves to the project picker (G01-S06.revoked).",
+   "Browser offline on any workspace screen: the heading reads \"You are offline\", the typed context stays on the page, Retry stays on the page, and no cached private record is shown as current (S04, S06, S07, S08 offline states).",
+   "Audit acceptance test for G01: (a) an entitled user returns to the intended project — after sign-in the address /workspace/access?project=PRJ-014 (or the run address) is restored and re-checked (G01-S05.back, G01-S06.ready, G01-S16.restored); (b) a signed-out or revoked user receives the correct next step — 401 shows \"Sign in through your organization\", 403 shows the administrator sentence and \"Request access\", a removed grant shows \"Choose another project\" (G01-S04.signedout, G01-S04.nomember, G01-S06.revoked, G01-S08.revoked); (c) a copied link and mobile keyboard activation reach the same visible heading — /evidence typed in a new tab and \"Evidence & privacy\" activated with Enter from the 390 px drawer both show the h1 \"Scoped evidence inspection\" (G01-S11, G01-S14).",
+   "/evidence opened three ways, tested separately: a typed address and a reload each return status 200; the sidebar link from /home changes the page without a full document request. All three show the h1 \"Scoped evidence inspection\" with the sidebar item marked current (G01-S11).",
+   "Sidebar \"Connections\" opens a page whose h1 is \"Connections\" with the connection list (4 rows in the demo records: 2 healthy, 2 need attention) visible without opening any disclosure, at 1440 and 390 px (G01-S12).",
+   "Contact form: with no contact service configured the form shows \"The contact form isn’t connected yet, so your request wasn’t forwarded.\" and keeps the entries; \"Request accepted by the contact service.\" appears only with a 2xx answer, with its reference when one is returned (G01-S03).",
+   "No screen on this board other than the labelled \"Federation readiness · historical study\" navigation entry mentions federation or FZKML, and no access, project, model or run state requires it (G01-S10, G01-S13, G01-S14).",
+   "Typing provider, supplier, vendor or data owner in \"Find a workspace page\" each lists \"Provider proposals — /data/provider-proposals\"; the status line announces the count (G01-S10).",
+   "At 390 px: activating \"Workspace navigation\" opens the drawer, focus moves to its first control (\"Close navigation\", followed by the links), Tab stays inside it, Escape closes it and returns focus to the button (G01-S14).",
+   "On /home no sentence mentions a \"selector\"; the header reads \"Demo perspective: Model builder\" at 1440 px and the same sentence is reachable at 390 px inside \"scope details\" (G01-S15).",
+   "node check: runway model with opening cash 5,400,000, revenue 180,000, margin 72%, opex 400,000 growing 1% reproduces +1,196,313 (6%), −927,715 (3%) and −1,446,713 (2%)."
+  ]
+ },
+ "nav": [
+  [
+   "pub",
+   "Public home"
+  ],
+  [
+   "demo",
+   "Demo result"
+  ],
+  [
+   "contact",
+   "Request access"
+  ],
+  [
+   "entry",
+   "Organization entry"
+  ],
+  [
+   "project",
+   "Project"
+  ],
+  [
+   "run",
+   "Selected run"
+  ],
+  [
+   "home",
+   "Workspace home"
+  ],
+  [
+   "search",
+   "Search"
+  ],
+  [
+   "evidence",
+   "Evidence link"
+  ],
+  [
+   "conn",
+   "Connections"
+  ]
+ ],
+ "flow": [
+  [
+   "Public site",
+   "pub"
+  ],
+  [
+   "Try the demo result",
+   "demo"
+  ],
+  [
+   "No access yet: request it",
+   "contact"
+  ],
+  [
+   "Organization entry",
+   "entry"
+  ],
+  [
+   "Sign in through your organization",
+   "signin"
+  ],
+  [
+   "Choose an authorized project",
+   "project"
+  ],
+  [
+   "Choose a model version",
+   "models"
+  ],
+  [
+   "Open the selected run",
+   "run"
+  ],
+  [
+   "Return later from Home",
+   "home"
+  ]
+ ],
+ "screens": {
+  "pub": {
+   "id": "G01-S01",
+   "route": "/",
+   "issues": "#328 #95 #1140",
+   "kind": "Reuse + new state",
+   "theme": "light",
+   "identity": "Public site · signed out",
+   "h1": "See the financial outcome. And what drives it.",
+   "lede": "Model a financial outcome in your browser, look around the demo workspace, or use GeFi with your organization. Each way in says what it needs and what it keeps.",
+   "ctx": "Public site · no account · nothing stored",
+   "chip": "Signed out",
+   "cardsTitle": "Three ways in",
+   "cards": [
+    {
+     "title": "Try the runway example",
+     "tag": "Available now",
+     "tone": "ok",
+     "rows": [
+      [
+       "What it is",
+       "A cash-flow runway calculation that runs in your browser"
+      ],
+      [
+       "Needs",
+       "No account"
+      ],
+      [
+       "Keeps",
+       "Nothing: the result stays in this tab"
+      ]
+     ],
+     "act": "Try the runway example",
+     "to": "demo",
+     "ctx": "Browser calculation · not saved"
+    },
+    {
+     "title": "Open the demo workspace",
+     "tag": "Fictional records",
+     "tone": "info",
+     "rows": [
+      [
+       "What it is",
+       "The team workspace with Northwind Analytics sample records"
+      ],
+      [
+       "Needs",
+       "No account; it does not sign you in"
+      ],
+      [
+       "Keeps",
+       "Work is lost when you reload"
+      ]
+     ],
+     "act": "Open the demo workspace",
+     "to": "home",
+     "ctx": "PRJ-014 · demo workspace"
+    },
+    {
+     "title": "Use GeFi with your organization",
+     "tag": "Needs access",
+     "tone": "wait",
+     "rows": [
+      [
+       "Already a member",
+       "Sign in through your organization"
+      ],
+      [
+       "Not a member yet",
+       "Request access or a call"
+      ],
+      [
+       "Decides access",
+       "Your organization, not this site"
+      ]
+     ],
+     "act": "Go to organization entry",
+     "to": "entry",
+     "ctx": "Signed out"
+    },
+    {
+     "title": "Request access or a call",
+     "tag": "Contact form",
+     "tone": "info",
+     "rows": [
+      [
+       "Who answers",
+       "GeFi"
+      ],
+      [
+       "Reply time",
+       "Not published yet"
+      ],
+      [
+       "Promise",
+       "Nothing is booked or granted by sending the form"
+      ]
+     ],
+     "act": "Request access",
+     "to": "contact",
+     "ctx": "Topic: access"
+    }
+   ],
+   "tables": [
+    {
+     "title": "Learn to read the results",
+     "cols": [
+      "Title",
+      "Kind",
+      "Opens",
+      "Reading time"
+     ],
+     "rows": [
+      [
+       "How the runway calculation works",
+       "Method",
+       "/resources/methods/runway-calculation",
+       "6 min"
+      ],
+      [
+       "Reading a financial scenario comparison",
+       "Guide",
+       "/resources/guides/scenario-comparisons",
+       "6 min"
+      ],
+      [
+       "Calculated, forecast or generated?",
+       "Guide",
+       "/resources/guides/calculated-forecast-generated",
+       "7 min"
+      ]
+     ]
+    }
+   ],
+   "states": [
+    {
+     "key": "firstvisit",
+     "label": "First visit",
+     "tone": "info",
+     "title": "Nothing is stored for you yet",
+     "text": "The page shows the three ways in. No result, project or session exists for this browser.",
+     "task": "run the example, open the demo, or request access.",
+     "cta": "Try the runway example",
+     "to": "demo"
+    },
+    {
+     "key": "returned",
+     "label": "Returned visitor",
+     "tone": "ok",
+     "title": "Your organization session is still current",
+     "text": "Your earlier sign-in is still valid, so you can open your workspace directly. This public page shows no private data.",
+     "task": "use every public page without the session being touched.",
+     "cta": "Open your workspace",
+     "to": "project",
+     "ctx": "PRJ-014 · session current",
+     "toSt": "ready",
+     "chip": "△ Proposed fixture",
+     "ctxHere": "Public site · session current · no private data on this page",
+     "cards": [
+      {
+       "title": "Try the runway example",
+       "tag": "Available now",
+       "tone": "ok",
+       "rows": [
+        [
+         "What it is",
+         "A cash-flow runway calculation that runs in your browser"
+        ],
+        [
+         "Needs",
+         "No account"
+        ],
+        [
+         "Keeps",
+         "Nothing: the result stays in this tab"
+        ]
+       ],
+       "act": "Try the runway example",
+       "to": "demo",
+       "ctx": "Browser calculation · not saved"
+      },
+      {
+       "title": "Open your workspace",
+       "tag": "Session current",
+       "tone": "ok",
+       "rows": [
+        [
+         "Organization",
+         "Northwind Analytics (demo)"
+        ],
+        [
+         "Opens",
+         "Your projects, checked again on open"
+        ]
+       ],
+       "act": "Open your workspace",
+       "to": "project",
+       "ctx": "PRJ-014 · session current",
+       "st": "ready"
+      },
+      {
+       "title": "Open the demo workspace",
+       "tag": "Fictional records",
+       "tone": "info",
+       "rows": [
+        [
+         "What it is",
+         "The team workspace with Northwind Analytics sample records"
+        ],
+        [
+         "Keeps",
+         "Work is lost when you reload"
+        ]
+       ],
+       "act": "Open the demo workspace",
+       "to": "home",
+       "ctx": "PRJ-014 · demo workspace"
+      }
+     ]
+    },
+    {
+     "key": "expired",
+     "label": "Session ended",
+     "tone": "warn",
+     "title": "You are signed out",
+     "text": "The earlier session has ended. Nothing from it is displayed. Sign in through your organization again, or request access.",
+     "task": "run the example and read every public page.",
+     "cta": "Go to organization entry",
+     "to": "entry"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "Pages already loaded stay readable and the browser calculation still runs. Opening the workspace or sending the contact form needs a connection.",
+     "task": "calculate in this tab; your inputs stay in the form.",
+     "cta": "Try the runway example",
+     "to": "demo"
+    }
+   ],
+   "defs": [
+    [
+     "Signed out",
+     "No current browser session was reported by the access check (HTTP 401)",
+     "status · text · GET /api/workspace/access"
+    ],
+    [
+     "In preparation",
+     "A resource listed under /resources#in-preparation and not yet published; a published guide must never carry this label. At eace4cf7 the home rows \"Reading a scenario comparison\" and \"Calculated, forecast or generated? Telling outputs apart\" carry it and link to /resources#in-preparation although both guides are published",
+     "label · text · (public)/page.tsx, RESOURCE_GUIDES (#1140)"
+    ],
+    [
+     "Reading time",
+     "Minutes stated on the record: 6 for the method row on the home page, 6 and 7 from the guide records scenario-comparisons and calculated-forecast-generated",
+     "minutes · integer · home page row, lib/site/resource-guides.ts"
+    ],
+    [
+     "Available now / Fictional records / Needs access / Contact form",
+     "Card labels. Available now: works with no account and no service. Fictional records: demo data only. Needs access: requires a current organization session. Contact form: opens /contact",
+     "label · text · this page"
+    ],
+    [
+     "Kind (Method / Guide)",
+     "Resource type on the record: a method explains a calculation, a guide explains how to read a result",
+     "category · text · lib/site/resource-guides.ts"
+    ],
+    [
+     "Session current",
+     "The access check answered HTTP 200 for this browser; shown only in the header, never with private data on a public page",
+     "status · text · GET /api/workspace/access"
+    ],
+    [
+     "Reply time",
+     "Time GeFi commits to answer a contact request. Not published, so shown as \"Not published yet\", never as a number",
+     "text · /contact pending fact"
+    ]
+   ],
+   "reuse": [
+    [
+     "/ — (public)/page.tsx, h1 \"See the financial outcome. And what drives it.\"",
+     "Hero, \"Try the runway example\", \"Browse all models\", \"Open the demo workspace\" sentence",
+     "Entry cards that name what each route needs and keeps; returned and signed-out header states"
+    ],
+    [
+     "site-header.tsx — Models, Use cases, Privacy, Resources, Pricing, \"Request access\", \"Try the runway example\"",
+     "All links and labels",
+     "\"Sign in through your organization\" beside \"Request access\" (links to /workspace/access)"
+    ],
+    [
+     "PR #1140 (open draft) — home guide rows from RESOURCE_GUIDES",
+     "The two guide rows take title, link /resources/guides/<slug> and reading time from the guide record",
+     "Nothing new: the table shows the repaired rows"
+    ]
+   ],
+   "kbd": [
+    "Tab order: skip link → logo → Models, Use cases, Privacy, Resources, Pricing → Request access → Try the runway example → hero actions → entry cards in reading order.",
+    "Enter activates a link or button; each entry card has exactly one action, so there is one tab stop per card.",
+    "After navigation focus moves to the destination h1 and the page title is announced.",
+    "The returned-visitor header change is announced once by a polite status: \"Session current. Open your workspace is available.\"",
+    "At 390 px the site menu button \"Menu\" (aria-expanded) opens the header links with Enter or Space; Escape closes it and returns focus to \"Menu\".",
+    "Offline is announced once by a polite status \"You are offline\"; focus does not move."
+   ],
+   "narrow": [
+    "390: entry cards stack in one column in the order shown; header links collapse into the site menu; both header buttons stay full width and 44 px tall.",
+    "320: card label/value rows stack label above value; no horizontal page scroll.",
+    "200% zoom: same as 390 layout; the guide table scrolls inside its own labelled region.",
+    "No text below 12 px."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026: homepage marks two published guides \"in preparation\" (source rows link to /resources#in-preparation). ◆ OPEN DRAFT PR #1140 repairs the rows; the table shows the repaired state. ■ SOURCE: \"Open the demo workspace\" is a sentence link at the foot of the page; contact response time is an unpublished pending fact, so no reply time is promised. ○ PROPOSED: entry cards and organization sign-in link. △ PROPOSED FIXTURE: returned-visitor header.",
+   "actions": [
+    [
+     "Organization entry",
+     "entry"
+    ],
+    [
+     "Request access",
+     "contact",
+     "Topic: access"
+    ]
+   ]
+  },
+  "demo": {
+   "id": "G01-S02",
+   "route": "/explore/models/cash-flow-runway#try",
+   "issues": "#328 #95 #96",
+   "kind": "Reuse",
+   "theme": "light",
+   "identity": "Public site · signed out",
+   "h1": "Cash-flow runway",
+   "lede": "Enter your assumptions and see how many months of cash you have. The calculation runs in your browser; the result is not saved and is not a project result.",
+   "ctx": "MDL-0007 v1.3 · ASM-0007 v4 · custom growth 3% · LOCAL-RUN-88b1fd41 · calculated in this tab",
+   "chip": "Calculated in this tab · not saved",
+   "kv": [
+    [
+     "Runway",
+     "20 months"
+    ],
+    [
+     "First month below zero",
+     "Sep 2028 (−179,205 USD)"
+    ],
+    [
+     "Dec 2028 closing cash",
+     "−927,715 USD"
+    ],
+    [
+     "Compared with the 6% baseline",
+     "−2,124,028 USD"
+    ]
+   ],
+   "chart": {
+    "title": "Month-end cash in 2028, custom 3% growth",
+    "unit": "USD",
+    "period": "Month",
+    "signed": true,
+    "mark": 8,
+    "decimals": 0,
+    "labels": [
+     "Jan 2028",
+     "Feb 2028",
+     "Mar 2028",
+     "Apr 2028",
+     "May 2028",
+     "Jun 2028",
+     "Jul 2028",
+     "Aug 2028",
+     "Sep 2028",
+     "Oct 2028",
+     "Nov 2028",
+     "Dec 2028"
+    ],
+    "series": [
+     {
+      "name": "Custom 3% (browser-local)",
+      "values": [
+       1900334,
+       1635419,
+       1371661,
+       1109186,
+       848125,
+       588612,
+       330788,
+       74799,
+       -179205,
+       -431068,
+       -680627,
+       -927715
+      ]
+     }
+    ],
+    "note": "Cash falls every month of 2028, is last positive at the end of Aug 2028 (74,799) and first negative at the end of Sep 2028 (−179,205), which is why runway is 20 full months."
+   },
+   "states": [
+    {
+     "key": "local",
+     "label": "Browser-local result",
+     "tone": "info",
+     "title": "This result exists only in this tab",
+     "text": "Run LOCAL-RUN-88b1fd41 was calculated here from the inputs you typed. It was not sent anywhere and it disappears on reload.",
+     "task": "change inputs and recalculate, or read how the calculation works.",
+     "cta": "I want to keep work like this",
+     "to": "contact",
+     "ctx": "Topic: access"
+    },
+    {
+     "key": "reloaded",
+     "label": "After reload",
+     "tone": "warn",
+     "title": "The earlier result is gone",
+     "text": "Reloading cleared the browser-local run. The form shows the default inputs again; no number from the earlier run is displayed.",
+     "task": "enter the inputs again; the same inputs give the same result.",
+     "cta": "Calculate with 3% growth",
+     "next": "local",
+     "noKv": true,
+     "noChart": true,
+     "ctxHere": "MDL-0007 v1.3 · ASM-0007 v4 · default inputs · no result in this tab"
+    },
+    {
+     "key": "invalid",
+     "label": "Input refused",
+     "tone": "bad",
+     "title": "Enter a monthly rate above −100% and at most 100%. For 2% type 2.",
+     "text": "Nothing was calculated. The earlier result stays on screen, marked as belonging to the earlier inputs.",
+     "task": "correct the highlighted field; the other inputs are kept.",
+     "cta": "Back to the result",
+     "next": "local",
+     "ctxHere": "MDL-0007 v1.3 · ASM-0007 v4 · LOCAL-RUN-88b1fd41 · result from the earlier inputs (growth 3%)"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "ok",
+     "title": "The calculation still works offline",
+     "text": "This calculation runs in your browser and needs no service. Links to other pages need a connection.",
+     "task": "calculate, read the exact values table and print.",
+     "cta": "Show the result",
+     "next": "local"
+    }
+   ],
+   "defs": [
+    [
+     "Month-end cash",
+     "Previous month-end cash + revenue × gross margin − operating costs, for each month Jan 2027 – Dec 2028; opening cash 5,400,000",
+     "USD · whole dollars, minus sign for negative · MDL-0007 v1.3, ASM-0007 v4"
+    ],
+    [
+     "Revenue",
+     "180,000 in Jan 2027, then × (1 + growth) each month; growth is 3% here",
+     "USD per month · input A-03 overridden"
+    ],
+    [
+     "Operating costs",
+     "400,000 in Jan 2027, then × 1.01 each month",
+     "USD per month · ASM-0007 v4"
+    ],
+    [
+     "Gross margin",
+     "72% of revenue",
+     "percent · ASM-0007 v4"
+    ],
+    [
+     "Runway",
+     "Number of full months before month-end cash first goes below zero; \"24+\" when it never does inside the horizon. Sep 2028 is month 21, so 20 full months",
+     "months · integer or \"24+\""
+    ],
+    [
+     "Compared with the 6% baseline",
+     "Dec 2028 closing cash of this run − Dec 2028 closing cash of RUN-2291: −927,715 − 1,196,313 = −2,124,028",
+     "USD · signed"
+    ],
+    [
+     "LOCAL-RUN-88b1fd41",
+     "Identifier of a run calculated in this browser tab; never a saved project run",
+     "identifier · text · browser"
+    ],
+    [
+     "First month below zero",
+     "First month whose month-end cash is below zero, with that month-end cash: Sep 2028, −179,205. \"None\" when cash never goes below zero inside Jan 2027 – Dec 2028",
+     "month + USD · whole dollars, − for negative · run output"
+    ],
+    [
+     "Dec 2028 closing cash",
+     "Month-end cash of the last month of the horizon (month 24): −927,715 for this run",
+     "USD · whole dollars, − for negative · run output"
+    ],
+    [
+     "Chart period",
+     "The 12 month-ends Jan – Dec 2028 (months 13 – 24 of the 24-month horizon); 2027 values are in the product’s full table",
+     "month · USD · same series as the tiles"
+    ],
+    [
+     "Input refused",
+     "Monthly growth must be above −100% and at most 100%; outside that range nothing is calculated",
+     "rule · percent per month · runway-try.tsx input A-03"
+    ]
+   ],
+   "reuse": [
+    [
+     "/explore/models/cash-flow-runway — public calculator (B1Public RunwayResultCard, RunIdentityBar)",
+     "Calculator, result card, exact values table, \"nothing leaves your browser\" statement",
+     "Nothing redrawn; G02 owns the result design"
+    ],
+    [
+     "/workspace — h1 \"Model workspace\", \"Open Atlas demo builder\"",
+     "Calculation lookup and the demo builder link",
+     "A clear onward action to request access when the user wants to keep work"
+    ]
+   ],
+   "kbd": [
+    "Tab order: inputs in form order → Calculate → result summary → \"Exact values table\" toggle → onward actions.",
+    "Enter in any input runs Calculate; focus moves to the result heading and a polite status announces \"Runway 20 months, first shortfall September 2028\".",
+    "The exact values toggle is a button with aria-expanded; the table that opens is a labelled scroll region reachable by Tab.",
+    "An invalid input moves focus to the error summary; each error links to its field."
+   ],
+   "narrow": [
+    "390: inputs one per row, result tiles two per row, chart full width with its table toggle below.",
+    "320: result tiles one per row; the exact values table scrolls sideways inside its named region \"Month-end cash values\".",
+    "200% zoom: as 390.",
+    "Buttons 44 px tall; axis labels 12 px minimum."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026: the 3% run carries 20 months, Sep 2028 and −927,715 through review and report in the workspace demo; an invalid gross margin focused the field and explained the valid range. ■ SOURCE: the refused-input sentence is the real A-03 message in runway-try.tsx; status \"Calculated in this tab · not saved\" is the real status text. Values on this screen recomputed with node from ASM-0007 v4. ○ PROPOSED: onward access action only.",
+   "actions": [
+    [
+     "Request access",
+     "contact",
+     "Topic: access"
+    ],
+    [
+     "Open the demo workspace",
+     "home",
+     "PRJ-014 · demo workspace"
+    ],
+    [
+     "Organization entry",
+     "entry"
+    ],
+    [
+     "Back to public home",
+     "pub"
+    ]
+   ]
+  },
+  "contact": {
+   "id": "G01-S03",
+   "route": "/contact?topic=access",
+   "issues": "#328 #95",
+   "kind": "Reuse + new state",
+   "theme": "light",
+   "identity": "Public site · signed out",
+   "h1": "Request access or a call",
+   "lede": "For people whose organization does not use GeFi yet, or who have no membership. Sending this form asks GeFi to reply; it does not create an account, book a call or grant access.",
+   "ctx": "Topic: Access to save work and use my own data · nothing sent yet",
+   "chip": "Draft in this browser",
+   "fields": [
+    [
+     "topic",
+     "What do you need?",
+     "Choose one topic",
+     "Access to save work and use my own data",
+     "^.+$",
+     [
+      "Access to save work and use my own data",
+      "A call back to see a demo (nothing is booked until you confirm a time)",
+      "Suggest a model",
+      "A privacy question"
+     ]
+    ],
+    [
+     "name",
+     "Name",
+     "Enter your name.",
+     "Priya Nair",
+     "^.*\\S.*$"
+    ],
+    [
+     "email",
+     "Work email",
+     "Enter an email like name@company.com.",
+     "priya.nair@northwind.example",
+     "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+    ],
+    [
+     "org",
+     "Organisation (optional)",
+     "You can leave this empty",
+     "Northwind Analytics (demo)",
+     "^.*$"
+    ],
+    [
+     "msg",
+     "What would you like to do with GeFi?",
+     "A sentence is enough. Please don’t include confidential figures.",
+     "Keep runway scenarios for our board review.",
+     "^[\\s\\S]*$"
+    ]
+   ],
+   "submit": "Send request",
+   "saved": "✓ Your entries are complete. Demo: nothing was sent.",
+   "formHint": "When you submit, these details go to GeFi’s web server, which forwards them to the configured contact service only when delivery is available.",
+   "savedState": "draft",
+   "states": [
+    {
+     "key": "draft",
+     "label": "Draft complete",
+     "tone": "info",
+     "title": "Ready to send — not sent",
+     "text": "All required fields are filled. The entries are held in this page only and are lost on reload.",
+     "task": "edit any field or leave without sending.",
+     "cta": "Send request",
+     "next": "sending"
+    },
+    {
+     "key": "unavailable",
+     "label": "Not connected",
+     "tone": "warn",
+     "title": "The contact form isn’t connected yet, so your request wasn’t forwarded.",
+     "text": "GeFi’s web server received it but could not pass it to the contact service. Your text is still here. Keep a copy and try again later.",
+     "task": "keep a copy of your message; a direct contact address is not published yet.",
+     "cta": "Back to draft",
+     "next": "draft",
+     "ctxHere": "Topic: Access to save work and use my own data · not forwarded · no reference"
+    },
+    {
+     "key": "sending",
+     "label": "Sending",
+     "tone": "wait",
+     "title": "Sending…",
+     "text": "The send button is busy and cannot be pressed twice. No outcome is known yet, so none is shown.",
+     "task": "wait; your entries stay in the form.",
+     "cta": "Continue",
+     "next": "ack",
+     "ctxHere": "Topic: Access to save work and use my own data · sending · no outcome yet"
+    },
+    {
+     "key": "ack",
+     "label": "Accepted",
+     "tone": "ok",
+     "title": "Request accepted by the contact service.",
+     "text": "Reference CT-0412. This does not book a meeting or confirm a reply time. No access was granted.",
+     "task": "keep the reference for your records.",
+     "cta": "Back to public home",
+     "to": "pub",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "failed",
+     "label": "Not accepted",
+     "tone": "bad",
+     "title": "Your request wasn’t accepted.",
+     "text": "The contact service may still have received it, so trying again can send it twice. Your text is still in the form.",
+     "task": "try again, knowing it may arrive twice.",
+     "cta": "Try again",
+     "next": "sending"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "The form cannot send without a connection. Your entries stay in the page.",
+     "task": "keep editing; send when you are back online.",
+     "cta": "Back to draft",
+     "next": "draft"
+    },
+    {
+     "key": "empty",
+     "label": "Not started",
+     "tone": "info",
+     "title": "Nothing has been sent",
+     "text": "The form is empty or incomplete. Nothing leaves your browser until you choose Send request.",
+     "task": "try the runway example without contacting anyone.",
+     "cta": "Try the runway example",
+     "to": "demo"
+    }
+   ],
+   "tables": [
+    {
+     "title": "What happens next",
+     "cols": [
+      "Step",
+      "What to expect"
+     ],
+     "rows": [
+      [
+       "1 · Acceptance",
+       "The form confirms acceptance only after the configured contact service accepts the request."
+      ],
+      [
+       "2 · Response time",
+       "Not published yet."
+      ],
+      [
+       "3 · Demo requests",
+       "A demo request asks for a call back; this form does not book a meeting."
+      ],
+      [
+       "4 · Once your organization uses GeFi",
+       "You sign in through your organization at /workspace/access and see the projects granted to you. Sending this form grants no access."
+      ]
+     ]
+    }
+   ],
+   "defs": [
+    [
+     "Accepted",
+     "The configured contact endpoint answered 2xx (status \"delivered\"); a reference is shown only when the answer contains one. Required before any \"accepted\" wording",
+     "status + optional reference text (max 64 characters) · contact/actions.ts"
+    ],
+    [
+     "Not connected",
+     "No contact endpoint is configured (status \"unavailable\"): the web server received the entries and forwarded nothing",
+     "status · text · contact/actions.ts"
+    ],
+    [
+     "Not accepted",
+     "The endpoint answered with an error, timed out after 10 seconds or could not be reached (status \"failed\"); receipt is unknown, so a retry can duplicate",
+     "status · text · contact/actions.ts"
+    ],
+    [
+     "Required fields",
+     "Name and a valid work email; organisation and message are optional",
+     "rule · text · contact-form.tsx"
+    ],
+    [
+     "Topic",
+     "One of the four choices on the real form: access, demo call, suggest a model, privacy question",
+     "choice · text · contact-form.tsx"
+    ],
+    [
+     "Reference",
+     "Identifier returned by the contact service with a 2xx answer; CT-0412 is an invented example, shown only in the Accepted state",
+     "identifier · text, max 64 characters · contact service answer"
+    ],
+    [
+     "Draft",
+     "Entries held in this page only: not stored, not sent, lost on reload",
+     "status · text · browser"
+    ],
+    [
+     "Response time",
+     "Not published; shown as \"Not published yet\", never as a number of days",
+     "text · /contact pending fact"
+    ],
+    [
+     "Sending",
+     "The request is in flight; the outcome is unknown until the contact service answers or 10 seconds pass",
+     "status · text · contact/actions.ts"
+    ]
+   ],
+   "reuse": [
+    [
+     "/contact — h1 \"Request access or a call\", contact-form.tsx (legend \"What do you need?\", Name, Work email, Organisation (optional), \"What would you like to do with GeFi?\", button \"Send request\")",
+     "All fields, the four topics, the processing notice, the three \"What happens next\" items, and the six existing states idle / invalid / sending / delivered (\"Request accepted by the contact service.\") / failed (\"Your request wasn’t accepted.\") / unavailable (\"The contact form isn’t connected yet…\") with their real wording",
+     "An explicit draft state, an offline state, and step 4 that leads to organization entry"
+    ],
+    [
+     "B1Public LocalDraftCard",
+     "Draft-in-this-browser wording",
+     "Applied to the contact form"
+    ]
+   ],
+   "kbd": [
+    "Tab order: topic choices (arrow keys move within the group) → Name → Work email → Organisation → message → processing link → send button.",
+    "Enter on the send button submits; with errors, focus moves to the error summary (role alert) and each error links to its field.",
+    "While sending, the button has aria-busy and is not activatable; the result heading receives focus when the outcome arrives.",
+    "The outcome region is role status (polite) and receives focus when an accepted, not accepted or not connected outcome arrives (existing behaviour)."
+   ],
+   "narrow": [
+    "390: single column; topic choices are full-width rows 44 px tall; \"What happens next\" moves below the form.",
+    "320: labels above fields; the next-steps table becomes stacked label/value rows.",
+    "200% zoom: as 390; error summary stays above the first field.",
+    "Hint and error text 12 px minimum."
+   ],
+   "note": "■ SOURCE: the real form, its four topics and its accepted / not accepted / not connected messages exist at eace4cf7 and are quoted. ■ OBSERVED 10 Dec 2026: Contact was read but not submitted. ○ PROPOSED: draft and offline states, step 4. △ PROPOSED FIXTURE: reference CT-0412 (no delivery was exercised); the ID is a plain reference and the fixture label is carried by the state chip \"△ Proposed fixture\". Response time and a direct contact address are unpublished pending facts. Implementation child for delivery acknowledgement: #328. Board limit: the form and the \"What happens next\" list stay visible in every state because this engine cannot scope a form or an extra table to a state; in the product the form is read-only while sending and replaced by the outcome after Accepted.",
+   "actions": [
+    [
+     "Organization entry",
+     "entry"
+    ],
+    [
+     "Back to public home",
+     "pub"
+    ]
+   ]
+  },
+  "entry": {
+   "id": "G01-S04",
+   "route": "/workspace/access",
+   "issues": "#95 #61 #1095",
+   "kind": "Reuse + new state",
+   "identity": "GeFi workspace · signed out",
+   "h1": "Authorized workspace",
+   "lede": "Sign in through your organization to open your projects. If you are not a member yet, request access; to look around, open the demo workspace.",
+   "ctx": "No session · no project selected",
+   "chip": "Signed out",
+   "cardsTitle": "Project access",
+   "cards": [
+    {
+     "title": "I am a member of an organization that uses GeFi",
+     "tag": "Entry action",
+     "tone": "info",
+     "rows": [
+      [
+       "What happens",
+       "You leave this page for your organization’s sign-in, then come back here"
+      ],
+      [
+       "What GeFi receives",
+       "That you are signed in, your organization and your projects"
+      ],
+      [
+       "What starts it",
+       "Only your own action: nothing is sent until you choose to sign in"
+      ]
+     ],
+     "act": "Sign in through your organization",
+     "to": "signin",
+     "ctx": "Signed out · return to /workspace/access"
+    },
+    {
+     "title": "I am not a member yet",
+     "tag": "Provisioning contact",
+     "tone": "wait",
+     "rows": [
+      [
+       "Who decides",
+       "Your organization administrator or GeFi"
+      ],
+      [
+       "What you can do",
+       "Request access or a call"
+      ]
+     ],
+     "act": "Request access",
+     "to": "contact",
+     "ctx": "Topic: access"
+    },
+    {
+     "title": "I only want to look around",
+     "tag": "No account",
+     "tone": "ok",
+     "rows": [
+      [
+       "Demo workspace",
+       "Fictional Northwind Analytics records; does not sign you in"
+      ],
+      [
+       "Public catalogue",
+       "92 model records"
+      ]
+     ],
+     "act": "Open the demo workspace",
+     "to": "home",
+     "ctx": "PRJ-014 · demo workspace"
+    }
+   ],
+   "states": [
+    {
+     "key": "signedout",
+     "label": "Signed out",
+     "tone": "info",
+     "title": "A current browser session is required",
+     "text": "Sign in through your organization and check again. Nothing private is shown on this page until the check succeeds.",
+     "task": "open the demo workspace or browse the public model catalogue.",
+     "cta": "Sign in through your organization",
+     "to": "signin"
+    },
+    {
+     "key": "nomember",
+     "label": "No membership",
+     "tone": "bad",
+     "title": "This session does not have workspace access",
+     "text": "You are signed in, but your organization has not given you a GeFi workspace membership. Ask your organization administrator to confirm your GeFi profile and workspace membership, then check access again.",
+     "task": "use the demo workspace and the public catalogue; no request is sent from this page.",
+     "cta": "Request access",
+     "to": "contact",
+     "ctx": "Topic: access",
+     "chip": "▲ No membership",
+     "ctxHere": "Signed in · no workspace membership · no project selected",
+     "identity": "GeFi workspace · signed in · no membership",
+     "cards": [
+      {
+       "title": "Ask for a workspace membership",
+       "tag": "Your organization decides",
+       "tone": "bad",
+       "rows": [
+        [
+         "Who decides",
+         "Your organization administrator"
+        ],
+        [
+         "What you can do",
+         "Request access or a call; this page sends nothing by itself"
+        ]
+       ],
+       "act": "Request access",
+       "to": "contact",
+       "ctx": "Topic: access"
+      },
+      {
+       "title": "Look around meanwhile",
+       "tag": "No account",
+       "tone": "ok",
+       "rows": [
+        [
+         "Demo workspace",
+         "Fictional Northwind Analytics records; does not change your access"
+        ],
+        [
+         "Public catalogue",
+         "92 model records"
+        ]
+       ],
+       "act": "Open the demo workspace",
+       "to": "home",
+       "ctx": "PRJ-014 · demo workspace"
+      }
+     ]
+    },
+    {
+     "key": "checking",
+     "label": "Checking",
+     "tone": "wait",
+     "title": "Checking workspace access…",
+     "text": "The page is asking the access service who you are. No project is shown while the answer is pending.",
+     "task": "wait, or leave; nothing is changed by the check.",
+     "cta": "Demo: show a returned member",
+     "next": "returned"
+    },
+    {
+     "key": "returned",
+     "label": "Returned member",
+     "tone": "ok",
+     "title": "Welcome back — your session is current",
+     "text": "The access service answered with your organization and 2 projects. Your last project link (PRJ-014) is still granted, so it is offered first.",
+     "task": "choose a different project; every page checks your access again.",
+     "cta": "Continue to PRJ-014",
+     "to": "project",
+     "ctx": "PRJ-014 · session current",
+     "toSt": "ready",
+     "chip": "△ Session current",
+     "identity": "Northwind Analytics (demo) / Atlas Runway Plan",
+     "ctxHere": "Northwind Analytics (demo) · session current · 2 projects · last project PRJ-014",
+     "cards": [
+      {
+       "title": "PRJ-014 · Atlas Runway Plan",
+       "tag": "Last project",
+       "tone": "ok",
+       "rows": [
+        [
+         "Your access",
+         "Granted"
+        ],
+        [
+         "Opens",
+         "Project access, checked again on open"
+        ]
+       ],
+       "act": "Continue to PRJ-014",
+       "to": "project",
+       "ctx": "PRJ-014 · session current",
+       "st": "ready"
+      },
+      {
+       "title": "PRJ-011 · SME Credit Pilot",
+       "tag": "Granted",
+       "tone": "ok",
+       "rows": [
+        [
+         "Your access",
+         "Granted"
+        ],
+        [
+         "Opens",
+         "Project access, checked again on open"
+        ]
+       ],
+       "act": "Open PRJ-011",
+       "to": "project",
+       "ctx": "PRJ-011 · session current",
+       "st": "switched"
+      }
+     ]
+    },
+    {
+     "key": "expired",
+     "label": "Session expired",
+     "tone": "warn",
+     "title": "Your session has ended",
+     "text": "You were signed in earlier. For your protection nothing from that session is shown. The project link in the address (PRJ-014) is kept so you return to the same place.",
+     "task": "sign in again; unsaved browser-local work in other tabs is not affected.",
+     "cta": "Sign in through your organization",
+     "to": "signin",
+     "ctx": "Signed out · return to /workspace/access?project=PRJ-014",
+     "ctxHere": "Session ended · project link PRJ-014 kept for your return"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "Access cannot be checked without a connection. The page keeps your project link and shows no cached private record.",
+     "task": "open pages already loaded in the demo workspace; press \"Check access again\" when you are back online.",
+     "cta": "Check access again",
+     "next": "checking",
+     "ctxHere": "Offline · access not checked · project link PRJ-014 kept"
+    },
+    {
+     "key": "unavailable",
+     "label": "Service unavailable",
+     "tone": "bad",
+     "title": "The workspace access service is unavailable",
+     "text": "The service did not answer. This is not a refusal: nothing was decided about your access and nothing was changed.",
+     "task": "try checking again; the demo workspace is not affected.",
+     "cta": "Check access again",
+     "next": "checking"
+    }
+   ],
+   "defs": [
+    [
+     "Signed out",
+     "Access check answered HTTP 401: no current browser session",
+     "status · text · GET /api/workspace/access"
+    ],
+    [
+     "No membership",
+     "Access check answered HTTP 403: a session exists but has no workspace access",
+     "status · text · GET /api/workspace/access"
+    ],
+    [
+     "Service unavailable",
+     "Any other failed answer or no answer; never shown as a refusal",
+     "status · text · GET /api/workspace/access"
+    ],
+    [
+     "Offline",
+     "The browser reports no network connection; no request was made",
+     "status · text · browser"
+    ],
+    [
+     "Session current",
+     "Access check answered 200 with user, organization, roles and project IDs",
+     "status · text · GET /api/workspace/access"
+    ],
+    [
+     "Projects returned",
+     "Count of project IDs in the access answer; 2 in the proposed fixture (PRJ-014, PRJ-011). Shown only when the check succeeded",
+     "count · integer · access answer"
+    ],
+    [
+     "Session expired",
+     "Access check answers HTTP 401 after an earlier successful answer in this browser",
+     "status · text · GET /api/workspace/access"
+    ],
+    [
+     "Checking",
+     "A request to the access check is in flight; nothing private is shown",
+     "status · text · browser"
+    ],
+    [
+     "Public catalogue",
+     "92 model records = 1 browser calculator + 1 published sample + 90 research specifications",
+     "count · integer · public catalogue"
+    ]
+   ],
+   "reuse": [
+    [
+     "/workspace/access — h1 \"Authorized workspace\", WorkspaceAccessPanel h2 \"Project access\", button \"Check access again\", link \"Browse the public model catalogue\"",
+     "Status line (role status), the four real messages (checking, signed out, denied, unavailable), recheck on tab visibility",
+     "An entry action, a provisioning route, separate expired and offline states, and the stable header of G01-S13"
+    ],
+    [
+     "service-recovery.ts (merged #1095) — \"Your session has ended\", \"You are offline\", \"The service is unavailable\"",
+     "Headings and retry-in-place behaviour",
+     "Applied to the access page, which uses its own messages today"
+    ],
+    [
+     "B3Workspace RecoveryPanel, BoundContextBar",
+     "Recovery layout and context bar",
+     "Project link retained across sign-in"
+    ]
+   ],
+   "kbd": [
+    "Tab order: skip link → header navigation → page h1 → \"Check access again\" → entry actions in card order → \"Browse the public model catalogue\".",
+    "The status line is role status and is referenced by aria-describedby on \"Check access again\" and on the project picker.",
+    "After \"Check access again\": focus stays on the button; if a project was lost and projects exist, focus moves to the project picker (existing behaviour).",
+    "\"Sign in through your organization\" is a link (it navigates); it announces that you will leave the page.",
+    "Escape has no effect on this page: there is no overlay."
+   ],
+   "narrow": [
+    "390: entry cards stack; \"Check access again\" sits under the h2 at full width, 44 px tall; identifiers wrap (break-all).",
+    "320: card rows stack label over value; status text wraps without clipping.",
+    "200% zoom: as 390; verified layout is proposed, not yet measured for the new cards.",
+    "Navigation collapses to the drawer of G01-S14."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026: page asks for organization sign-in but offers no entry action, drops workspace navigation, header shows \"M8 workspace\". ◆ MERGED #1095: inline recovery states. ○ PROPOSED: entry cards, expired/offline split. △ PROPOSED FIXTURE: returned member (signed-in tenant paths were not exercised and need validation).",
+   "actions": [
+    [
+     "Workspace header",
+     "header"
+    ],
+    [
+     "Access problems and next steps",
+     "states"
+    ],
+    [
+     "Back to public home",
+     "pub"
+    ]
+   ]
+  },
+  "signin": {
+   "id": "G01-S05",
+   "route": "/workspace/access/sign-in (proposed)",
+   "issues": "#61 #95",
+   "kind": "New screen",
+   "identity": "GeFi workspace · signed out",
+   "h1": "Sign in through your organization",
+   "lede": "GeFi does not keep passwords. Enter your work e-mail to find your organization’s sign-in page; after signing in there you come back to the page you asked for. Organization sign-in is not connected yet, so this page explains the steps and signs nobody in.",
+   "ctx": "Signed out · return to /workspace/access?project=PRJ-014",
+   "chip": "△ Proposed fixture · organization sign-in not connected",
+   "fields": [
+    [
+     "email",
+     "Work email",
+     "Enter the work e-mail your organization gave you, like name@company.example",
+     "ana.ribeiro@northwind.example",
+     "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"
+    ]
+   ],
+   "submit": "Find my organization",
+   "saved": "✓ Organization found for this address. Demo: nothing was sent to it.",
+   "formHint": "Only the part after @ is used to find your organization’s sign-in page. No password is asked for on GeFi.",
+   "savedState": "found",
+   "states": [
+    {
+     "key": "idle",
+     "label": "Start",
+     "tone": "info",
+     "title": "Enter your work e-mail to find your organization",
+     "text": "Nothing has been checked yet.",
+     "task": "go back to the demo workspace or request access.",
+     "cta": "Request access instead",
+     "to": "contact"
+    },
+    {
+     "key": "outage",
+     "label": "Sign-in unavailable",
+     "tone": "bad",
+     "title": "Organization sign-in is unavailable right now",
+     "text": "The sign-in service did not answer. GeFi does not fall back to a demo user or a guest session: you stay signed out until sign-in works.",
+     "task": "use the demo workspace (clearly fictional) and try again later.",
+     "cta": "Open the demo workspace",
+     "to": "home",
+     "ctx": "PRJ-014 · demo workspace"
+    },
+    {
+     "key": "found",
+     "label": "Organization found",
+     "tone": "info",
+     "title": "Northwind Analytics (demo) uses organization sign-in",
+     "text": "Continue takes you to your organization’s sign-in page; nothing is sent before you choose it. Your organization decides whether you are signed in. GeFi then receives only that you are signed in, your organization and the projects granted to you.",
+     "task": "cancel; nothing has been sent to your organization.",
+     "cta": "Continue to your organization",
+     "next": "redirect",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "redirect",
+     "label": "At your organization",
+     "tone": "wait",
+     "title": "Waiting for your organization’s sign-in",
+     "text": "You are on your organization’s page. GeFi shows nothing private until your organization answers. If you close that page, you are still signed out.",
+     "task": "come back and start again; the return address is kept.",
+     "cta": "Demo: show the return after sign-in",
+     "next": "back"
+    },
+    {
+     "key": "back",
+     "label": "Returned, signed in",
+     "tone": "ok",
+     "title": "You are signed in — access checked again",
+     "text": "Your organization confirmed the sign-in and the access service answered: organization Northwind Analytics (demo), 2 projects. You are returned to the project link you asked for.",
+     "task": "choose another project.",
+     "cta": "Continue to project access",
+     "to": "project",
+     "ctx": "PRJ-014 · session current",
+     "chip": "△ Proposed fixture",
+     "ctxHere": "Signed in · Northwind Analytics (demo) · 2 projects · returning to /workspace/access?project=PRJ-014"
+    },
+    {
+     "key": "unknown",
+     "label": "Organization not found",
+     "tone": "bad",
+     "title": "No organization is set up for this e-mail address",
+     "text": "GeFi has no sign-in page registered for this address. This is not a refusal of you personally: the organization is not provisioned.",
+     "task": "check the address, or ask for your organization to be set up.",
+     "cta": "Request access",
+     "to": "contact"
+    },
+    {
+     "key": "refused",
+     "label": "Sign-in refused",
+     "tone": "bad",
+     "title": "Your organization did not sign you in",
+     "text": "Your organization’s sign-in page refused or you cancelled. GeFi received no identity, so you remain signed out. GeFi cannot see the reason.",
+     "task": "try again, or ask your organization’s IT help.",
+     "cta": "Try again",
+     "next": "idle"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "Sign-in needs a connection. Your e-mail stays in the field; nothing was sent.",
+     "task": "wait and press \"Find my organization\" again.",
+     "cta": "Back to start",
+     "next": "idle"
+    }
+   ],
+   "defs": [
+    [
+     "Organization found",
+     "The e-mail domain matches one organization with a registered sign-in page",
+     "status · text · identity service (#61, not connected)"
+    ],
+    [
+     "Return address",
+     "The workspace address you asked for before sign-in, limited to GeFi paths; here /workspace/access?project=PRJ-014",
+     "address · path + query · browser"
+    ],
+    [
+     "Sign-in unavailable",
+     "Identity provider outage (the Cloudflare adapter answers 503 auth_unavailable); must stay explicit and never fall back to a demo user",
+     "status · text · issue #61 acceptance"
+    ],
+    [
+     "Commit point",
+     "The one action after which data leaves GeFi’s page: Continue sends your browser to your organization",
+     "definition · text · B6 CommitPointSummary"
+    ],
+    [
+     "Work email",
+     "Must contain one @ with text on both sides and a dot in the domain; only the domain is used to find the organization",
+     "text · e-mail address · this form"
+    ],
+    [
+     "Organization not found",
+     "No organization with a registered sign-in page matches the e-mail domain; not a refusal of the person",
+     "status · text · identity service (#61, not connected)"
+    ],
+    [
+     "Sign-in refused",
+     "The organization’s identity provider returned no identity (refused or cancelled); GeFi receives no reason",
+     "status · text · identity provider"
+    ],
+    [
+     "Projects returned",
+     "Number of project IDs in the access answer after return: PRJ-014 and PRJ-011 = 2",
+     "count · integer · access answer"
+    ]
+   ],
+   "reuse": [
+    [
+     "/onboarding — reference tile \"Sign in / account screens: Authentication isn’t implemented. The demo opens with a fixed session; no credentials are collected.\"",
+     "The honest \"not implemented\" statement",
+     "A designed hand-off with commit point, return address and five failure states"
+    ],
+    [
+     "/onboarding — tile \"Context restored: Restored after sign-in redirect: project, model, open tab and environment (Paper).\"",
+     "The idea of restored context",
+     "Exact return address rule"
+    ],
+    [
+     "B6Review CommitPointSummary",
+     "Commit-point layout: authority, what is sent, explicit action",
+     "Applied to identity hand-off"
+    ]
+   ],
+   "kbd": [
+    "Tab order: Work email → Find my organization → state action → \"Request access instead\".",
+    "Enter in the field submits; an invalid address moves focus to the error summary (role alert) with a link to the field.",
+    "On \"Organization found\" focus moves to the state heading; the commit-point text is read before the Continue button.",
+    "On return from the organization, focus is placed on the h1 of the returned page and a polite status announces \"Signed in. Access checked.\"",
+    "Escape does nothing here; Cancel is a visible link back to /workspace/access."
+   ],
+   "narrow": [
+    "390: single column; the field and button are full width, 44 px tall.",
+    "320: the return address wraps (break-all) and is never truncated.",
+    "200% zoom: as 390; no content is hidden behind the fixed header.",
+    "Hint text 12 px minimum."
+   ],
+   "note": "○ PROPOSED screen: no sign-in exists at eace4cf7 and the audit exercised signed-out paths only. △ PROPOSED FIXTURE for every signed-in state. Depends on #61; \"no fallback to a demo user\" is an acceptance criterion of #61. Board limit: the e-mail field stays visible in every state because this engine cannot scope a form to a state; in the product it is hidden from \"At your organization\" onwards.",
+   "actions": [
+    [
+     "Back to organization entry",
+     "entry"
+    ]
+   ]
+  },
+  "project": {
+   "id": "G01-S06",
+   "route": "/workspace/access?project=PRJ-014",
+   "issues": "#95 #61",
+   "kind": "Reuse + new state",
+   "h1": "Authorized workspace",
+   "lede": "These are the projects your organization has granted you. Choose one; the address keeps your choice, and every page checks your access again before showing anything.",
+   "ctx": "Organization Northwind Analytics (demo) · project PRJ-014 Atlas Runway Plan · access checked 10 Dec 2026 14:05 UTC",
+   "chip": "△ Proposed fixture",
+   "kv": [
+    [
+     "Active project",
+     "PRJ-014 · Atlas Runway Plan"
+    ],
+    [
+     "Projects you can open",
+     "2"
+    ],
+    [
+     "Your workspace role",
+     "Owner (as returned)"
+    ],
+    [
+     "Access last checked",
+     "10 Dec 2026 14:05 UTC"
+    ]
+   ],
+   "cols": [
+    "Project",
+    "Name",
+    "Your access",
+    "Next step"
+   ],
+   "tableLabel": "Projects returned for this session",
+   "minW": "640px",
+   "rows": [
+    [
+     "PRJ-014",
+     "Atlas Runway Plan",
+     "Granted · checked 14:05 UTC",
+     "Inspect project model versions",
+     {
+      "act": "Open models",
+      "to": "models",
+      "ctx": "PRJ-014 · session current"
+     }
+    ],
+    [
+     "PRJ-011",
+     "SME Credit Pilot",
+     "Granted · checked 14:05 UTC",
+     "Switch project (asks before discarding unsaved assumptions)",
+     {
+      "act": "Switch",
+      "to": "project",
+      "ctx": "PRJ-014 · session current",
+      "st": "switch"
+     }
+    ]
+   ],
+   "states": [
+    {
+     "key": "ready",
+     "label": "Project active",
+     "tone": "ok",
+     "title": "Active project PRJ-014",
+     "text": "This link preserves your choice; every page checks your access again. Next supported actions: inspect project model versions, inspect authorized cash runs.",
+     "task": "switch project, or copy this address to return to the same project.",
+     "cta": "Inspect project model versions",
+     "to": "models",
+     "ctx": "PRJ-014 · session current"
+    },
+    {
+     "key": "revoked",
+     "label": "Grant removed",
+     "tone": "bad",
+     "title": "Your previous project is no longer available in this session",
+     "text": "PRJ-014 was in your address, but the latest check did not return it. The next-step links were removed and nothing from PRJ-014 is shown. Choose an authorized project below. If you still need the previous project, ask its owner to confirm your access.",
+     "task": "open PRJ-011; browser-local demo work is untouched.",
+     "cta": "Choose another project",
+     "next": "choose",
+     "chip": "▲ PRJ-014 not returned",
+     "ctxHere": "Organization Northwind Analytics (demo) · no project selected · PRJ-014 no longer granted · access checked 10 Dec 2026 14:07 UTC",
+     "kv": [
+      [
+       "Active project",
+       "None selected"
+      ],
+      [
+       "Projects you can open",
+       "1"
+      ],
+      [
+       "Your workspace role",
+       "Owner (as returned)"
+      ],
+      [
+       "Access last checked",
+       "10 Dec 2026 14:07 UTC"
+      ]
+     ],
+     "rows": [
+      [
+       "PRJ-011",
+       "SME Credit Pilot",
+       "Granted · checked 14:07 UTC",
+       "Open this project",
+       {
+        "act": "Open PRJ-011",
+        "to": "project",
+        "ctx": "PRJ-011 · session current",
+        "st": "switched"
+       }
+      ]
+     ]
+    },
+    {
+     "key": "choose",
+     "label": "Choose a project",
+     "tone": "info",
+     "title": "Choose an authorized project",
+     "text": "You are signed in and have 2 projects, but the address names none. No project is assumed for you.",
+     "task": "pick from the list; nothing is opened until you choose.",
+     "cta": "Choose PRJ-014",
+     "next": "ready",
+     "ctxHere": "Organization Northwind Analytics (demo) · no project selected · access checked 10 Dec 2026 14:05 UTC",
+     "kv": [
+      [
+       "Active project",
+       "None selected"
+      ],
+      [
+       "Projects you can open",
+       "2"
+      ],
+      [
+       "Your workspace role",
+       "Owner (as returned)"
+      ],
+      [
+       "Access last checked",
+       "10 Dec 2026 14:05 UTC"
+      ]
+     ]
+    },
+    {
+     "key": "checking",
+     "label": "Checking",
+     "tone": "wait",
+     "title": "Checking workspace access…",
+     "text": "The page is asking which projects this session can open. The project named in the address (PRJ-014) is kept, but no project, role or next step is shown until the answer arrives.",
+     "task": "wait, or leave the page; the check changes nothing.",
+     "cta": "Demo: show the answer",
+     "next": "ready",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "Checking access · project link PRJ-014 kept"
+    },
+    {
+     "key": "noprojects",
+     "label": "No projects",
+     "tone": "warn",
+     "title": "This session has no authorized projects",
+     "text": "You are a member of the organization, but no project has been granted to you. Ask the project owner to grant you access, then check access again. There is no project to choose yet.",
+     "task": "use the demo workspace; ask the owner of the project you need for a grant.",
+     "cta": "Open the demo workspace",
+     "to": "home",
+     "ctx": "PRJ-014 · demo workspace",
+     "chip": "▲ No project granted",
+     "noRows": true,
+     "kv": [
+      [
+       "Active project",
+       "None"
+      ],
+      [
+       "Projects you can open",
+       "None granted"
+      ],
+      [
+       "Your workspace role",
+       "Owner (as returned)"
+      ],
+      [
+       "Access last checked",
+       "10 Dec 2026 14:05 UTC"
+      ]
+     ],
+     "ctxHere": "Organization Northwind Analytics (demo) · no project granted · access checked 10 Dec 2026 14:05 UTC"
+    },
+    {
+     "key": "invalid",
+     "label": "Bad link",
+     "tone": "bad",
+     "title": "The project link is invalid or ambiguous",
+     "text": "The address names no valid project or names more than one. A link is a hint, never a grant, so nothing was opened.",
+     "task": "choose a project from the list.",
+     "cta": "Choose a project",
+     "next": "choose",
+     "kv": [
+      [
+       "Active project",
+       "None selected"
+      ],
+      [
+       "Projects you can open",
+       "2"
+      ],
+      [
+       "Your workspace role",
+       "Owner (as returned)"
+      ],
+      [
+       "Access last checked",
+       "10 Dec 2026 14:05 UTC"
+      ]
+     ],
+     "ctxHere": "Organization Northwind Analytics (demo) · project link not valid · nothing opened"
+    },
+    {
+     "key": "switch",
+     "label": "Unsaved edits",
+     "tone": "warn",
+     "title": "Discard unsaved assumptions?",
+     "text": "The Atlas Runway Plan demo has unsaved assumption edits in this tab. Choose \"Discard assumptions and switch\" to open PRJ-011 without them, or \"Keep assumptions\" to stay in PRJ-014 and keep editing.",
+     "task": "keep your assumptions (the default choice) or press Escape to leave everything as it is.",
+     "cta": "Keep assumptions",
+     "next": "ready"
+    },
+    {
+     "key": "switched",
+     "label": "PRJ-011 active",
+     "tone": "ok",
+     "title": "Active project PRJ-011",
+     "text": "This link preserves your choice; every page checks your access again. Unsaved Atlas Runway Plan assumptions were discarded only because you chose to discard them.",
+     "task": "switch back to PRJ-014, or copy this address to return to PRJ-011.",
+     "cta": "Switch back to PRJ-014",
+     "next": "ready",
+     "chip": "△ Proposed fixture",
+     "identity": "Northwind Analytics (demo) / SME Credit Pilot",
+     "ctxHere": "Organization Northwind Analytics (demo) · project PRJ-011 SME Credit Pilot · access checked 10 Dec 2026 14:06 UTC",
+     "kv": [
+      [
+       "Active project",
+       "PRJ-011 · SME Credit Pilot"
+      ],
+      [
+       "Projects you can open",
+       "2"
+      ],
+      [
+       "Your workspace role",
+       "Owner (as returned)"
+      ],
+      [
+       "Access last checked",
+       "10 Dec 2026 14:06 UTC"
+      ]
+     ],
+     "rows": [
+      [
+       "PRJ-014",
+       "Atlas Runway Plan",
+       "Granted · checked 14:06 UTC",
+       "Switch project",
+       {
+        "act": "Switch",
+        "to": "project",
+        "ctx": "PRJ-014 · session current",
+        "st": "ready"
+       }
+      ],
+      [
+       "PRJ-011",
+       "SME Credit Pilot",
+       "Granted · checked 14:06 UTC",
+       "Active project"
+      ]
+     ]
+    },
+    {
+     "key": "expired",
+     "label": "Session expired",
+     "tone": "warn",
+     "title": "Your session has ended",
+     "text": "The check answered that you are signed out. The project list is cleared at once; the address keeps PRJ-014 for your return.",
+     "task": "sign in again and land on the same project link.",
+     "cta": "Sign in through your organization",
+     "to": "signin",
+     "ctx": "Signed out · return to /workspace/access?project=PRJ-014",
+     "chip": "Signed out",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "Signed out · project link PRJ-014 kept for your return",
+     "identity": "GeFi workspace · signed out"
+    },
+    {
+     "key": "unavailable",
+     "label": "Service unavailable",
+     "tone": "bad",
+     "title": "The workspace access service is unavailable",
+     "text": "The service did not answer, so your projects are unknown: not zero, and not refused. The address keeps PRJ-014; no project, role or next step is shown.",
+     "task": "check access again; the demo workspace is not affected.",
+     "cta": "Check access again",
+     "next": "checking",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "Access service unavailable · project link PRJ-014 kept"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "The list above was true at 14:05 UTC and cannot be rechecked now, so the next-step links are disabled rather than shown as current.",
+     "task": "read which project was selected; check access again when online.",
+     "cta": "Check access again",
+     "next": "checking",
+     "kv": [
+      [
+       "Active project",
+       "PRJ-014 · Atlas Runway Plan"
+      ],
+      [
+       "Projects you can open",
+       "2 at 14:05 UTC · not rechecked"
+      ],
+      [
+       "Your workspace role",
+       "Owner (as returned)"
+      ],
+      [
+       "Access last checked",
+       "10 Dec 2026 14:05 UTC · offline since"
+      ]
+     ],
+     "rows": [
+      [
+       "PRJ-014",
+       "Atlas Runway Plan",
+       "Granted at 14:05 UTC · not rechecked",
+       "Unavailable while offline"
+      ],
+      [
+       "PRJ-011",
+       "SME Credit Pilot",
+       "Granted at 14:05 UTC · not rechecked",
+       "Unavailable while offline"
+      ]
+     ],
+     "ctxHere": "Organization Northwind Analytics (demo) · project PRJ-014 · offline · last checked 10 Dec 2026 14:05 UTC"
+    }
+   ],
+   "defs": [
+    [
+     "Active project",
+     "The single project ID in the address, shown only when the current access answer also contains it and the user and organization are unchanged since it was chosen",
+     "identifier · text · address + GET /api/workspace/access"
+    ],
+    [
+     "Projects you can open",
+     "Number of project IDs in the current access answer: PRJ-014 and PRJ-011 = 2",
+     "count · integer · access answer"
+    ],
+    [
+     "Your workspace role",
+     "The roles array exactly as returned. It does not specify a project role, a permission list or authority to change access",
+     "text · list · access answer"
+    ],
+    [
+     "Name",
+     "Project display name. The access answer returns IDs only; names need an approved display-name field. Until then the real page shows the ID alone",
+     "text · proposed owner-API field"
+    ],
+    [
+     "Access last checked",
+     "Time the last successful access answer arrived",
+     "date-time · UTC, minute precision · browser clock"
+    ],
+    [
+     "Grant removed",
+     "A project that was in the address but is absent from the current answer (selectionLost in the existing code)",
+     "status · text · access answer"
+    ],
+    [
+     "Your access",
+     "\"Granted\" when the project ID is in the current access answer, with the time of that answer",
+     "status + time · UTC, minute precision · access answer"
+    ],
+    [
+     "Checking",
+     "A request to the access check is in flight; no project, role or next step is shown",
+     "status · text · browser"
+    ],
+    [
+     "No projects",
+     "The access answer succeeded with an empty project list: none granted. Not a failure and not shown as a count of 0 results",
+     "status · text · access answer"
+    ],
+    [
+     "Service unavailable",
+     "Any failed answer other than 401 or 403, or no answer: projects are unknown, never shown as 0",
+     "status · text · GET /api/workspace/access"
+    ],
+    [
+     "Bad link",
+     "The address names no valid project ID or more than one",
+     "status · text · workspace-project-link.ts"
+    ],
+    [
+     "None selected / None granted",
+     "None selected: the session has granted projects but the address names no valid, still-granted one. None granted: the access answer has an empty project list. Neither is a count of zero results",
+     "status · text · address + access answer"
+    ],
+    [
+     "Not rechecked",
+     "Offline: values are from the last successful answer (14:05 UTC) and are shown with that time; next-step actions are unavailable until a new answer arrives",
+     "status + time · UTC · browser"
+    ],
+    [
+     "Projects you can open after removal",
+     "Grant removed: the 14:07 UTC answer returns PRJ-011 only, so 2 − 1 = 1",
+     "count · integer · access answer (△ proposed fixture)"
+    ]
+   ],
+   "reuse": [
+    [
+     "/workspace/access — WorkspaceAccessPanel: \"Project\" select, \"Active project … This link preserves your choice; every page checks your access again.\", h3 \"Next supported actions\", links \"Inspect project model versions\", \"Inspect authorized cash runs\"",
+     "All real messages, the picker, the next-action links, the \"Discard unsaved assumptions?\" dialog with \"Keep assumptions\" / \"Discard assumptions and switch\"",
+     "A project table with names and per-row actions beside the select; separate expired and offline states; checked-at time"
+    ],
+    [
+     "workspace-project-link.ts — \"A URL is a navigation hint, never an access grant\"",
+     "Link rules unchanged",
+     "None"
+    ],
+    [
+     "B3Workspace BoundContextBar",
+     "Context bar",
+     "Checked-at time in the bar"
+    ]
+   ],
+   "kbd": [
+    "Tab order: \"Check access again\" → status text → next-action links → Project picker → project table rows (each row action is a named button, e.g. \"Open models for PRJ-014\").",
+    "Choosing in the picker with focus on it returns focus to the picker after the check (existing behaviour).",
+    "The discard dialog is a native dialog: focus moves to \"Keep assumptions\", Tab is trapped inside, Escape equals \"Keep assumptions\", and focus returns to the picker.",
+    "When a grant is removed and projects remain, focus moves from \"Check access again\" to the picker; the status line announces the loss.",
+    "While checking, \"Check access again\" has aria-busy and the status line (role status) reads \"Checking workspace access…\". An unavailable or offline answer is a role alert; focus stays on \"Check access again\".",
+    "The table is a labelled scroll region reachable by Tab."
+   ],
+   "narrow": [
+    "390: summary tiles two per row; the project table scrolls inside the region \"Projects returned for this session\"; the picker is full width.",
+    "320: tiles one per row; identifiers break anywhere; dialog width is 11/12 of the screen as in the real page.",
+    "200% zoom: draft PR #1143 reports a local native 200% zoom check of the existing access page; the 10 Dec audit ran no 200% zoom sweep, so both the page and the added table still need that validation.",
+    "Row actions are 44 px tall."
+   ],
+   "note": "■ OBSERVED in source: every quoted message, the picker and the discard dialog exist at eace4cf7. ○ PROPOSED: project table, names, checked-at time. △ PROPOSED FIXTURE: all values (signed-in tenant paths were not exercised by the 10 Dec audit and need validation). Implementation child for display names, checked-at time and distinct causes: #95, with identity under #61.",
+   "actions": [
+    [
+     "Inspect authorized cash runs",
+     "run",
+     "PRJ-014 · MDL-0007 v1.3 · RUN-2291"
+    ],
+    [
+     "Access problems and next steps",
+     "states"
+    ],
+    [
+     "Organization entry",
+     "entry"
+    ]
+   ]
+  },
+  "models": {
+   "id": "G01-S07",
+   "route": "/workspace/models?project=PRJ-014",
+   "issues": "#95 #96 #82",
+   "kind": "Reuse + new state",
+   "h1": "Authorized models",
+   "lede": "The model versions stored in the project you chose. Pick a version to see its runs; the address keeps project and version, so reloading reopens the same thing after your access is checked again.",
+   "ctx": "PRJ-014 Atlas Runway Plan · session current · checked 10 Dec 2026 14:06 UTC",
+   "chip": "△ Proposed fixture",
+   "kv": [
+    [
+     "Project",
+     "PRJ-014 · Atlas Runway Plan"
+    ],
+    [
+     "Model versions in this project",
+     "2"
+    ],
+    [
+     "Latest version",
+     "MDL-0007 v1.3"
+    ]
+   ],
+   "cols": [
+    "Model version",
+    "Name",
+    "Status",
+    "Assumptions",
+    "Runs you can open"
+   ],
+   "tableLabel": "Model versions · PRJ-014",
+   "minW": "720px",
+   "rows": [
+    [
+     "MDL-0007 v1.3",
+     "Cash-flow runway",
+     "Current",
+     "ASM-0007 v4",
+     "2 (RUN-2291, RUN-2292)",
+     {
+      "act": "Open version",
+      "to": "run",
+      "ctx": "PRJ-014 · MDL-0007 v1.3 · RUN-2291"
+     }
+    ],
+    [
+     "MDL-0007 v1.2",
+     "Cash-flow runway",
+     "Superseded · kept for reproducibility",
+     "ASM-0007 v3",
+     "Unavailable: run list not loaded for superseded versions"
+    ]
+   ],
+   "states": [
+    {
+     "key": "ok",
+     "label": "Loaded",
+     "tone": "ok",
+     "title": "2 model versions in PRJ-014",
+     "text": "Read from the project’s model registry after your access was checked.",
+     "task": "open a version, switch project, or open the public runway calculator.",
+     "cta": "Open MDL-0007 v1.3",
+     "to": "run",
+     "ctx": "PRJ-014 · MDL-0007 v1.3 · RUN-2291"
+    },
+    {
+     "key": "denied",
+     "label": "Not permitted",
+     "tone": "bad",
+     "title": "This session is not permitted to read models in this project",
+     "text": "You are signed in and can open the project, but reading its models was refused. Nothing is shown.",
+     "task": "review your workspace access, or ask the project owner.",
+     "cta": "Review workspace access",
+     "to": "project",
+     "ctx": "PRJ-014 · session current",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "PRJ-014 Atlas Runway Plan · model registry: not permitted"
+    },
+    {
+     "key": "loading",
+     "label": "Loading",
+     "tone": "wait",
+     "title": "Checking workspace access…",
+     "text": "Access is checked first, then the registry is read. No version is shown until both answers arrive.",
+     "task": "wait or go back; a late answer for a project you left is ignored.",
+     "cta": "Demo: show the loaded list",
+     "next": "ok",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "PRJ-014 Atlas Runway Plan · checking access"
+    },
+    {
+     "key": "empty",
+     "label": "No versions",
+     "tone": "info",
+     "title": "This project has no model versions yet",
+     "text": "The registry answered and the list is empty. This is a real zero, not a failure.",
+     "task": "try the demo builder to see what a model looks like.",
+     "cta": "Open the demo workspace",
+     "to": "home",
+     "ctx": "PRJ-014 · demo workspace",
+     "noRows": true,
+     "kv": [
+      [
+       "Project",
+       "PRJ-014 · Atlas Runway Plan"
+      ],
+      [
+       "Model versions in this project",
+       "0"
+      ],
+      [
+       "Latest version",
+       "None yet"
+      ]
+     ]
+    },
+    {
+     "key": "notfound",
+     "label": "Not found",
+     "tone": "warn",
+     "title": "Not found in this project",
+     "text": "It may never have existed here, or this session no longer has it. The page does not say which, so that a missing grant cannot be used to confirm that something exists.",
+     "task": "choose a version from the list.",
+     "cta": "Show the list",
+     "next": "ok",
+     "ctxHere": "PRJ-014 Atlas Runway Plan · requested version not found"
+    },
+    {
+     "key": "badid",
+     "label": "Invalid link",
+     "tone": "bad",
+     "title": "That identifier is not valid",
+     "text": "Choose a project and version from the lists instead.",
+     "task": "pick from the list; nothing was opened.",
+     "cta": "Show the list",
+     "next": "ok"
+    },
+    {
+     "key": "unavailable",
+     "label": "Unavailable",
+     "tone": "bad",
+     "title": "The model registry is unavailable right now",
+     "text": "Nothing was changed; try again. Your project and version stay in the address.",
+     "task": "try again; the demo workspace is not affected.",
+     "cta": "Try again",
+     "next": "loading",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "PRJ-014 Atlas Runway Plan · model registry unavailable · project and version kept in the address"
+    },
+    {
+     "key": "malformed",
+     "label": "Unverifiable answer",
+     "tone": "bad",
+     "title": "The model registry answered with data this page cannot verify, so nothing is shown",
+     "text": "The answer did not match the expected shape. Showing part of it could mislead, so the list stays empty.",
+     "task": "try again or report the time of the failure.",
+     "cta": "Try again",
+     "next": "loading",
+     "noKv": true,
+     "noRows": true
+    },
+    {
+     "key": "expired",
+     "label": "Session expired",
+     "tone": "warn",
+     "title": "A current browser session is required",
+     "text": "Sign in through your organization and try again. The list was cleared.",
+     "task": "sign in and return to this exact address.",
+     "cta": "Sign in through your organization",
+     "to": "signin",
+     "ctx": "Signed out · return to /workspace/models?project=PRJ-014",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "Signed out · return address /workspace/models?project=PRJ-014 kept",
+     "identity": "GeFi workspace · signed out"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "The registry cannot be read. No cached version list is shown as current.",
+     "task": "retry when online; the address is kept.",
+     "cta": "Try again",
+     "next": "loading",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "PRJ-014 Atlas Runway Plan · offline · project and version kept in the address"
+    }
+   ],
+   "defs": [
+    [
+     "Model versions in this project",
+     "Number of rows returned by the project registry: v1.3 and v1.2 = 2",
+     "count · integer · project model registry (owner API)"
+    ],
+    [
+     "Latest version",
+     "The version the registry marks current",
+     "identifier · MDL id + version · registry"
+    ],
+    [
+     "Runs you can open",
+     "Count of runs the cash-run reader returns for that version; \"Unavailable\" when the list was not loaded, which is different from 0",
+     "count or text · cash-run reader"
+    ],
+    [
+     "Superseded",
+     "An older version kept so earlier results can be reproduced; it is never overwritten",
+     "status · text · registry"
+    ],
+    [
+     "Assumptions",
+     "Assumption set and version the model version was last run with",
+     "identifier · ASM id + version · registry"
+    ],
+    [
+     "Project",
+     "The project ID in the address, confirmed by the access check, with its display name",
+     "identifier + text · address + access answer"
+    ],
+    [
+     "Status (Current / Superseded)",
+     "Current: the version the registry marks latest. Superseded: an older version kept unchanged",
+     "category · text · registry"
+    ],
+    [
+     "Not permitted / Not found / Invalid link",
+     "Registry answers 403 / 404 / an identifier that fails the format check. Only 403 is an access decision",
+     "status · text · project-model-registry.ts FAILURE_MESSAGES"
+    ],
+    [
+     "No versions",
+     "The registry answered with an empty list: a real zero, different from unavailable (no answer) and from not permitted",
+     "status · text · registry"
+    ]
+   ],
+   "reuse": [
+    [
+     "/workspace/models — h1 \"Authorized models\", h2 \"Project\", \"Model versions · {projectId}\", \"Version {versionId}\", ProjectModelRegistry",
+     "URL-held project and version, abort of stale reads, all six FAILURE_MESSAGES quoted in the states, \"Try again\" only for unavailable and malformed, links \"Review workspace access\" and \"Browse the public model catalogue\"",
+     "A names/status table, a distinct empty state, an offline state, and a row action that opens the selected run"
+    ],
+    [
+     "B3Workspace ScrollableLedger",
+     "Ledger region",
+     "Used for the versions table"
+    ]
+   ],
+   "kbd": [
+    "Tab order: project control → \"Model versions · PRJ-014\" heading (focusable target) → table rows → row action buttons named with the version → recovery links.",
+    "After a project or version change, focus moves to the matching heading (existing: versionsHeading / versionHeading refs).",
+    "Problems render as role alert and receive focus (existing Problem component); \"Try again\" keeps focus on itself.",
+    "Back returns to project access with focus on the h1."
+   ],
+   "narrow": [
+    "390: the versions table scrolls inside \"Model versions · PRJ-014\"; summary tiles two per row.",
+    "320: tiles one per row; identifiers break (break-all) as in the real headings.",
+    "200% zoom: as 390.",
+    "Row actions 44 px tall; status chips wrap instead of widening the page (as fixed in PR #1111)."
+   ],
+   "note": "■ OBSERVED in source: headings and all failure messages at eace4cf7. ○ PROPOSED: table columns, empty and offline states. △ PROPOSED FIXTURE: both rows (v1.2 / ASM-0007 v3 are invented for the design; signed-in paths need validation). Registry design #97 is closed; the retained model/run read belongs to #82.",
+   "actions": [
+    [
+     "Back to project access",
+     "project",
+     "PRJ-014 · session current"
+    ],
+    [
+     "Open the public runway calculator",
+     "demo",
+     "Browser calculation · not saved"
+    ]
+   ]
+  },
+  "run": {
+   "id": "G01-S08",
+   "route": "/workspace/models?project=PRJ-014&version=MDL-0007-v1.3&run=RUN-2291 (run parameter proposed)",
+   "issues": "#95 #96 #82 #101",
+   "kind": "Reuse + new state",
+   "h1": "Cash-flow runway — RUN-2291 baseline",
+   "lede": "One named run of one model version in one project. The result is stated in words first, and where it came from travels with it.",
+   "ctx": "PRJ-014 · MDL-0007 v1.3 · ASM-0007 v4 · RUN-2291 baseline · dataset SNP-0031 Billing export (internal analysis) · project-private",
+   "chip": "△ Proposed fixture · authorized run",
+   "kv": [
+    [
+     "Runway",
+     "24+ months"
+    ],
+    [
+     "First month below zero",
+     "None inside Jan 2027 – Dec 2028"
+    ],
+    [
+     "Dec 2028 closing cash",
+     "+1,196,313 USD"
+    ],
+    [
+     "Downside RUN-2292",
+     "19 months · −1,446,713 USD"
+    ]
+   ],
+   "chart": {
+    "title": "Month-end cash in 2028: baseline and downside",
+    "unit": "USD",
+    "period": "Month",
+    "signed": true,
+    "decimals": 0,
+    "labels": [
+     "Jan 2028",
+     "Feb 2028",
+     "Mar 2028",
+     "Apr 2028",
+     "May 2028",
+     "Jun 2028",
+     "Jul 2028",
+     "Aug 2028",
+     "Sep 2028",
+     "Oct 2028",
+     "Nov 2028",
+     "Dec 2028"
+    ],
+    "series": [
+     {
+      "name": "RUN-2291 baseline 6%",
+      "values": [
+       2323394,
+       2144584,
+       1977807,
+       1824014,
+       1684212,
+       1559474,
+       1450937,
+       1359811,
+       1287380,
+       1235006,
+       1204139,
+       1196313
+      ]
+     },
+     {
+      "name": "RUN-2292 downside 2%",
+      "values": [
+       1778840,
+       1491254,
+       1202469,
+       912506,
+       621387,
+       329137,
+       35778,
+       -258662,
+       -554160,
+       -850686,
+       -1148214,
+       -1446713
+      ]
+     }
+    ],
+    "note": "The baseline stays above zero all year and ends at 1,196,313. The downside is last positive in Jul 2028 (35,778) and first negative in Aug 2028 (−258,662), giving 19 full months of runway."
+   },
+   "cols": [
+    "Run",
+    "Kind",
+    "Growth",
+    "Dec 2028 closing cash",
+    "Runway",
+    "First negative month",
+    "Kept where"
+   ],
+   "tableLabel": "Runs for MDL-0007 v1.3 and where each one lives",
+   "minW": "860px",
+   "rows": [
+    [
+     "RUN-2291 baseline",
+     "Authorized project run",
+     "6% / month",
+     "+1,196,313",
+     "24+",
+     "None",
+     "Project PRJ-014"
+    ],
+    [
+     "RUN-2292 downside",
+     "Authorized project run",
+     "2% / month",
+     "−1,446,713",
+     "19 months",
+     "Aug 2028 (−258,662)",
+     "Project PRJ-014"
+    ],
+    [
+     "LOCAL-RUN-88b1fd41 custom",
+     "Browser-local, not a project run",
+     "3% / month",
+     "−927,715",
+     "20 months",
+     "Sep 2028 (−179,205)",
+     "This browser tab only; lost on reload",
+     {
+      "act": "Show",
+      "to": "run",
+      "st": "local",
+      "ctx": "PRJ-014 · MDL-0007 v1.3 · RUN-2291"
+     }
+    ]
+   ],
+   "states": [
+    {
+     "key": "authoritative",
+     "label": "Authorized run",
+     "tone": "ok",
+     "title": "RUN-2291 read from project PRJ-014",
+     "text": "Read after your access was checked at 14:06 UTC. The run, model version, assumptions and dataset version are exactly those named in the context bar.",
+     "task": "compare with RUN-2292, open its evidence, or copy this address to return to the same run.",
+     "cta": "Go to workspace home",
+     "to": "home",
+     "ctx": "PRJ-014 · MDL-0007 v1.3 · RUN-2291",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "revoked",
+     "label": "Access removed",
+     "tone": "bad",
+     "title": "Access to this was refused",
+     "text": "Your grant for PRJ-014 was removed after you opened the run. The numbers were cleared from the page; nothing was exported or changed.",
+     "task": "check your project access; browser-local runs are unaffected.",
+     "cta": "Check project access",
+     "to": "project",
+     "ctx": "PRJ-014 · session current",
+     "toSt": "revoked",
+     "noKv": true,
+     "noChart": true,
+     "noRows": true,
+     "ctxHere": "PRJ-014 no longer granted · result cleared · nothing exported or changed",
+     "chip": "▲ Access removed"
+    },
+    {
+     "key": "local",
+     "label": "Browser-local run",
+     "tone": "info",
+     "title": "LOCAL-RUN-88b1fd41 is not a project run",
+     "text": "The 3% run was calculated in this tab. It is shown beside the project runs for comparison but is never listed as a project result, and its address cannot be reopened after reload.",
+     "task": "review it in this tab, or export it as a local file.",
+     "cta": "Show the authorized run",
+     "next": "authoritative",
+     "chip": "Calculated in this tab · not saved",
+     "ctxHere": "MDL-0007 v1.3 · ASM-0007 v4 · custom growth 3% · LOCAL-RUN-88b1fd41 · calculated in this tab · not a project run",
+     "kv": [
+      [
+       "Runway",
+       "20 months"
+      ],
+      [
+       "First month below zero",
+       "Sep 2028 (−179,205 USD)"
+      ],
+      [
+       "Dec 2028 closing cash",
+       "−927,715 USD"
+      ],
+      [
+       "Compared with RUN-2291 baseline",
+       "−2,124,028 USD"
+      ]
+     ],
+     "chart": {
+      "title": "Month-end cash in 2028, custom 3% growth (this tab only)",
+      "unit": "USD",
+      "period": "Month",
+      "signed": true,
+      "mark": 8,
+      "decimals": 0,
+      "labels": [
+       "Jan 2028",
+       "Feb 2028",
+       "Mar 2028",
+       "Apr 2028",
+       "May 2028",
+       "Jun 2028",
+       "Jul 2028",
+       "Aug 2028",
+       "Sep 2028",
+       "Oct 2028",
+       "Nov 2028",
+       "Dec 2028"
+      ],
+      "series": [
+       {
+        "name": "LOCAL-RUN-88b1fd41 custom 3%",
+        "values": [
+         1900334,
+         1635419,
+         1371661,
+         1109186,
+         848125,
+         588612,
+         330788,
+         74799,
+         -179205,
+         -431068,
+         -680627,
+         -927715
+        ]
+       }
+      ],
+      "note": "Last positive at the end of Aug 2028 (74,799), first negative at the end of Sep 2028 (−179,205): 20 full months of runway."
+     }
+    },
+    {
+     "key": "loading",
+     "label": "Loading",
+     "tone": "wait",
+     "title": "Loading RUN-2291…",
+     "text": "Your access to PRJ-014 is checked first, then the run is read. No figure is shown while either answer is pending, and a late answer for a run you have left is ignored.",
+     "task": "wait, or go back to the model versions.",
+     "cta": "Demo: show the loaded run",
+     "next": "authoritative",
+     "noKv": true,
+     "noChart": true,
+     "noRows": true,
+     "ctxHere": "PRJ-014 · MDL-0007 v1.3 · RUN-2291 · loading"
+    },
+    {
+     "key": "stale",
+     "label": "Newer version exists",
+     "tone": "warn",
+     "title": "This changed while loading",
+     "text": "The service reported a newer version than the one requested. RUN-2291 on MDL-0007 v1.3 is still shown and labelled as the version you asked for.",
+     "task": "keep reading this exact run, or load the latest version.",
+     "cta": "Back to model versions",
+     "to": "models",
+     "ctx": "PRJ-014 · session current"
+    },
+    {
+     "key": "missing",
+     "label": "Run not found",
+     "tone": "warn",
+     "title": "Not found in this project",
+     "text": "RUN-2291 may never have existed in PRJ-014, or this session no longer has it. No number is shown, and none is shown as zero.",
+     "task": "choose a run from the version’s list.",
+     "cta": "Back to model versions",
+     "to": "models",
+     "ctx": "PRJ-014 · session current",
+     "noKv": true,
+     "noChart": true,
+     "noRows": true,
+     "ctxHere": "PRJ-014 · MDL-0007 v1.3 · RUN-2291 requested · not found"
+    },
+    {
+     "key": "expired",
+     "label": "Session expired",
+     "tone": "warn",
+     "title": "Your session has ended",
+     "text": "The result was cleared. The address keeps project, version and run so you return to the same place after sign-in.",
+     "task": "sign in again.",
+     "cta": "Sign in through your organization",
+     "to": "signin",
+     "ctx": "Signed out · return to RUN-2291",
+     "noKv": true,
+     "noChart": true,
+     "noRows": true,
+     "ctxHere": "Signed out · return address keeps PRJ-014 · MDL-0007 v1.3 · RUN-2291",
+     "identity": "GeFi workspace · signed out",
+     "chip": "Signed out"
+    },
+    {
+     "key": "unavailable",
+     "label": "Unavailable",
+     "tone": "bad",
+     "title": "The run could not be read right now",
+     "text": "The service did not answer. RUN-2291 is neither missing nor refused: nothing is known, so no figure is shown and none is shown as zero. The address keeps project, version and run.",
+     "task": "try again; a browser-local run in this tab is unaffected.",
+     "cta": "Try again",
+     "next": "loading",
+     "noKv": true,
+     "noChart": true,
+     "noRows": true,
+     "ctxHere": "PRJ-014 · MDL-0007 v1.3 · RUN-2291 · run reader unavailable"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "The run was loaded at 14:06 UTC and is now marked \"not rechecked\". It stays readable in this tab; access-dependent actions are disabled until you are online.",
+     "task": "read the summary and the exact values table.",
+     "cta": "Show the authorized run",
+     "next": "authoritative",
+     "ctxHere": "PRJ-014 · MDL-0007 v1.3 · ASM-0007 v4 · RUN-2291 baseline · loaded 14:06 UTC · not rechecked (offline)"
+    }
+   ],
+   "defs": [
+    [
+     "Runway",
+     "Number of full months before month-end cash first goes below zero inside Jan 2027 – Dec 2028; \"24+\" when it never does",
+     "months · integer or \"24+\" · MDL-0007 v1.3"
+    ],
+    [
+     "Dec 2028 closing cash",
+     "Month-end cash of the last month of the horizon",
+     "USD · whole dollars, explicit + or − sign · run output"
+    ],
+    [
+     "Month-end cash",
+     "Previous month-end cash + revenue × 72% − operating costs; opening cash 5,400,000; revenue 180,000 growing at the run’s rate; costs 400,000 growing 1% a month",
+     "USD · monthly · ASM-0007 v4"
+    ],
+    [
+     "First negative month",
+     "First month whose month-end cash is below zero; RUN-2292: Aug 2028, −258,662 (recomputed from ASM-0007 v4 with 2% growth)",
+     "month + USD · run output"
+    ],
+    [
+     "Difference 3% − baseline",
+     "−927,715 − 1,196,313 = −2,124,028",
+     "USD · signed"
+    ],
+    [
+     "Difference 3% − downside",
+     "+518,997, computed from unrounded closing cash and then rounded; the two rounded closing figures differ by 518,998",
+     "USD · signed · rounding stated"
+    ],
+    [
+     "Kind",
+     "Authorized project run (stored in a project, read after an access check) or browser-local (calculated in this tab, never stored)",
+     "category · text"
+    ],
+    [
+     "Privacy scope",
+     "Who can read the run: project-private means members granted PRJ-014 only",
+     "category · text · project grant"
+    ],
+    [
+     "Dataset version",
+     "SNP-0031 Billing export, rights recorded: internal analysis. SNP-0029 Bank statement has unknown rights and is not used by this run",
+     "identifier · text · data module"
+    ],
+    [
+     "First month below zero",
+     "Same as First negative month; \"None inside Jan 2027 – Dec 2028\" when month-end cash never goes below zero (RUN-2291)",
+     "month · text · run output"
+    ],
+    [
+     "Downside RUN-2292",
+     "Runway and Dec 2028 closing cash of RUN-2292 (2% growth): 19 months, −1,446,713 USD",
+     "months + USD · run output"
+    ],
+    [
+     "Growth",
+     "Monthly revenue growth rate of the run: 6% (RUN-2291), 2% (RUN-2292), 3% (LOCAL-RUN-88b1fd41)",
+     "percent per month · run input"
+    ],
+    [
+     "Kept where",
+     "Where the run is stored: a project (kept, access-checked) or this browser tab only (lost on reload)",
+     "category · text"
+    ],
+    [
+     "Chart period",
+     "The 12 month-ends Jan – Dec 2028 for RUN-2291 and RUN-2292 on one shared scale; the last bars equal the Dec 2028 closing cash in the tiles and table",
+     "month · USD · run output"
+    ],
+    [
+     "Loading / Unavailable",
+     "Loading: answers pending, no figure shown. Unavailable: no answer, so nothing is known; never shown as zero or as not found",
+     "status · text · cash-run reader"
+    ]
+   ],
+   "reuse": [
+    [
+     "/workspace/models — h2 \"Version {versionId}\", RunwayRunPanel, capability activations",
+     "Version detail and the run panel",
+     "A run parameter in the address and a words-first summary; states for stale, removed access and offline"
+    ],
+    [
+     "/reviews/cash — h1 \"Authorized cash result review\"",
+     "The authorized cash-run reader reached from \"Inspect authorized cash runs\"",
+     "Named as the review entry for this run"
+    ],
+    [
+     "B4Analysis RunIdentityBar, RunwayResultCard",
+     "Identity bar and result card",
+     "Local run shown beside project runs with a different kind label"
+    ],
+    [
+     "service-recovery.ts (merged #1095) — \"This changed while loading\", \"Access to this was refused\"",
+     "Headings and wording",
+     "Bound to the run context"
+    ]
+   ],
+   "kbd": [
+    "Tab order: context bar → summary tiles (read as a list) → chart \"Exact values table\" toggle → runs table region → state action → onward actions.",
+    "The chart is described by its one-sentence reading; the toggle is a button with aria-expanded and the table it opens is keyboard scrollable.",
+    "When access is removed, focus moves to the alert heading and the cleared result is announced once.",
+    "Loading is announced by a polite status \"Loading RUN-2291\"; when the run arrives focus stays where it was and the status reads \"RUN-2291 loaded\". \"Try again\" keeps focus on itself and announces the outcome.",
+    "There is no drawer or dialog on this screen, so Escape does nothing.",
+    "Back returns to the versions list with focus on \"Model versions · PRJ-014\"."
+   ],
+   "narrow": [
+    "390: tiles two per row; chart full width; the runs table scrolls inside \"Runs for MDL-0007 v1.3\".",
+    "320: tiles one per row; the context bar wraps onto several lines, never truncating an identifier.",
+    "200% zoom: as 390; the exact values table scrolls inside its region.",
+    "Nothing below 12 px; sign and words carry meaning, not colour alone."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026 (demo): the 3% local run keeps 20 months / Sep 2028 / −927,715 into review and report. Chart values recomputed with node. ○ PROPOSED: run parameter and states. △ PROPOSED FIXTURE: authorized read of RUN-2291 (not exercised; signed-in tenant paths need validation). Original 21 Investor/profile: its decision asks for a path from a selected result to the evidence and for project identity to be verified on return; answered here by the evidence action that carries PRJ-014 · MDL-0007 v1.3 · RUN-2291 and by the access re-check before the run is shown. Implementation child for the retained run link: #82.",
+   "actions": [
+    [
+     "Back to model versions",
+     "models",
+     "PRJ-014 · session current"
+    ],
+    [
+     "Open Evidence & privacy",
+     "evidence",
+     "PRJ-014 · MDL-0007 v1.3 · RUN-2291",
+     "fromrun"
+    ],
+    [
+     "Workspace home",
+     "home",
+     "PRJ-014 · MDL-0007 v1.3 · RUN-2291"
+    ]
+   ]
+  },
+  "home": {
+   "id": "G01-S09",
+   "route": "/home",
+   "issues": "#95 #96 #1143",
+   "kind": "Reuse + new state",
+   "h1": "Home",
+   "lede": "Start with your next task: resume the run you made in this tab, or open a project your organization has granted you. Demo records and permitted projects are kept apart.",
+   "ctx": "PRJ-014 Atlas Runway Plan · demo workspace · LOCAL-RUN-88b1fd41 · MDL-0007 v1.3 · ASM-0007 v4",
+   "chip": "Demo fixture · session-only",
+   "cardsTitle": "Start here",
+   "cards": [
+    {
+     "title": "Resume analysis",
+     "tag": "In this browser tab",
+     "tone": "info",
+     "rows": [
+      [
+       "Project",
+       "PRJ-014 · Atlas Runway Plan · local sample"
+      ],
+      [
+       "Run",
+       "LOCAL-RUN-88b1fd41 · custom 3%"
+      ],
+      [
+       "Model version",
+       "MDL-0007 v1.3"
+      ],
+      [
+       "Assumptions",
+       "ASM-0007 v4"
+      ],
+      [
+       "Result",
+       "20 months runway · Sep 2028 shortfall · −927,715 USD"
+      ]
+     ],
+     "act": "Resume this run",
+     "to": "demo",
+     "ctx": "PRJ-014 · MDL-0007 v1.3 · ASM-0007 v4 · custom growth 3% · LOCAL-RUN-88b1fd41 · calculated in this tab"
+    },
+    {
+     "title": "Open a permitted project",
+     "tag": "Needs sign-in",
+     "tone": "wait",
+     "rows": [
+      [
+       "What it is",
+       "Real projects come from your organization’s grants"
+      ],
+      [
+       "Role wording",
+       "A demo perspective, such as “Model builder”, only changes page emphasis; it does not sign you in or grant access"
+      ]
+     ],
+     "act": "Check project access",
+     "to": "entry",
+     "ctx": "Signed out"
+    },
+    {
+     "title": "Attention and current access",
+     "tag": "Unavailable here",
+     "tone": "off",
+     "rows": [
+      [
+       "Failed runs, assigned reviews, expiring permissions",
+       "Not available here. These are not zero counts."
+      ]
+     ],
+     "off": "Shown after you open a permitted project."
+    }
+   ],
+   "states": [
+    {
+     "key": "returning",
+     "label": "Returning, local run",
+     "tone": "info",
+     "title": "Resume analysis",
+     "text": "A run made in this browser tab can be resumed. Kept in this browser tab only. It is lost on reload and is not a saved project result.",
+     "task": "resume the run, review it, or start again from the sample.",
+     "cta": "Resume this run",
+     "to": "demo",
+     "ctx": "PRJ-014 · MDL-0007 v1.3 · ASM-0007 v4 · custom growth 3% · LOCAL-RUN-88b1fd41 · calculated in this tab"
+    },
+    {
+     "key": "reloaded",
+     "label": "After reload",
+     "tone": "warn",
+     "title": "Your local run was cleared by the reload",
+     "text": "LOCAL-RUN-88b1fd41 existed only in the previous page load and cannot be resumed. Start again from the local sample.",
+     "task": "recalculate with the same inputs to get the same result.",
+     "cta": "Open the local sample",
+     "to": "demo",
+     "ctx": "Browser calculation · not saved",
+     "toSt": "reloaded",
+     "ctxHere": "PRJ-014 Atlas Runway Plan · demo workspace · MDL-0007 v1.3 · ASM-0007 v4 · no local run in this tab",
+     "cards": [
+      {
+       "title": "Start with the local sample",
+       "tag": "In this browser tab",
+       "tone": "info",
+       "rows": [
+        [
+         "What it is",
+         "The Atlas cash-flow runway model on demo assumptions"
+        ],
+        [
+         "Where it runs",
+         "In your browser; nothing is sent or saved"
+        ],
+        [
+         "Runs in this tab",
+         "None yet"
+        ]
+       ],
+       "act": "Open the local sample",
+       "to": "demo",
+       "ctx": "Browser calculation · not saved"
+      },
+      {
+       "title": "Open a permitted project",
+       "tag": "Needs sign-in",
+       "tone": "wait",
+       "rows": [
+        [
+         "What it is",
+         "Real projects come from your organization’s grants"
+        ],
+        [
+         "Role wording",
+         "A demo perspective, such as “Model builder”, only changes page emphasis; it does not sign you in or grant access"
+        ]
+       ],
+       "act": "Check project access",
+       "to": "entry",
+       "ctx": "Signed out"
+      },
+      {
+       "title": "Attention and current access",
+       "tag": "Unavailable here",
+       "tone": "off",
+       "rows": [
+        [
+         "Failed runs, assigned reviews, expiring permissions",
+         "Not available here. These are not zero counts."
+        ]
+       ],
+       "off": "Shown after you open a permitted project."
+      }
+     ]
+    },
+    {
+     "key": "first",
+     "label": "First use",
+     "tone": "info",
+     "title": "Start with the local sample",
+     "text": "No analysis has been run in this browser tab yet. The sample runs the Atlas cash-flow model on demo assumptions in your browser; nothing is sent or saved.",
+     "task": "open the local sample or check project access.",
+     "cta": "Open the local sample",
+     "to": "demo",
+     "ctx": "Browser calculation · not saved",
+     "ctxHere": "PRJ-014 Atlas Runway Plan · demo workspace · MDL-0007 v1.3 · ASM-0007 v4 · no local run in this tab",
+     "cards": [
+      {
+       "title": "Start with the local sample",
+       "tag": "In this browser tab",
+       "tone": "info",
+       "rows": [
+        [
+         "What it is",
+         "The Atlas cash-flow runway model on demo assumptions"
+        ],
+        [
+         "Where it runs",
+         "In your browser; nothing is sent or saved"
+        ],
+        [
+         "Runs in this tab",
+         "None yet"
+        ]
+       ],
+       "act": "Open the local sample",
+       "to": "demo",
+       "ctx": "Browser calculation · not saved"
+      },
+      {
+       "title": "Open a permitted project",
+       "tag": "Needs sign-in",
+       "tone": "wait",
+       "rows": [
+        [
+         "What it is",
+         "Real projects come from your organization’s grants"
+        ],
+        [
+         "Role wording",
+         "A demo perspective, such as “Model builder”, only changes page emphasis; it does not sign you in or grant access"
+        ]
+       ],
+       "act": "Check project access",
+       "to": "entry",
+       "ctx": "Signed out"
+      },
+      {
+       "title": "Attention and current access",
+       "tag": "Unavailable here",
+       "tone": "off",
+       "rows": [
+        [
+         "Failed runs, assigned reviews, expiring permissions",
+         "Not available here. These are not zero counts."
+        ]
+       ],
+       "off": "Shown after you open a permitted project."
+      }
+     ]
+    },
+    {
+     "key": "member",
+     "label": "Returning member",
+     "tone": "ok",
+     "title": "Continue in PRJ-014 — RUN-2291",
+     "text": "Your session is current and your last project is PRJ-014. Your access is checked again when you open the run. Local work in this tab is still listed below.",
+     "task": "switch project or open the demo sample.",
+     "cta": "Open RUN-2291",
+     "to": "run",
+     "ctx": "PRJ-014 · MDL-0007 v1.3 · RUN-2291",
+     "toSt": "authoritative",
+     "chip": "△ Session current",
+     "identity": "Northwind Analytics (demo) / Atlas Runway Plan",
+     "ctxHere": "Northwind Analytics (demo) · PRJ-014 Atlas Runway Plan · session current · last run RUN-2291",
+     "cards": [
+      {
+       "title": "Continue in PRJ-014",
+       "tag": "Authorized project",
+       "tone": "ok",
+       "rows": [
+        [
+         "Project",
+         "PRJ-014 · Atlas Runway Plan"
+        ],
+        [
+         "Run",
+         "RUN-2291 baseline · MDL-0007 v1.3 · ASM-0007 v4"
+        ],
+        [
+         "Result",
+         "24+ months runway · no month below zero · +1,196,313 USD in Dec 2028"
+        ],
+        [
+         "On open",
+         "Your access is checked again"
+        ]
+       ],
+       "act": "Open RUN-2291",
+       "to": "run",
+       "ctx": "PRJ-014 · MDL-0007 v1.3 · RUN-2291",
+       "st": "authoritative"
+      },
+      {
+       "title": "Resume analysis",
+       "tag": "In this browser tab",
+       "tone": "info",
+       "rows": [
+        [
+         "Run",
+         "LOCAL-RUN-88b1fd41 · custom 3%"
+        ],
+        [
+         "Result",
+         "20 months runway · Sep 2028 shortfall · −927,715 USD"
+        ]
+       ],
+       "act": "Resume this run",
+       "to": "demo",
+       "ctx": "PRJ-014 · MDL-0007 v1.3 · ASM-0007 v4 · custom growth 3% · LOCAL-RUN-88b1fd41 · calculated in this tab"
+      },
+      {
+       "title": "Attention and current access",
+       "tag": "Not loaded",
+       "tone": "off",
+       "rows": [
+        [
+         "Failed runs, assigned reviews, expiring permissions",
+         "Not loaded yet. These are not zero counts."
+        ]
+       ],
+       "off": "Not available yet: the attention service is not connected."
+      }
+     ]
+    },
+    {
+     "key": "expired",
+     "label": "Session expired",
+     "tone": "warn",
+     "title": "You are signed out — the demo still works",
+     "text": "Nothing from the earlier session is shown. Local demo work in this tab is kept; check project access to sign in again.",
+     "task": "resume local work or sign in again.",
+     "cta": "Check project access",
+     "to": "entry"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "Pages of the demo already loaded keep working and local runs stay in this tab. Project access cannot be checked.",
+     "task": "resume the local run.",
+     "cta": "Resume this run",
+     "to": "demo",
+     "ctx": "PRJ-014 · MDL-0007 v1.3 · ASM-0007 v4 · custom growth 3% · LOCAL-RUN-88b1fd41 · calculated in this tab"
+    }
+   ],
+   "defs": [
+    [
+     "Resume analysis",
+     "Shown when at least one run with origin \"local session\" exists in this tab; the most recent one is offered",
+     "rule · text · workspace-overview.tsx"
+    ],
+    [
+     "Result (resume card)",
+     "Runway, first negative month and Dec 2028 closing cash of the run named on the card; for LOCAL-RUN-88b1fd41: 20 months, Sep 2028, −927,715 USD",
+     "summary · text + USD · run output"
+    ],
+    [
+     "Unavailable here",
+     "A service view that has not been loaded; never displayed as 0",
+     "status · text"
+    ],
+    [
+     "Demo perspective",
+     "A fixed label per page that changes emphasis only; it is not a role, a sign-in or a permission",
+     "label · text · shell.tsx"
+    ],
+    [
+     "Session-only",
+     "Work kept in this browser tab’s memory; lost on reload and never sent",
+     "status · text · browser"
+    ],
+    [
+     "Returning member",
+     "A current session (HTTP 200) plus a remembered project link; the last authorized run is offered and re-checked on open",
+     "rule · text · access answer + address"
+    ]
+   ],
+   "reuse": [
+    [
+     "/home — h1 \"Home\", WorkspaceOverview: h2 \"Resume analysis\" / \"Start with the local sample\", h2 \"Open a permitted project\", h2 \"Attention and current access\", \"Available run snapshots\"",
+     "Task-first layout, resume rule, the \"unavailable service views, not zero counts\" sentence, \"Check project access\"",
+     "A result line on the resume card; a returning-member state; an explicit after-reload state; the corrected role sentence"
+    ],
+    [
+     "PR #1143 (open) — replaces \"the demo view selector above does not grant access\"",
+     "The replacement sentence quoted on the card",
+     "Nothing new; see G01-S15"
+    ],
+    [
+     "B3Workspace LocalDraftCard",
+     "Local-only wording",
+     "Applied to the resume card"
+    ]
+   ],
+   "kbd": [
+    "Tab order: skip link → header (logo, project context, search, notifications) → sidebar → breadcrumb → h1 → Start-here cards in order → run snapshots list.",
+    "Each card has one primary action; Enter activates it and focus moves to the destination h1.",
+    "The unavailable card has no button; its explanation is plain text in the reading order, not a disabled control.",
+    "A beforeunload warning appears only when local work exists (existing behaviour)."
+   ],
+   "narrow": [
+    "390: cards stack; the resume card comes first; the sidebar becomes the drawer of G01-S14; observed: /home fits 390 px with no horizontal page overflow.",
+    "320: card rows stack label over value; long run IDs wrap.",
+    "200% zoom: as 390.",
+    "Primary actions full width and 44 px tall."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026: /home fits 390 px; it calls a static role label a selector. ◆ OPEN DRAFT PR #1143 corrects the sentence. ○ PROPOSED: result line, after-reload state. △ PROPOSED FIXTURE: returning member. Prototype link: \"Resume this run\" opens G01-S02, the only screen on this board that shows LOCAL-RUN-88b1fd41 (same 20 months / Sep 2028 / −927,715). The real target is G02-S09 (G02 board, \"Atlas cash-flow & runway\", /models/builder?model=MDL-0007&source=demo&run=LOCAL-RUN-88b1fd41), the run result screen G02 owns; a cross-board link cannot be drawn in this engine.",
+   "actions": [
+    [
+     "Find a workspace page",
+     "search"
+    ],
+    [
+     "Open navigation on a phone",
+     "drawer"
+    ],
+    [
+     "Role wording",
+     "role"
+    ],
+    [
+     "Leave the demo for the public site",
+     "pub"
+    ]
+   ]
+  },
+  "search": {
+   "id": "G01-S10",
+   "route": "/home (header search “Find a workspace page”, every workspace route)",
+   "issues": "#95 #96 #100",
+   "kind": "Reuse + new state",
+   "h1": "Find a workspace page",
+   "lede": "Find a workspace page by its name or by an everyday word for it, such as provider, supplier, vendor or data owner. This search covers pages only, never private model or run records.",
+   "ctx": "Local page search · demo workspace · no private model or run records are searched",
+   "chip": "Works in this browser",
+   "search": "Find a workspace page",
+   "unit": "pages",
+   "cols": [
+    "Page",
+    "Section",
+    "Address",
+    "Shown in"
+   ],
+   "tableLabel": "Workspace pages",
+   "minW": "700px",
+   "rows": [
+    [
+     "Home",
+     "Workspace",
+     "/home",
+     "Sidebar and search",
+     {
+      "act": "Open",
+      "to": "home",
+      "alias": "start overview dashboard resume"
+     }
+    ],
+    [
+     "Projects",
+     "Workspace",
+     "/workspace/access",
+     "Sidebar and search",
+     {
+      "act": "Open",
+      "to": "entry",
+      "alias": "access sign in organization organisation membership grants login"
+     }
+    ],
+    [
+     "Datasets",
+     "Data",
+     "/data",
+     "Sidebar and search",
+     {
+      "alias": "data inputs snapshots files"
+     }
+    ],
+    [
+     "Connections",
+     "Data",
+     "/data/connections",
+     "Sidebar and search",
+     {
+      "act": "Open",
+      "to": "conn",
+      "alias": "connectors connector plug source link integration"
+     }
+    ],
+    [
+     "Provider proposals",
+     "Data",
+     "/data/provider-proposals",
+     "Search",
+     {
+      "alias": "provider supplier vendor data owner custodian proposal sharing"
+     }
+    ],
+    [
+     "Dataset rights",
+     "Data",
+     "/data/rights",
+     "Search",
+     {
+      "alias": "rights permission licence license permitted use consent provider data owner"
+     }
+    ],
+    [
+     "Connector recovery",
+     "Data",
+     "/data/connector-recovery",
+     "Search",
+     {
+      "alias": "connection reconnect credential expired provider supplier vendor"
+     }
+    ],
+    [
+     "Registry",
+     "Models",
+     "/models",
+     "Sidebar and search",
+     {
+      "alias": "models catalogue catalog list"
+     }
+    ],
+    [
+     "Authorized models",
+     "Models",
+     "/workspace/models",
+     "Search",
+     {
+      "act": "Open",
+      "to": "models",
+      "alias": "project models versions permitted"
+     }
+    ],
+    [
+     "Model Builder",
+     "Models",
+     "/models/builder",
+     "Sidebar and search",
+     {
+      "alias": "assumptions calculate runway cash-flow"
+     }
+    ],
+    [
+     "Scenario Studio",
+     "Models",
+     "/scenarios",
+     "Sidebar and search",
+     {
+      "alias": "scenarios compare downside baseline what-if"
+     }
+    ],
+    [
+     "Evaluation",
+     "Experiments",
+     "/evaluation",
+     "Sidebar and search",
+     {
+      "alias": "backtest test benchmark results"
+     }
+    ],
+    [
+     "Marketplace",
+     "Discover",
+     "/marketplace",
+     "Sidebar and search",
+     {
+      "alias": "catalogue discover browse"
+     }
+    ],
+    [
+     "Reviews",
+     "Governance",
+     "/reviews",
+     "Sidebar and search",
+     {
+      "alias": "review approve sign-off"
+     }
+    ],
+    [
+     "Authorized cash review",
+     "Governance",
+     "/reviews/cash",
+     "Search",
+     {
+      "alias": "cash runs review permitted"
+     }
+    ],
+    [
+     "Cases",
+     "Governance",
+     "/governance",
+     "Sidebar and search",
+     {
+      "alias": "governance issues compliance regulator"
+     }
+    ],
+    [
+     "Evidence & privacy",
+     "Governance",
+     "/evidence",
+     "Sidebar and search",
+     {
+      "act": "Open",
+      "to": "evidence",
+      "st": "menu",
+      "alias": "evidence privacy proof audit trail checked"
+     }
+    ],
+    [
+     "Portfolio (paper)",
+     "More",
+     "/portfolio",
+     "Sidebar and search",
+     {
+      "alias": "holdings paper investor rebalance"
+     }
+    ],
+    [
+     "Reports",
+     "More",
+     "/reports",
+     "Sidebar and search",
+     {
+      "alias": "report export print"
+     }
+    ],
+    [
+     "Collaboration",
+     "More",
+     "/collaboration",
+     "Sidebar and search",
+     {
+      "alias": "team people invite share comments"
+     }
+    ],
+    [
+     "Funding & bounties",
+     "More",
+     "/funding",
+     "Sidebar and search",
+     {
+      "alias": "funding bounty sponsor"
+     }
+    ],
+    [
+     "Learning & docs",
+     "More",
+     "/learn",
+     "Sidebar and search",
+     {
+      "alias": "help guide docs tutorial learn"
+     }
+    ],
+    [
+     "Administration",
+     "More",
+     "/admin",
+     "Sidebar and search",
+     {
+      "alias": "admin settings users"
+     }
+    ],
+    [
+     "Activity",
+     "More",
+     "/admin/activity",
+     "Search",
+     {
+      "alias": "audit log history activity"
+     }
+    ],
+    [
+     "Federation readiness · historical study",
+     "Advanced operations",
+     "/federations",
+     "Sidebar (Advanced operations) and search",
+     {
+      "alias": "federations advanced historical study"
+     }
+    ],
+    [
+     "Deployments",
+     "Advanced operations",
+     "/deployments",
+     "Sidebar and search",
+     {
+      "alias": "deploy release environment"
+     }
+    ],
+    [
+     "Job history",
+     "Advanced operations",
+     "/deployments/jobs",
+     "Search",
+     {
+      "alias": "jobs training queue runs history"
+     }
+    ],
+    [
+     "Monitoring",
+     "Advanced operations",
+     "/deployments#h-slo",
+     "Sidebar and search",
+     {
+      "alias": "monitor alerts logs health"
+     }
+    ]
+   ],
+   "states": [
+    {
+     "key": "matched",
+     "label": "Matches",
+     "tone": "ok",
+     "title": "3 pages found for \"provider\"",
+     "text": "Provider proposals is listed first because the word is in its name. Dataset rights and Connector recovery match by an everyday word and say so.",
+     "task": "open a page, or press Escape to clear the field and search again.",
+     "cta": "Clear search",
+     "next": "idle",
+     "ctxHere": "Search: “provider” · 3 pages found · pages only, never private records",
+     "rows": [
+      [
+       "Provider proposals",
+       "Data",
+       "/data/provider-proposals",
+       "Search",
+       {
+        "alias": "provider supplier vendor data owner custodian proposal sharing"
+       }
+      ],
+      [
+       "Dataset rights (matches: provider)",
+       "Data",
+       "/data/rights",
+       "Search",
+       {
+        "alias": "rights permission provider data owner"
+       }
+      ],
+      [
+       "Connector recovery (matches: provider)",
+       "Data",
+       "/data/connector-recovery",
+       "Search",
+       {
+        "alias": "connection reconnect provider supplier vendor"
+       }
+      ]
+     ]
+    },
+    {
+     "key": "nomatch",
+     "label": "No match",
+     "tone": "warn",
+     "title": "No matching pages. Try models, data or reviews.",
+     "text": "Nothing matched a page name, its address or an everyday word for it. This search never looks inside private records, so \"no match\" says nothing about your data.",
+     "task": "clear the field, or browse the sidebar.",
+     "cta": "Clear search",
+     "next": "idle",
+     "noRows": true,
+     "ctxHere": "Search: “zzz” · no matching pages · pages only, never private records"
+    },
+    {
+     "key": "idle",
+     "label": "Empty field",
+     "tone": "info",
+     "title": "Type to find a page",
+     "text": "Search finds workspace pages, not private model or run records.",
+     "task": "use the sidebar, or list every page.",
+     "cta": "List all pages",
+     "next": "all",
+     "noRows": true
+    },
+    {
+     "key": "all",
+     "label": "All pages",
+     "tone": "info",
+     "title": "28 workspace pages",
+     "text": "Every page you can reach from the workspace, with its section and address. Pages marked \"Search\" are not in the sidebar.",
+     "task": "type a word to narrow the list, or open a page.",
+     "cta": "Clear search",
+     "next": "idle",
+     "ctxHere": "All workspace pages · demo workspace"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "ok",
+     "title": "Page search works offline",
+     "text": "The list of pages is part of the page itself. Opening a page that is not yet loaded needs a connection.",
+     "task": "search and open pages already loaded.",
+     "cta": "Open workspace home",
+     "to": "home"
+    }
+   ],
+   "defs": [
+    [
+     "Match rule",
+     "Every word typed must appear, ignoring case, in the page label, its address or its synonym list (at eace4cf7: label and address only)",
+     "rule · text · lib/m8/navigation.ts searchDestinations"
+    ],
+    [
+     "Prototype filter",
+     "This board’s filter matches the typed phrase as one piece of text; the product rule above matches word by word",
+     "note · text · design board"
+    ],
+    [
+     "Pages found",
+     "Count of rows that satisfy the match rule; announced as \"N pages found\"",
+     "count · integer · role status"
+    ],
+    [
+     "Synonym list",
+     "Fixed words kept beside each destination; provider, supplier, vendor and data owner all belong to /data/provider-proposals",
+     "list · text · proposed field on NAV items"
+    ],
+    [
+     "Synonym results (acceptance)",
+     "provider → Provider proposals, Dataset rights, Connector recovery (3 pages found); supplier → Provider proposals, Connector recovery (2); vendor → Provider proposals, Connector recovery (2); data owner → Provider proposals, Dataset rights (2); zzz → \"No matching pages. Try models, data or reviews.\" Before the repair (observed 10 Dec 2026) the first four returned no match",
+     "test · text · this table’s synonym lists"
+    ],
+    [
+     "Pages listed",
+     "21 sidebar destinations + 7 nested pages added = 28",
+     "count · integer · this table"
+    ],
+    [
+     "Shown in",
+     "\"Sidebar and search\": a sidebar destination at eace4cf7. \"Search\": a real page at eace4cf7 that is not a sidebar destination, so it cannot be found today; this design adds it to search only",
+     "category · text · NAV + proposed search list"
+    ],
+    [
+     "Section",
+     "The navigation group the page belongs to (8 groups, as in the sidebar)",
+     "category · text · lib/m8/navigation.ts"
+    ],
+    [
+     "(matches: word)",
+     "Shown after a page name when it matched by a synonym, not by its name or address; part of the link’s accessible name",
+     "text · search result"
+    ],
+    [
+     "Repaired targets",
+     "Connections: sidebar target changes from /data#reg to /data/connections (G01-S12). Evidence & privacy: the direct address /evidence must open the page (G01-S11). Neither repair changes the label",
+     "design record · text"
+    ]
+   ],
+   "reuse": [
+    [
+     "shell.tsx — search input \"Find a workspace page\", results section \"Page search results\", status \"{n} pages found\" / \"No matching pages. Try models, data or reviews.\", help \"Local page search · demo workspace\"",
+     "Field, clear button, Escape-to-clear, blur-to-close, role status count, all copy",
+     "Synonym field, 7 nested pages, \"matches: word\" hint on synonym hits"
+    ],
+    [
+     "lib/m8/navigation.ts — NAV (21 destinations) and searchDestinations",
+     "Word-by-word AND rule",
+     "Rule extended to the synonym list; Connections href /data#reg → /data/connections; \"Federations\" labelled \"Federation readiness · historical study\""
+    ],
+    [
+     "/data — \"Inspect provider proposal fixture\" link to /data/provider-proposals, h1 \"Provider proposal review fixture\"",
+     "The destination page",
+     "Reachability from search (G03 designs the page itself)"
+    ]
+   ],
+   "kbd": [
+    "Tab reaches the search field after the project context link; typing opens the results panel below it.",
+    "Results are a list of links: Tab moves through them in order; Enter opens one and clears the field.",
+    "Escape with text in the field clears it and returns focus to the field (existing); a second Escape does nothing.",
+    "The count is announced by role status after each change; the \"matches: provider\" hint is part of the link’s accessible name.",
+    "Moving focus out of the search area closes the panel (existing blur rule)."
+   ],
+   "narrow": [
+    "390: the field takes the full header row under the logo; the results panel is full width and scrolls inside itself.",
+    "320: result rows show the label on one line and the address below; each row is 44 px tall.",
+    "200% zoom: as 390; the panel never covers the field.",
+    "This board’s table scrolls sideways inside \"Workspace pages\"."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026: searching \"provider\" returned \"No matching pages. Try models, data or reviews.\" although /data/provider-proposals exists; supplier, vendor and data owner were not typed in the audit and fail by the same source rule. ■ SOURCE: searchDestinations matches label + href only. ○ PROPOSED: synonyms, 7 nested pages (\"Search\" in the Shown in column), the Connections target /data/connections (route proposed; G01-S12) and the repaired /evidence direct open (G01-S11); the sidebar entry \"Federations\" is relabelled \"Federation readiness · historical study\" per the owner direction (decision recorded in meta). The 1440 frame shows the \"provider\" result; type in the field above to test the others. Provider proposals itself is designed on G03 (#100) and has no screen on this board, so its row has no Open action; search synonyms are an implementation child of #95.",
+   "actions": [
+    [
+     "Workspace home",
+     "home"
+    ],
+    [
+     "Open navigation on a phone",
+     "drawer",
+     "PRJ-014 Atlas Runway Plan · demo workspace · 390 px wide",
+     "open"
+    ]
+   ]
+  },
+  "evidence": {
+   "id": "G01-S11",
+   "route": "/evidence",
+   "issues": "#101 #95 #1095",
+   "kind": "Reuse + new state",
+   "identity": "Northwind Analytics (demo) / SME Credit Pilot",
+   "h1": "Scoped evidence inspection",
+   "lede": "Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.",
+   "ctx": "SME Credit Pilot · PRJ-011 · Governance › Evidence & privacy · labelled local demo",
+   "chip": "Demo fixture",
+   "cols": [
+    "Evidence page",
+    "Address",
+    "What it shows",
+    "Opened from"
+   ],
+   "tableLabel": "Evidence pages",
+   "minW": "820px",
+   "rows": [
+    [
+     "Proof capability",
+     "/evidence/proof-profile",
+     "The recorded proof capability and what it covers",
+     "“Open recorded proof capability” on this page"
+    ],
+    [
+     "Experiment evidence inspection",
+     "/evidence/experiment",
+     "Experiment receipts for a named evaluation",
+     "“Inspect experiment evidence” on this page"
+    ],
+    [
+     "Paper execution evidence",
+     "/evidence/execution",
+     "Parent order, fills, open remainder, time horizon and frozen policy in one retained record",
+     "“Inspect retained paper execution quantities” on Experiment evidence"
+    ],
+    [
+     "Selected operation evidence",
+     "/evidence/operation",
+     "Evidence for the selected example, without an inferred financial result",
+     "Its address or a shared link"
+    ]
+   ],
+   "states": [
+    {
+     "key": "repaired",
+     "label": "Opened from a link",
+     "tone": "ok",
+     "title": "Evidence & privacy",
+     "text": "You opened this page from its address or a shared link. It is the same page the sidebar opens: Evidence & privacy is marked as the current page.",
+     "task": "open an evidence page, or choose another page from the navigation.",
+     "cta": "Back to Home",
+     "to": "home",
+     "ctxHere": "SME Credit Pilot · PRJ-011 · opened from /evidence · labelled local demo"
+    },
+    {
+     "key": "missing",
+     "label": "Not found",
+     "tone": "warn",
+     "title": "Workspace page not found",
+     "text": "No workspace page exists at this address (/evidence/unknown). This is not an access decision: nothing was refused, saved or changed.",
+     "task": "return to Home, browse the model registry or check current project access.",
+     "cta": "Return to Home",
+     "to": "home",
+     "noRows": true,
+     "ctxHere": "No page at /evidence/unknown · workspace navigation still available"
+    },
+    {
+     "key": "reload",
+     "label": "After reload",
+     "tone": "ok",
+     "title": "Evidence & privacy",
+     "text": "The page reloaded at the same address. Anything you selected that is held in the address, such as ?dataset=, is kept; nothing else from before the reload is shown.",
+     "task": "continue where you were.",
+     "cta": "Back to Home",
+     "to": "home",
+     "ctxHere": "SME Credit Pilot · PRJ-011 · reloaded /evidence · labelled local demo"
+    },
+    {
+     "key": "menu",
+     "label": "From the menu",
+     "tone": "ok",
+     "title": "Evidence & privacy",
+     "text": "Opened from \"Evidence & privacy\" in the workspace navigation. The page changed without reloading, so work kept in this tab is still there.",
+     "task": "go back to the page you came from.",
+     "cta": "Back to Home",
+     "to": "home",
+     "ctxHere": "SME Credit Pilot · PRJ-011 · opened from the workspace navigation · labelled local demo"
+    },
+    {
+     "key": "fromrun",
+     "label": "From a selected run",
+     "tone": "ok",
+     "title": "Evidence & privacy for RUN-2291",
+     "text": "You arrived from run RUN-2291. The context bar keeps that run, its model version and its project, so you can return to exactly the same result.",
+     "task": "go back to the run you came from.",
+     "cta": "Back to the selected run",
+     "to": "run",
+     "ctx": "PRJ-014 · MDL-0007 v1.3 · RUN-2291",
+     "toSt": "authoritative",
+     "identity": "Northwind Analytics (demo) / Atlas Runway Plan",
+     "chip": "△ Proposed fixture",
+     "ctxHere": "PRJ-014 · MDL-0007 v1.3 · ASM-0007 v4 · RUN-2291 baseline · opened from the selected run"
+    },
+    {
+     "key": "loading",
+     "label": "Loading",
+     "tone": "wait",
+     "title": "Loading Evidence & privacy…",
+     "text": "The workspace header and navigation stay in place while the page content loads. Nothing from an earlier visit is shown as current.",
+     "task": "wait, or choose another page from the navigation.",
+     "cta": "Demo: show the loaded page",
+     "next": "repaired",
+     "noRows": true
+    },
+    {
+     "key": "failed",
+     "label": "Did not load",
+     "tone": "bad",
+     "title": "This page did not load",
+     "text": "This is not a missing page and not an access decision. Retry loads the page again without leaving it; navigation and work held in this tab stay available.",
+     "task": "retry, or choose another page from the navigation.",
+     "cta": "Retry",
+     "next": "loading",
+     "noRows": true
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "This page needs a connection. Nothing from an earlier visit is shown as current.",
+     "task": "read pages already loaded; retry when you are back online.",
+     "cta": "Retry",
+     "next": "loading",
+     "noRows": true
+    }
+   ],
+   "defs": [
+    [
+     "Direct open",
+     "A full document request for the address with no earlier page in the tab (typed address, bookmark, shared link). Required: status 200, h1 \"Scoped evidence inspection\", sidebar item marked current; focus at the top, first Tab is the skip link. Observed 10 Dec 2026: 404",
+     "test case · HTTP status + h1 · state G01-S11.repaired"
+    ],
+    [
+     "Reload",
+     "A full document request for the address made from the page itself. Required: status 200, same page, ?dataset= kept. Not separately verified by the audit",
+     "test case · HTTP status + h1 · state G01-S11.reload"
+    ],
+    [
+     "In-app navigation",
+     "Sidebar \"Evidence & privacy\" activated from /home: page changes without a full document request; local demo work kept; focus moves to main and the title is announced. Link present; opening not separately verified by the audit",
+     "test case · h1 + focus · state G01-S11.menu"
+    ],
+    [
+     "Scoped recovery",
+     "Arriving from a selected run: the context bar keeps project, model version and run, and \"Back to the selected run\" returns to the same run after a new access check",
+     "test case · context bar + return · state G01-S11.fromrun"
+    ],
+    [
+     "Sub-pages",
+     "/evidence/proof-profile, /evidence/experiment and /evidence/execution must pass direct, reload and in-app cases; /evidence/operation has no inbound link in source, so direct and reload only",
+     "test scope · text · (workspace)/evidence/**"
+    ],
+    [
+     "Status 200",
+     "The server answered that the page exists; 404 means it answered \"not found\"",
+     "HTTP status · integer · server"
+    ],
+    [
+     "Marked current",
+     "The sidebar link carries aria-current=\"page\" and the visible selected style",
+     "attribute · text · shell.tsx"
+    ],
+    [
+     "Opened from",
+     "Where each evidence page is linked from in source; \"Its address or a shared link\" when no other page links to it",
+     "text · source links"
+    ]
+   ],
+   "reuse": [
+    [
+     "/evidence — (workspace)/evidence/page.tsx, title \"Evidence & privacy — GeFi\", h1 \"Scoped evidence inspection\", buttons \"Open recorded proof capability\", \"Inspect experiment evidence\"",
+     "The whole page as built, including its closed reference example (not repeated here)",
+     "A routing fix so the direct address and reload return the page; a scoped return to a selected run"
+    ],
+    [
+     "Sub-pages: h1 \"Proof capability\", \"Experiment evidence inspection\", \"Paper execution evidence\", \"Selected operation evidence\"",
+     "Headings and lede sentences quoted in the table",
+     "Nothing; listed so the routing check covers them"
+    ],
+    [
+     "(workspace)/not-found.tsx + MissingWorkspaceObject — \"Workspace page not found\", \"Return to Home\", \"Browse the model registry\", \"Check current project access\"",
+     "Not-found page inside the shell, focus on the heading",
+     "Used only for addresses that truly do not exist"
+    ],
+    [
+     "(workspace)/error.tsx (merged #1095) — \"This page did not load\", \"You are offline\"",
+     "Retry in place, attempt count in a polite status",
+     "Named as the failure state for /evidence"
+    ],
+    [
+     "B2Trust / B5Data evidence boards",
+     "Evidence content design",
+     "Not redrawn here"
+    ]
+   ],
+   "kbd": [
+    "Direct open and reload: focus starts at the top; the first Tab stop is \"Skip to workspace content\", which moves focus into main.",
+    "In-app navigation: focus moves to main content and the new page title is announced; the sidebar link shows aria-current=\"page\".",
+    "Not-found and did-not-load states move focus to their h1 (tabIndex −1) so the explanation is read first.",
+    "While the page content loads, the shell stays interactive and a polite status reads \"Loading Evidence & privacy\"; focus is not moved until the content arrives.",
+    "Retry keeps focus on the heading after each failed attempt and updates a polite status with the attempt count.",
+    "Arriving from a run: \"Back to the selected run\" is the first control after the h1; activating it moves focus to the run’s h1."
+   ],
+   "narrow": [
+    "390: the evidence pages table scrolls inside \"Evidence pages\"; the sidebar is the drawer of G01-S14 with \"Evidence & privacy\" marked current.",
+    "320: recovery links stack full width, 44 px tall.",
+    "200% zoom: as 390.",
+    "The real page’s own tables already sit in focusable scroll regions."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026: direct browser open of /evidence returned 404 despite the sidebar link and an existing Next page (the defect this screen repairs; shown in no held frame). Reload and in-app navigation were not verified separately; the audit asks for external open, reload, menu navigation and scoped recovery to be tested independently, so each is its own state (repaired = direct open, reload, menu, fromrun) and its own row in Exact definitions. ■ SOURCE: h1, lede and sub-page headings are the real pages’; /evidence/operation has no inbound link in source. The page’s closed \"Original static M8 reference example\" (capability matrix, evidence record) is reused unchanged and not drawn on this board. Implementation child for the routing fix: #101 with #95; cause of the 404 still to be found. ◆ MERGED #1095: error boundary and loading states. △ PROPOSED FIXTURE: arrival from RUN-2291.",
+   "actions": [
+    [
+     "Workspace home",
+     "home"
+    ],
+    [
+     "Find a workspace page",
+     "search"
+    ]
+   ]
+  },
+  "conn": {
+   "id": "G01-S12",
+   "route": "/data/connections (proposed; replaces sidebar target /data#reg)",
+   "issues": "#95 #96 #100",
+   "kind": "New screen",
+   "h1": "Connections",
+   "lede": "Every data connection in this workspace, its health and what you can do next. Datasets provided as file snapshots need no connection.",
+   "ctx": "Northwind Analytics (demo) · demo records · live connection status not connected",
+   "chip": "Demo fixture · illustrative",
+   "kv": [
+    [
+     "Connections listed",
+     "4"
+    ],
+    [
+     "Healthy",
+     "2"
+    ],
+    [
+     "Need attention",
+     "2"
+    ],
+    [
+     "Live status",
+     "Unavailable (not connected)"
+    ]
+   ],
+   "cols": [
+    "Connection",
+    "Where it runs",
+    "Used by dataset",
+    "Health",
+    "Last successful check",
+    "Next step"
+   ],
+   "tableLabel": "Connections",
+   "minW": "860px",
+   "rows": [
+    [
+     "CN-04",
+     "Local, in the data owner’s environment",
+     "SME repayment ledger DS-0102 v3",
+     "Healthy",
+     "30 Nov 2026 22:10 CET",
+     "None needed"
+    ],
+    [
+     "CN-07",
+     "Hosted",
+     "Fjord SME loan book DS-0108 v5",
+     "Credential expired · last data 52 hours old",
+     "Not recorded",
+     "Ask the custodian to re-authorise; see the recovery walkthrough at /data/connector-recovery",
+     {
+      "act": "Details",
+      "to": "conn",
+      "st": "expired"
+     }
+    ],
+    [
+     "ID not recorded",
+     "Local, in the data owner’s environment",
+     "Lakeside co-op loans DS-0111 v2",
+     "Healthy",
+     "Not recorded",
+     "None needed"
+    ],
+    [
+     "CN-11",
+     "Not recorded",
+     "Meridian SME ledger DS-0115 v1",
+     "Offline since 30 Nov 2026",
+     "30 Nov 2026 09:12 (time zone not recorded)",
+     "Runs using DS-0115 are paused; contact the custodian",
+     {
+      "act": "Details",
+      "to": "conn",
+      "st": "unreachable"
+     }
+    ]
+   ],
+   "tables": [
+    {
+     "title": "Datasets in Atlas Runway Plan (PRJ-014) and their connection",
+     "cols": [
+      "Dataset version",
+      "Rights recorded",
+      "Connection",
+      "Meaning"
+     ],
+     "rows": [
+      [
+       "SNP-0031 Billing export",
+       "Internal analysis",
+       "None: file snapshot",
+       "No connection is needed; \"none\" is not a fault"
+      ],
+      [
+       "SNP-0029 Bank statement",
+       "Unknown",
+       "None: file snapshot",
+       "Cannot be selected for a run until rights are recorded (see Dataset rights)"
+      ]
+     ]
+    }
+   ],
+   "states": [
+    {
+     "key": "list",
+     "label": "Connections listed",
+     "tone": "info",
+     "title": "4 connections · 2 healthy · 2 need attention",
+     "text": "Demo records. Live connection status is not connected yet, so the health shown here is not a current reading.",
+     "task": "open the connector recovery walkthrough, or go to Datasets.",
+     "cta": "CN-07 details",
+     "next": "expired"
+    },
+    {
+     "key": "unavailable",
+     "label": "Service unavailable",
+     "tone": "bad",
+     "title": "The connection list is unavailable",
+     "text": "The service did not answer. This is different from \"no connections\": the count is unknown, so none is shown.",
+     "task": "retry; Datasets and Dataset rights still open.",
+     "cta": "Retry",
+     "next": "loading",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "Northwind Analytics (demo) · connection list unavailable · count unknown"
+    },
+    {
+     "key": "loading",
+     "label": "Loading",
+     "tone": "wait",
+     "title": "Loading connections…",
+     "text": "Connection health is being read. No count and no health is shown until the answer arrives; the dataset table below does not depend on it.",
+     "task": "wait, or open Datasets from the navigation.",
+     "cta": "Demo: show the list",
+     "next": "list",
+     "noKv": true,
+     "noRows": true
+    },
+    {
+     "key": "empty",
+     "label": "No connections",
+     "tone": "info",
+     "title": "No connections yet",
+     "text": "This workspace has no connection. Datasets that are file snapshots do not need one.",
+     "task": "register a dataset from the Datasets page; registration there is an example and saves nothing.",
+     "cta": "Show the list",
+     "next": "list",
+     "noRows": true,
+     "kv": [
+      [
+       "Connections listed",
+       "0"
+      ],
+      [
+       "Healthy",
+       "0"
+      ],
+      [
+       "Need attention",
+       "0"
+      ],
+      [
+       "Live status",
+       "Unavailable (not connected)"
+      ]
+     ]
+    },
+    {
+     "key": "expired",
+     "label": "Credential expired",
+     "tone": "warn",
+     "title": "CN-07 credential expired",
+     "text": "Ask the custodian to re-authorise. Nothing is shown from cache. Runs that need DS-0108 wait; other datasets are unaffected.",
+     "task": "follow the recovery walkthrough at /data/connector-recovery.",
+     "ctxHere": "Northwind Analytics (demo) · CN-07 · Fjord SME loan book DS-0108 v5",
+     "rows": [
+      [
+       "CN-07",
+       "Hosted",
+       "Fjord SME loan book DS-0108 v5",
+       "Credential expired · last data 52 hours old",
+       "Not recorded",
+       "Ask the custodian to re-authorise; see the recovery walkthrough at /data/connector-recovery"
+      ]
+     ],
+     "cta": "Show the list",
+     "next": "list"
+    },
+    {
+     "key": "unreachable",
+     "label": "Connection offline",
+     "tone": "bad",
+     "title": "CN-11 (Meridian) unreachable",
+     "text": "Last success 30 Nov, 09:12. Runs using DS-0115 are paused. It stays in the list with its last known time.",
+     "task": "use other datasets; nothing was deleted.",
+     "cta": "Show the list",
+     "next": "list",
+     "ctxHere": "Northwind Analytics (demo) · CN-11 · Meridian SME ledger DS-0115 v1",
+     "rows": [
+      [
+       "CN-11",
+       "Not recorded",
+       "Meridian SME ledger DS-0115 v1",
+       "Offline since 30 Nov 2026",
+       "30 Nov 2026 09:12 (time zone not recorded)",
+       "Runs using DS-0115 are paused; contact the custodian"
+      ]
+     ]
+    },
+    {
+     "key": "denied",
+     "label": "Not permitted",
+     "tone": "bad",
+     "title": "You cannot see connections in this project",
+     "text": "Connection details in this project are limited to its data custodians. Dataset names and rights stay visible on the Datasets page.",
+     "task": "see dataset names and rights on Datasets; ask the data owner (Priya Nair) for connection access.",
+     "cta": "Check project access",
+     "to": "project",
+     "ctx": "PRJ-014 · session current",
+     "toSt": "ready",
+     "chip": "△ Proposed fixture",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "Northwind Analytics (demo) · PRJ-014 · connections not permitted for this session"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "Connection health cannot be read. The last list is not shown as current.",
+     "task": "retry when online; the dataset table below needs no connection health.",
+     "cta": "Retry",
+     "next": "loading",
+     "noKv": true,
+     "noRows": true,
+     "ctxHere": "Northwind Analytics (demo) · offline · last list not shown as current"
+    }
+   ],
+   "defs": [
+    [
+     "Connections listed",
+     "Number of connection records in the list: CN-04, CN-07, the unnumbered Lakeside connection and CN-11 = 4",
+     "count · integer · connections read (proposed contract; demo records today)"
+    ],
+    [
+     "Healthy",
+     "Connections the record marks healthy: CN-04 and the Lakeside connection = 2",
+     "count · integer"
+    ],
+    [
+     "Need attention",
+     "Connections that are stale, expired or offline: CN-07 and CN-11 = 2; Healthy + Need attention = 2 + 2 = 4",
+     "count · integer"
+    ],
+    [
+     "Stale",
+     "The newest data received is older than the dataset’s expected update interval; the example states 52 hours",
+     "status + hours · integer"
+    ],
+    [
+     "Last successful check",
+     "Time of the latest check that succeeded, in the time zone stated by the source record",
+     "date-time · as recorded"
+    ],
+    [
+     "Live status",
+     "Whether health comes from a running service. \"Unavailable (not connected)\" today: the values are illustrative",
+     "status · text"
+    ],
+    [
+     "None: file snapshot",
+     "The dataset version was provided as a file; no connection exists or is needed. Not a zero count and not a fault",
+     "status · text · data module"
+    ],
+    [
+     "Where it runs",
+     "Local: the connector runs in the data owner’s environment. Hosted: it runs on GeFi’s side. \"Not recorded\" when the record does not say",
+     "category · text · connection record"
+    ],
+    [
+     "Used by dataset",
+     "Dataset name, ID and version that reads through the connection",
+     "identifier · text · data module"
+    ],
+    [
+     "Offline",
+     "The latest check failed; the row keeps the time of the last successful check",
+     "status + date-time · connection record"
+    ],
+    [
+     "Rights recorded",
+     "Permitted use recorded for the dataset version: \"Internal analysis\" for SNP-0031; \"Unknown\" for SNP-0029 means none is recorded",
+     "category · text · /data/rights"
+    ],
+    [
+     "Unavailable vs none",
+     "Unavailable: the service did not answer, the count is unknown and no number is shown. No connections: the service answered with an empty list (0)",
+     "status · text"
+    ]
+   ],
+   "reuse": [
+    [
+     "/data — h1 \"Dataset inputs\"; inside the closed \"Original static M8 reference example\" disclosure: h2 \"Data\", disabled \"Connections 2\", table \"Datasets\" with a Connection column, section id=\"reg\" \"Register a dataset · step 1 of 4: where does the data stay?\", data states \"Connection offline — CN-11 (Meridian) unreachable\", \"Credential expired — CN-07 token expired\"",
+     "The connection records, health wording and the two failure tiles, lifted out of the closed disclosure",
+     "A page of its own with a visible list, a real h1 and per-row next step; the sidebar \"Connections\" target changes from /data#reg to this page"
+    ],
+    [
+     "/data/connector-recovery — h1 \"Connector recovery fixture\"",
+     "The recovery walkthrough, linked from CN-07",
+     "Nothing: linked, not redrawn (G03 owns it)"
+    ],
+    [
+     "/data/rights — h1 \"Dataset rights preview\"",
+     "Where unknown rights are resolved",
+     "Linked from the SNP-0029 row"
+    ],
+    [
+     "B5Data ScrollableLedger, RecoveryPanel",
+     "Ledger and recovery layouts",
+     "Applied to connections"
+    ]
+   ],
+   "kbd": [
+    "Sidebar \"Connections\" is a normal link; on arrival focus moves to main and the page title \"Connections\" is announced.",
+    "Tab order: h1 → summary tiles → \"Connections\" table region (focusable, arrow keys scroll) → the recovery walkthrough link in the CN-07 row (the other \"Next step\" cells are plain text) → dataset table region → state action → onward actions.",
+    "Loading is announced by a polite status \"Loading connections\"; when the list arrives the status reads \"4 connections, 2 need attention\" and focus does not move. \"The connection list is unavailable\" is a role alert and receives focus.",
+    "Escape has no effect: the page has no overlay or disclosure.",
+    "No disclosure has to be opened to reach any connection row.",
+    "If the address still arrives as /data#reg (old bookmarks), the Datasets page opens the reference disclosure, scrolls to \"Register a dataset\" and moves focus to that heading.",
+    "Retry keeps focus on itself and announces the outcome through role status."
+   ],
+   "narrow": [
+    "390: tiles two per row; the connections table scrolls inside the region \"Connections\"; observed fault applied at 390 px as well as desktop.",
+    "320: tiles one per row; the \"Next step\" cell wraps inside the table region and the CN-07 walkthrough link keeps a 44 px tap height.",
+    "200% zoom: as 390.",
+    "Health is written in words, not shown by colour alone."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026: \"Connections\" leads to /data#reg, a registration example inside a closed details element, on desktop and 390 px. ■ SOURCE: navigation.ts key \"conn\" href \"/data#reg\". ○ PROPOSED: this page and the old-bookmark fallback. Records are the reference example’s: its dataset table shows four connection cells (CN-04 local healthy, CN-07 hosted stale 52 h, an unnumbered local healthy connection for DS-0111, and DS-0115 offline, named CN-11 in the example’s own failure tile), while its disabled button reads \"Connections 2\"; the count here is derived from the rows and nothing is added that the example does not state. The connector capability list in the example is not carried over. Implementation child for a connections read: #100 (registration/write contract #85). The PRJ-014 dataset table stays in every state on purpose: it does not depend on connection health.",
+   "actions": [
+    [
+     "Workspace home",
+     "home"
+    ],
+    [
+     "Find a workspace page",
+     "search"
+    ]
+   ]
+  },
+  "header": {
+   "id": "G01-S13",
+   "route": "/workspace/access (header shared by /workspace, /workspace/access, /workspace/models)",
+   "issues": "#95 #96 #61",
+   "kind": "Reuse + new state",
+   "identity": "GeFi workspace · signed out",
+   "h1": "Authorized workspace",
+   "lede": "Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access.",
+   "ctx": "No project selected · Projects (current page)",
+   "chip": "Signed out",
+   "kv": [
+    [
+     "GeFi",
+     "Workspace home"
+    ],
+    [
+     "Project",
+     "No project selected"
+    ],
+    [
+     "Search",
+     "Find a workspace page"
+    ],
+    [
+     "You",
+     "Signed out"
+    ]
+   ],
+   "cols": [
+    "Group",
+    "Pages",
+    "Current page"
+   ],
+   "tableLabel": "Workspace navigation",
+   "minW": "640px",
+   "rows": [
+    [
+     "Workspace",
+     "Home · Projects",
+     "Projects",
+     {
+      "act": "Open Projects",
+      "to": "entry"
+     }
+    ],
+    [
+     "Data",
+     "Datasets · Connections",
+     "—",
+     {
+      "act": "Open Connections",
+      "to": "conn"
+     }
+    ],
+    [
+     "Models",
+     "Registry · Model Builder · Scenario Studio",
+     "—"
+    ],
+    [
+     "Experiments",
+     "Evaluation",
+     "—"
+    ],
+    [
+     "Discover",
+     "Marketplace",
+     "—"
+    ],
+    [
+     "Governance",
+     "Reviews · Cases · Evidence & privacy",
+     "—",
+     {
+      "act": "Open Evidence & privacy",
+      "to": "evidence",
+      "st": "menu"
+     }
+    ],
+    [
+     "More",
+     "Portfolio (paper) · Reports · Collaboration · Funding & bounties · Learning & docs · Administration",
+     "—"
+    ],
+    [
+     "Advanced operations (collapsed)",
+     "Federation readiness · historical study · Deployments · Monitoring",
+     "—"
+    ]
+   ],
+   "states": [
+    {
+     "key": "signedout",
+     "label": "Signed out",
+     "tone": "info",
+     "title": "You are signed out",
+     "text": "The workspace navigation and page search stay available. Pages that need a session say so in their own content.",
+     "task": "reach every demo page and the public site from the header and navigation.",
+     "cta": "Sign in through your organization",
+     "to": "signin"
+    },
+    {
+     "key": "signedin",
+     "label": "Signed in",
+     "tone": "ok",
+     "title": "Signed in as Ana Ribeiro",
+     "text": "Project Northwind Analytics (demo) / Atlas Runway Plan is selected. The navigation context grants no access: each page checks your access again.",
+     "task": "switch project from the project link in the header.",
+     "cta": "See project access",
+     "to": "project",
+     "ctx": "PRJ-014 · session current",
+     "toSt": "ready",
+     "chip": "△ Proposed fixture",
+     "identity": "Northwind Analytics (demo) / Atlas Runway Plan",
+     "ctxHere": "Northwind Analytics (demo) / Atlas Runway Plan · PRJ-014 · Projects (current page)",
+     "kv": [
+      [
+       "GeFi",
+       "Workspace home"
+      ],
+      [
+       "Project",
+       "Northwind Analytics (demo) / Atlas Runway Plan"
+      ],
+      [
+       "Search",
+       "Find a workspace page"
+      ],
+      [
+       "You",
+       "Ana Ribeiro"
+      ]
+     ],
+     "rows": [
+      [
+       "Workspace",
+       "Home · Projects",
+       "Projects",
+       {
+        "act": "Open Projects",
+        "to": "project",
+        "ctx": "PRJ-014 · session current",
+        "st": "ready"
+       }
+      ],
+      [
+       "Data",
+       "Datasets · Connections",
+       "—",
+       {
+        "act": "Open Connections",
+        "to": "conn"
+       }
+      ],
+      [
+       "Models",
+       "Registry · Model Builder · Scenario Studio",
+       "—"
+      ],
+      [
+       "Experiments",
+       "Evaluation",
+       "—"
+      ],
+      [
+       "Discover",
+       "Marketplace",
+       "—"
+      ],
+      [
+       "Governance",
+       "Reviews · Cases · Evidence & privacy",
+       "—",
+       {
+        "act": "Open Evidence & privacy",
+        "to": "evidence",
+        "st": "menu"
+       }
+      ],
+      [
+       "More",
+       "Portfolio (paper) · Reports · Collaboration · Funding & bounties · Learning & docs · Administration",
+       "—"
+      ],
+      [
+       "Advanced operations (collapsed)",
+       "Federation readiness · historical study · Deployments · Monitoring",
+       "—"
+      ]
+     ]
+    },
+    {
+     "key": "expired",
+     "label": "Session expired",
+     "tone": "warn",
+     "title": "Your session has ended",
+     "text": "You are signed out and no project is selected. The navigation and page search still work.",
+     "task": "keep using the demo; sign in again from Projects.",
+     "cta": "Sign in through your organization",
+     "to": "signin",
+     "ctx": "Signed out · return to /workspace/access?project=PRJ-014",
+     "ctxHere": "No project selected · session ended · Projects (current page)"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "Your session cannot be checked while offline, so it is not shown as current.",
+     "task": "open pages already loaded.",
+     "cta": "Check access again",
+     "to": "entry",
+     "toSt": "offline",
+     "ctxHere": "No project selected · offline · Projects (current page)",
+     "kv": [
+      [
+       "GeFi",
+       "Workspace home"
+      ],
+      [
+       "Project",
+       "No project selected"
+      ],
+      [
+       "Search",
+       "Find a workspace page"
+      ],
+      [
+       "You",
+       "Signed out · Offline"
+      ]
+     ]
+    }
+   ],
+   "defs": [
+    [
+     "Service pages",
+     "The three pages under the (services) layout that read the owner API: /workspace, /workspace/access, /workspace/models",
+     "list · text · src/app/(services)"
+    ],
+    [
+     "GeFi (logo)",
+     "Link to /home, accessible name \"Workspace home\"",
+     "link · text · shell.tsx"
+    ],
+    [
+     "Project",
+     "The project chosen in the address and confirmed by the access check; \"No project selected\" otherwise. In the demo it is the demo project and says \"(demo)\"",
+     "text · header"
+    ],
+    [
+     "You",
+     "Display name when the owner API supplies an approved one; otherwise the user ID exactly as returned; \"Signed out\" on HTTP 401; \"Offline\" is added when the browser reports no connection",
+     "text · access answer"
+    ],
+    [
+     "Navigation groups",
+     "8 groups holding 21 destinations, as in lib/m8/navigation.ts: 2 + 2 + 3 + 1 + 1 + 3 + 6 + 3 = 21",
+     "count · integer · NAV"
+    ],
+    [
+     "Current page",
+     "\"Projects\" is marked current (aria-current=\"page\") on all three service pages",
+     "attribute · text · shell.tsx"
+    ]
+   ],
+   "reuse": [
+    [
+     "components/nav.tsx, used by (services)/layout.tsx — at eace4cf7 (observed 10 Dec 2026) a six-link bar: Home, \"M8 workspace\", Models, \"Calculation lookup\", \"Federation readiness\", Privacy; no project context, no search, no identity, no sidebar, no link to Datasets or Reviews",
+     "Nothing kept in the header; every destination stays reachable",
+     "Replaced by the workspace shell header on the three service pages"
+    ],
+    [
+     "Item by item, today → designed: Logo \"GeFi\" → / becomes \"GeFi\" → /home (\"Workspace home\"); \"M8 workspace\" → /home is removed and the words appear nowhere; Project context none → \"No project selected\" / project name; Search none → \"Find a workspace page\"; Navigation 6 links → the 8-group sidebar; \"Calculation lookup\" → /workspace moves to search and Projects (page keeps h1 \"Model workspace\"); \"Federation readiness\" leaves the header and is one entry \"Federation readiness · historical study\" in the collapsed \"Advanced operations\" group, linked from no access, project, model or run page; Privacy moves to the footer line \"Leave the demo for the public site\" and the public Privacy page; Identity none → \"Signed out\" / name or user ID",
+     "Design record",
+     "Every change listed here is visible in this screen’s tiles and navigation table"
+    ],
+    [
+     "components/m8/shell.tsx — Shell with serviceScope: logo \"Demo workspace home\", project context link, \"Find a workspace page\", \"Workspace navigation\", scope line \"Authorized service page · project, model, run and review identities below come from the owner API. The demo perspective and navigation context above grant no access.\"",
+     "The whole shell, already written for service scope; the scope line is the lede here",
+     "Use on the three service pages; signed-out wording for project and identity"
+    ],
+    [
+     "navigation.ts — \"Projects\" → /workspace/access",
+     "Sidebar entry that already points at the access page",
+     "Marked current on the three service pages"
+    ]
+   ],
+   "kbd": [
+    "Tab order is identical on every workspace and service page: skip link → logo → project context → search → notifications → identity → sidebar → breadcrumb → page content.",
+    "\"Skip to workspace content\" is the first stop and moves focus into main.",
+    "The sidebar item for the current page has aria-current=\"page\" (\"Projects\" on all three service pages).",
+    "The identity text is not a control; it is read as \"Signed out\" or the name.",
+    "A session change or going offline updates the header once through a polite status; focus does not move."
+   ],
+   "narrow": [
+    "390: header shows logo, project context (wraps to a second line) and search; the sidebar becomes the \"Workspace navigation\" drawer (G01-S14).",
+    "320: the logo may shrink and wrap (PR #1111 fixes the 68 px overflow at 400% zoom); search takes a full row.",
+    "200% zoom: same as 390; nothing is clipped.",
+    "All header controls 44 px tall on touch layouts."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026: /workspace/access drops workspace navigation and shows \"M8 workspace\" (the item-by-item comparison is in the reuse record, not in the held frame). ■ SOURCE: nav.tsx and (services)/layout.tsx. ○ PROPOSED: shared shell with serviceScope; the tiles show the header items and the table shows the navigation as users see them. \"Federation readiness\" leaves the header and its sidebar entry is labelled a historical study per the owner direction of 10 Dec (decision in meta). △ PROPOSED FIXTURE: signed-in header. Open decision: shell reuse versus a separate header with the same content. Implementation child: #95 (shell) with #96 (shared components).",
+   "actions": [
+    [
+     "Organization entry",
+     "entry"
+    ],
+    [
+     "Open navigation on a phone",
+     "drawer",
+     "PRJ-014 Atlas Runway Plan · demo workspace · 390 px wide",
+     "open"
+    ]
+   ]
+  },
+  "drawer": {
+   "id": "G01-S14",
+   "route": "/home at 390 px (drawer on every workspace and service page)",
+   "issues": "#95 #96 #1111",
+   "kind": "Reuse + new state",
+   "h1": "Workspace navigation",
+   "lede": "All workspace pages, grouped. Choose a page, or close the navigation to return to where you were.",
+   "ctx": "PRJ-014 Atlas Runway Plan · demo workspace · Home (current page)",
+   "chip": "Demo fixture",
+   "cols": [
+    "Group",
+    "Pages",
+    "Shown"
+   ],
+   "tableLabel": "Workspace navigation",
+   "minW": "560px",
+   "rows": [
+    [
+     "Workspace",
+     "Home (current page) · Projects",
+     "Open",
+     {
+      "act": "Open Home",
+      "to": "home"
+     }
+    ],
+    [
+     "Data",
+     "Datasets · Connections",
+     "Open",
+     {
+      "act": "Open Connections",
+      "to": "conn"
+     }
+    ],
+    [
+     "Models",
+     "Registry · Model Builder · Scenario Studio",
+     "Open"
+    ],
+    [
+     "Experiments",
+     "Evaluation",
+     "Open"
+    ],
+    [
+     "Discover",
+     "Marketplace",
+     "Open"
+    ],
+    [
+     "Governance",
+     "Reviews · Cases · Evidence & privacy",
+     "Open",
+     {
+      "act": "Open Evidence & privacy",
+      "to": "evidence",
+      "st": "menu"
+     }
+    ],
+    [
+     "More",
+     "Portfolio (paper) · Reports · Collaboration · Funding & bounties · Learning & docs · Administration",
+     "Open"
+    ],
+    [
+     "Advanced operations",
+     "3 pages",
+     "Collapsed"
+    ]
+   ],
+   "states": [
+    {
+     "key": "open",
+     "label": "Open",
+     "tone": "ok",
+     "title": "Workspace navigation",
+     "text": "21 pages in 8 groups. Home is the current page. The page behind stays where it was until you close the navigation or choose a page.",
+     "task": "close the navigation (Escape) to return exactly where you were.",
+     "cta": "Close navigation",
+     "next": "closed"
+    },
+    {
+     "key": "advanced",
+     "label": "Advanced group open",
+     "tone": "info",
+     "title": "Advanced operations",
+     "text": "Three more pages: Federation readiness · historical study, Deployments and Monitoring. The group opens by itself only when one of its pages is current.",
+     "task": "collapse the group; the navigation stays open.",
+     "cta": "Close navigation",
+     "next": "closed",
+     "rows": [
+      [
+       "Workspace",
+       "Home (current page) · Projects",
+       "Open",
+       {
+        "act": "Open Home",
+        "to": "home"
+       }
+      ],
+      [
+       "Data",
+       "Datasets · Connections",
+       "Open",
+       {
+        "act": "Open Connections",
+        "to": "conn"
+       }
+      ],
+      [
+       "Models",
+       "Registry · Model Builder · Scenario Studio",
+       "Open"
+      ],
+      [
+       "Experiments",
+       "Evaluation",
+       "Open"
+      ],
+      [
+       "Discover",
+       "Marketplace",
+       "Open"
+      ],
+      [
+       "Governance",
+       "Reviews · Cases · Evidence & privacy",
+       "Open",
+       {
+        "act": "Open Evidence & privacy",
+        "to": "evidence",
+        "st": "menu"
+       }
+      ],
+      [
+       "More",
+       "Portfolio (paper) · Reports · Collaboration · Funding & bounties · Learning & docs · Administration",
+       "Open"
+      ],
+      [
+       "Advanced operations",
+       "Federation readiness · historical study · Deployments · Monitoring",
+       "Expanded"
+      ]
+     ]
+    },
+    {
+     "key": "closed",
+     "label": "Closed",
+     "tone": "info",
+     "title": "Navigation closed",
+     "text": "You are back on Home where you left it. Open \"Workspace navigation\" at the top of the page to see all pages again.",
+     "task": "use search or the breadcrumb without opening the navigation.",
+     "cta": "Open navigation",
+     "next": "open",
+     "noRows": true,
+     "ctxHere": "PRJ-014 Atlas Runway Plan · demo workspace · Home"
+    },
+    {
+     "key": "reduced",
+     "label": "Reduced motion",
+     "tone": "info",
+     "title": "Workspace navigation",
+     "text": "With \"reduce motion\" on, the navigation appears and disappears without sliding. Everything else works the same.",
+     "task": "choose a page or close the navigation.",
+     "cta": "Close navigation",
+     "next": "closed"
+    }
+   ],
+   "defs": [
+    [
+     "Destinations",
+     "2 + 2 + 3 + 1 + 1 + 3 + 6 + 3 = 21 links in 8 groups; 18 visible with \"Advanced operations\" collapsed (21 − 3)",
+     "count · integer · lib/m8/navigation.ts NAV"
+    ],
+    [
+     "Shown",
+     "Open: the group’s links are listed. Collapsed: \"Advanced operations\" is a disclosure that holds 3 links. Expanded: the disclosure is open",
+     "status · text · shell.tsx details"
+    ],
+    [
+     "Focus trap",
+     "While the drawer is open, Tab and Shift+Tab move only among controls inside it",
+     "behaviour · WAI-ARIA dialog (modal) pattern"
+    ],
+    [
+     "Focus return",
+     "On close, focus goes to the control that opened the drawer; after choosing a link, to the new page’s main content",
+     "behaviour"
+    ],
+    [
+     "Inert",
+     "Content behind the drawer cannot be focused, clicked or read by assistive technology while it is open",
+     "behaviour · inert attribute or native dialog"
+    ],
+    [
+     "Breakpoint",
+     "The width below which the sidebar is replaced by the button; taken from the existing stylesheet, not changed here",
+     "px · m8.css"
+    ],
+    [
+     "Behaviour today (eace4cf7)",
+     "The button expands the navigation in the page. Escape closes it and returns focus to the button, but focus is not moved into the navigation on open and Tab continues into the page behind",
+     "design record · shell.tsx"
+    ]
+   ],
+   "reuse": [
+    [
+     "shell.tsx — button \"Workspace navigation\" (aria-expanded, aria-controls), nav aria-label \"Workspace navigation\", Escape closes and focuses the button, details \"Advanced operations\"",
+     "Button, labels, group order, Escape and focus return",
+     "Move focus in on open, trap Tab, make the page behind inert, add a close button and tap-outside"
+    ],
+    [
+     "navigation.ts NAV",
+     "All 21 destinations and 8 groups in order",
+     "\"Connections\" target changes (G01-S12); \"Federations\" is relabelled \"Federation readiness · historical study\" (owner direction; decision in meta)"
+    ],
+    [
+     "PR #1111 (open) — zoom, focus-order and long-label checks on 23 workspace routes",
+     "Tab-walk assertions: skip link first, document order, visible focus, not obscured",
+     "A drawer open/close walk added to the same check"
+    ]
+   ],
+   "kbd": [
+    "Step 1 — Enter or Space (or tap) on \"Workspace navigation\": the drawer opens over the page and the page behind becomes inert; announced: button expanded, \"Workspace navigation, dialog\".",
+    "Step 2 — focus moves to \"Close navigation\"; the current page link is next; announced \"Close navigation, button\".",
+    "Step 3 — Tab and Shift+Tab cycle inside the drawer only (close button → links → last link → close button); they never reach the page behind; the current page reads \"current page\".",
+    "Step 4 — Enter on a link navigates, closes the drawer and moves focus to the new page’s main content; the title is announced.",
+    "Step 5 — Escape (from anywhere inside, including inside \"Advanced operations\"), the close button or a tap outside closes the drawer and returns focus to \"Workspace navigation\"; announced: button collapsed.",
+    "Step 6 — rotating or widening past the breakpoint while open turns the drawer into the normal sidebar, removes the inert state and keeps focus on the same link.",
+    "Screen-reader validation of this pattern is still required; it has not been tested."
+   ],
+   "narrow": [
+    "390: drawer is 86% of the width, full height, scrolls inside itself; every link is 44 px tall.",
+    "320: drawer is full width; the close button stays pinned at the top.",
+    "200% zoom on desktop (640 CSS px): the same drawer appears; verified layout pending PR #1111’s check.",
+    "Group headings 12 px minimum; link text 14 px."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026: /home and /explore/models fit 390 px with no horizontal overflow; at 390 × 844 Home exposes a collapsed navigation button and the menu opened correctly. ■ SOURCE: current toggle behaviour in shell.tsx (focus not moved in, Tab escapes; see Exact definitions). ◆ OPEN DRAFT PR #1111: zoom and focus-order checks. ○ PROPOSED: modal drawer with trap and return (step-by-step focus walk in Keyboard and focus). Screen reader paths, physical devices and a 200% zoom sweep were not verified and need additional validation. Implementation child: #96.",
+   "actions": [
+    [
+     "Workspace home",
+     "home"
+    ],
+    [
+     "Workspace header",
+     "header"
+    ]
+   ]
+  },
+  "role": {
+   "id": "G01-S15",
+   "route": "/home (header label, “scope details” at 390 px, and the “Open a permitted project” card)",
+   "issues": "#95 #1143",
+   "kind": "Reuse + new state",
+   "h1": "Demo perspective: Model builder",
+   "lede": "A demo perspective only changes page emphasis; it does not sign you in or grant access. Your workspace role comes from your organization and is shown exactly as returned.",
+   "ctx": "PRJ-014 Atlas Runway Plan · demo workspace · demo perspective: Model builder",
+   "chip": "Demo fixture",
+   "kv": [
+    [
+     "Demo perspective",
+     "Model builder"
+    ],
+    [
+     "Demo persona",
+     "Ana Ribeiro"
+    ],
+    [
+     "Your workspace role",
+     "Not signed in"
+    ]
+   ],
+   "cardsTitle": "On Home",
+   "cards": [
+    {
+     "title": "Open a permitted project",
+     "tag": "Needs sign-in",
+     "tone": "wait",
+     "rows": [
+      [
+       "What it is",
+       "Real projects come from your organization’s grants"
+      ],
+      [
+       "Role wording",
+       "A demo perspective, such as “Model builder”, only changes page emphasis; it does not sign you in or grant access"
+      ]
+     ],
+     "act": "Check project access",
+     "to": "entry",
+     "ctx": "Signed out"
+    }
+   ],
+   "cols": [
+    "Page",
+    "Demo perspective"
+   ],
+   "tableLabel": "Demo perspectives on other pages",
+   "minW": "480px",
+   "rows": [
+    [
+     "Home",
+     "Model builder",
+     {
+      "act": "Open",
+      "to": "home"
+     }
+    ],
+    [
+     "Evidence & privacy",
+     "Risk reviewer",
+     {
+      "act": "Open",
+      "to": "evidence",
+      "st": "menu"
+     }
+    ],
+    [
+     "Datasets",
+     "Data custodian"
+    ]
+   ],
+   "states": [
+    {
+     "key": "demo",
+     "label": "Demo perspective",
+     "tone": "info",
+     "title": "Demo perspective: Model builder",
+     "text": "A fixed label for this page. It changes which parts of the page are emphasised. It is not a role, it cannot be changed here, and it grants nothing.",
+     "task": "open any demo page; each shows its own perspective.",
+     "cta": "Back to Home",
+     "to": "home"
+    },
+    {
+     "key": "unknown",
+     "label": "Role unavailable",
+     "tone": "warn",
+     "title": "Role not available",
+     "text": "The access service did not answer, so no workspace role is shown. The demo perspective is not used in its place.",
+     "task": "check access again; demo pages work as before.",
+     "cta": "Check access again",
+     "to": "entry",
+     "toSt": "checking",
+     "kv": [
+      [
+       "Demo perspective",
+       "Model builder"
+      ],
+      [
+       "Demo persona",
+       "Ana Ribeiro"
+      ],
+      [
+       "Your workspace role",
+       "Not available"
+      ]
+     ]
+    },
+    {
+     "key": "session",
+     "label": "Signed-in role",
+     "tone": "ok",
+     "title": "Your workspace role: Owner",
+     "text": "Read from the access answer for this session. This does not specify a project role, a permission list or authority to change access; each page checks what you may do.",
+     "task": "see your projects; ask your organization administrator if the role looks wrong.",
+     "cta": "See project access",
+     "to": "project",
+     "ctx": "PRJ-014 · session current",
+     "toSt": "ready",
+     "chip": "△ Proposed fixture",
+     "identity": "Northwind Analytics (demo) / Atlas Runway Plan",
+     "kv": [
+      [
+       "Signed in as",
+       "Ana Ribeiro"
+      ],
+      [
+       "Your workspace role",
+       "Owner (as returned)"
+      ]
+     ],
+     "noCards": true,
+     "noRows": true,
+     "ctxHere": "Northwind Analytics (demo) · PRJ-014 Atlas Runway Plan · session current"
+    },
+    {
+     "key": "several",
+     "label": "Several roles",
+     "tone": "info",
+     "title": "Your workspace roles: Owner, Reviewer",
+     "text": "All returned roles are listed in the order returned. There is no active role to pick.",
+     "task": "do whatever each page permits; no choice is needed.",
+     "cta": "See project access",
+     "to": "project",
+     "ctx": "PRJ-014 · session current",
+     "toSt": "ready",
+     "chip": "△ Proposed fixture",
+     "identity": "Northwind Analytics (demo) / Atlas Runway Plan",
+     "kv": [
+      [
+       "Signed in as",
+       "Ana Ribeiro"
+      ],
+      [
+       "Your workspace roles",
+       "Owner, Reviewer (as returned)"
+      ]
+     ],
+     "noCards": true,
+     "noRows": true,
+     "ctxHere": "Northwind Analytics (demo) · PRJ-014 Atlas Runway Plan · session current"
+    }
+   ],
+   "defs": [
+    [
+     "Demo perspective",
+     "One of the fixed labels a demo page passes to the shell (default \"Model builder\"; \"Risk reviewer\" on /evidence, \"Data custodian\" on /data); descriptive only",
+     "label · text · shell.tsx role prop, (workspace)/evidence and /data page.tsx"
+    ],
+    [
+     "Workspace role",
+     "Each entry of the roles array in the access answer, shown as returned; \"Not signed in\" without a session, \"Not available\" when the access service did not answer",
+     "text · list · GET /api/workspace/access"
+    ],
+    [
+     "Demo persona",
+     "The fictional person the demo is told from: Ana Ribeiro, workspace owner",
+     "label · text · fixture"
+    ],
+    [
+     "Signed in as",
+     "Display name when an approved one is returned; otherwise the user ID as returned",
+     "text · access answer"
+    ],
+    [
+     "Selector",
+     "A control that changes a value. None exists for role or view; the word is removed from all copy",
+     "term · text"
+    ],
+    [
+     "Wording record",
+     "Home card today: \"…the demo view selector above does not grant access.\" → \"A demo perspective, such as “Model builder”, only changes page emphasis; it does not sign you in or grant access.\" (no selector exists; the label is fixed per page). Header 1440 px: \"Demo perspective: Model builder\" unchanged. Header 390 px: hidden today (hide-sm) → the same sentence inside \"scope details\". Avatar \"AR\" with no accessible name → image named \"Demo persona: Ana Ribeiro\". /workspace/access \"Returned workspace roles\" → \"Your workspace role: Owner (as returned)\" + the limitation sentence. No dropdown, switch or menu for role anywhere until a real role change exists",
+     "design record · text"
+    ]
+   ],
+   "reuse": [
+    [
+     "workspace-overview.tsx — h2 \"Open a permitted project\", sentence \"…the demo view selector above does not grant access.\" (observed 10 Dec 2026: the page has no such selector, and on phones the label is hidden)",
+     "The card and its action \"Check project access\"",
+     "The corrected sentence (PR #1143, open)"
+    ],
+    [
+     "shell.tsx — \"Demo perspective: {role}\", title \"Demo page perspective; it does not sign you in or grant access\", avatar \"AR\"",
+     "Label text and tooltip",
+     "Named demo persona; the sentence available at 390 px"
+    ],
+    [
+     "/onboarding — \"Your demo view is Model builder. It only changes layout emphasis; it does not sign you in or grant permissions.\"",
+     "The matching explanation",
+     "Same wording family across Home, header and onboarding"
+    ],
+    [
+     "workspace-access-panel.tsx — \"Returned workspace roles\", \"These workspace roles and project IDs do not specify a project role, permission list or authority to change access.\"",
+     "The honest limitation sentence",
+     "Plain label \"Your workspace role\""
+    ]
+   ],
+   "kbd": [
+    "The demo perspective label is static text: it is not in the tab order and is read in sequence by a screen reader.",
+    "The avatar is exposed as an image named \"Demo persona: Ana Ribeiro\"; it is not focusable.",
+    "At 390 px \"scope details\" is a disclosure (summary element): Enter or Space opens it; the sentence is inside.",
+    "Nothing on this screen has a hover-only explanation; the tooltip text is repeated in visible copy on Home."
+   ],
+   "narrow": [
+    "390: the header label is hidden; the same sentence is in \"scope details\" directly under the header.",
+    "320: tiles one per row; the perspectives table scrolls inside its named region; in the product the sentence wraps normally.",
+    "200% zoom: as 390.",
+    "No text below 12 px."
+   ],
+   "note": "■ OBSERVED 10 Dec 2026: /home calls a static role label a selector (wording record in Exact definitions). ◆ OPEN DRAFT PR #1143: corrected sentence and named demo persona (not merged). ○ PROPOSED: signed-in wording and the sentence at 390 px. △ PROPOSED FIXTURE: returned roles \"Member\", \"Reviewer\".",
+   "actions": [
+    [
+     "Workspace home",
+     "home"
+    ],
+    [
+     "Access problems and next steps",
+     "states"
+    ]
+   ]
+  },
+  "states": {
+   "id": "G01-S16",
+   "route": "/onboarding",
+   "issues": "#95 #96 #61 #1095",
+   "kind": "Reuse + new state",
+   "h1": "Workspace setup",
+   "lede": "Every way access can be missing, what it means and what to do next.",
+   "ctx": "Northwind Analytics (demo) · access states reference · no project selected",
+   "chip": "Demo fixture",
+   "cols": [
+    "State",
+    "What the user is told",
+    "Caused by",
+    "Appears on",
+    "Next step"
+   ],
+   "tableLabel": "Access states and their recoveries",
+   "minW": "980px",
+   "rows": [
+    [
+     "Signed out",
+     "A current browser session is required.",
+     "The access check finds no current sign-in",
+     "Organization entry",
+     "Sign in through your organization",
+     {
+      "act": "Open",
+      "to": "entry",
+      "st": "signedout"
+     }
+    ],
+    [
+     "Session expired",
+     "Your session has ended.",
+     "The sign-in ended after an earlier successful check",
+     "Any workspace page",
+     "Sign in again; return to the same address",
+     {
+      "act": "Open",
+      "to": "entry",
+      "ctx": "Signed out · return to /workspace/access?project=PRJ-014",
+      "st": "expired"
+     }
+    ],
+    [
+     "No membership",
+     "This session does not have workspace access.",
+     "Signed in, but the organization has given no workspace membership",
+     "Organization entry",
+     "Ask your organization administrator; request access",
+     {
+      "act": "Open",
+      "to": "entry",
+      "ctx": "Signed in · no workspace membership",
+      "st": "nomember"
+     }
+    ],
+    [
+     "No organization",
+     "No organization is set up for this e-mail address.",
+     "Sign-in finds no organization for the e-mail address",
+     "Sign in through your organization",
+     "Request access for your organization",
+     {
+      "act": "Open",
+      "to": "signin",
+      "ctx": "Signed out · return to /workspace/access?project=PRJ-014",
+      "st": "unknown"
+     }
+    ],
+    [
+     "No projects granted",
+     "This session has no authorized projects.",
+     "The access check returns no projects for you",
+     "Project access",
+     "Ask the project owner for a grant",
+     {
+      "act": "Open",
+      "to": "project",
+      "ctx": "Project access · session current",
+      "st": "noprojects"
+     }
+    ],
+    [
+     "Grant removed",
+     "Your previous project is no longer available in this session.",
+     "Project in the address is absent from the answer",
+     "Project access, selected run",
+     "Choose another project; ask the owner",
+     {
+      "act": "Open",
+      "to": "project",
+      "ctx": "Project access · session current",
+      "st": "revoked"
+     }
+    ],
+    [
+     "Invitation expired",
+     "Invitation expired. No access was granted.",
+     "Not reported by the access service yet",
+     "Organization entry, once reported",
+     "Ask the project owner for a new invitation"
+    ],
+    [
+     "Missing profile",
+     "Finish your profile to continue.",
+     "Not reported by the access service yet",
+     "Organization entry, once reported",
+     "Complete the profile your organization requires"
+    ],
+    [
+     "Wrong or unknown project",
+     "Not found in this project.",
+     "The model registry has no such item for you",
+     "Authorized models, selected run",
+     "Choose from the list",
+     {
+      "act": "Open",
+      "to": "models",
+      "ctx": "PRJ-014 · session current",
+      "st": "notfound"
+     }
+    ],
+    [
+     "Bad link",
+     "The project link is invalid or ambiguous.",
+     "Address names no valid project or several",
+     "Project access",
+     "Choose from the list",
+     {
+      "act": "Open",
+      "to": "project",
+      "ctx": "Project access · session current",
+      "st": "invalid"
+     }
+    ],
+    [
+     "Service unavailable",
+     "The workspace access service is unavailable.",
+     "Any other failure or no answer",
+     "Any workspace page",
+     "Check again; nothing was changed",
+     {
+      "act": "Open",
+      "to": "entry",
+      "st": "unavailable"
+     }
+    ],
+    [
+     "Offline",
+     "You are offline.",
+     "Browser reports no connection",
+     "Any page",
+     "Keep reading loaded pages; retry when online",
+     {
+      "act": "Open",
+      "to": "entry",
+      "st": "offline"
+     }
+    ],
+    [
+     "Page missing",
+     "Workspace page not found.",
+     "Address matches no page",
+     "Inside the shell",
+     "Return to Home",
+     {
+      "act": "Open",
+      "to": "evidence",
+      "st": "missing"
+     }
+    ]
+   ],
+   "states": [
+    {
+     "key": "reference",
+     "label": "All situations",
+     "tone": "info",
+     "title": "Each access problem has its own message and next step",
+     "text": "Thirteen situations, each with its own message and next step. \"No organization\" appears once organization sign-in is available. \"Invitation expired\" and \"Missing profile\" are shown as \"No membership\" until the access service reports them.",
+     "task": "open each situation from the table.",
+     "cta": "Organization entry",
+     "to": "entry"
+    },
+    {
+     "key": "unavailable",
+     "label": "Persisted setup unavailable",
+     "tone": "warn",
+     "title": "Persisted project creation unavailable",
+     "text": "Creating an organization or project is not available yet. Opening the Atlas demo does not create a real project or grant access.",
+     "task": "open the existing demo registry.",
+     "cta": "Open the demo workspace",
+     "to": "home",
+     "ctx": "PRJ-014 · demo workspace"
+    },
+    {
+     "key": "undistinguished",
+     "label": "Cause not returned",
+     "tone": "warn",
+     "title": "The service does not say why",
+     "text": "For now the access answer cannot tell \"missing profile\" or \"invitation expired\" from \"no membership\". Until it can, the page shows the no-membership message and does not guess a cause.",
+     "task": "ask your organization administrator, who can see the cause.",
+     "cta": "See the no-membership message",
+     "to": "entry",
+     "ctx": "Signed in · no workspace membership",
+     "toSt": "nomember"
+    },
+    {
+     "key": "restored",
+     "label": "Context restored",
+     "tone": "ok",
+     "title": "Back to Atlas Runway Plan — Authorized models",
+     "text": "After sign-in you are returned to the address you asked for: project PRJ-014, model version MDL-0007 v1.3. Access was checked again before anything was shown.",
+     "task": "choose a different project.",
+     "cta": "Open authorized models",
+     "to": "models",
+     "ctx": "PRJ-014 · session current",
+     "toSt": "ok",
+     "chip": "△ Proposed fixture",
+     "ctxHere": "Northwind Analytics (demo) · PRJ-014 Atlas Runway Plan · MDL-0007 v1.3 · session current · access checked again",
+     "noRows": true
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "This reference page is static and stays readable. The linked pages need a connection for their checks.",
+     "task": "read every row.",
+     "cta": "Show the reference",
+     "next": "reference"
+    }
+   ],
+   "defs": [
+    [
+     "States listed",
+     "13 rows; 10 distinguishable with current answers, 1 (no organization) needs organization sign-in (#61), 2 (invitation expired, missing profile) need new owner-API answers: 10 + 1 + 2 = 13",
+     "count · integer · this table"
+    ],
+    [
+     "Caused by",
+     "The exact service answer or browser condition that selects the state; a state is never inferred from a guess",
+     "rule · text"
+    ],
+    [
+     "Access decision",
+     "Only 401 and 403 answers are access decisions. Not found, unavailable, offline and page-missing are explicitly not",
+     "definition · text · missing-workspace-object.tsx wording"
+    ],
+    [
+     "Return address",
+     "The GeFi address requested before sign-in, restored afterwards and re-checked",
+     "address · path + query"
+    ]
+   ],
+   "reuse": [
+    [
+     "/onboarding — h1 \"Workspace setup\", StatePanel \"Persisted project creation unavailable\", section \"Context and access states — each has its own recovery\" with tiles Missing profile, No organization, Project not found, No access, Invitation expired, Service unavailable, Context restored, \"Sign in / account screens\"",
+     "All eight tiles and their wording as the starting set",
+     "Each state bound to the answer that causes it and to the page where it appears; five further states from the real access and registry readers"
+    ],
+    [
+     "/home — details \"First-use route map and recovery guidance\": \"The current grant API does not return these distinct causes, so no diagnosis is inferred.\"",
+     "The honest limitation",
+     "Made a visible state (\"Cause not returned\")"
+    ],
+    [
+     "workspace-access-panel.tsx, project-model-registry.ts FAILURE_MESSAGES, service-recovery.ts (merged #1095), missing-object.ts",
+     "Every quoted sentence",
+     "One table that shows them side by side"
+    ],
+    [
+     "B3Workspace RecoveryPanel",
+     "Recovery layout",
+     "Used for each state"
+    ]
+   ],
+   "kbd": [
+    "The table is a labelled, focusable scroll region; row actions are buttons named with the state, for example \"Open: No membership\"; the two rows that wait on the service (Invitation expired, Missing profile) have no button and are read as plain text.",
+    "Tab order follows rows top to bottom; Enter opens the linked screen and focus moves to its h1.",
+    "Back returns here with focus on the h1.",
+    "Each linked state uses role alert for refusals and failures and role status for pending or informational messages."
+   ],
+   "narrow": [
+    "390: the table scrolls inside \"Access states and their recoveries\"; the first column stays readable without being pinned.",
+    "320: in the product each state is a stacked tile (as on the real onboarding page), not a table row.",
+    "200% zoom: as 390.",
+    "Row actions 44 px tall."
+   ],
+   "note": "■ SOURCE: all quoted messages exist at eace4cf7. ◆ MERGED #1095: session-ended, offline and unavailable recovery. ○ PROPOSED: binding of states to answers; two states wait on owner-API answers. △ PROPOSED FIXTURE: context restored. Signed-in tenant paths need additional validation. Original 47 Data Providers/portfolio (a navigation-only capture showing \"Data Provider Not Found\" and Go Back) evidences intent only: its decision asks for recovery when no provider identity or access exists, answered by the separate No membership, Missing profile and No projects granted rows instead of one generic not-found (the provider collection itself is G03). Original 21 Investor/profile asks that project identity be verified on return: the Context restored state. Implementation child for distinct causes: #95 with #61.",
+   "actions": [
+    [
+     "Organization entry",
+     "entry"
+    ],
+    [
+     "Workspace home",
+     "home"
+    ]
+   ]
+  }
+ }
+}
