@@ -11,10 +11,14 @@
   var DEBOUNCE_MS = 200;
   var MIN_CHARS = 2;
 
-  function escapeHtml(s) {
-    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
-      return "&#" + c.charCodeAt(0) + ";";
-    });
+  function navigate(href) {
+    if (typeof href !== "string" || !href) return;
+    try {
+      var url = new URL(href, window.location.origin);
+      if (url.origin === window.location.origin && /^https?:$/.test(url.protocol)) {
+        window.location.assign(url.href);
+      }
+    } catch { /* Ignore invalid result URLs. */ }
   }
   function priceLabel(cents) {
     if (cents == null || cents <= 0) return "Free";
@@ -62,26 +66,33 @@
         listbox.innerHTML =
           '<li class="global-search__miss empty-state empty-state--search" role="presentation" data-empty-variant="search">' +
           '<img class="empty-state__img global-search__miss-img" src="/assets/img/empty-search.svg" alt="" width="72" height="72" />' +
-          '<span class="global-search__miss-text empty-state__body">No models match' +
-          (q ? ' &ldquo;' + escapeHtml(q) + '&rdquo;' : '') +
-          ' &mdash; try clearing filters.</span>' +
+          '<span class="global-search__miss-text empty-state__body"></span>' +
           '<button type="button" class="global-search__miss-action btn btn--secondary empty-state__cta" data-action="clear">Clear search</button>' +
           '</li>';
+        listbox.querySelector(".global-search__miss-text").textContent =
+          "No models match" + (q ? " “" + q + "”" : "") + " — try clearing filters.";
         setExpanded(true);
         return;
       }
-      var html = "";
-      for (var i = 0; i < items.length; i++) {
-        var m = items[i];
-        html +=
-          '<li role="option" id="' + optIdPrefix + i + '" class="global-search__option" data-href="' +
-          escapeHtml(m.href) + '">' +
-          '<span class="global-search__option-name">' + escapeHtml(m.name) + "</span>" +
-          '<span class="global-search__option-cat">' + escapeHtml(m.category) + "</span>" +
-          '<span class="global-search__option-price">' + escapeHtml(priceLabel(m.price)) + "</span>" +
-          "</li>";
-      }
-      listbox.innerHTML = html;
+      var fragment = document.createDocumentFragment();
+      items.forEach(function (item, i) {
+        var option = document.createElement("li");
+        option.setAttribute("role", "option");
+        option.id = optIdPrefix + i;
+        option.className = "global-search__option";
+        option.dataset.href = item.href || "";
+        function label(kind, value) {
+          var span = document.createElement("span");
+          span.className = "global-search__option-" + kind;
+          span.textContent = value == null ? "" : String(value);
+          option.appendChild(span);
+        }
+        label("name", item.name);
+        label("cat", item.category);
+        label("price", priceLabel(item.price));
+        fragment.appendChild(option);
+      });
+      listbox.replaceChildren(fragment);
       setExpanded(true);
     }
 
@@ -124,14 +135,14 @@
       else if (e.key === "Enter" && activeIndex >= 0) {
         e.preventDefault();
         var pick = results[activeIndex];
-        if (pick && pick.href) window.location.href = pick.href;
+        if (pick && pick.href) navigate(pick.href);
       } else if (e.key === "Escape") { clearResults(); }
     });
     listbox.addEventListener("click", function (e) {
       var clearBtn = e.target.closest('[data-action="clear"]');
       if (clearBtn) { e.preventDefault(); clearAndReset(); return; }
       var li = e.target.closest('[role="option"]');
-      if (li && li.dataset.href) window.location.href = li.dataset.href;
+      if (li && li.dataset.href) navigate(li.dataset.href);
     });
     document.addEventListener("click", function (e) {
       if (!combobox.contains(e.target)) clearResults();

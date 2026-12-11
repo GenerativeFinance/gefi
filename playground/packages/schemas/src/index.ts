@@ -15,8 +15,9 @@ export interface SubscribeResponse {
   message: string;
 }
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 export function isValidEmail(email: unknown): email is string {
-  return typeof email === "string" && EMAIL_RE.test(email) && email.length <= 254;
+  if (typeof email !== "string" || email.length > 254 || /\s/.test(email)) return false;
+  const at = email.indexOf("@");
+  const dot = email.lastIndexOf(".");
+  return at > 0 && at === email.lastIndexOf("@") && dot > at + 1 && dot < email.length - 1;
 }
