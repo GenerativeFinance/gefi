@@ -71,6 +71,7 @@ export default async function EvaluationEvidence({ searchParams }: { searchParam
       </div>
 
       <EvaluationSelectedRun runId={runId} />
+      <p><Link href="/evaluation/factor-reference">Inspect recorded multifactor contributions, ties and missing-factor policies</Link></p>
 
       <section className="col" aria-labelledby="published-heading" style={{ gap: 16, minWidth: 0 }}>
         <h2 id="published-heading">Published study evidence · not computed from your run</h2>

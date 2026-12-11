@@ -1,0 +1,2835 @@
+{
+  "schemaVersion": "gefi.factor-consumer-observations.v1",
+  "scope": "synthetic_numerical_readback",
+  "sourceRevision": "4d1294a0b3b7d4bbe24bd026ae24a14aeadc73b2",
+  "sourceTreeDirty": true,
+  "command": "node --import ./scripts/ts-extension-hook.mjs scripts/record-factor-contributions.mjs",
+  "node": "v24.22.3",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "producerCalls": 0,
+  "walkForwardScorings": 0,
+  "runnerSha256": "f0deb529ab24ccd205b745afe1070104ee2348138beba9ef96d9c9202ead0f31",
+  "studies": [
+    {
+      "stage": "development",
+      "status": "inconclusive",
+      "source": {
+        "path": "platform/evaluation/results/gfm67-ranking-walk-forward/development-attempt-1.json",
+        "sha256": "c99bfb1a6b9a235656e8a5b6570f465f96d1298a7a700bd7620db79d9b6d4c21",
+        "bytes": 64087
+      },
+      "protocol": {
+        "path": "platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json",
+        "sha256": "fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a",
+        "bytes": 10234
+      },
+      "sourceRevision": "ae7cfa4e00f5b16c32c80f5ed461f2ca847f8c73",
+      "protocolCommit": "2a11ad7f461944784566317eb0d1d549aaf46a1d",
+      "windows": 6,
+      "metrics": [
+        {
+          "denominator": 24,
+          "id": "pit-audit-mismatch-count",
+          "interval": null,
+          "unit": "checks",
+          "value": 0
+        },
+        {
+          "denominator": 6,
+          "id": "scored-window-share",
+          "interval": null,
+          "unit": "ratio",
+          "value": 1
+        },
+        {
+          "denominator": 6,
+          "id": "net-spread-advantage",
+          "interval": [
+            -0.004970833333333336,
+            0.032690277777777776
+          ],
+          "unit": "return_ratio",
+          "value": 0.016016666666666665
+        }
+      ],
+      "limitations": [
+        "Synthetic data only. The invented return mechanism rewards its own latent factors.",
+        "No empirical trading performance or actionable trade recommendation.",
+        "No tuning on final windows. Preserve each attempt with its status.",
+        "No overlapping outcome windows. The percentile interval is exploratory on a small declared sample."
+      ],
+      "attribution": "Per-security contributions and full normalization outputs are not retained in this walk-forward report. The #406 cases and independent policy control below are separate populations."
+    },
+    {
+      "stage": "final",
+      "status": "passed",
+      "source": {
+        "path": "platform/evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json",
+        "sha256": "68b17292d67744e253ac95bdf869a3ee26c4c27625c062a9c42dfa018a55a0a5",
+        "bytes": 120458
+      },
+      "protocol": {
+        "path": "platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json",
+        "sha256": "fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a",
+        "bytes": 10234
+      },
+      "sourceRevision": "712533194584db07ba0fbb3796cc1360077ed9d1",
+      "protocolCommit": "2a11ad7f461944784566317eb0d1d549aaf46a1d",
+      "windows": 12,
+      "metrics": [
+        {
+          "denominator": 48,
+          "id": "pit-audit-mismatch-count",
+          "interval": null,
+          "unit": "checks",
+          "value": 0
+        },
+        {
+          "denominator": 12,
+          "id": "scored-window-share",
+          "interval": null,
+          "unit": "ratio",
+          "value": 1
+        },
+        {
+          "denominator": 12,
+          "id": "net-spread-advantage",
+          "interval": [
+            0.001997222222222222,
+            0.023419444444444444
+          ],
+          "unit": "return_ratio",
+          "value": 0.011693055555555555
+        }
+      ],
+      "limitations": [
+        "Synthetic data only. The invented return mechanism rewards its own latent factors.",
+        "No empirical trading performance or actionable trade recommendation.",
+        "No tuning on final windows. Preserve each attempt with its status.",
+        "No overlapping outcome windows. The percentile interval is exploratory on a small declared sample."
+      ],
+      "attribution": "Per-security contributions and full normalization outputs are not retained in this walk-forward report. The #406 cases and independent policy control below are separate populations."
+    }
+  ],
+  "sources": {
+    "inputs": {
+      "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-inputs.json",
+      "sha256": "55953d3016c33fb91c3de21c1888dc6e43d5c22a0b10f6ca6536eed978ee1a6c",
+      "bytes": 40195
+    },
+    "observed": {
+      "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+      "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+      "bytes": 115305
+    },
+    "fixture": {
+      "path": "platform/evaluation/fixtures/gfm67-contribution-policy.json",
+      "sha256": "ff3e720e38290f125f433953f9bb7d5e873bb9ca8e93ee96b8465a56f8f0b367",
+      "bytes": 3035
+    },
+    "policy": {
+      "path": "platform/evaluation/results/gfm67-contribution-policy/observed.json",
+      "sha256": "903e48e3460db9d9906dc143c14c86de61290a95c1ec727559471ba159c06397",
+      "bytes": 23739
+    },
+    "protocol": {
+      "path": "platform/evaluation/protocols/gfm67-ranking-walk-forward-v1.json",
+      "sha256": "fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a",
+      "bytes": 10234
+    },
+    "development": {
+      "path": "platform/evaluation/results/gfm67-ranking-walk-forward/development-attempt-1.json",
+      "sha256": "c99bfb1a6b9a235656e8a5b6570f465f96d1298a7a700bd7620db79d9b6d4c21",
+      "bytes": 64087
+    },
+    "final": {
+      "path": "platform/evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json",
+      "sha256": "68b17292d67744e253ac95bdf869a3ee26c4c27625c062a9c42dfa018a55a0a5",
+      "bytes": 120458
+    },
+    "producer": {
+      "path": "platform/services/quant-engine/gefi_quant/multifactor_ranking.py",
+      "sha256": "b793936470d988da2599e5684b6bb72164ed9993dba2416db7b3b47d799da055",
+      "bytes": 10732
+    },
+    "walkForward": {
+      "path": "platform/services/quant-engine/gefi_quant/ranking_walk_forward.py",
+      "sha256": "11d3706623d565ca98672f765ba036df05d2db0f680659cce74fff41f57c2809",
+      "bytes": 9733
+    }
+  },
+  "observations": [
+    {
+      "selectedId": "reference:aligned-factors",
+      "expectedStatus": "bound",
+      "observed": {
+        "status": "bound",
+        "selectedId": "reference:aligned-factors",
+        "source": {
+          "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+          "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+          "bytes": 115305
+        },
+        "outputSha256": "95b9adc9843fa68513533065fa41e99df08d31953785ff01012721f05e2be2ae",
+        "configurationSha256": "660dfdf9c575a346ffaf9adc69e23b05b6d05c398a0f9e959dc846c89bdf9307",
+        "weightingSha256": "0e42c3fb2e4a6d495869c1d072fd318d7a525d2f24dd8b65e70d3ea4c4b82fd8",
+        "policySha256": "290472965b29188eae9a6afbcb8ce0cdba192c1c313ead77d0eb589320b96127",
+        "policyVersion": null,
+        "requestPolicy": {
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "1",
+          "standardization": "population_zscore",
+          "sectorNeutral": false,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "renormalize_available_weights",
+          "maxObservationAgeDays": 365
+        },
+        "rows": [
+          {
+            "id": "E",
+            "sector": "energy",
+            "score": 1.414213562373095,
+            "rank": 1,
+            "contributions": {
+              "value": 0.7071067811865475,
+              "momentum": 0.7071067811865475
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-E-value",
+              "momentum": "filing-E-momentum"
+            },
+            "contributionSum": 1.414213562373095,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.7071067811865475,
+                "sourceId": "filing-E-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.7071067811865475,
+                "sourceId": "filing-E-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "sector": "energy",
+            "score": 0.7071067811865475,
+            "rank": 2,
+            "contributions": {
+              "value": 0.35355339059327373,
+              "momentum": 0.35355339059327373
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-D-value",
+              "momentum": "filing-D-momentum"
+            },
+            "contributionSum": 0.7071067811865475,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.35355339059327373,
+                "sourceId": "filing-D-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.35355339059327373,
+                "sourceId": "filing-D-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "sector": "energy",
+            "score": 0,
+            "rank": 3,
+            "contributions": {
+              "value": 0,
+              "momentum": 0
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-C-value",
+              "momentum": "filing-C-momentum"
+            },
+            "contributionSum": 0,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0,
+                "sourceId": "filing-C-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0,
+                "sourceId": "filing-C-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "sector": "tech",
+            "score": -0.7071067811865475,
+            "rank": 4,
+            "contributions": {
+              "value": -0.35355339059327373,
+              "momentum": -0.35355339059327373
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-B-value",
+              "momentum": "filing-B-momentum"
+            },
+            "contributionSum": -0.7071067811865475,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.35355339059327373,
+                "sourceId": "filing-B-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.35355339059327373,
+                "sourceId": "filing-B-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "A",
+            "sector": "tech",
+            "score": -1.414213562373095,
+            "rank": 5,
+            "contributions": {
+              "value": -0.7071067811865475,
+              "momentum": -0.7071067811865475
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-A-value",
+              "momentum": "filing-A-momentum"
+            },
+            "contributionSum": -1.414213562373095,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.7071067811865475,
+                "sourceId": "filing-A-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.7071067811865475,
+                "sourceId": "filing-A-momentum",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "excluded": [],
+        "normalisation": [
+          {
+            "group": "__all__",
+            "factor": "value",
+            "count": 5,
+            "lowerClip": 1,
+            "upperClip": 5,
+            "mean": 3,
+            "standardDeviation": 1.4142135623730951,
+            "degenerate": false,
+            "clippedCount": 0
+          },
+          {
+            "group": "__all__",
+            "factor": "momentum",
+            "count": 5,
+            "lowerClip": 1,
+            "upperClip": 5,
+            "mean": 3,
+            "standardDeviation": 1.4142135623730951,
+            "degenerate": false,
+            "clippedCount": 0
+          }
+        ]
+      },
+      "matches": true
+    },
+    {
+      "selectedId": "reference:offsetting-factors-all-tied",
+      "expectedStatus": "bound",
+      "observed": {
+        "status": "bound",
+        "selectedId": "reference:offsetting-factors-all-tied",
+        "source": {
+          "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+          "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+          "bytes": 115305
+        },
+        "outputSha256": "e3eb7005891615cbe40a48462555c70a4c4cfdc5fda313b9ae2db04570c0b575",
+        "configurationSha256": "e10b8d3c30713a8ad288388fef325d0227c7bf4765b93b16580ed013e9b91d88",
+        "weightingSha256": "23e734fc336e1944e46cb5ca988dff614919abd1ce1866697101271747d1e1e9",
+        "policySha256": "290472965b29188eae9a6afbcb8ce0cdba192c1c313ead77d0eb589320b96127",
+        "policyVersion": null,
+        "requestPolicy": {
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "1",
+          "standardization": "population_zscore",
+          "sectorNeutral": false,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "renormalize_available_weights",
+          "maxObservationAgeDays": 365
+        },
+        "rows": [
+          {
+            "id": "A",
+            "sector": "tech",
+            "score": 0,
+            "rank": 1,
+            "contributions": {
+              "value": -0.7071067811865475,
+              "momentum": 0.7071067811865475
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-A-value",
+              "momentum": "filing-A-momentum"
+            },
+            "contributionSum": 0,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.7071067811865475,
+                "sourceId": "filing-A-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.7071067811865475,
+                "sourceId": "filing-A-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "sector": "tech",
+            "score": 0,
+            "rank": 1,
+            "contributions": {
+              "value": -0.35355339059327373,
+              "momentum": 0.35355339059327373
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-B-value",
+              "momentum": "filing-B-momentum"
+            },
+            "contributionSum": 0,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.35355339059327373,
+                "sourceId": "filing-B-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.35355339059327373,
+                "sourceId": "filing-B-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "sector": "energy",
+            "score": 0,
+            "rank": 1,
+            "contributions": {
+              "value": 0,
+              "momentum": 0
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-C-value",
+              "momentum": "filing-C-momentum"
+            },
+            "contributionSum": 0,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0,
+                "sourceId": "filing-C-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0,
+                "sourceId": "filing-C-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "sector": "energy",
+            "score": 0,
+            "rank": 1,
+            "contributions": {
+              "value": 0.35355339059327373,
+              "momentum": -0.35355339059327373
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-D-value",
+              "momentum": "filing-D-momentum"
+            },
+            "contributionSum": 0,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.35355339059327373,
+                "sourceId": "filing-D-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.35355339059327373,
+                "sourceId": "filing-D-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "E",
+            "sector": "energy",
+            "score": 0,
+            "rank": 1,
+            "contributions": {
+              "value": 0.7071067811865475,
+              "momentum": -0.7071067811865475
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-E-value",
+              "momentum": "filing-E-momentum"
+            },
+            "contributionSum": 0,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.7071067811865475,
+                "sourceId": "filing-E-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.7071067811865475,
+                "sourceId": "filing-E-momentum",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "excluded": [],
+        "normalisation": [
+          {
+            "group": "__all__",
+            "factor": "value",
+            "count": 5,
+            "lowerClip": 1,
+            "upperClip": 5,
+            "mean": 3,
+            "standardDeviation": 1.4142135623730951,
+            "degenerate": false,
+            "clippedCount": 0
+          },
+          {
+            "group": "__all__",
+            "factor": "momentum",
+            "count": 5,
+            "lowerClip": 1,
+            "upperClip": 5,
+            "mean": 3,
+            "standardDeviation": 1.4142135623730951,
+            "degenerate": false,
+            "clippedCount": 0
+          }
+        ]
+      },
+      "matches": true
+    },
+    {
+      "selectedId": "reference:report-look-ahead-excluded",
+      "expectedStatus": "bound",
+      "observed": {
+        "status": "bound",
+        "selectedId": "reference:report-look-ahead-excluded",
+        "source": {
+          "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+          "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+          "bytes": 115305
+        },
+        "outputSha256": "3121411f749a82df66cd24738229ae2e32befd571e268d440289f47bceed42f4",
+        "configurationSha256": "42d33b5bf6ed64e421b48737b6cd97709fe9b3f00662475db136c997b1c5db55",
+        "weightingSha256": "0e42c3fb2e4a6d495869c1d072fd318d7a525d2f24dd8b65e70d3ea4c4b82fd8",
+        "policySha256": "290472965b29188eae9a6afbcb8ce0cdba192c1c313ead77d0eb589320b96127",
+        "policyVersion": null,
+        "requestPolicy": {
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "1",
+          "standardization": "population_zscore",
+          "sectorNeutral": false,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "renormalize_available_weights",
+          "maxObservationAgeDays": 365
+        },
+        "rows": [
+          {
+            "id": "E",
+            "sector": "energy",
+            "score": 1.414213562373095,
+            "rank": 1,
+            "contributions": {
+              "value": 0.7071067811865475,
+              "momentum": 0.7071067811865475
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-E-value",
+              "momentum": "filing-E-momentum"
+            },
+            "contributionSum": 1.414213562373095,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.7071067811865475,
+                "sourceId": "filing-E-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.7071067811865475,
+                "sourceId": "filing-E-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "sector": "energy",
+            "score": 0.7071067811865475,
+            "rank": 2,
+            "contributions": {
+              "value": 0.35355339059327373,
+              "momentum": 0.35355339059327373
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-D-value",
+              "momentum": "filing-D-momentum"
+            },
+            "contributionSum": 0.7071067811865475,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.35355339059327373,
+                "sourceId": "filing-D-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.35355339059327373,
+                "sourceId": "filing-D-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "sector": "energy",
+            "score": 0,
+            "rank": 3,
+            "contributions": {
+              "value": 0,
+              "momentum": 0
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-C-value",
+              "momentum": "filing-C-momentum"
+            },
+            "contributionSum": 0,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0,
+                "sourceId": "filing-C-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0,
+                "sourceId": "filing-C-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "sector": "tech",
+            "score": -0.7071067811865475,
+            "rank": 4,
+            "contributions": {
+              "value": -0.35355339059327373,
+              "momentum": -0.35355339059327373
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-B-value",
+              "momentum": "filing-B-momentum"
+            },
+            "contributionSum": -0.7071067811865475,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.35355339059327373,
+                "sourceId": "filing-B-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.35355339059327373,
+                "sourceId": "filing-B-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "A",
+            "sector": "tech",
+            "score": -1.414213562373095,
+            "rank": 5,
+            "contributions": {
+              "value": -0.7071067811865475,
+              "momentum": -0.7071067811865475
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-A-value",
+              "momentum": "filing-A-momentum"
+            },
+            "contributionSum": -1.414213562373095,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.7071067811865475,
+                "sourceId": "filing-A-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.7071067811865475,
+                "sourceId": "filing-A-momentum",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "excluded": [],
+        "normalisation": [
+          {
+            "group": "__all__",
+            "factor": "value",
+            "count": 5,
+            "lowerClip": 1,
+            "upperClip": 5,
+            "mean": 3,
+            "standardDeviation": 1.4142135623730951,
+            "degenerate": false,
+            "clippedCount": 0
+          },
+          {
+            "group": "__all__",
+            "factor": "momentum",
+            "count": 5,
+            "lowerClip": 1,
+            "upperClip": 5,
+            "mean": 3,
+            "standardDeviation": 1.4142135623730951,
+            "degenerate": false,
+            "clippedCount": 0
+          }
+        ]
+      },
+      "matches": true
+    },
+    {
+      "selectedId": "reference:missing-factor-renormalised",
+      "expectedStatus": "bound",
+      "observed": {
+        "status": "bound",
+        "selectedId": "reference:missing-factor-renormalised",
+        "source": {
+          "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+          "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+          "bytes": 115305
+        },
+        "outputSha256": "c21a8c1f2f2daf92262bddf8186e4de2ca667e0add532ea236b02e53f4a3c797",
+        "configurationSha256": "631a4569d29db443f94957c636915eea004f56b51d03c6e87a9e323c0a4b32d3",
+        "weightingSha256": "0e42c3fb2e4a6d495869c1d072fd318d7a525d2f24dd8b65e70d3ea4c4b82fd8",
+        "policySha256": "290472965b29188eae9a6afbcb8ce0cdba192c1c313ead77d0eb589320b96127",
+        "policyVersion": null,
+        "requestPolicy": {
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "1",
+          "standardization": "population_zscore",
+          "sectorNeutral": false,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "renormalize_available_weights",
+          "maxObservationAgeDays": 365
+        },
+        "rows": [
+          {
+            "id": "E",
+            "sector": "energy",
+            "score": 1.2987147594965092,
+            "rank": 1,
+            "contributions": {
+              "value": 0.7071067811865475,
+              "momentum": 0.5916079783099616
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-E-value",
+              "momentum": "filing-E-momentum"
+            },
+            "contributionSum": 1.2987147594965092,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.7071067811865475,
+                "sourceId": "filing-E-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.5916079783099616,
+                "sourceId": "filing-E-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "sector": "energy",
+            "score": 0.6070996670118287,
+            "rank": 2,
+            "contributions": {
+              "value": 0.35355339059327373,
+              "momentum": 0.253546276418555
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-D-value",
+              "momentum": "filing-D-momentum"
+            },
+            "contributionSum": 0.6070996670118287,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.35355339059327373,
+                "sourceId": "filing-D-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.253546276418555,
+                "sourceId": "filing-D-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "sector": "energy",
+            "score": -0.08451542547285165,
+            "rank": 3,
+            "contributions": {
+              "value": 0,
+              "momentum": -0.08451542547285165
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-C-value",
+              "momentum": "filing-C-momentum"
+            },
+            "contributionSum": -0.08451542547285165,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0,
+                "sourceId": "filing-C-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.08451542547285165,
+                "sourceId": "filing-C-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "sector": "tech",
+            "score": -0.7071067811865475,
+            "rank": 4,
+            "contributions": {
+              "value": -0.7071067811865475
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "1"
+              }
+            },
+            "coverage": {
+              "available": 1,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-B-value"
+            },
+            "contributionSum": -0.7071067811865475,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "contribution": -0.7071067811865475,
+                "sourceId": "filing-B-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": null,
+                "contribution": null,
+                "sourceId": null,
+                "reason": "No observation supplied for this factor; omitted, not a zero contribution. Remaining available weights are renormalized."
+              }
+            ]
+          },
+          {
+            "id": "A",
+            "sector": "tech",
+            "score": -1.4677456104422124,
+            "rank": 5,
+            "contributions": {
+              "value": -0.7071067811865475,
+              "momentum": -0.760638829255665
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-A-value",
+              "momentum": "filing-A-momentum"
+            },
+            "contributionSum": -1.4677456104422124,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.7071067811865475,
+                "sourceId": "filing-A-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.760638829255665,
+                "sourceId": "filing-A-momentum",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "excluded": [],
+        "normalisation": [
+          {
+            "group": "__all__",
+            "factor": "value",
+            "count": 5,
+            "lowerClip": 1,
+            "upperClip": 5,
+            "mean": 3,
+            "standardDeviation": 1.4142135623730951,
+            "degenerate": false,
+            "clippedCount": 0
+          },
+          {
+            "group": "__all__",
+            "factor": "momentum",
+            "count": 4,
+            "lowerClip": 1,
+            "upperClip": 5,
+            "mean": 2.75,
+            "standardDeviation": 1.479019945774904,
+            "degenerate": false,
+            "clippedCount": 0
+          }
+        ]
+      },
+      "matches": true
+    },
+    {
+      "selectedId": "reference:missing-factor-excluded",
+      "expectedStatus": "bound",
+      "observed": {
+        "status": "bound",
+        "selectedId": "reference:missing-factor-excluded",
+        "source": {
+          "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+          "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+          "bytes": 115305
+        },
+        "outputSha256": "cdb31a08ba7b4e0c30fe42cd19381d78791a8f58724f173509e0af124bec4cb3",
+        "configurationSha256": "93d323209baf6e9e97858127c2b2443a6b5ae6faddda097d15dc0bd411326c6c",
+        "weightingSha256": "0e42c3fb2e4a6d495869c1d072fd318d7a525d2f24dd8b65e70d3ea4c4b82fd8",
+        "policySha256": "54b1120a48963217d89c46793d86b3d274e3b64aaade074f952e1775c4458a65",
+        "policyVersion": null,
+        "requestPolicy": {
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "1",
+          "standardization": "population_zscore",
+          "sectorNeutral": false,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "exclude_security",
+          "maxObservationAgeDays": 365
+        },
+        "rows": [
+          {
+            "id": "E",
+            "sector": "energy",
+            "score": 1.2987147594965092,
+            "rank": 1,
+            "contributions": {
+              "value": 0.7071067811865475,
+              "momentum": 0.5916079783099616
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-E-value",
+              "momentum": "filing-E-momentum"
+            },
+            "contributionSum": 1.2987147594965092,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.7071067811865475,
+                "sourceId": "filing-E-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.5916079783099616,
+                "sourceId": "filing-E-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "sector": "energy",
+            "score": 0.6070996670118287,
+            "rank": 2,
+            "contributions": {
+              "value": 0.35355339059327373,
+              "momentum": 0.253546276418555
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-D-value",
+              "momentum": "filing-D-momentum"
+            },
+            "contributionSum": 0.6070996670118287,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.35355339059327373,
+                "sourceId": "filing-D-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.253546276418555,
+                "sourceId": "filing-D-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "sector": "energy",
+            "score": -0.08451542547285165,
+            "rank": 3,
+            "contributions": {
+              "value": 0,
+              "momentum": -0.08451542547285165
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-C-value",
+              "momentum": "filing-C-momentum"
+            },
+            "contributionSum": -0.08451542547285165,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0,
+                "sourceId": "filing-C-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.08451542547285165,
+                "sourceId": "filing-C-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "A",
+            "sector": "tech",
+            "score": -1.4677456104422124,
+            "rank": 4,
+            "contributions": {
+              "value": -0.7071067811865475,
+              "momentum": -0.760638829255665
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-A-value",
+              "momentum": "filing-A-momentum"
+            },
+            "contributionSum": -1.4677456104422124,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.7071067811865475,
+                "sourceId": "filing-A-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.760638829255665,
+                "sourceId": "filing-A-momentum",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "excluded": [
+          {
+            "id": "B",
+            "reason": "insufficient_factor_coverage",
+            "availableFactors": [
+              "value"
+            ]
+          }
+        ],
+        "normalisation": [
+          {
+            "group": "__all__",
+            "factor": "value",
+            "count": 5,
+            "lowerClip": 1,
+            "upperClip": 5,
+            "mean": 3,
+            "standardDeviation": 1.4142135623730951,
+            "degenerate": false,
+            "clippedCount": 0
+          },
+          {
+            "group": "__all__",
+            "factor": "momentum",
+            "count": 4,
+            "lowerClip": 1,
+            "upperClip": 5,
+            "mean": 2.75,
+            "standardDeviation": 1.479019945774904,
+            "degenerate": false,
+            "clippedCount": 0
+          }
+        ]
+      },
+      "matches": true
+    },
+    {
+      "selectedId": "reference:outlier-winsorised",
+      "expectedStatus": "bound",
+      "observed": {
+        "status": "bound",
+        "selectedId": "reference:outlier-winsorised",
+        "source": {
+          "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+          "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+          "bytes": 115305
+        },
+        "outputSha256": "e9eb0eb94d8bf385f6cdaa77eda14bbd0d20b43df3e5230c342b205fe45fc7cb",
+        "configurationSha256": "709bba67e28a3d497313f2237792ce0ad9677c0c86b09850b0300488b2298624",
+        "weightingSha256": "0e42c3fb2e4a6d495869c1d072fd318d7a525d2f24dd8b65e70d3ea4c4b82fd8",
+        "policySha256": "b05ce6cb2799cdd0019bd3f89c79537f5a6713c37bfdb7c74d96499dcdb8ecb1",
+        "policyVersion": null,
+        "requestPolicy": {
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "0.75",
+          "standardization": "population_zscore",
+          "sectorNeutral": false,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "renormalize_available_weights",
+          "maxObservationAgeDays": 365
+        },
+        "rows": [
+          {
+            "id": "E",
+            "sector": "energy",
+            "score": 1.2862393885688164,
+            "rank": 1,
+            "contributions": {
+              "value": 0.5144957554275267,
+              "momentum": 0.7717436331412898
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-E-value",
+              "momentum": "filing-E-momentum"
+            },
+            "contributionSum": 1.2862393885688164,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.5144957554275267,
+                "sourceId": "filing-E-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.7717436331412898,
+                "sourceId": "filing-E-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "sector": "energy",
+            "score": 0.8574929257125443,
+            "rank": 2,
+            "contributions": {
+              "value": 0.5144957554275267,
+              "momentum": 0.34299717028501764
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-D-value",
+              "momentum": "filing-D-momentum"
+            },
+            "contributionSum": 0.8574929257125443,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.5144957554275267,
+                "sourceId": "filing-D-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.34299717028501764,
+                "sourceId": "filing-D-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "sector": "energy",
+            "score": 0,
+            "rank": 3,
+            "contributions": {
+              "value": 0.0857492925712545,
+              "momentum": -0.0857492925712545
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-C-value",
+              "momentum": "filing-C-momentum"
+            },
+            "contributionSum": 0,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.0857492925712545,
+                "sourceId": "filing-C-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.0857492925712545,
+                "sourceId": "filing-C-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "sector": "tech",
+            "score": -0.8574929257125443,
+            "rank": 4,
+            "contributions": {
+              "value": -0.34299717028501764,
+              "momentum": -0.5144957554275267
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-B-value",
+              "momentum": "filing-B-momentum"
+            },
+            "contributionSum": -0.8574929257125443,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.34299717028501764,
+                "sourceId": "filing-B-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.5144957554275267,
+                "sourceId": "filing-B-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "A",
+            "sector": "tech",
+            "score": -1.2862393885688164,
+            "rank": 5,
+            "contributions": {
+              "value": -0.7717436331412898,
+              "momentum": -0.5144957554275267
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-A-value",
+              "momentum": "filing-A-momentum"
+            },
+            "contributionSum": -1.2862393885688164,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.7717436331412898,
+                "sourceId": "filing-A-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.5144957554275267,
+                "sourceId": "filing-A-momentum",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "excluded": [],
+        "normalisation": [
+          {
+            "group": "__all__",
+            "factor": "value",
+            "count": 5,
+            "lowerClip": 1,
+            "upperClip": 4,
+            "mean": 2.8,
+            "standardDeviation": 1.16619037896906,
+            "degenerate": false,
+            "clippedCount": 1
+          },
+          {
+            "group": "__all__",
+            "factor": "momentum",
+            "count": 5,
+            "lowerClip": 1,
+            "upperClip": 4,
+            "mean": 2.8,
+            "standardDeviation": 1.16619037896906,
+            "degenerate": false,
+            "clippedCount": 1
+          }
+        ]
+      },
+      "matches": true
+    },
+    {
+      "selectedId": "reference:sector-neutral",
+      "expectedStatus": "bound",
+      "observed": {
+        "status": "bound",
+        "selectedId": "reference:sector-neutral",
+        "source": {
+          "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+          "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+          "bytes": 115305
+        },
+        "outputSha256": "55677eb51a4697fb3ae0f2c688aed32884269ba8efdd25d471e1b0f6b0e91777",
+        "configurationSha256": "8e3317bed7b3946b11038cf5aea1e06fe9583b9e0b36bb0741ca2bd7aa375c80",
+        "weightingSha256": "0e42c3fb2e4a6d495869c1d072fd318d7a525d2f24dd8b65e70d3ea4c4b82fd8",
+        "policySha256": "61d9e2adce8cde27d9ce643c9e733936b61f1d5e68a5d84d34cfe9859cb833ae",
+        "policyVersion": null,
+        "requestPolicy": {
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "1",
+          "standardization": "population_zscore",
+          "sectorNeutral": true,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "renormalize_available_weights",
+          "maxObservationAgeDays": 365
+        },
+        "rows": [
+          {
+            "id": "E",
+            "sector": "energy",
+            "score": 1.224744871391589,
+            "rank": 1,
+            "contributions": {
+              "value": 0.6123724356957945,
+              "momentum": 0.6123724356957945
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-E-value",
+              "momentum": "filing-E-momentum"
+            },
+            "contributionSum": 1.224744871391589,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.6123724356957945,
+                "sourceId": "filing-E-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.6123724356957945,
+                "sourceId": "filing-E-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "sector": "tech",
+            "score": 1,
+            "rank": 2,
+            "contributions": {
+              "value": 0.5,
+              "momentum": 0.5
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-B-value",
+              "momentum": "filing-B-momentum"
+            },
+            "contributionSum": 1,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.5,
+                "sourceId": "filing-B-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.5,
+                "sourceId": "filing-B-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "D",
+            "sector": "energy",
+            "score": 0,
+            "rank": 3,
+            "contributions": {
+              "value": 0,
+              "momentum": 0
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-D-value",
+              "momentum": "filing-D-momentum"
+            },
+            "contributionSum": 0,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0,
+                "sourceId": "filing-D-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0,
+                "sourceId": "filing-D-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "A",
+            "sector": "tech",
+            "score": -1,
+            "rank": 4,
+            "contributions": {
+              "value": -0.5,
+              "momentum": -0.5
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-A-value",
+              "momentum": "filing-A-momentum"
+            },
+            "contributionSum": -1,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.5,
+                "sourceId": "filing-A-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.5,
+                "sourceId": "filing-A-momentum",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "C",
+            "sector": "energy",
+            "score": -1.224744871391589,
+            "rank": 5,
+            "contributions": {
+              "value": -0.6123724356957945,
+              "momentum": -0.6123724356957945
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "momentum": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "value": "filing-C-value",
+              "momentum": "filing-C-momentum"
+            },
+            "contributionSum": -1.224744871391589,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.6123724356957945,
+                "sourceId": "filing-C-value",
+                "reason": null
+              },
+              {
+                "id": "momentum",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.6123724356957945,
+                "sourceId": "filing-C-momentum",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "excluded": [],
+        "normalisation": [
+          {
+            "group": "energy",
+            "factor": "value",
+            "count": 3,
+            "lowerClip": 3,
+            "upperClip": 5,
+            "mean": 4,
+            "standardDeviation": 0.816496580927726,
+            "degenerate": false,
+            "clippedCount": 0
+          },
+          {
+            "group": "energy",
+            "factor": "momentum",
+            "count": 3,
+            "lowerClip": 1,
+            "upperClip": 3,
+            "mean": 2,
+            "standardDeviation": 0.816496580927726,
+            "degenerate": false,
+            "clippedCount": 0
+          },
+          {
+            "group": "tech",
+            "factor": "value",
+            "count": 2,
+            "lowerClip": 1,
+            "upperClip": 2,
+            "mean": 1.5,
+            "standardDeviation": 0.5,
+            "degenerate": false,
+            "clippedCount": 0
+          },
+          {
+            "group": "tech",
+            "factor": "momentum",
+            "count": 2,
+            "lowerClip": 4,
+            "upperClip": 5,
+            "mean": 4.5,
+            "standardDeviation": 0.5,
+            "degenerate": false,
+            "clippedCount": 0
+          }
+        ]
+      },
+      "matches": true
+    },
+    {
+      "selectedId": "reference:published-before-period-end",
+      "expectedStatus": "refused",
+      "observed": {
+        "status": "refused",
+        "selectedId": "reference:published-before-period-end",
+        "source": {
+          "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+          "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+          "bytes": 115305
+        },
+        "reason": "PUBLISHED_BEFORE_PERIOD_END"
+      },
+      "matches": true
+    },
+    {
+      "selectedId": "reference:weights-not-normalised",
+      "expectedStatus": "refused",
+      "observed": {
+        "status": "refused",
+        "selectedId": "reference:weights-not-normalised",
+        "source": {
+          "path": "platform/services/quant-engine/tests/reference_studies/multifactor-ranking-2026-12-04-observed.json",
+          "sha256": "8efef45227b4a806042e6814536f34d03faa2d2dd4cb6ea49ec6e097fc53bb13",
+          "bytes": 115305
+        },
+        "reason": "WEIGHTS_NOT_NORMALISED"
+      },
+      "matches": true
+    },
+    {
+      "selectedId": "policy:policy-renormalize",
+      "expectedStatus": "bound",
+      "observed": {
+        "status": "bound",
+        "selectedId": "policy:policy-renormalize",
+        "source": {
+          "path": "platform/evaluation/results/gfm67-contribution-policy/observed.json",
+          "sha256": "903e48e3460db9d9906dc143c14c86de61290a95c1ec727559471ba159c06397",
+          "bytes": 23739
+        },
+        "outputSha256": "b86cfdfebe743300862cbf0a6a8711754fa235a92eaa25d76f2531e15c888fca",
+        "configurationSha256": "e0dd835dbd37cf28e5b4c0b02efa1deb6347b0d41a20595b7a0700fb019b881a",
+        "weightingSha256": "2221d8a6f9a070499d6eecba14ac4f0ed7044fdfcec5fb45d80c9cb0de417e62",
+        "policySha256": "290472965b29188eae9a6afbcb8ce0cdba192c1c313ead77d0eb589320b96127",
+        "policyVersion": null,
+        "requestPolicy": {
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "1",
+          "standardization": "population_zscore",
+          "sectorNeutral": false,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "renormalize_available_weights",
+          "maxObservationAgeDays": 365
+        },
+        "rows": [
+          {
+            "id": "C",
+            "sector": "synthetic",
+            "score": 1.1123724356957945,
+            "rank": 1,
+            "contributions": {
+              "quality": 0.5,
+              "value": 0.6123724356957945
+            },
+            "effectiveWeights": {
+              "quality": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "quality": "synthetic-C-quality",
+              "value": "synthetic-C-value"
+            },
+            "contributionSum": 1.1123724356957945,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.6123724356957945,
+                "sourceId": "synthetic-C-value",
+                "reason": null
+              },
+              {
+                "id": "quality",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.5,
+                "sourceId": "synthetic-C-quality",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "B",
+            "sector": "synthetic",
+            "score": 0,
+            "rank": 2,
+            "contributions": {
+              "value": 0
+            },
+            "effectiveWeights": {
+              "value": {
+                "numerator": "1",
+                "denominator": "1"
+              }
+            },
+            "coverage": {
+              "available": 1,
+              "required": 2
+            },
+            "sources": {
+              "value": "synthetic-B-value"
+            },
+            "contributionSum": 0,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "1"
+                },
+                "contribution": 0,
+                "sourceId": "synthetic-B-value",
+                "reason": null
+              },
+              {
+                "id": "quality",
+                "requestedWeight": "0.5",
+                "effectiveWeight": null,
+                "contribution": null,
+                "sourceId": null,
+                "reason": "No observation supplied for this factor; omitted, not a zero contribution. Remaining available weights are renormalized."
+              }
+            ]
+          },
+          {
+            "id": "A",
+            "sector": "synthetic",
+            "score": -1.1123724356957945,
+            "rank": 3,
+            "contributions": {
+              "quality": -0.5,
+              "value": -0.6123724356957945
+            },
+            "effectiveWeights": {
+              "quality": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "quality": "synthetic-A-quality",
+              "value": "synthetic-A-value"
+            },
+            "contributionSum": -1.1123724356957945,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.6123724356957945,
+                "sourceId": "synthetic-A-value",
+                "reason": null
+              },
+              {
+                "id": "quality",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.5,
+                "sourceId": "synthetic-A-quality",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "excluded": [],
+        "normalisation": [
+          {
+            "group": "__all__",
+            "factor": "value",
+            "count": 3,
+            "lowerClip": -1,
+            "upperClip": 1,
+            "mean": 0,
+            "standardDeviation": 0.816496580927726,
+            "degenerate": false,
+            "clippedCount": 0
+          },
+          {
+            "group": "__all__",
+            "factor": "quality",
+            "count": 2,
+            "lowerClip": -1,
+            "upperClip": 1,
+            "mean": 0,
+            "standardDeviation": 1,
+            "degenerate": false,
+            "clippedCount": 0
+          }
+        ]
+      },
+      "matches": true
+    },
+    {
+      "selectedId": "policy:policy-exclude",
+      "expectedStatus": "bound",
+      "observed": {
+        "status": "bound",
+        "selectedId": "policy:policy-exclude",
+        "source": {
+          "path": "platform/evaluation/results/gfm67-contribution-policy/observed.json",
+          "sha256": "903e48e3460db9d9906dc143c14c86de61290a95c1ec727559471ba159c06397",
+          "bytes": 23739
+        },
+        "outputSha256": "a7e20ff68f96f4c80ff588e03faec69df907f1c0a80e8b934ddf626ae5886bb5",
+        "configurationSha256": "a5cfd865718fc5c803c7aa5ec5d60ca4d6e5a8da5de75d7ca6b0934df750d62e",
+        "weightingSha256": "2221d8a6f9a070499d6eecba14ac4f0ed7044fdfcec5fb45d80c9cb0de417e62",
+        "policySha256": "54b1120a48963217d89c46793d86b3d274e3b64aaade074f952e1775c4458a65",
+        "policyVersion": null,
+        "requestPolicy": {
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "1",
+          "standardization": "population_zscore",
+          "sectorNeutral": false,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "exclude_security",
+          "maxObservationAgeDays": 365
+        },
+        "rows": [
+          {
+            "id": "C",
+            "sector": "synthetic",
+            "score": 1.1123724356957945,
+            "rank": 1,
+            "contributions": {
+              "quality": 0.5,
+              "value": 0.6123724356957945
+            },
+            "effectiveWeights": {
+              "quality": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "quality": "synthetic-C-quality",
+              "value": "synthetic-C-value"
+            },
+            "contributionSum": 1.1123724356957945,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.6123724356957945,
+                "sourceId": "synthetic-C-value",
+                "reason": null
+              },
+              {
+                "id": "quality",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": 0.5,
+                "sourceId": "synthetic-C-quality",
+                "reason": null
+              }
+            ]
+          },
+          {
+            "id": "A",
+            "sector": "synthetic",
+            "score": -1.1123724356957945,
+            "rank": 2,
+            "contributions": {
+              "quality": -0.5,
+              "value": -0.6123724356957945
+            },
+            "effectiveWeights": {
+              "quality": {
+                "numerator": "1",
+                "denominator": "2"
+              },
+              "value": {
+                "numerator": "1",
+                "denominator": "2"
+              }
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "sources": {
+              "quality": "synthetic-A-quality",
+              "value": "synthetic-A-value"
+            },
+            "contributionSum": -1.1123724356957945,
+            "residual": 0,
+            "factors": [
+              {
+                "id": "value",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.6123724356957945,
+                "sourceId": "synthetic-A-value",
+                "reason": null
+              },
+              {
+                "id": "quality",
+                "requestedWeight": "0.5",
+                "effectiveWeight": {
+                  "numerator": "1",
+                  "denominator": "2"
+                },
+                "contribution": -0.5,
+                "sourceId": "synthetic-A-quality",
+                "reason": null
+              }
+            ]
+          }
+        ],
+        "excluded": [
+          {
+            "id": "B",
+            "reason": "insufficient_factor_coverage",
+            "availableFactors": [
+              "value"
+            ]
+          }
+        ],
+        "normalisation": [
+          {
+            "group": "__all__",
+            "factor": "value",
+            "count": 3,
+            "lowerClip": -1,
+            "upperClip": 1,
+            "mean": 0,
+            "standardDeviation": 0.816496580927726,
+            "degenerate": false,
+            "clippedCount": 0
+          },
+          {
+            "group": "__all__",
+            "factor": "quality",
+            "count": 2,
+            "lowerClip": -1,
+            "upperClip": 1,
+            "mean": 0,
+            "standardDeviation": 1,
+            "degenerate": false,
+            "clippedCount": 0
+          }
+        ]
+      },
+      "matches": true
+    },
+    {
+      "control": "missing",
+      "expectedStatus": "unavailable",
+      "observed": {
+        "status": "unavailable",
+        "reason": "The selected factor result is missing. Choose an available recorded case."
+      },
+      "matches": true
+    },
+    {
+      "control": "mismatched",
+      "expectedStatus": "unavailable",
+      "observed": {
+        "status": "unavailable",
+        "reason": "The selected report, case, configuration or result payload does not match the retained identity."
+      },
+      "matches": true
+    }
+  ]
+}
