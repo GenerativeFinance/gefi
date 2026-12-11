@@ -1,7 +1,7 @@
 // Read-only synthetic HTTP projection for NORMAL Chrome checks, not an owner API, database,
 // model admission, activation or valuation execution. No browser driver is imported or launched.
 // Run with Node 24 from this checkout. Frontend: next start on 54876, API_INTERNAL_URL=http://127.0.0.1:4207.
-import { createServer } from 'node:http';
+import { createServer, request } from 'node:http';
 import { appendFileSync } from 'node:fs';
 const calls = '/private/tmp/s03-registry-reader-calls.jsonl';
 const versions = ['liquidation-1_0_0', 'runtime-blocked', 'revoked', 'superseded', 'unreported', 'mismatched'];
@@ -37,7 +37,7 @@ createServer((req, res) => {
   if (id === 'mismatched') detail.execution.configuration = artifact('substituted-declaration', 'd');
   return json(res, 200, detail);
 }).listen(4207, '127.0.0.1');
-createServer(async (req, res) => {
+createServer((req, res) => {
   // Fixture-only availability toggle; no production permissions or data exist here.
   if (req.method === 'GET' && req.url.startsWith('/fixture/')) { unavailable = req.url === '/fixture/unavailable'; return json(res, 200, { syntheticReaderFixture: true, unavailable }); }
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'read_only_fixture' });
@@ -51,9 +51,20 @@ createServer(async (req, res) => {
     for (const name of ['accept', 'accept-language', 'rsc', 'next-router-state-tree', 'next-url']) {
       if (req.headers[name]) headers[name] = req.headers[name];
     }
-    const response = await fetch(target, { method: req.method, headers, redirect: 'manual' });
-    res.writeHead(response.status, Object.fromEntries([...response.headers].filter(([name]) => !['content-encoding', 'content-length', 'transfer-encoding'].includes(name))));
-    res.end(Buffer.from(await response.arrayBuffer()));
+    // The destination socket is fixed. Only origin-form path and query
+    // reach the request line. The HTTP client never follows redirects.
+    const upstream = request({
+      hostname: '127.0.0.1', port: 54876, method: req.method,
+      path: target.pathname + target.search, headers,
+    }, response => {
+      res.writeHead(response.statusCode, response.headers);
+      response.pipe(res);
+    });
+    upstream.on('error', () => {
+      if (!res.headersSent) json(res, 503, { error: 'fixture_frontend_unavailable' });
+      else res.destroy();
+    });
+    upstream.end();
   } catch { json(res, 503, { error: 'fixture_frontend_unavailable' }); }
 }).listen(4208, '127.0.0.1');
 console.log('Synthetic read-only reader projection listening on 4207; browser proxy 4208. No model execution.');

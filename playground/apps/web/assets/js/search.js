@@ -18,7 +18,7 @@
       if (url.origin === window.location.origin && /^https?:$/.test(url.protocol)) {
         window.location.assign(url.href);
       }
-    } catch (_) { /* Ignore invalid result URLs. */ }
+    } catch { /* Ignore invalid result URLs. */ }
   }
   function priceLabel(cents) {
     if (cents == null || cents <= 0) return "Free";
