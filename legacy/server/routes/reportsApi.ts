@@ -1,3 +1,4 @@
+import { reportLimit } from "../requestSecurity";
 import type { Express, Request, Response } from "express";
 import path from "path";
 import fs from "fs";
@@ -88,7 +89,7 @@ export default function registerReportsApi(app: Express) {
   });
 
   // Download a PDF
-  app.get(`${base}/:id/download`, async (req, res) => {
+  app.get(`${base}/:id/download`, reportLimit, async (req, res) => {
     try {
       const metadata = await getReportById(req.params.id);
       if (!metadata) {

@@ -1,3 +1,4 @@
+import { validRepository } from "../requestSecurity";
 import express from 'express';
 import crypto from 'crypto';
 
@@ -9,22 +10,21 @@ const router = express.Router();
 const githubTokens = new Map<string, string>(); // userId -> accessToken
 const githubStates = new Map<string, string>(); // state -> userId
 
-// Helper: best-effort user id resolution across common auth shapes
+// Only the authenticated identity may select a stored access token.
 function getUserId(req: any): string {
-  return (
-    req?.user?.claims?.sub ||
-    req?.user?.id ||
-    req?.auth?.userId ||
-    (req.headers['x-user-id'] as string) ||
-    'demo-user'
-  );
+  return req.user?.claims?.sub || req.user?.id || req.auth?.userId || "";
 }
 
-function getOrigin(req: any): string {
+router.use((req, res, next) => {
+  if (!getUserId(req)) return res.status(401).json({ message: "Login required" });
+  next();
+});
+
+function getOrigin(): string {
   // Use consistent Replit domain for OAuth callbacks
   const replitDomain = process.env.REPL_SLUG && process.env.REPL_OWNER 
     ? `https://${process.env.REPL_ID || process.env.REPL_SLUG}.${process.env.REPL_OWNER}.repl.co`
-    : `https://${req.headers.host}`;
+    : process.env.REPLIT_DOMAINS ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}` : "https://localhost:5000";
   
   return replitDomain;
 }
@@ -58,7 +58,7 @@ router.get('/install-url', (req, res) => {
   const state = crypto.randomBytes(16).toString('hex');
   githubStates.set(state, userId);
 
-  const origin = getOrigin(req);
+  const origin = getOrigin();
   const redirectUri = `${origin}/api/integrations/github/callback`;
 
   const scope = [
@@ -82,7 +82,7 @@ router.get('/callback', async (req, res) => {
     const code = String(req.query.code || '');
     const state = String(req.query.state || '');
     const expectedUserId = githubStates.get(state);
-    if (!code || !state || !expectedUserId) {
+    if (!code || !state || !expectedUserId || expectedUserId !== getUserId(req)) {
       return res.status(400).send('Invalid OAuth callback');
     }
     githubStates.delete(state);
@@ -94,6 +94,7 @@ router.get('/callback', async (req, res) => {
     }
 
     const tokenResp = await fetch('https://github.com/login/oauth/access_token', {
+      redirect: 'error',
       method: 'POST',
       headers: {
         Accept: 'application/json',
@@ -107,8 +108,7 @@ router.get('/callback', async (req, res) => {
     });
 
     if (!tokenResp.ok) {
-      const txt = await tokenResp.text();
-      return res.status(500).send(`Failed to exchange token: ${txt}`);
+      return res.status(502).send('Failed to exchange token');
     }
 
     const tokenJson: any = await tokenResp.json();
@@ -119,7 +119,7 @@ router.get('/callback', async (req, res) => {
     githubTokens.set(expectedUserId, tokenJson.access_token);
 
     // Redirect user back to Version Control UI
-    const origin = getOrigin(req);
+    const origin = getOrigin();
     return res.redirect(`${origin}/developer/develop/version-control?connected=github`);
   } catch (err) {
     console.error('GitHub OAuth callback error', err);
@@ -139,6 +139,7 @@ router.get('/repos', requireToken, async (req: any, res) => {
   try {
     const token = req.githubToken;
     const ghResp = await fetch('https://api.github.com/user/repos?per_page=50&sort=updated', {
+      redirect: 'error',
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
@@ -160,7 +161,9 @@ router.get('/repos/:owner/:repo/branches', requireToken, async (req: any, res) =
   try {
     const token = req.githubToken;
     const { owner, repo } = req.params;
-    const ghResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/branches?per_page=100`, {
+    if (!validRepository(owner, repo)) return res.status(400).json({ error: "Invalid repository" });
+    const ghResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches?per_page=100`, {
+      redirect: 'error',
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
@@ -183,13 +186,16 @@ router.post('/repos/:owner/:repo/branches', requireToken, async (req: any, res) 
   try {
     const token = req.githubToken;
     const { owner, repo } = req.params;
+    if (!validRepository(owner, repo)) return res.status(400).json({ error: "Invalid repository" });
     const { from, newBranch } = req.body || {};
-    if (!from || !newBranch) {
+    if (typeof from !== "string" || !from || from === "." || from === ".." ||
+        typeof newBranch !== "string" || !newBranch) {
       return res.status(400).json({ error: 'Missing from or newBranch' });
     }
 
     // Get base ref SHA
-    const refResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/ref/heads/${encodeURIComponent(from)}`, {
+    const refResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/ref/heads/${encodeURIComponent(from)}`, {
+      redirect: 'error',
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
@@ -203,7 +209,8 @@ router.post('/repos/:owner/:repo/branches', requireToken, async (req: any, res) 
     }
 
     // Create new ref
-    const createResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/refs`, {
+    const createResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs`, {
+      redirect: 'error',
       method: 'POST',
       headers: {
         Accept: 'application/vnd.github+json',
@@ -232,12 +239,14 @@ router.post('/repos/:owner/:repo/pulls', requireToken, async (req: any, res) => 
   try {
     const token = req.githubToken;
     const { owner, repo } = req.params;
+    if (!validRepository(owner, repo)) return res.status(400).json({ error: "Invalid repository" });
     const { title, head, base, body } = req.body || {};
     if (!title || !head || !base) {
       return res.status(400).json({ error: 'Missing title, head or base' });
     }
 
-    const prResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls`, {
+    const prResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`, {
+      redirect: 'error',
       method: 'POST',
       headers: {
         Accept: 'application/vnd.github+json',
@@ -262,7 +271,9 @@ router.get('/repos/:owner/:repo/pulls', requireToken, async (req: any, res) => {
   try {
     const token = req.githubToken;
     const { owner, repo } = req.params;
-    const ghResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/pulls?per_page=50&state=all`, {
+    if (!validRepository(owner, repo)) return res.status(400).json({ error: "Invalid repository" });
+    const ghResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls?per_page=50&state=all`, {
+      redirect: 'error',
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,
@@ -284,7 +295,9 @@ router.get('/repos/:owner/:repo/commits', requireToken, async (req: any, res) =>
   try {
     const token = req.githubToken;
     const { owner, repo } = req.params;
-    const ghResp = await fetch(`https://api.github.com/repos/${owner}/${repo}/commits?per_page=50`, {
+    if (!validRepository(owner, repo)) return res.status(400).json({ error: "Invalid repository" });
+    const ghResp = await fetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/commits?per_page=50`, {
+      redirect: 'error',
       headers: {
         Accept: 'application/vnd.github+json',
         Authorization: `Bearer ${token}`,

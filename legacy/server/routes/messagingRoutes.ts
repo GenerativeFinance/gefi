@@ -1,3 +1,4 @@
+import { apiLimit } from "../requestSecurity";
 import type { Express } from "express";
 import { isAuthenticated } from "../multiAuth";
 import { storage } from "../storage";
@@ -14,7 +15,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   // ===========================================
 
   // Get user conversations (threads)
-  app.get('/api/messaging/conversations', isAuthenticated, async (req: any, res) => {
+  app.get('/api/messaging/conversations', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { type } = req.query; // 'direct', 'group', 'team', 'forum'
@@ -73,7 +74,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   });
 
   // Get conversation messages
-  app.get('/api/messaging/conversations/:conversationId/messages', isAuthenticated, async (req: any, res) => {
+  app.get('/api/messaging/conversations/:conversationId/messages', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { conversationId } = req.params;
@@ -124,7 +125,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   });
 
   // Send message
-  app.post('/api/messaging/conversations/:conversationId/messages', isAuthenticated, async (req: any, res) => {
+  app.post('/api/messaging/conversations/:conversationId/messages', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { conversationId } = req.params;
@@ -170,7 +171,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   });
 
   // Create new conversation
-  app.post('/api/messaging/conversations', isAuthenticated, async (req: any, res) => {
+  app.post('/api/messaging/conversations', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { name, type, participantIds = [] } = req.body;
@@ -206,7 +207,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   // ===========================================
 
   // Get unread notifications count
-  app.get('/api/messaging/notifications/count', isAuthenticated, async (req: any, res) => {
+  app.get('/api/messaging/notifications/count', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -226,7 +227,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   });
 
   // Get notifications
-  app.get('/api/messaging/notifications', isAuthenticated, async (req: any, res) => {
+  app.get('/api/messaging/notifications', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { limit = 20, type } = req.query;
@@ -273,7 +274,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   });
 
   // Mark notification as read
-  app.put('/api/messaging/notifications/:notificationId/read', isAuthenticated, async (req: any, res) => {
+  app.put('/api/messaging/notifications/:notificationId/read', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const { notificationId } = req.params;
       
@@ -289,7 +290,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   });
 
   // Mark all notifications as read
-  app.put('/api/messaging/notifications/read-all', isAuthenticated, async (req: any, res) => {
+  app.put('/api/messaging/notifications/read-all', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -308,7 +309,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   // ===========================================
 
   // Get integration settings
-  app.get('/api/messaging/integrations', isAuthenticated, async (req: any, res) => {
+  app.get('/api/messaging/integrations', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
 
@@ -362,7 +363,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   });
 
   // Update integration settings
-  app.put('/api/messaging/integrations/:provider', isAuthenticated, async (req: any, res) => {
+  app.put('/api/messaging/integrations/:provider', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { provider } = req.params;
@@ -392,7 +393,7 @@ export function registerMessagingRoutes(app: Express, wss?: WebSocket.Server) {
   });
 
   // Test integration
-  app.post('/api/messaging/integrations/:provider/test', isAuthenticated, async (req: any, res) => {
+  app.post('/api/messaging/integrations/:provider/test', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const { provider } = req.params;
       const { webhookUrl, botToken, channelId } = req.body;

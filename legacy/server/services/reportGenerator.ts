@@ -200,7 +200,7 @@ export async function deleteReport(id: string): Promise<boolean> {
     
     return true;
   } catch (error) {
-    console.error(`Failed to delete report ${id}:`, error);
+    console.error("Failed to delete report %s:", id, error);
     return false;
   }
 }

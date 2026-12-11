@@ -34,21 +34,14 @@ class SecurityService {
       return { clean: '', isSuspicious: false };
     }
 
-    const isSuspicious = this.suspiciousPatterns.some(pattern => pattern.test(input));
-    
-    // Clean input by removing suspicious patterns
-    let clean = input
-      .replace(/<[^>]*>/g, '') // Remove HTML tags
-      .replace(/javascript:/gi, '') // Remove javascript protocols
-      .replace(/[\{\}\[\]]/g, '') // Remove brackets
-      .trim();
-
-    // Limit length
-    if (clean.length > 500) {
-      clean = clean.substring(0, 500);
-    }
-
-    return { clean, isSuspicious };
+    // Reject markup and executable schemes as a whole. Removing substrings
+    // can join fragments into a new tag or scheme.
+    if (input.length > 500 || /[<>]/.test(input)) return { clean: '', isSuspicious: true };
+    const clean = input.replace(/[{}\[\]]/g, '').trim();
+    const compact = clean.replace(/[\s\u0000-\u001f]/g, '');
+    const isSuspicious = /(?:javascript|vbscript|data):/i.test(compact) ||
+      this.suspiciousPatterns.some(pattern => pattern.test(clean));
+    return { clean: isSuspicious ? '' : clean, isSuspicious };
   }
 
   static async verifyRecaptcha(token: string): Promise<boolean> {
@@ -171,7 +164,7 @@ export function registerChatbotRoutes(app: Express) {
   };
 
   // Enhanced signup completion endpoint with security
-  app.post("/api/chatbot/signup/complete", signupLimiter, securityMiddleware, async (req, res) => {
+  app.post(["/api/chatbot/signup/complete", "/api/auth/complete-chatbot-signup"], signupLimiter, securityMiddleware, async (req, res) => {
     try {
       const ip = req.ip || req.connection.remoteAddress;
       

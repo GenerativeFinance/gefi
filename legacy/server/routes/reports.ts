@@ -1,3 +1,4 @@
+import { reportLimit, validReportId } from "../requestSecurity";
 import express from "express";
 import { nanoid } from 'nanoid';
 import reportStore from '../models/reportStore';
@@ -21,7 +22,7 @@ const requireAuth = (req: any, res: any, next: any) => {
 const router = express.Router();
 
 // Create/generate a report (enqueue)
-router.post("/generate", requireAuth, async (req, res) => {
+router.post("/generate", reportLimit, requireAuth, async (req, res) => {
   try {
     const user = (req as any).user || {}; // adapt to your auth middleware
     const { type, title, data, templateId = 'executive-report', options = {} } = req.body || {};
@@ -115,11 +116,12 @@ router.post("/generate", requireAuth, async (req, res) => {
 });
 
 // Status polling
-router.get("/:id/status", requireAuth, async (req, res) => {
+router.get("/:id/status", reportLimit, requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
+    if (!validReportId(id)) return res.status(400).json({ error: "Invalid report ID" });
     const metadata = await reportStore.getReport(id);
-    if (!metadata) return res.status(404).json({ success: false, error: "Report not found" });
+    if (!metadata || !metadata.ownerId || metadata.ownerId !== (req.user as any)?.id) return res.status(404).json({ success: false, error: "Report not found" });
 
     return res.status(200).json({
       success: true,
@@ -136,11 +138,12 @@ router.get("/:id/status", requireAuth, async (req, res) => {
 });
 
 // Secure download endpoint (redirects to signed S3 URL or streams local file)
-router.get("/:id/download", requireAuth, async (req, res) => {
+router.get("/:id/download", reportLimit, requireAuth, async (req, res) => {
   try {
     const { id } = req.params;
+    if (!validReportId(id)) return res.status(400).json({ error: "Invalid report ID" });
     const metadata = await reportStore.getReport(id);
-    if (!metadata) return res.status(404).json({ success: false, error: "Report not found" });
+    if (!metadata || !metadata.ownerId || metadata.ownerId !== (req.user as any)?.id) return res.status(404).json({ success: false, error: "Report not found" });
 
     if (metadata.status !== "completed") {
       return res.status(202).json({ success: false, error: "Report not ready", status: metadata.status });
