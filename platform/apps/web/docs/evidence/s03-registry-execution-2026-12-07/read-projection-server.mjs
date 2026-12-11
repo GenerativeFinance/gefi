@@ -42,8 +42,16 @@ createServer(async (req, res) => {
   if (req.method === 'GET' && req.url.startsWith('/fixture/')) { unavailable = req.url === '/fixture/unavailable'; return json(res, 200, { syntheticReaderFixture: true, unavailable }); }
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'read_only_fixture' });
   try {
-    const headers = { ...req.headers, authorization: 'Bearer synthetic-reader-fixture' }; delete headers.host;
-    const response = await fetch('http://127.0.0.1:54876' + req.url, { headers, redirect: 'manual' });
+    if (!req.url.startsWith('/') || req.url.startsWith('//') || req.url.includes('\\')) {
+      return json(res, 400, { error: 'invalid_path' });
+    }
+    const target = new URL(req.url, 'http://127.0.0.1:54876');
+    if (target.origin !== 'http://127.0.0.1:54876') return json(res, 400, { error: 'invalid_origin' });
+    const headers = { authorization: 'Bearer synthetic-reader-fixture' };
+    for (const name of ['accept', 'accept-language', 'rsc', 'next-router-state-tree', 'next-url']) {
+      if (req.headers[name]) headers[name] = req.headers[name];
+    }
+    const response = await fetch(target, { method: req.method, headers, redirect: 'manual' });
     res.writeHead(response.status, Object.fromEntries([...response.headers].filter(([name]) => !['content-encoding', 'content-length', 'transfer-encoding'].includes(name))));
     res.end(Buffer.from(await response.arrayBuffer()));
   } catch { json(res, 503, { error: 'fixture_frontend_unavailable' }); }

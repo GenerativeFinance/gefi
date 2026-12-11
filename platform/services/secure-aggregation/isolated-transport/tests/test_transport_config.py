@@ -58,8 +58,9 @@ class TrustedConfigTests(unittest.TestCase):
     def test_invalid_config_process_never_advertises_listener(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); c = trusted_config(); c['revoked'] = 'participant-1'
-            config = root/'config.json'; config.write_text(json.dumps(c))
-            result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1]/'role.py'), 'coordinator', '--config', str(config), '--ready', str(root/'ready'), '--report', str(root/'report')], capture_output=True, text=True, timeout=5)
+            # Pass the synthetic enrollment through a pipe, never a plaintext file.
+            config = Path('/dev/stdin')
+            result = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1]/'role.py'), 'coordinator', '--config', str(config), '--ready', str(root/'ready'), '--report', str(root/'report')], input=json.dumps(c), capture_output=True, text=True, timeout=5)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn('invalid_revocation_inputs', result.stderr)
             self.assertFalse((root/'ready').exists())
