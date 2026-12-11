@@ -1,0 +1,37 @@
+{
+  "protocolFile": "stat-arb-selection-synthetic-v1-study-v1.json",
+  "protocolSha256": "4cfbfb31043bee9a3a15af13b8ae88781be219fd3e5052cadf89c263a3e8dfaf",
+  "studyId": "stat-arb-selection-synthetic-v1-study",
+  "experimentId": "GF-M57-SYN-SELECT1",
+  "catalogueExperimentId": "GF-M57",
+  "registeredAt": "2026-12-08T00:32:13.380164+00:00",
+  "resultsFolder": "stat-arb-selection-synthetic-v1",
+  "attempts": [
+    {
+      "file": "attempt-1.json",
+      "stage": "single",
+      "ordinal": 1,
+      "sha256": "c580a226af3434ac90a13636393f187394d58b5e022bb08fbe3a50544e3e7109",
+      "recordedStatus": "failed",
+      "protocolBinding": "bound",
+      "protocolDigest": "bytes",
+      "contract": null
+    },
+    {
+      "file": "attempt-2.json",
+      "stage": "single",
+      "ordinal": 2,
+      "sha256": "ee8ce62522813daa1dde4d1d021d58c53d5b9fd9fec5bc4bd444d4829ec79468",
+      "recordedStatus": "passed",
+      "protocolBinding": "bound",
+      "protocolDigest": "bytes",
+      "contract": null
+    }
+  ],
+  "outcome": {
+    "attempt": "attempt-2.json",
+    "recordedStatus": "passed",
+    "kind": "single"
+  },
+  "admission": "not_admitted"
+}
