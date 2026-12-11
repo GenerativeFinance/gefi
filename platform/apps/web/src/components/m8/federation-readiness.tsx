@@ -10,11 +10,12 @@ import styles from "./federation-example.module.css";
 
 const CONDITION_LABEL: Record<Condition, string> = {
   ready: "Metadata passes (fixture)",
+  superseded: "Superseded version",
   authorization: "Awaiting authorization (fixture)",
   incompatible: "Incompatible data",
   connectivity: "Not connected",
 };
-const CONDITION_CHIP: Record<Condition, string> = { ready: "ok", authorization: "bad", incompatible: "wa", connectivity: "wa" };
+const CONDITION_CHIP: Record<Condition, string> = { ready: "ok", superseded: "wa", authorization: "bad", incompatible: "wa", connectivity: "wa" };
 
 type Step = "baseline" | "dropped" | "restored";
 

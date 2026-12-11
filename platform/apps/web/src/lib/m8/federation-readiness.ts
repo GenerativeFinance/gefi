@@ -24,7 +24,7 @@ export const POLICY = {
   coordinatorNeverReceives: ["Any raw row, label or identifier", "Per-borrower predictions or gradients"],
 } as const;
 
-export type Condition = "ready" | "incompatible" | "authorization" | "connectivity";
+export type Condition = "ready" | "superseded" | "incompatible" | "authorization" | "connectivity";
 
 export interface ParticipantReadiness {
   key: string;
@@ -37,15 +37,18 @@ export interface ParticipantReadiness {
   nextOwner: string;
 }
 
-const CONDITION_ORDER: Condition[] = ["authorization", "incompatible", "connectivity"];
+// A superseded version comes first: until the run binds the current version, the old version's own consent or schema
+// cannot make it eligible.
+const CONDITION_ORDER: Condition[] = ["superseded", "authorization", "incompatible", "connectivity"];
 
 function conditionOf(reason: string): Condition {
+  if (/^Stale version: superseded by /.test(reason)) return "superseded";
   if (/purpose|consent|rights/i.test(reason)) return "authorization";
   if (/currency|schema/i.test(reason)) return "incompatible";
   return "connectivity";
 }
 
-const RECOVERY: Record<Exclude<Condition, "ready">, { recovery: string; nextOwner: (owner: string) => string }> = {
+const RECOVERY: Record<Exclude<Condition, "ready" | "superseded">, { recovery: string; nextOwner: (owner: string) => string }> = {
   authorization: {
     recovery: "Custodian approves the credit-research training purpose and records consent for this exact dataset version.",
     nextOwner: (owner) => `${owner} custodian`,
@@ -60,12 +63,29 @@ const RECOVERY: Record<Exclude<Condition, "ready">, { recovery: string; nextOwne
   },
 };
 
-export function participantReadiness(dataset: DatasetVersion, dropped: boolean): ParticipantReadiness {
+/** #102: the version a superseded roster entry is rebound to. Follows `supersededBy` through the catalogue so a version
+ * superseded twice names the latest, not an intermediate that is itself stale. Stops at a key the catalogue does not
+ * hold (it is named as given) and at a cycle (the last key before the repeat). */
+export function currentVersionKey(dataset: DatasetVersion, catalogue: readonly DatasetVersion[] = DATASETS) {
+  const seen = new Set([datasetKey(dataset)]);
+  let key = dataset.supersededBy!;
+  for (;;) {
+    const next = catalogue.find((d) => datasetKey(d) === key)?.supersededBy;
+    if (!next || seen.has(key) || seen.has(next)) return key;
+    seen.add(key); key = next;
+  }
+}
+
+export function participantReadiness(dataset: DatasetVersion, dropped: boolean, catalogue: readonly DatasetVersion[] = DATASETS): ParticipantReadiness {
   const failing = [...datasetPreflight(dataset).reasons];
   if (dropped) failing.unshift("Dropped out of the preview: no connector answered.");
   const conditions = failing.map(conditionOf);
   const condition = CONDITION_ORDER.find((c) => conditions.includes(c)) ?? "ready";
-  const step = condition === "ready" ? null : RECOVERY[condition];
+  // #1110: a superseded version is replaced by binding its successor, not by any connector or consent action.
+  const step = condition === "ready" ? null : condition === "superseded" ? {
+    recovery: `The federation operator binds the current version, ${currentVersionKey(dataset, catalogue).replace("@", " v")}; this version is kept only to reproduce earlier results. A fixture toggle cannot rebind the run.`,
+    nextOwner: () => "Federation operator (rebind the run to the current version)",
+  } : RECOVERY[condition];
   return {
     key: datasetKey(dataset),
     owner: dataset.owner,
