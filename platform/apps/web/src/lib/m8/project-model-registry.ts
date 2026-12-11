@@ -101,7 +101,7 @@ export function failureFor(status: number): Failure {
 /** A project or version id that cannot be addressed is rejected before any request is made. */
 export const isId = (value: string | null | undefined): value is string => Id.safeParse(value).success;
 
-async function read<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal, fetcher: typeof fetch): Promise<Outcome<T>> {
+export async function readProjectResponse<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal, fetcher: typeof fetch): Promise<Outcome<T>> {
   let response: Response;
   try {
     response = await fetcher(path, { cache: "no-store", signal, headers: { accept: "application/json" } });
@@ -120,13 +120,13 @@ async function read<T>(path: string, schema: z.ZodType<T>, signal: AbortSignal, 
 const base = (projectId: string) => `/api/control/v1/projects/${encodeURIComponent(projectId)}/model-registry`;
 
 export function readProjectRegistry(projectId: string, signal: AbortSignal, fetcher: typeof fetch = fetch) {
-  return read(base(projectId), projectRegistry, signal, fetcher);
+  return readProjectResponse(base(projectId), projectRegistry, signal, fetcher);
 }
 
 export async function readProjectModelVersion(
   projectId: string, versionId: string, signal: AbortSignal, fetcher: typeof fetch = fetch,
 ): Promise<Outcome<ProjectModelVersion>> {
-  const outcome = await read(`${base(projectId)}/${encodeURIComponent(versionId)}`, projectModelVersion, signal, fetcher);
+  const outcome = await readProjectResponse(`${base(projectId)}/${encodeURIComponent(versionId)}`, projectModelVersion, signal, fetcher);
   // A version answered under another id is not the resource that was asked for.
   if (outcome.kind === "ok" && outcome.data.version.id !== versionId) return { kind: "malformed", status: 200 };
   return outcome;
