@@ -1,0 +1,42 @@
+GeFi proprietary licence notice
+SPDX-License-Identifier: LicenseRef-GeFi-Proprietary
+
+Copyright © 2026 Guillaume Lauzier. All rights reserved.
+
+GeFi is currently a pre-commercial MVP independently developed by Guillaume Lauzier. A legal entity has not
+yet been incorporated. Eligible intellectual property and commercial rights are intended to be formally
+assigned to the future GeFi legal entity upon incorporation.
+
+1. Proprietary scope
+
+Except as listed in section 2, all first-party GeFi software in this repository is proprietary and
+closed-source. This includes TypeScript applications and packages, Python services, financial model
+implementations, algorithms, APIs, container build files, infrastructure and platform components. Licensing
+inventories and SBOMs identify these components as `LicenseRef-GeFi-Proprietary`.
+
+The repository being publicly readable does not grant any licence. No right to use, copy, modify, distribute
+or create derivative works of the proprietary components is granted except by the copyright holder's
+explicit written permission.
+
+2. Components under other licences
+
+These grants are unchanged by this notice and are not revoked:
+
+- `platform/services/zk-verifier` and `platform/packages/service-contracts`: Apache-2.0, the two first-party
+  Rust crates approved in #656, with their own LICENSE and NOTICE files.
+- `platform/services/zk-verifier/fzkml-context-gate`: Apache-2.0, a test-only crate (`publish = false`)
+  declared Apache-2.0 since it was added.
+- `infrastructure/cloudflare/packages/node-agent`: Apache-2.0, as declared in its LICENSE file and
+  `package.json` since it was added.
+- `legacy/`: the licence declarations already made there (for example MIT in `legacy/package.json` and in
+  SPDX headers of Solidity files) stay as they are.
+
+Apache-2.0 or any other open-source licence is not extended to further first-party GeFi components without
+the copyright holder's explicit written approval.
+
+3. Third-party material
+
+Third-party software, data and notices in this repository, its lockfiles and its build outputs remain under
+their own licences. Their copyright notices, attribution requirements and licence obligations are preserved
+and are not affected by this notice. They are listed in the release inventories, for example
+`platform/compliance/` and the attribution files built with each release package.

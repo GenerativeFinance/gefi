@@ -2,6 +2,7 @@
   "name": "gefi-site",
   "version": "1.0.0",
   "private": true,
+  "license": "LicenseRef-GeFi-Proprietary",
   "scripts": {
     "build": "cd platform && corepack pnpm --filter @gefi/web build:pages",
     "preview": "cd platform && corepack pnpm --filter @gefi/web exec wrangler pages dev --cwd ../..",
