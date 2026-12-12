@@ -1,3 +1,4 @@
+import { readGoogleSession } from "@/lib/google-session";
 import { forwardControlRequest } from "@/lib/control-proxy";
 import {
   workspaceIdentity,
@@ -12,13 +13,15 @@ function failure(status: number) {
 
 export async function GET(request: Request) {
   const authorization = request.headers.get("authorization");
-  if (!authorization) return failure(401);
+  if (!authorization && !await readGoogleSession(request)) return failure(401);
 
   // Only the owner API interprets an inbound credential and checks membership.
   const upstreamRequest = new Request(
     new URL("/api/workspace/access", request.url),
     {
-      headers: { authorization, accept: "application/json" },
+      headers: authorization
+        ? { authorization, accept: "application/json" }
+        : { cookie: request.headers.get("cookie") ?? "", accept: "application/json" },
       signal: request.signal,
     },
   );

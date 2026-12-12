@@ -17,6 +17,7 @@ export const SITE_NAV = [
   { href: "/privacy", label: "Privacy" },
   { href: "/resources", label: "Resources" },
   { href: "/pricing", label: "Pricing" },
+  { href: "/sign-in", label: "Sign in" },
 ] as const;
 
 const TRY_HREF = "/explore/models/cash-flow-runway#try";

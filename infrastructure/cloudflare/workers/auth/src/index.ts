@@ -1,7 +1,10 @@
+import { googleIssuer, verifyGoogle } from "./google.js";
+
 /** Private identity verifier. No public routes or token/claim cache. */
 export interface AuthEnv {
   GITHUB_OAUTH_CLIENT_ID?: string;
   GITHUB_OAUTH_CLIENT_SECRET?: string;
+  GOOGLE_OAUTH_CLIENT_ID?: string;
   AUTH_USER_AUDIENCE: string;
 }
 
@@ -14,14 +17,31 @@ export default {
     if (request.method !== "POST" || new URL(request.url).pathname !== "/v1/verify") {
       return reply(404, "not_found");
     }
-    if (!env.GITHUB_OAUTH_CLIENT_ID || !env.GITHUB_OAUTH_CLIENT_SECRET || !env.AUTH_USER_AUDIENCE) {
+    const githubConfigured = Boolean(env.GITHUB_OAUTH_CLIENT_ID && env.GITHUB_OAUTH_CLIENT_SECRET);
+    const googleClientId = env.GOOGLE_OAUTH_CLIENT_ID;
+    if ((!githubConfigured && !googleClientId) || !env.AUTH_USER_AUDIENCE) {
       // The credential-free private startup probe can diagnose missing bindings.
       // Credentialed requests retain the ordinary unavailable response.
       return reply(503, request.headers.has("Authorization") ? "auth_unavailable" : "auth_not_configured");
     }
-    const token = /^Bearer (gho_[A-Za-z0-9]+)$/.exec(request.headers.get("Authorization") ?? "")?.[1];
-    if (!token) return reply(401, "auth_invalid");
+    const token = /^Bearer (\S+)$/.exec(request.headers.get("Authorization") ?? "")?.[1];
+    if (!token || token.length > 4096) return reply(401, "auth_invalid");
     try {
+      if (/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/.test(token)) {
+        if (!googleClientId) return reply(401, "auth_invalid");
+        const user = await verifyGoogle(token, googleClientId);
+        if (!user) return reply(401, "auth_invalid");
+        const now = Math.floor(Date.now() / 1000);
+        if (user.expiresAt <= now) return reply(401, "auth_invalid");
+        return Response.json({ active: true, credential_type: "user", claims: {
+          iss: googleIssuer, sub: user.sub, aud: env.AUTH_USER_AUDIENCE,
+          iat: now, exp: Math.min(user.expiresAt, now + 300),
+          email: user.email, email_verified: Boolean(user.email),
+        } }, { headers: { "Cache-Control": "no-store" } });
+      }
+
+      if (!/^gho_[A-Za-z0-9]+$/.test(token)) return reply(401, "auth_invalid");
+      if (!env.GITHUB_OAUTH_CLIENT_ID || !env.GITHUB_OAUTH_CLIENT_SECRET) return reply(503, "auth_unavailable");
       // Check against OUR OAuth app, not /user (which also accepts other
       // apps' tokens and PATs). A revoked or foreign token returns 404.
       const res = await fetch(`https://api.github.com/applications/${encodeURIComponent(env.GITHUB_OAUTH_CLIENT_ID)}/token`, {

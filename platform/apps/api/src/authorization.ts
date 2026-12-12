@@ -14,17 +14,25 @@ export class AccessError extends Error {
 }
 const envelope = z.object({
   active: z.literal(true), credential_type: z.literal("user"),
-  claims: z.object({ iss: z.literal("https://github.com"), sub: z.string().regex(/^github\|[1-9][0-9]*$/),
-    aud: z.string().min(1), iat: z.number().int(), exp: z.number().int() }),
+  claims: z.discriminatedUnion("iss", [
+    z.object({ iss: z.literal("https://github.com"), sub: z.string().regex(/^github\|[1-9][0-9]*$/),
+      aud: z.string().min(1), iat: z.number().int(), exp: z.number().int() }),
+    z.object({ iss: z.literal("https://accounts.google.com"), sub: z.string().regex(/^google\|\d{1,255}$/),
+      aud: z.string().min(1), iat: z.number().int(), exp: z.number().int() }),
+  ]),
 });
 export async function verifiedSubject(request: Request, security: Exclude<ApiSecurity,{mode:"demo"}>): Promise<string> {
-  if (!/^Bearer gho_[A-Za-z0-9]+$/.test(request.headers.get("authorization") ?? "")) throw new AccessError(401,"unauthorized");
+  const credential = request.headers.get("authorization") ?? "";
+  if (credential.length > 4103 || !/^Bearer (?:gho_[A-Za-z0-9]+|[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+)$/.test(credential)) {
+    throw new AccessError(401, "unauthorized");
+  }
   let result: unknown;
   try { result = await security.verifyIdentity(request); }
   catch (error) { if (error instanceof AccessError) throw error; throw new AccessError(503,"identity_verifier_unavailable"); }
   const parsed = envelope.safeParse(result);
   const now = Math.floor(Date.now()/1000);
-  if (!parsed.success || parsed.data.claims.aud !== security.audience || parsed.data.claims.iat > now ||
+  const issuer = credential.startsWith("Bearer gho_") ? "https://github.com" : "https://accounts.google.com";
+  if (!parsed.success || parsed.data.claims.iss !== issuer || parsed.data.claims.aud !== security.audience || parsed.data.claims.iat > now ||
       parsed.data.claims.exp <= now || parsed.data.claims.exp > now+300 || parsed.data.claims.exp <= parsed.data.claims.iat || parsed.data.claims.exp-parsed.data.claims.iat > 300) {
     throw new AccessError(401,"unauthorized");
   }
