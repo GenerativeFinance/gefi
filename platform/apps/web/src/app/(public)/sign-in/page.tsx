@@ -1,3 +1,4 @@
+import { runtimeBindings } from "@/lib/runtime-bindings";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { googleEnabled, readGoogleSession } from "@/lib/google-session";
@@ -8,8 +9,9 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<{
   const incoming = await headers();
   const origin = incoming.get("host") === "gefi.io" ? "https://gefi.io" : "https://disabled.invalid";
   const request = new Request(new URL("/sign-in", origin), { headers: incoming });
-  const enabled = googleEnabled(request);
-  const session = enabled ? await readGoogleSession(request) : undefined;
+  const env = runtimeBindings();
+  const enabled = googleEnabled(request, env);
+  const session = enabled ? await readGoogleSession(request, env) : undefined;
   const error = (await searchParams).error === "google";
 
   return (

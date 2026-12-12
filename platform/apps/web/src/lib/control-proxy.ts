@@ -1,7 +1,7 @@
 import { readGoogleSession } from "./google-session.ts";
 import { readWebConfig } from "../../runtime-config.mjs";
 
-export async function forwardControlRequest(request: Request, path: string[], env = process.env): Promise<Response> {
+export async function forwardControlRequest(request: Request, path: string[], env: Record<string, string | undefined> = process.env): Promise<Response> {
   let config;
   try { config = readWebConfig(env); }
   catch { return Response.json({ error: "runtime_not_configured" }, { status: 503 }); }
