@@ -154,7 +154,7 @@ if (!database) {
         const evidenceStore = createExperimentEvidenceRepository(repo, principal, services);
         const ports: IrrbbReadPorts = { getResult: (s, id) => evidenceStore.get(s, id), getRun: (s, id) => runStore.run(s, id),
           retrieveArtifact: (s, id, role) => evidenceStore.retrieveArtifact(s, id, role) };
-        type Kept = { key: string; input: { baseCurvePpm: number[] }; receipt: OutputReceipt; manifestId: string; resultId: string };
+        type Kept = { key: string; input: { baseCurvePpm: number[]; shocks: { id: string }[] }; receipt: OutputReceipt; manifestId: string; resultId: string };
         const readBack = (kept: Kept) => readIrrbbResult(ports, { scope, resultId: kept.resultId, modelVersionId: versionId });
         const reads = new Map<string, Awaited<ReturnType<typeof readBack>>>();
         for (const kept of prior.attempts as Kept[]) {
@@ -164,6 +164,16 @@ if (!database) {
             attemptId: kept.receipt.attemptId, artifactSha256: kept.receipt.artifact.sha256, engineSha256: producer.engine.sha256,
             declarationSha256: producer.configuration.sha256, baseCurvePpm: kept.input.baseCurvePpm });
           expect(read.output).toEqual(retained);
+          // After restart, a replay of the same key and the reader's report name one result, and the scenario IDs agree
+          // across the stored input, the retained bytes and both report sections.
+          const replayed = await (await run(kept.key, request(kept.input))).json();
+          expect({ result: replayed.result.id, manifest: replayed.manifest.manifestId, attempt: replayed.attempt.id, receipt: replayed.receipt.id })
+            .toEqual({ result: read.resultId, manifest: read.manifestId, attempt: read.attemptId, receipt: read.receiptId });
+          const scenarios = ["base", ...kept.input.shocks.map(shock => shock.id)];
+          expect(retained.results.map((row: { shockId: string }) => row.shockId)).toEqual(scenarios);
+          expect(read.eve.byShock.map(s => s.shockId)).toEqual(scenarios);
+          expect(read.nii.byShock.map(s => s.shockId)).toEqual(scenarios);
+          expect(read.behaviouralSensitivity.map(s => s.shockId)).toEqual(scenarios);
           reads.set(kept.key, read);
         }
         // The admitted curve reproduces the frozen observation per measure; a retry agrees; another curve is its own result.

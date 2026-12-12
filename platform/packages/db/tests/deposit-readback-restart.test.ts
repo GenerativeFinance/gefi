@@ -1,17 +1,23 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { readMigrationFiles } from "drizzle-orm/migrator";
 import postgres from "postgres";
 import { describe, expect, it } from "vitest";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
 import { readDepositResult, type DepositReadPorts } from "../../../apps/api/src/model-results/deposit-readback.js";
 import { createRunManifestRepository } from "../../../apps/api/src/run-manifests.js";
+import { assertPostgresMigrations } from "../src/migration-state.js";
 import { postgresRepository } from "../src/repository.js";
 
 // GF-M83 (#195): the reader phase after a real PostgreSQL server restart.
 // deposit-retention-evidence.test.ts retains two cohorts of the grouped
 // retention version, one balance forecast and one crossed upload, removes the
 // analyst's membership and hands the identities over. scripts/test-deposit-evidence.sh
-// then restarts the database server and runs this file in a fresh process.
+// then restarts the database server and runs this file in a fresh process. It
+// also runs this file against a pg_dump/pg_restore copy taken after the write
+// phase (gefi_deposit_evidence_restored_test), so the restored database must
+// return the same identities, receipts and artifact digests (#195, queue 02-073).
 const database = process.env.TEST_DEPOSIT_EVIDENCE_URL;
 const handoff = process.env.TEST_DEPOSIT_RESTART_EVIDENCE;
 const retention = "deposit-retention-grouped-1_0_0", behaviour = "deposit-behavior-1_0_0";
@@ -31,7 +37,7 @@ describe("GF-M83 deposit readback after a database restart", () => {
 
   if (database && handoff) it("returns the selected retained version, cohort and receipt and refuses stale or mismatched reads", async () => {
     const url = new URL(database);
-    if (url.hostname !== "127.0.0.1" || url.pathname !== "/gefi_deposit_evidence_test") {
+    if (url.hostname !== "127.0.0.1" || !["/gefi_deposit_evidence_test", "/gefi_deposit_evidence_restored_test"].includes(url.pathname)) {
       throw new Error("Use an isolated loopback deposit evidence database");
     }
     const written = JSON.parse(readFileSync(handoff, "utf8"));
@@ -46,6 +52,18 @@ describe("GF-M83 deposit readback after a database restart", () => {
       // The server process really restarted between the phases.
       const [{ started }] = await admin`select pg_postmaster_start_time()::text as started`;
       expect(started).not.toBe(written.postmasterStartedAt);
+      // Origin and restored schema references: the ledger read here is the one the writer recorded on the origin
+      // database, and both equal this checkout's migration journal (hash and folder time, in order).
+      const [{ current }] = await admin`select current_database() as current`;
+      expect(written.origin).toBe("gefi_deposit_evidence_test");
+      expect(current).toBe(url.pathname.slice(1));
+      const ledger = (await admin`select hash, created_at::text as "createdAt" from drizzle.__drizzle_migrations order by id`)
+        .map(row => ({ hash: row.hash, createdAt: row.createdAt }));
+      const journal = readMigrationFiles({ migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) })
+        .map(entry => ({ hash: entry.hash, createdAt: String(entry.folderMillis) }));
+      expect(journal.length).toBeGreaterThan(0);
+      expect({ origin: written.migrations, here: ledger }).toEqual({ origin: journal, here: journal });
+      await assertPostgresMigrations(database);
 
       const reader = (who = principal): DepositReadPorts => {
         const services = { ...projectEvidenceServices(repo), checkBindings: () => true };
