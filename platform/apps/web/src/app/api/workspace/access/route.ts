@@ -1,3 +1,5 @@
+import { runtimeBindings } from "@/lib/runtime-bindings";
+import { readGoogleSession } from "@/lib/google-session";
 import { forwardControlRequest } from "@/lib/control-proxy";
 import {
   workspaceIdentity,
@@ -11,14 +13,17 @@ function failure(status: number) {
 }
 
 export async function GET(request: Request) {
+  const env = runtimeBindings();
   const authorization = request.headers.get("authorization");
-  if (!authorization) return failure(401);
+  if (!authorization && !await readGoogleSession(request, env)) return failure(401);
 
   // Only the owner API interprets an inbound credential and checks membership.
   const upstreamRequest = new Request(
     new URL("/api/workspace/access", request.url),
     {
-      headers: { authorization, accept: "application/json" },
+      headers: authorization
+        ? { authorization, accept: "application/json" }
+        : { cookie: request.headers.get("cookie") ?? "", accept: "application/json" },
       signal: request.signal,
     },
   );
@@ -26,7 +31,7 @@ export async function GET(request: Request) {
     "v1",
     "auth",
     "me",
-  ]);
+  ], env);
   if (!identityResponse.ok) {
     await identityResponse.body?.cancel();
     return failure(accessStatus(identityResponse));
@@ -40,7 +45,7 @@ export async function GET(request: Request) {
   const projectResponse = await forwardControlRequest(upstreamRequest, [
     "v1",
     "projects",
-  ]);
+  ], env);
   if (!projectResponse.ok) {
     if (projectResponse.status === 404) {
       const error = await projectResponse.json().catch(() => null);

@@ -1,6 +1,7 @@
+import { readGoogleSession } from "./google-session.ts";
 import { readWebConfig } from "../../runtime-config.mjs";
 
-export async function forwardControlRequest(request: Request, path: string[], env = process.env): Promise<Response> {
+export async function forwardControlRequest(request: Request, path: string[], env: Record<string, string | undefined> = process.env): Promise<Response> {
   let config;
   try { config = readWebConfig(env); }
   catch { return Response.json({ error: "runtime_not_configured" }, { status: 503 }); }
@@ -12,6 +13,16 @@ export async function forwardControlRequest(request: Request, path: string[], en
   for (const name of ["authorization", "content-type", "accept", "idempotency-key", "x-request-id", "x-gefi-tool-source"]) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
+  }
+  if (!headers.has("authorization") && config.mode === "production" && path[0] === "v1"
+      && new URL(config.apiUrl).protocol === "https:") {
+    const session = await readGoogleSession(request, env);
+    if (session) {
+      if (!["GET", "HEAD"].includes(request.method) && request.headers.get("origin") !== new URL(request.url).origin) {
+        return Response.json({ error: "cross_origin_request" }, { status: 403, headers: { "Cache-Control": "no-store" } });
+      }
+      headers.set("authorization", `Bearer ${session.token}`);
+    }
   }
   const target = new URL(`/${path.map(encodeURIComponent).join("/")}`, config.apiUrl);
   target.search = new URL(request.url).search;
