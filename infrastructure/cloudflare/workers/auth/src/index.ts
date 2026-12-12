@@ -1,5 +1,3 @@
-import { googleIssuer, verifyGoogle } from "./google.js";
-
 /** Private identity verifier. No public routes or token/claim cache. */
 export interface AuthEnv {
   GITHUB_OAUTH_CLIENT_ID?: string;
@@ -29,6 +27,7 @@ export default {
     try {
       if (/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/.test(token)) {
         if (!googleClientId) return reply(401, "auth_invalid");
+        const { googleIssuer, verifyGoogle } = await import("./google.js");
         const user = await verifyGoogle(token, googleClientId);
         if (!user) return reply(401, "auth_invalid");
         const now = Math.floor(Date.now() / 1000);
