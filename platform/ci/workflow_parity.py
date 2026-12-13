@@ -38,28 +38,31 @@ BLOCK_SCALARS = {"|", "|-", "|+", ">", ">-", ">+"}
 STATUS_CHECK = re.compile(r"\b(?:always|failure|cancelled)\s*\(", re.I)
 
 
-def _plain(value):
-    """A YAML scalar without its trailing comment or surrounding quotes."""
-    head, comment, _ = value.partition(" #")
+def _plain(value, quoted=True):
+    """A YAML scalar without its trailing comment or surrounding quotes. A value that is only a comment is empty."""
+    head, comment, _ = (" " + value).partition(" #")
     if comment and head.count("'") % 2 == 0 and head.count('"') % 2 == 0:
         value = head
     value = value.strip()
-    return value[1:-1] if len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"" else value
+    return value[1:-1] if quoted and len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"" else value
 
 
 def keyed(lines, key, column):
     """The value of `key:` written at `column` (after any `- `), None when absent. A block scalar or a value
-    continued on deeper lines is folded to one line, so a multi-line `if:` is read whole."""
+    continued on deeper lines is folded to one line, so a multi-line `if:` is read whole: quotes belong to the
+    whole value, not to one of its lines. A list may also sit at its key's own column (`needs:` over `- job` lines)."""
     for index, line in enumerate(lines):
         match = re.match(rf"^(\s*(?:- )?){re.escape(key)}:\s*(.*)$", line)
         if not match or len(match.group(1)) != column or not _meaningful(line):
             continue
-        parts = [] if match.group(2).strip() in BLOCK_SCALARS else [match.group(2)]
+        block = match.group(2).strip() in BLOCK_SCALARS
+        parts = [] if block else [match.group(2)]
+        listed = not _plain(match.group(2))
         for more in lines[index + 1:]:
-            if more.strip() and _indent(more) <= column:
+            if more.strip() and _indent(more) <= column and not (listed and _indent(more) == column and more.lstrip().startswith("- ")):
                 break
             parts.append(more if _meaningful(more) else "")
-        return " ".join(_plain(part) for part in parts if part.strip())
+        return _plain(" ".join(_plain(part, False) for part in parts if part.strip()), not block)
     return None
 
 

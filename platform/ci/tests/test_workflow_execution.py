@@ -85,6 +85,10 @@ class ExecutedCommandTests(unittest.TestCase):
         self.assertEqual(self.ran("cat <<'EOF'", "pnpm test", "EOF", "pnpm build"), ["cat <<'EOF'", "pnpm build"])
         self.assertEqual(self.ran("node --input-type=module <<-JS", "pnpm.test()", "JS"), ["node --input-type=module <<-JS"])
         self.assertEqual(self.ran("cat <<< pnpm", "pnpm test"), ["cat <<< pnpm", "pnpm test"])
+        # `<<` inside arithmetic or quotes is a shift or text, not a here-document: what follows it still runs.
+        self.assertEqual(self.ran("n=$((1 << 4))", "pnpm test", "4"), ["n=$((1 << 4))", "pnpm test", "4"])
+        self.assertEqual(self.ran("python3 -c 'print(1 << 3)'", "pnpm test"), ["python3 -c 'print(1 << 3)'", "pnpm test"])
+        self.assertEqual(self.ran("n=$((1 << 4)); cat <<\"EOF\"", "pnpm test", "EOF"), ['n=$((1 << 4)); cat <<"EOF"'])
         self.assertEqual(executed(["echo \\", "pnpm test", "pnpm \\", "build"]), [("echo pnpm test", ""), ("pnpm build", "pnpm build")])
 
 

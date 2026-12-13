@@ -15,8 +15,9 @@ of the text decide that:
   here-document bodies and the arguments of `echo`, `printf`, `:` and `true` are text, so a classified command
   found only there is printed, not run.
 
-Both read text only. A command that runs but cannot fail (`|| true`, `continue-on-error`), or that sits behind
-shell control flow (`if false; then ...`), still counts as run; only observed results can settle those.
+Both read text only. A command that runs but cannot fail (`|| true`, `continue-on-error`), that sits behind
+shell control flow (`if false; then ...`), or whose text is handed to another program (`/bin/echo`, a here-string,
+an assignment) still counts as run; only observed results can settle those.
 
 Stdlib only, so it runs in every lane.
 """
@@ -208,6 +209,26 @@ def _simple_commands(line):
     return parts
 
 
+def _here_document(line):
+    """The terminator of the here-document a shell line opens, None when it opens none. `<<` inside quotes or
+    `(( ))` arithmetic is text or a shift (`n=$((1 << 4))`), and must not hide the commands that follow it."""
+    quote, index = None, 0
+    while index < len(line):
+        char = line[index]
+        if char == "\\" and quote != "'":
+            index += 1
+        elif quote:
+            quote = None if char == quote else quote
+        elif char in "'\"":
+            quote = char
+        elif line.startswith("<<", index) and line.count("((", 0, index) <= line.count("))", 0, index):
+            opened = HERE_DOCUMENT.match(line, index)
+            if opened:
+                return opened.group(2)
+        index += 1
+    return None
+
+
 def executed(step):
     """(line, what the shell runs of it) for each command line of a run step; see the module docstring.
 
@@ -226,6 +247,5 @@ def executed(step):
                 if (BEFORE_COMMAND.sub("", text.strip()).split(None, 1) or [""])[0] not in PRINTS]
         ran = "".join(text + operator for text, operator in kept[:-1]) + (kept[-1][0] if kept else "")
         out.append((line, ran.strip()))
-        opened = HERE_DOCUMENT.search(line)
-        terminator = opened.group(2) if opened else None
+        terminator = _here_document(line)
     return out

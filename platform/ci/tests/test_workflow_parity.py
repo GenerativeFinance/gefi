@@ -152,6 +152,14 @@ class WorkflowParityTests(unittest.TestCase):
                                   ("on:\n  # reviewed changes\n  - pull_request", True), ("on: pull_request_target", False),
                                   ("'on':\n  pull_request:\n    paths: [x]\n  push:", True), ("on: pull_request # all", True)):
             self.assertEqual(workflow_parity.job_runs(trigger + "\njobs:\n  free:\n    runs-on: x\n", "free"), expected, trigger)
+        # The same things in other YAML spellings: a comment after the key, a list at its key's own column and a
+        # quoted literal alone on a folded line must not turn a running job into a skipped one or the reverse.
+        text = ("on: # reviewed changes\n  pull_request:\njobs:\n  main:\n    if: github.event_name == 'push'\n"
+                "  compact:\n    needs:\n    - main\n    runs-on: x\n  noted:\n    needs: # the open one\n      - open\n"
+                "  open:\n    if: >-\n      github.event_name ==\n      'pull_request'\n  shut:\n    if: \"github.event_name ==\n      'push'\"\n"
+                "  block:\n    if: >-\n      'push' != github.event_name || matrix.os == 'linux'\n")
+        self.assertEqual({job: workflow_parity.job_runs(text, job) for job in workflow_parity.job_blocks(text)},
+                         {"main": False, "compact": False, "noted": True, "open": True, "shut": False, "block": True})
         # The canonical workflow's own conditions, read the same way: every pr-tier lane runs on pull requests and
         # the scheduled or dispatched tiers do not.
         from aggregate import required_lanes
