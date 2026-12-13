@@ -1,4 +1,4 @@
-"""GF-M01 factor bridge calendar boundaries: the previous origin's quarter and the publication month.
+"""GF-M01 factor bridge calendar boundaries: the previous origin, the publication month and the benchmark quarter.
 
 Only the factor bridge's own declared input rules are asserted. Whether the direct and release-calendar
 nowcasts should share them is an open policy question, so their current acceptance of a monthly value
@@ -33,7 +33,18 @@ class FactorBridgeCalendarBoundaryTests(unittest.TestCase):
                                  ('2024-03-01T00:00:00Z', '2024-01-01T00:00:00Z')]:
             with self.subTest(origin=origin, previous=previous):
                 self.assertEqual(self.factor(origin=origin, previousOrigin=previous)['origin'], origin)
-        self.assertEqual(code(self.factor, origin='2024-03-31T23:59:59Z', previousOrigin='2023-12-31T23:59:59Z'), 'ORIGIN_ORDER')
+        # The previous origin must be strictly earlier and in the same quarter.
+        for previous in ('2024-03-31T23:59:59Z', '2023-12-31T23:59:59Z'):
+            with self.subTest(previous=previous):
+                self.assertEqual(code(self.factor, origin='2024-03-31T23:59:59Z', previousOrigin=previous), 'ORIGIN_ORDER')
+
+    def test_last_release_benchmark_excludes_the_target_quarter_once_released(self):
+        # 2024Q1 published 20 March is visible at a 31 March origin; the benchmark stays the latest
+        # earlier quarter (2023Q4 vintage 2 = 11, published 1 March), never the target's own outcome.
+        c = request(settings=dict(self.SETTINGS), origin='2024-03-31T23:59:59Z')
+        c['releases'].append(fixture.rel('gdp', '2024Q1', 50, '2024-03-20T00:00:00Z'))
+        r = factor_nowcast(c)
+        self.assertEqual((r['computationStatus'], r['benchmark']['value']), ('completed', '11.000000000000'))
 
     def test_monthly_observation_cannot_be_published_before_its_reference_month(self):
         c = request(settings=dict(self.SETTINGS))
