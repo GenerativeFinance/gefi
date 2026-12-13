@@ -54,8 +54,9 @@ const security: ApiSecurity = {
 };
 const cases = [
   { experiment: "GF-M19", version: "liquidation-1_0_0", example: "gfm19-worked-example.json" },
-  { experiment: "GF-M20", version: "real-options-1_0_0", example: "gfm20-worked-example.json" },
+  // GF-M32 runs against model version 1, so it precedes GF-M20, whose scenario checks save later model versions.
   { experiment: "GF-M32", version: "vc-valuation-1_0_0", example: "vc-valuation-2026-12-04-observed.json" },
+  { experiment: "GF-M20", version: "real-options-1_0_0", example: "gfm20-worked-example.json" },
 ] as const;
 
 const loadVentureStudy = (example: string) => JSON.parse(readFileSync(join(root, "services/quant-engine/tests/reference_studies", example), "utf8")).cases;
