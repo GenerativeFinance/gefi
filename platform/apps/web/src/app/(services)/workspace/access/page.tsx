@@ -7,6 +7,7 @@ export default function WorkspaceAccessPage() {
   return (
     <section className="max-w-3xl space-y-6">
       <h1 className="text-3xl font-semibold">Authorized workspace</h1>
+      <Link className="btn" href="/sign-in">Sign in or manage your session</Link>
       <WorkspaceAccessPanel confirmAssumptionDiscard />
       <Link className="text-cyan-300 underline" href="/explore/models">
         Browse the public model catalogue

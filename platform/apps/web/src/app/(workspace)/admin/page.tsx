@@ -23,7 +23,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 <p className="sm">The panel below calls the owner API and rechecks current grants when you select a project, retry or return to the tab. Private identity and project details are withheld while checking. The header is demo navigation; your current project choice appears in the panel. The demo page perspective does not sign you in or grant an admin role.</p>
 <WorkspaceAccessPanel />
 <p className="sm">Available administrative actions: none. Role assignment, suspension, deletion, credentials and notices require their own authorized service interfaces. The sample selectors below cannot change effective access.</p>
-<nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/workspace/access">Open the dedicated access reader</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
+<nav className="row" aria-label="Administration next steps"><Link className="btn" href="/models/builder?model=MDL-0007&source=demo">Open the safe local sample</Link><Link className="btn" href="/workspace/access">Open the dedicated access reader</Link><Link className="btn" href="/admin/activity">Read organization activity</Link><Link className="btn" href="/integration-review">Inspect release evidence and deployment limits</Link></nav>
 </section>
 <AdminCasework selection={selection} />
 <details className="card col"><summary>Sample account, identity and project-role proposals</summary><p className="sm">These independent fictional states are local design examples, not proposals submitted for the current service user or selected project. There is no approval, invitation or access-change receipt.</p><ModuleWorkbench key="admin" view="admin"/></details>
@@ -31,11 +31,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 <div><h2>Administration</h2><p>Northwind Analytics (demo). These captured reference controls are not wired to current authorization or persistence. They change no account, grant or service state.</p></div>
 <div className="acts"><span className="chip sim">Demo-only · all actions simulated</span></div>
 </div>
-<nav className="otabs" aria-label="Admin sections"><span className="on"  aria-current="page" aria-disabled="true" title="Prototype only — this interaction is not connected">Users 7</span><a href="#mod">Moderation 2</a><a href="#sec">Security 1</a><a href="#sup">Support 4</a><a href="#set">Settings</a></nav>
+<nav className="otabs" aria-label="Admin sections"><span className="on"  aria-current="page" role="link" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Users 7</span><a href="#mod">Moderation 2</a><a href="#sec">Security 1</a><a href="#sup">Support 4</a><a href="#set">Settings</a></nav>
 
 <div className="split">
 <section className="card wide" aria-labelledby="h-u">
-<div className="ch"><h3 id="h-u">Users <span className="xs mu2" style={{fontWeight: "400"}}>· showing 4 of 7</span></h3><label className="srch" style={{maxWidth: "260px"}}><Icon name="search" size={13} /><input disabled title="Prototype input — not connected" type="search" placeholder="Search name or email" aria-label="Search users" /></label></div>
+<div className="ch"><h3 id="h-u">Users <span className="xs mu2" style={{fontWeight: "400"}}>· showing 4 of 7</span></h3><label className="srch" style={{maxWidth: "260px"}}><Icon name="search" size={13} /><input disabled aria-describedby="prototype-unavailable-note" title="Prototype input — not connected" type="search" placeholder="Search name or email" aria-label="Search users" /></label></div>
 <div className="tw" role="region" tabIndex={0} aria-labelledby="h-u" style={{border: "0"}}><table className="tbl sm"><thead><tr><th>User</th><th>Access</th><th>Identity</th><th>Memberships · roles</th><th>Last active</th></tr></thead><tbody>
 <tr><td><b>Ana Ribeiro</b><div className="xs mu2">ana@northwind.example</div></td><td><span className="chip ok">Active</span></td><td><span className="chip">Not verified · planned</span></td><td>PRJ-014 owner · PRJ-016 builder</td><td className="mono xs">Dec 1, 10:44</td></tr>
 <tr><td><b>Tomás Weber</b></td><td><span className="chip ok">Active</span></td><td><span className="chip">Not verified · planned</span></td><td>Org risk reviewer</td><td className="mono xs">Dec 1, 09:58</td></tr>
@@ -48,7 +48,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 <aside className="card nar" aria-labelledby="h-act">
 <div className="ch"><h3 id="h-act">Review: suspend guest-7731</h3></div>
 <dl className="kvs xs"><dt>Reason *</dt><dd>Security case SEC-0004 — 41 failed export attempts</dd><dt>Affects</dt><dd>PRJ-011 viewer access; 0 running jobs; 1 open discussion</dd><dt>Duration</dt><dd>7 days, then review</dd><dt>Notice</dt><dd>In-app message (simulated); email not sent</dd><dt>Appeal</dt><dd>Via support ticket, reviewed by a different admin</dd></dl>
-<button disabled title="Prototype only — this action is not connected" className="btn d" type="button" style={{width: "100%", marginTop: "12px"}}>Suspend (simulated receipt)</button>
+<button disabled aria-describedby="prototype-unavailable-note" title="Prototype only — this action is not connected" className="btn d" type="button" style={{width: "100%", marginTop: "12px"}}>Suspend (simulated receipt)</button>
 <p className="xs mu2" style={{marginTop: "6px"}}>ADM-0193 is a fixed reference receipt. No audit record or access change is created by these disabled controls.</p>
 </aside>
 </div>
@@ -57,7 +57,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 <section className="card" id="mod" aria-labelledby="h-m">
 <div className="ch"><h3 id="h-m">Moderation</h3><span className="xs mu2">Public content only</span></div>
 <div className="ev"><div><b className="sm">Community post claims “guaranteed 30% returns”</b><div className="xs mu">Reported by 2 users · automated flag: performance claim</div></div></div>
-<div className="row" style={{marginTop: "8px"}}><button disabled title="Prototype only — this action is not connected" className="btn s" type="button">Hide with reason</button><button disabled title="Prototype only — this action is not connected" className="btn s" type="button">Dismiss</button></div>
+<div className="row" style={{marginTop: "8px"}}><button disabled aria-describedby="prototype-unavailable-note" title="Prototype only — this action is not connected" className="btn s" type="button">Hide with reason</button><button disabled aria-describedby="prototype-unavailable-note" title="Prototype only — this action is not connected" className="btn s" type="button">Dismiss</button></div>
 <p className="xs mu2" style={{marginTop: "8px"}}>Model release approvals and dataset rights live in Governance, not here. Automated flags are suggestions.</p>
 </section>
 <section className="card" id="sec" aria-labelledby="h-s">
@@ -94,9 +94,9 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 <div className="st err"><span className="chip bad">No permission</span><h4>Administration needs the admin role</h4></div>
 <div className="st warn"><span className="chip wa">Action conflict</span><h4>Kenji Mori changed guest-7731 a minute ago</h4><p>Review the latest state before continuing.</p></div>
 <div className="st"><span className="chip">Missing integration</span><h4>Email delivery not configured</h4><p>Notices stay in-app.</p></div>
-<div className="st warn"><span className="chip wa">Partial failure</span><h4>Role change applied to 2 of 3 projects</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Retry 1</span></div>
+<div className="st warn"><span className="chip wa">Partial failure</span><h4>Role change applied to 2 of 3 projects</h4><span className="btn s"  role="button" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Retry 1</span></div>
 <div className="st"><span className="chip sim">Reference receipt only</span><h4 className="mono">ADM-0193</h4><p>No suspension was recorded in this session.</p></div>
-<div className="st warn"><span className="chip wa">Stale record</span><h4>User list from 10:20</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Refresh</span></div>
+<div className="st warn"><span className="chip wa">Stale record</span><h4>User list from 10:20</h4><span className="btn s"  role="button" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Refresh</span></div>
 <div className="st"><span className="chip wa">Pending review</span><h4>Second admin must approve deletion</h4></div>
 <div className="st err"><span className="chip bad">Service error</span><h4>Directory unavailable</h4></div>
 </div>

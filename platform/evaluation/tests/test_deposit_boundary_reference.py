@@ -102,6 +102,41 @@ class DepositBoundaryBalances(unittest.TestCase):
         earlier["accounts"][0]["exit"]["date"] = "2026-07-01"  # x1 closes the day after the reference date
         self.assertEqual(deposit_behavior(earlier)["segments"][0]["balances"]["allBalancesMinor"]["reference"], str(1000 + 2000 + 500))
 
+    def test_same_day_open_and_exit_is_a_day_zero_exit(self):
+        # y1 opens and closes on the reference date with a same-day, all-surge snapshot of 300;
+        # y2 opens and migrates on the cutoff; y3 stays open, 1000 at reference and 1100 at cutoff.
+        book = deepcopy(BOOK)
+        book["accounts"] = [
+            acct("y1", "retail", "2026-06-30", {"date": "2026-06-30", "kind": CLOSE}, [snap("2026-06-30", "300", "300")]),
+            acct("y2", "retail", "2026-12-31", {"date": "2026-12-31", "kind": MIGRATE}, [snap("2026-12-31", "700")]),
+            acct("y3", "retail", "2026-01-01", None, [snap("2026-06-30", "1000"), snap("2026-12-31", "1100")]),
+            acct("s1", "sme", "2026-07-01", None, [snap("2026-12-31", "400")]),
+        ]
+        retail = deposit_behavior(book)["segments"][0]
+        # An exit on day d zeroes the balance from d, so the same-day snapshots never count:
+        # reference 0 + 0 + 1000, cutoff 0 + 0 + 1100, growth 1/10 with or without surge.
+        growth = q(F(1100, 1000) - 1)
+        self.assertEqual(retail["balances"]["allBalancesMinor"], {"reference": "1000", "cutoff": "1100", "growth": growth})
+        self.assertEqual(retail["balances"]["excludingSurgeMinor"], {"reference": "1000", "cutoff": "1100", "growth": growth})
+        # Both same-day accounts stay in the cohort and the denominator; y1's flag is still counted.
+        self.assertEqual(retail["accounts"],
+                         {"inCohort": 3, "customerClosures": 1, "internalMigrations": 1, "openAtCutoff": 1, "withSurgeFlag": 1})
+        self.assertEqual(retail["balances"]["denominatorAccounts"], 3)
+        # Durations y1 0 (closure), y2 0 (migration, censored), y3 364. Day 0: 3 at risk, 1 closure -> 2/3;
+        # with migration as exit, 2 of 3 -> 1/3. Follow-up ends at 364, so 365 is beyond it.
+        self.assertEqual([(s["day"], s["atRisk"], s["events"], s["survival"]) for s in retail["retention"]["steps"]],
+                         [(0, 3, 1, q(F(2, 3)))])
+        self.assertEqual([(h["day"], h["atRisk"], h["status"], h["survival"]) for h in retail["retention"]["atHorizons"]],
+                         [(180, 1, "estimated", q(F(2, 3))), (364, 1, "estimated", q(F(2, 3))),
+                          (365, 0, "beyond_follow_up", q(F(2, 3)))])
+        self.assertEqual([h["survival"] for h in retail["retentionMigrationAsExit"]], [q(F(1, 3))] * 3)
+        # An exit one day before opening is refused, never read as a day-zero exit.
+        before = deepcopy(book)
+        before["accounts"][0]["exit"]["date"] = "2026-06-29"
+        with self.assertRaises(NumericalError) as raised:
+            deposit_behavior(before)
+        self.assertEqual((raised.exception.code, raised.exception.field), ("EXIT_TERMS", "y1"))
+
     def test_surge_boundaries(self):
         over = deepcopy(BOOK)
         over["accounts"][1]["snapshots"][0]["surgeMinor"] = "2001"  # surge above the balance
@@ -161,6 +196,47 @@ class DepositCohortSelection(unittest.TestCase):
         with self.assertRaises(NumericalError) as raised:
             deposit_behavior(book)
         self.assertEqual((raised.exception.code, raised.exception.field), ("ACCOUNT_TERMS", "x1"))
+
+    def test_same_day_exit_is_day_zero_under_the_recorded_cohort(self):
+        # z1 opens and closes on 1 Dec (age 0, closure); z2 opens 1 Dec and stays open (censored at 30).
+        cohort = {**deepcopy(RETENTION), "accounts": [
+            {"id": "z1", "segment": "retail", "openDate": "2026-12-01", "exit": {"date": "2026-12-01", "kind": CLOSE}},
+            {"id": "z2", "segment": "retail", "openDate": "2026-12-01", "exit": None},
+        ]}
+        out = deposit_retention(cohort)
+        retail = out["segments"][0]
+        self.assertEqual((out["cohortId"], out["sourceId"]), ("fictional-cohort", "authored-fixture"))
+        self.assertEqual(retail["accounts"], {"inCohort": 2, "customerClosures": 1, "internalMigrations": 0, "openAtCutoff": 1})
+        self.assertEqual([(r["day"], r["atRisk"], r["customerClosures"], r["administrativeCensors"]) for r in retail["removalTable"]],
+                         [(0, 2, 1, 0), (30, 1, 0, 1)])
+        self.assertEqual([(s["day"], s["survival"]) for s in retail["customerRetention"]["steps"]], [(0, q(F(1, 2)))])
+        # The cohort label is required and must be an identifier; it is never inferred.
+        for bad in (None, ""):
+            with self.assertRaises(NumericalError) as raised:
+                deposit_retention({**cohort, "cohortId": bad})
+            self.assertEqual((raised.exception.code, raised.exception.field), ("INVALID_ID", "cohortId"))
+        missing = deepcopy(cohort)
+        del missing["cohortId"]
+        with self.assertRaises(NumericalError) as raised:
+            deposit_retention(missing)
+        self.assertEqual(raised.exception.code, "INPUT_FIELDS")
+
+    def test_empty_cohort_zero_balance_and_zero_movement_stay_distinct(self):
+        # retail has no accounts; sme holds one account at 0 both days; flat holds 500 both days.
+        book = {**deepcopy(BOOK), "segments": ["retail", "sme", "flat"], "accounts": [
+            acct("z0", "sme", "2026-01-01", None, [snap("2026-06-30", "0"), snap("2026-12-31", "0")]),
+            acct("f1", "flat", "2026-01-01", None, [snap("2026-06-30", "500"), snap("2026-12-31", "500")]),
+        ]}
+        retail, sme, flat = deposit_behavior(book)["segments"]
+        self.assertEqual((retail["accounts"]["inCohort"], retail["balances"]["denominatorAccounts"], retail["retention"]["atHorizons"]),
+                         (0, 0, []))
+        self.assertIsNone(retail["balances"]["allBalancesMinor"]["growth"])
+        # A held zero balance is in the cohort, but growth on a zero base is undefined (null), not zero.
+        self.assertEqual((sme["accounts"]["inCohort"], sme["balances"]["allBalancesMinor"]),
+                         (1, {"reference": "0", "cutoff": "0", "growth": None}))
+        # Unchanged non-zero balances are zero movement: growth exactly 0, never null.
+        self.assertEqual(flat["balances"]["allBalancesMinor"], {"reference": "500", "cutoff": "500", "growth": q(0)})
+        self.assertEqual(flat["balances"]["excludingSurgeMinor"]["growth"], q(0))
 
 
 if __name__ == "__main__":

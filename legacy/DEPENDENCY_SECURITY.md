@@ -31,76 +31,27 @@ packages change:
 | --- | --- | --- |
 | `@esbuild-kit/core-utils` | `esbuild@0.25.12` | Removes the vulnerable development server version. Isolated synchronous and asynchronous TypeScript transformation tests pass. The final lock actually deduplicates this dependency to 0.25.12. |
 | `test-exclude@7` | `glob@14.0.7`, `minimatch@11.0.12` | Removes vulnerable matcher implementations. On 2026-12-10 the pin moved from 11.0.5 to 11.0.12 for [GHSA-cf2h-pxjq-68xw](https://github.com/advisories/GHSA-cf2h-pxjq-68xw), [GHSA-c859-jr93-m5j4](https://github.com/advisories/GHSA-c859-jr93-m5j4), and [GHSA-hqmv-qgp3-jx75](https://github.com/advisories/GHSA-hqmv-qgp3-jx75). With 11.0.5 and with 11.0.12, coverage inclusion, exclusion, dotfiles, outside-tree filtering, and synchronous and asynchronous glob calls produced identical results in isolation. |
-| `ethers` 6 | `ws@8.23.2` | ethers 6.17.0, the latest ethers 6 release, pins `ws@8.21.0`, which [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) affects (<8.23.0). The override applies only beneath ethers. The `"."` entry keeps the direct `ethers` range. The WalletConnect `ws@7` and provider-engine `ws@5` paths are unchanged. In an isolated loopback test, `WebSocketProvider` passed network detection, a JSON-RPC call, and a `newHeads` subscription through the overridden ws. |
+| `ethers` 6 | `ws@8.23.2` | ethers 6.17.0, the latest ethers 6 release, pins `ws@8.21.0`, which [GHSA-37g9-w4hg-h9qr](https://github.com/advisories/GHSA-37g9-w4hg-h9qr) affects (<8.23.0). The override applies only beneath ethers. The `"."` entry keeps the direct `ethers` range. In an isolated loopback test, `WebSocketProvider` passed network detection, a JSON-RPC call, and a `newHeads` subscription through the overridden ws. |
 | Jest 30 reporters, config, and runtime | `glob@14.0.7` | Uses the same supported glob APIs exercised above, including abort signals. Both published glob entry points were inspected: their bundled minimatch source matches patched 11.0.5. A metadata-only minimatch override under glob 13 would leave vulnerable bundled code. A recheck on 2026-12-10 found that glob 14.0.7's published `dist` entry points import `minimatch` rather than bundling it. In this lock they resolve the hoisted `minimatch@11.0.10`, which is outside every affected range. |
-| `web3-provider-engine@16.0.1` | `request` aliased to `@cypress/request@4.0.1` | Uses the maintained request fork, fixing the original request SSRF advisory and replacing its old cookie/UUID chain. The actual upstream RPC source passed Unicode JSON POST, result, and error callback tests against a loopback fixture. Browser bundles still use upstream `xhr` and exclude `request` through the existing browser map. |
-| `@walletconnect/utils@1.8.0` using `query-string@6.13.5` | Local namespace adapter over `query-string@9.5.1` and `decode-uri-component@0.5.1` | Preserves the CommonJS and browser named `parse`/`stringify` contract while delegating all parsing to maintained upstream code. The real registry packages, names, versions, and integrity hashes remain in the lockfile. |
 
-The request alias replaces the implementation; it does not change the name of
-the old vulnerable package to conceal it. See the
-[request advisory and patched fork versions](https://github.com/advisories/GHSA-p8p7-x288-28g6).
+## WalletConnect migration
 
-## WalletConnect URI compatibility
+The archived payment UI remains disabled. The v1 provider,
+its provider engine, the request alias and the old query-string override have
+been removed. There is no patched elliptic 6.x release for
+[GHSA-848j-6mx2-7j84](https://github.com/advisories/GHSA-848j-6mx2-7j84).
+The application no longer resolves elliptic through any package.
 
-The old WalletConnect URL helpers consume namespace `.parse` and `.stringify`
-functions. Current query-string releases expose a default object. A direct
-transitive upgrade breaks those helpers in both CommonJS and browser builds.
-The package in `compat/walletconnect-query-string` provides only these export
-bindings. It contains no decoder or cryptographic implementation.
+The archived helper retains browser-injected wallet support and disables
+cached provider selection. Mobile QR pairing is retired with v1. Any future
+mobile provider needs independent review of its dependencies, license,
+session cancellation, and project configuration before enabling payments.
 
-Its `query-string-modern` dependency is an npm alias for the unmodified upstream
-`query-string@9.5.1`, which uses patched `decode-uri-component@0.5.1` in the lock.
-This fixes both [exponential decoding](https://github.com/advisories/GHSA-vcc3-ghjq-m6fr)
-and [quadratic replacement](https://github.com/advisories/GHSA-qr28-fpjm-wq7f)
-advisories. The alternate dependency key prevents the WalletConnect override
-from resolving the adapter's own dependency back to itself.
-
-The root local-file dependency and `install-links=true` make npm package and
-install the adapter with its dependencies. The parent override references that
-root dependency and applies only to WalletConnect's original query-string
-version. This was verified with clean installs using npm 10.9.0 and npm 11.
-
-Version 9.5.1 preserves the tested malformed UTF-8 behavior of the old caller:
-for example `%C3%28` becomes `%C3(` and `%E0%A4%A` stays unchanged. Query-string
-10 would replace invalid bytes with U+FFFD and add newer browser requirements.
-The selected release preserves these outputs while its upstream patched decoder
-handles long malformed input without the old excessive processing time.
-
-Run the focused regression suite with:
-
-```sh
-node compat/walletconnect-query-string/test-isolated.mjs
-```
-
-The runner copies only this adapter and its frozen test fixture to a temporary
-directory, runs `npm ci --ignore-scripts`, requires a clean fixture audit, and
-executes four tests. They cover actual WalletConnect CommonJS helpers, the actual
-browser entry at the Vite 6 browser target, registry dependency provenance,
-malformed UTF-8 and special object keys, and a 224 KB malformed-input case with
-a separate process deadline. The runner verifies the fixture lock is unchanged
-and checks the archive's actual manifest, override, npm configuration, and lock
-entries against that fixture. It cleans up the temporary installation and never
-installs the archived app.
-
-## Remaining WalletConnect v1 finding
-
-The archived client still imports `@walletconnect/web3-provider` in
-`client/src/lib/web3.ts`. This finding remains open:
-
-| Package in the lock | Advisory | Affected versions | Status |
-| --- | --- | --- | --- |
-| `elliptic@6.6.1` | [GHSA-848j-6mx2-7j84](https://github.com/advisories/GHSA-848j-6mx2-7j84): risky ECDSA implementation | <=6.6.1 | No patched release is listed. Incorrect nonce byte-length calculation can truncate the nonce and produce faulty signatures, with potential secret key exposure under the advisory's stated conditions. |
-
-Elliptic is retained through the old Ethereum cryptography/provider-engine stack.
-Completing this fix requires a tested migration of the archived WalletConnect
-integration to a maintained provider and its configuration, rather than replacing
-cryptographic implementations through unverified transitive overrides.
-
-As of this review, `npm audit` reports four low-severity dependency nodes inherited
-from this one source advisory. One of the 161 captured legacy Dependabot alerts
-remains represented: #254. The other 160 captured alerts no longer match
-vulnerable versions in the resulting graph;
-GitHub closure still depends on merging and rescanning the default branch.
+Run `npm audit --package-lock-only --ignore-scripts` in this directory.
+Run `node compat/walletconnect-query-string/test-isolated.mjs` to check that
+the v1 chain stays absent from the application and separately verify the
+historical URI adapter in its isolated fixture. The adapter is no longer
+an application dependency.
 
 ## Verification limits
 

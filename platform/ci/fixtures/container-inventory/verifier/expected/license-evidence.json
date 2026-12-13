@@ -1,0 +1,95 @@
+{
+  "components": [
+    {
+      "componentId": "image-verifier-fixture",
+      "copyright": null,
+      "copyrightLicenseNames": [],
+      "name": "verifier-fixture",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "sha256:8dc2e9bbd60b4300ffa2469f5de94e723411c6c9783550d6c9a9f5d266d19061"
+    },
+    {
+      "architecture": "all",
+      "componentId": "deb-cd8c13c7e70a7791",
+      "copyright": "usr/share/doc/fixture-ca-certificates/copyright",
+      "copyrightLicenseNames": [
+        "MPL-2.0"
+      ],
+      "name": "fixture-ca-certificates",
+      "noticeStatus": "shipped",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "20230311+fixture1"
+    },
+    {
+      "architecture": "amd64",
+      "componentId": "deb-16da5b698662fefe",
+      "copyright": "usr/share/doc/fixture-curl/copyright",
+      "copyrightLicenseNames": [
+        "curl"
+      ],
+      "name": "fixture-curl",
+      "noticeStatus": "shipped",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "7.88.1-10+fixture1"
+    },
+    {
+      "architecture": "amd64",
+      "componentId": "deb-aa85af066374fe36",
+      "copyright": null,
+      "copyrightLicenseNames": [],
+      "name": "libfixture-nodoc0",
+      "noticeStatus": "absent",
+      "unresolvedInterpretation": [
+        "software_license_not_declared",
+        "required_notice_unavailable"
+      ],
+      "version": "0.4-1"
+    },
+    {
+      "architecture": "amd64",
+      "componentId": "deb-76adea239754dc74",
+      "copyright": "usr/share/doc/libfixture1/copyright",
+      "copyrightLicenseNames": [
+        "MIT"
+      ],
+      "name": "libfixture1",
+      "noticeStatus": "shipped",
+      "unresolvedInterpretation": [
+        "software_license_not_declared"
+      ],
+      "version": "1.2-3"
+    }
+  ],
+  "findings": [
+    {
+      "component": "image-verifier-fixture",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "deb-cd8c13c7e70a7791",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "deb-16da5b698662fefe",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "deb-aa85af066374fe36",
+      "reason": "software_license_not_declared"
+    },
+    {
+      "component": "deb-aa85af066374fe36",
+      "reason": "required_notice_unavailable"
+    },
+    {
+      "component": "deb-76adea239754dc74",
+      "reason": "software_license_not_declared"
+    }
+  ]
+}

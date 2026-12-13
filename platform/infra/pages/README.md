@@ -103,3 +103,39 @@ For a production incident, select a previously verified production deployment in
 - [Cloudflare GitHub integration and fork preview limitations](https://developers.cloudflare.com/pages/configuration/git-integration/github-integration/)
 - [Pages preview branch controls](https://developers.cloudflare.com/pages/configuration/branch-build-controls/)
 - [Advanced-mode Pages Functions](https://developers.cloudflare.com/pages/functions/advanced-mode/)
+
+## Google sign-in on Production
+
+Create a web application OAuth client in Google Cloud project
+`generativefinance-464320` with this authorized redirect URI:
+
+```text
+https://gefi.io/api/auth/google/callback
+```
+
+The redirect flow requires no authorized JavaScript origin. Set
+`GOOGLE_OAUTH_CLIENT_ID` and the encrypted `GOOGLE_OAUTH_CLIENT_SECRET` on
+Cloudflare Pages project `gefi` under **Production** variables and secrets.
+Use the Cloudflare dashboard to enter the secret directly. Google sign-in uses
+only the canonical `gefi.io` host. Provisioning the Google settings on preview
+or local environments is unnecessary. Rotate the Pages secret when rotating
+the Google credential. Rotation invalidates existing GeFi session cookies.
+
+The Pages callback verifies Google's signature, client audience and nonce
+before starting a browser session. It stores the ID token in an encrypted,
+secure, HTTP-only cookie expiring no later than the token. Sign-out clears the
+browser cookie. Provider access and refresh tokens are discarded.
+
+For authorized workspace access, also configure the same public client ID as
+`GOOGLE_OAUTH_CLIENT_ID` on the production private `gefi-auth` Worker, deploy
+the matching verifier and control API, and connect the Pages production proxy
+to the live HTTPS API (`GEFI_MODE=production`, `API_INTERNAL_URL`). Google
+subjects use `google|<sub>`. The existing organization and project grant
+checks still apply. An operator must provision or link that subject through the
+existing identity process. Email is only displayed and does not link accounts.
+Until the production API is ready, sign-in alone does not enable project access.
+
+After deploying, use `https://gefi.io/sign-in` to sign in with an authorized
+test account. Verify the private session, the user's current workspace grants
+when the control API is available, and sign-out. Check that previews show the
+provider as unavailable.
