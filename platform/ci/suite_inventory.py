@@ -134,8 +134,10 @@ def _value(node):
     raise ValueError(f"not a literal: {ast.dump(node)[:60]}")
 
 
-def runner_groups(source):
-    """What a tree's own ci/run.py selects, by lane function. A table that cannot be read is a note, not a guess."""
+def runner_groups(source, read=None):
+    """What a tree's own ci/run.py selects, by lane function. A table that cannot be read is a note, not a guess.
+
+    `read(path)` returns another platform file of the same tree, for a table run.py imports (rust_targets.CRATES)."""
     found = {"python": [], "postgres": {}, "helpers": (), "packages": [], "rust": [], "named": [], "notes": []}
     module = ast.parse(source)
     functions = {node.name: node for node in module.body if isinstance(node, ast.FunctionDef)}
@@ -184,7 +186,17 @@ def runner_groups(source):
 
     def rust():
         loop = next(node for node in ast.walk(functions["rust"]) if isinstance(node, ast.For))
-        found["rust"] = [(service, manifest) for service, manifest in _value(loop.iter)]
+        uses = {f"{node.value.id}.{node.attr}" for node in ast.walk(loop.iter)
+                if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name)}
+        if "rust_targets.CRATES" not in uses:
+            found["rust"] = [(service, manifest) for service, manifest in _value(loop.iter)]
+            return
+        # `for service, manifest in ((service, crate["manifest"]) for service, crate in rust_targets.CRATES.items())`
+        if read is None:
+            raise ValueError("rust_targets.CRATES needs ci/rust_targets.py")
+        table = next(node.value for node in ast.parse(read("ci/rust_targets.py")).body if isinstance(node, ast.Assign)
+                     and isinstance(node.targets[0], ast.Name) and node.targets[0].id == "CRATES")
+        found["rust"] = [(service, crate["manifest"]) for service, crate in _value(table).items()]
     attempt("rust() manifests", rust)
 
     for name, function in functions.items():
@@ -312,7 +324,11 @@ def rust_ids(text):
 
 def collect(tree):
     """{"groups": {group: {file: [declared tests]}}, "unassigned": [test-like files no group selects], "notes": [...]}."""
-    runner = runner_groups(tree.text("ci/run.py"))
+    def read(path):
+        if path not in tree.paths:
+            raise KeyError(path)
+        return tree.text(path)
+    runner = runner_groups(tree.text("ci/run.py"), read)
     notes = list(runner["notes"])
     available = set(tree.paths)
 

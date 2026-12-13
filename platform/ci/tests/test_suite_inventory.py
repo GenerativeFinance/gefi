@@ -167,6 +167,18 @@ class GroupTests(unittest.TestCase):
         self.assertEqual(suite_inventory.node_ids(NODE), [
             "adds amounts", "adds amounts #2", "case ${fixture.id}", "needs a database", "row %s", "{c.id}"])
 
+    def test_rust_crates_are_read_from_the_targets_table_run_py_imports(self):
+        runner = RUNNER.replace('[("verifier", "services/verifier/Cargo.toml")]',
+                                '((service, crate["manifest"]) for service, crate in rust_targets.CRATES.items())')
+        table = 'CRATES = {"verifier": {"manifest": "services/verifier/Cargo.toml", "targets": ("unittests src/lib.rs",)}}\n'
+        found = inventory({**FILES, "ci/run.py": runner, "ci/rust_targets.py": table})
+        self.assertEqual(found["groups"]["verifier-tests"], inventory(FILES)["groups"]["verifier-tests"])
+        self.assertFalse([note for note in found["notes"] if note.startswith("run.py:")])
+        # Without the table the group is missing, and the inventory says so instead of guessing.
+        missing = inventory({**FILES, "ci/run.py": runner})
+        self.assertNotIn("verifier-tests", missing["groups"])
+        self.assertIn("run.py: rust() manifests not read (KeyError); its groups are missing from this inventory", missing["notes"])
+
     def test_rust_tests_are_the_functions_after_a_test_attribute(self):
         self.assertEqual(suite_inventory.rust_ids(FILES["services/verifier/src/lib.rs"]), ["accepts", "rejects"])
 
