@@ -1,0 +1,50 @@
+{
+  "scenarioId": "fractional-conversion",
+  "source": {
+    "revision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+    "path": "platform/services/quant-engine/tests/reference_studies/ipo-2026-12-04-observed.json",
+    "sha256": "6bc3266c0dccd1c7adb9067acd8f1cdaf18697133d4597b9f98cdba1a476958b",
+    "pointer": "/cases/4"
+  },
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "offeringDate": "2026-01-01",
+    "securities": [
+      {
+        "id": "common",
+        "units": "60",
+        "commonNumerator": 1,
+        "commonDenominator": 1,
+        "conversionStatus": "supplied_approved_conversion"
+      },
+      {
+        "id": "preferred",
+        "units": "20",
+        "commonNumerator": 1,
+        "commonDenominator": 3,
+        "conversionStatus": "supplied_approved_conversion"
+      }
+    ],
+    "splitNumerator": 1,
+    "splitDenominator": 1,
+    "primaryShares": "20",
+    "secondaryShares": "10",
+    "extraPrimaryShares": "3",
+    "extraSecondaryShares": "2",
+    "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+    "pricePointsMinor": [
+      "10",
+      "20"
+    ],
+    "underwritingFeePpm": 70000,
+    "issuerFixedFeesMinor": "5",
+    "sellerFixedFeesMinor": "2",
+    "issuerOpeningCashMinor": "0",
+    "lockupExpiryDate": "2026-07-01"
+  },
+  "observed": {
+    "errorCode": "UNRESOLVED_OR_FRACTIONAL_CONVERSION",
+    "field": "security"
+  }
+}

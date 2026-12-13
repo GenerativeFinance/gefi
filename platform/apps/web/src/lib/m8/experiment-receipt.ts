@@ -11,6 +11,7 @@ import {
   verifyManifest,
 } from "@gefi/schemas/domain/manifests";
 import { z } from "zod";
+import { irrbbReceiptView } from "./irrbb-receipt";
 
 const bundle = z
   .object({
@@ -137,6 +138,16 @@ export function comparisonIssue(
     )
   ) {
     return "A shared metric uses different units.";
+  }
+  const almLeft = irrbbReceiptView(left);
+  const almRight = irrbbReceiptView(right);
+  if (almLeft || almRight) {
+    if (almLeft?.status !== "bound" || almRight?.status !== "bound" ||
+        !almLeft.supportsComparison || !almRight.supportsComparison)
+      return "ALM comparison requires recorded input bindings, a supported policy and an available NII horizon in both records.";
+    if (almLeft.currency !== almRight.currency || almLeft.periodsPerYear !== almRight.periodsPerYear ||
+        almLeft.niiHorizonPeriods !== almRight.niiHorizonPeriods || almLeft.balanceSheetTreatment !== almRight.balanceSheetTreatment)
+      return "ALM currencies, period frequencies or NII horizon/treatment differ. These measurements cannot be compared directly.";
   }
   return null;
 }

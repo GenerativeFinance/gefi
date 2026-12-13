@@ -1,0 +1,101 @@
+{
+  "scope": "Official catalogue and schema metadata inspected for source-vintage qualification. No vessel or inspection data rows were downloaded for this check.",
+  "sources": [
+    {
+      "id": "noaa-inport-73064",
+      "url": "https://www.fisheries.noaa.gov/inport/item/73064",
+      "httpStatus": 200,
+      "metadataSha256": "edb07584f4e16812d4f7d529c29c9a7ed5de74b12e626e30bdea3b5d21801d9d",
+      "observationPeriod": {
+        "from": "2024-01-01",
+        "through": "2024-12-31"
+      },
+      "cataloguePublicationDate": "2025-02-25",
+      "measuredSaleOrDischargeTarget": null,
+      "recordPublicationTimes": null,
+      "receiverUptimeOrExpectedSegments": null,
+      "scopeNote": "One-minute U.S. coastal broadcast samples, with Alaska filtered out of this edition. Some vessel attributes are supplemented from AVID.",
+      "useReview": {
+        "publicDownload": true,
+        "editionPurpose": "coastal and ocean planning",
+        "financeReplay": "unresolved",
+        "note": "Use the exact delivery's terms. AccessAIS states CC0 for its application content. This InPort record describes coastal and ocean planning use."
+      }
+    },
+    {
+      "id": "noaa-ais-dictionary",
+      "url": "https://coast.noaa.gov/data/marinecadastre/ais/data-dictionary.pdf",
+      "httpStatus": 200,
+      "metadataSha256": "4cb0dcc3976b0ead0664a2a4d42bf7c6d1d2100a47124f00063576b30b300686",
+      "documentUpdated": "2026-07-31",
+      "fields2018To2024": [
+        "MMSI",
+        "BaseDateTime",
+        "LAT",
+        "LON",
+        "SOG",
+        "COG",
+        "Heading",
+        "VesselName",
+        "IMO",
+        "CallSign",
+        "VesselType",
+        "Status",
+        "Length",
+        "Width",
+        "Draft",
+        "Cargo",
+        "TransceiverClass"
+      ],
+      "eventTime": "BaseDateTime, UTC",
+      "cargoMeaning": "AIS cargo/type code",
+      "measuredCargoQuantity": null,
+      "stableVoyageId": null
+    },
+    {
+      "id": "usda-grain-inspections-view",
+      "url": "https://agtransport.usda.gov/api/views/sruw-w49i.json",
+      "httpStatus": 200,
+      "metadataSha256": "0d4328658bdbcd6c8360858115146066588090952ce77d2c0fefad38b91615c9",
+      "cataloguePublicationTime": "2025-05-15T15:33:21+00:00",
+      "catalogueRowsUpdatedAt": "2026-12-07T23:00:37+00:00",
+      "catalogueViewLastModified": "2026-12-07T22:58:50+00:00",
+      "fields": [
+        "date",
+        "cert_date",
+        "week",
+        "month",
+        "quarter",
+        "year",
+        "type_shipm",
+        "type_carrier",
+        "type_carrier_text",
+        "carrier_name",
+        "grain",
+        "grade",
+        "class",
+        "subclass",
+        "destination",
+        "port",
+        "ams_reg",
+        "fgis_reg",
+        "state",
+        "mt",
+        "pounds",
+        "field_office"
+      ],
+      "stableVoyageId": null,
+      "utcDischargeTime": null,
+      "measuredDestinationDischarge": null,
+      "recordPublicationTimes": null,
+      "useReview": {
+        "licenseId": null,
+        "scope": "Existing qualification covers attributed agency inspection statistics. Exact source reuse is reviewed for the intended operation.",
+        "qualifiedReference": "inspection quantity at export port or region, by reporting week",
+        "historicObservationEvidence": "../point-in-time-source-qualification/usda-grain-inspections.json"
+      }
+    }
+  ],
+  "admittedSourcesForEmpiricalReplay": [],
+  "fieldwork": "A provider-approved manifest must join a persistent voyage identity and two ports to a UTC arrival/discharge, actual tonnes or other declared physical quantity, timestamped receipt/revision chains, and monitored receiver coverage. Any price target needs separate licensed instrument, valuation horizon, time and currency-per-unit identity."
+}
