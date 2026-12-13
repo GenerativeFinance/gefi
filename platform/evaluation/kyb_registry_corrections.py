@@ -81,7 +81,7 @@ if __name__ == '__main__':
         raise ValueError('clean_committed_source_required')
     source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
     result=run()
-    paths=[FIXTURE, ROOT/'evaluation/protocols/kyb-registry-corrections-v1.json', ROOT/'services/quant-engine/gefi_quant/kyb_registry_correction.py', ROOT/'services/quant-engine/gefi_quant/kyb_review_trace.py']
+    paths=[FIXTURE, ROOT/'evaluation/protocols/gfm15-kyb-registry-corrections-v1.json', ROOT/'services/quant-engine/gefi_quant/kyb_registry_correction.py', ROOT/'services/quant-engine/gefi_quant/kyb_review_trace.py']
     receipt={'sourceCommit':source,'recordedAt':datetime.now(timezone.utc).isoformat(),'python':sys.version,'platform':platform.platform(),
              'files':{str(p.relative_to(ROOT)):sha256(p.read_bytes()).hexdigest() for p in paths},
              'scope':result['scope'],'note':'Fixed conformance only; not a shared admitted experiment or human review.'}

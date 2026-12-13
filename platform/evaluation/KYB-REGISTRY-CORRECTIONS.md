@@ -92,6 +92,19 @@ receipt were copied here without overwriting old attempts. `validation.json`
 pins16source/old-evidence/collector files; the attempt index hashes every retained
 file except itself. Raw collected-test logs are preserved.
 
+## Registered protocol identity
+
+The protocol is registered as `protocols/gfm15-kyb-registry-corrections-v1.json`,
+so study discovery (`ci/registered-studies.mts`) derives its catalogue experiment
+GF-M15 from the file name. It was committed at `8a3c5530` as
+`protocols/kyb-registry-corrections-v1.json`; the rename changed no byte (SHA-256
+`caf1b7896fa974b6c7a4356490c0b97ed8efe3e33e67e7be43e74d3703888a70`, 1681 bytes).
+The retained `receipt.json` and `validation.json` are unchanged and therefore still
+name the original path beside that same digest; the internal `id` is unchanged.
+Discovery reports this study with no indexed attempt: its evidence stays in the
+nested `results/kyb-registry-corrections-v1/attempt-1/` directory, which is
+conformance evidence and not a shared admitted experiment result.
+
 ## Replay from repository root
 
 ```sh
