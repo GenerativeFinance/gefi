@@ -7,10 +7,9 @@ import { test } from "node:test";
 // service exists, so a summary may name one only as proposed, unavailable or absent.
 const leads = JSON.parse(readFileSync(new URL("./model-leads.json", import.meta.url), "utf8"));
 
-// Held for another writer: alt-data-alpha-scanner is being rewritten by its owner in #676, and
-// startup-runway-tracker sits beside #789's strategy-construction-engine entry, which merges first.
-// Each joins this check once that PR lands.
-const OWNED_ELSEWHERE = new Set(["alt-data-alpha-scanner", "startup-runway-tracker"]);
+// alt-data-alpha-scanner's summary is being rewritten by its owner in #676; it joins this check
+// when that lands.
+const OWNED_ELSEWHERE = new Set(["alt-data-alpha-scanner"]);
 
 const unsupported = (text) => {
   const found = [];
@@ -34,6 +33,7 @@ test("summaries state the evidence that bounds them", () => {
   assert.match(leads["claim-fraud-vision"], /no trained vision model/);
   assert.match(leads["mortgage-default-prepay"], /registered synthetic study failed/);
   assert.match(leads["macro-nowcast"], /No registered accuracy study has run/);
+  assert.match(leads["startup-runway-tracker"], /No bank or accounting account is connected/);
 });
 
 test("controls: the checker flags the retired wording and accepts bounded wording", () => {
