@@ -1,3 +1,73 @@
+import { Dataset, DataUse, type DataPolicy } from "@gefi/schemas/domain/datasets";
+
+type MetadataProposal = Readonly<{
+  fields: readonly Readonly<Dataset["fields"][number]>[];
+  artifactOrigin: string;
+  storageBoundary: Dataset["storageBoundary"];
+  publicationTime: string;
+  requestedPurpose: DataPolicy["permittedUses"][number];
+  /** Local proposal only: the shared Dataset contract has no field-level sensitivity. */
+  sensitiveFields: readonly Readonly<SensitiveMarking>[];
+}>;
+
+/**
+ * Sensitive-field marking for a local metadata draft (#100). The shared
+ * `Dataset.fields` entry is strict `{name, type, unit}` and feeds the schema
+ * digest, so a marking stays in the draft's proposal and is never sent.
+ */
+export const sensitiveCategories = ["personal_identifier", "contact_detail", "financial_account", "precise_location", "other_sensitive"] as const;
+export type SensitiveCategory = (typeof sensitiveCategories)[number];
+export type SensitiveMarking = { name: string; category: SensitiveCategory };
+export const sensitiveCategoryLabels: Record<SensitiveCategory, string> = {
+  personal_identifier: "Personal identifier",
+  contact_detail: "Contact detail",
+  financial_account: "Financial account",
+  precise_location: "Precise location",
+  other_sensitive: "Other sensitive value",
+};
+
+export type SchemaRow =
+  | { index: number; text: string; status: "field"; name: string; type: string; unit: string }
+  | { index: number; text: string; status: "empty" }
+  | { index: number; text: string; status: "malformed" }
+  | { index: number; text: string; status: "duplicate"; name: string; firstIndex: number };
+
+/** One row per comma-separated entry of the typed-schema input, in order. */
+export function schemaRows(columns: string): SchemaRow[] {
+  // Same bounds as the draft validation: an over-long schema is rejected there, not truncated here.
+  if (typeof columns !== "string" || !columns.trim() || columns.length > 256) return [];
+  const seen = new Map<string, number>();
+  return columns.split(",").map((text, index): SchemaRow => {
+    if (!text.trim()) return { index, text, status: "empty" };
+    const parts = text.split(":").map((part) => part.trim());
+    const field = Dataset.shape.fields.element.safeParse(
+      parts.length === 3 ? { name: parts[0], type: parts[1], unit: parts[2] } : null,
+    );
+    if (!field.success) return { index, text, status: "malformed" };
+    const first = seen.get(field.data.name);
+    if (first !== undefined) return { index, text, status: "duplicate", name: field.data.name, firstIndex: first };
+    seen.set(field.data.name, index);
+    return { index, text, status: "field", ...field.data };
+  });
+}
+
+/**
+ * Keep markings whose field still exists after a schema edit; report the
+ * names whose marking was dropped because the field was removed or renamed.
+ */
+export function reconcileMarkings<C extends string>(markings: Readonly<Record<string, C>>, rows: readonly SchemaRow[]) {
+  const present = new Set(rows.flatMap((row) => (row.status === "field" ? [row.name] : [])));
+  const kept: Record<string, C> = {};
+  const dropped: string[] = [];
+  for (const [name, category] of Object.entries(markings))
+    if (present.has(name)) kept[name] = category;
+    else dropped.push(name);
+  return { kept, dropped };
+}
+
+export const proposalPurposes = DataUse.options;
+export const proposalStorageBoundaries = Dataset.shape.storageBoundary.options;
+
 export type DatasetVersion = Readonly<{
   id: string;
   version: number;
@@ -14,6 +84,9 @@ export type DatasetVersion = Readonly<{
   source: "demo_fixture" | "local_metadata_draft";
   location: string;
   license: string;
+  proposal?: MetadataProposal;
+  /** Set for a catalogue version kept only to reproduce earlier results. */
+  supersededBy?: string;
 }>;
 export const DATASETS: readonly DatasetVersion[] = [
   {
@@ -89,6 +162,10 @@ export function datasetPreflight(
   proofRequired = false,
 ) {
   const reasons: string[] = [];
+  if (dataset.supersededBy)
+    reasons.push(
+      `Stale version: superseded by ${dataset.supersededBy.replace("@", " v")}; it is kept only to reproduce earlier results.`,
+    );
   if (dataset.currency !== "USD")
     reasons.push(
       "Currency mismatch: prototype classifier expects USD; no conversion was applied.",
@@ -122,11 +199,16 @@ export type MetadataDraftInput = {
   columns: string;
   eventTime: string;
   availableTime: string;
+  publicationTime: string;
+  artifactOrigin: string;
+  storageBoundary: string;
+  requestedPurpose: string;
   location: string;
   license: string;
 };
 export function createMetadataDraft(
   input: MetadataDraftInput,
+  markings: Readonly<Record<string, string>> = {},
 ):
   | { ok: true; dataset: DatasetVersion }
   | { ok: false; errors: Record<string, string> } {
@@ -134,16 +216,16 @@ export function createMetadataDraft(
   for (const key of [
     "name",
     "owner",
-    "columns",
+    "artifactOrigin",
     "location",
     "license",
   ] as const)
-    if (!input[key].trim() || input[key].length > 256)
+    if (typeof input[key] !== "string" || !input[key].trim() || input[key].length > 256)
       errors[key] =
         "Enter between 1 and 256 characters; do not include credentials or raw records.";
   if (!["USD", "EUR"].includes(input.currency))
     errors.currency = "Choose a supported metadata currency.";
-  for (const key of ["eventTime", "availableTime"] as const)
+  for (const key of ["eventTime", "availableTime", "publicationTime"] as const)
     if (
       !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(input[key]) ||
       !Number.isFinite(Date.parse(input[key])) ||
@@ -154,19 +236,32 @@ export function createMetadataDraft(
   if (Date.parse(input.availableTime) < Date.parse(input.eventTime))
     errors.availableTime =
       "Availability cannot precede the event time in this metadata example.";
-  const columns = input.columns
-    .split(",")
-    .map((column) => column.trim())
-    .filter(Boolean);
-  if (
-    columns.length === 0 ||
-    columns.length > 32 ||
-    columns.some((column) => !/^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(column)) ||
-    new Set(columns).size !== columns.length
-  )
-    errors.columns =
-      "Use up to 32 unique column names, letters/digits/underscores, starting with a letter.";
-  if (Object.keys(errors).length) return { ok: false, errors };
+  if (!errors.publicationTime && !errors.availableTime && Date.parse(input.publicationTime) < Date.parse(input.availableTime))
+    errors.publicationTime = "Proposed publication cannot precede source availability.";
+  const rawFields = typeof input.columns === "string" && input.columns.length <= 256
+    ? input.columns.split(",") : [];
+  const fields = Dataset.shape.fields.safeParse(rawFields.map((entry) => {
+    const parts = entry.split(":").map((part) => part.trim());
+    const [name, type, unit] = parts;
+    return parts.length === 3 ? { name, type, unit } : null;
+  }));
+  if (!fields.success || rawFields.length > 32 ||
+      new Set(fields.data.map((field) => field.name)).size !== rawFields.length)
+    errors.columns = "Enter up to 32 unique fields as name:type:unit. Supported types are number, string, boolean and timestamp.";
+  const storageBoundary = Dataset.shape.storageBoundary.safeParse(input.storageBoundary);
+  if (!storageBoundary.success) errors.storageBoundary = "Choose where the proposed source would be stored.";
+  const requestedPurpose = DataUse.safeParse(input.requestedPurpose);
+  if (!requestedPurpose.success) errors.requestedPurpose = "Choose a proposed use for review.";
+  const marked = Object.entries(markings);
+  if (fields.success && marked.length) {
+    const names = new Set(fields.data.map((field) => field.name));
+    if (marked.length > 32 || marked.some(([name, category]) =>
+      !names.has(name) || !(sensitiveCategories as readonly string[]).includes(category)))
+      errors.sensitiveFields = "Each sensitive marking must name a field in this schema and a listed category.";
+  }
+  if (Object.keys(errors).length || !fields.success || !storageBoundary.success || !requestedPurpose.success) {
+    return { ok: false, errors };
+  }
   return {
     ok: true,
     dataset: Object.freeze({
@@ -175,7 +270,7 @@ export function createMetadataDraft(
       name: input.name.trim(),
       owner: input.owner.trim(),
       currency: input.currency as "USD" | "EUR",
-      columns: Object.freeze(columns),
+      columns: Object.freeze(fields.data.map((field) => field.name)),
       eventTime: input.eventTime,
       availableTime: input.availableTime,
       location: input.location.trim(),
@@ -184,6 +279,16 @@ export function createMetadataDraft(
       purpose: "pending_review",
       rights: "unreviewed",
       source: "local_metadata_draft",
+      proposal: Object.freeze({
+        fields: Object.freeze(fields.data.map((field) => Object.freeze(field))),
+        artifactOrigin: input.artifactOrigin.trim(),
+        storageBoundary: storageBoundary.data,
+        publicationTime: input.publicationTime,
+        requestedPurpose: requestedPurpose.data,
+        // In schema order, so the same marking always yields the same draft identity.
+        sensitiveFields: Object.freeze(fields.data.flatMap((field) =>
+          markings[field.name] ? [Object.freeze({ name: field.name, category: markings[field.name] as SensitiveCategory })] : [])),
+      }),
     }),
   };
 }
@@ -252,5 +357,6 @@ export function metadataIdentity(dataset: DatasetVersion) {
     dataset.availableTime,
     dataset.location,
     dataset.license,
+    dataset.proposal,
   ]);
 }

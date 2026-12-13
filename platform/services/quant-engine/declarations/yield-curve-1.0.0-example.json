@@ -1,0 +1,92 @@
+{
+  "input": {
+    "curve": {
+      "asOf": "2024-01-28T21:00:00Z",
+      "compounding": "annual",
+      "constructionVersion": "zero-v1",
+      "curveId": "ust-zero",
+      "geography": "US",
+      "period": "2024-01",
+      "points": [
+        {
+          "rate": "4",
+          "tenorMonths": 12
+        },
+        {
+          "rate": "5",
+          "tenorMonths": 24
+        },
+        {
+          "rate": "5.5",
+          "tenorMonths": 60
+        },
+        {
+          "rate": "6",
+          "tenorMonths": 120
+        }
+      ],
+      "regime": "calm",
+      "unit": "percent"
+    },
+    "horizonMonths": 12,
+    "lambdaPerMonth": "0.0609",
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "assurance": "unsupported_complete_workload",
+    "compounding": "annual",
+    "computationStatus": "completed",
+    "configurationSha256": "d7e50f77928164a3c55cd3ddf9f472cfc85e3976c75779e48820571eb55e83fa",
+    "constructionVersion": "zero-v1",
+    "curveId": "ust-zero",
+    "dayCount": "months/12",
+    "experimentStatus": "not_run",
+    "forwardImplied": {
+      "horizonMonths": 12,
+      "label": "forward_implied_comparison_not_a_forecast",
+      "ratesPercent": {
+        "12": "6.009615384615",
+        "120": null,
+        "24": "5.922099260835",
+        "60": "6.002875398961"
+      }
+    },
+    "limitations": [
+      "zero-rate inputs only; no bootstrap from coupon instruments",
+      "no extrapolation beyond the last knot"
+    ],
+    "model": "GF-M04",
+    "modelVersion": "yield-curve-1.0.0",
+    "nelsonSiegel": {
+      "curvature": "2.039472318932",
+      "fitRmseBp": "12.314547672727",
+      "lambdaPerMonth": "0.060900000000",
+      "level": "6.127834378092",
+      "slope": "-3.566772360174"
+    },
+    "points": [
+      {
+        "discountFactor": "0.961538461538461538",
+        "ratePercent": "4.000000000000",
+        "tenorMonths": 12
+      },
+      {
+        "discountFactor": "0.907029478458049887",
+        "ratePercent": "5.000000000000",
+        "tenorMonths": 24
+      },
+      {
+        "discountFactor": "0.765134353840949226",
+        "ratePercent": "5.500000000000",
+        "tenorMonths": 60
+      },
+      {
+        "discountFactor": "0.558394776915118176",
+        "ratePercent": "6.000000000000",
+        "tenorMonths": 120
+      }
+    ],
+    "sourceIdentityStatus": "caller_declared_not_registry_verified"
+  },
+  "scope": "Observed synthetic interface example (the owner test snapshot_config), not an independent oracle, authorized run or forecast."
+}

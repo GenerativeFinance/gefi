@@ -1,0 +1,643 @@
+{
+  "scope": "independent_synthetic_retained_readback_not_scoring_or_admission",
+  "sourceRevision": "e16853797a8ff361d1ca990cd75020d23c421558",
+  "empiricalStatus": "not_run",
+  "admission": "not_admitted",
+  "configurationBinding": "single pinned protocol; no per-policy configuration override or shared authorization inferred",
+  "sources": {
+    "protocol": {
+      "path": "evaluation/protocols/gfm73-paper-transfer-v1.json",
+      "sha256": "11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b"
+    },
+    "report": {
+      "path": "evaluation/results/gfm73-paper-transfer-v1.json",
+      "sha256": "8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8"
+    },
+    "worked": {
+      "path": "services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json",
+      "sha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+    }
+  },
+  "checks": [
+    {
+      "label": "all-three-policies-retained-including-incomplete",
+      "expected": [
+        "arrival",
+        "learned",
+        "twap"
+      ],
+      "observed": [
+        "arrival",
+        "learned",
+        "twap"
+      ],
+      "passed": true
+    },
+    {
+      "label": "parent-order",
+      "expected": {
+        "side": "buy",
+        "quantity": 10,
+        "arrivalPriceMinor": "100",
+        "currency": "USD",
+        "minorDigits": 2
+      },
+      "observed": {
+        "side": "buy",
+        "quantity": 10,
+        "arrivalPriceMinor": "100",
+        "currency": "USD",
+        "minorDigits": 2
+      },
+      "passed": true
+    },
+    {
+      "label": "horizon-buckets",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "label": "documented-bucket-duration",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "participation-cap",
+      "expected": "0.5",
+      "observed": "0.5",
+      "passed": true
+    },
+    {
+      "label": "spread-depth-fee-latency-shared-input",
+      "expected": {
+        "halfSpread": [
+          1,
+          1
+        ],
+        "depth": [
+          2,
+          10
+        ],
+        "latency": 0,
+        "feeBps": "4"
+      },
+      "observed": {
+        "halfSpread": [
+          1,
+          1
+        ],
+        "depth": [
+          2,
+          10
+        ],
+        "latency": 0,
+        "feeBps": "4"
+      },
+      "passed": true
+    },
+    {
+      "label": "market-mids",
+      "expected": [
+        100,
+        115
+      ],
+      "observed": [
+        100,
+        115
+      ],
+      "passed": true
+    },
+    {
+      "label": "market-volume",
+      "expected": [
+        30,
+        24
+      ],
+      "observed": [
+        30,
+        24
+      ],
+      "passed": true
+    },
+    {
+      "label": "residual-penalty-rate",
+      "expected": "5000",
+      "observed": "5000",
+      "passed": true
+    },
+    {
+      "label": "parent-not-filled-notional",
+      "expected": "1000",
+      "observed": "1000",
+      "passed": true
+    },
+    {
+      "label": "policy-export-binding",
+      "expected": "execution-completion-policy-1.0.0",
+      "observed": "execution-completion-policy-1.0.0",
+      "passed": true
+    },
+    {
+      "label": "learned/full-horizon",
+      "expected": [
+        0,
+        1
+      ],
+      "observed": [
+        0,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "label": "learned/quantity-conservation",
+      "expected": 10,
+      "observed": 10,
+      "passed": true
+    },
+    {
+      "label": "learned/decisionSchedule",
+      "expected": [
+        10,
+        5
+      ],
+      "observed": [
+        10,
+        5
+      ],
+      "passed": true
+    },
+    {
+      "label": "learned/filledShares",
+      "expected": 7,
+      "observed": 7,
+      "passed": true
+    },
+    {
+      "label": "learned/unfilledShares",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "label": "learned/completionStatus",
+      "expected": "incomplete_unfilled",
+      "observed": "incomplete_unfilled",
+      "passed": true
+    },
+    {
+      "label": "learned/buckets",
+      "expected": [
+        {
+          "bucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          }
+        },
+        {
+          "bucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "116",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "29",
+            "denominator": "125"
+          }
+        }
+      ],
+      "observed": [
+        {
+          "bucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          }
+        },
+        {
+          "bucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "116",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "29",
+            "denominator": "125"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "label": "learned/executionShortfallMinor",
+      "expected": {
+        "numerator": "102891",
+        "denominator": "1250"
+      },
+      "observed": {
+        "numerator": "102891",
+        "denominator": "1250"
+      },
+      "passed": true
+    },
+    {
+      "label": "learned/terminalOpportunityCostMinor",
+      "expected": {
+        "numerator": "45",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "45",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "learned/completionPenaltyMinor",
+      "expected": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "learned/rawShortfallBps",
+      "expected": {
+        "numerator": "159141",
+        "denominator": "125"
+      },
+      "observed": {
+        "numerator": "159141",
+        "denominator": "125"
+      },
+      "passed": true
+    },
+    {
+      "label": "learned/penalizedCostBps",
+      "expected": {
+        "numerator": "346641",
+        "denominator": "125"
+      },
+      "observed": {
+        "numerator": "346641",
+        "denominator": "125"
+      },
+      "passed": true
+    },
+    {
+      "label": "arrival/full-horizon",
+      "expected": [
+        0,
+        1
+      ],
+      "observed": [
+        0,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "label": "arrival/quantity-conservation",
+      "expected": 10,
+      "observed": 10,
+      "passed": true
+    },
+    {
+      "label": "arrival/decisionSchedule",
+      "expected": [
+        10,
+        0
+      ],
+      "observed": [
+        10,
+        0
+      ],
+      "passed": true
+    },
+    {
+      "label": "arrival/filledShares",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "label": "arrival/unfilledShares",
+      "expected": 8,
+      "observed": 8,
+      "passed": true
+    },
+    {
+      "label": "arrival/completionStatus",
+      "expected": "incomplete_unfilled",
+      "observed": "incomplete_unfilled",
+      "passed": true
+    },
+    {
+      "label": "arrival/buckets",
+      "expected": [
+        {
+          "bucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          }
+        },
+        {
+          "bucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "observed": [
+        {
+          "bucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          }
+        },
+        {
+          "bucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "label": "arrival/executionShortfallMinor",
+      "expected": {
+        "numerator": "2601",
+        "denominator": "1250"
+      },
+      "observed": {
+        "numerator": "2601",
+        "denominator": "1250"
+      },
+      "passed": true
+    },
+    {
+      "label": "arrival/terminalOpportunityCostMinor",
+      "expected": {
+        "numerator": "120",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "120",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "arrival/completionPenaltyMinor",
+      "expected": {
+        "numerator": "400",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "400",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "arrival/rawShortfallBps",
+      "expected": {
+        "numerator": "152601",
+        "denominator": "125"
+      },
+      "observed": {
+        "numerator": "152601",
+        "denominator": "125"
+      },
+      "passed": true
+    },
+    {
+      "label": "arrival/penalizedCostBps",
+      "expected": {
+        "numerator": "652601",
+        "denominator": "125"
+      },
+      "observed": {
+        "numerator": "652601",
+        "denominator": "125"
+      },
+      "passed": true
+    },
+    {
+      "label": "twap/full-horizon",
+      "expected": [
+        0,
+        1
+      ],
+      "observed": [
+        0,
+        1
+      ],
+      "passed": true
+    },
+    {
+      "label": "twap/quantity-conservation",
+      "expected": 10,
+      "observed": 10,
+      "passed": true
+    },
+    {
+      "label": "twap/decisionSchedule",
+      "expected": [
+        5,
+        5
+      ],
+      "observed": [
+        5,
+        5
+      ],
+      "passed": true
+    },
+    {
+      "label": "twap/filledShares",
+      "expected": 7,
+      "observed": 7,
+      "passed": true
+    },
+    {
+      "label": "twap/unfilledShares",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "label": "twap/completionStatus",
+      "expected": "incomplete_unfilled",
+      "observed": "incomplete_unfilled",
+      "passed": true
+    },
+    {
+      "label": "twap/buckets",
+      "expected": [
+        {
+          "bucket": 0,
+          "requestedShares": 5,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          }
+        },
+        {
+          "bucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "116",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "29",
+            "denominator": "125"
+          }
+        }
+      ],
+      "observed": [
+        {
+          "bucket": 0,
+          "requestedShares": 5,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          }
+        },
+        {
+          "bucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "116",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "29",
+            "denominator": "125"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "label": "twap/executionShortfallMinor",
+      "expected": {
+        "numerator": "102891",
+        "denominator": "1250"
+      },
+      "observed": {
+        "numerator": "102891",
+        "denominator": "1250"
+      },
+      "passed": true
+    },
+    {
+      "label": "twap/terminalOpportunityCostMinor",
+      "expected": {
+        "numerator": "45",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "45",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "twap/completionPenaltyMinor",
+      "expected": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "twap/rawShortfallBps",
+      "expected": {
+        "numerator": "159141",
+        "denominator": "125"
+      },
+      "observed": {
+        "numerator": "159141",
+        "denominator": "125"
+      },
+      "passed": true
+    },
+    {
+      "label": "twap/penalizedCostBps",
+      "expected": {
+        "numerator": "346641",
+        "denominator": "125"
+      },
+      "observed": {
+        "numerator": "346641",
+        "denominator": "125"
+      },
+      "passed": true
+    }
+  ],
+  "checked": 47,
+  "status": "passed"
+}
