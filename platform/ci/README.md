@@ -8,16 +8,24 @@ workflows retain their own triggers and checks.
 
 - Platform / TypeScript: counted schemas, DB, API, calc, tools, web fixtures and
   real PostgreSQL checks, plus typecheck, lint and build.
-- Platform / Python: counted CI-runner, wire-contract, simulation-boundary and
-  evaluation suites.
+- Platform / Python: counted CI-runner, wire-contract, simulation-boundary,
+  secure-aggregation transport (isolated and Packet strict mTLS), verifier
+  wire-measurement and evaluation suites. The privacy accountant and its
+  OpenDP mechanism run under their own CPython 3.11 hash-locked environments,
+  named by `CI_ACCOUNTANT_PYTHON` and `CI_MECHANISM_PYTHON`; without them
+  those two suites are blocked and the lane fails.
 - Platform / Rust: locked SecAgg, verifier and service-contract tests plus clippy.
 - Platform / Live contracts: builds/starts the real Rust verifier on an ephemeral
   local port, waits for readiness, runs the existing TypeScript HTTP integration,
   and terminates only the process it started. Simulation is not a genuine proof.
 - Platform / Required: rejects failed or skipped required jobs, missing or stale
   reports, mismatched source identities, incomplete collection, or missing
-  named suites. Scheduled runs require the research receipt. Manual runs
-  require receipts for the selected research, financial, genuine or release tier.
+  named suites. Pull requests and pushes to main also require the financial
+  receipt. Scheduled runs require the research receipt. Manual runs require
+  receipts for the selected research, financial, genuine or release tier; a
+  manual `pr` run requires the financial receipt as a pull request does.
+- Platform / Financial fixture conformance: the financial tier below, on every
+  pull request, push to main and manual `pr` or `financial` run.
 - Platform / Scheduled synthetic research: bounded ten-seed synthetic reference,
   required on the schedule and manual `research` tier.
 - Platform / Exact artifact release gate: fails with explicit missing-capability
@@ -35,6 +43,33 @@ Reports in ignored ci-results/ contain source/runtime identity and actual counts
 only named normalized JSON summaries are uploaded for seven days. Raw test output,
 private records/witnesses, credentials and application stores are not artifacts.
 No shared cache, paid API or infrastructure is introduced.
+
+## Optional GF-M66 host benchmark (#178)
+
+The separate `Optional HFT benchmark` workflow is manual-only and defaults to
+disabled. It uses the existing canonical runner and pinned #815 benchmark:
+
+```sh
+python ci/run.py benchmark --profile gfm66-exact-clock-benchmark-v1
+python ci/run.py benchmark --profile gfm66-exact-clock-benchmark-v1 --enable-benchmark
+```
+
+The first command writes `not_run` / `skipped` / `unmeasured`, null performance
+and no native artifact, without invoking a benchmark process. The second runs
+the registered 432-event synthetic workload (three timing children, one separate
+RSS child) and verifies the newly retained bytes with the existing readback.
+Run and verification each have a 30-second process bound; each child has the
+original 5-second bound. No throughput or memory performance threshold exists.
+
+Each invocation retains its summary and any native artifact under a fresh
+`ci-results/benchmarks/<profile>/<invocation>/`; `ci-results/benchmark.json` is
+only the latest index. File checksums, exact source identity, workload/clock
+profile, native environment and all original observations stay inspectable.
+The manual job uploads both paths for seven days even when skipped or failed,
+and labels measurement state in the job summary. Its five-minute timeout is
+independent of required PR checks. No existing Required, PR or research-tier
+lane depends on this benchmark. Ordinary collected tests use fixed contract
+fixtures, not host timing. See [scope, reproduction and actual results](../evaluation/GFM66-BENCHMARK-LANE.md).
 
 ## Handoff / external requirements
 
@@ -65,6 +100,17 @@ tamper tests. Inspection currently records blocked software rights. Separate
 release assessment still requires exact-candidate authorization, runtime
 configuration and restore and rollback evidence.
 
+The `genuine` job also counts the upstream aggregate reference fixture (#78)
+with `ci/aggregate_fixture_gate.py`. It builds `fzkml-aggregate-demo` with
+`--locked` from the same pinned upstream checkout and runs
+`services/secure-aggregation/research/run_fixture.py`. This is a
+single-process fixture: every role runs in one native process on the public
+synthetic inputs, and the independent reference is 36/4 = 9. A missing binary,
+a failed native run or any field that differs from the reference fails the job,
+and the report names each differing field with its expected and observed value.
+The result is uploaded as `aggregate-fixture-<sha>`. It is not a network,
+separated-process, privacy or production result.
+
 A local dependency validation against Session 04's exact PR216 candidate 8d95acb
 built a Linux wheel, passed its actual notice checker, 11 native adapter tests and
 a genuine public proof/tampering fixture. That result explicitly has
@@ -74,8 +120,10 @@ private-round, DP, durable replay or financial approval follows. The initial
 read-only uv-cache installation failure is retained separately, not hidden.
 # Financial numerical conformance
 
-The manual `financial` tier counts the Python owner-evidence tests and both
-TypeScript admission suites individually, then runs the calc and quant
+The `financial` tier (every pull request and push to main, or a manual
+`financial` dispatch) counts the Python owner-evidence tests and both
+TypeScript admission suites individually (after regenerating the ENG-28
+snapshot handoff, whose suite reads it), then runs the calc and quant
 conformance suites and writes their owner fixture reports. The normalized
 receipt records all five counts and the candidate identity. Run the same
 gate from `platform/` after a frozen install:

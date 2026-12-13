@@ -1,0 +1,98 @@
+{
+  "experimentId": "GF-M38-RT",
+  "modelDefinitionId": "model-startup-runway-tracker",
+  "issue": 113,
+  "version": "v1",
+  "registeredAt": "2026-12-07",
+  "registeredBy": "S02",
+  "declaredBeforeExecution": true,
+  "producer": "gefi_quant.runway.plan_runway@runway-1.0.0",
+  "population": {
+    "source": "Public synthetic startup cash schedules and invoice delays, version receipt-lag-cohorts-1.",
+    "train": {
+      "seed": 11310,
+      "size": 96,
+      "origin": "2024-01-01"
+    },
+    "development": {
+      "seed": 11320,
+      "size": 32,
+      "origin": "2024-07-01"
+    },
+    "final": {
+      "seed": 11330,
+      "size": 64,
+      "origin": "2025-01-01"
+    }
+  },
+  "horizonMonths": 3,
+  "draws": 64,
+  "sampleSeed": 11340,
+  "bootstrap": {
+    "seed": 11350,
+    "replications": 1000,
+    "level": 0.95
+  },
+  "cashAssumptions": {
+    "openingMinor": 60000,
+    "minOpeningNoise": 0,
+    "maxOpeningNoise": 20000,
+    "paymentsMinor": 31000,
+    "thresholdMinor": 25000,
+    "invoicesPerMonth": 4,
+    "minInvoiceMinor": 4500,
+    "maxInvoiceMinor": 8500
+  },
+  "dgp": {
+    "condition": "Alternating stable and strained, known at each origin. Each of three months draws a single common 35-day shock with stable probability 15% or strained probability 70%. Each of four receipts then independently adds 0, 3 or 9 days with equal probability. The cohort generator uses Python MT19937 with separate seeds and no external data."
+  },
+  "comparators": [
+    "due-date cash projection",
+    "unconditional whole-cohort delay block bootstrap",
+    "condition-specific whole-cohort delay block bootstrap"
+  ],
+  "criteria": [
+    {
+      "id": "cash-or-receivable-breaks",
+      "metricId": "cash-or-receivable-breaks",
+      "unit": "violations",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Each dated cash roll-forward and posted plus pending receipt total exactly reconcile for baseline, generated and realised paths."
+    },
+    {
+      "id": "scored-population-share",
+      "metricId": "scored-population-share",
+      "unit": "fraction",
+      "operator": "eq",
+      "threshold": 1,
+      "description": "Score every registered cohort."
+    },
+    {
+      "id": "conditional-crps-difference",
+      "metricId": "conditional-crps-difference",
+      "unit": "USD minor units",
+      "operator": "lt",
+      "threshold": 0,
+      "description": "Upper 95% paired cohort-bootstrap bound of the average monthly CRPS difference against due date is strictly below zero."
+    },
+    {
+      "id": "conditional-breach-brier-difference",
+      "metricId": "conditional-breach-brier-difference",
+      "unit": "score",
+      "operator": "lte",
+      "threshold": 0,
+      "description": "Mean Brier delta for crossing the cash floor within the horizon versus due date is nonpositive."
+    }
+  ],
+  "computeBounds": {
+    "wallSeconds": 60,
+    "cpuSeconds": 60,
+    "memoryBytes": 536870912,
+    "network": "none"
+  },
+  "limitations": [
+    "Synthetic method discrimination only. The conditional structure is built into the data generator and is not validated on any business.",
+    "The experiment moves receipts only. Hiring, payment and funding shocks are outside this protocol. Intervals are finite-ensemble summaries."
+  ]
+}

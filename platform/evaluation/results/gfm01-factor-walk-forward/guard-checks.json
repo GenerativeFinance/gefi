@@ -1,0 +1,15 @@
+[
+  {
+    "case": "existing_output",
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "usage: gfm01_factor_walk_forward.py [-h] --stage {development,final} --out OUT\n                                    [--development-report DEVELOPMENT_REPORT]\ngfm01_factor_walk_forward.py: error: attempt output exists; never overwrite\n"
+  },
+  {
+    "case": "wrong_development_source",
+    "exitCode": 2,
+    "stdout": "",
+    "stderr": "usage: gfm01_factor_walk_forward.py [-h] --stage {development,final} --out OUT\n                                    [--development-report DEVELOPMENT_REPORT]\ngfm01_factor_walk_forward.py: error: development protocol/source identity differs\n",
+    "outputCreated": false
+  }
+]

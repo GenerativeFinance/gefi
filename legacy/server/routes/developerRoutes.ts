@@ -1,3 +1,4 @@
+import { apiLimit } from "../requestSecurity";
 import type { Express } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "../multiAuth";
@@ -113,7 +114,7 @@ export function registerDeveloperRoutes(app: Express) {
     }
   });
 
-  app.post('/api/bounty-funding', isAuthenticated, async (req: any, res) => {
+  app.post('/api/bounty-funding', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const requestData = req.body;
@@ -150,7 +151,7 @@ export function registerDeveloperRoutes(app: Express) {
     }
   });
 
-  app.post('/api/bounty-funding/:id/fund', isAuthenticated, async (req: any, res) => {
+  app.post('/api/bounty-funding/:id/fund', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const requestId = parseInt(req.params.id);
@@ -308,7 +309,7 @@ export function registerDeveloperRoutes(app: Express) {
     }
   });
 
-  app.post('/api/ai-model-funding', isAuthenticated, async (req: any, res) => {
+  app.post('/api/ai-model-funding', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const fundingData = req.body;
@@ -348,7 +349,7 @@ export function registerDeveloperRoutes(app: Express) {
     }
   });
 
-  app.post('/api/ai-model-funding/:id/invest', isAuthenticated, async (req: any, res) => {
+  app.post('/api/ai-model-funding/:id/invest', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const fundingId = parseInt(req.params.id);
@@ -518,7 +519,7 @@ export function registerDeveloperRoutes(app: Express) {
     }
   });
 
-  app.post('/api/bot-funding', isAuthenticated, async (req: any, res) => {
+  app.post('/api/bot-funding', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const botData = req.body;
@@ -560,7 +561,7 @@ export function registerDeveloperRoutes(app: Express) {
     }
   });
 
-  app.post('/api/bot-funding/:id/invest', isAuthenticated, async (req: any, res) => {
+  app.post('/api/bot-funding/:id/invest', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const botFundingId = parseInt(req.params.id);
@@ -594,7 +595,7 @@ export function registerDeveloperRoutes(app: Express) {
 
   // Model Subscription Management APIs
   // Get user's model subscriptions
-  app.get('/api/my-subscriptions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/my-subscriptions', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       // For now, return the mock data from the frontend
       // In a real app, this would query the database
@@ -635,7 +636,7 @@ export function registerDeveloperRoutes(app: Express) {
   });
 
   // Update subscription status (pause, resume, cancel)
-  app.post('/api/subscriptions/:id/:action', isAuthenticated, async (req: any, res) => {
+  app.post('/api/subscriptions/:id/:action', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const { id, action } = req.params;
       
@@ -649,13 +650,13 @@ export function registerDeveloperRoutes(app: Express) {
       
       res.json(mockResponse);
     } catch (error) {
-      console.error(`Error ${req.params.action} subscription:`, error);
+      console.error("Error %s subscription:", req.params.action, error);
       res.status(500).json({ message: `Failed to ${req.params.action} subscription` });
     }
   });
 
   // Create new model subscription
-  app.post('/api/my-subscriptions', isAuthenticated, async (req: any, res) => {
+  app.post('/api/my-subscriptions', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const { modelId, subscriptionType, price } = req.body;
       

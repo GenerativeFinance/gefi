@@ -1,0 +1,38 @@
+{
+  "scope": "shared_declaration_pin_and_import_probe_not_admission",
+  "declaration": {
+    "file": "strategy-joint-lots-1.0.0.json",
+    "sha256": "7b97d1bb9eb07886162f8b76c7dd8073ff8ae014b078ee29c218fa772e8ec184",
+    "kind": "model-version-declaration",
+    "experimentId": "GF-M75",
+    "modelDefinitionId": "model-strategy-construction-engine",
+    "version": "strategy-joint-lots-1.0.0",
+    "modelVersionId": "strategy-joint-lots-1_0_0",
+    "producer": {
+      "module": "gefi_quant.strategy_joint_lots",
+      "path": "services/quant-engine/gefi_quant/strategy_joint_lots.py",
+      "pin": "pinned"
+    },
+    "closure": {
+      "complete": true,
+      "missing": [],
+      "extra": []
+    },
+    "relation": "no_registered_experiment",
+    "admittedModelVersionId": null,
+    "revision": null,
+    "verifiedFiles": 10
+  },
+  "capability": "deterministic",
+  "totals": {
+    "declarations": 29,
+    "examples": 9,
+    "admittedVersion": 0,
+    "revisionOfAdmitted": 0,
+    "separateProducer": 0,
+    "noRegisteredExperiment": 29,
+    "externallyPinned": 8,
+    "closureComplete": 7,
+    "closureIncomplete": 14
+  }
+}

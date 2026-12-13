@@ -1,0 +1,57 @@
+{
+  "lane": "benchmark",
+  "profile": "gfm66-exact-clock-benchmark-v1",
+  "profileBinding": {
+    "script": "evaluation/hft_exact_clock_benchmark.py",
+    "scriptSha256": "18125d8875ccc99ece7b6d11ff7a04aa48f6aa604e4d12f942fa2785321704af",
+    "protocol": "evaluation/protocols/gfm66-exact-clock-benchmark-v1.json",
+    "protocolSha256": "ec83ce34f4b96d808c16a8827cb3fbf78e771ee8b7fa00c6f1b0432fc705c322",
+    "producer": "l2-replay-exact-clock-1.0.0",
+    "clockMode": "canonical_decimal_strings_ns"
+  },
+  "revision": "4aa8ea454fa7851142ce99af86a1e02a84368b96",
+  "dirty": false,
+  "source_sha256": "4c956a0319562b7cc3633d4ed09cf18725db1c623712137f86961c3d632d8ebb",
+  "runtimes": {
+    "python": "3.12.16",
+    "node": "v24.22.3",
+    "pnpm": "10.33.3",
+    "rustc": "unavailable",
+    "cargo": "unavailable"
+  },
+  "invocationId": "49371f4db85c426988b4f4ac339c0e4e",
+  "workflow": {
+    "repository": null,
+    "ref": null,
+    "sha": null,
+    "runId": null,
+    "runAttempt": null
+  },
+  "enabled": false,
+  "status": "not_run",
+  "executionStatus": "skipped",
+  "measurementStatus": "unmeasured",
+  "empiricalStatus": "not_run",
+  "reason": "Benchmark not explicitly enabled; no measurement process was invoked.",
+  "performance": null,
+  "artifact": null,
+  "exit_code": null,
+  "verification_exit_code": null,
+  "thresholds": null,
+  "limitations": [
+    "Public synthetic whole-adapter host diagnostics only; no venue latency or predictive claim.",
+    "No throughput/RSS threshold or ordinary PR dependency; different environment classes are not pooled.",
+    "Native benchmark evidence is not authorized durable model/result admission."
+  ],
+  "workload": {
+    "inputEvents": 432,
+    "samples": 64,
+    "observationDelays": 2,
+    "sampleDelayRows": 128
+  },
+  "bounds": {
+    "runWallSeconds": 30,
+    "verificationWallSeconds": 30,
+    "childWallSeconds": 5
+  }
+}

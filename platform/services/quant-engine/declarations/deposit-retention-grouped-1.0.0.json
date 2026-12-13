@@ -1,0 +1,1123 @@
+{
+  "assumptions": "One record per account observed from its opening, no delayed entry/left truncation or recurrent events/weights/clustering. Non-informative independent censoring unverified; migration is censoring by default with separate migration-as-exit sensitivity.",
+  "bounds": "At most50000 unique account records and32 segments. Exact numerators/denominators capped4096bits before conversion, cumulative ratio text capped4000000characters including horizon copies. Controlled errors refuse complete computation, no truncation. Structural schema does not replace runtime date/cross-field/budget controls.",
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "experimentId": "GF-M83",
+  "horizon": "0..36500 observed age days,1..16 positive increasing horizons<=36500; at-risk includes events and censors at the horizon before removal. Future observations excluded at informationCutoff.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "accounts": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "exit": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "date": {
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "kind": {
+                      "enum": [
+                        "customer_closure",
+                        "internal_migration"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "kind"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            },
+            "openDate": {
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "segment": {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "segment",
+            "openDate",
+            "exit"
+          ],
+          "type": "object"
+        },
+        "maxItems": 50000,
+        "minItems": 0,
+        "type": "array"
+      },
+      "cohortId": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "type": "string"
+      },
+      "informationCutoff": {
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "retentionHorizonsDays": {
+        "items": {
+          "maximum": 36500,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "maxItems": 16,
+        "minItems": 1,
+        "type": "array"
+      },
+      "segments": {
+        "items": {
+          "pattern": "^[A-Za-z0-9_-]{1,128}$",
+          "type": "string"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "type": "array"
+      },
+      "sourceId": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "cohortId",
+      "sourceId",
+      "informationCutoff",
+      "retentionHorizonsDays",
+      "segments",
+      "accounts"
+    ],
+    "type": "object"
+  },
+  "issue": 195,
+  "limitations": [
+    "Existing deposit_behavior-1.0.0 pricing beta, balances, accepted declaration and registered7case12execution passed study remain unchanged.",
+    "This separate producer experiment is not_run. Synthetic arithmetic checks do not establish institutional predictive performance or censoring adequacy.",
+    "No authorized API, current snapshot rights, shared result admission or product availability is created. FZKML excluded."
+  ],
+  "missingValues": "Null exit means administratively censored at cutoff. Explicit no_cohort gives empty curves. Beyond-follow-up values remain descriptive carried steps with status, never supported forecasts. Terminal all-event Greenwood uncertainty is null, not fabricated zero.",
+  "modelDefinitionId": "model-deposit-behavior-model",
+  "operationScope": "grouped_account_count_retention_and_exact_Greenwood_plugin_variance_only",
+  "outputSchema": {
+    "$defs": {
+      "uncertainty": {
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "uncertaintyStatus": {
+                  "const": "unavailable_all_at_risk_events"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "greenwoodSum": {
+                  "const": null
+                },
+                "survival": {
+                  "const": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  }
+                },
+                "variance": {
+                  "const": null
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "uncertaintyStatus": {
+                  "const": "no_events_plugin_zero_not_certainty"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "greenwoodSum": {
+                  "const": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  }
+                },
+                "survival": {
+                  "const": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  }
+                },
+                "variance": {
+                  "const": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "uncertaintyStatus": {
+                  "const": "greenwood_plugin_unvalidated_censoring"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "greenwoodSum": {
+                  "properties": {
+                    "numerator": {
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "type": "object"
+                },
+                "survival": {
+                  "properties": {
+                    "numerator": {
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "type": "object"
+                },
+                "variance": {
+                  "properties": {
+                    "numerator": {
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "censoringAssumption": {
+        "const": "independent_noninformative_unverified"
+      },
+      "cohortId": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "type": "string"
+      },
+      "computationStatus": {
+        "const": "computed_research"
+      },
+      "confidenceIntervals": {
+        "const": "not_computed"
+      },
+      "configurationSha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "excludedAfterCutoff": {
+        "additionalProperties": false,
+        "properties": {
+          "accountEvents": {
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "accountsOpenedAfterCutoff": {
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "accountsOpenedAfterCutoff",
+          "accountEvents"
+        ],
+        "type": "object"
+      },
+      "experimentScope": {
+        "const": "unregistered_grouped_retention_supplement"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "forecastAccuracy": {
+        "const": "not_evaluated_no_holdout"
+      },
+      "informationCutoff": {
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "limitations": {
+        "items": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 4,
+        "minItems": 4,
+        "type": "array"
+      },
+      "model": {
+        "const": "GF-M83"
+      },
+      "modelVersion": {
+        "const": "deposit-retention-grouped-1.0.0"
+      },
+      "resourceProfile": {
+        "additionalProperties": false,
+        "properties": {
+          "algorithm": {
+            "const": "grouped_age_removals_sorted_once_per_segment"
+          },
+          "maximumAccounts": {
+            "const": 50000
+          },
+          "maximumExactBits": {
+            "const": 4096
+          },
+          "maximumObservedAgeDays": {
+            "const": 36500
+          },
+          "maximumRatioCharacters": {
+            "const": 4000000
+          }
+        },
+        "required": [
+          "maximumAccounts",
+          "maximumObservedAgeDays",
+          "maximumExactBits",
+          "maximumRatioCharacters",
+          "algorithm"
+        ],
+        "type": "object"
+      },
+      "segments": {
+        "items": {
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "cohortStatus": {
+                    "const": "no_cohort"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "accounts": {
+                    "properties": {
+                      "customerClosures": {
+                        "const": 0
+                      },
+                      "inCohort": {
+                        "const": 0
+                      },
+                      "internalMigrations": {
+                        "const": 0
+                      },
+                      "openAtCutoff": {
+                        "const": 0
+                      }
+                    }
+                  },
+                  "customerRetention": {
+                    "const": {
+                      "atHorizons": [],
+                      "steps": []
+                    }
+                  },
+                  "migrationAsExitSensitivity": {
+                    "const": {
+                      "atHorizons": [],
+                      "steps": []
+                    }
+                  },
+                  "removalTable": {
+                    "const": []
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "cohortStatus": {
+                    "const": "observed"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "accounts": {
+                    "properties": {
+                      "inCohort": {
+                        "maximum": 50000,
+                        "minimum": 1,
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          "properties": {
+            "accounts": {
+              "additionalProperties": false,
+              "properties": {
+                "customerClosures": {
+                  "maximum": 50000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "inCohort": {
+                  "maximum": 50000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "internalMigrations": {
+                  "maximum": 50000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "openAtCutoff": {
+                  "maximum": 50000,
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "inCohort",
+                "customerClosures",
+                "internalMigrations",
+                "openAtCutoff"
+              ],
+              "type": "object"
+            },
+            "cohortStatus": {
+              "enum": [
+                "observed",
+                "no_cohort"
+              ]
+            },
+            "customerRetention": {
+              "additionalProperties": false,
+              "properties": {
+                "atHorizons": {
+                  "items": {
+                    "$ref": "#/$defs/uncertainty",
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "status": {
+                              "const": "estimated"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "atRisk": {
+                              "maximum": 50000,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "status": {
+                              "const": "beyond_follow_up"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "atRisk": {
+                              "const": 0
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "properties": {
+                      "atRisk": {
+                        "maximum": 50000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "day": {
+                        "maximum": 36500,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "greenwoodSum": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "estimated",
+                          "beyond_follow_up"
+                        ]
+                      },
+                      "survival": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "denominator": {
+                            "pattern": "^[1-9][0-9]*$",
+                            "type": "string"
+                          },
+                          "numerator": {
+                            "pattern": "^(0|[1-9][0-9]*)$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "type": "object"
+                      },
+                      "uncertaintyStatus": {
+                        "enum": [
+                          "unavailable_all_at_risk_events",
+                          "no_events_plugin_zero_not_certainty",
+                          "greenwood_plugin_unvalidated_censoring"
+                        ]
+                      },
+                      "variance": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "day",
+                      "atRisk",
+                      "status",
+                      "survival",
+                      "greenwoodSum",
+                      "variance",
+                      "uncertaintyStatus"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 16,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "steps": {
+                  "items": {
+                    "$ref": "#/$defs/uncertainty",
+                    "additionalProperties": false,
+                    "properties": {
+                      "atRisk": {
+                        "maximum": 50000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "day": {
+                        "maximum": 36500,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "events": {
+                        "maximum": 50000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "greenwoodSum": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "survival": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "denominator": {
+                            "pattern": "^[1-9][0-9]*$",
+                            "type": "string"
+                          },
+                          "numerator": {
+                            "pattern": "^(0|[1-9][0-9]*)$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "type": "object"
+                      },
+                      "uncertaintyStatus": {
+                        "enum": [
+                          "unavailable_all_at_risk_events",
+                          "no_events_plugin_zero_not_certainty",
+                          "greenwood_plugin_unvalidated_censoring"
+                        ]
+                      },
+                      "variance": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "day",
+                      "atRisk",
+                      "events",
+                      "survival",
+                      "greenwoodSum",
+                      "variance",
+                      "uncertaintyStatus"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 36501,
+                  "minItems": 0,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "steps",
+                "atHorizons"
+              ],
+              "type": "object"
+            },
+            "migrationAsExitSensitivity": {
+              "additionalProperties": false,
+              "properties": {
+                "atHorizons": {
+                  "items": {
+                    "$ref": "#/$defs/uncertainty",
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "if": {
+                          "properties": {
+                            "status": {
+                              "const": "estimated"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "atRisk": {
+                              "maximum": 50000,
+                              "minimum": 1,
+                              "type": "integer"
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "if": {
+                          "properties": {
+                            "status": {
+                              "const": "beyond_follow_up"
+                            }
+                          }
+                        },
+                        "then": {
+                          "properties": {
+                            "atRisk": {
+                              "const": 0
+                            }
+                          }
+                        }
+                      }
+                    ],
+                    "properties": {
+                      "atRisk": {
+                        "maximum": 50000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "day": {
+                        "maximum": 36500,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "greenwoodSum": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "status": {
+                        "enum": [
+                          "estimated",
+                          "beyond_follow_up"
+                        ]
+                      },
+                      "survival": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "denominator": {
+                            "pattern": "^[1-9][0-9]*$",
+                            "type": "string"
+                          },
+                          "numerator": {
+                            "pattern": "^(0|[1-9][0-9]*)$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "type": "object"
+                      },
+                      "uncertaintyStatus": {
+                        "enum": [
+                          "unavailable_all_at_risk_events",
+                          "no_events_plugin_zero_not_certainty",
+                          "greenwood_plugin_unvalidated_censoring"
+                        ]
+                      },
+                      "variance": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "day",
+                      "atRisk",
+                      "status",
+                      "survival",
+                      "greenwoodSum",
+                      "variance",
+                      "uncertaintyStatus"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 16,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "steps": {
+                  "items": {
+                    "$ref": "#/$defs/uncertainty",
+                    "additionalProperties": false,
+                    "properties": {
+                      "atRisk": {
+                        "maximum": 50000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "day": {
+                        "maximum": 36500,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "events": {
+                        "maximum": 50000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "greenwoodSum": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      },
+                      "survival": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "denominator": {
+                            "pattern": "^[1-9][0-9]*$",
+                            "type": "string"
+                          },
+                          "numerator": {
+                            "pattern": "^(0|[1-9][0-9]*)$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "type": "object"
+                      },
+                      "uncertaintyStatus": {
+                        "enum": [
+                          "unavailable_all_at_risk_events",
+                          "no_events_plugin_zero_not_certainty",
+                          "greenwood_plugin_unvalidated_censoring"
+                        ]
+                      },
+                      "variance": {
+                        "oneOf": [
+                          {
+                            "type": "null"
+                          },
+                          {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^(0|[1-9][0-9]*)$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "day",
+                      "atRisk",
+                      "events",
+                      "survival",
+                      "greenwoodSum",
+                      "variance",
+                      "uncertaintyStatus"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 36501,
+                  "minItems": 0,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "steps",
+                "atHorizons"
+              ],
+              "type": "object"
+            },
+            "removalTable": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "administrativeCensors": {
+                    "maximum": 50000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "atRisk": {
+                    "maximum": 50000,
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "customerClosures": {
+                    "maximum": 50000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "day": {
+                    "maximum": 36500,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "internalMigrations": {
+                    "maximum": 50000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "remainingAfterDay": {
+                    "maximum": 50000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "totalRemovals": {
+                    "maximum": 50000,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "day",
+                  "atRisk",
+                  "customerClosures",
+                  "internalMigrations",
+                  "administrativeCensors",
+                  "totalRemovals",
+                  "remainingAfterDay"
+                ],
+                "type": "object"
+              },
+              "maxItems": 36501,
+              "minItems": 0,
+              "type": "array"
+            },
+            "segment": {
+              "pattern": "^[A-Za-z0-9_-]{1,128}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "segment",
+            "cohortStatus",
+            "accounts",
+            "removalTable",
+            "customerRetention",
+            "migrationAsExitSensitivity"
+          ],
+          "type": "object"
+        },
+        "maxItems": 32,
+        "minItems": 1,
+        "type": "array"
+      },
+      "sourceId": {
+        "pattern": "^[A-Za-z0-9_-]{1,128}$",
+        "type": "string"
+      },
+      "sourceIdentityStatus": {
+        "const": "caller_declared_not_registry_verified"
+      },
+      "target": {
+        "const": "account_count_retention_not_balance_runoff"
+      },
+      "tieConvention": {
+        "const": "events_before_same_age_censor_removals"
+      },
+      "timeConvention": {
+        "const": "calendar_age_days_from_opening_observed_at_cutoff"
+      }
+    },
+    "required": [
+      "model",
+      "modelVersion",
+      "configurationSha256",
+      "cohortId",
+      "sourceId",
+      "informationCutoff",
+      "sourceIdentityStatus",
+      "computationStatus",
+      "experimentStatus",
+      "experimentScope",
+      "target",
+      "timeConvention",
+      "tieConvention",
+      "censoringAssumption",
+      "forecastAccuracy",
+      "confidenceIntervals",
+      "excludedAfterCutoff",
+      "segments",
+      "resourceProfile",
+      "limitations"
+    ],
+    "type": "object"
+  },
+  "permittedUse": [
+    "Reproducible descriptive research on supplied account cohorts; no calibrated deposit forecast, cash-runoff stress, policy approval or regulatory certification."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.deposit_retention.deposit_retention",
+    "modelVersionId": "deposit-retention-grouped-1_0_0",
+    "module": "gefi_quant.deposit_retention",
+    "path": "services/quant-engine/gefi_quant/deposit_retention.py",
+    "sha256": "c9351464f1fc574fb50af428c0a99661fd720c11838228eb00bd723b33f686e2",
+    "version": "deposit-retention-grouped-1.0.0"
+  },
+  "references": [
+    {
+      "title": "NIST Kaplan-Meier risk sets and censoring convention",
+      "url": "https://www.itl.nist.gov/div898/handbook/apr/section2/apr215.htm"
+    },
+    {
+      "title": "IMSL Kaplan-Meier, Greenwood and tied event/censor documentation",
+      "url": "https://help.imsl.com/c/cnlstat/current/kaplan_meier_estimates.htm"
+    }
+  ],
+  "rounding": "No numerical rounding. Grouped exact Fraction products and Greenwood sums; no floating-point normal quantile or confidence interval.",
+  "units": "Counts are whole accounts, time is calendar age days from opening. Survival/Greenwood/variance are exact dimensionless rational strings, not money or cash runoff."
+}

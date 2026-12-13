@@ -1,0 +1,117 @@
+# GF-M62 top-of-book contract and observed integration cases
+
+Refs #174 and #81. This declares the **unchanged**
+`fx-triangular-cycle-1.0.0` producer. It does not add an API route, activation,
+tenant entitlement, source rights, durable admission, UI availability or order
+routing. The full GF-M62 empirical experiment remains `not_run`.
+
+## Version and exact identities
+
+- Declaration: `declarations/fx-triangular-cycle-1.0.0.json`, SHA256
+  `83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04`.
+- Model definition: `model-fx-triangular-arbitrage-scanner` (GF-M62).
+- Proposed version identity: `fx-triangular-cycle-1_0_0`; not yet an activation.
+- Entry: `gefi_quant.fx_triangular.fx_triangular`.
+- Observed worked input/output: same directory, `-example.json` suffix.
+- Actual tested source: `ff2ad62e70dbaa3655cba405a116d9955859b398`, based on
+  maine3493188, CPython3.11.16/macOS arm64.
+
+Closed schemas cover computed and proof-blocked outcomes, every nested quote,
+cycle, leg, exact/display amount, latency alternative and partial-inventory row.
+Declaration pins include full producer/import closure and the original #406
+independent input/archived-observation artifacts. No producer, historic receipt,
+shared contract or CI workflow was edited.
+
+## Financial and clock semantics consumers must preserve
+
+Quotes are quote-currency units per base unit. Bid/ask sizes are both in **base
+currency units**. Selling base uses bid; buying base uses ask. Fees are charged
+on output at each leg. No missing direct pair is inferred from other rates.
+The ask limit applies to base bought **before** fee deduction.
+
+Amounts are exact Fractions with decimal-string numerator and denominator.
+`value` is an approximate binary64 display, not a posted cash amount. There is
+no minor-digit rounding. Every leg's currency is its `from`/`to` identity;
+full-cycle PnL is final start-currency amount minus simulated clipped start
+notional, not requested start amount. Unused requested funds are separate.
+
+Age is `asOf+latencyMs-quoteTimestamp`; age exactly equal to the maximum is
+fresh. `latencyScenariosMs` contains absolute alternative latencies, not amounts
+added to the base latency. Source/clock synchronization and executable latency
+are caller declarations, not independently verified market observations.
+
+**Stale rows retain diagnostic arithmetic.** A stale cycle is
+`rejected_stale_quote`, never counted as an opportunity. Its fields named
+`executedStartNotional`, `finalAmount`, PnL and partial fills are counterfactual
+simulations, never actual fills. All output has `executionStatus:simulated_only`.
+
+`opportunity` means eligibility above the caller's **strict** `minNetBps`
+threshold, with fresh quotes and positive displayed size. The legacy threshold
+can be negative: two negative-return cycles can both be called `opportunity`.
+Consumers must not translate that label into positive arbitrage profit.
+
+Partial `startCurrencyPnLExcludingResidual` excludes all residual inventory.
+It is neither total PnL nor an economic loss measure. Residual currencies and
+`not_marked_requires_separate_quote` remain inspectable; do not invent a mark.
+Legacy partial scenario IDs need not be unique, so preserve ordered rows and
+never collapse them into an ID map without a specified validation policy.
+
+The legacy Python clock domain includes2^53 and ages through2^53+60000. These
+are valid Python/JSON-schema integers but exceed JavaScript safe integers.
+Before API adoption S01/S02 must explicitly bound clocks/sums for JS or specify
+a versioned exact-clock representation. Do not silently round these identities.
+This declaration documents that existing domain; it is not a JS adapter.
+
+## Actual observed references
+
+The synthetic worked cycle USD→EUR→GBP→USD has requested start1000USD,
+simulated displayed-size start600USD, final608USD and PnL8USD: net400/3bps.
+One limiting quote offers500EUR at ask1.2. With a50bps output fee, at most600USD
+buys500EUR before fee and returns497.5EUR afterward; the size cap cannot be
+inflated by treating post-fee output as the quoted ask size.
+
+With half the middle leg filled, cash returns304USD and residual inventory is
+250EUR. Cash-only PnL excluding inventory is-296USD. With no first fill,
+residual is600USD and the same cash-only convention reports-600USD; this is
+**not a600USD loss**. With base latency450ms the original positive arithmetic
+remains8USD, but both cycles are stale and opportunityCount is0. Alternative
+latencies0/450 are eligible/ineligible, respectively. With consistent rates,
+1bps fee per leg and a-10bps threshold, both eligible cycles have negative
+net return. These distinctions are actual retained cases.
+
+**20/20 tests pass**:10 new declaration/consumer tests,6 existing top-of-book
+methods and4 depth-ladder methods. The unchanged financial owner admission
+actually reexecutes **7 cases/25 independent hand-reference checks**, all pass,
+with experiment status `not_run`. No expected answers were generated by the
+model. The new interface examples are explicitly observed outputs, not oracles.
+
+Tests include exact currency reconciliation, executable sides, ask/fee size,
+zero size/fill, partial residuals, stale/boundary/alternative clocks, negative
+thresholds, proof refusal, future/crossed/invalid quotes, missing/null/bool/extra
+fields, immutable inputs, source/catalogue/evidence pins and rejection of fake
+live fills, total residual PnL and full-experiment success.
+
+```sh
+PYTHONPATH=platform/evaluation:platform/evaluation/tests:platform/services/quant-engine:platform/services/quant-engine/tests \
+  /private/tmp/s03-phaseb-python/bin/python -m unittest \
+  test_fx_triangular_declaration test_m62_fx_triangular test_m62_fx_depth_ladder -v
+/private/tmp/s03-phaseb-python/bin/python \
+  platform/services/quant-engine/tests/record_fx_triangular_declaration.py
+```
+
+`tests/reference_studies/fx-declaration-2026-12-07/` retains full actual scenarios,
+controlled exceptions, old owner-reference observations, commands, runtime,
+binary/source/input/declaration/evidence/log digests and actual test output.
+
+## Remaining original acceptance
+
+S01/S02 can now review an exact existing-producer contract and executable
+synthetic example. A positive cycle is not proof of simultaneous executable
+prices, funding or profitability. Remaining criteria include actual authorized
+run/result-envelope retention, a specified depth-ladder declaration if that
+entry is exposed, JS clock and scenario-identity policy, genuine shared product
+availability, and permitted synchronized three-leg quotes with measured fees,
+latency, funding/settlement constraints, liquidity/partial fills and a registered
+held-out evaluation. The existing depth producer remains separately versioned
+and its accepted arithmetic is preserved. All live orders remain prohibited;
+complete-workload proof stays unsupported.
