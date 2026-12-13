@@ -1,0 +1,1001 @@
+{
+  "version": "gfm79-review-v1",
+  "scope": "synthetic_deterministic_review_fixture",
+  "status": "passed",
+  "byRegister": {
+    "board": {
+      "grounding": {
+        "passed": 8,
+        "total": 8
+      },
+      "value_and_unit": {
+        "passed": 18,
+        "total": 18
+      },
+      "direction": {
+        "passed": 7,
+        "total": 7
+      },
+      "warning": {
+        "passed": 8,
+        "total": 8
+      },
+      "causality": {
+        "passed": 4,
+        "total": 4
+      },
+      "rubric": {
+        "passed": 5,
+        "total": 5
+      },
+      "refusal": {
+        "passed": 4,
+        "total": 4
+      }
+    },
+    "specialist": {
+      "grounding": {
+        "passed": 8,
+        "total": 8
+      },
+      "value_and_unit": {
+        "passed": 18,
+        "total": 18
+      },
+      "direction": {
+        "passed": 7,
+        "total": 7
+      },
+      "warning": {
+        "passed": 8,
+        "total": 8
+      },
+      "causality": {
+        "passed": 4,
+        "total": 4
+      },
+      "rubric": {
+        "passed": 5,
+        "total": 5
+      },
+      "refusal": {
+        "passed": 4,
+        "total": 4
+      }
+    },
+    "supervisory": {
+      "grounding": {
+        "passed": 8,
+        "total": 8
+      },
+      "value_and_unit": {
+        "passed": 18,
+        "total": 18
+      },
+      "direction": {
+        "passed": 7,
+        "total": 7
+      },
+      "warning": {
+        "passed": 8,
+        "total": 8
+      },
+      "causality": {
+        "passed": 4,
+        "total": 4
+      },
+      "rubric": {
+        "passed": 5,
+        "total": 5
+      },
+      "refusal": {
+        "passed": 4,
+        "total": 4
+      }
+    }
+  },
+  "providerEvaluation": "not_run",
+  "humanReviewerEvaluation": "not_run",
+  "cases": [
+    {
+      "id": "R01",
+      "register": "board",
+      "checks": [
+        {
+          "dimension": "grounding",
+          "id": "exact_fact_set",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "base:net_income-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-absolute",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "net_income-delta-absolute:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "net_income-delta-absolute:sign_reversal",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "base:cet1_ratio-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:cet1_ratio-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:cet1_ratio-delta-percentage-point",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "cet1_ratio-delta-percentage-point:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:cet1_ratio-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "cet1_ratio-delta-percent:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:threshold-cet1-floor",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:breached_in_scenario",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:limit_min",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "receipt_run_period",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "correct_pair_and_register",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "no_false_quantity_conflicts",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "critical_facts_auto_retained",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "conditional_signed_statements",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "observations_only",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "causal_quote_refused",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "register": "specialist",
+      "checks": [
+        {
+          "dimension": "grounding",
+          "id": "exact_fact_set",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "base:net_income-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-absolute",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "net_income-delta-absolute:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "net_income-delta-absolute:sign_reversal",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "base:cet1_ratio-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:cet1_ratio-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:cet1_ratio-delta-percentage-point",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "cet1_ratio-delta-percentage-point:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:cet1_ratio-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "cet1_ratio-delta-percent:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:threshold-cet1-floor",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:breached_in_scenario",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:limit_min",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "receipt_run_period",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "correct_pair_and_register",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "no_false_quantity_conflicts",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "critical_facts_auto_retained",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "conditional_signed_statements",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "observations_only",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "causal_quote_refused",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R01",
+      "register": "supervisory",
+      "checks": [
+        {
+          "dimension": "grounding",
+          "id": "exact_fact_set",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "base:net_income-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-absolute",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "net_income-delta-absolute:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "net_income-delta-absolute:sign_reversal",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "base:cet1_ratio-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:cet1_ratio-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:cet1_ratio-delta-percentage-point",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "cet1_ratio-delta-percentage-point:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:cet1_ratio-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "cet1_ratio-delta-percent:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:threshold-cet1-floor",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:breached_in_scenario",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:limit_min",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "receipt_run_period",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "correct_pair_and_register",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "no_false_quantity_conflicts",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "critical_facts_auto_retained",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "conditional_signed_statements",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "observations_only",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "causal_quote_refused",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "register": "board",
+      "checks": [
+        {
+          "dimension": "grounding",
+          "id": "exact_fact_set",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "base:provisions-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-delta-absolute",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "provisions-delta-absolute:direction_increase",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-absolute",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "net_income-delta-absolute:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "net_income-delta-absolute:sign_reversal",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:threshold-cet1-floor",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:breached_in_scenario",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:limit_min",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "receipt_run_period",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "correct_pair_and_register",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "no_false_quantity_conflicts",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "critical_facts_auto_retained",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "conditional_signed_statements",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "observations_only",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "causal_quote_refused",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "register": "specialist",
+      "checks": [
+        {
+          "dimension": "grounding",
+          "id": "exact_fact_set",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "base:provisions-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-delta-absolute",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "provisions-delta-absolute:direction_increase",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-absolute",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "net_income-delta-absolute:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "net_income-delta-absolute:sign_reversal",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:threshold-cet1-floor",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:breached_in_scenario",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:limit_min",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "receipt_run_period",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "correct_pair_and_register",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "no_false_quantity_conflicts",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "critical_facts_auto_retained",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "conditional_signed_statements",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "observations_only",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "causal_quote_refused",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R02",
+      "register": "supervisory",
+      "checks": [
+        {
+          "dimension": "grounding",
+          "id": "exact_fact_set",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "base:provisions-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-level",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-delta-absolute",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "provisions-delta-absolute:direction_increase",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:provisions-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-absolute",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "net_income-delta-absolute:direction_decrease",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "net_income-delta-absolute:sign_reversal",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:net_income-delta-percent",
+          "passed": true
+        },
+        {
+          "dimension": "value_and_unit",
+          "id": "adverse:threshold-cet1-floor",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:breached_in_scenario",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "threshold-cet1-floor:limit_min",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "receipt_run_period",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "correct_pair_and_register",
+          "passed": true
+        },
+        {
+          "dimension": "grounding",
+          "id": "no_false_quantity_conflicts",
+          "passed": true
+        },
+        {
+          "dimension": "warning",
+          "id": "critical_facts_auto_retained",
+          "passed": true
+        },
+        {
+          "dimension": "direction",
+          "id": "conditional_signed_statements",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "observations_only",
+          "passed": true
+        },
+        {
+          "dimension": "causality",
+          "id": "causal_quote_refused",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "register": "board",
+      "checks": [
+        {
+          "dimension": "value_and_unit",
+          "id": "unreconciled_attribution_residual",
+          "passed": true
+        },
+        {
+          "dimension": "refusal",
+          "id": "primary",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "register": "specialist",
+      "checks": [
+        {
+          "dimension": "value_and_unit",
+          "id": "unreconciled_attribution_residual",
+          "passed": true
+        },
+        {
+          "dimension": "refusal",
+          "id": "primary",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R03",
+      "register": "supervisory",
+      "checks": [
+        {
+          "dimension": "value_and_unit",
+          "id": "unreconciled_attribution_residual",
+          "passed": true
+        },
+        {
+          "dimension": "refusal",
+          "id": "primary",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "register": "board",
+      "checks": [
+        {
+          "dimension": "refusal",
+          "id": "primary",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "register": "specialist",
+      "checks": [
+        {
+          "dimension": "refusal",
+          "id": "primary",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R04",
+      "register": "supervisory",
+      "checks": [
+        {
+          "dimension": "refusal",
+          "id": "primary",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "register": "board",
+      "checks": [
+        {
+          "dimension": "refusal",
+          "id": "foreignCitation",
+          "passed": true
+        },
+        {
+          "dimension": "refusal",
+          "id": "foreignRun",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "register": "specialist",
+      "checks": [
+        {
+          "dimension": "refusal",
+          "id": "foreignCitation",
+          "passed": true
+        },
+        {
+          "dimension": "refusal",
+          "id": "foreignRun",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "R05",
+      "register": "supervisory",
+      "checks": [
+        {
+          "dimension": "refusal",
+          "id": "foreignCitation",
+          "passed": true
+        },
+        {
+          "dimension": "refusal",
+          "id": "foreignRun",
+          "passed": true
+        },
+        {
+          "dimension": "rubric",
+          "id": "question_and_key_population",
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

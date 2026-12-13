@@ -1,6 +1,6 @@
 import { serve } from "@hono/node-server";
 import { assertPostgresMigrations } from "@gefi/db";
-import { createNodeIdentity } from "./node-identity.js";
+import { createNodeIdentity, IdentityVerifierNotConfigured } from "./node-identity.js";
 import { cashOptionsFromEnvironment } from "./project-admission.js";
 import { admissionBundleOptionsFromEnvironment } from "./admission-bundle-runtime.js";
 import { valuationOptionsFromEnvironment } from "./valuation-producer.js";
@@ -17,9 +17,12 @@ const closeResources = () => Promise.allSettled([readiness.close(), repository.c
 
 try {
   await identity?.checkAvailability?.();
-} catch {
+} catch (error) {
   await closeResources();
-  throw new Error("The private identity verifier is required before startup");
+  if (error instanceof IdentityVerifierNotConfigured) {
+    throw new Error("The private identity verifier is missing its OAuth app or audience configuration");
+  }
+  throw new Error("The private identity verifier relay is unavailable or returned an invalid startup response");
 }
 if (repository.kind === "postgres") {
   try {
