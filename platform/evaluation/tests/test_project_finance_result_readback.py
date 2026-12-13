@@ -10,8 +10,13 @@ import gfm_experiments as gfm
 from project_finance_result_readback import readback
 
 ROOT = Path(__file__).resolve().parents[3]
-PLAN = ROOT/'platform/evaluation/protocols/project-finance-readback-v1.json'
-INPUTS = PLAN.with_name('project-finance-readback-v1-inputs.json')
+# Named for its catalogue experiment so study discovery maps it to GF-M42. The inputs are a fixture, not a protocol.
+PLAN = ROOT/'platform/evaluation/protocols/gfm42-project-finance-readback-v1.json'
+INPUTS = ROOT/'platform/evaluation/fixtures/gfm42-project-finance-readback-v1-inputs.json'
+ATTEMPT = ROOT/'platform/evaluation/results/gfm42-project-finance-readback/attempt-1.json'
+# The retained attempt recorded the plan and inputs under the paths they had at its source revision.
+RECORDED = {'platform/evaluation/protocols/project-finance-readback-v1.json': PLAN,
+            'platform/evaluation/protocols/project-finance-readback-v1-inputs.json': INPUTS}
 CASES = json.loads(INPUTS.read_bytes())['cases']
 
 
@@ -59,6 +64,14 @@ class ProjectFinanceReadbackTests(unittest.TestCase):
                 for key in check['path'].split('.'):
                     value = value[int(key)] if isinstance(value, list) else value[key]
                 self.assertEqual(value, check['expected'], (c['id'],check['path']))
+
+    def test_retained_attempt_binds_the_relocated_plan_and_inputs_by_their_bytes(self):
+        attempt = json.loads(ATTEMPT.read_bytes())
+        for recorded, current in RECORDED.items():
+            self.assertEqual(attempt['artifacts'][recorded], hashlib.sha256(current.read_bytes()).hexdigest(), recorded)
+        plan = json.loads(PLAN.read_bytes())
+        self.assertEqual(attempt['artifacts'][plan['population']['path']], plan['population']['sha256'])
+        self.assertEqual(attempt['sourcePins'], plan['sourcePins'])
 
     def test_all_accepted_paths_and_original_policy_rejections(self):
         self.assertEqual(len(self.reports), 14)

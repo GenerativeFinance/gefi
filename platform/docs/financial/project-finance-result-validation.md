@@ -36,9 +36,9 @@ This exposes a remaining activation gate, not a retroactive change to the admitt
 
 ## Frozen evidence and executed checks
 
-The [plan](../../evaluation/protocols/project-finance-readback-v1.json) and [complete inputs](../../evaluation/protocols/project-finance-readback-v1-inputs.json) were committed at `81e15256` before implementation/scoring. Population: the accepted seven cases, their six registered grid points, two existing exhaustion/default fixtures and one hand-defined grace control. This is deterministic conformance, with no fitted model, new statistical holdout or market-performance claim. Original studies, protocol, measurement and producer bytes are pinned and unchanged.
+The [plan](../../evaluation/protocols/gfm42-project-finance-readback-v1.json) and [complete inputs](../../evaluation/fixtures/gfm42-project-finance-readback-v1-inputs.json) were committed at `81e15256` before implementation/scoring. Population: the accepted seven cases, their six registered grid points, two existing exhaustion/default fixtures and one hand-defined grace control. This is deterministic conformance, with no fitted model, new statistical holdout or market-performance claim. Original studies, protocol, measurement and producer bytes are pinned and unchanged.
 
-The [retained attempt](../../evaluation/results/project-finance-readback/v1-attempt-1.json) binds source **`8f6eb6a3d916ab0b2f693422a5f8a4a918109d29`**, the plan, input, reader, test and recorder bytes, Python/environment, complete results and dated readbacks, mutations, original experiment and test logs.
+The [retained attempt](../../evaluation/results/gfm42-project-finance-readback/attempt-1.json) binds source **`8f6eb6a3d916ab0b2f693422a5f8a4a918109d29`**, the plan, input, reader, test and recorder bytes, Python/environment, complete results and dated readbacks, mutations, original experiment and test logs.
 
 | Frozen criterion | Actual | Threshold |
 | --- | ---: | ---: |
@@ -61,6 +61,8 @@ Python 3.12.14 on macOS arm64 observed 1.691362 seconds recorder wall time and p
 | Frozen plan | `2d4aee3be173819441aa212c2d49c47cf29274f0acea639ea16f01fef03865e2` |
 | Frozen inputs | `ae254e617bd42efe2ed5c4890cb6a52780df012a43b2ce89258723ccc9b35fa9` |
 | Retained attempt | `f11768a89a08fd16d7bc886fb97a41077681e90ab52538f139b7f89bd7e0f1ff` |
+
+The three files above were renamed without changing a byte, so study discovery (`ci/registered-studies.mts`) reports this readback under GF-M42 with its one retained attempt. The plan and attempt were first committed as `evaluation/protocols/project-finance-readback-v1.json` and `evaluation/results/project-finance-readback/v1-attempt-1.json`, and the inputs as `evaluation/protocols/project-finance-readback-v1-inputs.json`; the inputs now sit in `evaluation/fixtures/` because every JSON file in `evaluation/protocols/` is read as a protocol. The plan's `population.path` and the attempt's `artifacts` keys still name the original paths. The digests in the table are unchanged, and the reader test checks the relocated plan and inputs against the digests the attempt recorded. The attempt records no top-level `protocolSha256`, so discovery reports its protocol binding as unrecorded. The reader, test and recorder digests in the attempt are those of source `8f6eb6a3`; the test has since changed to follow the renamed files and gained that one check, so it now collects 11 methods.
 
 ## Reproduction and owner handoff
 
