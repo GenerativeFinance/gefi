@@ -1,5 +1,5 @@
 import {beforeAll,afterAll,describe,it,expect} from 'vitest';
-import {randomUUID,generateKeyPairSync,sign,type KeyObject} from 'node:crypto';
+import {createHash,randomUUID,generateKeyPairSync,sign,type KeyObject} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import postgres from 'postgres';
 import {drizzle} from 'drizzle-orm/postgres-js';
@@ -12,7 +12,7 @@ const organizationId=randomUUID(),otherOrganization=randomUUID(),userId=randomUU
 let admin:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>;
 const participants:Array<{id:string;privateKey:KeyObject;publicKey:string}>=[];
 const security={mode:'authenticated' as const,audience:'canonical:test',verifyIdentity:async(req:Request)=>({active:true,credential_type:'user',claims:{iss:'https://github.com',sub:req.headers.get('authorization')==='Bearer gho_developer'?'github|2':'github|1',aud:'canonical:test',iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}})};
-const request=(path:string,body:unknown,authorization='Bearer gho_owner')=>createApp(repo,organizationId,security).request('/v1'+path,{method:'POST',headers:{'content-type':'application/json',authorization,'Idempotency-Key':`fixture-${path.split('/').at(-2)}`},body:JSON.stringify(body)});
+const request=(path:string,body:unknown,authorization='Bearer gho_owner')=>createApp(repo,organizationId,security).request('/v1'+path,{method:'POST',headers:{'content-type':'application/json',authorization,'Idempotency-Key':path==='/models'?`fixture-model-${createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0,32)}`:`fixture-${path.split('/').at(-2)}`},body:JSON.stringify(body)});
 let modelId:string,roundId:string,policyHash:string;
 function payload(participant=participants[0],binding={modelId,roundId,policyHash}):Contribution {
  const body={organizationId,...binding,participantId:participant.id,modelVersionHash:'a'.repeat(64),updateCommitment:'b'.repeat(64),datasetSnapshotCommitment:'c'.repeat(64),contributionDigest:'d'.repeat(64),maskedUpdateUri:`r2://fixture/${participant.id}`,dpApplied:true as const,signedAt:new Date(Date.now()-1000).toISOString(),expiresAt:new Date(Date.now()+120000).toISOString()};

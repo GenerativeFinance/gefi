@@ -100,7 +100,13 @@ export function AuthorizedCashReview() {
   const [loadedProject, setLoadedProject] = useState("");
   const [loadedVersion, setLoadedVersion] = useState("");
 
-  useEffect(() => { if (recovery) recoveryRegion.current?.focus(); }, [recovery]);
+  // Move focus to a recovery only after the reader acted (focus is on a control). A failure of the automatic
+  // read on page load is announced by the region without taking focus, so the first Tab still reaches the skip link (#96).
+  useEffect(() => {
+    if (!recovery) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && active !== document.documentElement) recoveryRegion.current?.focus();
+  }, [recovery]);
 
   const fail = useCallback((status: number, error: string, clear = false, operation: "read" | "decision" = "read") => {
     const next = recoveryFor(status, error, projectId || undefined, operation);
@@ -451,7 +457,10 @@ export function AuthorizedCashReview() {
         return;
       }
       setProjectId(""); setVersionId(""); setExactCash(null); setActivations(null); setRecovery(null);
-      return setMessage(projectId ? `Project ${projectId} is no longer among your authorized projects.` : "");
+      setMessage(projectId ? `Project ${projectId} is no longer among your authorized projects.` : "");
+      // The recovery control is removed with the alert: keep keyboard focus on the project choice it offered.
+      projectPicker.current?.focus();
+      return;
     }
     if (recovery.kind === "stale_review") { setReview(null); setRecovery(null); return; }
     if (recovery.kind === "integrity" && run) return openRun(run.runId);

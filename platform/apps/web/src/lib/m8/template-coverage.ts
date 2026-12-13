@@ -124,6 +124,7 @@ export const COORDINATOR_17_AT_8FF9AB76: readonly string[] = [
 
 /** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
+  near("(public)/sign-in/page.tsx", "/", 328, 1205),
   near("(workspace)/governance/vendor-cases/page.tsx", "/governance", 104, 952, 122),
   named("(workspace)/evaluation/ranking-backtest/page.tsx", 103, 949, 179),
   near("(workspace)/evaluation/momentum-reference/page.tsx", "/evaluation", 103, 927, 180),

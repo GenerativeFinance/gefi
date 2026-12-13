@@ -35,7 +35,7 @@ from pathlib import Path
 import random
 import sys
 
-from actions_baseline import REQUIRED, job_minutes, minutes, nearest_rank, parse
+from actions_baseline import REQUIRED, allocated, job_minutes, minutes, nearest_rank, parse
 
 SCHEMA = "gefi-968-cancellation-input/1"
 POLICIES = ("cancel-in-progress", "supersede-pending", "run-all")
@@ -61,6 +61,9 @@ def compact(data, workflow="platform-ci.yml", event="push", first_parent=None):
     out = {"schema": SCHEMA, "workflow": workflow, "event": event, "repo": data.get("repo"), "fetched_at": data.get("fetched_at"),
            "runs": [{"id": run["id"], "head_sha": run["head_sha"], "created_at": run["created_at"], "conclusion": run.get("conclusion"),
                      "required_completed_at": _required_done(run), "job_min": _job_min(run)} for run in runs]}
+    jobs = [job for run in runs for job in run.get("jobs", []) if job.get("conclusion") != "skipped"]
+    if jobs and all(allocated(job) is not None for job in jobs):
+        out["job_min_basis"] = "allocated"  # runner minutes only (#968); absent: recorded before runner fields were kept
     if first_parent:
         heads = {run["head_sha"] for run in runs}
         position = [i for i, sha in enumerate(first_parent) if sha in heads]

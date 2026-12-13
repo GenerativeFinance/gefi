@@ -345,13 +345,17 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           ))}
         </select>
       </label>
-      {stale && (
-        <StatePanel title="Draft differs from this run" tone="warning">
-          The selected result and its explanation/review packet retain their
-          original inputs. Calculate the draft to create a new snapshot; old
-          evidence is not rewritten.
-        </StatePanel>
-      )}
+      {/* Always mounted so an edit that makes the draft stale is announced, not only shown (WCAG 4.1.3). No role,
+          so pages keep a single status region. */}
+      <div aria-live="polite" aria-atomic="true" data-testid="draft-state">
+        {stale && (
+          <StatePanel title="Draft differs from this run" tone="warning">
+            The selected result and its explanation/review packet retain their
+            original inputs. Calculate the draft to create a new snapshot; old
+            evidence is not rewritten.
+          </StatePanel>
+        )}
+      </div>
       {view === "builder" && (
         <>
         {reviewDrafts[run.id]?.reason.trim() && (

@@ -166,7 +166,8 @@ def main():
     for package in sorted(metadata['packages'],key=lambda x:x['id']):
         identity='crate-'+sha(package['id'].encode())[:16]; base=Path(package['manifest_path']).parent
         match=next((x for x in locked if x['name']==package['name'] and x['version']==package['version'] and x.get('source')==package['source']),None)
-        local=package['source'] is None
+        vendored = base.is_relative_to(manifest.parent/'vendor')
+        local = package['source'] is None and not vendored
         source_hash=sha(encoded({str(f.relative_to(base)):sha(f.read_bytes()) for f in sorted(base.rglob('*.rs')) if 'target' not in f.parts}))
         checksum=match.get('checksum') if match else None
         if checksum:
@@ -174,7 +175,7 @@ def main():
             if not cache.is_file() or sha(cache.read_bytes())!=checksum:problems.append({'component':identity,'reason':'registry_source_archive_unverified'})
         texts=[]
         preserved=next((x for x in old if x['name']==package['name'] and x['version']==package['version'] and x.get('sha256')==checksum),None)
-        if preserved:
+        if preserved and not vendored:
             for notice in preserved['license_files']:
                 data=(upstream/notice['path']).read_bytes()
                 if sha(data)!=notice['sha256']:raise ValueError('upstream_notice_hash_mismatch')
@@ -184,6 +185,8 @@ def main():
                 if f.is_file() and not f.is_symlink() and any(k in f.name.lower() for k in ['license','notice','copying','copyright']) and f.stat().st_size<=2**21:
                     texts.append((str(f.relative_to(base)),f.read_bytes(),'crate_source_archive'))
         if package['name']=='fzkml-core':texts=[('LICENSE',(upstream/'LICENSE').read_bytes(),'pinned_fzkml_checkout'),('LICENSE-MAP.md',(upstream/'LICENSE-MAP.md').read_bytes(),'pinned_fzkml_checkout')]
+        if vendored:
+            texts.append(('NOTICE-patches.md', (manifest.parent/'vendor/README.md').read_bytes(), 'gefi_dependency_patches'))
         if package.get('license_file'):
             f=base/package['license_file']
             if not any(data==f.read_bytes() for _,data,_ in texts):texts.append((f.name,f.read_bytes(),'cargo_license_file'))
@@ -195,7 +198,7 @@ def main():
         add_component(identity,package['name'],'code' if local else 'dependency',package['version'],package['license'],
           'https://github.com/GenerativeFinance/gefi' if local else 'https://github.com/FZKML/fzkml' if package['name']=='fzkml-core' else 'https://crates.io/crates/'+package['name'],
           source if local else UPSTREAM if package['name']=='fzkml-core' else None,checksum or source_hash,
-          str(base.relative_to(root)) if local else package['name'],texts)
+          str(base.relative_to(root)) if local or vendored else package['name'],texts)
         provenance.append({'componentId':identity,'cargoPackageId':package['id'],'sourceChecksum':checksum,'sourceTreeRustSha256':source_hash,
                            'observedCompilerArtifact':package['id'] in compiled,'coverage':'Conservative target-resolved locked closure; includes build/test candidates, not a claim all are linked or other targets are covered.'})
     sysroot=Path(command(['rustc','+'+args.toolchain,'--print','sysroot']))

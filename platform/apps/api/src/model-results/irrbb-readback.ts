@@ -65,6 +65,14 @@ const fraction = (r: z.infer<typeof ratio>): Fraction => ({ n: BigInt(r.numerato
 const plus = (a: Fraction, b: Fraction): Fraction => ({ n: a.n * b.d + b.n * a.d, d: a.d * b.d });
 const minus = (a: Fraction, b: Fraction): Fraction => plus(a, { n: -b.n, d: b.d });
 const equal = (a: Fraction, b: Fraction) => a.n * b.d === b.n * a.d;
+const decimalFraction = (value: string): Fraction => {
+  const [whole, part = ""] = value.split(".");
+  return { n: BigInt(`${whole}${part}`), d: 10n ** BigInt(part.length) };
+};
+const decimal = z.string().regex(/^-?(?:0|[1-9][0-9]{0,17})(?:\.[0-9]{1,12})?$/);
+const bookRow = z.object({ side: z.enum(["asset", "liability"]), kind: z.enum(["fixed", "floating", "nmd"]),
+  notionalMinor: z.string().regex(/^[1-9][0-9]{0,18}$/), maturityPeriods: int.min(1),
+  amortisation: z.enum(["bullet", "linear"]).nullable(), nmd: z.object({ runOffProfile: z.array(decimal).min(1) }).passthrough().nullable() }).passthrough();
 /** Half-even rounding to an integer, as the producer posts minor units. */
 function roundHalfEven({ n, d }: Fraction): string {
   let q = n / d, r = n - q * d;
@@ -155,6 +163,33 @@ export async function readIrrbbResult(ports: IrrbbReadPorts, rawSelection: Irrbb
     cumulative += gap;
     if (g.gapMinor !== gap.toString() || g.cumulativeGapMinor !== cumulative.toString()) fail("gap_reconciliation");
   }
+  // Each bucket's assets and liabilities are re-derived from the manifest book (#194): a floater reprices in full at
+  // its next reset (period 1) whatever its maturity, fixed principal at its contractual repayments, and an NMD balance
+  // per its supplied behavioural run-off profile. Moving principal between buckets with consistent arithmetic is refused.
+  const allocated = output.repricingGap.map(() => ({ assets: { n: 0n, d: 1n } as Fraction, liabilities: { n: 0n, d: 1n } as Fraction }));
+  const bucketOf = (t: number) => { const k = input.gapBucketsPeriods.findIndex(edge => t <= edge); return k < 0 ? allocated.length - 1 : k; };
+  for (const raw of input.instruments) {
+    const i = bookRow.safeParse(raw);
+    if (!i.success) return fail("gap_reconciliation");
+    const notional = { n: BigInt(i.data.notionalMinor), d: 1n };
+    const T = i.data.maturityPeriods;
+    let flows: [number, Fraction][];
+    if (i.data.kind === "floating") flows = [[1, notional]];
+    else if (i.data.kind === "fixed") flows = i.data.amortisation === "bullet" ? [[T, notional]]
+      : Array.from({ length: T }, (_, t) => [t + 1, { n: notional.n, d: BigInt(T) }] as [number, Fraction]);
+    else {
+      const profile = (i.data.nmd?.runOffProfile ?? fail("gap_reconciliation")).map(decimalFraction);
+      flows = profile.map((share, t) => [t + 1, { n: share.n * notional.n, d: share.d }] as [number, Fraction]);
+      const residual = flows.reduce<Fraction>((rest, [, p]) => minus(rest, p), notional);
+      flows[profile.length - 1] = [profile.length, plus(flows[profile.length - 1]![1], residual)];
+    }
+    for (const [t, p] of flows) {
+      const cell = allocated[bucketOf(t)]!;
+      if (i.data.side === "asset") cell.assets = plus(cell.assets, p); else cell.liabilities = plus(cell.liabilities, p);
+    }
+  }
+  if (!same(output.repricingGap.map(g => [g.assetsMinor, g.liabilitiesMinor]),
+    allocated.map(a => [roundHalfEven(a.assets), roundHalfEven(a.liabilities)]))) fail("gap_reconciliation");
 
   // Recheck current evidence permission after a possibly delayed byte read.
   if (!same(await ports.getResult(selected.scope, selected.resultId), result)) fail("result_changed");
