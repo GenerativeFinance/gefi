@@ -1,3 +1,4 @@
+import { validReportId } from "../requestSecurity";
 import fs from "fs/promises";
 import path from "path";
 
@@ -22,8 +23,11 @@ async function ensureDir() {
 }
 
 async function getPath(id: string) {
+  if (!validReportId(id)) throw new Error("Invalid report ID");
   await ensureDir();
-  return path.join(META_DIR, `${id}.json`);
+  const target = path.resolve(META_DIR, `${id}.json`);
+  if (!target.startsWith(META_DIR + path.sep)) throw new Error("Invalid metadata path");
+  return target;
 }
 
 async function createReport(metadata: ReportMetadata) {

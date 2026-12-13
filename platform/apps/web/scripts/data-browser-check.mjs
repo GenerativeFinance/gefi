@@ -11,8 +11,18 @@ const browser = await chromium.launch({
 const page = await browser.newPage();
 const errors = [];
 const checks = [];
+const providerOnly = process.argv.includes("--provider-only");
 page.on("pageerror", (error) => errors.push(String(error)));
 page.on("dialog", (dialog) => dialog.accept());
+async function openPreflight(page) {
+  const summary = page.getByText("Inspect the selected dataset version and its separate preflight", { exact: true });
+  await summary.waitFor();
+  if (!(await summary.evaluate((node) => node.parentElement.open))) {
+    await summary.focus();
+    await page.keyboard.press("Enter");
+  }
+  assert.equal(await summary.evaluate((node) => node.parentElement.open), true, "preflight disclosure opens by keyboard");
+}
 try {
   for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -30,11 +40,46 @@ try {
     for (const [label, value] of [
       ["Dataset name", "Example metadata " + "LongName".repeat(25)],
       ["Metadata owner", "Demo custodian"],
-      ["Schema column names, comma-separated", "amount,loan_status_12m"],
+      ["Typed schema (name:type:unit, comma-separated)", "amount:number:USD,loan_status_12m:string:status"],
       ["Location description", "Illustrative local source"],
       ["Rights / license reference", "Pending custodian approval"],
+      ["Artifact origin reference", "provider-batch-1130"],
+      ["Proposed publication time (ISO UTC)", "2026-12-03T00:00:00Z"],
     ])
       await region.getByLabel(label, { exact: true }).fill(value);
+    await region.getByLabel("Proposed storage boundary", { exact: true }).selectOption("participant_local");
+    await region.getByLabel("Requested purpose", { exact: true }).selectOption("evaluation");
+    const save = region.getByRole("button", { name: "Keep unregistered metadata draft" });
+    const submit = region.getByRole("button", { name: "Submit to provider review · unavailable" });
+    const writes = [];
+    const watchWrites = (request) => { if (request.method() === "POST" && new URL(request.url()).pathname.startsWith("/api/")) writes.push(request.url()); };
+    page.on("request", watchWrites);
+    assert.equal(await submit.isDisabled(), true);
+    for (const [id, bad, good] of [
+      ["meta-columns", "amount:number", "amount:number:USD,loan_status_12m:string:status"],
+      ["meta-artifactOrigin", "", "provider-batch-1130"],
+      ["meta-publicationTime", "2026-11-30T12:00:00Z", "2026-12-03T00:00:00Z"],
+    ]) {
+      const field = page.locator(`#${id}`);
+      await field.fill(bad);
+      await save.focus();
+      await page.keyboard.press("Enter");
+      await region.getByRole("alert").filter({ hasText: "Correct the marked metadata fields." }).waitFor();
+      assert.equal(await field.getAttribute("aria-invalid"), "true");
+      assert.equal(await page.evaluate(() => document.activeElement?.id), id);
+      assert.equal(await region.getByRole("link", { name: /LOCAL-DATA-/ }).count(), 0);
+      await field.fill(good);
+    }
+    const purpose = region.getByLabel("Requested purpose", { exact: true });
+    await purpose.selectOption("");
+    await save.focus();
+    await page.keyboard.press("Enter");
+    await page.locator("#meta-purpose:focus").waitFor();
+    assert.equal(await purpose.getAttribute("aria-invalid"), "true");
+    await purpose.selectOption("evaluation");
+    await save.focus();
+    await page.keyboard.press("Tab");
+    assert.equal(await submit.evaluate((element) => element === document.activeElement), false);
     await region
       .getByRole("button", { name: "Keep unregistered metadata draft" })
       .click();
@@ -55,9 +100,32 @@ try {
     await page.waitForURL(/LOCAL-DATA-/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "long dataset name reflows");
     const localKey = new URL(page.url()).searchParams.get("dataset");
+    const pending = region.getByRole("region", { name: "This draft is not a usable dataset version" });
+    await pending.waitFor();
+    const summary = await pending.innerText();
+    assert.match(summary, /amount:number:USD, loan_status_12m:string:status/);
+    assert.match(summary, /provider-batch-1130/);
+    assert.match(summary, /Proposed publication time \(UTC\)\s+2026-12-03T00:00:00Z/);
+    assert.match(summary, /Requested purpose\s+evaluation/);
+    assert.match(summary, /pending local review.*unsubmitted and unpublished/);
+    assert.deepEqual(writes, [], "provider draft and unavailable submission make no API writes");
+    page.off("request", watchWrites);
+    if (providerOnly) {
+      await page.reload();
+      await page.getByRole("heading", { name: "Dataset version unavailable in this session" }).waitFor();
+      assert.equal(new URL(page.url()).searchParams.get("dataset"), localKey);
+      checks.push({ width, proposal: "Malformed fields rejected, valid proposal kept only in the tab",
+        publication: "Unsubmitted and unpublished after the proposed date",
+        reload: "The exact local proposal expired on refresh" });
+      continue;
+    }
+
     await region
       .getByRole("link", { name: "Federation readiness", exact: true })
       .click();
+    await page.waitForURL(url => url.pathname === "/federations" && url.searchParams.get("dataset") === localKey);
+    // /federations leads with the readiness view; the workbench preflight sits in a collapsed disclosure.
+    await openPreflight(page);
     await region
       .getByRole("button", { name: "Inspect selected compatibility" })
       .click();
@@ -67,6 +135,7 @@ try {
     await region.getByLabel("Exact dataset version").selectOption("DS-0102@3");
     await region.getByRole("button", { name: "Open dataset version" }).click();
     await page.waitForURL(url => url.searchParams.get("dataset") === "DS-0102@3");
+    await openPreflight(page);
     await region.getByText(/Metadata-only demo.*DS-0102 v3/).first().waitFor();
     assert.equal(await region.getByLabel("Exact dataset version").locator(`option[value="${localKey}"]`).count(),1);
     await region
@@ -165,8 +234,8 @@ try {
   );
   console.log(
     JSON.stringify({
-      journeys: 3,
-      widths: [1440, 1024, 390],
+      journeys: checks.length,
+      widths: checks.map(({ width }) => width),
       pageErrors: errors.length,
       evidence: output,
     }),

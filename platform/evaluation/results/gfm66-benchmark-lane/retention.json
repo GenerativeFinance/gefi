@@ -1,0 +1,56 @@
+{
+  "scope": "public_synthetic_host_diagnostic_not_empirical_or_admission",
+  "sourceRevision": "4aa8ea454fa7851142ce99af86a1e02a84368b96",
+  "sourceDirty": false,
+  "runtime": "CPython3.12.16 / Darwin25.5.0 / arm64",
+  "historicalReport": {
+    "path": "evaluation/results/gfm66-exact-clock-benchmark-v1.json",
+    "sha256": "47495d25019746e872cc798d9166bb65120bd5fa627b664e6f711cbb57d77c9a"
+  },
+  "files": [
+    {
+      "path": "benchmark.json",
+      "sha256": "63c7c8d66fbf6dc0ca2cc0cc489bb3639307a92c58c63f067a9f08260dac1adf",
+      "bytes": 3471
+    },
+    {
+      "path": "benchmarks/gfm66-exact-clock-benchmark-v1/30c04f73b243457c953d33e8a172c844/report.json",
+      "sha256": "0faa79abd0a54fb74c9b37cb114a3e019dea2d9ff1c4e0047e1584d362a26477",
+      "bytes": 154037
+    },
+    {
+      "path": "benchmarks/gfm66-exact-clock-benchmark-v1/30c04f73b243457c953d33e8a172c844/summary.json",
+      "sha256": "63c7c8d66fbf6dc0ca2cc0cc489bb3639307a92c58c63f067a9f08260dac1adf",
+      "bytes": 3471
+    },
+    {
+      "path": "benchmarks/gfm66-exact-clock-benchmark-v1/49371f4db85c426988b4f4ac339c0e4e/summary.json",
+      "sha256": "95452d132e5bc24ac4e299f7cbe957527bddf132dbe139b0f5c5626c825df7fe",
+      "bytes": 1879
+    },
+    {
+      "path": "enabled-job-summary.md",
+      "sha256": "193060b83e7be7515b71debbbde1d0ac40c93fc50961dc59457063599d8513e7",
+      "bytes": 304
+    },
+    {
+      "path": "skipped-job-summary.md",
+      "sha256": "a80cb406821819813c0130438d16a2271e090b78af20c97560e4c29c7341cc32",
+      "bytes": 272
+    }
+  ],
+  "checks": {
+    "newProfileTests": 13,
+    "existingRunnerTests": 23,
+    "workflowBoundsTests": 8,
+    "existingHftEvaluationTests": 11,
+    "existingProducerTests": 17,
+    "existingPR925ReaderTests": 19
+  },
+  "limitations": [
+    "No hosted manual benchmark run claimed; workflow default-branch registration remains to verify.",
+    "No speed or memory acceptance threshold; no pooling with retained Linux measurements.",
+    "No UI change or new browser acceptance; #925 exact head read-only tests passed.",
+    "Initial evaluation import failed because jsonschema was absent in stdlib-only environment; all11 passed using existing jsonschema-qualified local environment."
+  ]
+}

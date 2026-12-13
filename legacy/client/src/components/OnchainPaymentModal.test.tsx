@@ -88,7 +88,7 @@ describe('OnchainPaymentModal', () => {
     renderWithQueryClient();
     
     expect(screen.getByText('Connect Wallet')).toBeInTheDocument();
-    expect(screen.getByText('Connect MetaMask or WalletConnect to proceed')).toBeInTheDocument();
+    expect(screen.getByText('Connect a browser wallet to proceed')).toBeInTheDocument();
   });
 
   it('should connect wallet when connect button is clicked', async () => {

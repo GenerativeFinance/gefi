@@ -71,6 +71,47 @@ try {
     assert.ok(overflow <= 1, `${width}: horizontal overflow ${overflow}px`);
     await page.screenshot({ path: `${output}/evidence-${width}.png`, fullPage: width !== 1440 });
 
+    // Apply all three published-study filters and reconcile the count with exact rendered rows.
+    const form = published.getByRole("form", { name: "Filter published studies" });
+    const family = form.getByLabel("Model family");
+    const outcome = form.getByLabel("Recorded outcome");
+    const period = form.getByLabel("Forecast origin year");
+    const submit = form.getByRole("button", { name: "Apply filters" });
+    async function expectRows(ids) {
+      await published.getByRole("status").getByText(`Showing ${ids.length} of 4 published studies`, { exact: true }).waitFor();
+      assert.deepEqual(await published.locator("[data-study-id]").evaluateAll((rows) => rows.map((row) => row.dataset.studyId)), ids);
+    }
+    const allStudies = ["GF-M38", "ENG-28", "GF-M49-FA", "GF-M50-SC"];
+    await expectRows(allStudies);
+    await page.goto(`${base}/evaluation/evidence?run=RUN-2291`);
+    await family.selectOption("Treasury");
+    await outcome.selectOption("failed");
+    await period.selectOption("2026");
+    await submit.focus();
+    await page.keyboard.press("Enter");
+    await expectRows(["GF-M49-FA"]);
+    const filtered = new URL(page.url());
+    assert.deepEqual(Object.fromEntries(filtered.searchParams), { run: "RUN-2291", family: "Treasury", outcome: "failed", period: "2026" });
+    await published.getByTestId("gf-m49-fa-study").getByText("failed", { exact: true }).first().waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+    await page.reload();
+    await expectRows(["GF-M49-FA"]);
+    await period.selectOption("no-dated-origins");
+    await submit.focus();
+    await page.keyboard.press("Enter");
+    await expectRows([]);
+    await published.getByText(/No published studies match these filters/).waitFor();
+    await page.goBack();
+    await expectRows(["GF-M49-FA"]);
+    assert.equal(page.url(), filtered.href);
+    assert.deepEqual(await Promise.all([family.inputValue(), outcome.inputValue(), period.inputValue()]), ["Treasury", "failed", "2026"]);
+    await form.getByRole("link", { name: "Clear filters" }).focus();
+    await page.keyboard.press("Enter");
+    await expectRows(allStudies);
+    assert.equal(new URL(page.url()).search, "?run=RUN-2291");
+    await selected.getByRole("heading", { name: /RUN-2291/ }).waitFor();
+    steps.push("published filters: 4/4 → Treasury + failed + 2026 = GF-M49-FA (1/4); reload; no dated origins (0/4); browser Back restores row and controls; keyboard clear restores 4/4 and RUN-2291");
+
     // Change an assumption; the new result says which checks have run on it.
     if (width === 1440 || width === 390) {
       await page.goto(`${base}/models/builder?model=MDL-0007&source=demo&run=RUN-2291`);

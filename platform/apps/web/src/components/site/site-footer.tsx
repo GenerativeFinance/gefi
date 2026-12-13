@@ -27,7 +27,7 @@ export function SiteFooter() {
             <h2 className="fh">Learn</h2>
             <ul>
               <li><Link href="/resources">Resources</Link></li>
-              <li><Link href="/resources/methods/runway-calculation">Methods</Link></li>
+              <li><Link href="/resources/methods/runway-calculation">Runway calculation method</Link></li>
               <li><Link href="/privacy">Privacy overview</Link></li>
               <li><Link href="/legal#support">Support</Link></li>
             </ul>
