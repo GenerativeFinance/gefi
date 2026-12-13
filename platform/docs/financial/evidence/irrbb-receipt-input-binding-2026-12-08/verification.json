@@ -1,0 +1,115 @@
+{
+  "scope": "synthetic_local_receipt_consumer_conformance_only",
+  "sourceRevision": "9e9cca11ee14d71ac1eea5f706c67f4503d2a51b",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "consumer": "/evidence/experiment",
+  "environment": {
+    "node": "24.22.3",
+    "pnpmActual": "11.25.0 (available fallback; automatic install disabled for reused locked dependencies)",
+    "pnpmDeclared": "10.33.3",
+    "python": "3.12.14",
+    "typescript": "5.9.3",
+    "playwright": "1.65.1",
+    "chromium": "151.0.7922.34",
+    "os": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "checks": {
+    "web": {
+      "exitCode": 0,
+      "collected": 334,
+      "passed": 334,
+      "failed": 0,
+      "skipped": 0,
+      "newAlmCases": 19
+    },
+    "ciRunner": {
+      "exitCode": 0,
+      "collected": 21,
+      "passed": 21
+    },
+    "typecheck": {
+      "exitCode": 0
+    },
+    "focusedLint": {
+      "exitCode": 0
+    },
+    "browser": {
+      "exitCode": 0,
+      "widths": [
+        1440,
+        1024,
+        390
+      ],
+      "pageErrors": []
+    }
+  },
+  "commands": [
+    "PATH=<node24>/bin:$PATH pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test",
+    "PATH=<node24>/bin:$PATH pnpm --config.verify-deps-before-run=false --dir platform/apps/web run typecheck",
+    "PATH=<node24>/bin:$PATH pnpm --config.verify-deps-before-run=false --dir platform/apps/web run lint scripts/irrbb-receipt-fixture.mjs scripts/irrbb-receipt-browser-check.mjs scripts/ts-extension-hook.mjs src/lib/m8/irrbb-receipt.ts src/lib/m8/irrbb-receipt.test.mjs src/lib/m8/experiment-receipt.ts src/components/m8/experiment-receipt-reader.tsx",
+    "PYTHONPATH=platform/ci <python3.12>/bin/python -m unittest discover -s platform/ci/tests -p test_runner.py -v",
+    "GEFI_MODE=demo pnpm exec next dev --hostname 127.0.0.1 --port 3244",
+    "CHROMIUM_EXECUTABLE_PATH=<installed-chromium> WEB_TEST_URL=http://127.0.0.1:3244 pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test:irrbb-receipt-browser"
+  ],
+  "sourceFiles": {
+    "platform/apps/web/package.json": "859acce9fedad4c910d38b16e82c2a4c071148e2f74fb6cc1bec4b55d487d32d",
+    "platform/apps/web/scripts/irrbb-receipt-browser-check.mjs": "876bbb6352b73f8aefc8ed913faf55bfbe22729a152205e1b4b277d3bbb17918",
+    "platform/apps/web/scripts/irrbb-receipt-fixture.mjs": "db0d65db2f576b8428eedcd3c79f6185fd0bee1088b02aad6907de4f28b87f1d",
+    "platform/apps/web/scripts/ts-extension-hook.mjs": "e3305dee01ca8971df4cf79a01cf1a321d194a87aa0fedc04b03595c55768790",
+    "platform/apps/web/src/components/m8/experiment-receipt-reader.tsx": "0f26e2dfe06385c679ad3ceba15fca1adf4897dcc1b286aaec7bb25570e46371",
+    "platform/apps/web/src/lib/m8/experiment-receipt.ts": "930dfcbcd304b3885f26fd8a7c97b69b85e50a48655f3e9882680c63a2641fdd",
+    "platform/apps/web/src/lib/m8/irrbb-receipt.test.mjs": "d9e40658455924d0d44c117b976700efad0c6ec1f45c121dc8454a8a8b1126e5",
+    "platform/apps/web/src/lib/m8/irrbb-receipt.ts": "9e01f9d42d7b104c9230802ce74e26b3b9e2a9372d23d10e4776ec0a24272646",
+    "platform/docs/financial/irrbb-receipt-input-binding.md": "84282cf861e4fb0d250a5021b37158c69a06f48526723323904e9e15a2e4ab97"
+  },
+  "preservedStudyFiles": {
+    "platform/services/quant-engine/tests/reference_studies/irrbb-2026-12-04-inputs.json": "81adacb2af098ab53451431c104405ae08e6692865a94cf97662b815e3a66c9a",
+    "platform/services/quant-engine/tests/reference_studies/irrbb-2026-12-04-observed.json": "73539b833f3dade5dcc254126d154802493b00af5aa3c15dcdaf7c60ee9507b2",
+    "platform/services/quant-engine/tests/reference_studies/irrbb-nmd-stress-2026-12-05-observed.json": "0393ea302abff2ad89e89f2879993b922e267928ce67213c62ad212dda0d0c75"
+  },
+  "artifacts": {
+    "browser.txt": {
+      "sha256": "dca1dd095c5c7aa902724b758a43070d8d02de42cb7bfed96f8881bdac746e7a",
+      "bytes": 544
+    },
+    "ci-runner-tests.txt": {
+      "sha256": "10786ace00d90b0005afb73f00b037d2ebadc8d47a0f9e44242b3559192e19d9",
+      "bytes": 7500
+    },
+    "lint.txt": {
+      "sha256": "ee5628ad7628348f813710aca7030f79102ab3b38e74a3dc1a1eafaf18113520",
+      "bytes": 256
+    },
+    "retained-refresh-1024.png": {
+      "sha256": "5f260b14011292b42b431a519ddc7d7338d8cd4d1a5e1daef68110e8f4315566",
+      "bytes": 320935
+    },
+    "retained-refresh-1440.png": {
+      "sha256": "dd4443ad48c32af68ecc0d54791267c2b1b437ca27d0ade2ae12c97ab7cec62b",
+      "bytes": 365346
+    },
+    "retained-refresh-390.png": {
+      "sha256": "a96d2454d64f6dee402ac536c33d5f71ddd66e90f455e0e72923eb776d15baee",
+      "bytes": 295553
+    },
+    "summary.json": {
+      "sha256": "cd03acc154e1fc6704bc04f8551a22c4bc96a798b2075744d86b3e8b7dd8c452",
+      "bytes": 350
+    },
+    "typecheck.txt": {
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+      "bytes": 15
+    },
+    "web-tests.txt": {
+      "sha256": "f617326a3158f09b5f5a28b642fc68b6009c4c0a1e4648a307a0ba9ef3cee55f",
+      "bytes": 73427
+    }
+  },
+  "remainingGates": [
+    "owner adoption of the model-local read projection",
+    "authorized IRRBB dispatch and durable per-attempt receipt production",
+    "independent curve content/revision and approved policy-content/revision admission",
+    "source rights and broader validation where permitted data exist"
+  ],
+  "developmentFailures": "Initial package-manager/dependency resolution, shared-schema TypeScript/JSON loader failures, synthetic fixture times/frozen-copy assertions and an ambiguous browser locator were corrected before these qualifying runs. No prior model study or numeric failure was replaced."
+}

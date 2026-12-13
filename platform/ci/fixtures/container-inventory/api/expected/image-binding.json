@@ -1,0 +1,42 @@
+{
+  "configDigest": "sha256:edd840993497a1537cd3dfe91eef9821b99ffc5633ea468ea3fe95a36b3ae008",
+  "dockerfile": "platform/infra/docker/Dockerfile.api",
+  "excluded": [
+    {
+      "kind": "symlink",
+      "path": "app/apps/api/node_modules/@gefi/schemas-fixture"
+    },
+    {
+      "kind": "symlink",
+      "path": "app/apps/api/node_modules/fixture-http"
+    },
+    {
+      "kind": "symlink",
+      "path": "usr/local/bin/pnpm"
+    }
+  ],
+  "image": "api-fixture",
+  "layers": [
+    {
+      "diffId": "sha256:269869008588ecdfb2425cb5f4d7edb189e67a93efd1a73099876945a281d1ed",
+      "digest": "sha256:d2f138ffa1379f42337880bfc35c2dd838b7076a1e255b7f0f594210deeb3da9",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+    },
+    {
+      "diffId": "sha256:892b4832d634d7dba122bc7b9f513b6e679f4a8df95c62ef8480b5ef1b4adfec",
+      "digest": "sha256:48abdc1fac7b9925be91e9f5c69c441873ce7d70265f42154a7216e4db8baa13",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+    },
+    {
+      "diffId": "sha256:71e91fe9f96e675acdb9d878c171300ace76ff804313973eceb4022c2d818c69",
+      "digest": "sha256:71e91fe9f96e675acdb9d878c171300ace76ff804313973eceb4022c2d818c69",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar"
+    }
+  ],
+  "manifestDigest": "sha256:fd91441183f142eba7459a62192feaae4e8782512d301422fe9dba061852fde1",
+  "reference": "api-fixture",
+  "regularFiles": 29,
+  "rootfsBytes": 30720,
+  "rootfsSha256": "8194d37beedba38721b46f802918bbb1eaac799bc1b468b74bd5f7447922ce0f",
+  "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff"
+}

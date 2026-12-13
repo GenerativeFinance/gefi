@@ -28,7 +28,10 @@ type StorageLike = {
 };
 
 function looksLikeEmail(s: string) {
-  return typeof s === "string" && /\S+@\S+\.\S+/.test(s);
+  if (typeof s !== "string" || s.length > 254 || /\s/.test(s)) return false;
+  const at = s.indexOf("@");
+  const dot = s.lastIndexOf(".");
+  return at > 0 && at === s.lastIndexOf("@") && dot > at + 1 && dot < s.length - 1;
 }
 
 export default function registerProfileCompatibilityRoutes(app: express.Express, storage: StorageLike) {
