@@ -10,7 +10,7 @@ import {
 } from "../../lib/m8/experiment-receipt";
 import { RecordedMetric } from "./recorded-metric";
 import styles from "./experiment-receipt.module.css";
-import { irrbbReceiptView } from "@/lib/m8/irrbb-receipt";
+import { irrbbReceiptView } from "../../lib/m8/irrbb-receipt";
 
 function pretty(value: string) {
   return value.replaceAll("_", " ");

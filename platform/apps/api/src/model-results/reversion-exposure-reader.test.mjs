@@ -137,7 +137,8 @@ test("sub-display exact residual survives and cannot be promoted to a neutral pa
   const original = await bundle(find("sub-display-residual"));
   const read = await checkExperimentReceipt(copy(original));
   assert.equal(metric(read, "factor-residual-style").value, -2.5e-13);
-  assert.match(html(read), /-2.5e-13/);
+  // The shared recorded-metric formatter prints the full decimal, never 0 or a rounded value.
+  assert.match(html(read), /<th scope="row">factor-residual-style<\/th><td><span>-0\.00000000000025 signed_loading_weight /);
   assert.match(html(read), /-1\/4000000000000/);
   original.result.wire.status = "passed";
   original.result.states.computation = "passed";
