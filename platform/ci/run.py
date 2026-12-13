@@ -26,17 +26,20 @@ POSTGRES_FIXTURES = {
         "postgres-persistence": "src/repository.test.ts",
         "postgres-authorization": "tests/authorization.test.ts",
         "postgres-route-authorization": "tests/route-authorization.test.ts",
+        "postgres-audit-scope": "tests/audit-scope.test.ts",
         "postgres-recovery-driver": "tests/recovery-driver.test.ts",
         "postgres-identity": "tests/identity-composition.test.ts",
         "postgres-contribution": "tests/contributions.test.ts",
         "postgres-tools": "tests/tools.test.ts",
         "postgres-tool-projects": "tests/tool-projects.test.ts",
         "postgres-acceptance": "tests/acceptance.test.ts",
+        "postgres-run-lineage": "tests/run-attempt-lineage.test.ts",
         "postgres-governance": "tests/governance.test.ts",
         "postgres-grounding": "tests/generative-grounding.test.ts",
         "postgres-billing": "tests/billing.test.ts",
         "postgres-billing-scenarios": "tests/billing-scenarios.test.ts",
         "postgres-verifier": "tests/genuine-verifier.test.ts",
+        "postgres-migration-order": "tests/migration-order.test.ts",
         "postgres-restore": "src/restore.test.ts",
     },
     "test-genuine-verifier-live.sh": {
@@ -44,6 +47,9 @@ POSTGRES_FIXTURES = {
     },
     "test-privacy-ledger.sh": {
         "postgres-privacy": "tests/privacy-ledger.test.ts",
+    },
+    "test-privacy-mechanism.sh": {
+        "postgres-privacy-mechanism": "tests/privacy-mechanism-ledger.test.ts",
     },
     "test-run-manifests.sh": {
         "postgres-run-manifests": "tests/run-manifests.test.ts",
@@ -61,12 +67,27 @@ POSTGRES_FIXTURES = {
         "postgres-datasets": "tests/dataset-rights.test.ts",
         "postgres-generated-snapshots": "tests/generated-snapshots.test.ts",
     },
+    # #194/#195: the GF-M82 restart readback and the GF-M83 retained-evidence suites ran only by hand.
+    "test-irrbb-runs.sh": {
+        "postgres-irrbb": "tests/irrbb-runs.test.ts",
+    },
+    "test-deposit-evidence.sh": {
+        "postgres-deposit-evidence": "tests/deposit-retention-evidence.test.ts",
+        "postgres-deposit-readback-restart": "tests/deposit-readback-restart.test.ts",
+        "postgres-deposit-readback-restored": "tests/deposit-readback-restart.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
+    "postgres-audit-scope",
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
-    "postgres-cash", "postgres-runway", "postgres-generated-snapshots",
+    "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-irrbb", "postgres-run-lineage",
+}
+# #64: phases a script runs between seeding and restore, each reported to "<check>-<phase>.json". Every phase reports
+# the same test inventory, so a phase that was skipped, or never wrote its report, leaves the check unpassed.
+POSTGRES_EXTRA_PHASES = {
+    "postgres-privacy": ("restart",),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
@@ -284,6 +305,8 @@ def postgres_checks():
         env = {**os.environ, "GEFI_POSTGRES_REPORT_DIR": directory}
         env.setdefault("TEST_CASH_PYTHON", sys.executable)
         env.setdefault("TEST_RUNWAY_PYTHON", sys.executable)
+        env.setdefault("TEST_IRRBB_PYTHON", sys.executable)
+        env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
@@ -294,6 +317,7 @@ def postgres_checks():
                 shared = dict(shared, message=failures.clip(f"{script}: {shared['message']}"))
             for name, suite in suites.items():
                 paths = [Path(directory) / f"{name}.json"]
+                paths += [Path(directory) / f"{name}-{phase}.json" for phase in POSTGRES_EXTRA_PHASES.get(name, ())]
                 if name in POSTGRES_WITH_RESTORE:
                     paths.append(Path(directory) / f"{name}-restore.json")
                 value = postgres_counts([postgres_phase(path, suite) for path in paths])
@@ -352,6 +376,15 @@ def typescript():
                             "../../services/fl-coordinator/contribution-evaluation/tests/" + review_suite])
     value = node_test_counts(output, review_suite)
     checks.append(explain({"name": "contribution-review-tests", "status": test_status(code, value), "exit_code": code, "counts": value},
+                          failures.from_output(output)))
+    # Allocation stability (#90): re-runs the registered public synthetic study and counts each retained check. The runner
+    # checks its registered protocol and kernels against git history, so a shallow checkout fails rather than skipping.
+    stability_suite = "allocation-stability.test.mts"
+    code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
+                            "../../services/fl-coordinator/contribution-evaluation/tests/" + stability_suite])
+    value = node_test_counts(output, stability_suite)
+    checks.append(explain({"name": "contribution-allocation-stability-tests", "status": test_status(code, value), "exit_code": code,
+                           "counts": value, "scope": "public synthetic cohorts only; no payout, approval or model value"},
                           failures.from_output(output)))
     checks += [command_check("typescript-typecheck", ["pnpm", "typecheck"]),
                command_check("web-lint", ["pnpm", "--filter", "@gefi/web", "lint"]),
@@ -426,6 +459,10 @@ def python_tests():
         # restricted-policy invariants, and the published worked examples. Arithmetic checks only. Kept out of tests/ because
         # they need jsonschema from ci/requirements.lock, which the calc package's bare-python producer discovery lacks.
         ("python-valuation-model-tests", ROOT / "services/quant-engine/declaration-tests", "test_m[12][90]_*_declaration.py", (ROOT / "services/quant-engine",)),
+        # GF-M49-FA schedule and GF-M50-SC stress declarations held to their worked cases and retained attempt bytes (#161).
+        # The failed GF-M49-FA outcome is asserted as failed; arithmetic checks only.
+        ("python-study-execution-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_study_execution_declarations.py", (ROOT / "services/quant-engine",)),
         # Verifier HTTP byte meters and runtime-identity scoping (#80). Standard library only; no verifier binary.
         ("python-zk-verifier-conformance-tests", ROOT / "services/zk-verifier/conformance-tests", "test_*.py",
          (ROOT / "services/zk-verifier/conformance-tests",)),

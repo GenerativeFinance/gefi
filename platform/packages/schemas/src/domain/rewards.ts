@@ -39,8 +39,15 @@ export const RewardRecord = z.object({
 });
 export type RewardRecord = z.infer<typeof RewardRecord>;
 
-export const DecisionInput = z.object({ recordDigest: Digest, outcome: z.enum(["approved", "rejected"]), reason: z.string().min(1).max(2000), decidedAt: Timestamp }).strict();
-export const HoldInput = z.object({ kind: z.enum(["dispute", "revocation"]), reason: z.string().min(1).max(2000), at: Timestamp }).strict();
+/** An approval may be time-bounded by `expiresAt`; after it, the approval is stale and the record is not dispatchable. */
+export const DecisionInput = z.object({ recordDigest: Digest, outcome: z.enum(["approved", "rejected"]), reason: z.string().min(1).max(2000),
+  decidedAt: Timestamp, expiresAt: Timestamp.optional() }).strict()
+  .refine((d) => d.expiresAt === undefined || (d.outcome === "approved" && Date.parse(d.expiresAt) > Date.parse(d.decidedAt)),
+    { message: "expiresAt must follow decidedAt on an approval" });
+/** Holds stop dispatch. `evidence_withdrawn` records that the evaluation evidence the record relies on may no longer be used. */
+export const HoldInput = z.object({ kind: z.enum(["dispute", "revocation", "evidence_withdrawn"]), reason: z.string().min(1).max(2000), at: Timestamp }).strict();
+const HOLD_PERMISSION = { dispute: "rewards:dispute", revocation: "rewards:approve", evidence_withdrawn: "rewards:evaluate" } as const;
+const HOLD_REASON = { dispute: "disputed", revocation: "revoked", evidence_withdrawn: "evidence_withdrawn" } as const;
 
 /** Statement a receipt may make about model value; derived only from the value-evidence status. */
 export function modelValueClaim(evidence: ValueEvidence) {
@@ -52,7 +59,7 @@ export function modelValueClaim(evidence: ValueEvidence) {
   }
 }
 
-type Event = { kind: "evaluation_recorded" | "approved" | "rejected" | "dispute" | "revocation"; subjectId: string; reason: string | null; at: string | null };
+type Event = { kind: "evaluation_recorded" | "approved" | "rejected" | z.infer<typeof HoldInput>["kind"]; subjectId: string; reason: string | null; at: string | null };
 type Entry = { record: RewardRecord; recordDigest: string; producerSubjectId: string; decision: z.infer<typeof DecisionInput> & { subjectId: string } | null; events: Event[] };
 
 /** In-memory reference for the two permissioned states: the score producer records an evaluation; a different subject
@@ -81,28 +88,36 @@ export class RewardDecisionRepository {
     if (context.subjectId === entry.producerSubjectId) throw new Error("reward_approver_must_differ_from_producer");
     if (entry.decision) {
       const { subjectId, ...previous } = entry.decision;
-      if (subjectId === context.subjectId && canonical(previous) === canonical(decision)) return this.receipt(context, id);
+      if (subjectId === context.subjectId && canonical(previous) === canonical(decision)) return this.receipt(context, id, decision.decidedAt);
       throw new Error("reward_decision_exists");
     }
-    if (entry.events.some((e) => e.kind === "dispute" || e.kind === "revocation")) throw new Error("reward_record_on_hold");
+    if (this.held(entry)) throw new Error("reward_record_on_hold");
     if (decision.outcome === "approved" && entry.record.valueEvidence.status !== "measured") throw new Error("reward_measured_value_evidence_required");
     entry.decision = immutable({ ...decision, subjectId: context.subjectId });
     entry.events.push({ kind: decision.outcome, subjectId: context.subjectId, reason: decision.reason, at: decision.decidedAt });
-    return this.receipt(context, id);
+    return this.receipt(context, id, decision.decidedAt);
   }
 
-  /** A dispute needs only read access to the record and a project grant; revocation needs `rewards:approve`. */
+  /** A dispute needs `rewards:dispute`, revocation `rewards:approve`, and withdrawing evaluation evidence `rewards:evaluate`.
+   * Holds are appended, never removed: a held record stays blocked and needs a new record identity and review. */
   hold(context: Admission, id: string, input: unknown) {
     const hold = HoldInput.parse(input);
-    const entry = this.entry(context, id, hold.kind === "revocation" ? "rewards:approve" : "rewards:dispute");
+    const entry = this.entry(context, id, HOLD_PERMISSION[hold.kind]);
     entry.events.push({ kind: hold.kind, subjectId: context.subjectId, reason: hold.reason, at: hold.at });
-    return this.receipt(context, id);
+    return this.receipt(context, id, hold.at);
   }
 
-  receipt(context: Admission, id: string) {
+  /** Reads never change the record or decision. Dispatchability of a time-bounded approval is judged at `asOf`; read
+   * without one, it fails closed rather than assuming the approval is still current. */
+  receipt(context: Admission, id: string, asOf?: string) {
     const entry = this.entry(context, id, "rewards:read"); const { record } = entry;
-    const held = entry.events.find((e) => e.kind === "dispute" || e.kind === "revocation");
-    const authorization = held ? { status: "not_dispatchable" as const, reason: held.kind === "dispute" ? "disputed" as const : "revoked" as const }
+    if (asOf !== undefined) Timestamp.parse(asOf);
+    const held = this.held(entry); const expiresAt = entry.decision?.expiresAt;
+    const authorization = held ? { status: "not_dispatchable" as const, reason: HOLD_REASON[held.kind as keyof typeof HOLD_REASON] }
+      : entry.decision?.outcome === "approved" && expiresAt !== undefined && asOf === undefined
+        ? { status: "not_dispatchable" as const, reason: "approval_validity_unchecked" as const }
+      : entry.decision?.outcome === "approved" && expiresAt !== undefined && Date.parse(asOf!) >= Date.parse(expiresAt)
+        ? { status: "not_dispatchable" as const, reason: "approval_expired" as const }
       : entry.decision?.outcome === "approved" ? { status: "approved_not_dispatched" as const, reason: "no_payment_operation_in_reference" as const }
       : entry.decision ? { status: "rejected" as const, reason: "reviewer_rejected" as const }
       : { status: "not_authorized" as const, reason: "independent_approval_required" as const };
@@ -113,6 +128,8 @@ export class RewardDecisionRepository {
       producerSubjectId: entry.producerSubjectId, decision: entry.decision, events: entry.events, payoutAuthorization: authorization,
     });
   }
+
+  private held(entry: Entry) { return entry.events.find((e) => e.kind in HOLD_REASON); }
 
   private entry(context: Admission, id: string, permission: string): Entry {
     const entry = this.entries.get(tenantKey(context.tenantId, id)); if (!entry) throw new Error("not_found");

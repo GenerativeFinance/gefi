@@ -98,7 +98,7 @@ export type ValuationProducer = {
   engine: ModelVersion["engine"];
   configuration: ModelVersion["configuration"];
   environmentDigest: string;
-  produce(input: Record<string, unknown>): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null }>;
+  produce(input: Record<string, unknown>, signal?: AbortSignal): Promise<{ output: unknown; exitCode: 0 } | { reason: string; exitCode: number | null }>;
 };
 export type ValuationProducers = ReadonlyMap<string, ValuationProducer>;
 
@@ -129,7 +129,8 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
       sourceDigest: await digest("valuation-module-set-v1", Object.fromEntries(names.map(name => [name, moduleHashes[name]]))),
       engine: { id: `gefi_quant-${spec.module}`, sha256: moduleHashes[spec.module], bytes: primary.length, mediaType: "text/x-python" },
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },
-      async produce(input) {
+      async produce(input, signal) {
+        if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: null };
         if (await bytesDigest(await readFile(python)) !== executableDigest) return { reason: "valuation_python_changed", exitCode: null };
         const dir = await mkdtemp(join(tmpdir(), "gefi-valuation-"));
         try {
@@ -139,7 +140,8 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           const entrypoint = spec.module === "runway" ? runRunway : run;
           const entry = "entry" in spec ? spec.entry : spec.module;
           const result = await runProducerCommand(python, ["-I", "-S", "-B", "-c", entrypoint, dir, spec.module, entry],
-            valuationArtifactBytes, canonical(input));
+            valuationArtifactBytes, canonical(input), signal);
+          if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: result.exitCode };
           if (result.exitCode !== 0) {
             const code = result.stderr.trim();
             return { reason: result.exitCode === 2 && /^[A-Z_]{1,64}$/.test(code) ? code : "valuation_producer_execution_failed",

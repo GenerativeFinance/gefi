@@ -8042,5 +8042,280 @@
         }
       }
     }
+  },
+  {
+    "id": "stat-arb-causal-2026-12-09",
+    "modelDefinitionId": "model-statistical-arbitrage-engine",
+    "producer": "gefi_quant.stat_arb_causal.stat_arb_causal",
+    "fixtureSha256": "3b68a1c25e9be59be98d8ec2a393c47db19cf5388ba65cb71b3131e30304ce40",
+    "protocolDigest": "e6c86c6eb415c2320041a00678979fa410a46fadf3ff5dc830c01848b10d627c",
+    "population": [
+      "held_out_delisting_keeps_formation",
+      "missing_delisting_return_rejected",
+      "no_delisting_all_names_formed",
+      "proof_required_blocked",
+      "relisting_rejected",
+      "train_test_overlap_rejected",
+      "training_delisting_drops_outer_name_only"
+    ],
+    "metrics": {
+      "code": {
+        "unit": "controlled outcome code",
+        "denominator": 1
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 3
+      },
+      "field": {
+        "unit": "refused input field path",
+        "denominator": 3
+      },
+      "computationStatus": {
+        "unit": "tagged computation outcome",
+        "denominator": 2
+      },
+      "modelVersion": {
+        "unit": "producer version identity",
+        "denominator": 1
+      },
+      "separation.universeAndFits": {
+        "unit": "tagged separation rule",
+        "denominator": 1
+      },
+      "separation.thresholdSelection": {
+        "unit": "tagged separation rule",
+        "denominator": 1
+      },
+      "folds.0.train": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.test": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.innerTrain": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.innerValidation": {
+        "unit": "bar index range [start, end)",
+        "denominator": 2
+      },
+      "folds.0.innerFormationNames": {
+        "unit": "asset identifiers (sorted)",
+        "denominator": 3
+      },
+      "folds.0.outerFormationNames": {
+        "unit": "asset identifiers (sorted)",
+        "denominator": 3
+      },
+      "folds.0.multipleTestingSensitivity.none.candidateCount": {
+        "unit": "count of names",
+        "denominator": 3
+      }
+    },
+    "archivedObservationsSha256": "1abc08d42bd1d8c604b7d0da977300fb88f7e0e9e59dc5517e771886fa65a036",
+    "unitBinding": {
+      "inputPath": null,
+      "resultPath": "",
+      "experimentId": "GF-M57",
+      "algorithmVersion": "stat-arb-causal-1.0.0",
+      "unitlessOutcomes": {
+        "train_test_overlap_rejected": {
+          "errorCode": "TRAIN_TEST_OVERLAP",
+          "field": "folds"
+        },
+        "missing_delisting_return_rejected": {
+          "errorCode": "DELISTING_RETURN_REQUIRED",
+          "field": "assets.delistingReturn"
+        },
+        "relisting_rejected": {
+          "errorCode": "RELISTING_NOT_SUPPORTED",
+          "field": "assets.prices"
+        }
+      }
+    }
+  },
+  {
+    "id": "renewable-v1-1-2026-12-09",
+    "modelDefinitionId": "model-renewable-project-modeler",
+    "producer": "gefi_quant.renewable.renewable_v1_1",
+    "fixtureSha256": "47b40251f94df8c7e37a78049414cb602f71e49a9879524eec39b279cad0f761",
+    "protocolDigest": "f624ed56509363449a3150a3a7d988ace617772395e4cc93bbde08b1a6fd53ad",
+    "population": [
+      "construction-delayed-cod",
+      "construction-interest-capitalization-refused",
+      "construction-interest-unfunded",
+      "construction-on-time",
+      "construction-without-credit",
+      "credit-without-operation-refused",
+      "exceedance-policy",
+      "mid-year-cod",
+      "negative-merchant-year-one",
+      "negative-price-curtailment-0ppm",
+      "negative-price-curtailment-1000000ppm",
+      "negative-price-curtailment-250000ppm",
+      "no-degradation",
+      "outage-exceeds-hours",
+      "reference-two-year-wind-farm",
+      "terminal-debt-blocked"
+    ],
+    "metrics": {
+      "modelVersion": {
+        "unit": "producer version identity",
+        "denominator": 7
+      },
+      "computationStatus": {
+        "unit": "tagged renewable outcome",
+        "denominator": 6
+      },
+      "errorCode": {
+        "unit": "controlled outcome code",
+        "denominator": 4
+      },
+      "field": {
+        "unit": "input rejection field",
+        "denominator": 4
+      },
+      "generation.0.physicalEnvelopeMwh": {
+        "unit": "MWh exact rational",
+        "denominator": 1
+      },
+      "generation.0.generationMwh": {
+        "unit": "MWh exact rational",
+        "denominator": 5
+      },
+      "generation.1.generationMwh": {
+        "unit": "MWh exact rational",
+        "denominator": 1
+      },
+      "generation.0.blendedPriceMinorPerMwh": {
+        "unit": "USD minor units per MWh exact rational",
+        "denominator": 1
+      },
+      "generation.0.electricitySettlementMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "generation.1.electricitySettlementMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 1
+      },
+      "generation.0.negativeSettlementPaymentMinor": {
+        "unit": "USD posted minor units",
+        "denominator": 4
+      },
+      "generation.0.activeHours": {
+        "unit": "hours",
+        "denominator": 3
+      },
+      "generation.1.retainedCapacityFraction": {
+        "unit": "dimensionless exact rational",
+        "denominator": 2
+      },
+      "generation.1.completedDegradationYears": {
+        "unit": "completed COD anniversaries",
+        "denominator": 1
+      },
+      "projectFinance.periods.0.dscr": {
+        "unit": "tagged exact rational coverage ratio",
+        "denominator": 1
+      },
+      "projectFinance.periods.1.dscr": {
+        "unit": "tagged exact rational coverage ratio",
+        "denominator": 1
+      },
+      "projectFinance.periods.0.llcr": {
+        "unit": "tagged exact rational coverage ratio",
+        "denominator": 1
+      },
+      "projectFinance.periods.0.cfadsMinor": {
+        "unit": "USD minor units",
+        "denominator": 6
+      },
+      "projectFinance.periods.1.cfadsMinor": {
+        "unit": "USD minor units",
+        "denominator": 2
+      },
+      "projectFinance.periods.1.sponsorDistributionMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "projectFinance.periods.0.debt.unpaidMandatoryMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "projectFinance.periods.0.debt.facilities.0.interestPaidMinor": {
+        "unit": "USD minor units",
+        "denominator": 3
+      },
+      "projectFinance.periods.1.debt.facilities.0.interestPaidMinor": {
+        "unit": "USD minor units",
+        "denominator": 3
+      },
+      "projectFinance.periods.0.debt.facilities.0.unpaidInterestMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "projectFinance.periods.0.closingCashMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "projectFinance.periods.1.closingCashMinor": {
+        "unit": "USD minor units",
+        "denominator": 3
+      },
+      "projectFinance.periods.0.cashResidualMinor": {
+        "unit": "USD minor units",
+        "denominator": 4
+      },
+      "projectFinance.periods.1.cashResidualMinor": {
+        "unit": "USD minor units",
+        "denominator": 1
+      },
+      "projectFinance.periods.0.phase": {
+        "unit": "tagged project phase",
+        "denominator": 2
+      },
+      "projectFinance.periods.0.covenantStatus": {
+        "unit": "tagged covenant outcome",
+        "denominator": 1
+      },
+      "projectFinance.debtTailMinor": {
+        "unit": "USD minor units",
+        "denominator": 3
+      },
+      "projectFinance.sponsorIrr.status": {
+        "unit": "tagged return outcome",
+        "denominator": 1
+      }
+    },
+    "archivedObservationsSha256": "a3a10b8ff821021655cb226dac1cf1859882b0cc5eaa400bdc899072e2c14f6c",
+    "unitBinding": {
+      "inputPath": "/project",
+      "resultPath": "",
+      "experimentId": "GF-M44",
+      "algorithmVersion": "renewable-1.1.0",
+      "unitlessOutcomes": {
+        "exceedance-policy": {
+          "errorCode": "RESOURCE_POLICY",
+          "field": "resourcePolicy"
+        },
+        "outage-exceeds-hours": {
+          "errorCode": "INVALID_INTEGER",
+          "field": "outageHours"
+        },
+        "construction-interest-capitalization-refused": {
+          "errorCode": "UNSUPPORTED_FACILITY_CLAUSE",
+          "field": "loan"
+        },
+        "credit-without-operation-refused": {
+          "errorCode": "CREDIT_WITHOUT_OPERATION",
+          "field": "realizedCreditCashMinor"
+        }
+      }
+    }
   }
 ]

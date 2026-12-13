@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 
+import lane_gate
 from native_profiles import assess_native
 from recovery_profile import assess_recovery
 from run import (CONTRIBUTION_ASSURANCE, FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
@@ -16,12 +17,13 @@ BASE_LANES = ("typescript", "python", "rust", "contracts")
 TIER_LANES = {"pr": ("financial", "containers"), "financial": ("financial",), "research": ("research",)}
 MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
-                   "web-tests", "postgres-financial-replay-consumer", "contribution-review-tests", *POSTGRES_SUITES},
+                   "web-tests", "postgres-financial-replay-consumer", "contribution-review-tests",
+                   "contribution-allocation-stability-tests", *POSTGRES_SUITES},
     "python": {"python-ci-tests", "python-service-contract-tests", "python-simulation-boundary-tests", "python-evaluation-tests",
                "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-quant-engine-tests", "python-fl-mechanism-tests", "python-contribution-evaluation-tests",
                 "python-secure-aggregation-transport-tests", "python-secure-aggregation-packet-tests",
                 "python-zk-verifier-conformance-tests", "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
-                "python-valuation-model-tests"},
+                "python-valuation-model-tests", "python-study-execution-declaration-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),
@@ -189,6 +191,10 @@ def main():
     revision = os.environ["GITHUB_SHA"]
     jobs = json.loads(os.environ["CI_JOB_RESULTS"])
     checks = assess(reports, jobs, revision, candidate["source_sha256"], tier)
+    if tier == "pr":
+        # #966: path-filtered lanes; a lane gates only once the merge contract makes it a required_lane.
+        changes, lane_reports = lane_gate.load(RESULTS)
+        checks.extend(lane_gate.assess(changes, jobs, lane_reports, revision, os.environ.get("GITHUB_RUN_ATTEMPT")))
     checks.extend(assess_native(RESULTS / "native-profiles", jobs, revision, tier))
     if tier in {"recovery", "release"}:
         checks.append(assess_recovery(RESULTS / "release-recovery-drill", jobs.get("release_drill"), revision))

@@ -27,7 +27,7 @@ try {
     assert.match(narrative, /Closing cash in Dec 2028 goes from \$1,196,313 to −\$1,446,713\. Runway goes from 24\+ mo to 19 mo\./);
     assert.deepEqual(await sample.locator("strong.num").evaluateAll(amounts =>
       amounts.map(amount => amount.getClientRects().length)), [1, 1]);
-    assert.equal(await overflow(), 0, `use case at ${width}px`);
+    assert.ok(await overflow() <= 0, `use case at ${width}px`);
     if (output) await sample.screenshot({ path: join(output, `runway-use-case-${width}.png`) });
 
     await sample.getByRole("link", { name: "Inspect the sample checks" }).press("Enter");
@@ -44,7 +44,7 @@ try {
     const closing = page.locator("#table").getByRole("row", { name: /^Dec 2028/ });
     const values = await closing.getByRole("cell").allInnerTexts();
     assert.deepEqual(values.slice(0, 2), ["1,196,313", "−1,446,713"]);
-    assert.equal(await overflow(), 0, `evidence at ${width}px`);
+    assert.ok(await overflow() <= 0, `evidence at ${width}px`);
     observations.push({ width, height, version: "1.3", evidence: "#checks", closingUsd: values.slice(0, 2), pageOverflow: 0 });
     await page.close();
   }

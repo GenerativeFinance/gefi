@@ -30,7 +30,10 @@ try {
       const seen = latestObservation(capability.id);
       if (seen) {
         assert.ok(text.includes(seen.revision) && text.includes(seen.result === "passed" ? "Passed" : "Failed"), `${capability.id}: ${text}`);
-      } else assert.equal(text.trim(), "Not observed at this revision", capability.id);
+      } else {
+        // The unknown state names what is missing (a recorded run of the evidence check), not an unnamed "this revision".
+        assert.equal(text.replace(/\s+/g, " ").trim(), `Not observed No recorded run of ${capability.evidence} at any revision`, capability.id);
+      }
     }
 
     const history = page.getByTestId("historical-inventory");

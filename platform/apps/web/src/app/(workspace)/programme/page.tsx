@@ -2,6 +2,8 @@ export const metadata = {"title": "One workspace for building, evaluating and go
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
+import { CAPABILITY_SNAPSHOT, CAPABILITY_TRUTH, OWNER_API_READERS } from "@/lib/m8/capability-truth";
+import { ADDED_TEMPLATES, DECEMBER_4_TEMPLATES, DESIGN_ISSUES, PENDING_TEMPLATES, templateOf } from "@/lib/m8/template-coverage";
 
 // Design source: M8 canvas · Main
 export default function ProgrammePage() {
@@ -71,16 +73,29 @@ export default function ProgrammePage() {
 
 <div className="split">
 <section className="card wide" aria-labelledby="h-truth">
-<div className="ch"><h2 id="h-truth" className="h3s">Capability truth (Nov 30, 2026 audit · snapshot 84f437f)</h2></div>
-<div className="tw" role="region" tabIndex={0} aria-labelledby="h-truth"><table className="tbl"><thead><tr><th>Capability</th><th>Status</th><th>What the UI does</th></tr></thead><tbody>
-<tr><td>Authentication / sessions</td><td><span className="chip">Planned</span></td><td className="mu">Role selector is a demo view only. Auth screens drawn as planned states.</td></tr>
-<tr><td>Durable persistence</td><td><span className="chip">Planned</span></td><td className="mu">Everything is session-only; “Save” says so.</td></tr>
-<tr><td>Integrated ZK proofs</td><td><span className="chip">Not integrated</span></td><td className="mu">Verification lane shows Not integrated / Simulated pass.</td></tr>
-<tr><td>Standalone FZKML example</td><td><span className="chip inf">Exists separately</span></td><td className="mu">Shown with “Scope awaiting engineering definition”.</td></tr>
-<tr><td>Payments, escrow, payouts</td><td><span className="chip">Not implemented</span></td><td className="mu">Demo pledges/licences with simulated receipts only.</td></tr>
-<tr><td>Live trading / execution</td><td><span className="chip ol">Unavailable</span></td><td className="mu">Research and Paper only.</td></tr>
-<tr><td>External messages (email, invites)</td><td><span className="chip">Not sent</span></td><td className="mu">Previews and simulated delivery states.</td></tr>
+<div className="ch"><h2 id="h-truth" className="h3s">Capability truth ({CAPABILITY_SNAPSHOT.date} · main {CAPABILITY_SNAPSHOT.revision})</h2></div>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-truth"><table className="tbl"><thead><tr><th scope="col">Capability</th><th scope="col">Status</th><th scope="col">What the application does</th></tr></thead><tbody>
+{CAPABILITY_TRUTH.map((row) => (
+<tr key={row.capability}><th scope="row" style={{fontWeight: 400, whiteSpace: "normal"}}>{row.capability}</th><td style={{whiteSpace: "normal"}}><span className={`chip ${row.tone}`} style={{whiteSpace: "normal"}}>{row.status}</span></td><td className="mu" style={{whiteSpace: "normal"}}>{row.detail}{row.capability === "Owner API reads" && (
+<span className="col" style={{marginTop: "6px", gap: "2px"}}>{OWNER_API_READERS.map((r) => <span key={r.route} className="xs"><Link href={r.route} className="mono">{r.route}</Link> · {r.call}</span>)}</span>
+)}</td></tr>
+))}
 </tbody></table></div>
+<p className="xs mu2" style={{marginTop: "8px"}}>Read from source on main, not from a running deployment. Sources are listed in <span className="mono">lib/m8/capability-truth.ts</span>.</p>
+</section>
+<section className="card wide" aria-labelledby="h-templates">
+<div className="ch"><h2 id="h-templates" className="h3s">Route templates and their design issues</h2><span className="mu sm">{DECEMBER_4_TEMPLATES.length} from the 4 December table · {ADDED_TEMPLATES.length} added since · {PENDING_TEMPLATES.length} in open PRs</span></div>
+<div className="tw" role="region" tabIndex={0} aria-labelledby="h-templates"><table className="tbl" data-testid="template-owners"><thead><tr><th scope="col">Design issue</th><th scope="col">4 December</th><th scope="col">Added since</th><th scope="col">Open PRs</th></tr></thead><tbody>
+{DESIGN_ISSUES.filter((issue) => [...DECEMBER_4_TEMPLATES, ...ADDED_TEMPLATES, ...PENDING_TEMPLATES].some((t) => t.designIssue === issue)).map((issue) => (
+<tr key={issue}><th scope="row" style={{fontWeight: 400}}><a href={`https://github.com/GenerativeFinance/gefi/issues/${issue}`}>#{issue}</a></th>
+<td>{DECEMBER_4_TEMPLATES.filter((t) => t.designIssue === issue).length}</td><td>{ADDED_TEMPLATES.filter((t) => t.designIssue === issue).length}</td><td>{PENDING_TEMPLATES.filter((t) => t.designIssue === issue).length}</td></tr>
+))}
+</tbody></table></div>
+<details style={{marginTop: "8px"}} data-testid="added-templates"><summary>Templates added since 4 December, with the rule that assigns each</summary>
+<ul className="col xs" style={{gap: "4px", marginTop: "6px", overflowWrap: "anywhere"}}>{ADDED_TEMPLATES.map((t) => (
+<li key={t.file}><span className="mono">{templateOf(t.file)}</span> → #{t.designIssue} · {t.basis === "pr-reference" ? `named by PR #${t.pr}` : `nearest table route ${t.parent}, PR #${t.pr}`}{t.sourceIssue ? ` · works on #${t.sourceIssue}` : ""}</li>
+))}</ul></details>
+<p className="xs mu2" style={{marginTop: "8px"}}>A unit test fails if a page file is unmapped, listed twice, or assigned against its stated rule. Mapping in <span className="mono">lib/m8/template-coverage.ts</span>.</p>
 </section>
 <section className="card nar" aria-labelledby="h-ent">
 <div className="ch"><h2 id="h-ent" className="h3s">Distinctions the UI enforces</h2></div>

@@ -149,6 +149,15 @@ export const CAPABILITIES: Capability[] = [
     environment: "local Next.js server",
     operatorAction: "Native browser zoom and screen-reader speech remain manual checks.",
   },
+  {
+    id: "audit-activity",
+    operation: "Read organization activity exactly as GET /v1/audit returns it for the caller, oldest first, up to 100 events",
+    route: "/admin/activity",
+    endpoint: "/api/control/v1/audit",
+    evidence: "scripts/audit-activity-browser-check.mjs",
+    environment: "local Next.js + owner API test worktree",
+    operatorAction: "Needs the subject-scoped feed from #1085 on main and a provisioned owner API with browser sign-in; until then the server can return events the caller cannot read.",
+  },
 ];
 
 export const OBSERVATIONS = observations as Observation[];
