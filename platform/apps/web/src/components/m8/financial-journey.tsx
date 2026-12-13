@@ -22,6 +22,7 @@ import {
   type RunSnapshot,
 } from "@/lib/m8/model-workspace";
 import { ReportDownload } from "./report-download";
+import { RemediationDraft } from "./remediation-draft";
 import {
   checkDecision,
   earlierDecisions,
@@ -29,6 +30,7 @@ import {
   type Finding,
 } from "@/lib/m8/review-packet";
 import { StatePanel } from "./state-panel";
+import { PACKET_STATUS_LABEL, packetContents, packetCounts } from "@/lib/m8/packet-contents";
 import { ComparisonOutcome } from "./comparison-outcome";
 import { ComparisonReportPreview } from "./comparison-report-preview";
 import { compatibilityChecks } from "@/lib/m8/report-comparison";
@@ -343,13 +345,17 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
           ))}
         </select>
       </label>
-      {stale && (
-        <StatePanel title="Draft differs from this run" tone="warning">
-          The selected result and its explanation/review packet retain their
-          original inputs. Calculate the draft to create a new snapshot; old
-          evidence is not rewritten.
-        </StatePanel>
-      )}
+      {/* Always mounted so an edit that makes the draft stale is announced, not only shown (WCAG 4.1.3). No role,
+          so pages keep a single status region. */}
+      <div aria-live="polite" aria-atomic="true" data-testid="draft-state">
+        {stale && (
+          <StatePanel title="Draft differs from this run" tone="warning">
+            The selected result and its explanation/review packet retain their
+            original inputs. Calculate the draft to create a new snapshot; old
+            evidence is not rewritten.
+          </StatePanel>
+        )}
+      </div>
       {view === "builder" && (
         <>
         {reviewDrafts[run.id]?.reason.trim() && (
@@ -485,7 +491,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             How is this calculated?
           </Link>
         </div>
-        <div className="kpi">
+        <div className="kpi" id="c01-reconciliation" tabIndex={-1}>
           <div className="kl">C-01 reconciliation</div>
           <div className="kv">{summary.reconciled ? "Pass" : "Fail"}</div>
           <div className="ks">
@@ -655,10 +661,10 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
       )}
       {(view === "reviews" || view === "reports" || view === "governance") && (
         <section className="card col">
-          <h2 className="b" id="snapshot-inputs">
+          <h2 className="b" id="snapshot-inputs" tabIndex={-1}>
             Exact input and review packet
           </h2>
-          <div className="tw">
+          <div className="tw" role="region" tabIndex={0} aria-labelledby="snapshot-inputs">
             <table className="tbl">
               <caption>
                 {run.id} · {run.assumptionVersion} · {run.modelId} v
@@ -673,7 +679,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               </thead>
               <tbody>
                 {run.assumptions.map((a) => (
-                  <tr key={a.id}>
+                  <tr key={a.id} id={`snapshot-${a.id}`} tabIndex={-1}>
                     <th scope="row">
                       <Link
                         href={`${href("builder")}#draft-${a.id}`}
@@ -693,7 +699,7 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
               </tbody>
             </table>
           </div>
-          <p className="sm mu">
+          <p className="sm mu" id="packet-scope" tabIndex={-1}>
             Review scope: local model v1.3 and this run snapshot only. Numerical
             reconciliation is separate from source diligence, uncertainty, data
             rights and financial suitability. No authenticated reviewer
@@ -701,8 +707,12 @@ function SelectedRunJourney({ view, runId = "RUN-2291", compareId, modelId = "MD
             is established.
           </p>
           {view === "reviews" && (
+            <PacketContents run={run} reconciled={summary.reconciled} guide={help} />
+          )}
+          {view === "reviews" && (
             <ReviewFindings
               findings={findings}
+              run={run}
               citationHref={(f) => `${href(f.citation.view)}#${f.citation.anchor}`}
             />
           )}
@@ -892,8 +902,10 @@ const SEVERITY_CHIP = { critical: "bad", major: "wa", note: "inf" } as const;
 function ReviewFindings({
   findings,
   citationHref,
+  run,
 }: {
   findings: readonly Finding[];
+  run: RunSnapshot;
   citationHref: (finding: Finding) => string;
 }) {
   return (
@@ -901,7 +913,7 @@ function ReviewFindings({
       <h3 className="b sm" id="findings" tabIndex={-1}>
         Findings · {findings.length}
       </h3>
-      <StatePanel title="AI review provider not connected" tone="warning">
+      <StatePanel title="AI review provider not connected" tone="warning" headingLevel={4}>
         No model provider is configured, so there are no AI suggestions in this
         packet and none can approve anything. Each finding below is a
         deterministic template over this run’s frozen values. Suggested roles
@@ -909,45 +921,100 @@ function ReviewFindings({
         does not resolve a finding or record an approval.
       </StatePanel>
       <ol className="col" data-testid="review-findings" style={{ listStyle: "none", padding: 0, gap: 12 }}>
-        {findings.map((finding) => (
-          <li
-            key={finding.id}
-            id={`finding-${finding.id}`}
-            tabIndex={-1}
-            className="card col"
-            aria-labelledby={`finding-${finding.id}-title`}
-          >
-            <h4 className="sm b" id={`finding-${finding.id}-title`}>
-              {finding.id} ·{" "}
-              <span className={`chip ${SEVERITY_CHIP[finding.severity]}`}>
-                {SEVERITY_LABEL[finding.severity]}
-              </span>{" "}
-              {finding.category}
-            </h4>
-            <p className="sm">{finding.statement}</p>
-            <dl className="kvs sm">
-              <dt>Status</dt>
-              <dd>{finding.status === "open"
-                ? "Open · needs human review"
-                : "No arithmetic action required · browser check only"}</dd>
-              <dt>Owner</dt>
-              <dd>Unassigned · suggested role: {finding.suggestedRole}</dd>
-              <dt>Financial implication</dt>
-              <dd>{finding.implication}</dd>
-              <dt>Cited source</dt>
-              <dd>
-                <Link href={citationHref(finding)}>{finding.citation.label}</Link>
-              </dd>
-              <dt>Statement from</dt>
-              <dd>{finding.origin}</dd>
-              <dt>Remediation</dt>
-              <dd>{finding.remediation}</dd>
-              <dt>Remaining uncertainty</dt>
-              <dd>{finding.uncertainty}</dd>
-            </dl>
+        {findings.map((finding) => {
+          const anchor = finding.citation.anchor;
+          const snapshotAnchor = anchor.startsWith("draft-") ? anchor.replace("draft-", "snapshot-") : null;
+          const binding = [run.id, run.modelId, run.modelVersion, run.assumptionVersion, finding.id, finding.citation.label,
+            finding.citation.view, anchor];
+
+          return (
+            <li
+              key={finding.id}
+              id={`finding-${finding.id}`}
+              tabIndex={-1}
+              className="card col"
+              aria-labelledby={`finding-${finding.id}-title`}
+            >
+              <h4 className="sm b" id={`finding-${finding.id}-title`}>
+                {finding.id} ·{" "}
+                <span className={`chip ${SEVERITY_CHIP[finding.severity]}`}>
+                  {SEVERITY_LABEL[finding.severity]}
+                </span>{" "}
+                {finding.category}
+              </h4>
+              <p className="sm">{finding.statement}</p>
+              <dl className="kvs sm">
+                <dt>Status</dt>
+                <dd>{finding.status === "open"
+                  ? "Open · needs human review"
+                  : "No arithmetic action required · browser check only"}</dd>
+                <dt>Owner</dt>
+                <dd>Unassigned · suggested role: {finding.suggestedRole}</dd>
+                <dt>Financial implication</dt>
+                <dd>{finding.implication}</dd>
+                <dt>Cited source</dt>
+                <dd>
+                  <Link href={citationHref(finding)}>{finding.citation.label}</Link>
+                </dd>
+                <dt>Statement from</dt>
+                <dd>{finding.origin}</dd>
+                <dt>Remediation</dt>
+                <dd>{finding.remediation}</dd>
+                <dt>Remaining uncertainty</dt>
+                <dd>{finding.uncertainty}</dd>
+              </dl>
+              {finding.status === "open" && (
+                <RemediationDraft key={JSON.stringify(binding)} binding={binding} proposal={finding.remediation}
+                  artifact={`${run.id} · ${run.modelId} v${run.modelVersion} · ${run.assumptionVersion}`}
+                  source={snapshotAnchor
+                    ? <FocusLink target={snapshotAnchor}>Frozen {finding.citation.label} assumption</FocusLink>
+                    : finding.citation.label} />
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+// #98 criterion 1: the seven packet items for the selected run, each marked and linked to where it is shown.
+function PacketContents({
+  run,
+  reconciled,
+  guide,
+}: {
+  run: RunSnapshot;
+  reconciled: boolean;
+  guide: (metric: "closing" | "reconciliation") => string;
+}) {
+  const items = packetContents(run, reconciled);
+  const counts = packetCounts(items);
+  return (
+    <section className="col" aria-labelledby="packet-contents" data-testid="packet-contents">
+      <h3 className="b sm" id="packet-contents">
+        Packet contents for {run.id} · {counts.present} present · {counts.missing} missing ·{" "}
+        {counts.not_established} not established
+      </h3>
+      <ul className="col sm" style={{ listStyle: "none", padding: 0, gap: 6 }}>
+        {items.map((item) => (
+          <li key={item.key} data-testid={`packet-item-${item.key}`}>
+            <b>{item.label}</b> ·{" "}
+            <span className={`chip ${item.status === "present" ? "ok" : item.status === "missing" ? "bad" : "wa"}`}>
+              {PACKET_STATUS_LABEL[item.status]}
+            </span>{" "}
+            {item.detail}{" "}
+            {item.shownAt && "anchor" in item.shownAt && (
+              <FocusLink target={item.shownAt.anchor}>
+                Show {item.label.toLowerCase()} on this page
+              </FocusLink>
+            )}
+            {item.shownAt && "guide" in item.shownAt && (
+              <Link href={guide(item.shownAt.guide)}>Open the {item.label.toLowerCase()} for {run.id}</Link>
+            )}
           </li>
         ))}
-      </ol>
+      </ul>
     </section>
   );
 }
