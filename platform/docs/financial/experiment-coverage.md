@@ -133,6 +133,8 @@ Start with GF-M38 (#113):
 
 The `financial` tier also discovers the registered research studies (`ci/registered-studies.mts`). These are the protocols in `evaluation/protocols/` and the attempts each one retains in `evaluation/results/<study>/`. A study's recorded outcome is shown in `registeredStudies` beside the model it measures. Studies of no catalogue model, for example ENG-28, are shown in `studiesOutsideCatalogue`. The run also writes `registered-studies.json`.
 
+An attempt is a file named `[development-|final-]attempt-<N>.json` directly inside the study's results folder. A study for which no such file was read is listed in `studiesWithoutAttempts` of `registered-studies.json` with one of two states. `no_results` means nothing in `evaluation/results/` is named for the study. `results_unread` means a folder or a single report named for the study is retained in a layout the reader does not read, such as `attempt-1/result.json`, `v1-attempt-1.json` or `<study>-v1.json`; its entries are listed in `unread`. Neither state fails the run, and neither is an outcome. The totals `noResults` and `resultsUnread` count them.
+
 A study's `outcome` is the status recorded by its latest final attempt. If the study has no staged attempts, it is the status recorded by its latest single attempt. Development attempts are listed but never stand in for the outcome.
 
 The outcome is shown beside the admitted experiment and never merged into it. For example, a model can show a `passed` deterministic experiment next to a study that recorded `failed`; `studyOutcomeDiffersFromExperiment` counts those models. Every study has `admission: "not_admitted"`. Admitting one as an `ExperimentResult` is the research route (`gfm-research-study.mts`), which needs a dataset snapshot and a research split.
@@ -161,6 +163,7 @@ The run fails when:
 
 - a protocol has no derivable experiment id, or two protocols claim one results folder;
 - a results folder holds attempts with no registered protocol;
+- two attempt files of one stage read as the same ordinal, for example `final-attempt-01.json` beside `final-attempt-1.json` (`study_attempt_ordinal_duplicate`), because the shown outcome would then depend on file order;
 - an attempt records another protocol digest or another experiment id than its protocol;
 - a #73 contract mapping (`<attempt>.contract.json`) names another protocol or report digest;
 - a contract mapping's `registeredStatus` differs from the status its attempt recorded;
