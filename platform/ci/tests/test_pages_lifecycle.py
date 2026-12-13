@@ -308,6 +308,8 @@ class PublisherTests(unittest.TestCase):
         step = text.split(f"- name: {names[at]}\n")[1].split("      - name: ")[0]
         self.assertIn("if: contains(fromJSON(steps.fresh.outputs.pulls), matrix.pr)\n", step)
         self.assertIn("continue-on-error: true\n", step)
+        # gh has no request timeout of its own: a hung call must end with this step, not with the job's 15 minutes.
+        self.assertRegex(step, r"\n        timeout-minutes: [1-5]\n")
         self.assertIn("PR: ${{ matrix.pr }}\n", step)
         self.assertIn("run: python3 platform/infra/pages/verify_preview.py settle\n", step)
         self.assertIn("      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}\n", text)
