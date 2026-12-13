@@ -471,7 +471,9 @@ def postgres_checks():
 
 
 def typescript():
-    checks = []
+    # The web package's tests run first: they need only the frozen install, take seconds, and hold the capability-register
+    # assertion that was the first failure of most failed TypeScript jobs. Every later check still runs and is counted.
+    checks = [web_check()]
     # Do not invoke workspace placeholder test scripts. Each suite must collect.
     for package in ("schemas", "db", "api", "calc", "ai-tools"):
         with tempfile.TemporaryDirectory(prefix="gefi-vitest-") as directory:
@@ -489,7 +491,6 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    checks.append(web_check())
     checks.extend(postgres_checks())
     replay_suite = "financial-replay-consumer.test.mts"
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
