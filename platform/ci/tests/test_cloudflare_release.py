@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 from pathlib import Path
+import re
 import tempfile
 import unittest
 
@@ -141,6 +142,185 @@ class IdentityAndMissingBundleTests(unittest.TestCase):
             self.assertEqual(refused.exception.code, "bundle_missing")
 
 
+# Shapes captured from the GitHub API on 2026-12-09: main 85b522ae compared with main is `identical`; #1054's head
+# 6e31f092 is `ahead`; run 48407564674 lists its `Typecheck + test` job with the run's head SHA.
+MAIN_SHA = "85b522ae64ece6ca50b7da1ff59a9305864c348d"
+RUN_ID = "48407564674"
+
+
+def compare(status="identical", base=MAIN_SHA):
+    return {"status": status, "ahead_by": int(status in ("ahead", "diverged")), "behind_by": int(status in ("behind", "diverged")),
+            "merge_base_commit": {"sha": base}}
+
+
+def required_api(*runs):
+    runs = runs or ({"name": release.REQUIRED, "head_sha": MAIN_SHA, "status": "completed", "conclusion": "success",
+                     "app": {"slug": "github-actions"}, "id": 148660071535},)
+    return {"total_count": len(runs), "check_runs": list(runs)}
+
+
+def jobs_api(*jobs):
+    jobs = jobs or ({"name": release.VERIFY, "head_sha": MAIN_SHA, "status": "completed", "conclusion": "success",
+                     "run_id": int(RUN_ID), "id": 148673914390},
+                    {"name": "Deploy ${{ (github.event.inputs.env || 'staging') }}", "head_sha": MAIN_SHA, "status": "queued",
+                     "conclusion": None, "run_id": int(RUN_ID), "id": 148675141552})
+    return {"total_count": len(jobs), "jobs": list(jobs)}
+
+
+def artifact_tree(root, environment="staging", sha=MAIN_SHA, run_id=RUN_ID):
+    """The layout release-bundles.sh uploads: <env>/{release-manifest.json,bundles/<c>/,configs/<c>/wrangler.jsonc}."""
+    base = Path(root) / environment
+    components = []
+    for name in release.COMPONENTS[environment]:
+        bundle, config = base / "bundles" / name, base / "configs" / name / "wrangler.jsonc"
+        bundle.mkdir(parents=True)
+        config.parent.mkdir(parents=True)
+        (bundle / "index.js").write_text(f"export default {{ name: {name!r} }};\n")
+        (bundle / "README.md").write_text(f'built output assets for the worker "gefi-{name}-{environment}"')
+        config.write_text(json.dumps({"name": f"gefi-{name}"}))
+        components.append({"component": name, "worker": f"gefi-{name}-{environment}", "bundle": str(bundle), "config": str(config)})
+    migrations = Path(root) / "migrations"
+    migrations.mkdir(exist_ok=True)
+    (migrations / "0001_init.sql").write_text("create table t (id text);\n")
+    manifest = release.build_manifest(source_sha=sha, run_id=run_id, run_attempt=1, environment=environment, wrangler="4.169.1",
+                                      components=components, databases={"gefi-compliance/DB": str(migrations)})
+    (base / "release-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    return manifest
+
+
+class CandidateCheckTests(unittest.TestCase):
+    """Row 7: main ancestry, exact-head Required/verify evidence and the downloaded bytes, before `candidate`."""
+
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.root = Path(self.directory.name) / "download"
+        self.manifest = artifact_tree(self.root)
+
+    def check(self, **change):
+        values = dict(ref=release.MAIN, sha=MAIN_SHA, environment="staging", run_id=RUN_ID, compare=compare(),
+                      required_api=required_api(), jobs_api=jobs_api(), artifact_root=self.root)
+        values.update(change)
+        return release.candidate_check(**values)
+
+    def refused(self, code, **change):
+        with self.assertRaises(release.Refused) as refused:
+            self.check(**change)
+        self.assertEqual(code, refused.exception.code, refused.exception.detail)
+        return refused.exception
+
+    def test_main_head_with_exact_evidence_and_intact_bytes_is_accepted(self):
+        decision = self.check()
+        self.assertEqual(("accepted", self.manifest["manifest_digest"]), (decision["status"], decision["manifest_digest"]))
+
+    def test_main_ancestry_comes_from_compare(self):
+        self.assertTrue(release.on_main_from_compare(compare("identical"), MAIN_SHA))
+        self.assertTrue(release.on_main_from_compare(compare("behind"), MAIN_SHA))
+        for value in (compare("ahead"), compare("diverged"), compare("behind", OTHER), {}, None, {"status": "identical"}):
+            with self.subTest(compare=value):
+                self.assertFalse(release.on_main_from_compare(value, MAIN_SHA))
+        self.assertFalse(release.on_main_from_compare(compare(), "85b522ae"))
+        for status in ("ahead", "diverged"):
+            self.refused("candidate_not_on_main", compare=compare(status))
+        self.refused("candidate_not_on_main", compare={})
+
+    def test_required_must_be_one_completed_success_on_the_exact_head(self):
+        good = required_api()["check_runs"][0]
+        for runs in ((), ({**good, "head_sha": OTHER},), ({**good, "conclusion": "failure"},), ({**good, "status": "in_progress", "conclusion": None},),
+                     ({**good, "app": {"slug": "some-other-app"}},), (good, {**good, "id": 2})):
+            with self.subTest(runs=runs):
+                self.refused("candidate_required_not_success", required_api={"check_runs": list(runs)})
+
+    def test_verify_evidence_is_this_runs_job_on_the_exact_head(self):
+        good = jobs_api()["jobs"][0]
+        for jobs in ((), ({**good, "head_sha": OTHER},), ({**good, "conclusion": "failure"},), ({**good, "run_id": 1},),
+                     ({**good, "name": "Typecheck"},)):
+            with self.subTest(jobs=jobs):
+                self.refused("candidate_verify_not_success", jobs_api={"jobs": list(jobs)})
+        evidence = release.evidence(required_api(), jobs_api(), RUN_ID)
+        self.assertEqual([release.REQUIRED, release.VERIFY], [item["name"] for item in evidence])
+
+    def test_ref_and_evidence_are_refused_before_the_bytes_are_trusted(self):
+        missing = Path(self.directory.name) / "nothing"
+        self.refused("candidate_ref_not_main", ref="refs/pull/1054/merge", artifact_root=missing)
+        self.refused("candidate_required_not_success", required_api={"check_runs": []}, artifact_root=missing)
+
+    def test_missing_downloaded_artifact_parts_are_refused(self):
+        self.refused("artifact_missing", artifact_root=Path(self.directory.name) / "nothing")
+        (self.root / "staging" / "configs" / "api" / "wrangler.jsonc").unlink()
+        self.refused("artifact_missing")
+
+    def test_missing_bundle_is_refused(self):
+        bundle = self.root / "staging" / "bundles" / "compliance"
+        for child in bundle.iterdir():
+            child.unlink()
+        bundle.rmdir()
+        self.refused("bundle_missing")
+
+    def test_mismatched_downloaded_bytes_are_refused(self):
+        for damage, code in ((lambda: (self.root / "staging/bundles/auth/index.js").write_text("tampered"), "manifest_digest_mismatch"),
+                             (lambda: (self.root / "staging/bundles/api/extra.js").write_text("x"), "manifest_digest_mismatch"),
+                             (lambda: (self.root / "staging/configs/auth/wrangler.jsonc").write_text("{}"), "manifest_digest_mismatch")):
+            with self.subTest(code=code):
+                fresh = Path(tempfile.mkdtemp(dir=self.directory.name)) / "download"
+                artifact_tree(fresh)
+                self.root = fresh
+                damage()
+                self.refused(code)
+
+    def test_manifest_from_another_run_or_commit_or_environment_is_refused(self):
+        other = Path(self.directory.name) / "other-run"
+        artifact_tree(other, run_id="1")
+        self.refused("manifest_identity_mismatch", artifact_root=other)
+        other_sha = Path(self.directory.name) / "other-sha"
+        artifact_tree(other_sha, sha=OTHER)
+        self.refused("manifest_identity_mismatch", artifact_root=other_sha)
+        swapped = Path(self.directory.name) / "swapped"
+        artifact_tree(swapped, "prod")
+        (swapped / "staging").mkdir()
+        (swapped / "staging" / "release-manifest.json").write_text((swapped / "prod" / "release-manifest.json").read_text())
+        self.refused("manifest_invalid", artifact_root=swapped)
+        (self.root / "staging" / "release-manifest.json").write_text("{not json")
+        self.refused("manifest_invalid")
+
+    def test_prod_needs_a_staged_manifest_after_its_own_bytes_verify(self):
+        prod = Path(self.directory.name) / "prod-download"
+        manifest = artifact_tree(prod, "prod")
+        self.refused("manifest_not_staged", environment="prod", artifact_root=prod)
+        staged = [{"environment": "staging", "manifest_digest": manifest["manifest_digest"], "outcome": "success"}]
+        self.assertEqual("accepted", self.check(environment="prod", artifact_root=prod, staged=staged)["status"])
+
+    def test_cli_records_accepted_and_refused_decisions(self):
+        evidence = Path(self.directory.name) / "evidence"
+        evidence.mkdir()
+        for name, value in (("compare", compare()), ("required", required_api()), ("jobs", jobs_api())):
+            (evidence / f"{name}.json").write_text(json.dumps(value))
+        (evidence / "empty.json").write_text("")
+
+        def run(**change):
+            argv = {"--ref": release.MAIN, "--sha": MAIN_SHA, "--environment": "staging", "--run-id": RUN_ID,
+                    "--compare": str(evidence / "compare.json"), "--required": str(evidence / "required.json"),
+                    "--jobs": str(evidence / "jobs.json"), "--artifact": str(self.root), "--output": str(evidence / "decision.json")}
+            argv.update(change)
+            output = io.StringIO()
+            with contextlib.redirect_stdout(output):
+                code = release.main(["candidate-check", *sum(([key, value] for key, value in argv.items()), [])])
+            return code, json.loads((evidence / "decision.json").read_text())
+
+        code, decision = run()
+        self.assertEqual((0, "accepted", "verified"), (code, decision["status"], decision["artifact"]["status"]))
+        self.assertEqual(self.manifest["manifest_digest"], decision["artifact"]["manifest_digest"])
+        # A PR run: refused on the ref, and its downloaded bytes are still checked and recorded.
+        code, decision = run(**{"--ref": "refs/pull/1054/merge"})
+        self.assertEqual((1, "candidate_ref_not_main", "verified"), (code, decision["code"], decision["artifact"]["status"]))
+        code, decision = run(**{"--compare": str(evidence / "empty.json")})
+        self.assertEqual((1, "candidate_not_on_main"), (code, decision["code"]))
+        code, decision = run(**{"--required": str(evidence / "missing.json")})
+        self.assertEqual((1, "candidate_required_not_success"), (code, decision["code"]))
+        code, decision = run(**{"--artifact": str(evidence / "no-download")})
+        self.assertEqual((1, "artifact_missing", "artifact_missing"), (code, decision["code"], decision["artifact"]["code"]))
+
+
 ROOT = Path(__file__).resolve().parents[3]
 WORKFLOW = ROOT / ".github" / "workflows" / "deploy-cloudflare.yml"
 SCRIPT = ROOT / "infrastructure" / "cloudflare" / "scripts" / "release-bundles.sh"
@@ -194,10 +374,29 @@ class WorkflowWiringTests(unittest.TestCase):
             self.assertNotIn(word, self.verify)
         for word in ("release-bundles", "cloudflare_release", "download-artifact", "upload-artifact"):
             self.assertNotIn(word, self.deploy)
-        self.assertEqual(1, self.text.count("permissions:"))
+        # Workflow default stays read-only; only the candidate job adds read scopes.
+        self.assertEqual(2, self.text.count("permissions:"))
         self.assertIn("permissions:\n  contents: read\n", self.text)
         self.assertIn("if: github.event_name == 'workflow_dispatch'", self.deploy)
         self.assertIn("name: cloudflare-${{ github.event.inputs.env || 'staging' }}", self.deploy)
+
+    def test_candidate_is_read_only_and_reuses_the_verified_bytes(self):
+        candidate = job_block(self.text, "candidate")
+        self.assertIn("needs: verify", candidate)
+        self.assertIn("permissions:\n      contents: read\n      checks: read\n      actions: read\n", candidate)
+        for word in ("environment:", "secrets.", "write", "id-token", "wrangler", "release-bundles.sh build", "CLOUDFLARE_"):
+            self.assertNotIn(word, candidate)
+        upload = self.verify.split("actions/upload-artifact@", 1)[1]
+        artifact = re.search(r"name: (cloudflare-bundles-attempt-\S+)", upload).group(1)
+        self.assertIn(f"name: {artifact}", candidate.split("actions/download-artifact@", 1)[1])
+        self.assertIn("candidate-check", candidate)
+        self.assertIn("if: always()", candidate.split("actions/upload-artifact@", 1)[0].rsplit("- name:", 1)[1])
+        self.assertIn('if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]', candidate)
+
+    def test_deploy_only_gains_the_candidate_need(self):
+        self.assertIn("needs: [verify, candidate]", self.deploy)
+        self.assertIn("if: github.event_name == 'workflow_dispatch'", self.deploy)
+        self.assertNotIn("candidate-check", self.deploy)
 
     def test_helper_changes_rerun_verify(self):
         self.assertEqual(2, self.text.count('- "platform/ci/cloudflare_release.py"'))
@@ -315,6 +514,181 @@ class CommandLineTests(unittest.TestCase):
             self.assertEqual((code, json.loads(out)["code"]), (1, "candidate_ref_not_main"))
             gate.write_text("{not json")
             self.assertEqual(self.run_cli("candidate", "--input", str(gate))[0], 2)
+
+
+PRIOR_SHA, PRIOR_DIGEST = "a" * 40, "b" * 64
+
+
+def health_of(manifest, names=None, sha=None, digest=None):
+    return {name: {"ok": True, "release": {"source_sha": sha or manifest["source_sha"], "manifest_digest": digest or manifest["manifest_digest"]}}
+            for name in (names or release.COMPONENTS[manifest["environment"]])}
+
+
+class DeploymentRecordTests(unittest.TestCase):
+    """Row 8 offline: a deploy's recorded outcome, from exact downloaded bytes and a readback, feeds prod's gate."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = directory.name
+        self.manifest = artifact_tree(self.root)
+        self.verified = release.verify_downloaded(self.root, "staging", source_sha=MAIN_SHA, run_id=RUN_ID)
+
+    def test_verified_bytes_and_full_readback_record_success(self):
+        record = release.deployment_record(self.manifest, health_of(self.manifest), verified_digest=self.verified, run_id=RUN_ID)
+        self.assertEqual(record["outcome"], "success")
+        self.assertEqual((record["environment"], record["source_sha"], record["manifest_digest"], record["run_id"]),
+                         ("staging", MAIN_SHA, self.manifest["manifest_digest"], RUN_ID))
+        self.assertEqual(record["readback"], [f"readback gefi-{n}-staging version={MAIN_SHA} match" for n in release.COMPONENTS["staging"]])
+        self.assertNotIn("code", record)
+
+    def test_tampered_downloaded_bytes_cannot_be_recorded_as_success(self):
+        (Path(self.root) / "staging" / "bundles" / "api" / "index.js").write_text("export default {};\n")
+        with self.assertRaises(release.Refused) as refused:
+            release.verify_downloaded(self.root, "staging", source_sha=MAIN_SHA, run_id=RUN_ID)
+        self.assertEqual(refused.exception.code, "manifest_digest_mismatch")
+        for verified in (None, "0" * 64):
+            record = release.deployment_record(self.manifest, health_of(self.manifest), verified_digest=verified, run_id=RUN_ID)
+            self.assertEqual((record["outcome"], record["code"], record["readback"]), ("failure", "record_unverified_bytes", []))
+
+    def test_stale_missing_or_unusable_readback_is_kept_as_a_failure(self):
+        cases = ((health_of(self.manifest, sha=OTHER), "version_mismatch"), ({**health_of(self.manifest), "auth": None}, "readback_missing"),
+                 ({**health_of(self.manifest), "api": {"ok": True}}, "version_mismatch"), ([], "readback_missing"))
+        for health, code in cases:
+            with self.subTest(code=code):
+                record = release.deployment_record(self.manifest, health, verified_digest=self.verified, run_id=RUN_ID)
+                self.assertEqual((record["outcome"], record["code"]), ("failure", code))
+                self.assertEqual(record["manifest_digest"], self.manifest["manifest_digest"])
+
+    def test_only_a_successful_staging_record_of_the_same_digest_admits_prod(self):
+        success = release.deployment_record(self.manifest, health_of(self.manifest), verified_digest=self.verified, run_id=RUN_ID)
+        failure = release.deployment_record(self.manifest, health_of(self.manifest, sha=OTHER), verified_digest=self.verified, run_id=RUN_ID)
+        gate = dict(ref=release.MAIN, sha=MAIN_SHA, on_main=True, check_runs=runs(sha=MAIN_SHA), environment="prod")
+        self.assertEqual(release.candidate(**gate, manifest_digest=success["manifest_digest"], staged=[success])["status"], "accepted")
+        for staged in ([failure], [dict(success, environment="prod")], []):
+            with self.assertRaises(release.Refused) as refused:
+                release.candidate(**gate, manifest_digest=success["manifest_digest"], staged=staged)
+            self.assertEqual(refused.exception.code, "manifest_not_staged")
+
+    def test_prod_manifest_of_the_same_commit_is_not_staged_by_the_staging_record(self):
+        # Owner design decision (#93 row 10): staging and prod list different components, so their manifest
+        # digests differ and a staging record can never match prod's own manifest as built today.
+        success = release.deployment_record(self.manifest, health_of(self.manifest), verified_digest=self.verified, run_id=RUN_ID)
+        with tempfile.TemporaryDirectory() as other:
+            prod = artifact_tree(other, environment="prod")
+        self.assertNotEqual(prod["manifest_digest"], success["manifest_digest"])
+        with self.assertRaises(release.Refused) as refused:
+            release.candidate(ref=release.MAIN, sha=MAIN_SHA, on_main=True, check_runs=runs(sha=MAIN_SHA), environment="prod",
+                              manifest_digest=prod["manifest_digest"], staged=[success])
+        self.assertEqual(refused.exception.code, "manifest_not_staged")
+
+
+class DrillTests(unittest.TestCase):
+    """Row 9 offline: prior readback, partial deploy, restore and prior readback decide `rolled_back`."""
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.manifest = artifact_tree(directory.name)
+        self.prior = release.prior_versions("staging", health_of(self.manifest, sha=PRIOR_SHA, digest=PRIOR_DIGEST))
+        self.restored = health_of(self.manifest, sha=PRIOR_SHA, digest=PRIOR_DIGEST)
+        self.monitoring = {"approved": True, "reference": "synthetic-approval-1"}
+
+    def decide(self, **change):
+        values = dict(prior=self.prior, deployed=["auth", "compliance"], restored=self.restored, monitoring=self.monitoring)
+        values.update(change)
+        return release.drill_decision(self.manifest, **values)
+
+    def refused(self, code, manifest=None, **change):
+        with self.assertRaises(release.Refused) as refused:
+            if manifest is None:
+                self.decide(**change)
+            else:
+                release.drill_decision(manifest, **dict(dict(prior=self.prior, deployed=["auth"], restored=self.restored,
+                                                             monitoring=self.monitoring), **change))
+        self.assertEqual(refused.exception.code, code)
+
+    def test_prior_versions_are_read_back_before_the_deploy(self):
+        self.assertEqual(self.prior, {n: {"source_sha": PRIOR_SHA, "manifest_digest": PRIOR_DIGEST} for n in release.COMPONENTS["staging"]})
+        good = health_of(self.manifest, sha=PRIOR_SHA, digest=PRIOR_DIGEST)
+        for health in ({**good, "auth": None}, {**good, "api": {"ok": True}}, {**good, "compliance": {"ok": False, "release": good["compliance"]["release"]}},
+                       {**good, "api": {"ok": True, "release": {"source_sha": "short", "manifest_digest": PRIOR_DIGEST}}}, [], {}):
+            with self.subTest(health=health):
+                with self.assertRaises(release.Refused) as refused:
+                    release.prior_versions("staging", health)
+                self.assertEqual(refused.exception.code, "prior_version_unknown")
+        with self.assertRaises(release.Refused) as refused:  # prod reads back all five, including eu and us
+            release.prior_versions("prod", good)
+        self.assertEqual(refused.exception.code, "prior_version_unknown")
+
+    def test_partial_deploy_restored_everywhere_is_rolled_back_and_stays_failed(self):
+        decision = self.decide()
+        self.assertEqual((decision["status"], decision["outcome"], decision["stopped_before"]), ("failed", "rolled_back", "api"))
+        self.assertEqual(decision["deployed"], ["auth", "compliance"])
+        self.assertEqual(decision["readback"], [f"readback gefi-{n}-staging version={PRIOR_SHA} prior match" for n in release.COMPONENTS["staging"]])
+        self.assertEqual(decision["d1"], {"policy": "forward_only", "migrations": self.manifest["d1_migrations"]})
+        self.assertEqual((decision["monitoring"], decision["manifest_digest"]), ("synthetic-approval-1", self.manifest["manifest_digest"]))
+        self.assertEqual(self.decide(deployed=["auth"])["stopped_before"], "compliance")
+
+    def test_absent_monitoring_approval_is_a_clean_refusal(self):
+        for monitoring in (None, {}, {"approved": False, "reference": "x"}, {"approved": "true", "reference": "x"},
+                           {"approved": True}, {"approved": True, "reference": "  "}):
+            with self.subTest(monitoring=monitoring):
+                self.refused("drill_monitoring_absent", monitoring=monitoring)
+
+    def test_drill_runs_in_staging_only(self):
+        with tempfile.TemporaryDirectory() as other:
+            prod = artifact_tree(other, environment="prod")
+        self.refused("drill_environment_not_staging", manifest=prod)
+        self.refused("drill_environment_not_staging", manifest=prod, monitoring=None)  # environment is checked first
+
+    def test_missing_or_candidate_prior_versions_are_refused(self):
+        self.refused("prior_version_unknown", prior={})
+        self.refused("prior_version_unknown", prior=None)
+        self.refused("prior_version_unknown", prior={**self.prior, "api": {"source_sha": PRIOR_SHA}})
+        self.refused("drill_prior_is_candidate", prior={**self.prior, "auth": {"source_sha": MAIN_SHA, "manifest_digest": self.manifest["manifest_digest"]}})
+
+    def test_the_deploy_must_stop_before_the_edge_in_deploy_order(self):
+        for deployed in ([], ["compliance"], ["auth", "api"], ["auth", "compliance", "api"], ["auth", "auth"]):
+            with self.subTest(deployed=deployed):
+                self.refused("drill_order_invalid", deployed=deployed)
+
+    def test_any_component_not_on_its_prior_version_is_restore_incomplete(self):
+        candidate = health_of(self.manifest)
+        for name in release.COMPONENTS["staging"]:  # deployed ones and the untouched edge alike
+            for body in (candidate[name], None, {"ok": False, "release": self.restored[name]["release"]}, {"ok": True}):
+                with self.subTest(name=name, body=body):
+                    self.refused("restore_incomplete", restored={**self.restored, name: body})
+        self.refused("restore_incomplete", restored=[])
+
+    def test_cli_records_prior_outcome_and_drill_decisions(self):
+        run = CommandLineTests.run_cli
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            (base / "m.json").write_text(json.dumps(self.manifest))
+            (base / "prior-health.json").write_text(json.dumps(self.restored))
+            code, out = run(self, "prior", "--environment", "staging", "--health", str(base / "prior-health.json"))
+            self.assertEqual((code, json.loads(out)), (0, self.prior))
+            (base / "prior.json").write_text(out)
+            (base / "restored.json").write_text(json.dumps(self.restored))
+            (base / "monitoring.json").write_text(json.dumps(self.monitoring))
+            drill = ["drill", "--manifest", str(base / "m.json"), "--prior", str(base / "prior.json"), "--deployed", '["auth", "compliance"]',
+                     "--restored", str(base / "restored.json"), "--output", str(base / "drill.json")]
+            code, out = run(self, *drill, "--monitoring", str(base / "monitoring.json"))
+            self.assertEqual((code, json.loads((base / "drill.json").read_text())["outcome"]), (0, "rolled_back"))
+            code, out = run(self, *drill)  # no monitoring approval: the refusal is still written
+            self.assertEqual((code, json.loads((base / "drill.json").read_text())["code"]), (1, "drill_monitoring_absent"))
+            code, out = run(self, *drill, "--monitoring", str(base / "absent.json"))
+            self.assertEqual((code, json.loads((base / "drill.json").read_text())["code"]), (1, "drill_monitoring_absent"))
+            bad = list(drill); bad[bad.index("--deployed") + 1] = "auth,compliance"
+            self.assertEqual(run(self, *bad, "--monitoring", str(base / "monitoring.json"))[0], 2)
+            (base / "health.json").write_text(json.dumps(health_of(self.manifest)))
+            record = ["record", "--manifest", str(base / "m.json"), "--health", str(base / "health.json"), "--run-id", RUN_ID,
+                      "--output", str(base / "record.json")]
+            code, out = run(self, *record, "--verified-digest", self.manifest["manifest_digest"])
+            self.assertEqual((code, json.loads((base / "record.json").read_text())["outcome"]), (0, "success"))
+            code, out = run(self, *record, "--verified-digest", "0" * 64)
+            self.assertEqual((code, json.loads((base / "record.json").read_text())["code"]), (1, "record_unverified_bytes"))
 
 
 if __name__ == "__main__":

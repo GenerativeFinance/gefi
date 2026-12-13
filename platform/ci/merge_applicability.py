@@ -1,4 +1,4 @@
-"""Offline applicability matrix for #966 scopes 2-5 (prototype: nothing imports it and no workflow runs it).
+"""Applicability matrix for #966 scopes 2-5; `lane_gate.py` (the `changes` job and Required) uses `proposed`.
 
 Scope 2 adds a `changes` job whose per-lane output says whether each new `Platform / ...` lane applies; scope 3 runs
 the lanes as called workflows, where GitHub's own `paths` filters no longer apply (a called workflow inherits the
@@ -39,6 +39,9 @@ LANES = {
                             ("legacy/package*.json", "legacy/compat/**", "legacy/.npmrc")),
     "service-contracts": ("service-contracts.yml", "contracts", "informational", None),
 }
+# Callable leaf workflows a lane's caller runs besides the lane's own workflow (#966 scope 3, #1155): editing one
+# changes what the lane executes, so it applies the lane. A listed file that does not exist yet matches nothing.
+LEAVES = {"cloudflare-verify": (".github/workflows/cloudflare-verify.yml",)}
 
 
 def _regex(pattern):
@@ -103,7 +106,8 @@ def proposed(paths, lanes=None, contract=None):
     for lane in lanes:
         workflow, patterns = lanes[lane][0], lane_patterns(lane, contract, lanes)
         own = f".github/workflows/{workflow}"
-        hits = [path for path in paths if path in ALL_LANES or path == own or matches(path, patterns)]
+        leaves = LEAVES.get(lane, ())
+        hits = [path for path in paths if path in ALL_LANES or path == own or path in leaves or matches(path, patterns)]
         reason = f"applies: {len(hits)} of {len(paths)} changed paths" if hits else "not applicable (0 matched paths)"
         result[lane] = {"applies": bool(hits), "matched": hits, "reason": reason}
     return result

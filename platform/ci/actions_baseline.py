@@ -4,10 +4,20 @@ GET only. For each workflow and event it takes the latest completed runs (`--run
 latest-attempt jobs, and reports, in minutes:
 
 - wall: run `updated_at - created_at`, p50/p95;
-- job-min: sum over jobs that ran (not skipped, with start and end) of `completed_at - started_at`;
+- job-min: sum over jobs that got a runner (not skipped, with start and end) of `completed_at - started_at`;
 - cancelled: runs that concluded `cancelled`, and the job-min they used;
-- queue: job `started_at - run created_at`, excluding `Platform / Required`, p50/p95;
-- to-Required (canonical workflow only): run `created_at` to `Platform / Required` `completed_at`, p50/p95.
+- queue: job `started_at - run created_at` for jobs that got a runner, excluding `Platform / Required`, p50/p95;
+- unallocated: jobs cancelled before a runner was allocated (`runner_id` 0 or null, no runner name, no steps), and
+  their wall time, which is reported apart and is not runner time. Saves made before the runner fields were kept
+  (before #968's allocation correction) report `allocation_unknown_jobs` and keep the old counting.
+- to-Required (canonical workflow only): run `created_at` to `Platform / Required` `completed_at`, p50/p95, over every
+  Required completion; also split into success in a run that was not cancelled (`required_success_*`, the rendered
+  column), failure in such a run (`required_failure_n`, a failed assertion), and Required in a cancelled run
+  (`required_in_cancelled_runs`, which reports failure because of the cancellation, not an assertion).
+
+Jobs are read with `filter=latest`, so a re-run run's job-min, queue and to-Required figures cover only its
+latest attempt; earlier attempts' runner time is not counted. `rerun_runs` counts such runs (`run_attempt` > 1) and
+the table says so under the row; `attempt_unknown_runs` counts runs saved without `run_attempt`.
 
 Percentiles are nearest-rank. Billing (`/timing`) is not used: it reports 0 ms for these runs.
 
@@ -60,13 +70,29 @@ def nearest_rank(values, percent):
     return ordered[max(1, math.ceil(percent / 100 * len(ordered))) - 1]
 
 
+def allocated(job):
+    """Whether a job got a runner: True, False, or None when the record predates the runner fields (#968).
+
+    A job cancelled before allocation has `runner_id` 0 or null, no `runner_name` and no steps; its `started_at` is its
+    creation time, so `completed_at - started_at` is time spent waiting to be cancelled, not runner time."""
+    if not any(key in job for key in ("runner_id", "runner_name", "steps")):
+        return None
+    return bool(job.get("runner_id") or job.get("runner_name") or job.get("steps"))
+
+
+def _timed(job):
+    value = minutes(job.get("started_at"), job.get("completed_at"))
+    return value if value is not None and value >= 0 else None
+
+
 def job_minutes(jobs):
+    """Runner minutes: non-skipped jobs with both times that got a runner (or whose allocation is not recorded)."""
     total = 0.0
     for job in jobs:
-        if job.get("conclusion") == "skipped":
+        if job.get("conclusion") == "skipped" or allocated(job) is False:
             continue
-        value = minutes(job.get("started_at"), job.get("completed_at"))
-        if value is not None and value >= 0:
+        value = _timed(job)
+        if value is not None:
             total += value
     return total
 
@@ -74,6 +100,10 @@ def job_minutes(jobs):
 def summarize(runs):
     """One row of the baseline table from runs that each carry their `jobs`."""
     wall, queue, required, active, cancelled_minutes, cancelled = [], [], [], 0.0, 0.0, 0
+    required_success, required_failure_concluded, required_in_cancelled = [], 0, 0
+    unallocated, unallocated_wall, unknown, blank = 0, 0.0, 0, 0
+    reruns = sum(1 for run in runs if (run.get("run_attempt") or 1) > 1)
+    attempt_unknown = sum(1 for run in runs if "run_attempt" not in run)
     first = min((run["created_at"] for run in runs), default=None)
     for run in runs:
         wall.append(minutes(run["created_at"], run["updated_at"]))
@@ -83,18 +113,41 @@ def summarize(runs):
             cancelled += 1
             cancelled_minutes += used
         for job in run["jobs"]:
-            if job.get("conclusion") == "skipped" or not job.get("started_at"):
+            if job.get("conclusion") == "skipped":
+                continue
+            state = allocated(job)
+            if state is None:
+                unknown += 1
+            if _timed(job) is None:
+                blank += 1  # a missing or reversed start/finish: no minutes, no queue sample
+            if state is False:
+                unallocated += 1
+                unallocated_wall += _timed(job) or 0.0
+                continue
+            if not job.get("started_at"):
                 continue
             if job.get("name") == REQUIRED:
                 if job.get("completed_at"):
                     required.append(minutes(run["created_at"], job["completed_at"]))
+                    if run.get("conclusion") == "cancelled":
+                        required_in_cancelled += 1  # Required reports failure because its run was cancelled, not an assertion
+                    elif job.get("conclusion") == "success":
+                        required_success.append(minutes(run["created_at"], job["completed_at"]))
+                    else:
+                        required_failure_concluded += 1
                 continue
             queue.append(minutes(run["created_at"], job["started_at"]))
     r2 = lambda value: None if value is None else round(value, 2)
     return {"runs": len(runs), "from": first, "wall_p50": r2(nearest_rank(wall, 50)), "wall_p95": r2(nearest_rank(wall, 95)),
             "job_min": round(active, 1), "cancelled_runs": cancelled, "cancelled_job_min": round(cancelled_minutes, 1),
-            "queue_p50": r2(nearest_rank(queue, 50)), "queue_p95": r2(nearest_rank(queue, 95)),
-            "required_p50": r2(nearest_rank(required, 50)), "required_p95": r2(nearest_rank(required, 95)), "required_n": len(required)}
+            "queue_p50": r2(nearest_rank(queue, 50)), "queue_p95": r2(nearest_rank(queue, 95)), "queue_n": len(queue),
+            "required_p50": r2(nearest_rank(required, 50)), "required_p95": r2(nearest_rank(required, 95)), "required_n": len(required),
+            "required_success_p50": r2(nearest_rank(required_success, 50)), "required_success_p95": r2(nearest_rank(required_success, 95)),
+            "required_success_n": len(required_success), "required_failure_n": required_failure_concluded,
+            "required_in_cancelled_runs": required_in_cancelled,
+            "unallocated_jobs": unallocated, "unallocated_wall_min": round(unallocated_wall, 1),
+            "allocation_unknown_jobs": unknown, "blank_time_jobs": blank,
+            "rerun_runs": reruns, "attempt_unknown_runs": attempt_unknown}
 
 
 def baseline(data):
@@ -174,20 +227,30 @@ def fetch(repo, count, token, get=_get):
                         break
                     page += 1
                 kept.append({key: run.get(key) for key in ("id", "event", "head_sha", "created_at", "updated_at", "conclusion", "run_attempt")}
-                            | {"jobs": [{key: job.get(key) for key in ("id", "name", "conclusion", "started_at", "completed_at")} for job in jobs]})
+                            | {"jobs": [{key: job.get(key) for key in ("id", "name", "conclusion", "created_at", "started_at", "completed_at",
+                                                                       "runner_id", "runner_name")}
+                                      | {"steps": len(job.get("steps") or [])} for job in jobs]})
             data["workflows"][workflow][event] = kept
     return data
 
 
 def render(table):
-    out = ["| Workflow | Event | Runs | Wall p50/p95 | Job-min | Cancelled runs (job-min) | Queue p50/p95 | Run → Required p50/p95 (n) |",
-           "|---|---|---|---|---|---|---|---|"]
+    out = ["| Workflow | Event | Runs | Wall p50/p95 | Job-min | Cancelled runs (job-min) | Queue p50/p95 "
+           "| Run → successful Required p50/p95 (n; failed; in cancelled runs) | Unallocated jobs (wall-min) |",
+           "|---|---|---|---|---|---|---|---|---|"]
     for workflow, events in table.items():
         for event, row in events.items():
-            required = f"{row['required_p50']}/{row['required_p95']} ({row['required_n']})" if row["required_n"] else "-"
+            dash = lambda value: "-" if value is None else value
+            required = (f"{dash(row['required_success_p50'])}/{dash(row['required_success_p95'])} ({row['required_success_n']}; "
+                        f"{row['required_failure_n']}; {row['required_in_cancelled_runs']})" if row["required_n"] else "-")
+            unallocated = (f"unknown ({row['allocation_unknown_jobs']} jobs)" if row["allocation_unknown_jobs"]
+                           else f"{row['unallocated_jobs']} ({row['unallocated_wall_min']})")
             out.append(f"| {workflow} | {event} | {row['runs']} | {row['wall_p50']}/{row['wall_p95']} | {row['job_min']} | "
-                       f"{row['cancelled_runs']} ({row['cancelled_job_min']}) | {row['queue_p50']}/{row['queue_p95']} | {required} |")
-    return "\n".join(out)
+                       f"{row['cancelled_runs']} ({row['cancelled_job_min']}) | {row['queue_p50']}/{row['queue_p95']} | {required} | "
+                       f"{unallocated} |")
+    notes = [f"- {workflow} {event}: {row['rerun_runs']} re-run runs; their figures cover the latest attempt only."
+             for workflow, events in table.items() for event, row in events.items() if row.get("rerun_runs")]
+    return "\n".join(out + ([""] + notes if notes else []))
 
 
 def main(argv=None):
