@@ -1,0 +1,524 @@
+{
+  "description": "Hand-derived vendor-risk-1.0.0 example at asOf 2026-06-30 (USD minor units). A: financial 3/10 current (150 days <= 365), cyber expired (135 > 90 days; a later 2026-07-10 observation is withheld), one material incident (operational 1/2; a minor incident reported 2026-07-05 is withheld), spend share 3/5. Current weights 0.4+0.2+0.1 = 7/10, weighted 0.12+0.10+0.06 = 7/25, composite 2/5, bounds [7/25, 29/50]; prior 1/4 moves by 3/20 >= 1/10, so a case opens and the published score stays 1/4. B: financial missing, cyber 1/5 current, no incident in (2026-01-01, 2026-06-30], share 2/5; weights 0.2+0.3+0.1 = 3/5, weighted 1/10, composite 1/6, bounds [1/10, 1/2]. HHI (3/5)^2+(2/5)^2 = 13/25. C is pending: excluded from scoring and spend, but matches A by tax id and by name+country (manual review only).",
+  "input": {
+    "asOf": "2026-06-30",
+    "currency": "USD",
+    "minorDigits": 2,
+    "requestedAssurance": "none",
+    "ruleSet": {
+      "version": "vr-rules-1",
+      "weights": {
+        "financial": "0.4",
+        "operational": "0.2",
+        "cyber": "0.3",
+        "concentration": "0.1"
+      },
+      "evidenceMaxAgeDays": {
+        "financial": 365,
+        "cyber": 90
+      },
+      "incidentLookbackDays": 180,
+      "incidentPoints": {
+        "material": "0.5",
+        "minor": "0.1"
+      },
+      "reviewThreshold": "0.5",
+      "materialChangeDelta": "0.1"
+    },
+    "vendors": [
+      {
+        "id": "A",
+        "legalName": "Acme Cloud Inc",
+        "taxId": "12-3456789",
+        "country": "US",
+        "category": "cloud",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "600000"
+      },
+      {
+        "id": "B",
+        "legalName": "Beta Payroll Ltd",
+        "taxId": null,
+        "country": "GB",
+        "category": "payroll",
+        "approvalStatus": "approved",
+        "annualSpendMinor": "400000"
+      },
+      {
+        "id": "C",
+        "legalName": "ACME CLOUD",
+        "taxId": "123456789",
+        "country": "US",
+        "category": "cloud",
+        "approvalStatus": "pending",
+        "annualSpendMinor": "100000"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "e1",
+        "vendorId": "A",
+        "component": "financial",
+        "observedOn": "2026-01-31",
+        "riskScore": "0.3",
+        "source": "fin-review"
+      },
+      {
+        "id": "e2",
+        "vendorId": "A",
+        "component": "cyber",
+        "observedOn": "2026-02-15",
+        "riskScore": "0.6",
+        "source": "cyber-scan"
+      },
+      {
+        "id": "e3",
+        "vendorId": "A",
+        "component": "cyber",
+        "observedOn": "2026-07-10",
+        "riskScore": "0.9",
+        "source": "cyber-scan"
+      },
+      {
+        "id": "e4",
+        "vendorId": "B",
+        "component": "cyber",
+        "observedOn": "2026-06-01",
+        "riskScore": "0.2",
+        "source": "cyber-scan"
+      }
+    ],
+    "incidents": [
+      {
+        "id": "i1",
+        "vendorId": "A",
+        "occurredOn": "2026-05-01",
+        "reportedOn": "2026-05-03",
+        "severity": "material"
+      },
+      {
+        "id": "i2",
+        "vendorId": "A",
+        "occurredOn": "2026-06-20",
+        "reportedOn": "2026-07-05",
+        "severity": "minor"
+      },
+      {
+        "id": "i3",
+        "vendorId": "B",
+        "occurredOn": "2025-11-01",
+        "reportedOn": "2025-11-02",
+        "severity": "minor"
+      }
+    ],
+    "priorAssessments": [
+      {
+        "vendorId": "A",
+        "ruleVersion": "vr-rules-1",
+        "asOf": "2026-03-31",
+        "compositeScore": "0.25"
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M09",
+    "modelVersion": "vendor-risk-1.0.0",
+    "configurationSha256": "eadec6092366b9467b4a9ac978cb22a2028a76136ce685d9d702a8aebf91c572",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "componentScore": "risk in [0,1], 1 = highest risk (exact ratio)",
+      "compositeScore": "weighted mean of current components in [0,1] (exact ratio)",
+      "spend": "minor currency units (integer string)",
+      "share": "vendor spend / approved total spend (exact ratio)",
+      "ageDays": "calendar days from evidence observedOn to asOf",
+      "rates": "exact ratios in [0,1]",
+      "delayDays": "calendar days (integer; means are exact ratios)"
+    },
+    "rules": {
+      "approvedOnly": "only approvalStatus = approved vendors are scored and enter the spend denominator",
+      "pointInTime": "evidence with observedOn > asOf and incidents with reportedOn > asOf are withheld and counted",
+      "evidenceSelection": "latest evidence per (vendor, component) with observedOn <= asOf; same-date duplicates rejected",
+      "freshness": "current iff (asOf - observedOn).days <= evidenceMaxAgeDays[component]; otherwise expired; none admitted -> missing. Expired/missing scores are never used and never imputed",
+      "financial": "riskScore of current financial evidence",
+      "cyber": "riskScore of current cyber evidence",
+      "operational": "min(1, material*incidentPoints.material + minor*incidentPoints.minor) over incidents with occurredOn in (asOf - incidentLookbackDays, asOf] and reportedOn <= asOf; no admitted incidents scores 0 for the supplied feed only",
+      "concentration": "vendor annual spend / sum of approved annual spend; missing when that sum is 0",
+      "composite": "sum(w_i*s_i over current components) / sum(w_i over current); null if none current",
+      "decomposition": "contribution_i = w_i*s_i / sum(w_current); contributions sum exactly to composite",
+      "compositeBounds": "lower: non-current components at 0, upper: at 1, both over all weights",
+      "actions": "risk_review iff composite >= reviewThreshold; evidence_refresh per expired/missing component; identity_review iff in a merge-candidate group; monitor iff no other action",
+      "materialChange": "with a prior assessment: case opened iff composite is null, |proposed - prior| >= materialChangeDelta, or ruleVersion differs; the published score stays at prior",
+      "identityMerge": "group vendors by normalized taxId, or by normalized legal name + country; never auto-merged; spend is never combined in scoring"
+    },
+    "assuranceStatements": "none_generated: expired or missing evidence is reported as such and never as assurance",
+    "asOf": "2026-06-30",
+    "ruleVersion": "vr-rules-1",
+    "currency": "USD",
+    "minorDigits": 2,
+    "approvedSpendMinor": "1000000",
+    "spendConcentrationHhi": {
+      "numerator": "13",
+      "denominator": "25"
+    },
+    "vendors": [
+      {
+        "vendorId": "A",
+        "category": "cloud",
+        "annualSpendMinor": "600000",
+        "components": {
+          "financial": {
+            "status": "current",
+            "score": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "weight": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "contribution": {
+              "numerator": "6",
+              "denominator": "35"
+            }
+          },
+          "operational": {
+            "status": "current",
+            "score": {
+              "numerator": "1",
+              "denominator": "2"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "contribution": {
+              "numerator": "1",
+              "denominator": "7"
+            }
+          },
+          "cyber": {
+            "status": "expired",
+            "score": null,
+            "weight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "contribution": null
+          },
+          "concentration": {
+            "status": "current",
+            "score": {
+              "numerator": "3",
+              "denominator": "5"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "contribution": {
+              "numerator": "3",
+              "denominator": "35"
+            }
+          }
+        },
+        "evidenceFreshness": {
+          "financial": {
+            "status": "current",
+            "evidenceId": "e1",
+            "observedOn": "2026-01-31",
+            "ageDays": 150,
+            "maxAgeDays": 365,
+            "source": "fin-review",
+            "lastObservedRiskScore": {
+              "numerator": "3",
+              "denominator": "10"
+            }
+          },
+          "cyber": {
+            "status": "expired",
+            "evidenceId": "e2",
+            "observedOn": "2026-02-15",
+            "ageDays": 135,
+            "maxAgeDays": 90,
+            "source": "cyber-scan",
+            "lastObservedRiskScore": {
+              "numerator": "3",
+              "denominator": "5"
+            }
+          }
+        },
+        "incidentCounts": {
+          "material": 1,
+          "minor": 0
+        },
+        "spendShare": {
+          "numerator": "3",
+          "denominator": "5"
+        },
+        "compositeScore": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "weightCoverage": {
+          "numerator": "7",
+          "denominator": "10"
+        },
+        "nonCurrentComponents": [
+          "cyber"
+        ],
+        "compositeBounds": {
+          "lower": {
+            "numerator": "7",
+            "denominator": "25"
+          },
+          "upper": {
+            "numerator": "29",
+            "denominator": "50"
+          }
+        },
+        "actions": [
+          "evidence_refresh:cyber",
+          "identity_review"
+        ],
+        "priorScore": {
+          "numerator": "1",
+          "denominator": "4"
+        },
+        "publishedScore": {
+          "numerator": "1",
+          "denominator": "4"
+        },
+        "scoreState": "held_pending_case",
+        "caseOpened": true
+      },
+      {
+        "vendorId": "B",
+        "category": "payroll",
+        "annualSpendMinor": "400000",
+        "components": {
+          "financial": {
+            "status": "missing",
+            "score": null,
+            "weight": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "contribution": null
+          },
+          "operational": {
+            "status": "current",
+            "score": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "contribution": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "cyber": {
+            "status": "current",
+            "score": {
+              "numerator": "1",
+              "denominator": "5"
+            },
+            "weight": {
+              "numerator": "3",
+              "denominator": "10"
+            },
+            "contribution": {
+              "numerator": "1",
+              "denominator": "10"
+            }
+          },
+          "concentration": {
+            "status": "current",
+            "score": {
+              "numerator": "2",
+              "denominator": "5"
+            },
+            "weight": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "contribution": {
+              "numerator": "1",
+              "denominator": "15"
+            }
+          }
+        },
+        "evidenceFreshness": {
+          "financial": {
+            "status": "missing",
+            "evidenceId": null,
+            "observedOn": null,
+            "ageDays": null,
+            "maxAgeDays": 365,
+            "source": null,
+            "lastObservedRiskScore": null
+          },
+          "cyber": {
+            "status": "current",
+            "evidenceId": "e4",
+            "observedOn": "2026-06-01",
+            "ageDays": 29,
+            "maxAgeDays": 90,
+            "source": "cyber-scan",
+            "lastObservedRiskScore": {
+              "numerator": "1",
+              "denominator": "5"
+            }
+          }
+        },
+        "incidentCounts": {
+          "material": 0,
+          "minor": 0
+        },
+        "spendShare": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "compositeScore": {
+          "numerator": "1",
+          "denominator": "6"
+        },
+        "weightCoverage": {
+          "numerator": "3",
+          "denominator": "5"
+        },
+        "nonCurrentComponents": [
+          "financial"
+        ],
+        "compositeBounds": {
+          "lower": {
+            "numerator": "1",
+            "denominator": "10"
+          },
+          "upper": {
+            "numerator": "1",
+            "denominator": "2"
+          }
+        },
+        "actions": [
+          "evidence_refresh:financial"
+        ],
+        "priorScore": null,
+        "publishedScore": {
+          "numerator": "1",
+          "denominator": "6"
+        },
+        "scoreState": "initial",
+        "caseOpened": false
+      }
+    ],
+    "materialChangeCases": [
+      {
+        "caseId": "VR-c82d1446d4bd140f",
+        "vendorId": "A",
+        "openedOn": "2026-06-30",
+        "status": "open",
+        "reasons": [
+          "score_delta_at_or_above_threshold"
+        ],
+        "priorAsOf": "2026-03-31",
+        "priorRuleVersion": "vr-rules-1",
+        "ruleVersion": "vr-rules-1",
+        "priorScore": {
+          "numerator": "1",
+          "denominator": "4"
+        },
+        "proposedScore": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "delta": {
+          "numerator": "3",
+          "denominator": "20"
+        },
+        "componentSnapshot": {
+          "financial": {
+            "status": "current",
+            "score": {
+              "numerator": "3",
+              "denominator": "10"
+            }
+          },
+          "operational": {
+            "status": "current",
+            "score": {
+              "numerator": "1",
+              "denominator": "2"
+            }
+          },
+          "cyber": {
+            "status": "expired",
+            "score": null
+          },
+          "concentration": {
+            "status": "current",
+            "score": {
+              "numerator": "3",
+              "denominator": "5"
+            }
+          }
+        }
+      }
+    ],
+    "mergeCandidates": [
+      {
+        "vendorIds": [
+          "A",
+          "C"
+        ],
+        "matchedOn": "nameCountry",
+        "normalizedKey": "acmecloud|US",
+        "conflict": null,
+        "approvalStatuses": {
+          "A": "approved",
+          "C": "not_approved"
+        },
+        "approvedSpendShareIfMerged": {
+          "numerator": "3",
+          "denominator": "5"
+        },
+        "action": "manual_review_no_auto_merge"
+      },
+      {
+        "vendorIds": [
+          "A",
+          "C"
+        ],
+        "matchedOn": "taxId",
+        "normalizedKey": "123456789",
+        "conflict": null,
+        "approvalStatuses": {
+          "A": "approved",
+          "C": "not_approved"
+        },
+        "approvedSpendShareIfMerged": {
+          "numerator": "3",
+          "denominator": "5"
+        },
+        "action": "manual_review_no_auto_merge"
+      }
+    ],
+    "excludedNotApprovedVendors": [
+      "C"
+    ],
+    "withheld": {
+      "evidenceObservedAfterAsOf": 1,
+      "incidentsReportedAfterAsOf": 1
+    },
+    "reviewQueue": [
+      "A",
+      "B"
+    ]
+  }
+}
