@@ -133,7 +133,7 @@ export async function reviewFixture(options: ReviewFixtureOptions) {
     },
   };
   return {
-    author, reviewer, input, originalFinancials, originalRequirements, setFinancials, setRequirements,
+    author, reviewer, input, originalFinancials, originalRequirements, riskSource: sources.get("risk"), setFinancials, setRequirements,
     setClock: (value: string) => { clock = value; },
     counters: () => ({ sourceReads, records: state.groundedRecords.length }),
     records: () => structuredClone(state.groundedRecords),

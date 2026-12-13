@@ -46,10 +46,27 @@ missing-source control.
   input. The frozen rubric and all prior study artifacts remain the same.
   Its review trail contains fixture UUIDs, draft/review hashes, manifest and
   receipt IDs and both source revision identities. A replay regenerates
-  those service UUIDs while preserving the scored semantics.
+  those service UUIDs. Its scored semantics matched this attempt until the
+  policy change described below.
 - [Archive checksums](../../evaluation/results/gfm80-deterministic-review/SHA256SUMS)
   bind both retained files. The original GF-M80 protocol and #584 source
   example also have independently checked file hashes in the rubric.
+
+## Policy change after the retained attempts
+
+Both retained attempts predate `0b7ba265`, which made the disclosure policy
+report `uncited_risk_evidence` and refuse approval when a supplied risk source
+is cited by no redline. The attempts are kept as recorded and the study's
+registered outcome stays **failed**. No later attempt has been recorded here.
+
+The evaluator runs against the current policy, so two things differ from the
+retained scorecards. The corrected-financials and superseded-requirement
+cases, which reach an approval, now cite the fixture's reviewed risk indicator
+in their redline, which adds ten scored fact and replacement rows (37 instead
+of 27). The missing-risk-section case is unchanged and now observes the
+`uncited_risk_evidence` flag, the approval refusal and the approved-only
+export refusal, and the focused test requires all three. Recording that
+behavior as a new attempt is left to the study owner.
 
 Run from `platform/apps/api` with the locked workspace dependencies:
 

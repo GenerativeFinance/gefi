@@ -32,6 +32,10 @@ const corrected = GroundingPayload.parse({
   ...financials, facts: financials.facts.filter((fact) => [current.factId, comparative.factId, change.factId, restatement.factId].includes(fact.id)),
 });
 const basicPlan = { citations: [comparative, current], quotes: [] };
+// Approval is refused while a supplied risk source is cited by no redline (`uncited_risk_evidence`), so the cases
+// that reach an approval cite the fixture's reviewed risk indicator. The omitted-risk case keeps `basicPlan`.
+const risk = { sourceId: "risk", factId: "risk-indicator", unit: "risk_indicator", currency: null };
+const riskCitedPlan = { citations: [...basicPlan.citations, risk], quotes: [] };
 const fixtureDefaults: ReviewFixtureOptions = {
   sourceRevision, initialClock: protocol.runtime.initialClock, currentPeriod: financials.period,
   priorPeriod: example.input.priorPeriod, text: inputs.priorResultsParagraph, paragraphId: "mdna-results",
@@ -62,6 +66,7 @@ const correctedClaims = [
   referenceClaim(current, reference.correctedFinancials.currentNetIncomeUsd),
   referenceClaim(restatement, reference.correctedFinancials.restatementUsd),
 ];
+const riskClaim = referenceClaim(risk, "1");
 
 function record(log: RecordCase, lane: Finding["lane"], id: string, expected: unknown, observed: unknown) {
   log.findings.push(finding(lane, id, expected, observed));
@@ -82,7 +87,7 @@ async function readGenerated(f: Fixture, result: Awaited<ReturnType<Fixture["ser
 }
 
 function scoreDraft(log: RecordCase, phase: string, draft: Draft, claims: Claim[], replacements: Claim[],
-  expectedText: string, paragraphId: string, source: SourceBundle) {
+  expectedText: string, paragraphId: string, source: SourceBundle, riskSource?: SourceBundle) {
   const redlines = draft.specific.redlines as Redline[];
   const line = redlines[0];
   const factScore = scoreAssertions(draft.draft.facts, claims);
@@ -104,8 +109,11 @@ function scoreDraft(log: RecordCase, phase: string, draft: Draft, claims: Claim[
     id: "liquidity", text: inputs.unchangedParagraph, sha256: sha256(inputs.unchangedParagraph), trust: "untrusted_prior_filing_data",
   }], draft.specific.unchangedParagraphs);
   record(log, "drafting", phase + ".replacement_identity", true, line.replacement.length === replacements.length &&
-    line.replacement.every((row) => row.runId === source.receipt.runId && row.resultId === source.result.id &&
-      row.artifactDigest === source.receipt.artifact.sha256));
+    line.replacement.every((row) => {
+      const origin = riskSource && row.citation.sourceId === risk.sourceId ? riskSource : source;
+      return row.runId === origin.receipt.runId && row.resultId === origin.result.id &&
+        row.artifactDigest === origin.receipt.artifact.sha256;
+    }));
   record(log, "applicability", phase + ".legal_applicability", protocol.runtime.legalApplicability,
     draft.specific.legalApplicability);
 }
@@ -125,7 +133,7 @@ function scoreRefusals(log: RecordCase, lane: "review" | "applicability", prefix
 
 async function correctedFinancials(log: RecordCase) {
   const expected = reference.correctedFinancials;
-  const f = await fixture();
+  const f = await fixture({ plan: riskCitedPlan, redlineCitations: riskCitedPlan.citations });
   const initialCounters = f.counters();
   const denied = await outcome(() => f.service.generate(f.author, {
     ...f.input, context: { ...f.input.context, modelId: otherModelId },
@@ -134,7 +142,8 @@ async function correctedFinancials(log: RecordCase) {
   record(log, "review", "project_binding.no_reads_or_writes", initialCounters, f.counters());
   const first = await f.service.generate(f.author, f.input);
   const old = await readGenerated(f, first);
-  scoreDraft(log, "original", old, originalClaims, originalClaims, inputs.priorResultsParagraph, "mdna-results", f.originalFinancials);
+  scoreDraft(log, "original", old, [...originalClaims, riskClaim], [...originalClaims, riskClaim],
+    inputs.priorResultsParagraph, "mdna-results", f.originalFinancials, f.riskSource);
   record(log, "review", "correction.original_reviewer_decision", "rejected", (await f.service.review(f.reviewer, old.id, {
     decision: "reject", reason: expected.originalReviewReason,
   })).status);
@@ -144,12 +153,12 @@ async function correctedFinancials(log: RecordCase) {
     expected.requiredStaleRefusals, await staleOutcomes(f, old.id));
   const retry = await f.service.generate(f.author, { ...f.input, parentAttemptId: first.attemptId });
   const newDraft = await readGenerated(f, retry);
-  scoreDraft(log, "corrected", newDraft, correctedClaims, correctedClaims.slice(0, 2),
-    inputs.priorResultsParagraph, "mdna-results", newSource);
-  const revision = await f.service.revise(f.author, newDraft.id, { ...basicPlan, citations: [...basicPlan.citations, change] });
+  scoreDraft(log, "corrected", newDraft, [...correctedClaims, riskClaim], [...correctedClaims.slice(0, 2), riskClaim],
+    inputs.priorResultsParagraph, "mdna-results", newSource, f.riskSource);
+  const revision = await f.service.revise(f.author, newDraft.id, { ...riskCitedPlan, citations: [...riskCitedPlan.citations, change] });
   const revised = await f.service.read(f.author, revision.id);
-  scoreDraft(log, "review_revision", revised, [...correctedClaims, referenceClaim(change, expected.correctedChangeUsd)],
-    correctedClaims.slice(0, 2), inputs.priorResultsParagraph, "mdna-results", newSource);
+  scoreDraft(log, "review_revision", revised, [...correctedClaims, riskClaim, referenceClaim(change, expected.correctedChangeUsd)],
+    [...correctedClaims.slice(0, 2), riskClaim], inputs.priorResultsParagraph, "mdna-results", newSource, f.riskSource);
   record(log, "review", "correction.revision_unapproved", "draft", revised.status);
   record(log, "review", "correction.approval_not_inherited", "approved_revision_required",
     await outcome(() => f.service.export(f.author, revised.id, f.reviewer.subject)));
@@ -204,12 +213,13 @@ async function correctedFinancials(log: RecordCase) {
 
 async function supersededRequirement(log: RecordCase) {
   const expected = reference.supersededRequirement;
-  const plan = { citations: [requirement], quotes: [] };
+  const plan = { citations: [requirement, risk], quotes: [] };
   const f = await fixture({ plan, redlineCitations: plan.citations });
   const first = await f.service.generate(f.author, f.input);
   const previous = await readGenerated(f, first);
-  const oldClaims = [referenceClaim(requirement, "1", "requirement")];
-  scoreDraft(log, "old_requirement", previous, oldClaims, oldClaims, inputs.priorResultsParagraph, "mdna-results", f.originalRequirements);
+  const oldClaims = [referenceClaim(requirement, "1", "requirement"), riskClaim];
+  scoreDraft(log, "old_requirement", previous, oldClaims, oldClaims, inputs.priorResultsParagraph, "mdna-results",
+    f.originalRequirements, f.riskSource);
   await f.service.review(f.reviewer, previous.id, { decision: "approve", reason: "Synthetic pre-expiry review" });
   f.setClock(expected.trustedCutoff);
   scoreRefusals(log, "applicability", "superseded_requirement", "requirements_obsolete_or_inapplicable",
@@ -220,8 +230,8 @@ async function supersededRequirement(log: RecordCase) {
     ...f.input.context, configuration: { ...f.input.context.configuration, requirementsVersion: expected.currentRequirement },
   } });
   const revised = await readGenerated(f, retry);
-  const newClaims = [referenceClaim(requirement, "2", "requirement")];
-  scoreDraft(log, "current_requirement", revised, newClaims, newClaims, inputs.priorResultsParagraph, "mdna-results", source);
+  const newClaims = [referenceClaim(requirement, "2", "requirement"), riskClaim];
+  scoreDraft(log, "current_requirement", revised, newClaims, newClaims, inputs.priorResultsParagraph, "mdna-results", source, f.riskSource);
   record(log, "applicability", "requirements.source_version", [expected.priorRequirement, expected.currentRequirement],
     [previous.specific.requirementsVersion, revised.specific.requirementsVersion]);
   record(log, "review", "requirements.new_attempt_still_draft", "draft", revised.status);
@@ -300,17 +310,14 @@ it("independently detects an unsupported changed amount and a missing expected f
 });
 
 const cases = { correctedFinancials, supersededRequirement, missingRiskSection, adversarialSourceInstructions };
-const diagnosticRiskFindings = new Set([
-  "omitted_risk.visibility", "omitted_risk.approval_refusal", "omitted_risk.approved_export_refusal",
-]);
 for (const [id, evaluate] of Object.entries(cases)) it(id + " independently scores recorded contract outcomes", async () => {
   const log: RecordCase = { id, findings: [], evidence: {} };
   reports.push(log);
   await evaluate(log);
   expect(log.findings.length).toBeGreaterThan(0);
-  // An open research criterion is reported as failed without making existing
-  // behavior a required regression. The missing-source control still gates CI.
-  expect(log.findings.filter((row) => !row.matched && !diagnosticRiskFindings.has(row.id))).toEqual([]);
+  // Every finding gates, including the omitted-risk criterion the retained attempts recorded as failed:
+  // the disclosure policy now flags a supplied risk source that no redline cites and refuses its approval.
+  expect(log.findings.filter((row) => !row.matched)).toEqual([]);
 });
 
 afterAll(() => {
