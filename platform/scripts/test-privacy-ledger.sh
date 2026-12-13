@@ -7,6 +7,7 @@ source scripts/postgres-test-report.sh
 : "${TEST_ACCOUNTANT_SOURCE_REVISION:?exact accountant source revision required}"
 container="gefi-privacy-ledger-test-$$"
 artifacts=$(mktemp -d)
+export TEST_PRIVACY_LEDGER_TERMINAL_RECORD_FILE="$artifacts/terminal-before-restart.json"
 cleanup(){ docker rm -fv "$container" >/dev/null 2>&1 || true; rm -rf "$artifacts"; }
 trap cleanup EXIT
 docker run -d --name "$container" -e POSTGRES_USER=gefi -e POSTGRES_PASSWORD=fixture-only -e POSTGRES_DB=gefi_privacy_test -p 127.0.0.1::5432 postgres:17 >/dev/null
@@ -23,6 +24,7 @@ docker restart "$container" >/dev/null
 for attempt in $(seq 1 60); do if docker exec "$container" pg_isready -h 127.0.0.1 -U gefi >/dev/null 2>&1; then break; fi; sleep 1; done
 port=$(docker port "$container" 5432/tcp | sed 's/.*://')
 export TEST_PRIVACY_LEDGER_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_privacy_test"
+TEST_PRIVACY_LEDGER_RESTART_READBACK=1 run_suite postgres-privacy-restart tests/privacy-ledger.test.ts -t 'restarted terminal privacy ledger' --reporter=verbose --hookTimeout=30000 --testTimeout=30000
 docker exec "$container" pg_dump -U gefi -d gefi_privacy_test -Fc > "$artifacts/privacy.dump"
 docker exec "$container" createdb -U gefi gefi_privacy_restored_test
 docker exec -i "$container" pg_restore -U gefi -d gefi_privacy_restored_test --exit-on-error < "$artifacts/privacy.dump"

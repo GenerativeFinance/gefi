@@ -1,50 +1,25 @@
 import { ethers } from "ethers";
+import type Web3Modal from "web3modal";
 
-let web3Modal: any = null;
+let modal: Web3Modal | undefined;
 
-async function getProviderOptions() {
-  const rpcUrl = (import.meta as any).env?.VITE_ONCHAIN_RPC_URL || "";
-  const infuraId = (import.meta as any).env?.VITE_INFURA_ID || "";
-
-  const providerOptions: any = {};
-
-  try {
-    const WalletConnectProvider = (await import("@walletconnect/web3-provider")).default;
-    providerOptions.walletconnect = {
-      package: WalletConnectProvider,
-      options: {
-        rpc: rpcUrl ? { 1: rpcUrl } : undefined,
-        infuraId: infuraId || undefined,
-      },
-    };
-  } catch (e) {
-    console.warn("WalletConnect provider not available:", e);
-  }
-
-  return providerOptions;
-}
-
+// Keep the browser-injected provider path. The retired v1 bridge must never
+// be selected, including from a previous Web3Modal cached-provider choice.
 export async function getWeb3Modal() {
-  if (!web3Modal) {
-    const Web3Modal = (await import("web3modal")).default;
-    web3Modal = new Web3Modal({
-      cacheProvider: true,
-      providerOptions: await getProviderOptions(),
-    } as any);
-  }
-  return web3Modal;
+  if (modal) return modal;
+  const { default: Modal } = await import("web3modal");
+  modal = new Modal({ cacheProvider: false, providerOptions: {} });
+  return modal;
 }
 
 export async function connectWallet() {
-  const modal = await getWeb3Modal();
-  const instance = await modal.connect();
-  const provider = new ethers.BrowserProvider(instance as any);
+  const instance = await (await getWeb3Modal()).connect();
+  const provider = new ethers.BrowserProvider(instance);
   const signer = await provider.getSigner();
   const address = await signer.getAddress();
   return { provider, signer, instance, address };
 }
 
 export async function disconnectWallet() {
-  const modal = await getWeb3Modal();
-  if (modal) await modal.clearCachedProvider();
+  await modal?.clearCachedProvider();
 }
