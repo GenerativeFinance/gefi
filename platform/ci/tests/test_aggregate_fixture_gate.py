@@ -3,6 +3,7 @@
 The native fixture itself needs the pinned upstream release binary, so it runs in the genuine tier;
 these cases cover what must fail there without one.
 """
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -135,9 +136,13 @@ class GateTests(unittest.TestCase):
         self.assertEqual(entry["status"], "failed")
 
     def passing_measurements(self, **overrides):
-        _, expected = FIXTURE.independent_reference()
-        return {"upstreamRevision": FIXTURE.PIN, "expected": expected, "binarySha256": "0" * 64, "reportSha256": "1" * 64,
-                "nativeExitCode": 0, "transport": "not exercised", "productionAcceptance": "unavailable", **overrides}
+        """What the runner writes for the stub's default report and this test's binary bytes."""
+        updates, expected = FIXTURE.independent_reference()
+        return {"upstreamRevision": FIXTURE.PIN, "expected": expected,
+                "binarySha256": hashlib.sha256((self.upstream / gate.BINARY).read_bytes()).hexdigest(),
+                "reportSha256": hashlib.sha256(json.dumps(expected).encode()).hexdigest(), "nativeExitCode": 0,
+                "independentLocalUpdates": updates, "transport": "not exercised", "productionAcceptance": "unavailable",
+                **overrides}
 
     def test_exact_synthetic_run_passes_with_scope_and_evidence(self):
         self.binary()
@@ -150,6 +155,58 @@ class GateTests(unittest.TestCase):
         self.assertTrue(entry["scope"].startswith("single-process fixture"))
         self.assertEqual(evidence["transport"], "not exercised")
         self.assertEqual(evidence["productionAcceptance"], "unavailable")
+
+    def test_measurements_that_contradict_the_retained_run_fail_by_name(self):
+        """The eight records the 13 Dec CI research found accepted: wrapper exit 0, exact report, contradictory measurements."""
+        _, expected = FIXTURE.independent_reference()
+        cases = (
+            ("nonzero inner exit with wrapper success", {"nativeExitCode": 1}, (), "inner_exit_code_not_zero"),
+            ("missing inner exit", {}, ("nativeExitCode",), "inner_exit_code_not_zero"),
+            ("boolean inner exit", {"nativeExitCode": False}, (), "inner_exit_code_not_zero"),
+            ("binary hash differs", {"binarySha256": "0" * 64}, (), "binary_sha256_mismatch"),
+            ("report hash differs", {"reportSha256": "1" * 64}, (), "report_sha256_mismatch"),
+            ("both content hashes missing", {}, ("reportSha256", "binarySha256"), "binary_sha256_mismatch"),
+            ("incorrect transport claim", {"transport": "exercised"}, (), "scope_claim_mismatch:transport"),
+            ("incorrect production claim", {"productionAcceptance": "approved"}, (),
+             "scope_claim_mismatch:productionAcceptance"),
+            ("independent updates disagree", {"independentLocalUpdates": [0, 0, 0]}, (), "independent_updates_mismatch"),
+            ("independent updates as floats", {"independentLocalUpdates": [10.0, 10.0, 6.0]}, (),
+             "independent_updates_mismatch"),
+        )
+        self.binary()
+        for index, (label, changed, dropped, reason) in enumerate(cases):
+            with self.subTest(label):
+                measurements = self.passing_measurements(**changed)
+                for field in dropped:
+                    del measurements[field]
+                entry, _ = gate.check(self.upstream, self.root / f"out-{index}",
+                                      fixture_path=self.stub_fixture(expected, 0, measurements))
+                self.assertEqual((entry["status"], entry["reason"], entry["mismatches"]), ("failed", reason, []))
+                self.assertEqual(entry["counts"], {"collected": 1, "passed": 0, "failed": 1, "skipped": 0})
+                self.assertIn(reason, entry["rejected"])
+
+    def test_binary_changed_after_the_measured_run_fails(self):
+        self.binary()
+        _, expected = FIXTURE.independent_reference()
+        stub = self.stub_fixture(expected, 0, self.passing_measurements())
+        (self.upstream / gate.BINARY).write_bytes(b"another build")
+        entry, _ = gate.check(self.upstream, self.root / "out", fixture_path=stub)
+        self.assertEqual((entry["status"], entry["reason"]), ("failed", "binary_sha256_mismatch"))
+
+    def test_retained_runner_records_have_no_contradiction(self):
+        """The two real records in the repository: a local run with its native report, and the hosted run's log."""
+        evidence = gate.FIXTURE.parent / "evidence"
+        local = json.loads((evidence / "measurements.json").read_text())
+        report = hashlib.sha256((evidence / "upstream-report.json").read_bytes()).hexdigest()
+        # The measured binary is not retained, so its digest can only be read back from the record itself.
+        self.assertEqual(gate.evidence_defects(local, FIXTURE, local["binarySha256"], report), [])
+        log = (evidence / "ci-genuine-48424250114/genuine-steps-9-11.txt").read_text()
+        printed = "".join(line.split("Z ", 1)[1] + "\n" for line in log.splitlines() if "Z " in line)
+        hosted, _ = json.JSONDecoder().raw_decode(printed[printed.index('{\n  "scope"'):])
+        self.assertEqual(hosted["binarySha256"], "66006ae9703a06df1d333b6143b559ff6abad83b7611685858b95181d168d7a2")
+        self.assertEqual(gate.evidence_defects(hosted, FIXTURE, hosted["binarySha256"], hosted["reportSha256"]), [])
+        self.assertEqual(gate.evidence_defects({**hosted, "nativeExitCode": 1}, FIXTURE, hosted["binarySha256"],
+                                               hosted["reportSha256"]), ["inner_exit_code_not_zero"])
 
     def test_measurements_from_another_upstream_revision_fail(self):
         self.binary()

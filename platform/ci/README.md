@@ -111,6 +111,22 @@ and the report names each differing field with its expected and observed value.
 The result is uploaded as `aggregate-fixture-<sha>`. It is not a network,
 separated-process, privacy or production result.
 
+The evidence readers (`ci/native_profiles.py`, `ci/recovery_profile.py` and
+`ci/aggregate_fixture_gate.py`) refuse a record that contradicts itself and put
+the refused fact in the check's `reason`, for example
+`phase_step_mismatch:2-rollout-and-recovery`, `binary_sha256_mismatch` or
+`package_python_cases_missing:<case>`. Expected case IDs are read from the
+candidate's own suites: `services/zk-verifier/distribution/test_package.py`
+and `candidate.test.mts` for the distribution inspection, the admitted-artifact
+consumer for its own cases, and the drill suite for the four procedure
+receipts. A case added to a suite is therefore required of the next record
+without a second list to update. The recovery reader rechecks the saved
+revisions, restored-state digests, access outcomes, controlled fault status and
+audit continuity. The aggregate gate hashes the binary and the native report
+itself. The admitted-artifact reader requires one verifier dispatch per case
+that reaches native verification. The distribution inspection still has to
+record blocked software rights to be counted.
+
 A local dependency validation against Session 04's exact PR216 candidate 8d95acb
 built a Linux wheel, passed its actual notice checker, 11 native adapter tests and
 a genuine public proof/tampering fixture. That result explicitly has
