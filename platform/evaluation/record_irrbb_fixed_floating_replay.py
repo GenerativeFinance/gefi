@@ -23,7 +23,7 @@ PLATFORM=ROOT/'platform';QUANT=PLATFORM/'services/quant-engine'
 sys.path.insert(0,str(PLATFORM/'evaluation/tests'))
 from test_irrbb_fixed_floating_replay import corruptions
 FIXTURE=PLATFORM/'evaluation/fixtures/irrbb-fixed-floating-replay-v1.json'
-PLAN=PLATFORM/'evaluation/protocols/irrbb-fixed-floating-replay-v1.json'
+PLAN=PLATFORM/'evaluation/protocols/gfm82-irrbb-fixed-floating-replay-v1.json'
 
 
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()

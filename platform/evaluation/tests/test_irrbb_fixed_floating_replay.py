@@ -13,7 +13,7 @@ from gefi_quant.cash import NumericalError
 
 ROOT=Path(__file__).resolve().parents[3]
 FIXTURE=ROOT/'platform/evaluation/fixtures/irrbb-fixed-floating-replay-v1.json'
-PLAN=ROOT/'platform/evaluation/protocols/irrbb-fixed-floating-replay-v1.json'
+PLAN=ROOT/'platform/evaluation/protocols/gfm82-irrbb-fixed-floating-replay-v1.json'
 FIXED=json.loads(FIXTURE.read_bytes())
 
 
