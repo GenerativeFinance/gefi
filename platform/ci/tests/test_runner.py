@@ -317,7 +317,8 @@ class RunnerTests(unittest.TestCase):
         suite_names = ("python-quant-engine-tests", "python-fl-mechanism-tests",
                        "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests",
                        "python-secure-aggregation-packet-tests", "python-zk-verifier-conformance-tests",
-                       "python-privacy-accountant-tests", "python-privacy-mechanism-tests")
+                       "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
+                       "python-study-execution-declaration-tests")
         for name in suite_names:
             for mode in ("missing", "empty", "skipped"):
                 with self.subTest(name=name, mode=mode):

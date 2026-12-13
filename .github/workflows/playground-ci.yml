@@ -1,6 +1,10 @@
 name: playground-ci
 
+# #966 scope 3: `workflow_call` lets the canonical `Platform / ...` caller (Session 06) run this
+# job as a lane. It is verify-only and secret-free: `contents: read`, no environment, no secrets.
+# There is no workflow-level concurrency group, so a standalone run cannot cancel a called one.
 on:
+  workflow_call:
   pull_request:
     paths:
       - "playground/**"

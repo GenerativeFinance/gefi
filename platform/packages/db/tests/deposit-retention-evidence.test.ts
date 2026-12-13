@@ -299,8 +299,11 @@ describe("GF-M83 retained deposit evidence", () => {
       // real PostgreSQL server restart (deposit-readback-restart.test.ts).
       const handoff = process.env.TEST_DEPOSIT_RESTART_EVIDENCE;
       if (handoff) {
-        const [{ started }] = await admin`select pg_postmaster_start_time()::text as started`;
-        writeFileSync(handoff, JSON.stringify({ org, user, scope, principal, permissions, postmasterStartedAt: started,
+        const [{ started, origin }] = await admin`select pg_postmaster_start_time()::text as started, current_database() as origin`;
+        // The origin schema reference: the migration ledger the readers must find unchanged, after a restart and in a restored copy.
+        const migrations = (await admin`select hash, created_at::text as "createdAt" from drizzle.__drizzle_migrations order by id`)
+          .map(row => ({ hash: row.hash, createdAt: row.createdAt }));
+        writeFileSync(handoff, JSON.stringify({ org, user, scope, principal, permissions, postmasterStartedAt: started, origin, migrations,
           retained: retained.map(({ key, manifest, runId, attemptId, receiptId, resultId, artifact }) =>
             ({ key, manifestId: manifest.manifestId, modelVersionId: manifest.body.modelVersionId,
               runId, attemptId, receiptId, resultId, artifact })) }));

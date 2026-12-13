@@ -46,6 +46,24 @@
         }
       }
     },
+    "cloudflare-verify.yml": {
+      "triggers": [
+        "pull_request",
+        "workflow_call"
+      ],
+      "paths": {
+        "pull_request": [
+          ".github/workflows/cloudflare-verify.yml"
+        ]
+      },
+      "jobs": {
+        "verify": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Verify-only callable interface (#966 scope 3): typecheck, unit, workerd auth/artifact runtime, dashboard and dry-run builds; no environment or secrets. Standalone it runs only when this file changes; the Cloudflare lane's blocking decision stays with deploy-cloudflare.yml verify until the canonical caller runs this interface."
+        }
+      }
+    },
     "dependency-security.yml": {
       "triggers": [
         "pull_request",
@@ -133,6 +151,11 @@
           "decision": "blocking",
           "gated_by_required": false,
           "reason": "Cloudflare typecheck, tests and dry-run build: proposed blocking (#966)."
+        },
+        "candidate": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Read-only release-candidate gate (#93 row 7): records its decision on every run, fails only a dispatch, and deploy needs it; not a merge check."
         },
         "deploy": {
           "decision": "never",
@@ -250,14 +273,20 @@
     },
     "pages-fork-cleanup.yml": {
       "triggers": [
-        "pull_request_target"
+        "schedule",
+        "workflow_dispatch"
       ],
       "paths": {},
       "jobs": {
+        "plan": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Hourly read-only classification of reserved pages-fork-pr-* mirrors; a dispatch only reports (#964)."
+        },
         "cleanup": {
           "decision": "not_merge_check",
           "gated_by_required": false,
-          "reason": "Fork preview cleanup on pull_request_target close (#964)."
+          "reason": "Scheduled SHA-guarded deletion of mirrors of closed fork PRs in the publisher's concurrency group (#964)."
         }
       }
     },
@@ -331,6 +360,11 @@
           "decision": "required_lane",
           "gated_by_required": true,
           "reason": "pr-tier lane counted by Platform / Required; runs the Docker smoke only when a changed path reaches a Docker context (#963)."
+        },
+        "changes": {
+          "decision": "not_merge_check",
+          "gated_by_required": false,
+          "reason": "Input to Platform / Required, not a lane: lane applicability for the path-filtered lanes (#966 scope 2). Required fails only a lane the contract makes a required_lane (none is one yet); a missing or failed report then fails that lane closed."
         },
         "native_resources": {
           "decision": "dispatch_only",
@@ -441,7 +475,8 @@
     "playground-ci.yml": {
       "triggers": [
         "pull_request",
-        "push"
+        "push",
+        "workflow_call"
       ],
       "paths": {
         "pull_request": [

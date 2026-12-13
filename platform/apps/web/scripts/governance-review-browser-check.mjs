@@ -185,12 +185,13 @@ let alterNextScope = false;
 let nextArtifactResponse;
 const submittedArtifactPath = reviewPath + "/" + findingsId + "/artifacts/" + artifactId;
 const upstream = createServer(async (request, response) => {
+  let delayed;
   try {
     if (delayNext && request.url === reviewPath + "/" + approvedId) {
-      const delay = delayNext;
+      delayed = delayNext;
       delayNext = undefined;
-      delay.seen.resolve();
-      await delay.release.promise;
+      delayed.seen.resolve();
+      await delayed.release.promise;
     }
     const proxied = await api.request(request.url, {
       method: request.method,
@@ -223,6 +224,9 @@ const upstream = createServer(async (request, response) => {
     }
   } catch (error) {
     response.destroy(error);
+  } finally {
+    // The delayed reply for the earlier selection has now been answered or dropped.
+    delayed?.answered.resolve();
   }
 });
 async function listen(server) {
@@ -482,6 +486,7 @@ try {
       const delay = {
         seen: Promise.withResolvers(),
         release: Promise.withResolvers(),
+        answered: Promise.withResolvers(),
       };
       delayNext = delay;
       await read.click();
@@ -494,6 +499,12 @@ try {
         delay.release.resolve();
       }
       await packet.getByText(pendingId, { exact: true }).first().waitFor({ state: "attached" });
+      // Once the late reply for the earlier selection has been sent, the newer selection is still shown.
+      await delay.answered.promise;
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      assert.equal(await reader.inputValue(), pendingId);
+      await packet.getByText(pendingId, { exact: true }).first().waitFor({ state: "attached" });
+      assert.equal(await packet.getByText(approvedId, { exact: true }).count(), 0, "the late reply did not replace the newer selection");
 
       state.memberships = state.memberships.filter(
         (m) => m.userId !== actors[1].id,

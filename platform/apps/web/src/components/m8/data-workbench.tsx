@@ -1,7 +1,8 @@
 "use client";
+import { RunEvidenceStates } from "./run-evidence-states";
 import Link from "next/link";
 import Form from "next/form";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   createMetadataDraft,
   DATASETS,
@@ -28,6 +29,12 @@ import {
 } from "@/lib/m8/dataset-versions";
 
 const CATALOGUE = catalogueMetadata();
+
+// Unsaved metadata-draft fields, held in this tab's memory only. /data remounts the workbench when the
+// inspected version changes; the draft does not belong to that version, so its typed fields carry over.
+// A refresh discards them, as the form says. Keeping the draft or clearing the form drops them.
+type UnsavedDraft = { fields: Record<string, string>; markings: Record<string, string> };
+let unsavedDraft: UnsavedDraft | null = null;
 
 export function DataWorkbench({
   view,
@@ -72,7 +79,33 @@ export function DataWorkbench({
       return rest;
     });
   }
+  const [restoredNote, setRestoredNote] = useState("");
+  function rememberDraft(nextMarkings: Record<string, string> = markings) {
+    if (!form.current) return;
+    const fields: Record<string, string> = {};
+    new FormData(form.current).forEach((value, name) => { if (typeof value === "string") fields[name] = value; });
+    unsavedDraft = { fields, markings: { ...nextMarkings } };
+  }
+  useEffect(() => {
+    const saved = unsavedDraft;
+    if (view !== "data" || !saved || !form.current) return;
+    for (const [name, value] of Object.entries(saved.fields)) {
+      const control = form.current.elements.namedItem(name);
+      if (control instanceof HTMLInputElement || control instanceof HTMLSelectElement) control.value = value;
+    }
+    setSchemaText(saved.fields.columns ?? "");
+    setMarkings(saved.markings);
+    setRestoredNote("Unsaved draft fields from earlier in this tab were restored. They are not kept as a draft until you choose Keep.");
+  }, [view]);
+  useEffect(() => {
+    // Category and checkbox changes live in state; remember them only while an unsaved draft exists,
+    // so Keep or Clear (which drop it) are not undone by the re-render they cause.
+    if (unsavedDraft) rememberDraft(markings);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [markings]);
   function clearDraftForm() {
+    unsavedDraft = null;
+    setRestoredNote("");
     setSchemaText("");
     setMarkings({});
     setErrors({});
@@ -109,6 +142,8 @@ export function DataWorkbench({
     const existing = datasets.find(
       (record) => metadataIdentity(record) === metadataIdentity(result.dataset),
     );
+    unsavedDraft = null;
+    setRestoredNote("");
     if (existing) {
       setReceipt(
         `${existing.id}@1 already holds this exact metadata draft; no duplicate was created.`,
@@ -231,10 +266,10 @@ export function DataWorkbench({
       </section>
       )}
       {view === "data" && (
-        <form noValidate ref={form} className="card col" onSubmit={register} onReset={clearDraftForm}>
+        <form noValidate ref={form} className="card col" onSubmit={register} onReset={clearDraftForm} onInput={() => rememberDraft()}>
           <h2 className="b">Prepare metadata draft</h2>
           <ul className="sm">
-            <li><b>Retained:</b> the proposal fields below, in this browser tab&apos;s memory only. Refreshing the tab discards them.</li>
+            <li><b>Retained:</b> the proposal fields below, in this browser tab&apos;s memory only, including while you inspect another version. Refreshing the tab discards them.</li>
             <li><b>Reads raw records:</b> no. Nothing is uploaded, and no file or connector is read.</li>
             <li><b>Session-local:</b> the LOCAL-DATA identifier, version 1 and the pending-review status.</li>
             <li><b>Before it can be used:</b> provider enrollment, an authorized project, a verified source artifact, a rights policy and a bound snapshot. The provider registration write is unavailable here.</li>
@@ -243,6 +278,7 @@ export function DataWorkbench({
             Keeps a LOCAL-DATA proposal for local review. The proposed time and requested purpose record intent.
             Use a non-secret artifact reference. Keep credentials and personal records out of the form.
           </p>
+          <p role="status" className="sm">{restoredNote}</p>
           {Object.keys(errors).length > 0 && (
             <div role="alert" className="call bad">
               Correct the marked metadata fields. {errors._form}
@@ -583,53 +619,7 @@ export function DataWorkbench({
               </StatePanel>
             </div>
           )}
-          <div className="tw" role="region" tabIndex={0} aria-label="Capability scope for MDL-0012 / FR-118">
-            <table className="tbl">
-              <caption>
-                Capability scope for MDL-0012 / FR-118; no authenticated
-                execution receipt supplied
-              </caption>
-              <thead>
-                <tr>
-                  <th>Mechanism</th>
-                  <th>Current frontend outcome</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  [
-                    "Raw-data location",
-                    "Unknown at runtime; fixture metadata only",
-                  ],
-                  [
-                    "Transport / storage protection",
-                    "Not measured by this UI; no connected artifact",
-                  ],
-                  [
-                    "Secure aggregation",
-                    "Not integrated with this selected classifier run",
-                  ],
-                  [
-                    "Differential privacy",
-                    "Not integrated with this selected classifier run",
-                  ],
-                  [
-                    "ZK computation verification",
-                    "Unsupported for this arbitrary classifier; no verifier call",
-                  ],
-                  [
-                    "Statistical evaluation",
-                    "EVAL-0440 is a demo reference, not proof or privacy evidence",
-                  ],
-                ].map(([label, state]) => (
-                  <tr key={label}>
-                    <th scope="row">{label}</th>
-                    <td>{state}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RunEvidenceStates />
           <p className="sm mu">
             FZKML-EX-01 remains standalone. Integration requires an authenticated run binding, proof artifact and verifier receipt
             before a real Verified state is possible. This inspector never

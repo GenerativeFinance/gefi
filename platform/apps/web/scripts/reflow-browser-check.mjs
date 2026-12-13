@@ -90,7 +90,8 @@ try {
   // Keyboard: on /evidence at 320 px, the first named table region that actually overflows takes focus and
   // the arrow keys reveal its hidden columns.
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto(base + "/evidence", { waitUntil: "networkidle" });
+  // #101: the capability table renders for a selected run; open one so the dense table is present.
+  await page.goto(base + "/evidence?run=CASH-SYN-RECORDED", { waitUntil: "networkidle" });
   const regionName = await page.evaluate(() => {
     const el = [...document.querySelectorAll('main [role="region"][tabindex="0"]')].find(
       (node) => node.checkVisibility() && node.scrollWidth > node.clientWidth + 40,

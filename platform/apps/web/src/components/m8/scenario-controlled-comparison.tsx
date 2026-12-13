@@ -111,12 +111,12 @@ function ComparisonBody({ pair, runs, path, swap, choosePath }: {
       <table className="tbl sm">
         <caption>January–June 2025 cumulative operating net · USD · nearest-rank quantiles, 40 paths per condition</caption>
         <thead><tr>
-          <th scope="col">Role / condition</th><th scope="col">p5 USD</th><th scope="col">p50 USD</th>
-          <th scope="col">p95 USD</th><th scope="col">Cash crossings</th>
+          <th scope="col">Role / condition</th><th scope="col" className="r">p5 USD</th><th scope="col" className="r">p50 USD</th>
+          <th scope="col" className="r">p95 USD</th><th scope="col">Cash crossings</th>
         </tr></thead>
         <tbody>{runs.map(run => <tr key={run.role}>
           <th scope="row" style={{ whiteSpace: "normal" }}>{runName(run)}</th>
-          {(["0.05", "0.5", "0.95"] as const).map(q => <td key={q}>{scenarioMoney(run.item.output.cumulativeNetMinorQuantiles[q])}</td>)}
+          {(["0.05", "0.5", "0.95"] as const).map(q => <td key={q} className="num r">{scenarioMoney(run.item.output.cumulativeNetMinorQuantiles[q])}</td>)}
           <td>{run.item.output.projectedZeroCash.pathsCrossing} of 40 retained synthetic paths</td>
         </tr>)}</tbody>
       </table>
@@ -134,12 +134,12 @@ function ComparisonBody({ pair, runs, path, swap, choosePath }: {
         <colgroup span={1} />{runs.map(run => <colgroup key={run.role} span={3} />)}
         <thead>
           <tr><th scope="col" rowSpan={2}>Month</th>{runs.map(run => <th key={run.role} scope="colgroup" colSpan={3}>{runName(run)}</th>)}</tr>
-          <tr>{runs.flatMap(run => ["Receipts", "Payments", "Closing"].map(label => <th key={`${run.role}-${label}`} scope="col">{label}</th>))}</tr>
+          <tr>{runs.flatMap(run => ["Receipts", "Payments", "Closing"].map(label => <th key={`${run.role}-${label}`} scope="col" className="r">{label}</th>))}</tr>
         </thead>
         <tbody>{base.item.output.horizonMonths.map((month, i) => <tr key={month}>
           <th scope="row" style={{ position: "sticky", left: 0, background: "var(--s1)" }}>{month}</th>
           {runs.flatMap(run => (["receiptsMinor", "paymentsMinor", "closingCashMinor"] as const).map(field =>
-            <td key={`${run.role}-${field}`}>{scenarioMoney(run.item.output.paths[path - 1][field][i])}</td>))}
+            <td key={`${run.role}-${field}`} className="num r">{scenarioMoney(run.item.output.paths[path - 1][field][i])}</td>))}
         </tr>)}</tbody>
       </table>
     </div>
@@ -210,12 +210,12 @@ function MonthlyPair({ runs }: { runs: Runs }) {
         <colgroup span={1} />{runs.map(run => <colgroup key={run.role} span={3} />)}
         <thead>
           <tr><th scope="col" rowSpan={2}>Month</th>{runs.map(run => <th key={run.role} scope="colgroup" colSpan={3}>{runName(run)}</th>)}</tr>
-          <tr>{runs.flatMap(run => quantileFields.map(q => <th key={`${run.role}-${q}`} scope="col">{q}</th>))}</tr>
+          <tr>{runs.flatMap(run => quantileFields.map(q => <th key={`${run.role}-${q}`} scope="col" className="r">{q}</th>))}</tr>
         </thead>
         <tbody>{base.rows.map((row, i) => <tr key={row.month}>
           <th scope="row" style={{ position: "sticky", left: 0, background: "var(--s1)" }}>{row.month}</th>
           {series.flatMap(({ run, rows }) => quantileFields.map(q =>
-            <td key={`${run.role}-${q}`}>{scenarioMoney(rows[i][q])}</td>))}
+            <td key={`${run.role}-${q}`} className="num r">{scenarioMoney(rows[i][q])}</td>))}
         </tr>)}</tbody>
       </table>
     </div>

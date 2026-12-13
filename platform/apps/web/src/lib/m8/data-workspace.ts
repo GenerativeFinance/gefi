@@ -85,6 +85,8 @@ export type DatasetVersion = Readonly<{
   location: string;
   license: string;
   proposal?: MetadataProposal;
+  /** Set for a catalogue version kept only to reproduce earlier results. */
+  supersededBy?: string;
 }>;
 export const DATASETS: readonly DatasetVersion[] = [
   {
@@ -160,6 +162,10 @@ export function datasetPreflight(
   proofRequired = false,
 ) {
   const reasons: string[] = [];
+  if (dataset.supersededBy)
+    reasons.push(
+      `Stale version: superseded by ${dataset.supersededBy.replace("@", " v")}; it is kept only to reproduce earlier results.`,
+    );
   if (dataset.currency !== "USD")
     reasons.push(
       "Currency mismatch: prototype classifier expects USD; no conversion was applied.",
