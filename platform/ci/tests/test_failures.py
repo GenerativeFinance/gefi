@@ -489,6 +489,29 @@ class ComponentEdgeCaseReportingTests(unittest.TestCase):
         python = next(check for check in report["checks"] if check["name"] == "financial-python")
         self.assertEqual(python["status"], "passed")
 
+    def test_a_healthy_lane_writes_the_integer_exit_required_expects_on_every_row(self):
+        # Required refuses a required financial row without an exit code. This runs the lane's own row construction
+        # (not a hand-built report), so a producer change that drops a field fails here instead of on every PR.
+        from aggregate import COMMANDS, MEASURED
+
+        def conformance(results):
+            passing = {"collected": 9, "passed": 9, "failed": 0, "skipped": 0}
+            self.summary(results, status="passed", sourceDigest="a" * 64, environmentDigest="b" * 64,
+                         suites={"typescript": passing, "python": passing})
+            return 0, ""
+        code, report, first, _, _ = self.financial(conformance)
+        self.assertEqual((code, report["status"], first), (0, "passed", None))
+        rows = {check["name"]: check for check in report["checks"]}
+        self.assertEqual(set(rows), MEASURED["financial"] | COMMANDS["financial"])
+        self.assertEqual({type(check.get("exit_code")) for check in rows.values()}, {int})
+        self.assertEqual(self.required(report)["status"], "passed")
+        for name, check in rows.items():
+            with self.subTest(row=name):
+                code = check.pop("exit_code")
+                self.assertEqual(self.required(report)["reason"], f"evidence_absent:{name}")
+                check["exit_code"] = code
+        self.assertEqual(self.required(report)["status"], "passed")
+
     def test_a_summary_from_another_revision_is_reported_as_a_failed_check_today(self):
         # Known gap (#967 scope 6), pinned rather than skipped: the Python lane rejects skipped or expected-failure
         # counts, so this records current behaviour. run.financial() reports a stale, unreadable or non-object

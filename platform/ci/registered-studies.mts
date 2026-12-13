@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { canonical, immutable } from "../packages/schemas/src/domain/common.ts";
 import { evaluate, type ExperimentPlan, type ExperimentResult } from "../packages/schemas/src/domain/evidence.ts";
 
@@ -13,9 +13,11 @@ import { evaluate, type ExperimentPlan, type ExperimentResult } from "../package
  * reported with `admission: "not_admitted"`, because admission (`gfm-research-study.mts`) needs the population as a
  * dataset snapshot and a research split, which these studies do not all hand off.
  *
- * Fails the run:
+ * Fails the run, naming the file and the field at fault (paths are relative to `evaluation/`):
  * - a protocol with no derivable experiment id, or two protocols claiming one results folder;
  * - a results folder holding attempt files with no registered protocol;
+ * - two attempt files of one stage reading as one ordinal, such as `final-attempt-01.json` beside
+ *   `final-attempt-1.json` (`study_attempt_ordinal_duplicate`): the shown outcome would follow file order alone;
  * - an attempt that records another protocol digest (`protocolSha256`, of the protocol's bytes or of its canonical
  *   JSON) or another experiment id than its protocol;
  * - a #73 contract mapping (`<attempt>.contract.json`) whose protocol or report digest is not the registered one, whose
@@ -29,7 +31,8 @@ import { evaluate, type ExperimentPlan, type ExperimentResult } from "../package
  *   observation are reported per contract (`strictCriteria.inexact`), not failed, because they are historical records.
  *
  * Reported, not failed (the studies belong to their producers): an attempt that records no protocol digest
- * (`protocolBinding: "unrecorded"`), and an attempt that records no status.
+ * (`protocolBinding: "unrecorded"`), an attempt that records no status, and a study no attempt was read for
+ * (`studiesWithoutAttempts`), which either has `no_results` or keeps `results_unread` by this reader.
  */
 
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
@@ -59,6 +62,19 @@ export type RegisteredStudy = {
   /** The latest final attempt, else the latest single attempt; development attempts never stand in for an outcome. */
   outcome: { attempt: string; recordedStatus: string | null; kind: "final" | "single" } | null;
   admission: "not_admitted";
+};
+
+/**
+ * A registered study no attempt was read for. `no_results`: nothing in results/ is named for the study.
+ * `results_unread`: a folder or a single `.json` report named for the study (its id, or its protocol file's name) is
+ * retained, but none of it is a `<folder>/[development-|final-]attempt-<N>.json`. What is there (`attempt-1/`,
+ * `v1-attempt-1.json`, `<id>-v1.json`, summaries) is listed, so retained evidence is not mistaken for a study not run.
+ */
+export type StudyWithoutAttempts = {
+  protocolFile: string; studyId: string; experimentId: string;
+  state: "no_results" | "results_unread";
+  /** What results/ retains under the study's name, relative to results/; a directory ends in `/`. None was read. */
+  unread: string[];
 };
 
 type Contract = { criteria?: ExperimentPlan["criteria"]; metrics?: ExperimentResult["metrics"] };
@@ -111,12 +127,14 @@ const recompute = (contract: Contract) => evaluate({ criteria: contract.criteria
 
 export function discoverRegisteredStudies(opts: { protocols: string; results: string }) {
   const protocolFiles = readdirSync(opts.protocols).filter(name => name.endsWith(".json")).sort();
-  const folders = existsSync(opts.results)
-    ? readdirSync(opts.results).filter(name => statSync(join(opts.results, name)).isDirectory()
-      && readdirSync(join(opts.results, name)).some(file => ATTEMPT.test(file))).sort()
-    : [];
+  const retained = existsSync(opts.results) ? readdirSync(opts.results).sort() : [];
+  const directories = retained.filter(name => statSync(join(opts.results, name)).isDirectory());
+  const folders = directories.filter(name => readdirSync(join(opts.results, name)).some(file => ATTEMPT.test(file)));
+  // Failures name files as they sit under evaluation/ (`protocols/<file>`, `results/<folder>/<file>`).
+  const [protocolsDir, resultsDir] = [basename(opts.protocols), basename(opts.results)];
   const claimed = new Map<string, string>();
   const studies: RegisteredStudy[] = [];
+  const studiesWithoutAttempts: StudyWithoutAttempts[] = [];
   for (const name of protocolFiles) {
     const bytes = readFileSync(join(opts.protocols, name));
     const fail = (code: string, detail = "") => new Error(`${code}:${name}${detail ? `:${detail}` : ""}`);
@@ -127,7 +145,15 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
     const declared = typeof protocol.experimentId === "string" ? protocol.experimentId : null;
     const derived = studyId.match(/^gfm(\d{2})-/)?.[1];
     const experimentId = declared ?? (derived ? `GF-M${derived}` : null);
-    if (!experimentId || !/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/.test(experimentId)) throw fail("study_protocol_invalid", "experimentId");
+    // Every .json in protocols/ is read as a registered protocol, so an input-only file kept there fails here too.
+    // These messages reach the job summary as Markdown, which drops `<...>`: placeholders are spelled without brackets.
+    if (experimentId === null) {
+      const what = protocol.experimentId === undefined ? "declares no experimentId" : "declares an experimentId that is not a string";
+      throw fail("study_protocol_invalid", `experimentId:${protocolsDir}/${name} ${what} and is not named gfmNN-... (two digits) to derive one`);
+    }
+    if (!/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/.test(experimentId)) {
+      throw fail("study_protocol_invalid", `experimentId:${protocolsDir}/${name} declares ${JSON.stringify(experimentId)}, not an id such as GF-M42 or GF-M42-XY`);
+    }
     const protocolSha256 = sha256(bytes);
     // Producers bind a protocol by the digest of its bytes or of its canonical JSON (the platform's `canonical`).
     const protocolCanonicalSha256 = sha256(new TextEncoder().encode(canonical(protocol)));
@@ -142,6 +168,15 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
     const attempts: StudyAttempt[] = [];
     if (folder) {
       const files = readdirSync(join(opts.results, folder)).sort();
+      // One stage and ordinal is one attempt: two spellings of it would leave the shown outcome to file order. This is
+      // decided on the names alone, before any attempt is read, so what the files record cannot change the failure.
+      const ordinals = new Map<string, string>();
+      for (const file of files.filter(f => ATTEMPT.test(f))) {
+        const [, stage, ordinal] = file.match(ATTEMPT)!;
+        const identity = `${stage ?? "single"} attempt ${Number(ordinal)}`;
+        if (ordinals.has(identity)) throw fail("study_attempt_ordinal_duplicate", `${resultsDir}/${folder}:${identity}:${ordinals.get(identity)},${file}`);
+        ordinals.set(identity, file);
+      }
       for (const file of files.filter(f => ATTEMPT.test(f))) {
         const [, stage, ordinal] = file.match(ATTEMPT)!;
         const attemptBytes = readFileSync(join(opts.results, folder, file));
@@ -150,7 +185,9 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
         const recorded = typeof report.protocolSha256 === "string" ? report.protocolSha256 : null;
         const protocolDigest = recorded === null ? null : recorded === protocolSha256 ? "bytes" : recorded === protocolCanonicalSha256 ? "canonical_json" : undefined;
         if (protocolDigest === undefined) throw fail("study_protocol_changed", file);
-        if (typeof report.experimentId === "string" && report.experimentId !== experimentId) throw fail("study_identity_mismatch", file);
+        if (typeof report.experimentId === "string" && report.experimentId !== experimentId) {
+          throw fail("study_identity_mismatch", `${file}:experimentId:${resultsDir}/${folder}/${file} records ${JSON.stringify(report.experimentId)}, ${protocolsDir}/${name} registers ${experimentId}`);
+        }
         const status = recordedStatus(report);
         const attempt: StudyAttempt = { file, stage: (stage ?? "single") as StudyAttempt["stage"], ordinal: Number(ordinal), sha256: sha256(attemptBytes),
           recordedStatus: status, protocolBinding: recorded === null ? "unrecorded" : "bound", protocolDigest, contract: null };
@@ -195,6 +232,14 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
           strictCriteria: strictCriteria(protocol.criteria, contract, fail, file) };
       }
     }
+    if (!attempts.length) {
+      // Only entries named exactly for the study are looked up: its id or its protocol file's name (`<id>-v1`), as a
+      // folder or as one `.json` report. Evidence kept under any other name is not guessed at.
+      const named = [studyId, name.replace(/\.json$/, "")].flatMap(stem => [stem, `${stem}.json`]);
+      const unread = retained.filter(entry => named.includes(entry)).flatMap(entry => !directories.includes(entry) ? [entry]
+        : readdirSync(join(opts.results, entry), { withFileTypes: true }).map(file => `${entry}/${file.name}${file.isDirectory() ? "/" : ""}`).sort());
+      studiesWithoutAttempts.push({ protocolFile: name, studyId, experimentId, state: unread.length ? "results_unread" : "no_results", unread });
+    }
     const pick = (stage: StudyAttempt["stage"]) => attempts.filter(a => a.stage === stage).sort((a, b) => b.ordinal - a.ordinal)[0];
     const latest = pick("final") ?? pick("single");
     const base = experimentId.match(/^GF-M\d{2}/)?.[0] ?? null;
@@ -204,17 +249,29 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
       admission: "not_admitted" });
   }
   const orphaned = folders.filter(folder => !claimed.has(folder));
-  if (orphaned.length) throw new Error(`study_protocol_missing:${orphaned.join(",")}`);
+  if (orphaned.length) {
+    // Name the first attempt left without a protocol, and the protocol that would claim it. When the folder is named
+    // for a protocol file (`<id>-v1`) rather than for the study id that file registers, say which protocol that is.
+    const [first] = orphaned;
+    const attempt = readdirSync(join(opts.results, first)).filter(file => ATTEMPT.test(file)).sort()[0];
+    const versioned = studies.find(study => study.protocolFile === `${first}.json`);
+    throw new Error(`study_protocol_missing:${orphaned.join(",")}:${resultsDir}/${first}/${attempt} has no registered protocol; `
+      + (versioned ? `${protocolsDir}/${versioned.protocolFile} registers study ${versioned.studyId}, read from ${resultsDir}/${versioned.studyId}/`
+        : `expected a protocol such as ${protocolsDir}/${first}-v1.json`));
+  }
   const strict = (kind: "exact" | "inexact" | "unmapped") =>
     studies.reduce((n, s) => n + s.attempts.reduce((m, a) => m + (a.contract?.strictCriteria[kind].length ?? 0), 0), 0);
   const outcome = (status: string) => studies.filter(s => s.outcome?.recordedStatus === status).length;
   return immutable({
     studies,
+    studiesWithoutAttempts,
     totals: {
       studies: studies.length, withAttempts: studies.filter(s => s.attempts.length).length,
       finalPassed: outcome("passed"), finalFailed: outcome("failed"), finalInconclusive: outcome("inconclusive"),
       outcomeOther: studies.filter(s => s.outcome && !["passed", "failed", "inconclusive"].includes(String(s.outcome.recordedStatus))).length,
       noAttempt: studies.filter(s => !s.outcome).length,
+      noResults: studiesWithoutAttempts.filter(s => s.state === "no_results").length,
+      resultsUnread: studiesWithoutAttempts.filter(s => s.state === "results_unread").length,
       attemptsUnboundToProtocol: studies.reduce((n, s) => n + s.attempts.filter(a => a.protocolBinding === "unrecorded").length, 0),
       contractsVerified: studies.reduce((n, s) => n + s.attempts.filter(a => a.contract).length, 0),
       strictProjectionsExact: strict("exact"), strictProjectionsInexact: strict("inexact"), strictCriteriaUnmapped: strict("unmapped"),
