@@ -58,6 +58,31 @@ try {
     assert.match(await saved.innerText(), /revision 2.*dated 2% source/);
     assert.match(await finding.innerText(), /Open · needs human review/);
 
+    // #82/#98: an unsuccessful view change. Leave with unsaved text, have a calculation refused, and return:
+    // the text comes back in the editor, unsaved, without taking focus, and is never shown as a saved revision.
+    const nav = page.getByRole("navigation", { name: "Financial journey" });
+    const unsaved = "Unsaved: ask the assumption owner for the dated source.";
+    await press(edit);
+    await input.fill(unsaved);
+    await nav.getByRole("link", { name: "Assumptions & graph" }).click();
+    await page.getByLabel(/· A-03/).fill("abc");
+    await page.getByRole("button", { name: "Calculate local snapshot" }).click();
+    await page.getByText(/Enter a percentage as a number/).first().waitFor();
+    assert.equal(new URL(page.url()).searchParams.get("run"), "RUN-2292", "a refused calculation keeps the run");
+    await nav.getByRole("link", { name: "Review packet" }).click();
+    await input.waitFor();
+    assert.equal(await input.inputValue(), unsaved);
+    assert.equal(await input.evaluate((element) => element === document.activeElement), false, "restoring takes no focus");
+    await draft.getByRole("status").getByText(/restored\. It has not been saved/).waitFor();
+    assert.match(await saved.innerText(), /revision 2.*dated 2% source/);
+    assert.doesNotMatch(await saved.innerText(), /Unsaved: ask/);
+    // Cancelling discards it: the next return opens no editor.
+    await press(draft.getByRole("button", { name: "Cancel editing" }));
+    await nav.getByRole("link", { name: "Assumptions & graph" }).click();
+    await nav.getByRole("link", { name: "Review packet" }).click();
+    await saved.getByText(/revision 2/).waitFor();
+    assert.equal(await input.count(), 0, "cancelled text is not restored");
+
     // Create a revised result while the old draft is still present. The new A-03 finding has its own source.
     const journey = page.getByRole("navigation", { name: "Financial journey" });
     await journey.getByRole("link", { name: "Assumptions & graph" }).click();

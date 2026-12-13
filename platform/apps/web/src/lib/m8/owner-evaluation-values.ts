@@ -8,10 +8,16 @@ const record = (v: unknown): Record<string, unknown> =>
 /** Presentation only: keep integer minor units exact, including amounts beyond Number's safe range. */
 export function recordedMoney(value: unknown, unit: string): string | null {
   const currency = /^(USD|EUR) minor units$/.exec(unit)?.[1];
-  if (!currency || !integer(value)) return null;
+  return currency ? formatRecordedMinor(value, currency, 2) : null;
+}
+
+export function formatRecordedMinor(value: unknown, currency: string, minorDigits: number): string | null {
+  if (!integer(value) || !/^[A-Z]{3}$/.test(currency) || !Number.isInteger(minorDigits) || minorDigits < 0 || minorDigits > 6) return null;
   const amount = BigInt(value), magnitude = amount < 0n ? -amount : amount;
-  const whole = (magnitude / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return `${amount < 0n ? "−" : ""}${whole}.${(magnitude % 100n).toString().padStart(2, "0")} ${currency} (${value} minor units)`;
+  const scale = 10n ** BigInt(minorDigits);
+  const whole = (magnitude / scale).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const fraction = minorDigits ? "." + (magnitude % scale).toString().padStart(minorDigits, "0") : "";
+  return `${amount < 0n ? "−" : ""}${whole}${fraction} ${currency} (${value} minor units)`;
 }
 
 const missing = (value: unknown) => value === undefined ? "Not recorded" : value === null ? "None recorded" : null;
