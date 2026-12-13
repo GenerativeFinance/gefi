@@ -1,0 +1,21 @@
+$ node scripts/growth-equity-reference-browser-check.mjs
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to:
+
+'none'
+    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-142-financing-exit-display-20261208/platform/apps/web/scripts/growth-equity-reference-browser-check.mjs:81:10
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'none',
+  expected: 'none',
+  operator: 'notStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+[ELIFECYCLE] Command failed with exit code 1.

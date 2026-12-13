@@ -1,0 +1,289 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-09",
+  "registeredBy": "Session 04 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic Avellaneda-Stoikov quote replay over supplied events with supplied parameters: nothing is fitted or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed event tapes and parameters; no licensed market, venue, customer or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded: zero mismatches against an independent recomputation from the input tape and the engine's own quote records (quote formula and tick rounding, quote lifecycle, fill matching under the declared fill policy, exact cash, inventory and P&L accounting), zero structural violations (inventory limit, own-quote crossing, parameter monotonicity of the optimal quotes, controlled refusals) and the study's registered reference-check count. P&L, spread capture, adverse selection, fill counts and self-cross rejections are descriptive. Market fill rate, adverse selection and realised P&L have no permitted data and are registered unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M65",
+  "issue": 177,
+  "modelDefinitionId": "model-market-making-engine",
+  "engine": "gefi_quant.market_making",
+  "population": {
+    "study": "market-making-2026-12-04",
+    "inputSha256": "2a375375f0cb10d9fabc309b6b92f8d82a18fa9e6238d75b86561a77a9f46706",
+    "caseIds": [
+      "first-quotes-and-fill",
+      "through-policy-no-touch-fill"
+    ],
+    "perturbationGrid": {
+      "base": "first-quotes-and-fill",
+      "latencyPolicyVariants": [
+        {
+          "id": "touch-l0",
+          "cancelLatencySeconds": "0",
+          "fillPolicy": "touch"
+        },
+        {
+          "id": "touch-l0p5",
+          "cancelLatencySeconds": "0.5",
+          "fillPolicy": "touch"
+        },
+        {
+          "id": "touch-l1",
+          "cancelLatencySeconds": "1",
+          "fillPolicy": "touch"
+        },
+        {
+          "id": "touch-l2",
+          "cancelLatencySeconds": "2",
+          "fillPolicy": "touch"
+        },
+        {
+          "id": "through-l0",
+          "cancelLatencySeconds": "0",
+          "fillPolicy": "through"
+        },
+        {
+          "id": "through-l0p5",
+          "cancelLatencySeconds": "0.5",
+          "fillPolicy": "through"
+        },
+        {
+          "id": "through-l1",
+          "cancelLatencySeconds": "1",
+          "fillPolicy": "through"
+        },
+        {
+          "id": "through-l2",
+          "cancelLatencySeconds": "2",
+          "fillPolicy": "through"
+        }
+      ],
+      "boundaryVariants": [
+        {
+          "id": "touch",
+          "cancelLatencySeconds": "0",
+          "fillPolicy": "touch"
+        },
+        {
+          "id": "through",
+          "cancelLatencySeconds": "0",
+          "fillPolicy": "through"
+        }
+      ],
+      "buyTradePrices": [
+        "101.14",
+        "101.15",
+        "101.16"
+      ],
+      "sellTradePrices": [
+        "98.84",
+        "98.85",
+        "98.86"
+      ],
+      "inventoryLimits": [
+        0,
+        1,
+        2
+      ],
+      "initialInventories": [
+        -1,
+        0,
+        1
+      ],
+      "liquidityK": [
+        "0.5",
+        "1.5",
+        "5"
+      ],
+      "volatility": [
+        "0.5",
+        "1",
+        "2"
+      ],
+      "refusals": [
+        {
+          "id": "trade-before-first-mid",
+          "mutation": "first (mid) event removed",
+          "expectedErrorCode": "TRADE_BEFORE_FIRST_MID"
+        },
+        {
+          "id": "off-tick-price",
+          "mutation": "trade price 101.205",
+          "expectedErrorCode": "OFF_TICK_PRICE"
+        },
+        {
+          "id": "event-order",
+          "mutation": "third event seq 2",
+          "expectedErrorCode": "EVENT_ORDER"
+        },
+        {
+          "id": "zero-risk-aversion",
+          "mutation": "riskAversion 0",
+          "expectedErrorCode": "PARAMETER_DOMAIN"
+        },
+        {
+          "id": "initial-inventory-over-limit",
+          "mutation": "initialInventory 3",
+          "expectedErrorCode": "INITIAL_INVENTORY_LIMIT"
+        },
+        {
+          "id": "unknown-fill-policy",
+          "mutation": "variant fillPolicy queue",
+          "expectedErrorCode": "VARIANT_DOMAIN"
+        },
+        {
+          "id": "invalid-trade-side",
+          "mutation": "trade side cross",
+          "expectedErrorCode": "TRADE_SIDE"
+        },
+        {
+          "id": "proof-required",
+          "mutation": "requestedAssurance proof_required",
+          "expectedErrorCode": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "appliesTo": "executions derived from first-quotes-and-fill: variants replaced by the eight latencyPolicyVariants in one execution; the trade price set to each buyTradePrices value, and the trade side set to sell with each sellTradePrices value, each with the two boundaryVariants; inventoryLimit set to each inventoryLimits value; initialInventory set to each initialInventories value; liquidityK and volatility each set to each listed value. Each refusal mutation applied alone; proof-required must return computationStatus blocked with code UNSUPPORTED_CAPABILITY."
+    }
+  },
+  "baseline": {
+    "kind": "independent replay from the input tape and the engine's quote records",
+    "source": "recomputation in gfm_measures/gf_m65.py from the declared conventions of avellaneda-stoikov-replay-1.0.0: requote after every mid event and every event with a fill while time < horizon; reservation = mid - inventory x gamma x sigma^2 x tau and optimal spread = gamma x sigma^2 x tau + (2 / gamma) ln(1 + gamma / k) with tau = horizon - time; bid floored and ask ceiled to tick, ask at least one tick above bid; a requote schedules cancellation of every live quote at requote time + cancel latency, effective at the first event at or after it; suppression when the side's worst-case inventory would pass the limit; touch fills at or through the quote, through fills strictly through, best price then earliest posting first; cash, inventory, mark-to-mid P&L, spread capture, adverse selection at the last mark within the markout and fill rate in exact rationals from the fills and the tape; the reference study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 10,
+      "description": "Every hand-derived check of the frozen market-making-2026-12-04 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "quote-formula-mismatch-count",
+      "metricId": "quote-formula-mismatch-count",
+      "unit": "quotes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Quote records whose reservationPrice or optimalSpread differ from the recomputation at the posting time, mid and inventory by more than 1e-12 x max(1, |expected|), whose price is not the floored bid or ceiled ask of the reported reservation and spread on the tick grid (ask at least one tick above bid), or whose side, size or posting order differ from the recomputed requote sequence"
+    },
+    {
+      "id": "quote-lifecycle-mismatch-count",
+      "metricId": "quote-lifecycle-mismatch-count",
+      "unit": "quotes",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Quote records whose state or end time differs from the recomputed lifecycle: cancellation at next requote plus latency, effective only at a later event; suppression exactly when the worst-case inventory would pass the limit; self-cross rejection exactly when a live opposite own quote would be crossed; filled when no units remain; unfilled_at_end otherwise"
+    },
+    {
+      "id": "fill-replay-mismatch-count",
+      "metricId": "fill-replay-mismatch-count",
+      "unit": "fills",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Fills in the engine output and the independent matching of each trade against the live own quotes under the declared fill policy that differ in quoteId, eventSeq, time, side, price, quantity or midAtFill, counted in either direction"
+    },
+    {
+      "id": "accounting-mismatch-count",
+      "metricId": "accounting-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per variant: finalCash, finalInventory, finalMid, both conservation residuals, total, spread-capture, inventory and adverse-selection P&L, markoutsUnavailable, fillRate, maxAbsInventory and maxMarkToMidDrawdown differing from the exact recomputation from the fills and the tape, plus quoteStateCounts differing from the records"
+    },
+    {
+      "id": "inventory-limit-violation-count",
+      "metricId": "inventory-limit-violation-count",
+      "unit": "events",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Events after which the replayed inventory's absolute value exceeds inventoryLimit"
+    },
+    {
+      "id": "own-quote-cross-violation-count",
+      "metricId": "own-quote-cross-violation-count",
+      "unit": "events",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Events after which a live own bid is at or above a live own ask"
+    },
+    {
+      "id": "quote-monotonicity-violation-count",
+      "metricId": "quote-monotonicity-violation-count",
+      "unit": "grid steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Consecutive grid points at which the first quote's optimalSpread does not strictly decrease in liquidityK or strictly increase in volatility, its reservationPrice does not strictly decrease in initialInventory, or the first quoted bid-ask width moves against the optimal spread"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Each registered refusal mutation whose errorCode (code for proof-required) differs from the registered code, or that returns a computed result"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "reference-total-pnl",
+      "unit": "currency",
+      "method": "pnl.total of first-quotes-and-fill, as a float of the exact rational"
+    },
+    {
+      "metricId": "reference-adverse-selection-cost",
+      "unit": "currency",
+      "method": "pnl.adverseSelectionCost of first-quotes-and-fill"
+    },
+    {
+      "metricId": "boundary-touch-minus-through-fills",
+      "unit": "fills",
+      "method": "fills under touch minus fills under through over the buyTradePrices and sellTradePrices executions"
+    },
+    {
+      "metricId": "latency-grid-self-cross-rejections",
+      "unit": "quotes",
+      "method": "rejected_self_cross records summed over the eight latencyPolicyVariants"
+    },
+    {
+      "metricId": "market-fill-rate",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted order-book or trade tape exists (#85); the population is a hand-built three-event synthetic tape with a deterministic fill rule"
+    },
+    {
+      "metricId": "market-adverse-selection",
+      "unit": "currency",
+      "availability": "unavailable: no permitted market tape or venue fills; markouts are measured on synthetic mids only"
+    },
+    {
+      "metricId": "market-realized-pnl",
+      "unit": "currency",
+      "availability": "unavailable: no authorized run path (#82) or venue; quotes are simulated and no order is transmitted"
+    }
+  ]
+}

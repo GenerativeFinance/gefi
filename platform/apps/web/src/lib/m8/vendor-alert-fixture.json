@@ -1,0 +1,167 @@
+{
+  "vendorId": "aurora-main",
+  "source": {
+    "revision": "e48df393146410b74c2c88ef9d692d7fa728ef09",
+    "studyStatus": "failed",
+    "attemptSha256": "810528f0034ad81ef417326c4a43271a87ac2f960dae263d2bf8e5cb7250bb69",
+    "referenceReceiptId": "synthetic-vendor-review-receipt",
+    "originalIncidentStudy": {
+      "sha256": "a119a084e5f63d697537654e20057cfdc73564e739b41a05a75edd19864c0356",
+      "status": "inconclusive"
+    }
+  },
+  "policyRevision": {
+    "effectiveOn": "2026-11-21",
+    "from": "review-rule-3",
+    "to": "review-rule-4-example",
+    "previousThreshold": "0.4",
+    "reviewThreshold": "0.5",
+    "sameOldObservationWouldTriggerRiskReview": false
+  },
+  "alerts": [
+    {
+      "caseId": "VR-c20feb2d2d52eeec",
+      "asOf": "2026-11-20",
+      "status": "open",
+      "ruleVersion": "review-rule-3",
+      "reviewThreshold": "0.4",
+      "policySha256": "a05e05da6e33a41ecc2afd747f50afe930d469498b22d9273376a988e856e846",
+      "assessmentSha256": "50c2d74857302bb971bfd60795a2022a854ce1204a28bf0487a2c51ae6451283",
+      "proposedScore": {
+        "numerator": "9",
+        "denominator": "20"
+      },
+      "publishedScore": {
+        "numerator": "3",
+        "denominator": "20"
+      },
+      "scoreState": "held_pending_case",
+      "reasons": [
+        "score_delta_at_or_above_threshold"
+      ],
+      "riskReview": true,
+      "incidentSourceIds": [
+        "main-material"
+      ],
+      "evidence": [
+        {
+          "recordId": "aurora-main",
+          "use": "vendor identity and spend",
+          "sourceId": "synthetic-vendor-registry",
+          "sourceVersion": "2026-10-01-r3",
+          "observedOn": "2026-10-01",
+          "availableOn": "2026-10-02"
+        },
+        {
+          "recordId": "cyber-expired",
+          "use": "cyber evidence expired and excluded",
+          "sourceId": "synthetic-cyber",
+          "sourceVersion": "2026-08-01-r1",
+          "observedOn": "2026-08-01",
+          "availableOn": "2026-08-01"
+        },
+        {
+          "recordId": "fin-current",
+          "use": "financial evidence used",
+          "sourceId": "synthetic-financial",
+          "sourceVersion": "2026-10-16-r2",
+          "observedOn": "2026-10-16",
+          "availableOn": "2026-10-16"
+        },
+        {
+          "recordId": "main-material",
+          "use": "incident known at assessment",
+          "sourceId": "synthetic-incident-log",
+          "sourceVersion": "2026-11-06-r1",
+          "observedOn": "2026-11-04",
+          "availableOn": "2026-11-06"
+        },
+        {
+          "recordId": "prior-aurora-main",
+          "use": "held score from prior assessment",
+          "sourceId": "synthetic-prior-score",
+          "sourceVersion": "2026-10-28-r1",
+          "observedOn": "2026-10-28",
+          "availableOn": "2026-10-28"
+        }
+      ]
+    },
+    {
+      "caseId": "VR-d6a98c1e162dd084",
+      "asOf": "2026-11-21",
+      "status": "open",
+      "ruleVersion": "review-rule-4-example",
+      "reviewThreshold": "0.5",
+      "policySha256": "bb797fea2e9d425f85c63ac50dcdd3b8104ce6ba65321f2e0680062809611014",
+      "assessmentSha256": "28fa55fb499cd05caad9d5c7a96f5b925fa66ed8539c3389d5cce3e4df31981d",
+      "proposedScore": {
+        "numerator": "13",
+        "denominator": "20"
+      },
+      "publishedScore": {
+        "numerator": "3",
+        "denominator": "20"
+      },
+      "scoreState": "held_pending_case",
+      "reasons": [
+        "score_delta_at_or_above_threshold",
+        "rule_version_changed"
+      ],
+      "riskReview": true,
+      "incidentSourceIds": [
+        "main-material",
+        "late-reported"
+      ],
+      "evidence": [
+        {
+          "recordId": "aurora-main",
+          "use": "vendor identity and spend",
+          "sourceId": "synthetic-vendor-registry",
+          "sourceVersion": "2026-10-01-r3",
+          "observedOn": "2026-10-01",
+          "availableOn": "2026-10-02"
+        },
+        {
+          "recordId": "cyber-expired",
+          "use": "cyber evidence expired and excluded",
+          "sourceId": "synthetic-cyber",
+          "sourceVersion": "2026-08-01-r1",
+          "observedOn": "2026-08-01",
+          "availableOn": "2026-08-01"
+        },
+        {
+          "recordId": "fin-current",
+          "use": "financial evidence used",
+          "sourceId": "synthetic-financial",
+          "sourceVersion": "2026-10-16-r2",
+          "observedOn": "2026-10-16",
+          "availableOn": "2026-10-16"
+        },
+        {
+          "recordId": "late-reported",
+          "use": "incident known at assessment",
+          "sourceId": "synthetic-incident-log",
+          "sourceVersion": "2026-11-21-r1",
+          "observedOn": "2026-11-14",
+          "availableOn": "2026-11-21"
+        },
+        {
+          "recordId": "main-material",
+          "use": "incident known at assessment",
+          "sourceId": "synthetic-incident-log",
+          "sourceVersion": "2026-11-06-r1",
+          "observedOn": "2026-11-04",
+          "availableOn": "2026-11-06"
+        },
+        {
+          "recordId": "prior-aurora-main",
+          "use": "held score from prior assessment",
+          "sourceId": "synthetic-prior-score",
+          "sourceVersion": "2026-10-28-r1",
+          "observedOn": "2026-10-28",
+          "availableOn": "2026-10-28"
+        }
+      ]
+    }
+  ]
+}

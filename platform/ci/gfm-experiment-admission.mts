@@ -19,9 +19,12 @@ export const SESSION02_SYNTHETIC_EXPERIMENTS = ["GF-M85", "GF-M86", "GF-M87", "G
 export const SESSION03_EXPERIMENTS = ["GF-M17", "GF-M18", "GF-M25", "GF-M26", "GF-M27", "GF-M28", "GF-M29", "GF-M30", "GF-M31", "GF-M32",
   "GF-M38", "GF-M42", "GF-M43", "GF-M44", "GF-M45", "GF-M46", "GF-M47", "GF-M48", "GF-M49", "GF-M77", "GF-M78", "GF-M79", "GF-M80",
   "GF-M81", "GF-M82", "GF-M83", "GF-M84"];
+/** Session 04 experiments over frozen, admitted reference studies (#174). */
+export const SESSION04_EXPERIMENTS = ["GF-M61", "GF-M62", "GF-M63", "GF-M64", "GF-M65", "GF-M66"];
 /** The required set. The protocol folder must equal it exactly: an omitted protocol and an unregistered one
  * both fail admission, so discovery can neither drop an experiment nor admit one nobody registered. */
-export const REGISTERED_EXPERIMENTS = [...SESSION02_EXPERIMENTS, ...SESSION02_SYNTHETIC_EXPERIMENTS, ...SESSION03_EXPERIMENTS].sort();
+export const REGISTERED_EXPERIMENTS = [...SESSION02_EXPERIMENTS, ...SESSION02_SYNTHETIC_EXPERIMENTS, ...SESSION03_EXPERIMENTS,
+  ...SESSION04_EXPERIMENTS].sort();
 if (new Set(REGISTERED_EXPERIMENTS).size !== REGISTERED_EXPERIMENTS.length) throw new Error("gfm_registry_duplicate");
 /** A protocol may register a descriptive metric as unavailable for its population; the reason is mandatory. */
 const UNAVAILABLE = /^unavailable: \S/;
