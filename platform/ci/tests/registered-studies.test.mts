@@ -155,12 +155,15 @@ test("names the file and field at fault when a protocol has no identity or an at
   const message = (run: () => unknown) => { try { run(); } catch (error) { return (error as Error).message; } return "no failure"; };
   // A protocol that neither declares an experiment id nor is named for a catalogue experiment.
   assert.equal(message(() => discover({ "tax-rule-context-v1.json": JSON.stringify({ id: "tax-rule-context-v1" }) }, {})),
-    "study_protocol_invalid:tax-rule-context-v1.json:experimentId:protocols/tax-rule-context-v1.json declares no experimentId and is not named gfm<NN>-... to derive one");
+    "study_protocol_invalid:tax-rule-context-v1.json:experimentId:protocols/tax-rule-context-v1.json declares no experimentId and is not named gfmNN-... (two digits) to derive one");
   // An input-only file kept in protocols/ is read as a protocol, and sorts ahead of the protocol it belongs to.
   assert.equal(message(() => discover({ "readback-v1.json": '{"experimentId":"ENG-77"}', "readback-v1-inputs.json": '{"rows":[]}' }, {})),
-    "study_protocol_invalid:readback-v1-inputs.json:experimentId:protocols/readback-v1-inputs.json declares no experimentId and is not named gfm<NN>-... to derive one");
+    "study_protocol_invalid:readback-v1-inputs.json:experimentId:protocols/readback-v1-inputs.json declares no experimentId and is not named gfmNN-... (two digits) to derive one");
   assert.equal(message(() => discover({ "study-v1.json": '{"experimentId":"gf m42"}' }, {})),
     'study_protocol_invalid:study-v1.json:experimentId:protocols/study-v1.json declares "gf m42", not an id such as GF-M42 or GF-M42-XY');
+  // A declared id is never replaced by the derived one: an empty one is quoted, not reported as an unnamed file.
+  assert.equal(message(() => discover({ "gfm42-xy-v1.json": '{"experimentId":""}' }, {})),
+    'study_protocol_invalid:gfm42-xy-v1.json:experimentId:protocols/gfm42-xy-v1.json declares "", not an id such as GF-M42 or GF-M42-XY');
   assert.equal(message(() => discover({ "gfm42-xy-v1.json": PROTOCOL }, { "gfm42-xy/final-attempt-1.json": final("passed", { experimentId: "GF-M42-ZZ" }) })),
     'study_identity_mismatch:gfm42-xy-v1.json:final-attempt-1.json:experimentId:results/gfm42-xy/final-attempt-1.json records "GF-M42-ZZ", protocols/gfm42-xy-v1.json registers GF-M42-XY');
   // Attempts in a folder named for the protocol file rather than for the study it registers: the protocol is named.
@@ -169,9 +172,21 @@ test("names the file and field at fault when a protocol has no identity or an at
   // Attempts whose plan sits outside protocols/ (or nowhere): every such folder is listed, the first one explained.
   assert.equal(message(() => discover({ "gfm42-xy-v1.json": PROTOCOL },
     { "gfm77-orphan/final-attempt-1.json": { status: "passed" }, "gfm06-threshold/final-attempt-1.json": { status: "passed" } })),
-    "study_protocol_missing:gfm06-threshold,gfm77-orphan:results/gfm06-threshold/final-attempt-1.json has no registered protocol; expected protocols/gfm06-threshold-v<N>.json");
-  // Each stays on one line and within the 500 characters a failed financial summary keeps of its first error.
-  assert.ok(message(() => discover({ ["x".repeat(120) + "-v1.json"]: "{}" }, {})).length < 500);
+    "study_protocol_missing:gfm06-threshold,gfm77-orphan:results/gfm06-threshold/final-attempt-1.json has no registered protocol; expected a protocol such as protocols/gfm06-threshold-v1.json");
+  // Each stays on one line and within the 500 characters a failed financial summary keeps of its first error. The job
+  // summary renders it as Markdown, which drops anything in angle brackets, so no failure spells a placeholder that way.
+  const failures = [
+    () => discover({ ["x".repeat(120) + "-v1.json"]: "{}" }, {}),
+    () => discover({ "study-v1.json": '{"experimentId":"gf m42"}' }, {}),
+    () => discover({ "gfm42-xy-v1.json": PROTOCOL }, { "gfm42-xy/final-attempt-1.json": final("passed", { experimentId: "GF-M42-ZZ" }) }),
+    () => discover({ "gfm42-xy-v1.json": PROTOCOL }, { "gfm42-xy-v1/attempt-1.json": final("passed") }),
+    () => discover({ "gfm42-xy-v1.json": PROTOCOL }, { "gfm06-threshold/final-attempt-1.json": { status: "passed" } }),
+    () => discover({ "gfm42-xy-v1.json": PROTOCOL }, { "gfm42-xy/attempt-01.json": final("passed"), "gfm42-xy/attempt-1.json": final("passed") }),
+  ].map(message);
+  for (const text of failures) {
+    assert.match(text, /^study_[a-z_]+:/);
+    assert.ok(text.length < 500 && !/[<>\n]/.test(text), text);
+  }
 });
 
 test("accepts a protocol bound by its canonical JSON and verifies a contract embedded in the attempt", () => {

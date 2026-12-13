@@ -146,7 +146,8 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
     const derived = studyId.match(/^gfm(\d{2})-/)?.[1];
     const experimentId = declared ?? (derived ? `GF-M${derived}` : null);
     // Every .json in protocols/ is read as a registered protocol, so an input-only file kept there fails here too.
-    if (!experimentId) throw fail("study_protocol_invalid", `experimentId:${protocolsDir}/${name} declares no experimentId and is not named gfm<NN>-... to derive one`);
+    // These messages reach the job summary as Markdown, which drops `<...>`: placeholders are spelled without brackets.
+    if (experimentId === null) throw fail("study_protocol_invalid", `experimentId:${protocolsDir}/${name} declares no experimentId and is not named gfmNN-... (two digits) to derive one`);
     if (!/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/.test(experimentId)) {
       throw fail("study_protocol_invalid", `experimentId:${protocolsDir}/${name} declares ${JSON.stringify(experimentId)}, not an id such as GF-M42 or GF-M42-XY`);
     }
@@ -253,7 +254,7 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
     const versioned = studies.find(study => study.protocolFile === `${first}.json`);
     throw new Error(`study_protocol_missing:${orphaned.join(",")}:${resultsDir}/${first}/${attempt} has no registered protocol; `
       + (versioned ? `${protocolsDir}/${versioned.protocolFile} registers study ${versioned.studyId}, read from ${resultsDir}/${versioned.studyId}/`
-        : `expected ${protocolsDir}/${first}-v<N>.json`));
+        : `expected a protocol such as ${protocolsDir}/${first}-v1.json`));
   }
   const strict = (kind: "exact" | "inexact" | "unmapped") =>
     studies.reduce((n, s) => n + s.attempts.reduce((m, a) => m + (a.contract?.strictCriteria[kind].length ?? 0), 0), 0);
