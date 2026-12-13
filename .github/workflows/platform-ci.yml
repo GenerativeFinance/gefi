@@ -249,6 +249,7 @@ jobs:
         # above) in the job summary. A count-only report stays green when a test is deleted. Nothing reads the
         # result and continue-on-error keeps a fault of the tool out of the applicability job Required needs.
         continue-on-error: true
+        timeout-minutes: 1 # About 3 s; a hang must not reach the job's 5-minute limit.
         run: python3 ci/suite_inventory.py diff HEAD^1 HEAD --summary
       - name: Upload the applicability report
         if: always()

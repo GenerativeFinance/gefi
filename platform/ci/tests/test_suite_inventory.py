@@ -176,6 +176,10 @@ class GroupTests(unittest.TestCase):
         self.assertEqual(groups["notes"], ["run.py: python_tests() groups not read (ValueError); its groups are missing from this inventory"])
         self.assertNotIn("python-ci-tests", groups["groups"])
         self.assertIn("typescript-api", groups["groups"])
+        # A loop that is no longer found (next() of nothing) is a note too, not a traceback in the job log.
+        groups = inventory({**FILES, "ci/run.py": RUNNER.replace("for package in (", "for name in (")})
+        self.assertEqual(groups["notes"], ["run.py: typescript() Vitest packages not read (StopIteration); its groups are missing from this inventory"])
+        self.assertIn("python-ci-tests", groups["groups"])
 
 
 class DifferenceTests(unittest.TestCase):
@@ -290,6 +294,8 @@ class CommandTests(unittest.TestCase):
             for step in re.split(r"\n(?=      - )", workflow.read_text()):
                 if "suite_inventory.py" in step:
                     self.assertIn("\n        continue-on-error: true\n", step, workflow.name)
+                    # A hung step would otherwise run into the job's own timeout, which continue-on-error does not cover.
+                    self.assertRegex(step, r"\n        timeout-minutes: [12]\b", workflow.name)
                     self.assertNotIn("id:", step, workflow.name)  # No output for a later step or job to depend on.
         for reader in ("aggregate.py", "lane_gate.py", "run.py"):
             self.assertNotIn("suite_inventory", (suite_inventory.ROOT / "ci" / reader).read_text(), reader)
@@ -307,7 +313,9 @@ class RepositoryTests(unittest.TestCase):
 
     def test_this_checkout_is_inventoried_without_notes_and_differs_from_itself_in_nothing(self):
         groups = suite_inventory.collect(suite_inventory.Tree.directory(suite_inventory.ROOT))
-        self.assertEqual(groups["notes"], [])
+        # Only the reader's own drift from run.py fails here. Notes about other files (a package that adds a
+        # vitest.config, a test file that does not parse) belong in the informational summary, not in a red Python lane.
+        self.assertEqual([note for note in groups["notes"] if note.startswith("run.py:")], [])
         expected = (MEASURED["python"] | set(POSTGRES_SUITES) | {f"{name}-tests" for name in FINANCIAL_HELPER_SUITES}
                     | MEASURED["rust"] | {name for name in MEASURED["typescript"] if name.startswith("typescript-")} | {"web-tests"})
         self.assertEqual(sorted(expected - {name for name, files in groups["groups"].items() if any(files.values())}), [])

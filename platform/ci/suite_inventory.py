@@ -143,7 +143,7 @@ def runner_groups(source):
     def attempt(what, read):
         try:
             read()
-        except (ValueError, TypeError, KeyError, IndexError, AttributeError) as error:
+        except (ValueError, TypeError, KeyError, IndexError, AttributeError, StopIteration) as error:
             found["notes"].append(f"run.py: {what} not read ({type(error).__name__}); its groups are missing from this inventory")
 
     def tables():
