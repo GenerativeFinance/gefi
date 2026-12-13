@@ -48,6 +48,18 @@ only named normalized JSON summaries are uploaded for seven days. Raw test outpu
 private records/witnesses, credentials and application stores are not artifacts.
 No shared cache, paid API or infrastructure is introduced.
 
+## Test inventory difference (informational)
+
+A lane report holds counts, so a deleted test lowers `collected` and `passed`
+together and stays green. `python ci/suite_inventory.py diff <base> <head>`
+lists, per measured group, the test files a change removes, renames or stops
+collecting and the declared tests it removes; each side is a git revision, a
+checkout directory or a saved inventory. It reads test declarations and each
+revision's own `ci/run.py` statically, runs nothing, always exits 0 and is not
+read by `Platform / Required`. There is no checked-in list of test names to
+keep in step. Data-driven cases that only exist at run time are not seen; the
+module docstring states the limits.
+
 ## Optional GF-M66 host benchmark (#178)
 
 The separate `Optional HFT benchmark` workflow is manual-only and defaults to
