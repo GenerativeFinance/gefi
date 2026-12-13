@@ -80,13 +80,13 @@ class NativeProfileTests(unittest.TestCase):
             "artifacts": {"native/report.json": sha(linux), "executable/report.json": sha(executable)}})
         admitted_proof = self.write("native_artifact", "public-proof.bin", "proof")
         self.write("native_artifact", "report.json", {
-            **detail, "cases": admitted_cases(), "verificationDispatches": 2, "normalBinarySha256": "c" * 64,
+            **detail, "cases": admitted_cases(), "verificationDispatches": len(admitted_inventory()[0]), "normalBinarySha256": "c" * 64,
             "artifactSha256": sha(admitted_proof)})
-        self.write("native_artifact", "receipt.json", {**receipt, "cases": 8})
+        self.write("native_artifact", "receipt.json", {**receipt, "cases": len(admitted_cases())})
         worker = self.write("native_job", "report.json", {
             **detail, "cases": named_cases(9), "executions": ["attempt"] * 5, "normalBinarySha256": "d" * 64})
         self.write("native_job", "receipt.json", {**receipt, "cases": 9, "artifacts": {"report.json": sha(worker)}})
-        for lane, expected in (("native_resources", 49), ("native_artifact", 8), ("native_job", 9)):
+        for lane, expected in (("native_resources", 49), ("native_artifact", len(admitted_cases())), ("native_job", 9)):
             self.assertEqual(self.checks("genuine")[lane]["counts"], counts(expected, expected))
         linux_proof.unlink()
         admitted_proof.write_text("different proof")

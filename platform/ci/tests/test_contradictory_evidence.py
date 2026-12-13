@@ -25,6 +25,11 @@ DRILL_SOURCE = "90e4ea4ca6376f1aac498c5f449143651a9a1133"
 DRILL = ROOT / "domain/release-assessments/90e4ea4/recovery"
 VERIFIER = ROOT / "services/zk-verifier"
 BAD_HASH = "0" * 64
+RETAINED_STEPS = {phase: f"release recovery drill {title}" for phase, title in (
+    ("rollout", "fails a candidate rollout under a configuration fault and recovers the prior release state"),
+    ("prior-read", "records what the prior release's own reads changed after recovery"),
+    ("rollforward", "rolls the candidate forward with its approved configuration and reads the original result"),
+    ("final", "keeps audit continuity after every service read"))}
 
 
 def edit(field, value):
@@ -65,7 +70,9 @@ class RecoveryDrillRecords(unittest.TestCase):
     """The research's 17 recovery records: 5 controls and the 12 it found accepted with 15 of 15."""
 
     def assess(self, mutate=None, result="success"):
-        with tempfile.TemporaryDirectory() as temp:
+        # The retained receipts carry the drill suite's titles as they were at 90e4ea4; a later title edit is no defect
+        # in this history. test_receipts_and_steps_follow_the_drill_script_and_suite reads the current suite.
+        with tempfile.TemporaryDirectory() as temp, mock.patch.object(recovery_profile, "procedure_steps", return_value=RETAINED_STEPS):
             receipt = Path(temp) / "recovery"
             copytree(DRILL, receipt)
             # The current runner uses a dedicated Vitest integration filename.
@@ -140,6 +147,12 @@ class RecoveryDrillRecords(unittest.TestCase):
         steps = recovery_profile.procedure_steps()
         self.assertEqual(steps.keys(), set(recovery_profile.PROCEDURE.values()))
         self.assertEqual(len(set(steps.values())), 4)
+        # Vitest's fullName: the describe title, a space, the test title, each written once in the suite.
+        suite = (ROOT / "packages/db" / recovery_profile.DRILL).read_text()
+        group = re.search(r'^describe\.runIf\([^\n]*?\)\("([^"]+)"', suite, re.MULTILINE).group(1)
+        for phase, step in steps.items():
+            self.assertTrue(step.startswith(group + " "), step)
+            self.assertEqual(suite.count(f'it.runIf(phase === "{phase}")("{step[len(group) + 1:]}"'), 1, step)
 
 
 FORMERLY_REQUIRED = (
@@ -407,6 +420,11 @@ class AdmittedArtifactRecords(NativeRecords):
         self.assertEqual(self.check("native_artifact", "genuine")["status"], "failed")
 
 
+RETAINED_VERIFIED = {"admitted_real_proof_positive", "newly_authorized_genuine_consumption_recovery"}
+RETAINED_REFUSED = {"substituted_proof_bytes", "receipt_from_another_attempt", "correct_digest_wrong_owner",
+                    "correct_digest_wrong_context", "revoked_before_consumption", "revoked_after_external_read"}
+
+
 class RetainedRecords(unittest.TestCase):
     """Real hosted records kept in the repository. The readers accepted these before and still do."""
 
@@ -415,9 +433,11 @@ class RetainedRecords(unittest.TestCase):
         admitted = sorted(evidence.glob("*/hosted-*/admitted"))
         resources = sorted(path.parent for path in evidence.glob("*/hosted-*/**/receipt.json") if (path.parent / "native/report.json").is_file())
         self.assertEqual((len(admitted), len(resources)), (2, 4))
+        # Held to the consumer that produced them, so a case later added to consume.mts does not fail this history.
+        produced_by = mock.patch.object(native_profiles, "admitted_inventory", return_value=(RETAINED_VERIFIED, RETAINED_REFUSED))
         for lane, folders, expected in (("native_artifact", admitted, 8), ("native_resources", resources, 49)):
             for folder in folders:
-                with self.subTest(folder=str(folder.relative_to(ROOT))):
+                with self.subTest(folder=str(folder.relative_to(ROOT))), produced_by:
                     revision = json.loads((folder / "receipt.json").read_text())["sourceRevision"]
                     self.assertEqual(measured_counts(folder, revision, lane), counts(expected, expected))
 

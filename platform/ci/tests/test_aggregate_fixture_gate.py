@@ -134,6 +134,7 @@ class GateTests(unittest.TestCase):
         entry, _ = gate.check(self.upstream, self.root / "out", fixture_path=stub)
         self.assertEqual(entry["mismatches"], [])
         self.assertEqual(entry["status"], "failed")
+        self.assertEqual((entry["reason"], entry["rejected"]), ("measurements_missing", ["measurements_missing"]))
 
     def passing_measurements(self, **overrides):
         """What the runner writes for the stub's default report and this test's binary bytes."""
