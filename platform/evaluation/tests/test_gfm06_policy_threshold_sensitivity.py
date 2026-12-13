@@ -80,3 +80,10 @@ class PolicyThresholdSensitivityTests(unittest.TestCase):
         plan["policies"][1]["declineAtOrAbovePpm"] = 100_000
         with self.assertRaisesRegex(ValueError, "one cutoff"):
             load_policies(plan)
+
+    def test_registered_protocol_is_the_preregistered_plan_and_binds_the_retained_attempt(self):
+        evaluation = PLAN.parent.parent
+        protocol = (evaluation / "protocols/gfm06-policy-threshold-sensitivity-v1.json").read_bytes()
+        self.assertEqual(protocol, PLAN.read_bytes())
+        report = json.loads((evaluation / "results/gfm06-policy-threshold-sensitivity/final-attempt-1.json").read_bytes())
+        self.assertEqual(report["protocolSha256"], sha256(protocol).hexdigest())

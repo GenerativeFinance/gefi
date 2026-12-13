@@ -233,6 +233,18 @@ test("reads a synthetic study's recorded outcome without inventing one, and refu
     { "gfm58-frozen-pairs/attempt-1.json": attempt({ experimentId: "GF-M56", syntheticOutcome: "passed" }) }), /study_identity_mismatch/);
 });
 
+// #119: the GF-M06 policy threshold sensitivity plan, registered beside its population in fixtures/, is exposed at
+// its unchanged bytes as the study's protocol so the retained final attempt reads back bound to it.
+test("reads back the retained GF-M06 policy threshold sensitivity study at its exact bytes as passed, not admitted", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  const study = result.studies.find(s => s.studyId === "gfm06-policy-threshold-sensitivity")!;
+  assert.deepEqual([study.experimentId, study.catalogueExperimentId, study.protocolSha256, study.resultsFolder, study.admission],
+    ["GF-M06", "GF-M06", "92a8a2a1c8a65862f50efad02d0397f8e85a0caae82045d1a274fd0ac15b8290", "gfm06-policy-threshold-sensitivity", "not_admitted"]);
+  assert.deepEqual(study.attempts.map(a => [a.file, a.sha256, a.recordedStatus, a.protocolBinding, a.protocolDigest, a.contract]),
+    [["final-attempt-1.json", "1edfffd813154c27403f0a550aa89e8622cbaca267ccff4bea1ba7fdb0aa27e8", "passed", "bound", "bytes", null]]);
+  assert.deepEqual(study.outcome, { attempt: "final-attempt-1.json", recordedStatus: "passed", kind: "final" });
+});
+
 // #140: GF-M27-FP, the separate GF-M27 revision measuring recapitalization-1.1.0, reads back beside the unchanged v1.
 test("reads back the GF-M27 funding-priority study measuring recapitalization-1.1.0 as passed, not admitted", () => {
   const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });

@@ -33,7 +33,7 @@ The higher approval cutoff moved more direct than assisted records out of review
 
 ## Reproduction and retained evidence
 
-The [retained attempt](results/gfm06-policy-threshold-sensitivity/final-attempt-1.json) ran at `3ad67e6276188d7061278daa49b0979b919f68c1` with Python 3.12.16. All four registered integrity criteria passed with zero violations across 680 assignments. A second clean-source invocation returned byte-identical JSON. The report retains exact rate fractions, paired transitions, the decision-map digest and source, plan and population identities. Report SHA-256 is `1edfffd813154c27403f0a550aa89e8622cbaca267ccff4bea1ba7fdb0aa27e8`.
+The [retained attempt](results/gfm06-policy-threshold-sensitivity/final-attempt-1.json) ran at `3ad67e6276188d7061278daa49b0979b919f68c1` with Python 3.12.16. All four registered integrity criteria passed with zero violations across 680 assignments. A second clean-source invocation returned byte-identical JSON. The report retains exact rate fractions, paired transitions, the decision-map digest and source, plan and population identities. Report SHA-256 is `1edfffd813154c27403f0a550aa89e8622cbaca267ccff4bea1ba7fdb0aa27e8`. The plan is also exposed, byte for byte, as the registered protocol [`protocols/gfm06-policy-threshold-sensitivity-v1.json`](protocols/gfm06-policy-threshold-sensitivity-v1.json) so the shared study reader finds this attempt bound to SHA-256 `92a8a2a1c8a65862f50efad02d0397f8e85a0caae82045d1a274fd0ac15b8290`; the runner still reads the plan in `fixtures/`, and a test keeps the two files identical.
 
 From the recorded clean source revision in `platform/`, specify an unused output path:
 
