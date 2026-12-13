@@ -35,11 +35,6 @@
     "script": null,
     "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_monte_carlo_evidence_test, and reads the financial lane's GF-M88 admission bundle from TEST_MONTE_CARLO_BUNDLE."
   },
-  "tests/recap-runs.test.ts": {
-    "variable": "TEST_RECAP_DATABASE_URL",
-    "script": "test-recap-runs.sh",
-    "reason": "Its script passes against PostgreSQL 16 and both phases register the same two test names, so it can be registered as it is. Registering it adds a required check, which is a change of its own."
-  },
   "tests/renewable-run-boundary.test.ts": {
     "variable": "TEST_RENEWABLE_DATABASE_URL",
     "script": null,
@@ -54,11 +49,6 @@
     "variable": "TEST_SECURITIZATION_DATABASE_URL",
     "script": null,
     "reason": "No fixture script starts its database. The gated case needs TEST_SECURITIZATION_PYTHON, and records its observation to TEST_SECURITIZATION_OBSERVATION under TEST_SECURITIZATION_SOURCE_REVISION when those are set."
-  },
-  "tests/startup-runs.test.ts": {
-    "variable": "TEST_STARTUP_DATABASE_URL",
-    "script": "test-startup-runs.sh",
-    "reason": "Its script passes against PostgreSQL 16 and both phases register the same two test names, so it can be registered as it is. Registering it adds a required check, which is a change of its own."
   },
   "tests/underwriting-evidence.test.ts": {
     "variable": "TEST_UNDERWRITING_EVIDENCE_URL",

@@ -124,6 +124,17 @@ class RepositoryTests(unittest.TestCase):
         self.assertEqual({script for script, _, _ in self.expected},
                          {path.name for path in SCRIPTS.glob("*.sh")} & run.POSTGRES_FIXTURES.keys())
 
+    def test_recapitalization_and_startup_restart_suites_are_registered_with_both_phases(self):
+        for script, name, suite in (("test-recap-runs.sh", "postgres-recap", "tests/recap-runs.test.ts"),
+                                    ("test-startup-runs.sh", "postgres-startup", "tests/startup-runs.test.ts")):
+            self.assertIn((script, name, suite), self.expected)
+            self.assertIn((script, name + "-restore", suite), self.expected)
+            self.assertNotIn(suite, self.unregistered)
+            # Registering a file removes it from the default db run, so the pin it keeps for a missing database has
+            # to run inside the database branch too.
+            body = (DB / suite).read_text()
+            self.assertGreaterEqual(body.split("if (!database)", 1)[1].count("verifyPinnedContract()"), 1)
+
 
 class DriftTests(unittest.TestCase):
     """Each way the routing can drift is refused; none of these touch the tree."""

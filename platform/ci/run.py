@@ -77,6 +77,14 @@ POSTGRES_FIXTURES = {
         "postgres-deposit-readback-restart": "tests/deposit-readback-restart.test.ts",
         "postgres-deposit-readback-restored": "tests/deposit-readback-restart.test.ts",
     },
+    # GF-M27 recapitalization and GF-M31 startup financing: writer, PostgreSQL restart, reader. Their scripts ran only by
+    # hand, and the default db run collected just the one pin each file keeps for a missing database.
+    "test-recap-runs.sh": {
+        "postgres-recap": "tests/recap-runs.test.ts",
+    },
+    "test-startup-runs.sh": {
+        "postgres-startup": "tests/startup-runs.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -84,6 +92,7 @@ POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-irrbb", "postgres-run-lineage",
+    "postgres-recap", "postgres-startup",
 }
 # #64: phases a script runs between seeding and restore, each reported to "<check>-<phase>.json". Every phase reports
 # the same test inventory, so a phase that was skipped, or never wrote its report, leaves the check unpassed.
@@ -421,6 +430,8 @@ def postgres_checks():
         env.setdefault("TEST_RUNWAY_PYTHON", sys.executable)
         env.setdefault("TEST_IRRBB_PYTHON", sys.executable)
         env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
+        env.setdefault("TEST_RECAP_PYTHON", sys.executable)
+        env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
