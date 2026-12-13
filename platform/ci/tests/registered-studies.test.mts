@@ -159,6 +159,9 @@ test("names the file and field at fault when a protocol has no identity or an at
   // An input-only file kept in protocols/ is read as a protocol, and sorts ahead of the protocol it belongs to.
   assert.equal(message(() => discover({ "readback-v1.json": '{"experimentId":"ENG-77"}', "readback-v1-inputs.json": '{"rows":[]}' }, {})),
     "study_protocol_invalid:readback-v1-inputs.json:experimentId:protocols/readback-v1-inputs.json declares no experimentId and is not named gfmNN-... (two digits) to derive one");
+  // One that declares an id of another type is not told it declares none.
+  assert.equal(message(() => discover({ "study-v1.json": '{"experimentId":42}' }, {})),
+    "study_protocol_invalid:study-v1.json:experimentId:protocols/study-v1.json declares an experimentId that is not a string and is not named gfmNN-... (two digits) to derive one");
   assert.equal(message(() => discover({ "study-v1.json": '{"experimentId":"gf m42"}' }, {})),
     'study_protocol_invalid:study-v1.json:experimentId:protocols/study-v1.json declares "gf m42", not an id such as GF-M42 or GF-M42-XY');
   // A declared id is never replaced by the derived one: an empty one is quoted, not reported as an unnamed file.
@@ -263,7 +266,7 @@ test("discovers the repository's registered studies with every retained contract
   for (const [studyId, path] of [["gfm10-development-trace", "gfm10-development-trace/attempt-1/"],
     ["gfm73-synthetic-execution", "gfm73-synthetic-execution-v1/summary.json"], ["gfm61-merger-availability", "gfm61-merger-availability-v1.json"]]) {
     const listed = result.studiesWithoutAttempts.find(s => s.studyId === studyId);
-    assert.ok(result.studies.find(s => s.studyId === studyId)!.attempts.length > 0 || (listed?.state === "results_unread" && listed.unread.includes(path)), studyId);
+    assert.ok((result.studies.find(s => s.studyId === studyId)?.attempts.length ?? 0) > 0 || (listed?.state === "results_unread" && listed.unread.includes(path)), studyId);
   }
   assert.ok(result.totals.contractsVerified >= 3);
   // Every historical inexact projection of a strict rule agrees with it on its recorded observation (else discovery throws).

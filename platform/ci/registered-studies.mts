@@ -147,7 +147,10 @@ export function discoverRegisteredStudies(opts: { protocols: string; results: st
     const experimentId = declared ?? (derived ? `GF-M${derived}` : null);
     // Every .json in protocols/ is read as a registered protocol, so an input-only file kept there fails here too.
     // These messages reach the job summary as Markdown, which drops `<...>`: placeholders are spelled without brackets.
-    if (experimentId === null) throw fail("study_protocol_invalid", `experimentId:${protocolsDir}/${name} declares no experimentId and is not named gfmNN-... (two digits) to derive one`);
+    if (experimentId === null) {
+      const what = protocol.experimentId === undefined ? "declares no experimentId" : "declares an experimentId that is not a string";
+      throw fail("study_protocol_invalid", `experimentId:${protocolsDir}/${name} ${what} and is not named gfmNN-... (two digits) to derive one`);
+    }
     if (!/^[A-Z][A-Z0-9]*-[A-Z0-9-]+$/.test(experimentId)) {
       throw fail("study_protocol_invalid", `experimentId:${protocolsDir}/${name} declares ${JSON.stringify(experimentId)}, not an id such as GF-M42 or GF-M42-XY`);
     }
