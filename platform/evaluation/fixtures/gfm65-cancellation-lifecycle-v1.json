@@ -1,0 +1,48 @@
+{
+  "schema": "gefi.gfm65.cancellation-lifecycle-fixtures.v1",
+  "scope": "independent_synthetic_contract_fragments_not_producer_runs_or_authorized_receipts",
+  "method": "Read retained creation, terminal and fill clocks. Reconstruct the first cancellation request from a later refresh event while the quote remains live; repeated refreshes never reset its scheduled deadline. Expiry precedes trades at the deadline. The quoting horizon stops new quotes, not fills of still-live quotes.",
+  "units": "exact seconds relative to the synthetic tape origin; quantity in instrument units",
+  "registration": "Fixed references before reader execution; no fitting, holdout, score or quote-price calculation.",
+  "cases": [
+    {
+      "id": "pending-at-horizon",
+      "latency": "2", "horizon": "2",
+      "events": [["0", "mid"], ["1", "mid"], ["2", "mid"]],
+      "quote": {"id": "quote-A", "posted": "0", "size": 2, "remaining": 2, "state": "unfilled_at_end", "ended": null},
+      "fills": [],
+      "expected": {"createdAt": "0", "requestAt": "1", "requestEventSeq": 2, "scheduledAt": "3", "effectiveAt": null, "terminalFillAt": null, "atHorizon": "pending_cancellation", "atTapeEnd": "pending_cancellation", "fillTimes": []}
+    },
+    {
+      "id": "partial-fill-before-effective-cancel",
+      "latency": "2", "horizon": "4",
+      "events": [["0", "mid"], ["1", "mid"], ["2", "trade"], ["3", "trade"]],
+      "quote": {"id": "quote-A", "posted": "0", "size": 2, "remaining": 1, "state": "cancelled", "ended": "3"},
+      "fills": [{"quoteId": "quote-A", "eventSeq": 3, "time": "2", "quantity": 1}],
+      "expected": {"createdAt": "0", "requestAt": "1", "requestEventSeq": 2, "scheduledAt": "3", "effectiveAt": "3", "terminalFillAt": null, "atHorizon": "cancelled", "atTapeEnd": "cancelled", "fillTimes": ["2"]}
+    },
+    {
+      "id": "full-fill-wins-cancel-race",
+      "latency": "2", "horizon": "2",
+      "events": [["0", "mid"], ["1", "mid"], ["2", "trade"], ["2.5", "mid"]],
+      "quote": {"id": "quote-A", "posted": "0", "size": 1, "remaining": 0, "state": "filled", "ended": "2"},
+      "fills": [{"quoteId": "quote-A", "eventSeq": 3, "time": "2", "quantity": 1}],
+      "expected": {"createdAt": "0", "requestAt": "1", "requestEventSeq": 2, "scheduledAt": "3", "effectiveAt": null, "terminalFillAt": "2", "atHorizon": "filled", "atTapeEnd": "filled", "fillTimes": ["2"]}
+    },
+    {
+      "id": "horizon-is-not-an-implicit-cancel",
+      "latency": "2", "horizon": "1",
+      "events": [["0", "mid"], ["1", "mid"], ["2", "mid"]],
+      "quote": {"id": "quote-A", "posted": "0", "size": 1, "remaining": 1, "state": "unfilled_at_end", "ended": null},
+      "fills": [],
+      "expected": {"createdAt": "0", "requestAt": null, "requestEventSeq": null, "scheduledAt": null, "effectiveAt": null, "terminalFillAt": null, "atHorizon": "live_no_cancellation_request", "atTapeEnd": "live_no_cancellation_request", "fillTimes": []}
+    }
+  ],
+  "retainedReferences": [
+    {"recordId": "delayed-price-jump/touch", "quoteId": "touch-q1", "created": "0", "request": "1", "scheduled": "3", "effective": "3"},
+    {"recordId": "delayed-price-jump/touch", "quoteId": "touch-q2", "created": "0", "request": "1", "scheduled": "3", "effective": null, "fill": "2"},
+    {"recordId": "post-horizon-stale-fill/touch", "quoteId": "touch-q1", "created": "0", "request": "1", "scheduled": "3", "effective": null, "atHorizon": "pending_cancellation"}
+  ],
+  "negativeControls": ["fill exactly at cancellation deadline", "mismatched effective cancellation", "unfilled after observed deadline", "missing request-trigger event", "missing creation", "missing terminal clock", "fill quantity mismatch", "duplicate event clock", "fill/event clock mismatch", "fill of refused proposal", "missing selected quote"],
+  "unmeasured": ["exchange acknowledgement", "queue or live latency", "financial performance", "historical or predictive validity"]
+}

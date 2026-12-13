@@ -23,8 +23,8 @@ export function ComparisonOutcome({ base, comparison }: { base: RunSnapshot; com
             <tr>
               <th scope="col">Role</th>
               <th scope="col">Run</th>
-              <th scope="col">Closing cash, Dec 2028 (USD)</th>
-              <th scope="col">Runway (months)</th>
+              <th scope="col" className="r">Closing cash, Dec 2028 (USD)</th>
+              <th scope="col" className="r">Runway (months)</th>
               <th scope="col">First month below zero</th>
             </tr>
           </thead>
@@ -35,8 +35,8 @@ export function ComparisonOutcome({ base, comparison }: { base: RunSnapshot; com
                 <td>
                   <code>{r.runId}</code> · {r.scenario}
                 </td>
-                <td>{usd(r.closing)}</td>
-                <td>{r.runway}</td>
+                <td className="num r">{usd(r.closing)}</td>
+                <td className="num r">{r.runway}</td>
                 <td>{r.firstNegative ?? "None through Dec 2028"}</td>
               </tr>
             ))}

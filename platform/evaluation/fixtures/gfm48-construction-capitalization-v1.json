@@ -1,0 +1,577 @@
+{
+  "id": "gfm48-construction-capitalization-v1",
+  "scope": "Public invented contractual cases; no lender, project, market or personal data.",
+  "baseCase": "timing-two-period",
+  "cases": [
+    {
+      "id": "timing-two-period",
+      "criteria": [
+        "exact-rows",
+        "closure",
+        "capitalization-timing",
+        "commitment-bound"
+      ],
+      "derivation": [
+        "Y = 73/365 = 1/5; coupon 10% gives 2% of drawn principal per period.",
+        "P1: draw 1,000,000 at start; accrual 1,000,000 x 2% = 20,000; capacity 9,000,000 so all 20,000 capitalizes; closing principal 1,020,000; cash 0 + 0 + 1,000,000 - 1,000,000 = 0; nothing due in cash.",
+        "P2: the 20,000 capitalized at P1 end now earns coupon: 1,020,000 x 2% = 20,400, all capitalized; closing 1,040,400; undrawn 10,000,000 - 1,040,400 = 8,959,600.",
+        "Handoff at 2027-05-27: cash 0, principal 1,040,400, zero unpaid coupon and fees."
+      ],
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "0",
+        "openingPrincipalMinor": "0",
+        "commitmentMinor": "10000000",
+        "annualCouponPpm": 100000,
+        "dayCount": "ACT/365F",
+        "maturityDate": "2030-01-01",
+        "periods": [
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2027-03-15",
+            "constructionCapexMinor": "1000000",
+            "sponsorFundingMinor": "0",
+            "requestedDrawMinor": "1000000"
+          },
+          {
+            "startDate": "2027-03-15",
+            "endExclusive": "2027-05-27",
+            "constructionCapexMinor": "0",
+            "sponsorFundingMinor": "0",
+            "requestedDrawMinor": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "computationStatus": "computed",
+        "code": null,
+        "periods": [
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2027-03-15",
+            "openingCashMinor": "0",
+            "sponsorFundingMinor": "0",
+            "constructionCapexMinor": "1000000",
+            "drawMinor": "1000000",
+            "deniedDrawMinor": "0",
+            "closingCashMinor": "0",
+            "openingPrincipalMinor": "0",
+            "accruedInterestMinor": "20000",
+            "capitalizedInterestMinor": "20000",
+            "cashInterestDueMinor": "0",
+            "cashInterestPaidMinor": "0",
+            "unpaidInterestMinor": "0",
+            "closingPrincipalMinor": "1020000",
+            "undrawnCapacityMinor": "8980000",
+            "fundingShortfallMinor": "0",
+            "cashResidualMinor": "0",
+            "principalResidualMinor": "0",
+            "interestResidualMinor": "0"
+          },
+          {
+            "startDate": "2027-03-15",
+            "endExclusive": "2027-05-27",
+            "openingCashMinor": "0",
+            "sponsorFundingMinor": "0",
+            "constructionCapexMinor": "0",
+            "drawMinor": "0",
+            "deniedDrawMinor": "0",
+            "closingCashMinor": "0",
+            "openingPrincipalMinor": "1020000",
+            "accruedInterestMinor": "20400",
+            "capitalizedInterestMinor": "20400",
+            "cashInterestDueMinor": "0",
+            "cashInterestPaidMinor": "0",
+            "unpaidInterestMinor": "0",
+            "closingPrincipalMinor": "1040400",
+            "undrawnCapacityMinor": "8959600",
+            "fundingShortfallMinor": "0",
+            "cashResidualMinor": "0",
+            "principalResidualMinor": "0",
+            "interestResidualMinor": "0"
+          }
+        ],
+        "operatingHandoff": {
+          "startDate": "2027-05-27",
+          "openingCashMinor": "0",
+          "openingPrincipalMinor": "1040400",
+          "openingUnpaidInterestMinor": "0",
+          "openingUnpaidFeesMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "commitment-cap-cash-coupon",
+      "criteria": [
+        "exact-rows",
+        "closure",
+        "commitment-bound",
+        "denied-draw"
+      ],
+      "derivation": [
+        "Commitment 1,010,000. P1: draw 1,000,000; accrual 20,000; remaining capacity 10,000 so capitalization is min(20,000, 10,000) = 10,000 and 10,000 is due in cash; available cash 50,000 + 1,000,000 - 1,000,000 = 50,000 pays it; closing cash 40,000; principal 1,010,000; undrawn 0.",
+        "P2: requested draw 5,000 is fully denied (capacity 0); accrual 1,010,000 x 2% = 20,200, none capitalizes; paid from 40,000, leaving 19,800.",
+        "Handoff at 2027-05-27: cash 19,800, principal 1,010,000."
+      ],
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "50000",
+        "openingPrincipalMinor": "0",
+        "commitmentMinor": "1010000",
+        "annualCouponPpm": 100000,
+        "dayCount": "ACT/365F",
+        "maturityDate": "2030-01-01",
+        "periods": [
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2027-03-15",
+            "constructionCapexMinor": "1000000",
+            "sponsorFundingMinor": "0",
+            "requestedDrawMinor": "1000000"
+          },
+          {
+            "startDate": "2027-03-15",
+            "endExclusive": "2027-05-27",
+            "constructionCapexMinor": "0",
+            "sponsorFundingMinor": "0",
+            "requestedDrawMinor": "5000"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "computationStatus": "computed",
+        "code": null,
+        "periods": [
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2027-03-15",
+            "openingCashMinor": "50000",
+            "sponsorFundingMinor": "0",
+            "constructionCapexMinor": "1000000",
+            "drawMinor": "1000000",
+            "deniedDrawMinor": "0",
+            "closingCashMinor": "40000",
+            "openingPrincipalMinor": "0",
+            "accruedInterestMinor": "20000",
+            "capitalizedInterestMinor": "10000",
+            "cashInterestDueMinor": "10000",
+            "cashInterestPaidMinor": "10000",
+            "unpaidInterestMinor": "0",
+            "closingPrincipalMinor": "1010000",
+            "undrawnCapacityMinor": "0",
+            "fundingShortfallMinor": "0",
+            "cashResidualMinor": "0",
+            "principalResidualMinor": "0",
+            "interestResidualMinor": "0"
+          },
+          {
+            "startDate": "2027-03-15",
+            "endExclusive": "2027-05-27",
+            "openingCashMinor": "40000",
+            "sponsorFundingMinor": "0",
+            "constructionCapexMinor": "0",
+            "drawMinor": "0",
+            "deniedDrawMinor": "5000",
+            "closingCashMinor": "19800",
+            "openingPrincipalMinor": "1010000",
+            "accruedInterestMinor": "20200",
+            "capitalizedInterestMinor": "0",
+            "cashInterestDueMinor": "20200",
+            "cashInterestPaidMinor": "20200",
+            "unpaidInterestMinor": "0",
+            "closingPrincipalMinor": "1010000",
+            "undrawnCapacityMinor": "0",
+            "fundingShortfallMinor": "0",
+            "cashResidualMinor": "0",
+            "principalResidualMinor": "0",
+            "interestResidualMinor": "0"
+          }
+        ],
+        "operatingHandoff": {
+          "startDate": "2027-05-27",
+          "openingCashMinor": "19800",
+          "openingPrincipalMinor": "1010000",
+          "openingUnpaidInterestMinor": "0",
+          "openingUnpaidFeesMinor": "0"
+        }
+      }
+    },
+    {
+      "id": "unpaid-coupon-blocks-prefix",
+      "criteria": [
+        "exact-rows",
+        "closure",
+        "blocked-prefix"
+      ],
+      "derivation": [
+        "As commitment-cap-cash-coupon P1 but opening cash 4,000: 10,000 cash coupon due, 4,000 paid, 6,000 unpaid; funding shortfall 6,000 stops the path after P1 although P2 and P3 were supplied.",
+        "Status blocked with CONSTRUCTION_FUNDING_REQUIRED; one computed row; null operating handoff."
+      ],
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "4000",
+        "openingPrincipalMinor": "0",
+        "commitmentMinor": "1010000",
+        "annualCouponPpm": 100000,
+        "dayCount": "ACT/365F",
+        "maturityDate": "2030-01-01",
+        "periods": [
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2027-03-15",
+            "constructionCapexMinor": "1000000",
+            "sponsorFundingMinor": "0",
+            "requestedDrawMinor": "1000000"
+          },
+          {
+            "startDate": "2027-03-15",
+            "endExclusive": "2027-05-27",
+            "constructionCapexMinor": "0",
+            "sponsorFundingMinor": "0",
+            "requestedDrawMinor": "0"
+          },
+          {
+            "startDate": "2027-05-27",
+            "endExclusive": "2027-08-08",
+            "constructionCapexMinor": "0",
+            "sponsorFundingMinor": "0",
+            "requestedDrawMinor": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "computationStatus": "blocked",
+        "code": "CONSTRUCTION_FUNDING_REQUIRED",
+        "periods": [
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2027-03-15",
+            "openingCashMinor": "4000",
+            "sponsorFundingMinor": "0",
+            "constructionCapexMinor": "1000000",
+            "drawMinor": "1000000",
+            "deniedDrawMinor": "0",
+            "closingCashMinor": "0",
+            "openingPrincipalMinor": "0",
+            "accruedInterestMinor": "20000",
+            "capitalizedInterestMinor": "10000",
+            "cashInterestDueMinor": "10000",
+            "cashInterestPaidMinor": "4000",
+            "unpaidInterestMinor": "6000",
+            "closingPrincipalMinor": "1010000",
+            "undrawnCapacityMinor": "0",
+            "fundingShortfallMinor": "6000",
+            "cashResidualMinor": "0",
+            "principalResidualMinor": "0",
+            "interestResidualMinor": "0"
+          }
+        ],
+        "operatingHandoff": null
+      }
+    },
+    {
+      "id": "capex-deficit-blocks",
+      "criteria": [
+        "exact-rows",
+        "closure",
+        "blocked-prefix"
+      ],
+      "derivation": [
+        "Capex 1,000,000 against sponsor 100,000 plus draw 800,000 leaves cash -100,000 before interest.",
+        "Accrual 800,000 x 2% = 16,000 fully capitalizes (capacity ample), so no cash coupon is due and none is paid.",
+        "Shortfall is the 100,000 capex deficit; closing principal 816,000; blocked with a null handoff."
+      ],
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "0",
+        "openingPrincipalMinor": "0",
+        "commitmentMinor": "10000000",
+        "annualCouponPpm": 100000,
+        "dayCount": "ACT/365F",
+        "maturityDate": "2030-01-01",
+        "periods": [
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2027-03-15",
+            "constructionCapexMinor": "1000000",
+            "sponsorFundingMinor": "100000",
+            "requestedDrawMinor": "800000"
+          },
+          {
+            "startDate": "2027-03-15",
+            "endExclusive": "2027-05-27",
+            "constructionCapexMinor": "0",
+            "sponsorFundingMinor": "0",
+            "requestedDrawMinor": "0"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "computationStatus": "blocked",
+        "code": "CONSTRUCTION_FUNDING_REQUIRED",
+        "periods": [
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2027-03-15",
+            "openingCashMinor": "0",
+            "sponsorFundingMinor": "100000",
+            "constructionCapexMinor": "1000000",
+            "drawMinor": "800000",
+            "deniedDrawMinor": "0",
+            "closingCashMinor": "-100000",
+            "openingPrincipalMinor": "0",
+            "accruedInterestMinor": "16000",
+            "capitalizedInterestMinor": "16000",
+            "cashInterestDueMinor": "0",
+            "cashInterestPaidMinor": "0",
+            "unpaidInterestMinor": "0",
+            "closingPrincipalMinor": "816000",
+            "undrawnCapacityMinor": "9184000",
+            "fundingShortfallMinor": "100000",
+            "cashResidualMinor": "0",
+            "principalResidualMinor": "0",
+            "interestResidualMinor": "0"
+          }
+        ],
+        "operatingHandoff": null
+      }
+    },
+    {
+      "id": "half-even-ties",
+      "criteria": [
+        "exact-rows",
+        "closure",
+        "capitalization-timing",
+        "half-even"
+      ],
+      "derivation": [
+        "P1: draw 75; accrual 75 x 2% = 1.5, half-even to 2; capitalized; closing 77.",
+        "P2: draw 48 on opening 77 gives drawn 125; accrual 2.5, half-even to 2; closing 127; undrawn 873.",
+        "Capex equals each draw, so cash stays 0. Handoff at 2027-05-27: cash 0, principal 127."
+      ],
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "0",
+        "openingPrincipalMinor": "0",
+        "commitmentMinor": "1000",
+        "annualCouponPpm": 100000,
+        "dayCount": "ACT/365F",
+        "maturityDate": "2030-01-01",
+        "periods": [
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2027-03-15",
+            "constructionCapexMinor": "75",
+            "sponsorFundingMinor": "0",
+            "requestedDrawMinor": "75"
+          },
+          {
+            "startDate": "2027-03-15",
+            "endExclusive": "2027-05-27",
+            "constructionCapexMinor": "48",
+            "sponsorFundingMinor": "0",
+            "requestedDrawMinor": "48"
+          }
+        ],
+        "requestedAssurance": "none"
+      },
+      "expected": {
+        "computationStatus": "computed",
+        "code": null,
+        "periods": [
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2027-03-15",
+            "openingCashMinor": "0",
+            "sponsorFundingMinor": "0",
+            "constructionCapexMinor": "75",
+            "drawMinor": "75",
+            "deniedDrawMinor": "0",
+            "closingCashMinor": "0",
+            "openingPrincipalMinor": "0",
+            "accruedInterestMinor": "2",
+            "capitalizedInterestMinor": "2",
+            "cashInterestDueMinor": "0",
+            "cashInterestPaidMinor": "0",
+            "unpaidInterestMinor": "0",
+            "closingPrincipalMinor": "77",
+            "undrawnCapacityMinor": "923",
+            "fundingShortfallMinor": "0",
+            "cashResidualMinor": "0",
+            "principalResidualMinor": "0",
+            "interestResidualMinor": "0"
+          },
+          {
+            "startDate": "2027-03-15",
+            "endExclusive": "2027-05-27",
+            "openingCashMinor": "0",
+            "sponsorFundingMinor": "0",
+            "constructionCapexMinor": "48",
+            "drawMinor": "48",
+            "deniedDrawMinor": "0",
+            "closingCashMinor": "0",
+            "openingPrincipalMinor": "77",
+            "accruedInterestMinor": "2",
+            "capitalizedInterestMinor": "2",
+            "cashInterestDueMinor": "0",
+            "cashInterestPaidMinor": "0",
+            "unpaidInterestMinor": "0",
+            "closingPrincipalMinor": "127",
+            "undrawnCapacityMinor": "873",
+            "fundingShortfallMinor": "0",
+            "cashResidualMinor": "0",
+            "principalResidualMinor": "0",
+            "interestResidualMinor": "0"
+          }
+        ],
+        "operatingHandoff": {
+          "startDate": "2027-05-27",
+          "openingCashMinor": "0",
+          "openingPrincipalMinor": "127",
+          "openingUnpaidInterestMinor": "0",
+          "openingUnpaidFeesMinor": "0"
+        }
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "id": "proof-required",
+      "set": [
+        [
+          "requestedAssurance"
+        ],
+        "proof_required"
+      ],
+      "expected": {
+        "returns": {
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      }
+    },
+    {
+      "id": "extra-field",
+      "set": [
+        [
+          "drawPolicy"
+        ],
+        "sweep"
+      ],
+      "expected": {
+        "raises": "INPUT_FIELDS: construction_debt"
+      }
+    },
+    {
+      "id": "opening-above-commitment",
+      "set": [
+        [
+          "openingPrincipalMinor"
+        ],
+        "10000001"
+      ],
+      "expected": {
+        "raises": "COMMITMENT_EXCEEDED: openingPrincipalMinor"
+      }
+    },
+    {
+      "id": "coupon-above-100pct",
+      "set": [
+        [
+          "annualCouponPpm"
+        ],
+        1000001
+      ],
+      "expected": {
+        "raises": "INVALID_INTEGER: annualCouponPpm"
+      }
+    },
+    {
+      "id": "unsupported-day-count",
+      "set": [
+        [
+          "dayCount"
+        ],
+        "30/360"
+      ],
+      "expected": {
+        "raises": "UNSUPPORTED_DAY_COUNT: dayCount"
+      }
+    },
+    {
+      "id": "no-periods",
+      "set": [
+        [
+          "periods"
+        ],
+        []
+      ],
+      "expected": {
+        "raises": "PERIOD_LIMIT: periods"
+      }
+    },
+    {
+      "id": "zero-length-period",
+      "set": [
+        [
+          "periods",
+          0,
+          "endExclusive"
+        ],
+        "2027-01-01"
+      ],
+      "expected": {
+        "raises": "INVALID_INTEGER: periodDays"
+      }
+    },
+    {
+      "id": "gap-between-periods",
+      "set": [
+        [
+          "periods",
+          1,
+          "startDate"
+        ],
+        "2027-03-16"
+      ],
+      "expected": {
+        "raises": "NONCONTIGUOUS_PERIODS: startDate"
+      }
+    },
+    {
+      "id": "period-reaches-maturity",
+      "set": [
+        [
+          "maturityDate"
+        ],
+        "2027-05-27"
+      ],
+      "expected": {
+        "raises": "OPERATING_TERM_REQUIRED_AT_MATURITY: endExclusive"
+      }
+    },
+    {
+      "id": "negative-capex-in-later-period",
+      "set": [
+        [
+          "periods",
+          1,
+          "constructionCapexMinor"
+        ],
+        "-1"
+      ],
+      "expected": {
+        "raises": "NEGATIVE_DOMAIN: constructionCapexMinor"
+      }
+    }
+  ]
+}

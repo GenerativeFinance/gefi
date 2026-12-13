@@ -1,0 +1,102 @@
+/**
+ * Capability truth for /programme (#94). Each row states what the application does today and cites
+ * the routes and source files that show it, so a reviewer can check the claim against main.
+ * `capability-truth.test.mjs` checks that every cited route and file exists, and that each route
+ * said to read the owner API mounts the named reader.
+ */
+export type CapabilityTone = "" | "inf" | "wa" | "ol";
+
+export type CapabilityRow = Readonly<{
+  capability: string;
+  status: string;
+  tone: CapabilityTone;
+  detail: string;
+  /** Workspace or service routes a reader can open to see this. */
+  routes: readonly string[];
+  /** Source files, relative to the repository's `platform/` directory, that establish it. */
+  sources: readonly string[];
+}>;
+
+/** Routes that read the owner API, each with the component that does it and the call it makes. */
+export const OWNER_API_READERS: readonly Readonly<{ route: string; page: string; reader: string; call: string }>[] = [
+  { route: "/workspace", page: "apps/web/src/app/(services)/workspace/page.tsx", reader: "CalculationReader", call: "GET /v1/calculations/{id}" },
+  { route: "/workspace/access", page: "apps/web/src/app/(services)/workspace/access/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
+  { route: "/workspace/models", page: "apps/web/src/app/(services)/workspace/models/page.tsx", reader: "ProjectModelRegistry", call: "GET /v1/auth/me, /v1/projects" },
+  { route: "/admin", page: "apps/web/src/app/(workspace)/admin/page.tsx", reader: "WorkspaceAccessPanel", call: "GET /v1/auth/me, /v1/projects" },
+  { route: "/reviews/cash", page: "apps/web/src/app/(workspace)/reviews/cash/page.tsx", reader: "AuthorizedCashReview", call: "GET /v1/financial/cash-runs/{id}/artifact" },
+  { route: "/reviews/record", page: "apps/web/src/app/(workspace)/reviews/record/page.tsx", reader: "GovernanceReviewReader", call: "GET /v1/governance/reviews/{id}" },
+];
+
+export const CAPABILITY_SNAPSHOT = { date: "Dec 9, 2026", revision: "513a50c5" } as const;
+
+export const CAPABILITY_TRUTH: readonly CapabilityRow[] = [
+  {
+    capability: "Sign-in and sessions",
+    status: "Delegated to the deployment",
+    tone: "wa",
+    detail:
+      "The web app has no sign-in form. Access routes forward the credential the deployment supplies to the owner API, which checks identity and project membership; without one they show the signed-out state.",
+    routes: ["/workspace/access"],
+    sources: ["apps/web/src/app/api/workspace/access/route.ts", "apps/web/src/lib/control-proxy.ts"],
+  },
+  {
+    capability: "Owner API reads",
+    status: "Six routes",
+    tone: "inf",
+    detail:
+      "These routes read the owner API: five through the server-side proxy, and /workspace from the configured API address. When the API is not configured or does not answer, each shows an unavailable state rather than demo data. Every other workspace screen is a labelled browser-local prototype.",
+    routes: OWNER_API_READERS.map((r) => r.route),
+    sources: ["apps/web/src/lib/control-proxy.ts", "apps/web/src/app/api/control/[...path]/route.ts", "apps/web/src/lib/calculation-reader.ts"],
+  },
+  {
+    capability: "Durable persistence",
+    status: "Owner API only",
+    tone: "inf",
+    detail:
+      "The owner API stores calculations, cash runs and governance reviews in Postgres. Runs made in Model Builder, Scenario Studio and the report builder live in browser memory and are cleared on reload.",
+    routes: ["/models/builder", "/scenarios", "/reports"],
+    sources: ["packages/db/src/schema.ts", "apps/web/src/lib/m8/model-workspace.ts"],
+  },
+  {
+    capability: "Integrated ZK proofs",
+    status: "Not integrated",
+    tone: "",
+    detail: "No financial model run carries a proof. Verification shows Not integrated or Simulated pass.",
+    routes: ["/design-system"],
+    sources: ["apps/web/src/app/(workspace)/design-system/page.tsx"],
+  },
+  {
+    capability: "Standalone FZKML example",
+    status: "Exists separately",
+    tone: "inf",
+    detail: "FZKML-EX-01 is shown on Evidence as a standalone example. It covers no cash-flow, DCF or other financial model.",
+    routes: ["/evidence"],
+    sources: ["apps/web/src/app/(workspace)/evidence/page.tsx"],
+  },
+  {
+    capability: "Payments, escrow, payouts",
+    status: "Not taken",
+    tone: "",
+    detail:
+      "No page takes a payment. Marketplace prices and licences are demo records. The owner API has code to order billing evidence read from a provider; it is not connected to any page.",
+    routes: ["/marketplace"],
+    sources: ["apps/api/src/billing-evidence.ts"],
+  },
+  {
+    capability: "Live trading or execution",
+    status: "Unavailable",
+    tone: "ol",
+    detail: "Research and paper environments only.",
+    routes: [],
+    sources: [],
+  },
+  {
+    capability: "External messages",
+    status: "Contact form only",
+    tone: "wa",
+    detail:
+      "The public contact form posts to a webhook only when the deployment configures one, and otherwise says it is unavailable. Workspace invites, review requests and report recipients are previews; nothing is sent.",
+    routes: ["/contact", "/reports"],
+    sources: ["apps/web/src/app/(public)/contact/actions.ts"],
+  },
+];
