@@ -47,6 +47,8 @@ def snapshot(root):
             if group == "modelReferenceStudies":
                 stem = "owner-model-study-" + item["profile"]
             elif group == "ownerStudies":
+                # A new queue profile needs its file here and in the workflow's upload list; say so, not KeyError.
+                require(item["profile"] in QUEUES, f"undeclared owner study profile {item['profile']}")
                 stem = QUEUES[item["profile"]]
             else:
                 experiments.add(item["experimentId"])

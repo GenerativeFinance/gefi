@@ -336,9 +336,11 @@ def _vitest_counts(raw):
         names = set()
         for row in rows:
             full_name = row["fullName"]
-            # Parameterized rows must have unique expanded names within their file.
+            # Parameterized rows must have unique expanded names within their file. Vitest itself accepts a repeated
+            # title (it.each without a placeholder), so the refusal names the file and the title to change.
             if not isinstance(full_name, str) or not full_name.strip() or full_name in names:
-                raise ValueError("ambiguous Vitest assertion")
+                raise ValueError(f"ambiguous Vitest assertion: {failures.repo_path(name) or Path(name).name} "
+                                 f"has a blank or repeated test name {full_name!r}")
             names.add(full_name)
             observed[row["status"]] += 1
     if totals != [sum(observed.values()), observed["passed"], observed["failed"],
@@ -358,9 +360,13 @@ def vitest_report(path):
         return {}, counts(0, 0)
     try:
         return raw, _vitest_counts(raw)
-    except (ValueError, KeyError, TypeError, AttributeError):
-        # Distinguish a present but invalid record from a command with no evidence.
-        return {"testResults": []}, counts(0, 0)
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        # Distinguish a present but invalid record from a command with no evidence. The refusal travels as a
+        # file-level message (failures.vitest_failure reads it), so the check says what was refused instead of
+        # ending as a bare counts_invalid with zero collected tests.
+        detail = str(error) if isinstance(error, ValueError) else f"malformed Vitest report ({type(error).__name__})"
+        return {"testResults": [{"name": "", "status": "failed", "assertionResults": [],
+                                 "message": f"vitest_report_rejected: {detail}"}]}, counts(0, 0)
 
 
 def postgres_phase(path, suite):
@@ -640,8 +646,9 @@ def contracts():
                 finally:
                     if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
                     else: os.environ["TEST_ZK_VERIFIER_URL"] = old
-                _, value = vitest_report(output)
-                checks.append({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"})
+                raw, value = vitest_report(output)
+                checks.append(explain({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"},
+                                      failures.vitest_failure(raw)))
         except (OSError, ValueError, RuntimeError) as error:
             checks.append({"name": "live-typescript-rust", "status": "failed", "counts": counts(0, 0), "reason": type(error).__name__})
         finally:
