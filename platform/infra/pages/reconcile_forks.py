@@ -48,7 +48,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-from verify_preview import BRANCH, SHA, latest_status, parse
+from verify_preview import BRANCH, SHA, Unread, parse, preview_status
 
 PREFIX = "refs/heads/pages-fork-pr-"
 GRACE = timedelta(hours=2)
@@ -126,7 +126,7 @@ def classify(ref, sha, repo, repo_id, now, api):
         closed = utc(pull["closed_at"])
         if now - closed < GRACE:
             return {**item, "outcome": "grace", "detail": f"closed at {pull['closed_at']}"}
-        status = latest_status(api(f"repos/{repo}/commits/{trailers['source_sha']}/statuses?per_page=100") or [])
+        status = preview_status(repo, trailers["source_sha"], api)
         if status and status.get("state") == "pending" and now - closed < PENDING_LIMIT:
             return {**item, "outcome": "status_pending", "detail": "left for pages-verify.yml's sweep"}
         fork = "deleted fork" if head_repo is None else "fork"
@@ -134,6 +134,8 @@ def classify(ref, sha, repo, repo_id, now, api):
         return {**item, "outcome": "delete", "detail": f"{merged} {fork} PR, mirror of {trailers['source_sha']}"}
     except ApiError as error:
         return {**item, "outcome": "lookup_error", "detail": f"{error.kind}: {error}"}
+    except Unread as error:
+        return {**item, "outcome": "lookup_error", "detail": f"unread: {error}"}
 
 
 def plan(repo, repo_id, now, api, refs, cap=MAX_DELETES):

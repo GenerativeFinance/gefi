@@ -239,6 +239,25 @@ class PlanTests(unittest.TestCase):
         api.statuses[SOURCE] = [{"context": vp.CONTEXT, "state": "error"}]
         self.assertEqual(outcomes(self.plan(refs, api)), [("pages-fork-pr-12", "delete")])
 
+    def test_pending_status_behind_100_newer_statuses_still_keeps_the_mirror(self):
+        """The 13 Dec CI research found the same one-page read in the verification sweep; an unread list is an error."""
+        refs, api = world(12)
+        history = [{"context": f"other/{i}", "state": "success"} for i in range(100)] + [{"context": vp.CONTEXT, "state": "pending"}]
+
+        def paged(path):
+            found = api(path)
+            if "/statuses" not in path:
+                return found
+            page = int((re.search(r"&page=(\d+)", path) or [0, 1])[1])
+            return found[(page - 1) * 100:page * 100]
+
+        api.statuses[SOURCE] = history
+        self.assertEqual(outcomes(self.plan(refs, paged)), [("pages-fork-pr-12", "status_pending")])
+        api.statuses[SOURCE] = history[:100] * vp.STATUS_PAGES
+        report = self.plan(refs, paged)
+        self.assertEqual(outcomes(report), [("pages-fork-pr-12", "lookup_error")])
+        self.assertTrue(report[0]["detail"].startswith("unread: "), report[0]["detail"])
+
     def test_duplicates_collapse_and_conflicting_listings_are_ambiguous(self):
         refs, api = world(12, 13)
         report = self.plan(refs + [refs[0], (refs[1][0], "c" * 40)], api)

@@ -264,6 +264,96 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual((code, output), (0, "current=true\n"))
         self.assertEqual(self.remote.refs()[MIRROR], self.remote.head(newer))
 
+    def test_head_replaced_on_the_mirror_is_settled_before_the_push_that_forgets_it(self):
+        """A is pending when B's publisher arrives. Its settle step, then its push, then the hourly sweep."""
+        self.remote.publish(self.remote.stage(run_id="100", sha=SOURCE))
+        statuses = {SOURCE: [{"context": vp.CONTEXT, "state": "pending", "created_at": "2026-12-10T11:55:00Z"}]}
+        posted = []
+
+        def api(path):
+            if "pulls?state=" in path:
+                return [pull(sha=MOVED)] if "state=open" in path else []
+            if path.endswith("/pulls/7"):
+                return pull(sha=MOVED)
+            if "matching-refs" in path or "/git/ref/" in path:
+                refs = [{"ref": MIRROR, "object": {"sha": self.remote.refs()[MIRROR]}}]
+                return refs if "matching-refs" in path else refs[0]
+            if "/git/commits/" in path:
+                return self.remote.commit(path.rsplit("/", 1)[1])
+            if "/statuses" in path:
+                return statuses.get(path.split("/commits/")[1].split("/")[0], [])
+            raise AssertionError(path)
+
+        def publish(repo, sha, state, description, target):
+            posted.append((sha, state, description))
+            statuses[sha] = [{"context": vp.CONTEXT, "state": state, "created_at": "2026-12-10T12:00:00Z"}] + statuses[sha]
+
+        hours = timedelta(hours=vp.DEADLINE_HOURS)
+        settled = vp.settle_replaced(REPO, REPO_ID, 7, MOVED, NOW, hours, api=api, publish=publish)
+        self.assertEqual(settled, (7, SOURCE, "error", vp.SUPERSEDED))
+        newer = self.remote.stage(run_id="200", sha=MOVED)
+        self.assertEqual(self.remote.publish(newer)[:2], (0, "current=true\n"))
+        statuses[MOVED] = [{"context": vp.CONTEXT, "state": "pending", "created_at": "2026-12-10T12:00:00Z"}]
+        self.assertEqual(vp.sweep(REPO, REPO_ID, NOW, hours, api=api, publish=publish), ([], []))
+        self.assertEqual(posted, [(SOURCE, "error", vp.SUPERSEDED)])
+        # A second run for the same head, or a retry, finds the mirror already names its head and settles nothing.
+        self.assertIsNone(vp.settle_replaced(REPO, REPO_ID, 7, MOVED, NOW, hours, api=api, publish=publish))
+
+    def test_settle_step_runs_trusted_code_before_the_push_and_cannot_stop_it(self):
+        text = (WORKFLOWS / "pages-publish.yml").read_text()
+        names = re.findall(r"(?m)^      - name: (.+)$", text)
+        at = names.index("Settle the earlier head the reserved branch still names")
+        self.assertEqual(names[at - 1:at + 2], ["Recheck the open PR and its head after entering the queue",
+                                                names[at], "Push the isolated preview branch"])
+        step = text.split(f"- name: {names[at]}\n")[1].split("      - name: ")[0]
+        self.assertIn("if: contains(fromJSON(steps.fresh.outputs.pulls), matrix.pr)\n", step)
+        self.assertIn("continue-on-error: true\n", step)
+        self.assertIn("PR: ${{ matrix.pr }}\n", step)
+        self.assertIn("run: python3 platform/infra/pages/verify_preview.py settle\n", step)
+        self.assertIn("      HEAD_SHA: ${{ github.event.workflow_run.head_sha }}\n", text)
+        # Only this step may fail without failing the job: the failure reporter must still see every other step.
+        self.assertEqual(text.count("continue-on-error"), 1)
+
+    def test_settle_command_end_to_end_through_the_gh_cli(self):
+        """`verify_preview.py settle` as the step runs it, with a `gh` that serves recorded API answers from files."""
+        self.remote.publish(self.remote.stage(run_id="100", sha=SOURCE))
+        mirror = self.remote.refs()[MIRROR]
+        api, log = Path(self.tmp.name) / "api", Path(self.tmp.name) / "gh.log"
+        api.mkdir()
+        answers = {
+            f"repos/{REPO}": {"id": REPO_ID},
+            f"repos/{REPO}/git/ref/heads/pages-fork-pr-7": {"ref": MIRROR, "object": {"sha": mirror}},
+            f"repos/{REPO}/git/commits/{mirror}": self.remote.commit(mirror),
+            f"repos/{REPO}/commits/{SOURCE}/statuses?per_page=100": [
+                {"context": vp.CONTEXT, "state": "pending", "created_at": "2026-12-10T11:55:00Z"}],
+            f"repos/{REPO}/pulls/7": pull(sha=MOVED),
+        }
+        for path, answer in answers.items():
+            (api / re.sub(r"[^A-Za-z0-9.-]", "_", path)).write_text(json.dumps(answer))
+        (self.remote.bin / "gh").write_text(textwrap.dedent("""\
+            #!/bin/sh
+            # gh api --method <M> <path> [-f key=value ...]
+            printf '%s\\n' "$*" >> "$GH_LOG"
+            [ "$3" = GET ] || exit 0
+            file="$GH_API/$(printf %s "$4" | sed 's/[^A-Za-z0-9.-]/_/g')"
+            [ -f "$file" ] && exec cat "$file"
+            echo 'gh: Not Found (HTTP 404)' >&2
+            exit 1
+            """))
+        env = {**self.remote.env, "GH_API": str(api), "GH_LOG": str(log), "GITHUB_REPOSITORY": REPO, "PR": "7", "HEAD_SHA": MOVED}
+        done = subprocess.run([sys.executable, str(PAGES / "verify_preview.py"), "settle"], env=env, capture_output=True, text=True)
+        self.assertEqual((done.returncode, json.loads(done.stdout)), (0, {"settled": [7, SOURCE, "error", vp.SUPERSEDED]}), done.stderr)
+        writes = [line for line in log.read_text().splitlines() if "--method POST" in line]
+        self.assertEqual(writes, [f"api --method POST repos/{REPO}/statuses/{SOURCE} -f state=error -f context={vp.CONTEXT} "
+                                  f"-f description={vp.SUPERSEDED}"])
+        # No mirror yet (the 404 above is a definite answer, not retried): nothing to settle, and the step passes.
+        log.write_text("")
+        done = subprocess.run([sys.executable, str(PAGES / "verify_preview.py"), "settle"], env={**env, "PR": "8"},
+                              capture_output=True, text=True)
+        self.assertEqual((done.returncode, json.loads(done.stdout)), (0, {"settled": None}), done.stderr)
+        self.assertEqual(log.read_text().splitlines(), [f"api --method GET repos/{REPO}",
+                                                        f"api --method GET repos/{REPO}/git/ref/heads/pages-fork-pr-8"])
+
     def test_ref_moved_after_it_was_read_is_not_overwritten(self):
         self.remote.publish(self.remote.stage(run_id="100", sha=SOURCE))
         concurrent = self.remote.stage(run_id="300", sha="c" * 40)
