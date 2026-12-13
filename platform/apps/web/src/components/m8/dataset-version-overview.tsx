@@ -18,6 +18,7 @@ import {
   readable,
   recordedDecision,
   resultLineage,
+  revocationAt,
   resultsFor,
   versionByKey,
   versionLabel,
@@ -49,11 +50,18 @@ function statusChip(v: CatalogueVersion) {
   return <span className="chip ok">Current version</span>;
 }
 
+/** The version this document last showed; null until the first render after a full page load. */
+let lastShownKey: string | null = null;
+
 export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKey: string; compareKey?: string }) {
   const today = useToday();
   const heading = useRef<HTMLHeadingElement>(null);
+  // Move focus only when the reader opens a different version. Choosing one submits a form that remounts this
+  // component, so the previous key is kept per document; on a full page load focus stays at the start (#96).
   useEffect(() => {
-    heading.current?.focus({ preventScroll: true });
+    const changed = lastShownKey !== null && lastShownKey !== selectedKey;
+    lastShownKey = selectedKey;
+    if (changed) heading.current?.focus({ preventScroll: true });
   }, [selectedKey]);
   const v = versionByKey(selectedKey)!;
   const known = RESULTS.find((r) => r.binding.snapshotId === v.snapshot.body.id);
@@ -164,6 +172,14 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
               </span>
             ) : (
               <span><b>Recorded policy:</b> not readable by {PROJECT_LABEL}.</span>
+            )}
+            {accessible && today && revocationAt(v, today) && (
+              <span data-testid="policy-revocation">
+                <b>Later policy:</b> <span className="chip bad">Revoked</span>{" "}
+                <span className="mono">{v.revocation!.policy.id} v{v.revocation!.policy.version}</span>, recorded{" "}
+                {day(v.revocation!.recordedAt)} in this synthetic catalogue. {v.revocation!.reason}. Existing outputs that used this
+                version now need: {v.revocation!.policy.existingArtifactAction.replaceAll("_", " ")}.
+              </span>
             )}
             <span>
               <b>Current authorization</b> for {PROJECT_LABEL} · {TASK.intendedUse} · {OUTPUT_LABEL[TASK.intendedOutput]}:{" "}
@@ -308,7 +324,15 @@ export function DatasetVersionOverview({ selectedKey, compareKey }: { selectedKe
                             <ul className={`xs ${styles.bullets}`}>
                               {(l.today.blockers.length ? l.today.blockers : ["Recorded terms allow it; current authorization not evaluated."]).map((b) => <li key={b}>{b}</li>)}
                               {l.existingArtifactAction && (
-                                <li>Under the recorded terms, {r.id}&apos;s outputs now need: {l.existingArtifactAction.replaceAll("_", " ")}.</li>
+                                l.revokedBy ? (
+                                  <li>
+                                    Under the revocation ({l.revokedBy.policy.id} v{l.revokedBy.policy.version}), {r.id}&apos;s outputs now need:{" "}
+                                    {l.existingArtifactAction.replaceAll("_", " ")}.
+                                    {l.revokedAfterCompletion && ` ${r.id} completed while the recorded terms permitted it; the result's binding is unchanged.`}
+                                  </li>
+                                ) : (
+                                  <li>Under the recorded terms, {r.id}&apos;s outputs now need: {l.existingArtifactAction.replaceAll("_", " ")}.</li>
+                                )
                               )}
                             </ul>
                           </>

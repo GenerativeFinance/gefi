@@ -21,6 +21,8 @@ export type CatalogueVersion = {
   snapshot: { snapshotDigest: string; body: SnapshotBody };
   supersededBy?: string;
   predecessor?: { key: string; snapshotId: string; correctionReason: string };
+  /** A later version of the recorded policy with `revoked: true`, as this synthetic catalogue recorded it. */
+  revocation?: { policy: DataPolicy; policyDigest: string; recordedAt: string; reason: string };
 };
 export type CompletedResult = {
   id: string;
@@ -87,6 +89,12 @@ export function recordedDecision(v: CatalogueVersion, at: string) {
 }
 
 /** Outputs the recorded terms allow for the intended use; raw records never leave a participant-local source. */
+/** The later revocation of `v`'s recorded policy, when this catalogue recorded one on or before `at`. */
+export function revocationAt(v: CatalogueVersion, at: string) {
+  const r = v.revocation;
+  return r && r.policy.revoked && Date.parse(r.recordedAt) <= Date.parse(at) ? r : null;
+}
+
 export function permittedOutputs(v: CatalogueVersion) {
   if (!v.recordedPolicy.permittedUses.includes(TASK.intendedUse)) return [];
   return v.recordedPolicy.permittedOutputs.filter(
@@ -126,6 +134,11 @@ export function inputStatus(v: CatalogueVersion, today: string) {
     if (missing.length) blockers.push(`Schema mismatch: ${TASK.model} needs ${missing.join(", ")}, which this version does not have.`);
     const recorded = recordedDecision(v, today);
     if (recorded.status === "blocked") blockers.push(`Recorded permission no longer covers it: ${recorded.reason}.`);
+    const revoked = revocationAt(v, today);
+    if (revoked)
+      blockers.push(
+        `Revoked: ${revoked.policy.id} v${revoked.policy.version} revokes the terms this snapshot was created under (recorded ${revoked.recordedAt.slice(0, 10)}). ${revoked.reason}.`,
+      );
   }
   return {
     recordedAllows: blockers.length === 0,
@@ -183,9 +196,15 @@ export function resultLineage(r: CompletedResult, today: string) {
     atCompletion: consumed && canRead ? recordedDecision(consumed, r.completedAt) : null,
     today: consumed ? inputStatus(consumed, today) : null,
     existingArtifactAction:
-      consumed && canRead && recordedDecision(consumed, today).status === "blocked"
-        ? consumed.recordedPolicy.existingArtifactAction
-        : null,
+      consumed && canRead && revocationAt(consumed, today)
+        ? revocationAt(consumed, today)!.policy.existingArtifactAction
+        : consumed && canRead && recordedDecision(consumed, today).status === "blocked"
+          ? consumed.recordedPolicy.existingArtifactAction
+          : null,
+    /** The later revoking policy that sets the action, when there is one; otherwise the recorded terms set it. */
+    revokedBy: consumed && canRead ? revocationAt(consumed, today) : null,
+    /** True when the result completed before the revocation was recorded: it used the version while it was permitted. */
+    revokedAfterCompletion: !!(consumed && canRead && revocationAt(consumed, today) && !revocationAt(consumed, r.completedAt)),
   };
 }
 export const resultsFor = (datasetId: string) => RESULTS.filter((r) => r.binding.datasetId === datasetId);
@@ -211,34 +230,43 @@ export function catalogueMetadata(): DatasetVersion[] {
       source: "demo_fixture",
       location: "Participant-local (design intent)",
       license: `${v.recordedPolicy.id} v${v.recordedPolicy.version} · synthetic, compute-only`,
+      ...(v.supersededBy ? { supersededBy: latestReadable(v.dataset.id)?.key ?? v.supersededBy } : {}),
     } satisfies DatasetVersion);
   });
 }
 
 /** Everything a metadata draft does and does not do, and the contract steps before it could be used. */
 export function draftReadiness(draft: DatasetVersion) {
+  const proposal = draft.proposal;
   return {
     retained: [
       ["Dataset name", draft.name],
       ["Metadata owner", draft.owner],
-      ["Schema column names", draft.columns.join(", ")],
+      ["Typed schema", proposal?.fields.map(({ name, type, unit }) => `${name}:${type}:${unit}`).join(", ") ?? "Unavailable"],
       ["Currency", draft.currency],
       ["Event time (UTC)", draft.eventTime],
       ["Availability time (UTC)", draft.availableTime],
       ["Location description", draft.location],
       ["Rights / license reference", draft.license],
     ] as const,
+    proposalDetails: [
+      ["Artifact origin reference", proposal?.artifactOrigin ?? "Unavailable"],
+      ["Proposed storage boundary", proposal?.storageBoundary.replaceAll("_", " ") ?? "Unavailable"],
+      ["Proposed publication time (UTC)", proposal?.publicationTime ?? "Unavailable"],
+      ["Requested purpose", proposal?.requestedPurpose.replaceAll("_", " ") ?? "Unavailable"],
+      ["Sensitive fields (local marking only)", proposal ? (proposal.sensitiveFields?.length
+        ? proposal.sensitiveFields.map(({ name, category }) => `${name} · ${category.replaceAll("_", " ")}`).join(", ")
+        : "None marked") : "Unavailable"],
+    ] as const,
     readsRawRecords: false,
     sessionLocal: [
       `Identifier ${draft.id} and version 1 are generated in this browser tab.`,
       "The draft lives in tab memory only. Refreshing or closing the tab discards it.",
-      "Status 'pending review, not connected' is set locally. No reviewer or connector has seen it.",
+      "Status: pending local review. This proposal is unsubmitted and unpublished.",
     ],
     missingForContract: [
-      "A type and unit for each column (the shared Dataset contract requires them)",
       "A provider identity from a verified provider enrollment",
-      "A storage boundary (participant-local or tenant)",
-      "A project scope to register into",
+      "An authorized project scope and verified source artifact",
     ],
     steps: [
       { step: "Provider enrollment grants you permission to register for this provider", contract: "Service rule only (approveProvider); no HTTP route" },

@@ -31,6 +31,7 @@ const firstProjects = ["alpha", project];
 let projects = firstProjects;
 let projectMode = "normal";
 let holdProjects = false;
+let holdStateRead;
 const held = Promise.withResolvers();
 const release = Promise.withResolvers();
 const disconnected = Promise.withResolvers();
@@ -65,6 +66,13 @@ const upstream = createServer(async (request, response) => {
     return json(response, 200, registry([]));
   if (request.url !== "/v1/projects")
     return json(response, 500, { error: "unexpected_path" });
+  if (holdStateRead) {
+    const heldRead = holdStateRead;
+    holdStateRead = undefined;
+    await heldRead.promise;
+  }
+  if (projectMode === "unavailable")
+    return json(response, 503, { error: "unavailable" });
   if (projectMode === "missing")
     return response.writeHead(404).end("Not Found");
   if (projectMode === "membership_lost")
@@ -468,6 +476,62 @@ try {
   assert.equal(await page.getByText(organizationB).count(), 0);
   token = "second";
 
+  token = "first";
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/workspace/access", "/admin"]) {
+      const empty = "This session has no authorized projects. Ask the project owner to grant you access, then check access again.";
+      const loading = "Checking workspace access…";
+      const unavailable = "The workspace access service is unavailable. Try checking again.";
+      const assertStatus = async (expected) => {
+        const current = status.filter({ hasText: expected });
+        await current.waitFor();
+        const statusId = await current.getAttribute("id");
+        assert.ok(statusId, "a current state must be addressable as the recovery control's description");
+        assert.equal(await refresh.getAttribute("aria-describedby"), statusId);
+        assert.equal(await select.getAttribute("aria-describedby"), statusId);
+        assert.equal(await current.textContent(), expected);
+        assert.equal(await refresh.evaluate((node) => node === document.activeElement), true);
+        assert.equal(await select.isDisabled(), true);
+        assert.equal(await page.getByRole("link", { name: "Inspect project model versions" }).count(), 0);
+        return statusId;
+      };
+
+      projects = [];
+      projectMode = "normal";
+      const emptyRead = page.waitForResponse((response) => response.url() === endpoint);
+      await page.goto(base + path);
+      assert.equal((await emptyRead).status(), 200);
+      await refresh.focus();
+      const statusId = await assertStatus(empty);
+      projectMode = "unavailable";
+      const pausedRead = Promise.withResolvers();
+      holdStateRead = pausedRead;
+      const failedRead = page.waitForResponse((response) => response.url() === endpoint);
+      try {
+        await page.keyboard.press("Enter");
+        assert.equal(await assertStatus(loading), statusId);
+        assert.equal(await page.getByText(identities.first.userId, { exact: true }).count(), 0);
+      } finally {
+        pausedRead.resolve();
+      }
+      assert.equal((await failedRead).status(), 503);
+      assert.equal(await assertStatus(unavailable), statusId);
+      assert.equal(await page.getByText(identities.first.userId, { exact: true }).count(), 0);
+
+      projectMode = "normal";
+      projects = ["alpha"];
+      await page.keyboard.press("Enter");
+      await shown(/Choose an authorized project/);
+      await page.keyboard.press("Tab");
+      assert.equal(await select.evaluate((node) => node === document.activeElement), true);
+      await select.press("a");
+      await shown(/Active project alpha/);
+      console.log(`${path} at ${width}px: empty, pending and unavailable share a stable description; keyboard retry recovered alpha.`);
+    }
+  }
+
+  token = "second";
   async function checkNativeZoom() {
     const zoomPage = await context.newPage();
     await zoomPage.goto(`${base}/workspace/access`);

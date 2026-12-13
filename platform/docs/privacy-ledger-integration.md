@@ -47,7 +47,11 @@ This counter is separate from the conditional accountant over the durable
 protected scope. The ledger tests forecast a bound for a declared continuous
 Gaussian policy and exercise storage and state transitions with public synthetic
 artifacts. They execute neither clipping nor noise. `accountCurrent` returns
-`productionRelease: blocked_sampler_unavailable`.
+`productionRelease: blocked_sampler_unavailable` and labels what its bound is over:
+`basis: {unit: protected_scope, period: protected_scope_lifetime}`. The bound covers
+one protected scope and accumulates over that scope's whole lifetime; nothing
+resets, expires or refunds a possible exposure. A reset window would need its own
+approved policy.
 
 A production privacy claim requires approved protected-unit-to-slot enrollment,
 an immutable policy for the actual mechanism and parameters, and an authorized

@@ -1,0 +1,268 @@
+{
+  "status": "passed",
+  "scope": "retained_public_synthetic_comparison_not_new_scenario_or_authorized_run",
+  "sourceRevision": "8695bd8147ed24ee82a2864a7e1ec363dc101157",
+  "node": "v24.22.3",
+  "checked": 25,
+  "sources": {
+    "study": {
+      "revision": "209dbde2054a62e0e4e741f6fc237f3af53fa164",
+      "path": "platform/services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json",
+      "sha256": "1b8cbdf28267ec50d07fdf9c0b0061fc44501f078949b8493dcfbb9dd3ece76f"
+    },
+    "plan": {
+      "revision": "786a82668618a2517a55514574ac2155c38feca9",
+      "path": "platform/evaluation/protocols/gfm25-transition-stranded-sensitivity-v1.json",
+      "sha256": "9adee840c3d92fe7972202d60231b509941cc553c9f2dfb8c172ee5c42578c36"
+    },
+    "appendix": {
+      "revision": "786a82668618a2517a55514574ac2155c38feca9",
+      "path": "platform/evaluation/results/gfm25-transition-stranded-sensitivity/appendix-v1.json",
+      "sha256": "775196753ee255955ed3326b54ecc21b12aa5c0036f6cb9301b2418797d8af78"
+    }
+  },
+  "observed": {
+    "state": "available",
+    "data": {
+      "schema": "gefi.spin-off.assumption-explanation.v1",
+      "sources": {
+        "study": {
+          "revision": "209dbde2054a62e0e4e741f6fc237f3af53fa164",
+          "path": "platform/services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json",
+          "sha256": "1b8cbdf28267ec50d07fdf9c0b0061fc44501f078949b8493dcfbb9dd3ece76f"
+        },
+        "plan": {
+          "revision": "786a82668618a2517a55514574ac2155c38feca9",
+          "path": "platform/evaluation/protocols/gfm25-transition-stranded-sensitivity-v1.json",
+          "sha256": "9adee840c3d92fe7972202d60231b509941cc553c9f2dfb8c172ee5c42578c36"
+        },
+        "appendix": {
+          "revision": "786a82668618a2517a55514574ac2155c38feca9",
+          "path": "platform/evaluation/results/gfm25-transition-stranded-sensitivity/appendix-v1.json",
+          "sha256": "775196753ee255955ed3326b54ecc21b12aa5c0036f6cb9301b2418797d8af78"
+        }
+      },
+      "producerVersion": "spin-off-1.0.0",
+      "currency": "USD",
+      "minorDigits": 2,
+      "scope": "retained_public_synthetic_comparison_not_new_scenario_or_authorized_run",
+      "before": {
+        "id": "usage-largest-remainder",
+        "basis": "usage",
+        "drivers": [
+          "1",
+          "2"
+        ],
+        "facts": {
+          "parentAllocationMinor": "33",
+          "spinAllocationMinor": "67",
+          "parentCostMinor": "70",
+          "parentStrandedMinor": "10",
+          "eliminatedMinor": "10",
+          "parentCashMinor": "245",
+          "spinCashMinor": "115",
+          "combinedCashMinor": "360"
+        },
+        "observedPointer": "/cases/1/observed",
+        "allocationPointer": "/cases/1/input/pools/0"
+      },
+      "after": {
+        "id": "stranded-cost-released",
+        "basis": "revenue",
+        "drivers": [
+          "600",
+          "400"
+        ],
+        "facts": {
+          "parentAllocationMinor": "60",
+          "spinAllocationMinor": "40",
+          "parentCostMinor": "60",
+          "parentStrandedMinor": "0",
+          "eliminatedMinor": "20",
+          "parentCashMinor": "255",
+          "spinCashMinor": "115",
+          "combinedCashMinor": "370"
+        },
+        "observedPointer": "/cases/10/observed",
+        "allocationPointer": "/cases/0/input/pools/0",
+        "releasePointer": "/cases/10/itPool",
+        "allocationEvidence": "inherited_unchanged_reference_inputs_and_output"
+      },
+      "referenceFacts": {
+        "parentAllocationMinor": "60",
+        "spinAllocationMinor": "40",
+        "parentCostMinor": "70",
+        "parentStrandedMinor": "10",
+        "eliminatedMinor": "10",
+        "parentCashMinor": "245",
+        "spinCashMinor": "115",
+        "combinedCashMinor": "360"
+      },
+      "transitionFeeMinor": "20",
+      "combinedResidualMinor": "0"
+    },
+    "delta": {
+      "parentAllocationMinor": "27",
+      "spinAllocationMinor": "-27",
+      "parentCostMinor": "-10",
+      "parentStrandedMinor": "-10",
+      "eliminatedMinor": "10",
+      "parentCashMinor": "10",
+      "spinCashMinor": "0",
+      "combinedCashMinor": "10"
+    },
+    "decision": "review_named_assumptions_not_approval_or_execution"
+  },
+  "checks": [
+    {
+      "label": "reader-state",
+      "expected": "available",
+      "observed": "available",
+      "passed": true
+    },
+    {
+      "label": "before/parentAllocationMinor",
+      "expected": "33",
+      "observed": "33",
+      "passed": true
+    },
+    {
+      "label": "before/spinAllocationMinor",
+      "expected": "67",
+      "observed": "67",
+      "passed": true
+    },
+    {
+      "label": "before/parentCostMinor",
+      "expected": "70",
+      "observed": "70",
+      "passed": true
+    },
+    {
+      "label": "before/parentStrandedMinor",
+      "expected": "10",
+      "observed": "10",
+      "passed": true
+    },
+    {
+      "label": "before/eliminatedMinor",
+      "expected": "10",
+      "observed": "10",
+      "passed": true
+    },
+    {
+      "label": "before/parentCashMinor",
+      "expected": "245",
+      "observed": "245",
+      "passed": true
+    },
+    {
+      "label": "before/spinCashMinor",
+      "expected": "115",
+      "observed": "115",
+      "passed": true
+    },
+    {
+      "label": "before/combinedCashMinor",
+      "expected": "360",
+      "observed": "360",
+      "passed": true
+    },
+    {
+      "label": "after/parentAllocationMinor",
+      "expected": "60",
+      "observed": "60",
+      "passed": true
+    },
+    {
+      "label": "after/spinAllocationMinor",
+      "expected": "40",
+      "observed": "40",
+      "passed": true
+    },
+    {
+      "label": "after/parentCostMinor",
+      "expected": "60",
+      "observed": "60",
+      "passed": true
+    },
+    {
+      "label": "after/parentStrandedMinor",
+      "expected": "0",
+      "observed": "0",
+      "passed": true
+    },
+    {
+      "label": "after/eliminatedMinor",
+      "expected": "20",
+      "observed": "20",
+      "passed": true
+    },
+    {
+      "label": "after/parentCashMinor",
+      "expected": "255",
+      "observed": "255",
+      "passed": true
+    },
+    {
+      "label": "after/spinCashMinor",
+      "expected": "115",
+      "observed": "115",
+      "passed": true
+    },
+    {
+      "label": "after/combinedCashMinor",
+      "expected": "370",
+      "observed": "370",
+      "passed": true
+    },
+    {
+      "label": "delta/parentAllocationMinor",
+      "expected": "27",
+      "observed": "27",
+      "passed": true
+    },
+    {
+      "label": "delta/parentStrandedMinor",
+      "expected": "-10",
+      "observed": "-10",
+      "passed": true
+    },
+    {
+      "label": "delta/parentCashMinor",
+      "expected": "10",
+      "observed": "10",
+      "passed": true
+    },
+    {
+      "label": "delta/spinCashMinor",
+      "expected": "0",
+      "observed": "0",
+      "passed": true
+    },
+    {
+      "label": "delta/combinedCashMinor",
+      "expected": "10",
+      "observed": "10",
+      "passed": true
+    },
+    {
+      "label": "currency",
+      "expected": "USD",
+      "observed": "USD",
+      "passed": true
+    },
+    {
+      "label": "minor-digits",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "label": "decision-scope",
+      "expected": "review_named_assumptions_not_approval_or_execution",
+      "observed": "review_named_assumptions_not_approval_or_execution",
+      "passed": true
+    }
+  ]
+}

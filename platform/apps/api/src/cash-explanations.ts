@@ -9,13 +9,14 @@ export type AssumptionChange = {
   after: { value: unknown; unit: string; source: string | null } | null;
 };
 
-function snapshotAssumptions(content: string, scenarioId: string): Map<string, SnapshotAssumption> | null {
+export function snapshotAssumptions(content: string, scenarioId: string): Map<string, SnapshotAssumption> | null {
   let parsed: unknown;
   try {
     parsed = JSON.parse(content);
   } catch {
     return null;
   }
+  if (!parsed || typeof parsed !== "object") return null;
   const rows = (parsed as { schemaVersion?: unknown; assumptions?: unknown }).assumptions;
   if ((parsed as { schemaVersion?: unknown }).schemaVersion !== "gefi.financial-export.v1" || !Array.isArray(rows)) return null;
   const out = new Map<string, SnapshotAssumption>();
