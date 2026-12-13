@@ -1,0 +1,243 @@
+{
+  "assignment": "SESSION14 Assignment12; Refs #193",
+  "base": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "protocolCommit": "ab5613684b86e0984b4898da71dac014b1442b4a",
+  "implementationCommit": "ae30888b4e76426d7922382a0ac6a382a15a5817",
+  "sourceTested": "b3b8119e46ff4d5e06fd73737b577eb88857366c",
+  "branch": "codex/s14/193-allowance-bridge-view-20261208",
+  "worktree": "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-193-allowance-bridge-view-20261208",
+  "scope": "Presentation of eight unchanged current-format #797 synthetic readbacks; no exact admission/serialization/financial producer change, new scored holdout or authorized project activation",
+  "artifact": {
+    "artifactSha256": "44a03e8f7b7bc2d4afadd6ae268009411491ff3fc36c7062fe5d2a3fe501337f",
+    "reportJsonSha256": "8e6d18b5dd536ceebe78b905d2872eb2e7dad25687be3d11ec5ce48e1d61dbad",
+    "href": "/evidence/ecl/allowance-bridge-v1.json"
+  },
+  "ownerPins": {
+    "apps/api/src/model-results/ecl-readback.ts": "f168d80379ad57eca4ca9718165a8100cecf03025d36b27e6bb3a5047233cab6",
+    "services/quant-engine/declarations/ecl-1.0.0.json": "e01ce7f5e296c4c8c73e525f2f9f6f4a6a7124e94014c07c47d4d92b9abd0525",
+    "services/quant-engine/gefi_quant/ecl.py": "1beeeb12d1ea0ebafe87112d7abe4f74cfa13bda6759cb5a9c17769cf21d0820",
+    "services/quant-engine/tests/reference_studies/ecl-2026-12-04-observed.json": "85e01f9e24e40e2e28dcbfecd3763e5cb4ff353f6460c9a3d0e22ae719fa849b",
+    "evaluation/gfm_protocols/GF-M81.json": "8490e2473c078701b96d3c8a7f7e555eb4597e8cc9ac109bb4e74a86fe841e90"
+  },
+  "executed": {
+    "web": {
+      "passed": 323,
+      "failed": 0,
+      "skipped": 0,
+      "newMethods": 8,
+      "command": "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test"
+    },
+    "viewPython": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "command": "PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p test_allowance_bridge_view.py -v"
+    },
+    "ownerPython": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation:platform/evaluation/tests python -m unittest test_ecl_declaration test_ecl test_gfm_s03_banking -v"
+    },
+    "ownerReadback": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "command": "TEST_ECL_PYTHON=/private/tmp/gefi-s04-model-validation/bin/python pnpm --dir platform/apps/api exec vitest run src/model-results/ecl-readback.test.ts",
+      "meaning": "Existing #797 real Python output through reference ManifestRepository/EvidenceRepository serialization/admission/readback. Not authorized HTTP or PostgreSQL ECL activation."
+    },
+    "typecheck": "passed normal web entry",
+    "lint": "passed, one unchanged unrelated state-contrast-browser-check.mjs unused-variable warning",
+    "build": "passed standard Next production build in explicit demo mode, network allowed for existing fonts",
+    "browser": {
+      "base": "http://127.0.0.1:45691",
+      "cases": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "versionedNewExposureTransfer": true,
+          "missingComparableNotZero": true,
+          "ifrsDefaultWindowNotCashflowCutoff": true,
+          "stage3ZeroNotZeroLoss": true,
+          "ceclLifetimeAndNoStages": true,
+          "policyOnlyDelta": true,
+          "incompatibleFrameworkNoDelta": true,
+          "wideExactAmount": true,
+          "downloadDigest": true,
+          "keyboardSubmitDisclosureScroll": true,
+          "backForward": true,
+          "unknownAmbiguousRecovery": true,
+          "pageErrors": []
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "versionedNewExposureTransfer": true,
+          "missingComparableNotZero": true,
+          "ifrsDefaultWindowNotCashflowCutoff": true,
+          "stage3ZeroNotZeroLoss": true,
+          "ceclLifetimeAndNoStages": true,
+          "policyOnlyDelta": true,
+          "incompatibleFrameworkNoDelta": true,
+          "wideExactAmount": true,
+          "downloadDigest": true,
+          "keyboardSubmitDisclosureScroll": true,
+          "backForward": true,
+          "unknownAmbiguousRecovery": true,
+          "pageErrors": []
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "versionedNewExposureTransfer": true,
+          "missingComparableNotZero": true,
+          "ifrsDefaultWindowNotCashflowCutoff": true,
+          "stage3ZeroNotZeroLoss": true,
+          "ceclLifetimeAndNoStages": true,
+          "policyOnlyDelta": true,
+          "incompatibleFrameworkNoDelta": true,
+          "wideExactAmount": true,
+          "downloadDigest": true,
+          "keyboardSubmitDisclosureScroll": true,
+          "backForward": true,
+          "unknownAmbiguousRecovery": true,
+          "pageErrors": []
+        }
+      ],
+      "nativeSelectPopup": "selectOption plus actual keyboard form/disclosure/table tested; native popup and screen-reader behavior unverified"
+    },
+    "originalExperiment": "GF-M81 passed25/25 reference checks,8cases25executions, original result scope and artifacts unchanged"
+  },
+  "observed": {
+    "referenceCurrency": "EUR",
+    "minorDigits": 2,
+    "reportingDate": "2026-12-31",
+    "referenceBridgeMinor": "30000-5000+440000+1455+8388=474843",
+    "newExposure": "loan-c absent from supplied prior set; no origination/completeness claim",
+    "transfer": "loan-b supplied stage1/prior13000 to stage2/current21388; combined allowance movement8388, not isolated causal effect",
+    "monthlyStages": [
+      [
+        1,
+        12,
+        "1"
+      ],
+      [
+        2,
+        24,
+        "1"
+      ],
+      [
+        3,
+        0,
+        "50"
+      ]
+    ],
+    "monthlyLifePeriods": 24,
+    "periodsPerYear": 12,
+    "missingComparable": "No independently dated complete prior-report total/date in any retained input; monthly modeled opening0 is not an observed prior0; comparative percentage unavailable",
+    "cecl": "No stages;4annual exposure periods with forecast1/reversion2 or0, separate lifetime vs forecast/reversion settings",
+    "policyContrast": "CECL immediate35000 minus selected straight41667=-6667 USD minor; non-policy inputs equal; no accounting-policy approval",
+    "crossFramework": "Different framework/currency/frequency/non-policy inputs withhold numeric difference/ranking, even wide controls with equal values",
+    "wideMinor": "9007199254740993 exact"
+  },
+  "tools": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "next": "15.5.29",
+    "typescript": "5.9.3",
+    "pnpm": "11.25.0 fallback; repository declares10.33.3",
+    "playwright": "1.63.0",
+    "browser": "installed macOS Google Chrome"
+  },
+  "retainedFailures": [],
+  "failureNote": "No test assertion or gate failed in this slice. Underlying archived outcomes and controls remain unchanged.",
+  "parallelMergeChecks": [
+    {
+      "pr": 805,
+      "head": "ae758b35e02690622239d70ef62917ac3b1875fd",
+      "mergeTree": "ae16465adecca60ceb1bc61b2752eb87af9dbcc5",
+      "result": "clean; no merge performed"
+    },
+    {
+      "pr": 903,
+      "head": "344e08bce6477cfe18b31d81cae8d24168486d3e",
+      "mergeTree": "bd4c7cff6a216d9fc499e7f7a4d420cf496466fd",
+      "result": "clean; no merge performed"
+    }
+  ],
+  "preserved": [
+    "#696 declaration/producer/dependency pins unchanged",
+    "#797 reader, tests, serializer/admission and all old current-readback records unchanged",
+    "Frozen GF-M81 protocol/input/observations and historic outcome unchanged",
+    "No API, database, activation, shared schema or CI edits"
+  ],
+  "remaining": [
+    "S01 approved ECL dispatch/source/current activation and permitted project dataset/config/environment/attempt/receipt binding; main allowlist excludes ECL",
+    "Independently dated comparable-period report total and completeness evidence, separately bound before enabling comparative percentages",
+    "Reviewed effective CECL/IFRS9 accounting policies and full shortfall semantics, calibrated PD/LGD and permitted point-in-time realized-loss panels",
+    "Durable authorized per-attempt/retry/failure integration; hosted required checks and deployed/assistive-technology acceptance; native select popup unverified"
+  ],
+  "normalization": "Only new text logs trimmed trailing spaces/final blank lines; existing raw evidence untouched",
+  "files": {
+    "browser/browser.json": {
+      "bytes": 1824,
+      "sha256": "f003b1a82375233b119729b402475a12fa7ee42a47cecf84e3e210f22d6bdb10"
+    },
+    "browser/cecl-policy-390.png": {
+      "bytes": 274022,
+      "sha256": "3860122fb9acb63f3e652d3ea969f27cf3a9208916019bd06afd7932d95956bd"
+    },
+    "browser/ifrs-reference-1024.png": {
+      "bytes": 477074,
+      "sha256": "a80d63516924c8d43e351cc6a1fa9ab289695152d710eb8cb77c8fdebc4c33e8"
+    },
+    "browser/ifrs-reference-1440.png": {
+      "bytes": 517871,
+      "sha256": "e329f2cebb8828e6217de8941668c515128536a4ce296e256e6810e530762d53"
+    },
+    "browser/ifrs-reference-390.png": {
+      "bytes": 399964,
+      "sha256": "74dceb0c226d93850d808f67aac1100da97b9d172be11f6414a0ded88f6afd2d"
+    },
+    "browser/missing-comparable-390.png": {
+      "bytes": 245647,
+      "sha256": "10225670b9a3ffa005bb119d08d1dba47f55686658bbc9a9e10a2c83c811a868"
+    },
+    "browser-tests.txt": {
+      "bytes": 1528,
+      "sha256": "fe4de0cd001ff8ea9323e5940c5b0a0335234441cbeb6f0d4b63036fed2517aa"
+    },
+    "build.txt": {
+      "bytes": 6657,
+      "sha256": "c4ed2e1e3a6dcc0b3aa1db2d22165427c1447b7d007f2ca221a9a3e159a16ea0"
+    },
+    "lint.txt": {
+      "bytes": 308,
+      "sha256": "cbf8085201e057858222390de993e827b6def798588d5a4d7f0f9d1b637524a5"
+    },
+    "original-experiment-replay.json": {
+      "bytes": 8487,
+      "sha256": "c78dd184f5872de58d9bb820f434e38451df3a2b5a7a80f1bfef0a8339c01b78"
+    },
+    "owner-python-tests.txt": {
+      "bytes": 3337,
+      "sha256": "01e0e28be063b1cdc28fef0750a27b54a6b1153192cf8abb4aa73f61e4e513ab"
+    },
+    "owner-readback-tests.txt": {
+      "bytes": 307,
+      "sha256": "52359b7aab0f652c33e30742ab77c94f5cefa8f495c400d22fe9aebbd6989f8d"
+    },
+    "typecheck.txt": {
+      "bytes": 15,
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+    },
+    "view-python-tests.txt": {
+      "bytes": 1005,
+      "sha256": "b4de943c24b8ff231b1d7ed3d81259f10e45f35dcf6bd8f4b386f2dbcde86671"
+    },
+    "web-tests.txt": {
+      "bytes": 67399,
+      "sha256": "2c778225e19773c2d5c2a63adf8993bf69786546a303de9301cc0a809cee857e"
+    }
+  }
+}

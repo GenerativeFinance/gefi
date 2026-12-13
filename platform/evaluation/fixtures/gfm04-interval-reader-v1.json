@@ -1,0 +1,250 @@
+{
+  "cells": [
+    {
+      "expected": {
+        "coverage": 0.75,
+        "covered": 3,
+        "missing": 1,
+        "sampleSize": 4
+      },
+      "horizonMonths": 1,
+      "lower": -40,
+      "nominalCoverage": 0.8,
+      "observations": [
+        {
+          "actual": -40,
+          "id": "t12-h1-o0",
+          "missingReason": null
+        },
+        {
+          "actual": -30,
+          "id": "t12-h1-o1",
+          "missingReason": null
+        },
+        {
+          "actual": -20,
+          "id": "t12-h1-o2",
+          "missingReason": null
+        },
+        {
+          "actual": -19,
+          "id": "t12-h1-o3",
+          "missingReason": null
+        },
+        {
+          "actual": null,
+          "id": "t12-h1-o4",
+          "missingReason": "synthetic_missing_target"
+        }
+      ],
+      "point": -30,
+      "tenorMonths": 12,
+      "unit": "basis points",
+      "upper": -20
+    },
+    {
+      "expected": {
+        "coverage": 0.6,
+        "covered": 3,
+        "missing": 1,
+        "sampleSize": 5
+      },
+      "horizonMonths": 1,
+      "lower": 0,
+      "nominalCoverage": 0.8,
+      "observations": [
+        {
+          "actual": 0,
+          "id": "t60-h1-o0",
+          "missingReason": null
+        },
+        {
+          "actual": 0.25,
+          "id": "t60-h1-o1",
+          "missingReason": null
+        },
+        {
+          "actual": 0.5,
+          "id": "t60-h1-o2",
+          "missingReason": null
+        },
+        {
+          "actual": 0.6,
+          "id": "t60-h1-o3",
+          "missingReason": null
+        },
+        {
+          "actual": 0.7,
+          "id": "t60-h1-o4",
+          "missingReason": null
+        },
+        {
+          "actual": null,
+          "id": "t60-h1-o5",
+          "missingReason": "synthetic_missing_target"
+        }
+      ],
+      "point": 0.25,
+      "tenorMonths": 60,
+      "unit": "percent",
+      "upper": 0.5
+    },
+    {
+      "expected": {
+        "coverage": 0.5,
+        "covered": 1,
+        "missing": 1,
+        "sampleSize": 2
+      },
+      "horizonMonths": 1,
+      "lower": 0,
+      "nominalCoverage": 0.8,
+      "observations": [
+        {
+          "actual": 0,
+          "id": "t120-h1-o0",
+          "missingReason": null
+        },
+        {
+          "actual": 1,
+          "id": "t120-h1-o1",
+          "missingReason": null
+        },
+        {
+          "actual": null,
+          "id": "t120-h1-o2",
+          "missingReason": "synthetic_missing_target"
+        }
+      ],
+      "point": 0,
+      "tenorMonths": 120,
+      "unit": "basis points",
+      "upper": 0
+    },
+    {
+      "expected": {
+        "coverage": 1.0,
+        "covered": 3,
+        "missing": 2,
+        "sampleSize": 3
+      },
+      "horizonMonths": 3,
+      "lower": -10,
+      "nominalCoverage": 0.8,
+      "observations": [
+        {
+          "actual": -10,
+          "id": "t12-h3-o0",
+          "missingReason": null
+        },
+        {
+          "actual": 0,
+          "id": "t12-h3-o1",
+          "missingReason": null
+        },
+        {
+          "actual": 10,
+          "id": "t12-h3-o2",
+          "missingReason": null
+        },
+        {
+          "actual": null,
+          "id": "t12-h3-o3",
+          "missingReason": "synthetic_missing_target"
+        },
+        {
+          "actual": null,
+          "id": "t12-h3-o4",
+          "missingReason": "synthetic_missing_target"
+        }
+      ],
+      "point": 0,
+      "tenorMonths": 12,
+      "unit": "basis points",
+      "upper": 10
+    },
+    {
+      "expected": {
+        "coverage": 1.0,
+        "covered": 1,
+        "missing": 2,
+        "sampleSize": 1
+      },
+      "horizonMonths": 3,
+      "lower": -0.25,
+      "nominalCoverage": 0.8,
+      "observations": [
+        {
+          "actual": -0.25,
+          "id": "t60-h3-o0",
+          "missingReason": null
+        },
+        {
+          "actual": null,
+          "id": "t60-h3-o1",
+          "missingReason": "synthetic_missing_target"
+        },
+        {
+          "actual": null,
+          "id": "t60-h3-o2",
+          "missingReason": "synthetic_missing_target"
+        }
+      ],
+      "point": -0.125,
+      "tenorMonths": 60,
+      "unit": "percent",
+      "upper": 0
+    },
+    {
+      "expected": {
+        "coverage": null,
+        "covered": 0,
+        "missing": 2,
+        "sampleSize": 0
+      },
+      "horizonMonths": 3,
+      "lower": -10,
+      "nominalCoverage": 0.8,
+      "observations": [
+        {
+          "actual": null,
+          "id": "t120-h3-o0",
+          "missingReason": "synthetic_missing_target"
+        },
+        {
+          "actual": null,
+          "id": "t120-h3-o1",
+          "missingReason": "synthetic_missing_target"
+        }
+      ],
+      "point": 0,
+      "tenorMonths": 120,
+      "unit": "basis points",
+      "upper": 10
+    }
+  ],
+  "coverageRule": "Inclusive lower <= actual <= upper; null targets excluded from sampleSize and counted as missing. No observed targets means coverage:null and sampleSize:0, never coverage:0.",
+  "criteria": [
+    {
+      "description": "Authored reader fixture control only; not forecast or empirical acceptance.",
+      "id": "reader-control",
+      "metricId": "reader-control",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "serialization_errors"
+    }
+  ],
+  "horizonsMonths": [
+    1,
+    3
+  ],
+  "id": "gfm04-interval-reader-fixture-v1",
+  "intervalMeaning": "Supplied central point and nominal80% predictive band in each cell; not an uncertainty interval for coverage.",
+  "scope": "authored_synthetic_reader_fixture_not_forecast_scoring",
+  "tenorsMonths": [
+    12,
+    60,
+    120
+  ],
+  "unitsRule": "Values retain each cell unit. Percent and basis points are not converted or pooled."
+}

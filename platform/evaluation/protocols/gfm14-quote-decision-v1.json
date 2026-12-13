@@ -1,0 +1,68 @@
+{
+  "id": "gfm14-quote-decision-v1",
+  "issue": 127,
+  "registration": "registered",
+  "population": {
+    "cases": 25,
+    "computed": 23,
+    "typedRefusals": 2,
+    "fixture": "fixtures/gfm14-quote-decision-v1.json"
+  },
+  "split": "Fixed authored synthetic conformance only. No fit, holdout scoring or new empirical savings/settlement comparison.",
+  "informationCutoff": "Each requestTime; quote quotedAt<=requestTime and each hop start<expiresAt. Outages are declared scenario inputs, not authenticated monitoring observations.",
+  "baseline": "Existing min_cost no-outage route and cheapest feasible direct route after declared outages; diagnostics only, no savings utility threshold.",
+  "oracle": "Hand expected route IDs, amount outputs and reasons; independent Decimal precision60 with ROUND_CEILING fees/ROUND_FLOOR conversion, currency minor scaling, and independent per-leg feasibility/outage checks. Do not use producer private helpers or #663 truth helpers as oracle.",
+  "feeTiers": "Three caller-selected quote fixtures at9999/10000/10001 USD cents: low tier[1,10000] fixed100+pct0.001; high tier[10001,1000000] fixed50+pct0.0005. Current accepted hop has no tier table; no automatic tier-selection claim.",
+  "criteria": [
+    {
+      "id": "decision-mismatch",
+      "metricId": "decision-mismatch-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Result differs from independent fixed decision/amount/rejection expectations."
+    },
+    {
+      "id": "arithmetic-mismatch",
+      "metricId": "arithmetic-mismatch-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per-leg principal, fee, forward/inverse conversion, rounding, or reference-cost reconciliation differs."
+    },
+    {
+      "id": "infeasible-success",
+      "metricId": "infeasible-success-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Expired, unavailable, outaged, illiquid or otherwise rejected route exposed as feasible/recommended."
+    },
+    {
+      "id": "readback-escape",
+      "metricId": "readback-escape-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Substituted input/quote/route/amount/status accepted."
+    },
+    {
+      "id": "retained-study-change",
+      "metricId": "retained-study-change-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Original #663 report bytes or contract changed."
+    }
+  ],
+  "retainedStudy": "Read development/final #663 reports and contracts unchanged; do not generate or score final seed.",
+  "limitations": [
+    "Synthetic paper-only recommendation; no payment authorization/transmission or credentials.",
+    "Fee tiers are independently selected caller quote terms; provider tier-table/amount validity needs owner-versioned contract.",
+    "Quote authenticity, liquidity and outages remain caller-declared. No independent quote-age policy beyond quoted/expiry times.",
+    "Settlement is declared constant; no new calibration or realised savings claim.",
+    "A viable route found in truncated search is not globally optimal; no survivor in truncated search is undetermined.",
+    "Shared authorized model/config/snapshot/run/artifact and product integration remain external gates."
+  ],
+  "replay": "From platform: PYTHONPATH=evaluation:services/quant-engine python -m payment_quote_decision_study --out /tmp/payment-decision-new.json"
+}
