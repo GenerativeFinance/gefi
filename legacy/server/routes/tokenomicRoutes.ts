@@ -1,3 +1,4 @@
+import { apiLimit } from "../requestSecurity";
 import type { Express } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "../multiAuth";
@@ -11,7 +12,7 @@ export function registerTokenomicRoutes(app: Express) {
   // ===========================================
 
   // Get user's connected wallets
-  app.get('/api/web3/wallets', isAuthenticated, async (req: any, res) => {
+  app.get('/api/web3/wallets', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const wallets = await storage.getUserWallets(userId);
@@ -23,7 +24,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Add a new wallet
-  app.post('/api/web3/wallets', isAuthenticated, async (req: any, res) => {
+  app.post('/api/web3/wallets', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const walletData = insertWeb3WalletSchema.parse({
@@ -43,7 +44,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Get wallet portfolio
-  app.get('/api/web3/wallets/:walletId/portfolio', isAuthenticated, async (req: any, res) => {
+  app.get('/api/web3/wallets/:walletId/portfolio', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const { walletId } = req.params;
       const userId = req.user.id;
@@ -63,7 +64,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Get crypto holdings
-  app.get('/api/web3/holdings', isAuthenticated, async (req: any, res) => {
+  app.get('/api/web3/holdings', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const holdings = await storage.getCryptoHoldings(userId);
@@ -75,7 +76,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Sync wallet data
-  app.post('/api/web3/wallets/:walletId/sync', isAuthenticated, async (req: any, res) => {
+  app.post('/api/web3/wallets/:walletId/sync', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const { walletId } = req.params;
       const userId = req.user.id;
@@ -120,7 +121,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Get DeFi positions
-  app.get('/api/web3/defi/positions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/web3/defi/positions', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const positions = await storage.getDefiPositions(userId);
@@ -132,7 +133,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Get DeFi transactions
-  app.get('/api/web3/defi/transactions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/web3/defi/transactions', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { limit = 50, offset = 0 } = req.query;
@@ -163,7 +164,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Get NFT holdings
-  app.get('/api/web3/nfts', isAuthenticated, async (req: any, res) => {
+  app.get('/api/web3/nfts', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const nfts = await storage.getNftHoldings(userId);
@@ -187,7 +188,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Get yield farming positions
-  app.get('/api/web3/yield-farming', isAuthenticated, async (req: any, res) => {
+  app.get('/api/web3/yield-farming', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const yieldPositions = await storage.getYieldFarmingPositions(userId);
@@ -199,7 +200,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Create yield farming position
-  app.post('/api/web3/yield-farming', isAuthenticated, async (req: any, res) => {
+  app.post('/api/web3/yield-farming', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const positionData = insertYieldFarmingPositionSchema.parse({
@@ -259,7 +260,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Smart Contract Interactions
-  app.post('/api/web3/smart-contracts/deploy', isAuthenticated, async (req: any, res) => {
+  app.post('/api/web3/smart-contracts/deploy', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { contractType, parameters, walletId } = req.body;
@@ -293,7 +294,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Execute smart contract function
-  app.post('/api/web3/smart-contracts/:contractAddress/execute', isAuthenticated, async (req: any, res) => {
+  app.post('/api/web3/smart-contracts/:contractAddress/execute', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { contractAddress } = req.params;
@@ -321,7 +322,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Staking operations
-  app.post('/api/web3/staking/stake', isAuthenticated, async (req: any, res) => {
+  app.post('/api/web3/staking/stake', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { tokenAddress, amount, validatorAddress, walletId, chainId } = req.body;
@@ -348,7 +349,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Get staking positions
-  app.get('/api/web3/staking/positions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/web3/staking/positions', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const stakingPositions = await storage.getStakingPositions(userId);
@@ -360,7 +361,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Unstake tokens
-  app.post('/api/web3/staking/unstake', isAuthenticated, async (req: any, res) => {
+  app.post('/api/web3/staking/unstake', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { stakingPositionId, amount, walletId } = req.body;
@@ -380,7 +381,7 @@ export function registerTokenomicRoutes(app: Express) {
   });
 
   // Cross-chain bridge operations
-  app.post('/api/web3/bridge/transfer', isAuthenticated, async (req: any, res) => {
+  app.post('/api/web3/bridge/transfer', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { fromChainId, toChainId, tokenAddress, amount, walletId } = req.body;
@@ -436,7 +437,7 @@ export function registerTokenomicRoutes(app: Express) {
     }
   });
 
-  app.post('/api/web3/governance/vote', isAuthenticated, async (req: any, res) => {
+  app.post('/api/web3/governance/vote', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { proposalId, vote, walletId, votingPower } = req.body;

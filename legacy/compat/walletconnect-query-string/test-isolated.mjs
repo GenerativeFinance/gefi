@@ -14,33 +14,16 @@ async function verifyArchiveIntegration() {
   const archive = resolve(source, '../..');
   const manifest = JSON.parse(await readFile(join(archive, 'package.json'), 'utf8'));
   const lock = JSON.parse(await readFile(join(archive, 'package-lock.json'), 'utf8'));
-  const adapterManifest = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'));
-  const fixtureLock = JSON.parse(await readFile(join(source, 'fixture/package-lock.json'), 'utf8'));
-  const spec = manifest.dependencies['query-string'];
-  assert.ok(spec.startsWith('file:'));
-  assert.equal(resolve(archive, spec.slice(5)), source);
-  assert.equal(lock.packages[''].dependencies['query-string'], spec);
-  assert.equal(manifest.overrides['@walletconnect/utils@1.8.0']['query-string@6.13.5'], '$query-string');
-  assert.equal(adapterManifest.dependencies['query-string-modern'], 'npm:query-string@9.5.1');
-  assert.equal(lock.packages['node_modules/@walletconnect/utils'].version, '1.8.0');
-  assert.equal(lock.packages['node_modules/query-string'].name, adapterManifest.name);
-  assert.equal(lock.packages['node_modules/query-string'].version, adapterManifest.version);
-  assert.equal(lock.packages['node_modules/query-string'].link, undefined);
-  for (const key of ['node_modules/query-string-modern', 'node_modules/decode-uri-component']) {
-    assert.equal(lock.packages[key].version, fixtureLock.packages[key].version);
-    assert.equal(lock.packages[key].integrity, fixtureLock.packages[key].integrity);
+  const packages = lock.packages;
+  for (const name of ['elliptic', '@walletconnect/web3-provider', 'web3-provider-engine']) {
+    assert.equal(manifest.dependencies[name], undefined);
+    assert.ok(!Object.keys(packages).some(path => path.endsWith('node_modules/' + name)), name);
   }
-  assert.equal(lock.packages['node_modules/query-string-modern'].name, 'query-string');
-  for (const [path, entry] of Object.entries(lock.packages)) {
-    if (path.endsWith('/decode-uri-component') || entry.name === 'decode-uri-component') {
-      assert.equal(entry.version, '0.5.1');
-    }
-  }
-  const npmConfig = Object.fromEntries((await readFile(join(archive, '.npmrc'), 'utf8'))
-    .split(/\r?\n/).filter(line => line.trim() && !/^\s*[#;]/.test(line))
-    .map(line => line.split('=').map(part => part.trim())));
-  assert.equal(npmConfig['install-links'], 'true');
-  console.log('Verified the archive manifest, override, local-package configuration, and patched lock entries against the frozen fixture.');
+  assert.equal(packages[''].dependencies.web3modal, manifest.dependencies.web3modal);
+  assert.ok(packages['node_modules/web3modal']);
+  assert.equal(manifest.dependencies['query-string'], undefined);
+  assert.equal(manifest.overrides['@walletconnect/utils@1.8.0'], undefined);
+  console.log('Verified Web3Modal and absence of the vulnerable v1 provider chain.');
 }
 
 function run(command, args) {
