@@ -31,8 +31,10 @@ STATUS = {"always": True, "success": True, "failure": False, "cancelled": False}
 TOKEN = re.compile(r"\s*(?:'((?:[^']|'')*)'|(&&|\|\||[=!<>]=|[!<>(),])|([^\s'!=<>&|(),]+))")
 READS_EVENT = re.compile(r"event_name|github\.ref|github\s*\[", re.I)
 PRINTS = {"echo", "printf", ":", "true"}
-# Shell words and VAR=value assignments that may stand before the command a simple command runs.
-BEFORE_COMMAND = re.compile(r"""^(?:(?:(?:if|then|else|elif|do|while|until|time|exec|command|!|\{|\()|\w+=(?:"[^"]*"|'[^']*'|\S)*)\s+)*""")
+# Shell words and VAR=value assignments that may stand before the command a simple command runs. The three value
+# alternatives share no first character, so a line of many quote pairs is read in linear time, not exponential. An
+# unterminated quote is not an assignment, so its line counts as running a command.
+BEFORE_COMMAND = re.compile(r"""^(?:(?:(?:if|then|else|elif|do|while|until|time|exec|command|!|\{|\()|\w+=(?:"[^"]*"|'[^']*'|[^\s"'])*)\s+)*""")
 HERE_DOCUMENT = re.compile(r"""(?<!<)<<-?\s*(['"]?)(\w+)\1""")
 
 

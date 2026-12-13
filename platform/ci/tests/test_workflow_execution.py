@@ -1,4 +1,5 @@
 """#968 scope 1: an `if:` and a shell line are read for what executes on a pull request, not for their text."""
+import time
 import unittest
 
 from workflow_execution import executed, on_pull_request
@@ -80,6 +81,14 @@ class ExecutedCommandTests(unittest.TestCase):
                           ("TEST_URL=http://127.0.0.1 pnpm test", "TEST_URL=http://127.0.0.1 pnpm test")):
             with self.subTest(line):
                 self.assertEqual(self.ran(line), [ran])
+
+    def test_a_line_of_many_quote_pairs_is_read_in_linear_time(self):
+        # Alternatives that overlapped on `"` backtracked exponentially: 20 pairs took about 20 seconds.
+        started = time.monotonic()
+        for line in ('0=' + '""' * 5000 + '!', "A=" + "''" * 5000 + " pnpm test", 'X="unterminated echo pnpm test'):
+            with self.subTest(line[:20]):
+                self.assertEqual(self.ran(line), [line])
+        self.assertLess(time.monotonic() - started, 2)
 
     def test_here_document_bodies_and_continued_lines(self):
         self.assertEqual(self.ran("cat <<'EOF'", "pnpm test", "EOF", "pnpm build"), ["cat <<'EOF'", "pnpm build"])
