@@ -105,6 +105,25 @@ async function checkRecovery(width) {
   assert.ok(await example.getByRole("button", { name: "Review simulated setup" }).evaluate((node) => node === document.activeElement));
   assert.equal(await result.count(), 0, "reading history cannot approve the current setup");
 
+  // A rejected configuration explains itself and moves focus to the field, and the retained attempts
+  // stay listed and readable. Nothing from them is applied to the rejected draft.
+  const aggregation = example.getByLabel("Example aggregation");
+  await aggregation.selectOption("secure");
+  await example.getByRole("button", { name: "Review simulated setup" }).press("Enter");
+  assert.match(await example.getByRole("alert").innerText(), /Secure aggregation is not implemented by this example/);
+  assert.ok(await aggregation.evaluate((node) => node === document.activeElement), `${width}: focus moves to the rejected field`);
+  assert.equal(await aggregation.getAttribute("aria-invalid"), "true");
+  assert.equal(await result.count(), 0, "a rejected setup opens no example");
+  await history.waitFor();
+  await first.press("Enter");
+  await status("Participant dropout");
+  await validate(original, 3, 7);
+  assert.equal(await aggregation.inputValue(), "secure", "reading history keeps the rejected draft as entered");
+  await back.press("Enter");
+  assert.equal(await result.count(), 0, "returning from history does not approve the rejected setup");
+  await aggregation.selectOption("fedavg");
+  await quorum.selectOption("3");
+
   await example.getByRole("button", { name: "Review simulated setup" }).press("Enter");
   await example.getByLabel("Run-state example").selectOption("verification_failed");
   assert.deepEqual(await lanes(), [
