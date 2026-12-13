@@ -148,7 +148,9 @@ pnpm --filter @gefi/api exec tsx ../../ci/gfm-research-handoff.mts <that checkou
 
 `ci/tests/gfm-research-handoff.test.mts` runs only when `ENG28_HANDOFF_ROOT`
 names that `platform/` directory, because the record file is regenerated and
-not committed. It checks the admission. It also checks that altered evidence is
+not committed. The financial tier regenerates it (check
+`eng28-handoff-regenerate`) and runs the suite with `ENG28_HANDOFF_ROOT` set,
+so the suite runs on every pull request and push to main and cannot pass by skipping. It checks the admission. It also checks that altered evidence is
 refused for its own reason:
 
 - a final origin moved before its latest report;

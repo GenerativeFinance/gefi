@@ -2,7 +2,7 @@
   "use strict";
 
   var STORAGE_KEY = "gefi:pricing:billing";
-  var VALID = { monthly: true, yearly: true };
+  function valid(value) { return value === "monthly" || value === "yearly"; }
 
   function init() {
     var section = document.querySelector(".pricing[data-billing]");
@@ -17,17 +17,17 @@
       stored = null;
     }
 
-    var initial = (stored && VALID[stored]) ? stored : section.getAttribute("data-billing");
-    if (!VALID[initial]) initial = "monthly";
+    var initial = (stored && valid(stored)) ? stored : section.getAttribute("data-billing");
+    if (!valid(initial)) initial = "monthly";
     apply(section, buttons, initial);
 
     for (var i = 0; i < buttons.length; i++) {
       buttons[i].addEventListener("click", function (e) {
         var choice = e.currentTarget.getAttribute("data-billing-option");
-        if (!VALID[choice]) return;
+        if (!valid(choice)) return;
         apply(section, buttons, choice);
         try {
-          if (window.sessionStorage) sessionStorage.setItem(STORAGE_KEY, choice);
+          if (window.sessionStorage) sessionStorage.setItem(STORAGE_KEY, choice === "yearly" ? "yearly" : "monthly");
         } catch (_) { /* storage may be blocked; ignore */ }
       });
     }

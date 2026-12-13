@@ -1,4 +1,4 @@
-/** Verified GitHub user identity via the private gefi-auth service. */
+/** Verified user identity via the private gefi-auth service. */
 
 import type { Action, GefiAuthClaims, Resource } from "@gefi/auth/types";
 import { canPerform } from "@gefi/auth/rbac";
@@ -46,7 +46,9 @@ export async function tryAuthenticate(request: Request, env: ApiEnv): Promise<Au
   }
   if (!header) return { auth: null };
   if (token && env.FEDERATION_INTERNAL_TOKEN && await sameSecret(token, env.FEDERATION_INTERNAL_TOKEN)) return failure(401, "auth_invalid");
-  if (!token || !/^gho_[A-Za-z0-9]+$/.test(token)) return failure(401, "auth_invalid");
+  const github = Boolean(token && /^gho_[A-Za-z0-9]+$/.test(token));
+  if (!token || token.length > 4096 ||
+      !github && !/^[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+$/.test(token)) return failure(401, "auth_invalid");
   if (!env.AUTH || !env.AUTH_USER_AUDIENCE) return failure(503, "auth_unavailable");
   try {
     const res = await env.AUTH.fetch(new Request("https://gefi-auth/v1/verify", {
@@ -58,8 +60,10 @@ export async function tryAuthenticate(request: Request, env: ApiEnv): Promise<Au
     const data = await res.json() as { active?: boolean; credential_type?: string; claims?: LooseAuthClaims };
     const c = data.claims;
     const now = Math.floor(Date.now() / 1000);
+    const issuer = github ? "https://github.com" : "https://accounts.google.com";
+    const subject = github ? /^github\|[1-9][0-9]*$/ : /^google\|\d{1,255}$/;
     if (data.active !== true || data.credential_type !== "user" || !c ||
-        c.iss !== "https://github.com" || !/^github\|[1-9][0-9]*$/.test(c.sub) ||
+        c.iss !== issuer || !subject.test(c.sub) ||
         c.aud !== env.AUTH_USER_AUDIENCE || !Number.isFinite(c.exp) || c.exp <= now ||
         !Number.isFinite(c.iat) || c.iat > now || c.exp > now + 300) return failure(401, "auth_invalid");
     // Copy only verified identity fields. Tenant/roles always come from

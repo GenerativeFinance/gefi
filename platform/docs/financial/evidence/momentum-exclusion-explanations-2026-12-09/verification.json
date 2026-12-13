@@ -1,0 +1,169 @@
+{
+  "repository": "GenerativeFinance/gefi",
+  "scope": "retained_synthetic_screen_absence_explanation_not_new_eligibility_or_strategy_evaluation",
+  "baseRevision": "8ff9ab76ee1520882232de18c9179b89ba06f41b",
+  "testedRevision": "6456925fe247d97c524842f6a47737bc966b1730",
+  "route": "/models/momentum-factor-screener#momentum-exclusions",
+  "tools": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "python": "3.12.14",
+    "next": "15.5.29",
+    "playwright": "1.65.1",
+    "chromium": "159.0.8154.6"
+  },
+  "checks": {
+    "normalWeb": {
+      "passed": 472,
+      "failed": 0,
+      "skipped": 0,
+      "newExclusionTests": 10
+    },
+    "unchangedNativeCore": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "focusedEslint": "passed",
+    "productionBuild": "passed",
+    "projectionCheck": "passed",
+    "normallyCollectedSourcePins": 4,
+    "gitSourceTargetsIncludingRelatedDocumentation": 5,
+    "browserWidths": [
+      1440,
+      1024,
+      390
+    ],
+    "visualInspectionWidths": [
+      1440,
+      390
+    ],
+    "browserPageErrors": 0,
+    "browserApiRequests": 0
+  },
+  "executedReaderCases": [
+    "DELIST:p4 present with future delisting date",
+    "DELIST:p5 recorded delisted_by_as_of",
+    "NEW:p1 insufficient_listing_history",
+    "NEW:p3 native inclusion unit check",
+    "DELAY:p1 combined absent with no instrument-level reason; price-only present",
+    "DELAY:p2 native inclusion unit check",
+    "Unrecorded input ID unknown cause",
+    "Unmapped/prototype-like codes in separate synthetic helper controls",
+    "Unrelated component code cannot suppress retained membership",
+    "Source-byte substitution/missing record refusal and stale-view clearing"
+  ],
+  "preservedOutcomes": {
+    "dateOnlyAttempt1": "failed",
+    "guardedAttempt2": "passed_same_fixture_mechanics_only",
+    "fullEmpiricalGFM68": "not_run",
+    "sharedAdmission": "not_admitted"
+  },
+  "readerProducerCalls": 0,
+  "readerAvailabilityCalls": 0,
+  "readerReplayCalls": 0,
+  "readerCorporateActionArithmeticCalls": 0,
+  "nativeCoreVerification": "Four unchanged producer tests execute their original numerical references separately; these are not #796 replay executions.",
+  "assignment4ConflictCheck": {
+    "method": "nonmutating git merge-tree --write-tree",
+    "headA": "6456925fe247d97c524842f6a47737bc966b1730",
+    "headB": "589dd1b79a2ac1290a0d8ef23fab4f7edde5f756",
+    "tree": "3d381f060805a8ca06a3221209b9fd2b7902308b",
+    "conflicts": 0,
+    "combinedRuntimeTested": false
+  },
+  "limitations": [
+    "Local demo-configured production Next/headless Chromium only; no hosted Pages, authenticated runtime, screen-reader or multi-browser acceptance.",
+    "Screen-level reason mapping does not perform a causal join of record-level availability audits, authenticate source dates, infer market status, or assess strategy performance.",
+    "Known absence, missing component, unknown reason and unknown input ID stay distinct. No zero return or failure verdict is inferred.",
+    "No new holdout, replay, numerical model implementation, price/action arithmetic or authorization/admission operation."
+  ],
+  "artifacts": [
+    {
+      "path": "browser-tests.txt",
+      "bytes": 1599,
+      "sha256": "0cb225f8854da60d93f7ddb7cda7449edab4e248a712d14db795f3ac52e25ea6"
+    },
+    {
+      "path": "browser.json",
+      "bytes": 2163,
+      "sha256": "75bdb10beb357a4a7003c05107918f48c06d1a443d523734ef5ed717e910e907"
+    },
+    {
+      "path": "build.txt",
+      "bytes": 7292,
+      "sha256": "67114fa2c7b634c17fb9a5b0ac765e4de4956ddc87fb67efc540ff7db3833dc0"
+    },
+    {
+      "path": "focused-tests.txt",
+      "bytes": 1949,
+      "sha256": "20701524e34f34fb0c3ebbeb0cbc423702d78ab9e5e905daf8ede7fd564cec49"
+    },
+    {
+      "path": "install.txt",
+      "bytes": 1538,
+      "sha256": "85b90064c52a1693260e2fc562b78c33ca54c3ee975102196779d1df02c8bb62"
+    },
+    {
+      "path": "kernel-tests.txt",
+      "bytes": 506,
+      "sha256": "c87b74dd5c4f3e6795ade6005d77aef077aa887f5e3f19238373e7558e20ffb1"
+    },
+    {
+      "path": "lint.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "momentum-delisted-1024.png",
+      "bytes": 190110,
+      "sha256": "ae680c905cc7b27fd7fa016cdc47358593f1933658bdf14bbef444e1941ee06a"
+    },
+    {
+      "path": "momentum-delisted-1440.png",
+      "bytes": 191269,
+      "sha256": "268cd2ae7efed3ab37905c22ce39861141b38aae5e4a34b1d6156a8838906161"
+    },
+    {
+      "path": "momentum-delisted-390.png",
+      "bytes": 180460,
+      "sha256": "1918f7ba6c7a15d97d2027e16a41cd40afda2adf0bff983d441fbfa0a9e0f7b7"
+    },
+    {
+      "path": "momentum-unknown-reason-1024.png",
+      "bytes": 153778,
+      "sha256": "0ca5187c8d5728f9217856aff2178c1b4cdd5f519b1de6e5e3b55d45c47e1d91"
+    },
+    {
+      "path": "momentum-unknown-reason-1440.png",
+      "bytes": 155675,
+      "sha256": "1f426e498cf2aa2879aa9e265b36ebfaeaeceb4c983d65b58b5d529bae7bd1ce"
+    },
+    {
+      "path": "momentum-unknown-reason-390.png",
+      "bytes": 143667,
+      "sha256": "6f9d9f9d0e096b03d9bc224c557a791a625665001a4e6add9b62d4eb0ccc628f"
+    },
+    {
+      "path": "projection-check.txt",
+      "bytes": 98,
+      "sha256": "160eb321fb2b164a2bfd685ce3f2401aed7f06ef1eab359808de92f0829c18df"
+    },
+    {
+      "path": "source-links.json",
+      "bytes": 1504,
+      "sha256": "837c4807f3463df4eb91da1efdbd4c26591f44ce2b1894a9387787af7b5a29ec"
+    },
+    {
+      "path": "typecheck.txt",
+      "bytes": 167,
+      "sha256": "af498c1db1feee01e1b2938f57df1063b0b9b5c43c52ad7ec42b42dc78de0057"
+    },
+    {
+      "path": "web-tests.txt",
+      "bytes": 97562,
+      "sha256": "a275ed2a5898690ed41bca9cf956b49f35b5d45695c74b9fcf2e9d121b08c02a"
+    }
+  ]
+}
