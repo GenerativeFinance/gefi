@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { CONTROLLED_PAIR_SHA256, decodeControlledPair, verifyControlledPair, monthlyClosingQuantiles, receiptsReduction, ranked } from "./scenario-controlled-comparison.ts";
+import { CONTROLLED_PAIR_SHA256, decodeControlledPair, verifyControlledPair, monthlyClosingQuantiles, readPairSelection, receiptsReduction, ranked } from "./scenario-controlled-comparison.ts";
 const bytes = readFileSync(new URL("../../../public/scenario-stress-worked-pair.json", import.meta.url));
 const raw = () => JSON.parse(bytes);
 
@@ -69,4 +69,23 @@ test("rank convention includes zero and negative observations without Number con
 });
 test("altered, truncated or reformatted wire bytes fail before publishing any result", async () => {
   for (const changed of [Buffer.concat([bytes, Buffer.from("\n")]), bytes.subarray(0, bytes.length - 5), Buffer.from(JSON.stringify(raw()))]) await assert.rejects(verifyControlledPair(changed), /bytes do not match/);
+});
+
+test("URL selection binds both comparison roles and the exact trajectory without consuming unrelated run hints", () => {
+  assert.deepEqual(readPairSelection(new URLSearchParams("run=RUN-2291&compare=RUN-2292")), {
+    kind: "ready", base: "stress", comparison: "normal", path: 1,
+  });
+  assert.deepEqual(readPairSelection(new URLSearchParams("workedBase=normal&workedCompare=stress&workedPath=40")), {
+    kind: "ready", base: "normal", comparison: "stress", path: 40,
+  });
+});
+
+test("explicit incomplete, incompatible and ambiguous selections never fall back to a different comparison", () => {
+  for (const query of ["workedBase=normal", "workedCompare=stress", "workedBase=&workedCompare=stress"]) {
+    assert.equal(readPairSelection(new URLSearchParams(query)).kind, "incomplete");
+  }
+  for (const query of [
+    "workedBase=normal&workedCompare=normal", "workedBase=normal&workedCompare=unrelated",
+    "workedBase=normal&workedBase=stress&workedCompare=stress", "workedPath=41", "workedPath=1&workedPath=2",
+  ]) assert.equal(readPairSelection(new URLSearchParams(query)).kind, "incompatible", query);
 });

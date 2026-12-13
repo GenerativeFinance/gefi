@@ -1,0 +1,307 @@
+{
+  "candidate": {
+    "bytes": 20480,
+    "id": "container-quant-fixture-rootfs",
+    "mediaType": "application/x-tar",
+    "sha256": "18b2ccdf3452210c2802d7dc732ce64de2e6ed7e608ce0d6eed17d4cf7a39814"
+  },
+  "components": [
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": null,
+      "id": "image-quant-fixture",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "native_package",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "quant-fixture",
+      "payloadPaths": [
+        "app/main.py",
+        "app/requirements.txt",
+        "usr/local/bin/python3.12",
+        "var/lib/dpkg/info/libfixture1:amd64.list",
+        "var/lib/dpkg/status"
+      ],
+      "requiredTexts": [],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "e229b52bd8da681d08c4c5046e3f236ab9b262b1abb8e74fbaee17b5c41c6799",
+        "path": "platform/infra/docker/Dockerfile.quant",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "version": "sha256:e229b52bd8da681d08c4c5046e3f236ab9b262b1abb8e74fbaee17b5c41c6799"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-quant-fixture",
+      "id": "deb-76adea239754dc74",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "libfixture1",
+      "payloadPaths": [
+        "usr/lib/libfixture.so.1"
+      ],
+      "requiredTexts": [
+        {
+          "path": "usr/share/doc/libfixture1/copyright",
+          "role": "license",
+          "sha256": "57c1ac75139274a03fab84e9fc72875eb6a668806aaf30e1fb9068d81887675f"
+        }
+      ],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "f9db17cb7d17e482b6babe80c8feee4b95df48d6d24f12919921e6d73daadec6",
+        "path": "deb:libfixture1:amd64",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "1.2-3"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-quant-fixture",
+      "id": "py-a51c578372950c57",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "fixture-unlicensed",
+      "payloadPaths": [
+        "usr/local/lib/python3.12/site-packages/fixture_unlicensed-2.0.dist-info/METADATA",
+        "usr/local/lib/python3.12/site-packages/fixture_unlicensed-2.0.dist-info/RECORD",
+        "usr/local/lib/python3.12/site-packages/fixture_unlicensed.py"
+      ],
+      "requiredTexts": [],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "5fe36aa04ccbb7ec9275d7fef2b75a6f643951512cf09d2047950935e3e283a9",
+        "path": "python:usr/local/lib/python3.12/site-packages/fixture_unlicensed-2.0.dist-info",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "2.0"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-quant-fixture",
+      "id": "py-5442892c9b463ef0",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "fixture-web",
+      "payloadPaths": [
+        "usr/local/bin/fixture-web",
+        "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/INSTALLER",
+        "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/METADATA",
+        "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/RECORD",
+        "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/WHEEL",
+        "usr/local/lib/python3.12/site-packages/fixture_web/__init__.py",
+        "usr/local/lib/python3.12/site-packages/fixture_web/__pycache__/__init__.cpython-312.pyc"
+      ],
+      "requiredTexts": [
+        {
+          "path": "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/licenses/LICENSE",
+          "role": "license",
+          "sha256": "6ebce4e999fd958e2635f90c5889a25a60ffeabb41984b0da20d0f5f6f42f812"
+        }
+      ],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "7cd8d41ceff138640ed23221f439386d46f0d0159322a628bb3cbcf0c835377e",
+        "path": "python:usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "1.4.0"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 32,
+      "componentIds": [
+        "image-quant-fixture"
+      ],
+      "path": "app/main.py",
+      "sha256": "b0e45d9e1086e2d80588143e186cc33d0b2477db6359d38df4b2434627f7f0c5"
+    },
+    {
+      "bytes": 43,
+      "componentIds": [
+        "image-quant-fixture"
+      ],
+      "path": "app/requirements.txt",
+      "sha256": "eebd5aafc6fa1c352c499f1f06a971386cc3f85a6a4b3e1761da367a0a973cb2"
+    },
+    {
+      "bytes": 25,
+      "componentIds": [
+        "deb-76adea239754dc74"
+      ],
+      "path": "usr/lib/libfixture.so.1",
+      "sha256": "c0cfb1ff8fdf9514c702ce72248376a5e4d96b9dd70928e572c2f8a6b487f79c"
+    },
+    {
+      "bytes": 57,
+      "componentIds": [
+        "py-5442892c9b463ef0"
+      ],
+      "path": "usr/local/bin/fixture-web",
+      "sha256": "990ca4e4066b95c4aed5b1d8574e0d31000f989ac0171f6a3be832fa7c2c545a"
+    },
+    {
+      "bytes": 31,
+      "componentIds": [
+        "image-quant-fixture"
+      ],
+      "path": "usr/local/bin/python3.12",
+      "sha256": "8089a1e7e6bae76896b7364a8725b35774e00004bbd89b8485d54647893c64a3"
+    },
+    {
+      "bytes": 77,
+      "componentIds": [
+        "py-a51c578372950c57"
+      ],
+      "path": "usr/local/lib/python3.12/site-packages/fixture_unlicensed-2.0.dist-info/METADATA",
+      "sha256": "6d47906a60cd26dee7026e780b1383ccaa5115523550aa2c6aadf2edeb96a1c1"
+    },
+    {
+      "bytes": 263,
+      "componentIds": [
+        "py-a51c578372950c57"
+      ],
+      "path": "usr/local/lib/python3.12/site-packages/fixture_unlicensed-2.0.dist-info/RECORD",
+      "sha256": "8c2d1f6352b0c651df1d266c7bb178c01ee024e034ab4fa29281ba0acbf8432a"
+    },
+    {
+      "bytes": 28,
+      "componentIds": [
+        "py-a51c578372950c57"
+      ],
+      "path": "usr/local/lib/python3.12/site-packages/fixture_unlicensed.py",
+      "sha256": "aecc013c518523ca22b7e3780f87002f5cae13fabc369f2f59a1faf7058f8c76"
+    },
+    {
+      "bytes": 4,
+      "componentIds": [
+        "py-5442892c9b463ef0"
+      ],
+      "path": "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/INSTALLER",
+      "sha256": "ceebae7b8927a3227e5303cf5e0f1f7b34bb542ad7250ac03fbcde36ec2f1508"
+    },
+    {
+      "bytes": 152,
+      "componentIds": [
+        "py-5442892c9b463ef0"
+      ],
+      "path": "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/METADATA",
+      "sha256": "5c88d280223da311fbe8ee8936924a40e2d1fa917ebaa29ca7ab6f2a9e2a740f"
+    },
+    {
+      "bytes": 667,
+      "componentIds": [
+        "py-5442892c9b463ef0"
+      ],
+      "path": "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/RECORD",
+      "sha256": "aebe898dd260b4c7e1f2486b21f6bab7118b342c98c514b86afd399e2935492e"
+    },
+    {
+      "bytes": 80,
+      "componentIds": [
+        "py-5442892c9b463ef0"
+      ],
+      "path": "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/WHEEL",
+      "sha256": "e85410a2f4fe409aacb0748ad8602b81b679a7aa0426c5203d1ec5207e760282"
+    },
+    {
+      "bytes": 72,
+      "componentIds": [
+        "py-5442892c9b463ef0"
+      ],
+      "path": "usr/local/lib/python3.12/site-packages/fixture_web-1.4.0.dist-info/licenses/LICENSE",
+      "sha256": "6ebce4e999fd958e2635f90c5889a25a60ffeabb41984b0da20d0f5f6f42f812"
+    },
+    {
+      "bytes": 18,
+      "componentIds": [
+        "py-5442892c9b463ef0"
+      ],
+      "path": "usr/local/lib/python3.12/site-packages/fixture_web/__init__.py",
+      "sha256": "40c385caa9f49540d90c4f3c04d12a748346be8c87c28a6dc5b1f1b5a5c224e8"
+    },
+    {
+      "bytes": 19,
+      "componentIds": [
+        "py-5442892c9b463ef0"
+      ],
+      "path": "usr/local/lib/python3.12/site-packages/fixture_web/__pycache__/__init__.cpython-312.pyc",
+      "sha256": "a349357b4f8038fbb7f7910d3ef1995e4d495b18f0245baa386f8f5a53e64ed8"
+    },
+    {
+      "bytes": 210,
+      "componentIds": [
+        "deb-76adea239754dc74"
+      ],
+      "path": "usr/share/doc/libfixture1/copyright",
+      "sha256": "57c1ac75139274a03fab84e9fc72875eb6a668806aaf30e1fb9068d81887675f"
+    },
+    {
+      "bytes": 65,
+      "componentIds": [
+        "image-quant-fixture"
+      ],
+      "path": "var/lib/dpkg/info/libfixture1:amd64.list",
+      "sha256": "06eaf7fe581692736182db52f45d1ac1b9b8daeb69721dedc7cf8ba6159c9050"
+    },
+    {
+      "bytes": 85,
+      "componentIds": [
+        "image-quant-fixture"
+      ],
+      "path": "var/lib/dpkg/status",
+      "sha256": "051d5847347733b64e7589500d878ef005c8e77fa826417353012b6bdeb46ad2"
+    }
+  ],
+  "id": "container-quant-fixture",
+  "schemaVersion": "gefi.domain.v1",
+  "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff"
+}

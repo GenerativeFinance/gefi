@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import { SiteIcon } from "@/components/site/icon";
 import { WaterfallResearch } from "@/components/site/waterfall-research";
 import { WorkingCapitalResearch } from "@/components/site/working-capital-research";
+import { CommodityFlowCoverage } from "@/components/site/commodity-flow-coverage";
 import { AVAILABILITY_LABEL, INVENTORY, JOBS, findEntry } from "@/lib/site/inventory";
 import definitions from "@/lib/m8/catalogue-definitions.json" with { type: "json" };
 import leads from "@/lib/site/model-leads.json" with { type: "json" };
@@ -40,6 +41,7 @@ export default async function ModelEntryPage({ params }: Props) {
   const hasWaterfallResearch = e.slug === "waterfall-distribution";
   const workingCapital = e.slug === "working-capital-forecaster";
   const strategyConstruction = e.slug === "strategy-construction-engine";
+  const commodityFlow = e.sourceSlug === "commodities-flow-nowcast";
 
   return (
     <>
@@ -60,7 +62,7 @@ export default async function ModelEntryPage({ params }: Props) {
             <span className={`st ${e.availability}`}><SiteIcon name={sample ? "chart" : "doc"} size={14} />{AVAILABILITY_LABEL[e.availability]}</span>
             <span className="st out">Not runnable</span>
             {!hasWaterfallResearch && (
-              <span className="st out">{sample ? "Sample evaluation only" : workingCapital ? "Synthetic evidence only" : strategyConstruction ? "Synthetic conformance only" : "Not evaluated"}</span>
+              <span className="st out">{sample ? "Sample evaluation only" : commodityFlow ? "Synthetic studies and source metadata" : workingCapital ? "Synthetic evidence only" : strategyConstruction ? "Synthetic conformance only" : "Not evaluated"}</span>
             )}
           </div>
           <div className="prov inf" style={{ marginTop: 20, maxWidth: 820 }}>
@@ -72,6 +74,8 @@ export default async function ModelEntryPage({ params }: Props) {
                 <><b>This model has a sample evaluation, not a working model.</b> The sample uses fictional data and shows how results would be reported. You can’t run it on your own numbers.</>
               ) : hasWaterfallResearch ? (
                 <><b>Company exit allocation research.</b> Read the method and a worked example using fictional terms. <Link href="#research">Go to the research</Link></>
+              ) : commodityFlow ? (
+                <><b>Recorded studies and source reviews are available to inspect.</b> The port-week studies use fictional movements. A public nowcast is unavailable. <Link href="#coverage">Read the coverage explanation</Link></>
               ) : workingCapital ? (
                 <><b>This research specification covers a proposed forecast.</b> GeFi has tested its accounting and scheduling components on fictional data. The forecast is unavailable to run here.</>
               ) : strategyConstruction ? (
@@ -97,6 +101,14 @@ export default async function ModelEntryPage({ params }: Props) {
                 <p className="mu" style={{ marginTop: 8 }}>The summary for this specification hasn’t been written yet.</p>
               )}
               {!hasWaterfallResearch && <p className="xs mu" style={{ marginTop: 8 }}>Summary from the research write-up. It describes intended behaviour, not something you can use today.</p>}
+              {e.sourceSlug === "portfolio-optimiser" && (
+                <div className="sm" style={{ marginTop: 14 }}>
+                  <Link href="/resources/methods/portfolio-optimiser">
+                    Read the GF-M02 research, synthetic results and limitations
+                  </Link>
+                  {" "}— model formulation, evidence, literature and next validation gates.
+                </div>
+              )}
               {e.sourceSlug === "accretion-dilution" && (
                 <p className="sm" style={{ marginTop: 14 }}>
                   <Link href="/resources/methods/accretion-dilution">
@@ -154,7 +166,9 @@ export default async function ModelEntryPage({ params }: Props) {
                   </>
                 ) : (
                   <>
-                    {hasWaterfallResearch ? (
+                    {commodityFlow ? (
+                      <Link className="btn p" href="#coverage">Read coverage and evidence</Link>
+                    ) : hasWaterfallResearch ? (
                       <Link className="btn p" href="#waterfall-example">See the worked example</Link>
                     ) : strategyConstruction ? (
                       <Link className="btn p" href="/resources/methods/strategy-construction-engine">Read the research dossier</Link>
@@ -170,6 +184,8 @@ export default async function ModelEntryPage({ params }: Props) {
                     ? "Credit Oracle cannot score borrower data here."
                     : hasWaterfallResearch
                     ? "The reference engine is available in the repository. This page has no public runner."
+                    : commodityFlow
+                      ? "Public nowcasts are unavailable. Provider-approved discharge inputs and authorized run binding remain required."
                     : workingCapital
                       ? "Public runs are unavailable for this research specification."
                       : "Run is disabled because this model isn’t built yet."}
@@ -197,6 +213,7 @@ export default async function ModelEntryPage({ params }: Props) {
         </div>
       </section>
       {hasWaterfallResearch && <WaterfallResearch />}
+      {commodityFlow && <CommodityFlowCoverage />}
     </>
   );
 }

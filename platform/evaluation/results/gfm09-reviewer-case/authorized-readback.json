@@ -1,0 +1,167 @@
+{
+  "fixtureAuthority": "in_memory_reference_repositories",
+  "manifest": {
+    "manifestId": "c628344320ebda404a48aa448d8e6d8eb2291c5ab4c4ffd78d34750009c31c74",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic-vendor-tenant",
+        "projectId": "synthetic-vendor-review"
+      },
+      "modelDefinitionId": "model-vendor-risk-aiops",
+      "modelVersionId": "vendor-identity-review-1_0_0",
+      "sourceRevision": "d2c88a1754cb30c8439f6bb85be991a71f01eb5e",
+      "sourceDigest": "bd5657209435041bc3475e301eb98e743320937e8f9e7cc96a17844d7456bcff",
+      "environmentDigest": "9b597bf3bff11c6480de9e25ca4a711ee4a5de397208850755327196514845b9",
+      "engine": {
+        "id": "gefi_quant-vendor_identity_review",
+        "sha256": "9250488ec9dec90b5dde32cc5c56c273dff8b673bf6402f2378554297701ed36",
+        "mediaType": "text/x-python",
+        "bytes": 5741
+      },
+      "datasets": [
+        {
+          "datasetId": "gfm09-reviewer-fixtures",
+          "snapshotId": "gfm09-reviewer-fixture-v1",
+          "snapshotDigest": "3a4c83fd5688b9372634ac95d1d018219766a9c3ae16cf4f62aec30ce7d8569d",
+          "schemaDigest": "cd13b5978da6b715f4fb07b19ab8a2b99023cba5b5b819a745da14972563eb48",
+          "policyDigest": "9941781adcaaf07ff2c0a0bb52d5c1669b086fd225f7575c94234c28fcfa43c8"
+        }
+      ],
+      "transforms": [],
+      "numericalSemanticsId": "gfm09-reviewer-case-v1",
+      "parameters": {
+        "configuration": {
+          "id": "gfm09-reviewer-case-v1",
+          "sha256": "8e30485791db52131d3a460675cb58cc1da971cfeba32b0a57cacddac1d0a82e",
+          "bytes": 14703,
+          "mediaType": "application/json"
+        },
+        "fixtureSha256": "3edf4be0900990fb5f2c737634e3662dbacb4f4c5c145bd62ae5f57d97ae18ed",
+        "purpose": "public_synthetic_reviewer_case_conformance",
+        "producerVersions": {
+          "identity": {
+            "version": "vendor-identity-review-1.0.0",
+            "configurationSha256": "f764c900fabcf2835f722128648f570d2694fa56c1d89fe74dba654354401fca",
+            "outputSha256": "6435692f4bc62939a98b17d01c4a475b2bbb1e89d26df0c7a5ffb75c7c9f58d8"
+          },
+          "portfolio": {
+            "version": "vendor-risk-1.0.0",
+            "configurationSha256": "6aab21cccfae3c4eb111114c33446f454a97889f65354aff11895d25e7c709e6",
+            "outputSha256": "50c2d74857302bb971bfd60795a2022a854ce1204a28bf0487a2c51ae6451283"
+          },
+          "unscored": {
+            "version": "vendor-risk-1.0.0",
+            "configurationSha256": "1f69a129f82e6f503407d1ee6f7ac9aea1c070b3c825368c54ff1a690454dfb1",
+            "outputSha256": "d3dad40588ebc22d4f598b0cfeddbe9acbca1854f9026ab27c8f1db6953d305a"
+          },
+          "aliasReplay": {
+            "version": "vendor-identity-eval-1.0.0",
+            "configurationSha256": "6b57fd6488801a29784638079a359707ad96c642057e8125ca6ffe35c7a6d0f8",
+            "outputSha256": "d3319e075df469238c5473db80d7110999f69e74b18edeef8a4f458c05bd236f"
+          }
+        }
+      },
+      "policies": [
+        "9941781adcaaf07ff2c0a0bb52d5c1669b086fd225f7575c94234c28fcfa43c8"
+      ],
+      "ceilings": {
+        "cpuSeconds": 15,
+        "memoryBytes": 268435456,
+        "wallSeconds": 15,
+        "artifactBytes": 2097152,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "synthetic-vendor-review-attempt-1",
+    "runId": "synthetic-vendor-review-run",
+    "manifestId": "c628344320ebda404a48aa448d8e6d8eb2291c5ab4c4ffd78d34750009c31c74",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-07T23:56:03.077Z"
+  },
+  "receipt": {
+    "id": "synthetic-vendor-review-receipt",
+    "scope": {
+      "tenantId": "synthetic-vendor-tenant",
+      "projectId": "synthetic-vendor-review"
+    },
+    "runId": "synthetic-vendor-review-run",
+    "attemptId": "synthetic-vendor-review-attempt-1",
+    "manifestId": "c628344320ebda404a48aa448d8e6d8eb2291c5ab4c4ffd78d34750009c31c74",
+    "modelVersionId": "vendor-identity-review-1_0_0",
+    "createdAt": "2026-12-07T23:56:03.175Z",
+    "artifact": {
+      "id": "synthetic-vendor-review-artifact",
+      "mediaType": "application/json",
+      "bytes": 18759,
+      "sha256": "c52b87a304f8f9538ac005011c81f3ab821e4f2abd79fe8daa4ac7639430c20b"
+    }
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "synthetic-vendor-review-evidence",
+    "scope": {
+      "tenantId": "synthetic-vendor-tenant",
+      "projectId": "synthetic-vendor-review"
+    },
+    "experimentId": "gfm09-reviewer-case-conformance",
+    "experimentVersion": "v1",
+    "attemptId": "synthetic-vendor-review-attempt-1",
+    "parentAttemptId": null,
+    "manifestId": "c628344320ebda404a48aa448d8e6d8eb2291c5ab4c4ffd78d34750009c31c74",
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "synthetic-vendor-review-run",
+      "status": "failed",
+      "sourceRevision": "d2c88a1754cb30c8439f6bb85be991a71f01eb5e"
+    },
+    "environmentDigest": "9b597bf3bff11c6480de9e25ca4a711ee4a5de397208850755327196514845b9",
+    "configurationDigest": "83c602c81cad6b8b1c21bbb5cdb3bdb7db40b00a6d2fabfb0c238779229a8d73",
+    "criteriaDigest": "c40f59ee743a6981c4377a277bb0e18ee4c6348f06f2d644393b8c383e4e0bfb",
+    "dataVersions": [
+      "gfm09-reviewer-fixture-v1"
+    ],
+    "metrics": [
+      {
+        "id": "matched-check-count",
+        "value": 35,
+        "unit": "checks",
+        "denominator": 36,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "vendor-reviewer-case-evidence",
+        "receiptId": "synthetic-vendor-review-receipt"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-07T23:56:03.077Z",
+    "completedAt": "2026-12-07T23:56:03.175Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Synthetic conformance fixture only. Named source metadata is caller-declared and reviewer outcomes remain unmeasured."
+    ]
+  },
+  "observationSha256": "d0b1bba5b06933626709db6613d7264a952bb3c4ada47c13d6c5105d79ab03be",
+  "originalIncident": {
+    "sha256": "a119a084e5f63d697537654e20057cfdc73564e739b41a05a75edd19864c0356",
+    "status": "inconclusive"
+  },
+  "authorizedReadback": "passed",
+  "wrongTenant": "denied",
+  "missingDatasetGrant": "denied",
+  "revokedArtifact": "denied",
+  "retainedMetadataAfterRevocation": "unchanged"
+}

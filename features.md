@@ -23,7 +23,7 @@ Train against private datasets that never leave their institution.
 Contributors earn revenue every time their data improves a model.
 
 - Aggregation runs on Cloudflare Workers + Durable Objects.
-- Differential privacy budgets are tracked per dataset and surfaced in the dashboard.
+- Each round reserves epsilon from a per-model counter. That counter is not differential-privacy accounting, and no differential-privacy guarantee is established yet.
 - Contributors can revoke participation at any time and trigger a re-train without their gradients.
 
 ## Compliance routing

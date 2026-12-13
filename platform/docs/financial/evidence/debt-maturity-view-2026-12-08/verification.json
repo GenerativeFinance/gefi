@@ -1,0 +1,237 @@
+{
+  "assignment": "SESSION14 Assignment11; Refs #160",
+  "base": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "protocolCommit": "1d6f118715d2cd35ae3293b29c9f0b898b3cced4",
+  "implementationCommit": "a1a15a0fcd3d6ce5dbc37cf7ace7a8eac903d753",
+  "sourceTested": "ddfb1a83766b5e5c9b9dbf9da645bfd38d748334",
+  "branch": "codex/s14/160-debt-maturity-view-20261208",
+  "worktree": "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-160-debt-maturity-view-20261208",
+  "scope": "Read-only public synthetic debt-1.0.0 known-output maturity presentation; no new admitted experiment, financial producer, API execution or activation",
+  "artifact": {
+    "artifactSha256": "694a2a895c591eb84e713af4e9a2622875d77e79ac31a9e8315c875b7cff4dee",
+    "reportJsonSha256": "304ec572b12a183e352eed1f21aa473dadd237807d3d3a9044ecdb4f33c4aaf4",
+    "href": "/evidence/debt/maturity-view-v1.json"
+  },
+  "executed": {
+    "web": {
+      "passed": 322,
+      "failed": 0,
+      "skipped": 0,
+      "newMethods": 7,
+      "command": "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test"
+    },
+    "viewPython": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "command": "PYTHONPATH=platform/evaluation python -m unittest discover -s platform/evaluation/tests -p test_debt_maturity_view.py -v"
+    },
+    "ownerPython": {
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest discover -s platform/services/quant-engine/tests -p 'test_debt*.py' -v"
+    },
+    "existingAdmissionAndDeclarations": {
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "command": "GEFI_PYTHON=/private/tmp/gefi-s04-model-validation/bin/python node --import ./platform/apps/api/node_modules/tsx/dist/loader.mjs --test platform/ci/tests/gfm-admission-bundle.test.mts platform/ci/tests/model-declarations.test.mts"
+    },
+    "typecheck": "passed normal web entry",
+    "lint": "passed normal web entry; one unchanged unused dashes warning in state-contrast-browser-check.mjs",
+    "changedBrowserLint": "passed",
+    "build": "passed standard Next production build in explicit demo mode, network allowed for existing Google Fonts",
+    "browser": {
+      "base": "http://127.0.0.1:45681",
+      "cases": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "datedBucketsAndExactDenominator": true,
+          "narrowWindowRetainsOutsideDebt": true,
+          "balloonBeforeAfterBoundary": true,
+          "zeroDenominatorNotApplicable": true,
+          "undrawnNotPrincipal": true,
+          "shortfallSeparate": true,
+          "downloadDigest": true,
+          "keyboardSubmitDisclosureScroll": true,
+          "dateTabs": 4,
+          "historyBackForward": true,
+          "invalidSelectionRecovery": true,
+          "pageErrors": []
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "datedBucketsAndExactDenominator": true,
+          "narrowWindowRetainsOutsideDebt": true,
+          "balloonBeforeAfterBoundary": true,
+          "zeroDenominatorNotApplicable": true,
+          "undrawnNotPrincipal": true,
+          "shortfallSeparate": true,
+          "downloadDigest": true,
+          "keyboardSubmitDisclosureScroll": true,
+          "dateTabs": 4,
+          "historyBackForward": true,
+          "invalidSelectionRecovery": true,
+          "pageErrors": []
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "datedBucketsAndExactDenominator": true,
+          "narrowWindowRetainsOutsideDebt": true,
+          "balloonBeforeAfterBoundary": true,
+          "zeroDenominatorNotApplicable": true,
+          "undrawnNotPrincipal": true,
+          "shortfallSeparate": true,
+          "downloadDigest": true,
+          "keyboardSubmitDisclosureScroll": true,
+          "dateTabs": 4,
+          "historyBackForward": true,
+          "invalidSelectionRecovery": true,
+          "pageErrors": []
+        }
+      ],
+      "nativeSelectPopup": "selectOption plus real keyboard form/disclosure/scroll tested; native popup and screen reader unverified"
+    },
+    "originalGfM48": "passed25/25 checks,7cases17executions, original v1 protocol/result identity preserved; replay report retained"
+  },
+  "knownOutputObservations": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "observation": "2026-02-01 after modeled payments",
+    "referenceTotalMinor": "393993",
+    "bucket2028Minor": "50000",
+    "bucket2030Minor": "343993",
+    "largestExactShare": "343993/393993",
+    "largestRoundedShare": "87.31%",
+    "narrowWindowEnd": "2026-12-31",
+    "narrowWindowOutsideMinor": "393993",
+    "denominatorUnchanged": true,
+    "balloon": {
+      "maturityAndPostingDate": "2026-02-01",
+      "openingPrincipalMinor": "1000",
+      "mandatoryDueMinor": "1000",
+      "mandatoryPaidMinor": "1000",
+      "closingPrincipalMinor": "0",
+      "closingConcentration": "not_applicable"
+    },
+    "undrawn": "capacity1000 is not principal;110 modeled fees retained",
+    "shortfall": "principal1500, unpaid mandatory300, gap300; do not add principal arrears twice"
+  },
+  "versions": {
+    "view": "debt-1.0.0 only",
+    "construction": "debt-construction-capitalization-1.0.0 remains separate and unsupported by this reader",
+    "original802Head": "6cc6bf55fb2ca36cab2c4246aa307489df9a3b2a",
+    "original802Merge": "2ce20d1289ae90a8d06ae560b4c7b82205870b7f",
+    "originalAdmissionBundleSha256": "68b4c2ff8b33667ba4e14570bdb3133ec03c709d9dde752dbefdc4a23fa1be33"
+  },
+  "tools": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "next": "15.5.29",
+    "typescript": "5.9.3",
+    "pnpm": "11.25.0 fallback; repo declares10.33.3",
+    "playwright": "1.63.0",
+    "browser": "installed macOS Google Chrome"
+  },
+  "retainedFailures": [
+    "Initial TypeScript selection ID was inferred string|string[] despite runtime guard; corrected explicit string validation; typecheck passed.",
+    "Initial browser assumed one Tab leaves native date input. Actual browser traverses four segments/controls before submit; bounded keyboard traversal passes and count retained.",
+    "Initial browser compared Back result immediately after URL changed. Now waits for the actual restored financial snapshot before asserting; history and values pass. No fixture expectations or financial mechanics changed."
+  ],
+  "parallelIntegration": {
+    "pr": 805,
+    "head": "ae758b35e02690622239d70ef62917ac3b1875fd",
+    "mergeTree": "d7ac68b9e3df799f16759909a0c750a3ffe516d7",
+    "result": "clean read-only merge-tree; Evaluation links use separate insertion locations; no merge performed"
+  },
+  "preserved": [
+    "debt.py and debt_construction.py unchanged",
+    "All original debt fixtures/studies/protocols and #802 v1 admission/readback tests unchanged",
+    "No API, registry declaration, database, activation, shared schema or CI edits"
+  ],
+  "remaining": [
+    "S01 admitted authorized debt project run/activation with exact version/currency/period-grid/facility/configuration/environment/attempt/receipt binding; current main execution allowlist lacks debt",
+    "Reviewed registry declarations and lender-specific covenant/default/amortization definitions beyond supported scope remain owner work",
+    "Durable per-attempt envelope/retry/execution failure-state integration; public extraction is not a tenant attempt or fallback",
+    "Hosted required-check result, deployed authenticated tenant result acceptance, native select/date popup and screen-reader verification"
+  ],
+  "normalization": "Only new text logs trimmed trailing whitespace and terminal blank lines",
+  "files": {
+    "admission-tests.txt": {
+      "bytes": 1114,
+      "sha256": "305b9d083a8cbd0fc3cb190bf3a9e11e1e899907d4bbe7af9b066519114164ba"
+    },
+    "browser/balloon-390.png": {
+      "bytes": 259249,
+      "sha256": "0a671ef638b95375a4332c66547ff0c976bfe88d31598e7b93eb31773c0fe5ab"
+    },
+    "browser/browser.json": {
+      "bytes": 1691,
+      "sha256": "688f1bd989e4e21edf78de92c88ac587b96c3eab9f6b18fc456967eb6d4aa0c3"
+    },
+    "browser/reference-1024.png": {
+      "bytes": 434613,
+      "sha256": "3ed9e7c1b4e157dcaad090c2b89203818cca9861861ee3095f5619344bd68889"
+    },
+    "browser/reference-1440.png": {
+      "bytes": 476275,
+      "sha256": "ba7679f0a1a6d82169a4ce23cc93378c19b234a3393bbec13e08f7b83fe72519"
+    },
+    "browser/reference-390.png": {
+      "bytes": 396926,
+      "sha256": "60d0821d35ef5cf820e1308a625b3af499a10a65f7038c104d08ab0031f835cd"
+    },
+    "browser-lint.txt": {
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    "browser-tests.txt": {
+      "bytes": 1411,
+      "sha256": "05637b6c7ee07b68cebb803d5e8f4622439edd69cbe51696290c6f6ef9db011f"
+    },
+    "build.txt": {
+      "bytes": 6657,
+      "sha256": "316536579c953c679758bf33775aada5ff5a321371d747a3b2ec2461c3ab05d5"
+    },
+    "debt-owner-tests.txt": {
+      "bytes": 2993,
+      "sha256": "59a756b1995cfc4fa59990bc98e6efaf14d28b1a51f176376ddf05cede7c872e"
+    },
+    "initial-history-render-timing.txt": {
+      "bytes": 543,
+      "sha256": "15bb284bd293351ec1cd90f8acfc6c8960e77c7a9b5df33330bc6652c4265e8e"
+    },
+    "initial-native-date-tab-assumption.txt": {
+      "bytes": 659,
+      "sha256": "77b09d018ed549500c15e9daa0c68182b95833e0e397e7443ad33002bbf7a2bb"
+    },
+    "initial-typescript-selection-error.txt": {
+      "bytes": 271,
+      "sha256": "bbf762cc6cfca56f42e80db2e80d14e0c21128d2d15ddbec18b29fc7fb88395d"
+    },
+    "lint.txt": {
+      "bytes": 305,
+      "sha256": "56eb3d4a34da88e59ea532d4c7abc8a7c7cb2481a5cd36c102cf6acba13590cc"
+    },
+    "original-experiment-replay.json": {
+      "bytes": 9052,
+      "sha256": "4a6cc2b22f88fca779f577f3ac0f17cf11cb43a03e380e6210b3c72d559acbd9"
+    },
+    "typecheck.txt": {
+      "bytes": 15,
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+    },
+    "view-python-tests.txt": {
+      "bytes": 985,
+      "sha256": "10c7cd4d856614d05cf5387178079124a4f719aced0abf39e7a7369313330b22"
+    },
+    "web-tests.txt": {
+      "bytes": 66940,
+      "sha256": "a5de8ec2586b84ecd7b15c98aaff750099022eb6d02b5f5fe3c48a77f29ac888"
+    }
+  }
+}

@@ -34,7 +34,7 @@ try {
     // Readable case table first; raw JSON closed below it.
     const table = page.getByRole("region", { name: "Case result by criterion" });
     await table.getByRole("table", { name: "Result of each criterion for constant-burn" }).waitFor();
-    assert.match(await table.getByRole("row", { name: /Period closing balances/ }).innerText(), /Matched\s+USD minor units\s+Shown in the raw values below/);
+    assert.match(await table.getByRole("row", { name: /Period closing balances/ }).innerText(), /Matched\s+USD minor units\s+Inspect expected and observed values below/);
     assert.match(await table.getByRole("row", { name: /Complete serialized artifact/ }).innerText(), /Matched\s+exact serialized values\s+Not available on this page/);
     await page.getByRole("heading", { name: "Values unavailable for Complete serialized artifact" }).waitFor();
     const raw = page.getByTestId("case-raw-values");

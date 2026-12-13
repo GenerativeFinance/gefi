@@ -1,0 +1,118 @@
+test_hand_primary_secondary_mixed (test_growth_equity.GrowthEquityTests.test_hand_primary_secondary_mixed) ... ok
+test_invalid_rights_overselling_and_issuer_fees (test_growth_equity.GrowthEquityTests.test_invalid_rights_overselling_and_issuer_fees) ... ok
+test_preference_breakpoint_and_split_invariance (test_growth_equity.GrowthEquityTests.test_preference_breakpoint_and_split_invariance) ... ok
+test_versioned_reference_study_replays (test_growth_equity.GrowthEquityTests.test_versioned_reference_study_replays) ... ok
+test_independent_value_bridges_and_waterfall_preference (test_growth_equity_exit.GrowthEquityExitTests.test_independent_value_bridges_and_waterfall_preference) ... ok
+test_invalid_time_weight_or_overridden_exit_and_failed_proof_policy (test_growth_equity_exit.GrowthEquityExitTests.test_invalid_time_weight_or_overridden_exit_and_failed_proof_policy) ... ok
+test_seeded_sampling_preserves_the_case_mix_and_never_changes_values (test_growth_equity_exit.GrowthEquityExitTests.test_seeded_sampling_preserves_the_case_mix_and_never_changes_values) ... ok
+test_unavailable_and_issuer_shortfall_dont_count_as_zero_returns (test_growth_equity_exit.GrowthEquityExitTests.test_unavailable_and_issuer_shortfall_dont_count_as_zero_returns) ... ok
+test_expected_input_binding_prevents_valid_result_from_another_financing_mix (test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_expected_input_binding_prevents_valid_result_from_another_financing_mix) ... ok
+test_frozen_references_round_trip_bridge_and_corruption_population (test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_frozen_references_round_trip_bridge_and_corruption_population) ... ok
+test_noncanonical_amounts_unknown_fields_and_nonbyte_input (test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_noncanonical_amounts_unknown_fields_and_nonbyte_input) ... ok
+test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused (test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wide_minor_unit_strings_are_exact_and_numeric_coercion_is_refused) ... ok
+test_wrong_dates_cannot_reuse_an_old_dated_return (test_growth_equity_result_validation.GrowthEquityResultValidationTests.test_wrong_dates_cannot_reuse_an_old_dated_return) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.189s
+
+OK
+test_breakpoint_neighbors_and_continuity (test_waterfall.WaterfallTests.test_breakpoint_neighbors_and_continuity) ... ok
+test_hand_preference_conversion_cap_and_priority (test_waterfall.WaterfallTests.test_hand_preference_conversion_cap_and_priority) ... ok
+test_missing_and_impossible_rights (test_waterfall.WaterfallTests.test_missing_and_impossible_rights) ... ok
+test_seeded_conservation_and_caps (test_waterfall.WaterfallTests.test_seeded_conservation_and_caps) ... ok
+test_class_recoveries_and_conversion_decisions (test_waterfall_checks.WaterfallChecksTests.test_class_recoveries_and_conversion_decisions) ... ok
+test_declared_integer_breakpoints_are_bracketed (test_waterfall_checks.WaterfallChecksTests.test_declared_integer_breakpoints_are_bracketed) ... ok
+test_equal_ranking_tie_is_order_independent (test_waterfall_checks.WaterfallChecksTests.test_equal_ranking_tie_is_order_independent) ... ok
+test_failed_points_make_declarations_unavailable (test_waterfall_checks.WaterfallChecksTests.test_failed_points_make_declarations_unavailable) ... ok
+test_injected_violations_are_listed_not_repaired (test_waterfall_checks.WaterfallChecksTests.test_injected_violations_are_listed_not_repaired) ... ok
+test_input_not_mutated_deterministic_and_proof_blocks (test_waterfall_checks.WaterfallChecksTests.test_input_not_mutated_deterministic_and_proof_blocks) ... ok
+test_invalid_inputs_raise_specific_codes (test_waterfall_checks.WaterfallChecksTests.test_invalid_inputs_raise_specific_codes) ... ok
+test_invariants_hold_on_mixed_stack (test_waterfall_checks.WaterfallChecksTests.test_invariants_hold_on_mixed_stack) ... ok
+test_misdeclared_breakpoint_is_an_error_not_a_match (test_waterfall_checks.WaterfallChecksTests.test_misdeclared_breakpoint_is_an_error_not_a_match) ... ok
+test_missing_and_wrongly_typed_declarations (test_waterfall_checks.WaterfallChecksTests.test_missing_and_wrongly_typed_declarations) ... ok
+test_non_integer_declared_breakpoint (test_waterfall_checks.WaterfallChecksTests.test_non_integer_declared_breakpoint) ... ok
+test_outside_grid_and_bisection_limit_are_incomplete (test_waterfall_checks.WaterfallChecksTests.test_outside_grid_and_bisection_limit_are_incomplete) ... ok
+test_participating_cap_is_permitted_at_equality (test_waterfall_checks.WaterfallChecksTests.test_participating_cap_is_permitted_at_equality) ... ok
+test_reference_study_spec (test_waterfall_checks.WaterfallChecksTests.test_reference_study_spec) ... ok
+test_bisection_limit_reports_wide_bracket_without_continuity_claim (test_waterfall_grid.WaterfallGridTests.test_bisection_limit_reports_wide_bracket_without_continuity_claim) ... ok
+test_equal_ranking_classes_split_by_claim (test_waterfall_grid.WaterfallGridTests.test_equal_ranking_classes_split_by_claim) ... ok
+test_failed_points_are_retained (test_waterfall_grid.WaterfallGridTests.test_failed_points_are_retained) ... ok
+test_grid_points_are_unchanged_slice1_calls (test_waterfall_grid.WaterfallGridTests.test_grid_points_are_unchanged_slice1_calls) ... ok
+test_input_not_mutated_and_deterministic (test_waterfall_grid.WaterfallGridTests.test_input_not_mutated_and_deterministic) ... ok
+test_insufficient_proceeds_and_seniority (test_waterfall_grid.WaterfallGridTests.test_insufficient_proceeds_and_seniority) ... ok
+test_invalid_inputs_raise_specific_codes (test_waterfall_grid.WaterfallGridTests.test_invalid_inputs_raise_specific_codes) ... ok
+test_jump_at_conversion_is_reported_not_smoothed (test_waterfall_grid.WaterfallGridTests.test_jump_at_conversion_is_reported_not_smoothed) ... ok
+test_non_integer_conversion_threshold (test_waterfall_grid.WaterfallGridTests.test_non_integer_conversion_threshold) ... ok
+test_nonparticipating_1x_converts_above_preference_per_share (test_waterfall_grid.WaterfallGridTests.test_nonparticipating_1x_converts_above_preference_per_share) ... ok
+test_participating_capped_at_3x_then_converts (test_waterfall_grid.WaterfallGridTests.test_participating_capped_at_3x_then_converts) ... ok
+test_proof_required_blocks (test_waterfall_grid.WaterfallGridTests.test_proof_required_blocks) ... ok
+test_reference_study_specs (test_waterfall_grid.WaterfallGridTests.test_reference_study_specs) ... ok
+test_slopes_conserve_proceeds (test_waterfall_grid.WaterfallGridTests.test_slopes_conserve_proceeds) ... ok
+
+----------------------------------------------------------------------
+Ran 32 tests in 0.138s
+
+OK
+test_no_investment_outflow_has_no_irr_or_moic (test_transaction_owner_gaps.LeveragedStructures.test_no_investment_outflow_has_no_irr_or_moic) ... ok
+test_scheduled_amortization_over_two_periods (test_transaction_owner_gaps.LeveragedStructures.test_scheduled_amortization_over_two_periods) ... ok
+test_sweep_repays_the_senior_revolver_before_the_term_loan (test_transaction_owner_gaps.LeveragedStructures.test_sweep_repays_the_senior_revolver_before_the_term_loan) ... ok
+test_unfunded_debt_service_blocks_the_exit_and_the_recap (test_transaction_owner_gaps.LeveragedStructures.test_unfunded_debt_service_blocks_the_exit_and_the_recap) ... ok
+test_bargain_purchase_includes_contingent_consideration (test_transaction_owner_gaps.PurchaseAccounting.test_bargain_purchase_includes_contingent_consideration) ... ok
+test_fractional_share_issuance_is_exact (test_transaction_owner_gaps.PurchaseAccounting.test_fractional_share_issuance_is_exact) ... ok
+test_merger_books_contingent_consideration_and_deferred_tax (test_transaction_owner_gaps.PurchaseAccounting.test_merger_books_contingent_consideration_and_deferred_tax) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.025s
+
+OK
+test_broken_outputs_fail_the_matching_invariant (test_gfm_s03_transactions.GfmS03TransactionsTests.test_broken_outputs_fail_the_matching_invariant) ... ok
+test_every_transactions_experiment_passes_its_preregistered_criteria (test_gfm_s03_transactions.GfmS03TransactionsTests.test_every_transactions_experiment_passes_its_preregistered_criteria) ... ok
+test_invariants_do_not_read_the_engine_residual_fields (test_gfm_s03_transactions.GfmS03TransactionsTests.test_invariants_do_not_read_the_engine_residual_fields) ... ok
+test_rejections_that_become_acceptances_are_counted (test_gfm_s03_transactions.GfmS03TransactionsTests.test_rejections_that_become_acceptances_are_counted) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.794s
+
+OK
+[
+  {
+    "suite": "growth",
+    "exitCode": 0,
+    "counts": {
+      "collected": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "suite": "waterfall",
+    "exitCode": 0,
+    "counts": {
+      "collected": 32,
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "suite": "transaction-owner",
+    "exitCode": 0,
+    "counts": {
+      "collected": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  {
+    "suite": "registered-transactions",
+    "exitCode": 0,
+    "counts": {
+      "collected": 4,
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0
+    }
+  }
+]
