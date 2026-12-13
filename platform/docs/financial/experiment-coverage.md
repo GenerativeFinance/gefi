@@ -137,6 +137,26 @@ A study's `outcome` is the status recorded by its latest final attempt. If the s
 
 The outcome is shown beside the admitted experiment and never merged into it. For example, a model can show a `passed` deterministic experiment next to a study that recorded `failed`; `studyOutcomeDiffersFromExperiment` counts those models. Every study has `admission: "not_admitted"`. Admitting one as an `ExperimentResult` is the research route (`gfm-research-study.mts`), which needs a dataset snapshot and a research split.
 
+### Experiment and study disagreements
+
+An admitted experiment and a registered study of the same model answer separate questions, so their outcomes can differ in either direction. `studyOutcomeDisagreements` names every such pair. It has one entry per model, in catalogue order, with the studies sorted by `studyId`:
+
+| Field | Meaning |
+|---|---|
+| `experiment` | The admitted experiment's current `status`, its `resultId`, its `protocolSha256` and its `replay` state |
+| `studies[]` | Each study whose recorded outcome differs: `studyId`, the study's own `experimentId` and `protocolSha256`, the `attempt` and `kind` that gave the outcome, its `status`, and `direction` |
+| `direction` | `experiment_<status>_study_<status>`, for example `experiment_passed_study_failed` or `experiment_failed_study_passed` |
+
+Only outcomes that both sides recorded are compared. A model with no admitted experiment, a study with no outcome and an attempt that recorded no status are not disagreements. A disagreement does not fail the run, and it changes neither outcome, `evidenceState`, `admittedVersion` nor `availability`.
+
+| Total | Counts |
+|---|---|
+| `studyOutcomeDiffersFromExperiment` | Models whose experiment passed while a study's final outcome is anything else. Unchanged; it also counts an attempt that recorded no status |
+| `experimentOutcomeDiffersFromStudy` | The reverse direction: models where a study recorded `passed` while the experiment did not pass |
+| `studyOutcomeDisagreementModels`, `studyOutcomeDisagreementPairs` | Models and (experiment, study) pairs in the list, including pairs in neither direction above, such as `failed` beside `inconclusive` |
+
+At `cf68fd84` these totals are 2, 1, 3 and 3. GF-M49 and GF-M92 passed while `gfm49-forecast-accuracy` and `gfm92-truncation-intervals` recorded `failed`. GF-M64 failed while `gfm64-dated-paper-hedge` recorded `passed`.
+
 The run fails when:
 
 - a protocol has no derivable experiment id, or two protocols claim one results folder;
