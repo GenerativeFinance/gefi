@@ -38,16 +38,16 @@ missing-source control.
 
 ## Retained evidence
 
-- [First attempt](../../evaluation/results/gfm80-deterministic-review-v1/attempt-1.json)
+- [First attempt](../../evaluation/results/gfm80-deterministic-review/attempt-1.json)
   at `99f6f4e0` retains the original measurements and the evaluator error
   that omitted the current-period draft from the expected ignored IDs.
-- [Final attempt](../../evaluation/results/gfm80-deterministic-review-v1/attempt-2.json)
+- [Final attempt](../../evaluation/results/gfm80-deterministic-review/attempt-2.json)
   at `71f10b19` reads both draft IDs independently from the pinned fixture
   input. The frozen rubric and all prior study artifacts remain the same.
   Its review trail contains fixture UUIDs, draft/review hashes, manifest and
   receipt IDs and both source revision identities. A replay regenerates
   those service UUIDs while preserving the scored semantics.
-- [Archive checksums](../../evaluation/results/gfm80-deterministic-review-v1/SHA256SUMS)
+- [Archive checksums](../../evaluation/results/gfm80-deterministic-review/SHA256SUMS)
   bind both retained files. The original GF-M80 protocol and #584 source
   example also have independently checked file hashes in the rubric.
 
