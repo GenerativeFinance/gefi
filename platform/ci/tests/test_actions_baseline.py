@@ -43,6 +43,9 @@ class BaselineTests(unittest.TestCase):
         self.assertEqual((row["queue_p50"], row["queue_p95"]), (0.5, 1.0))
         self.assertEqual((row["required_n"], row["required_p50"], row["required_p95"]), (2, 2.0, 11.0))
         self.assertEqual(row["from"], "2026-12-08T10:00:00Z")
+        # Required in the cancelled run is a cancellation, not a failed assertion; only the first run's is a success.
+        self.assertEqual((row["required_success_n"], row["required_success_p50"], row["required_failure_n"], row["required_in_cancelled_runs"]),
+                         (1, 11.0, 0, 1))
 
     def test_nearest_rank(self):
         self.assertIsNone(baseline.nearest_rank([], 50))
@@ -59,7 +62,10 @@ class BaselineTests(unittest.TestCase):
                 page = int(path.rsplit("page=", 1)[1])
                 return {"workflow_runs": [{"id": page * 10 + i, "created_at": RUNS[0]["created_at"], "updated_at": RUNS[0]["updated_at"],
                                            "conclusion": "success", "status": "completed", "event": "push"} for i in range(2)] if page <= 2 else []}
-            return {"total_count": len(RUNS[0]["jobs"]), "jobs": RUNS[0]["jobs"]}
+            # As the API returns them: jobs that ran carry a runner and steps; skipped jobs carry neither.
+            jobs = [job | ({"runner_id": 0, "runner_name": None, "steps": []} if job["conclusion"] == "skipped"
+                           else {"runner_id": 7, "runner_name": "GitHub Actions 7", "steps": [{"number": 1}]}) for job in RUNS[0]["jobs"]]
+            return {"total_count": len(jobs), "jobs": jobs}
 
         data = baseline.fetch("o/r", 3, None, get=get)
         for workflow in baseline.WORKFLOWS:
@@ -76,6 +82,81 @@ class BaselineTests(unittest.TestCase):
         table = json.loads(output.getvalue())
         self.assertEqual(table, baseline.baseline(data))
         self.assertEqual(table["platform-ci.yml"]["push"]["job_min"], 3 * 12.0)
+
+
+ALLOCATION = json.loads((Path(__file__).with_name("fixtures") / "actions-allocation-runs.json").read_text())["cases"]
+
+
+class AllocationTests(unittest.TestCase):
+    """#968: jobs cancelled before a runner was allocated are wall time, not runner time, and not queue samples."""
+
+    def test_unallocated_cancelled_jobs_add_no_runner_minutes(self):
+        row = baseline.summarize(ALLOCATION["cancelled-run"])
+        # Runner time: TypeScript 12 s, Live contracts 12 s, Financial 14 s, Python 12 s, Required 29 s = 79 s.
+        self.assertEqual((row["job_min"], row["cancelled_job_min"]), (round(79 / 60, 1), round(79 / 60, 1)))
+        # Rust waited 12 s and Exact artifact release 0 s without a runner: reported apart, not counted above.
+        self.assertEqual((row["unallocated_jobs"], row["unallocated_wall_min"]), (2, 0.2))
+        self.assertEqual(row["allocation_unknown_jobs"], 0)
+        # Queue: the four allocated non-Required jobs, each 3 s after the run was created; Rust is not a sample.
+        self.assertEqual((row["queue_n"], row["queue_p50"], row["queue_p95"]), (4, 0.05, 0.05))
+        self.assertEqual((row["required_n"], row["required_p50"]), (1, 0.82))
+        # Required concluded failure here only because the run was cancelled.
+        self.assertEqual((row["required_success_n"], row["required_failure_n"], row["required_in_cancelled_runs"]), (0, 0, 1))
+        self.assertEqual([baseline.allocated(job) for job in ALLOCATION["cancelled-run"][0]["jobs"]],
+                         [True, True, True, True, False, False, True, False])
+
+    def test_a_failed_assertion_is_not_a_cancellation(self):
+        failing = [dict(ALLOCATION["cancelled-run"][0], id=4, conclusion="failure")]
+        row = baseline.summarize(failing)
+        self.assertEqual((row["required_success_n"], row["required_failure_n"], row["required_in_cancelled_runs"]), (0, 1, 0))
+        self.assertIn("-/- (0; 1; 0)", baseline.render({"platform-ci.yml": {"push": row}}))
+
+    def test_blank_or_reversed_times_give_no_minutes_and_are_counted(self):
+        row = baseline.summarize(ALLOCATION["blank-times"])
+        # Only Python has a usable start and finish (10 min). Rust has no start, TypeScript no finish, Containers
+        # finishes before it starts, and Live contracts never got a runner and has neither.
+        self.assertEqual(row["job_min"], 10.0)
+        self.assertEqual(row["blank_time_jobs"], 4)
+        self.assertEqual((row["unallocated_jobs"], row["unallocated_wall_min"]), (1, 0.0))
+        # Queue samples need a start: Python 2, TypeScript 4, Containers 6 minutes after creation.
+        self.assertEqual((row["queue_n"], row["queue_p50"], row["queue_p95"]), (3, 4.0, 6.0))
+
+    def test_saves_without_runner_fields_keep_the_old_count_and_say_so(self):
+        row = baseline.summarize(ALLOCATION["legacy"])
+        self.assertEqual((row["job_min"], row["allocation_unknown_jobs"], row["unallocated_jobs"]), (5.0, 1, 0))
+        self.assertIn("unknown (1 jobs)", baseline.render({"platform-ci.yml": {"push": row}}))
+
+    def test_a_rerun_is_counted_at_its_latest_attempt_and_says_so(self):
+        # Session 03's review of #1180: jobs are read with filter=latest, so an earlier attempt's allocated minutes are
+        # not in job-min. The row counts such runs and the table names them instead of implying full coverage.
+        first = dict(ALLOCATION["cancelled-run"][0], run_attempt=1)
+        rerun = dict(first, id=first["id"] + 1, run_attempt=2)
+        row = baseline.summarize([first, rerun])
+        self.assertEqual((row["rerun_runs"], row["attempt_unknown_runs"]), (1, 0))
+        self.assertEqual(row["job_min"], round(2 * 79 / 60, 1))  # the latest attempt's jobs only, once per run
+        self.assertIn("platform-ci.yml push: 1 re-run runs; their figures cover the latest attempt only.",
+                      baseline.render({"platform-ci.yml": {"push": row}}))
+        clean = baseline.summarize([first])
+        self.assertEqual(clean["rerun_runs"], 0)
+        self.assertNotIn("re-run", baseline.render({"platform-ci.yml": {"push": clean}}))
+        self.assertEqual(baseline.summarize(ALLOCATION["legacy"])["attempt_unknown_runs"], len(ALLOCATION["legacy"]))
+
+    def test_fetch_keeps_the_runner_fields(self):
+        api_jobs = [{"id": 1, "name": "Platform / Rust", "conclusion": "cancelled", "created_at": "2026-12-09T12:18:35Z",
+                     "started_at": "2026-12-09T12:18:35Z", "completed_at": "2026-12-09T12:18:47Z", "runner_id": 0, "runner_name": "",
+                     "steps": [], "labels": ["ubuntu-24.04"]}]
+
+        def get(path, token):
+            if "/workflows/" in path:
+                return {"workflow_runs": [{"id": 9, "status": "completed", "conclusion": "cancelled", "event": "push",
+                                           "created_at": "2026-12-09T12:18:34Z", "updated_at": "2026-12-09T12:19:24Z"}]
+                        if path.endswith("page=1") else []}
+            return {"total_count": 1, "jobs": api_jobs}
+
+        kept = baseline.fetch("o/r", 1, None, get=get)["workflows"]["platform-ci.yml"]["push"][0]["jobs"][0]
+        self.assertEqual({key: kept[key] for key in ("runner_id", "runner_name", "steps", "created_at")},
+                         {"runner_id": 0, "runner_name": "", "steps": 0, "created_at": "2026-12-09T12:18:35Z"})
+        self.assertFalse(baseline.allocated(kept))
 
 
 class _Response(io.BytesIO):

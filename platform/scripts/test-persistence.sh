@@ -52,6 +52,16 @@ TEST_TOOL_PROJECT_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/g
 docker exec "$container" createdb -U gefi gefi_acceptance_test
 TEST_ACCEPTANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_acceptance_test" \
   run_suite postgres-acceptance tests/acceptance.test.ts -t 'durable round acceptance and exposure'
+# #113 retry lineage: the parent-attempt key accepts only a parent in the same run (characterization before any API change).
+docker exec "$container" createdb -U gefi gefi_run_lineage_test
+TEST_RUN_LINEAGE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_run_lineage_test" \
+  run_suite postgres-run-lineage tests/run-attempt-lineage.test.ts
+# The same lineage read back from a pg_restore copy: rows and constraints survive dump and restore.
+docker exec "$container" pg_dump -U gefi -d gefi_run_lineage_test -Fc > "$artifacts/run-lineage.dump"
+docker exec "$container" createdb -U gefi gefi_run_lineage_restored_test
+docker exec -i "$container" pg_restore -U gefi -d gefi_run_lineage_restored_test --exit-on-error < "$artifacts/run-lineage.dump"
+RESTORE_RUN_LINEAGE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_run_lineage_restored_test" \
+  run_suite postgres-run-lineage-restore tests/run-attempt-lineage.test.ts
 docker exec "$container" createdb -U gefi gefi_governance_test
 TEST_GOVERNANCE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_governance_test" \
   run_suite postgres-governance tests/governance.test.ts -t 'durable scoped governance'

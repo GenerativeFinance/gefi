@@ -7,7 +7,7 @@ import { matchesCurrentDatasetBindings } from "../../../apps/api/src/dataset-rig
 import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { createApp } from "../../../apps/api/src/index.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
-import { digest } from "../../schemas/src/domain/common.js";
+import { canonical, digest } from "../../schemas/src/domain/common.js";
 import { postgresRepository } from "../src/repository.js";
 
 const url = process.env.TEST_DATASET_DATABASE_URL;
@@ -207,3 +207,161 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     }
   });
 });
+
+// #85 dataset version governance. Synthetic metadata only: no real records or monetary values.
+// Each case pins what the durable dataset repository does today when policy and snapshot versions interact.
+// Block-scoped so its fixtures (a separate tenant) do not collide with the suite above; runs in the same postgres-datasets lane.
+{
+  const url = process.env.TEST_DATASET_DATABASE_URL;
+  const tenantId = "85858585-8585-4585-8585-858585858585";
+  const userId = "85858585-8585-4585-8585-000000000085";
+  const scope = { tenantId, projectId: "governance" };
+  const principal = { organizationId: tenantId, subject: "github|85085" };
+  const base = { schemaVersion: "gefi.domain.v1", scope, providerId: "provider" } as const;
+  const fields = [{ name: "amount", type: "number", unit: "minor_units" }];
+  const dataset = (id: string) => ({ ...base, id, name: `Synthetic ${id}`, storageBoundary: "tenant", fields });
+  const policy = (datasetId: string, version: number, overrides: Record<string, unknown> = {}) => ({ ...base, id: `${datasetId}-policy`,
+    datasetId, version, validFrom: "2026-01-01T00:00:00Z", expiresAt: "2026-12-31T00:00:00Z", retentionUntil: "2026-12-31T00:00:00Z",
+    revoked: false, permittedUses: ["evaluation", "derived_artifact"], permittedOutputs: ["aggregate_metrics", "derived_artifact"],
+    existingArtifactAction: "quarantine", ...overrides });
+  const snapshot = async (datasetId: string, id: string, asOf: string, policyDigest: string, extra: Record<string, unknown> = {}) => ({
+    ...base, id, datasetId, contentDigest: await digest("fixture-content", id), schemaDigest: await digest("data-schema", fields), policyDigest, asOf,
+    interval: { start: "2025-12-01T00:00:00Z", end: "2025-12-31T00:00:00Z" },
+    records: [{ id: `${id}-r1`, eventTime: "2025-12-02T00:00:00Z", availableAt: "2025-12-03T00:00:00Z", vintageId: id }],
+    quality: [{ checkId: "synthetic", status: "passed", limitation: "Synthetic metadata only" }],
+    parentSnapshotId: null, correctionReason: null, ...extra,
+  });
+
+  describe.runIf(url)("#85 dataset version governance (synthetic two-version fixtures)", () => {
+    const sql = postgres(url!);
+    const repository = postgresRepository(url!);
+    let now = new Date("2026-02-01T00:00:00Z");
+    const datasets = createProvisionedDatasetRepository(repository, principal, () => now);
+    const row = async (id: string) => (await sql`select snapshot_digest, policy_digest, body from domain_dataset_snapshots
+      where organization_id=${tenantId} and id=${"governance:" + id}`)[0];
+
+    beforeAll(async () => {
+      await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+      await sql`insert into organizations(id,name,slug) values (${tenantId},'Governance fixture','governance-fixture')`;
+      await sql`insert into users(id,email,display_name,identity_subject) values (${userId},'gov@example.test','Provider',${principal.subject})`;
+      await sql`insert into memberships(organization_id,user_id,role) values (${tenantId},${userId},'developer')`;
+      await sql`insert into domain_projects(organization_id,id) values (${tenantId},'governance')`;
+      await sql`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
+        values (${tenantId},'governance',${userId},ARRAY['datasets:read','datasets:write'])`;
+      await sql`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
+        values (${tenantId},'governance',${userId},'provider')`;
+    });
+    afterAll(async () => { await Promise.all([sql.end(), repository.close()]); });
+
+    it("#85: an earlier-version policy rewrite is refused and leaves saved snapshot permission state intact", async () => {
+      now = new Date("2026-02-01T00:00:00Z");
+      await datasets.register(dataset("rewrite"));
+      const v1 = policy("rewrite", 1);
+      const v1Digest = await datasets.policy(v1);
+      await datasets.snapshot(await snapshot("rewrite", "rw-1", "2026-01-10T00:00:00Z", v1Digest));
+      const savedRow = await row("rw-1");
+      const saved = await datasets.admitUse(scope, "rw-1", "derived_artifact", "derived_artifact");
+      expect(saved).toMatchObject({ status: "permitted", binding: { policyDigest: v1Digest } });
+      if (saved.status !== "permitted") throw new Error("fixture");
+
+      const v2Digest = await datasets.policy(policy("rewrite", 2, { permittedUses: ["evaluation"] }));
+      // Earlier version numbers (a rewrite of v1, or of v2 itself) are refused after v2 exists.
+      for (const version of [1, 2]) {
+        await expect(datasets.policy(policy("rewrite", version, { permittedUses: ["evaluation", "derived_artifact", "training"] })))
+          .rejects.toThrow("policy_version_must_increase");
+      }
+      // A direct rewrite of the stored v1 body is refused by the database.
+      await expect(sql`update domain_dataset_policies set policy = jsonb_set(policy, '{revoked}', 'true')
+        where organization_id=${tenantId} and policy_digest=${v1Digest}`).rejects.toMatchObject({ code: "23514" });
+      expect(await sql`select version from domain_dataset_policies where organization_id=${tenantId}
+        and dataset_id='governance:rewrite' order by version`).toEqual([{ version: 1 }, { version: 2 }]);
+
+      // The saved snapshot keeps its digest and the historical v1 policy digest; v1 still resolves unchanged.
+      expect(await row("rw-1")).toEqual(savedRow);
+      expect(savedRow.policy_digest).toBe(v1Digest);
+      await expect(datasets.resolvePolicy(scope, v1Digest)).resolves.toEqual(v1);
+      // The current decision follows v2 (derived_artifact withdrawn); the saved binding no longer matches current rights.
+      await expect(datasets.admitUse(scope, "rw-1", "derived_artifact", "derived_artifact"))
+        .resolves.toMatchObject({ status: "blocked", reason: "rights_expired_revoked_or_incompatible", existingArtifactAction: null });
+      const evaluation = await datasets.admitUse(scope, "rw-1", "evaluation", "aggregate_metrics");
+      expect(evaluation).toMatchObject({ status: "permitted", binding: { snapshotDigest: savedRow.snapshot_digest, policyDigest: v2Digest } });
+      expect(await repository.transaction(tenantId, async state =>
+        matchesCurrentDatasetBindings(state, scope, [saved.binding], "derived_artifact", "derived_artifact", now))).toBe(false);
+
+      // v3 restores v1's terms verbatim (only the version differs): the saved v1 binding still does not match,
+      // because a binding names the current policy digest, not the snapshot's historical one.
+      const v3Digest = await datasets.policy(policy("rewrite", 3));
+      const restored = await datasets.admitUse(scope, "rw-1", "derived_artifact", "derived_artifact");
+      expect(restored).toMatchObject({ status: "permitted", binding: { policyDigest: v3Digest } });
+      if (restored.status !== "permitted") throw new Error("fixture");
+      expect(canonical({ ...restored.binding, policyDigest: v1Digest })).toBe(canonical(saved.binding));
+      expect(await repository.transaction(tenantId, async state =>
+        matchesCurrentDatasetBindings(state, scope, [saved.binding], "derived_artifact", "derived_artifact", now))).toBe(false);
+      expect(await row("rw-1")).toEqual(savedRow);
+    });
+
+    it("#85: decision time must fall inside the current version's window; snapshot asOf is not checked against it", async () => {
+      now = new Date("2026-02-01T00:00:00Z");
+      await datasets.register(dataset("window"));
+      const windowed = policy("window", 1, { validFrom: "2026-01-15T00:00:00Z", expiresAt: "2026-03-01T00:00:00Z", retentionUntil: "2026-03-01T00:00:00Z" });
+      const digestV1 = await datasets.policy(windowed);
+      // Observed: a snapshot whose asOf precedes the policy's validFrom is admitted and bound to that policy.
+      const before = await datasets.snapshot(await snapshot("window", "win-before", "2026-01-05T00:00:00Z", digestV1));
+      expect(before.body.policyDigest).toBe(digestV1);
+      // Observed: so is a snapshot dated after the policy's expiry and after the repository clock.
+      const after = await datasets.snapshot(await snapshot("window", "win-after", "2026-06-01T00:00:00Z", digestV1,
+        { interval: { start: "2026-05-01T00:00:00Z", end: "2026-05-31T00:00:00Z" },
+          records: [{ id: "win-after-r1", eventTime: "2026-05-02T00:00:00Z", availableAt: "2026-05-03T00:00:00Z", vintageId: "w" }] }));
+      expect(after.body.asOf > windowed.expiresAt).toBe(true);
+      // Enforced: the decision instant (repository clock) must lie in [validFrom, min(expiresAt, retentionUntil)).
+      for (const [at, status] of [["2026-01-14T23:59:59.999Z", "blocked"], ["2026-01-15T00:00:00Z", "permitted"],
+        ["2026-02-28T23:59:59.999Z", "permitted"], ["2026-03-01T00:00:00Z", "blocked"]] as const) {
+        now = new Date(at);
+        await expect(datasets.admitUse(scope, "win-before", "evaluation", "aggregate_metrics")).resolves.toMatchObject({ status });
+      }
+      // The decision does not consider the snapshot's asOf: the post-expiry snapshot is permitted inside the window.
+      now = new Date("2026-02-01T00:00:00Z");
+      await expect(datasets.admitUse(scope, "win-after", "evaluation", "aggregate_metrics")).resolves.toMatchObject({ status: "permitted" });
+    });
+
+    it("#85: two-version fixture records which policy and snapshot version takes precedence", async () => {
+      now = new Date("2026-02-01T00:00:00Z");
+      await datasets.register(dataset("history"));
+      const v1Digest = await datasets.policy(policy("history", 1));
+      const first = await datasets.snapshot(await snapshot("history", "hist-1", "2026-01-10T00:00:00Z", v1Digest));
+      // Corrections must be later than their parent; the same or an earlier asOf is refused.
+      for (const asOf of ["2026-01-10T00:00:00Z", "2026-01-09T00:00:00Z"]) {
+        await expect(datasets.snapshot(await snapshot("history", `hist-bad-${asOf.slice(8, 10)}`, asOf, v1Digest,
+          { parentSnapshotId: "hist-1", correctionReason: "Earlier edit" }))).rejects.toThrow("invalid_correction_lineage");
+      }
+      // A correction made after policy v2 must bind v2: lineage members carry different historical policy digests.
+      const v2Digest = await datasets.policy(policy("history", 2, { permittedOutputs: ["aggregate_metrics"] }));
+      await expect(datasets.snapshot(await snapshot("history", "hist-2", "2026-01-20T00:00:00Z", v1Digest,
+        { parentSnapshotId: "hist-1", correctionReason: "Restated" }))).rejects.toThrow("snapshot_binding_mismatch");
+      const second = await datasets.snapshot(await snapshot("history", "hist-2", "2026-01-20T00:00:00Z", v2Digest,
+        { parentSnapshotId: "hist-1", correctionReason: "Restated" }));
+      expect([first.body.policyDigest, second.body.policyDigest]).toEqual([v1Digest, v2Digest]);
+      // Observed: a second correction of the same parent (a fork) is also admitted; nothing marks either as the head.
+      await datasets.snapshot(await snapshot("history", "hist-2b", "2026-01-25T00:00:00Z", v2Digest,
+        { parentSnapshotId: "hist-1", correctionReason: "Alternative restatement" }));
+
+      // Policy precedence is the highest version, for every snapshot in the lineage, whatever its own historical digest.
+      for (const id of ["hist-1", "hist-2", "hist-2b"]) {
+        await expect(datasets.admitUse(scope, id, "evaluation", "derived_artifact")).resolves.toMatchObject({ status: "blocked" });
+        await expect(datasets.admitUse(scope, id, "evaluation", "aggregate_metrics"))
+          .resolves.toMatchObject({ status: "permitted", binding: { snapshotId: id, policyDigest: v2Digest } });
+      }
+      // Snapshot precedence: a corrected parent stays selectable and is listed by ID, not by lineage or asOf.
+      const listed = await datasets.describe(scope, "history", {});
+      expect("snapshots" in listed && listed.snapshots.map(s => [s.id, s.parentSnapshotId, s.policyDigest])).toEqual([
+        ["hist-1", null, v1Digest], ["hist-2", "hist-1", v2Digest], ["hist-2b", "hist-1", v2Digest]]);
+
+      // A higher version that is not yet valid takes precedence over a still-valid lower one.
+      await datasets.policy(policy("history", 3, { validFrom: "2026-06-01T00:00:00Z" }));
+      await expect(datasets.admitUse(scope, "hist-2", "evaluation", "aggregate_metrics"))
+        .resolves.toMatchObject({ status: "blocked", reason: "rights_expired_revoked_or_incompatible", existingArtifactAction: "quarantine" });
+      now = new Date("2026-06-01T00:00:00Z");
+      await expect(datasets.admitUse(scope, "hist-2", "evaluation", "aggregate_metrics")).resolves.toMatchObject({ status: "permitted" });
+    });
+  });
+}

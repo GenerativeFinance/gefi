@@ -24,7 +24,7 @@ type AccessState =
 const accessMessages = {
   loading: "Checking workspace access…",
   signed_out:
-    "A current browser session is required. Sign in through your organization and check again.",
+    "A current browser session is required. Sign in and check again.",
   denied: "This session does not have workspace access.",
   unavailable:
     "The workspace access service is unavailable. Try checking again.",
