@@ -172,7 +172,7 @@ def node_test_counts(output, suite_path):
     # Node reports an empty test file itself as one passing test. Require a
     # declared test as well, so an accidentally emptied fixture cannot go green.
     declared = re.findall(r"^# Subtest: (.+)$", output, re.MULTILINE)
-    if not any(Path(name).name != Path(suite_path).name for name in declared):
+    if suite_path is not None and not any(Path(name).name != Path(suite_path).name for name in declared):
         return counts(0, 0)
     values = {}
     for key in ("tests", "pass", "fail", "cancelled", "skipped", "todo"):
@@ -181,6 +181,60 @@ def node_test_counts(output, suite_path):
             return counts(0, 0)
         values[key] = int(matches[0])
     return counts(values["tests"], values["pass"], values["fail"] + values["cancelled"], values["skipped"] + values["todo"])
+
+
+def web_report(path, files, tap):
+    """Require a nonempty clean summary per entry file and a matching final total."""
+    if len(set(files)) != len(files):
+        return {}, "web_duplicate_input"
+    per_file = {}
+    total = None
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            file, values = row["file"], row["counts"]
+            keys = ("tests", "passed", "failed", "cancelled", "skipped", "todo")
+            if total is not None or any(type(values[k]) is not int or values[k] < 0 for k in keys):
+                return {}, "web_summary_invalid"
+            value = counts(values["tests"], values["passed"], values["failed"] + values["cancelled"],
+                           values["skipped"] + values["todo"])
+            if row["success"] is not True or not valid_counts(value):
+                return {}, f"web_summary_not_clean:{file or 'total'}"
+            if file is None:
+                total = value
+            elif file not in files or file in per_file:
+                return {}, "web_unexpected_or_repeated_file"
+            else:
+                per_file[file] = value["passed"]
+    except (OSError, TypeError, KeyError, ValueError):
+        return {}, "web_summary_unreadable"
+    for file in files:
+        if file not in per_file:
+            return {}, f"web_missing_file_summary:{file}"
+    if total is None or total != tap or total["passed"] != sum(per_file.values()):
+        return {}, "web_summary_total_mismatch"
+    return dict(sorted(per_file.items())), None
+
+
+def web_check(web=None):
+    """Run TAP and structured per-file counts together, preserving the package's import hook."""
+    web = web or ROOT / "apps/web"
+    command, files = web_test_command(web)
+    with tempfile.TemporaryDirectory(prefix="gefi-web-") as directory:
+        path = Path(directory).resolve() / "summary.jsonl"
+        reporter = Path(__file__).resolve().with_name("web-counts.mjs").as_uri()
+        at = command.index("--test-reporter=tap") + 1
+        command[at:at] = ["--test-reporter-destination=stdout", f"--test-reporter={reporter}",
+                          f"--test-reporter-destination={path}"]
+        code, output = execute(command, web)
+        value = node_test_counts(output, None)
+        per_file, reason = web_report(path, files, value)
+    check = {"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
+             "files": len(files), "passed_by_file": per_file,
+             "scope": "the web package's own test script (UI libraries and fixtures); not financial model experiment evidence"}
+    if reason and check["status"] == "passed":
+        check.update(status="failed", reason=failures.clip(reason), counts=counts(0, 0))
+    return explain(check, failures.from_output(output, web))
 
 
 def identity():
@@ -257,14 +311,56 @@ def command_check(name, command, cwd=ROOT):
     return explain(check, failures.from_output(output, cwd if cwd != ROOT else None), prefix="command_failed")
 
 
+def _vitest_counts(raw):
+    """Reconcile per-file assertion evidence before the temporary reports are discarded."""
+    fields = ("numTotalTests", "numPassedTests", "numFailedTests", "numPendingTests", "numTodoTests")
+    totals = [raw[k] for k in fields[:-1]] + [raw.get("numTodoTests", 0)]
+    if any(type(n) is not int or n < 0 for n in totals):
+        raise ValueError("invalid Vitest totals")
+    if not isinstance(raw.get("testResults"), list):
+        raise ValueError("missing Vitest files")
+    observed = {"passed": 0, "failed": 0, "skipped": 0, "pending": 0, "todo": 0}
+    files = set()
+    failed_file = False
+    for result in raw["testResults"]:
+        name = result["name"]
+        if not isinstance(name, str) or not name.strip() or name in files:
+            raise ValueError("ambiguous Vitest file")
+        files.add(name)
+        if result.get("status", "passed") not in ("passed", "failed"):
+            raise ValueError("invalid Vitest file status")
+        failed_file |= result.get("status") == "failed"
+        rows = result["assertionResults"]
+        if not isinstance(rows, list) or (not rows and result.get("status") != "failed"):
+            raise ValueError("missing Vitest assertions")
+        names = set()
+        for row in rows:
+            full_name = row["fullName"]
+            # Parameterized rows must have unique expanded names within their file.
+            if not isinstance(full_name, str) or not full_name.strip() or full_name in names:
+                raise ValueError("ambiguous Vitest assertion")
+            names.add(full_name)
+            observed[row["status"]] += 1
+    if totals != [sum(observed.values()), observed["passed"], observed["failed"],
+                  observed["skipped"] + observed["pending"], observed["todo"]]:
+        raise ValueError("Vitest assertion totals disagree")
+    # Keep an actual failed report available for first-failure diagnostics.
+    if not observed["failed"] and (failed_file or raw.get("success", True) is not True
+                                   or raw.get("numFailedTestSuites", 0) != 0):
+        return counts(0, 0)
+    return counts(*totals[:3], totals[3] + totals[4])
+
+
 def vitest_report(path):
     try:
         raw = json.loads(path.read_text())
-        value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"],
-                       raw["numPendingTests"] + raw.get("numTodoTests", 0))
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError):
         return {}, counts(0, 0)
-    return raw, value
+    try:
+        return raw, _vitest_counts(raw)
+    except (ValueError, KeyError, TypeError, AttributeError):
+        # Distinguish a present but invalid record from a command with no evidence.
+        return {"testResults": []}, counts(0, 0)
 
 
 def postgres_phase(path, suite):
@@ -357,12 +453,7 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    command, files = web_test_command()
-    code, output = execute(command, ROOT / "apps/web")
-    value = node_test_counts(output, files[0])
-    checks.append(explain({"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value, "files": len(files),
-                   "scope": "the web package's own test script (UI libraries and fixtures); not financial model experiment evidence"},
-                          failures.from_output(output, ROOT / "apps/web")))
+    checks.append(web_check())
     checks.extend(postgres_checks())
     replay_suite = "financial-replay-consumer.test.mts"
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
@@ -463,6 +554,12 @@ def python_tests():
         # The failed GF-M49-FA outcome is asserted as failed; arithmetic checks only.
         ("python-study-execution-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_study_execution_declarations.py", (ROOT / "services/quant-engine",)),
+        # GF-M39 and GF-M90 declaration tests need the CI jsonschema environment.
+        # GF-M39 additionally imports tests/reference_study.py to replay the archived inputs.
+        ("python-fund-cash-dispersion-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_fund_cash_dispersion_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        ("python-lp-treasury-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_lp_treasury_declaration.py", (ROOT / "services/quant-engine",)),
         # Verifier HTTP byte meters and runtime-identity scoping (#80). Standard library only; no verifier binary.
         ("python-zk-verifier-conformance-tests", ROOT / "services/zk-verifier/conformance-tests", "test_*.py",
          (ROOT / "services/zk-verifier/conformance-tests",)),
@@ -543,8 +640,7 @@ def contracts():
                 finally:
                     if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
                     else: os.environ["TEST_ZK_VERIFIER_URL"] = old
-                raw = json.loads(output.read_text())
-                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"] + raw.get("numTodoTests", 0))
+                _, value = vitest_report(output)
                 checks.append({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"})
         except (OSError, ValueError, RuntimeError) as error:
             checks.append({"name": "live-typescript-rust", "status": "failed", "counts": counts(0, 0), "reason": type(error).__name__})

@@ -200,8 +200,11 @@ class LeafReportTests(unittest.TestCase):
 
     def vitest(self, name, total, passed, failed=0, success=True):
         path = Path(self.directory.name) / f"{name}.json"
+        states = ["passed"] * passed + ["failed"] * failed + ["skipped"] * (total - passed - failed)
+        rows = [{"fullName": f"case {i}", "status": status} for i, status in enumerate(states)]
         path.write_text(json.dumps({"numTotalTests": total, "numPassedTests": passed, "numFailedTests": failed,
-                                    "numPendingTests": total - passed - failed, "success": success}))
+                                    "numPendingTests": total - passed - failed, "success": success,
+                                    "testResults": [{"name": f"/{name}.test.ts", "assertionResults": rows}]}))
         return str(path)
 
     def judge(self, vitest=(), commands=()):

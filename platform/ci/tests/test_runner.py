@@ -1,3 +1,4 @@
+import fnmatch
 import hashlib
 import json
 import os
@@ -24,6 +25,7 @@ def passing_reports(lanes):
     return {lane: {"lane": lane, "revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"},
                    "status": "passed", "dirty": False, "checks": [
                        {"name": name, "status": "passed", "counts": run.counts(1, 1) if name in MEASURED[lane] else None,
+                        **({"exit_code": 0} if lane == "financial" else {}),
                         **(NOT_AFFECTED if name == "container-applicability" else {})}
                        for name in sorted(MEASURED[lane] | COMMANDS.get(lane, set()))]} for lane in lanes}
 
@@ -36,6 +38,25 @@ def contribution_report():
 
 
 class RunnerTests(unittest.TestCase):
+    def test_financial_rows_need_explicit_integer_success(self):
+        from aggregate import classify, report_passed
+        report = passing_reports(["financial"])["financial"]
+        args = ("candidate", "same-source")
+        self.assertTrue(report_passed(report, "financial", *args))
+        for check in report["checks"]:
+            name = check["name"]
+            with self.subTest(name=name):
+                del check["exit_code"]
+                self.assertFalse(report_passed(report, "financial", *args))
+                self.assertEqual(classify("financial", report, "success", *args), f"evidence_absent:{name}")
+                for value in (1, -1, None, False, True, 0.0, "0"):
+                    check["exit_code"] = value
+                    self.assertFalse(report_passed(report, "financial", *args))
+                    self.assertEqual(classify("financial", report, "success", *args), f"check_failed:{name}")
+                check["exit_code"] = 0
+        self.assertTrue(report_passed(report, "financial", *args))
+        self.assertTrue(report_passed(passing_reports(["contracts"])["contracts"], "contracts", *args))
+
     def test_web_tests_run_the_web_packages_own_test_script(self):
         command, files = run.web_test_command()
         script = json.loads((run.ROOT / "apps/web/package.json").read_text())["scripts"]["test"]
@@ -312,21 +333,49 @@ class RunnerTests(unittest.TestCase):
             checks = {check["name"]: check for check in report.call_args.args[1]}
             self.assertEqual(checks["python-privacy-accountant-tests"]["status"], "blocked")
 
+    def test_quant_declaration_modules_have_exactly_one_counted_group(self):
+        engine = run.ROOT / "services/quant-engine"
+        folder = engine / "declaration-tests"
+        with (patch.object(run, "run_python_suite", return_value=(0, run.counts(1, 1))) as suite,
+              patch.object(run, "write_report", return_value=0) as report):
+            run.python_tests()
+        calls = [call.args for call in suite.call_args_list if call.args[0] == folder]
+        modules = {path.name for path in folder.glob("test_*.py")}
+        expected = {
+            "test_fund_cash_dispersion_declaration.py": (engine, engine / "tests"),
+            "test_lp_treasury_declaration.py": (engine,),
+        }
+        self.assertTrue(expected.keys() <= modules)
+        for filename in sorted(modules):
+            with self.subTest(module=filename):
+                owners = [args for args in calls if fnmatch.fnmatchcase(filename, args[1])
+                          and not any(fnmatch.fnmatchcase(filename, rule) for rule in (args[3] if len(args) > 3 else ()))]
+                self.assertEqual(len(owners), 1, owners)
+                if filename in expected:
+                    self.assertEqual(owners[0][1:], (filename, expected[filename]))
+        names = [row["name"] for row in report.call_args.args[1]]
+        for check in ("python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests"):
+            self.assertEqual(names.count(check), 1)
+            self.assertIn(check, MEASURED["python"])
+
     def test_required_python_lanes_reject_each_missing_or_empty_new_suite(self):
         jobs = {lane: {"result": "success"} for lane in PR_LANES}
         suite_names = ("python-quant-engine-tests", "python-fl-mechanism-tests",
                        "python-contribution-evaluation-tests", "python-secure-aggregation-transport-tests",
                        "python-secure-aggregation-packet-tests", "python-zk-verifier-conformance-tests",
                        "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
-                       "python-study-execution-declaration-tests")
+                       "python-study-execution-declaration-tests", "python-fund-cash-dispersion-declaration-tests",
+                       "python-lp-treasury-declaration-tests")
         for name in suite_names:
-            for mode in ("missing", "empty", "skipped"):
+            for mode in ("missing", "empty", "skipped", "partial"):
                 with self.subTest(name=name, mode=mode):
                     reports = passing_reports(jobs)
                     checks = reports["python"]["checks"]
                     check = next(check for check in checks if check["name"] == name)
                     if mode == "missing":
                         checks.remove(check)
+                    elif mode == "partial":
+                        check["counts"] = run.counts(2, 1, skipped=1)
                     else:
                         check["counts"] = run.counts(1, 0, skipped=1) if mode == "skipped" else run.counts(0, 0)
                     failures = [item["name"] for item in assess(reports, jobs, "candidate", "same-source")

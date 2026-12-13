@@ -509,6 +509,7 @@ jobs:
             grep '"experimentId":"GF-M38"' verified-bundles.jsonl
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+          python3 ../../ci/financial_members.py snapshot . "$RUNNER_TEMP/financial-members-$GITHUB_RUN_ATTEMPT.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
@@ -576,6 +577,7 @@ jobs:
           cmp "$original/verified-bundles.jsonl" verified-bundles.jsonl
           sha256sum --check --strict uploaded-sha256.txt
           python3 "$GITHUB_WORKSPACE/platform/ci/financial_provenance.py" check provenance.json "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT"
+          python3 "$GITHUB_WORKSPACE/platform/ci/financial_members.py" verify . "$RUNNER_TEMP/financial-members-$GITHUB_RUN_ATTEMPT.json"
 
   genuine:
     name: Platform / Genuine native proof
