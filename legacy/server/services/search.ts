@@ -118,7 +118,7 @@ export async function searchIndex(indexName: string, q: string, opts: any = {}) 
       ...opts
     });
   } catch (error) {
-    console.error(`Error searching ${indexName}:`, error);
+    console.error("Error searching %s:", indexName, error);
     throw error;
   }
 }

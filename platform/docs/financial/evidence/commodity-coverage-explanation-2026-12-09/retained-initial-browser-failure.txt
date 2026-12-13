@@ -1,0 +1,18 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'' !== '#coverage'
+
+    at file:///Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s09-118-flow-coverage-explanation-20261209/platform/apps/web/scripts/commodity-coverage-browser-check.mjs:21:12 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: '',
+  expected: '#coverage',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

@@ -1,5 +1,5 @@
 import {beforeAll,afterAll,describe,it,expect} from 'vitest';
-import {randomUUID,generateKeyPairSync,sign,type KeyObject} from 'node:crypto';
+import {createHash,randomUUID,generateKeyPairSync,sign,type KeyObject} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import postgres from 'postgres';
 import {drizzle} from 'drizzle-orm/postgres-js';
@@ -12,10 +12,10 @@ const organizationId=randomUUID(),otherOrganization=randomUUID(),userId=randomUU
 let admin:ReturnType<typeof postgres>,repo:ReturnType<typeof postgresRepository>;
 const participants:Array<{id:string;privateKey:KeyObject;publicKey:string}>=[];
 const security={mode:'authenticated' as const,audience:'canonical:test',verifyIdentity:async(req:Request)=>({active:true,credential_type:'user',claims:{iss:'https://github.com',sub:req.headers.get('authorization')==='Bearer gho_developer'?'github|2':'github|1',aud:'canonical:test',iat:Math.floor(Date.now()/1000)-1,exp:Math.floor(Date.now()/1000)+60}})};
-const request=(path:string,body:unknown,authorization='Bearer gho_owner')=>createApp(repo,organizationId,security).request('/v1'+path,{method:'POST',headers:{'content-type':'application/json',authorization,'Idempotency-Key':`fixture-${path.split('/').at(-2)}`},body:JSON.stringify(body)});
+const request=(path:string,body:unknown,authorization='Bearer gho_owner')=>createApp(repo,organizationId,security).request('/v1'+path,{method:'POST',headers:{'content-type':'application/json',authorization,'Idempotency-Key':path==='/models'?`fixture-model-${createHash('sha256').update(JSON.stringify(body)).digest('hex').slice(0,32)}`:`fixture-${path.split('/').at(-2)}`},body:JSON.stringify(body)});
 let modelId:string,roundId:string,policyHash:string;
-function payload(participant=participants[0]):Contribution {
- const body={organizationId,modelId,roundId,policyHash,participantId:participant.id,modelVersionHash:'a'.repeat(64),updateCommitment:'b'.repeat(64),datasetSnapshotCommitment:'c'.repeat(64),contributionDigest:'d'.repeat(64),maskedUpdateUri:`r2://fixture/${participant.id}`,dpApplied:true as const,signedAt:new Date(Date.now()-1000).toISOString(),expiresAt:new Date(Date.now()+120000).toISOString()};
+function payload(participant=participants[0],binding={modelId,roundId,policyHash}):Contribution {
+ const body={organizationId,...binding,participantId:participant.id,modelVersionHash:'a'.repeat(64),updateCommitment:'b'.repeat(64),datasetSnapshotCommitment:'c'.repeat(64),contributionDigest:'d'.repeat(64),maskedUpdateUri:`r2://fixture/${participant.id}`,dpApplied:true as const,signedAt:new Date(Date.now()-1000).toISOString(),expiresAt:new Date(Date.now()+120000).toISOString()};
  return {...body,signature:sign(null,signingBytes(body),participant.privateKey).toString('base64')};
 }
 const submit=(body:Contribution,header=`Participant ${body.participantId}`)=>request(`/federation/rounds/${roundId}/updates`,body,header);
@@ -153,6 +153,84 @@ describe.skipIf(!url)('signed enrolled contribution admission',()=>{
   expect((await request(`/federation/rounds/${betaRound}/aggregate`,{},developer)).status).toBe(404);
   expect((await request(`/federation/rounds/${betaRound}/aggregate`,{})).status).toBe(409);
   expect((await admin`select count(*)::int as n from round_operations where round_id=${betaRound}`)[0].n).toBe(0);
+ });
+ it('separates suspended enrollment from project-authorized historical receipt readback', async () => {
+  const projectId = 'project-receipt-lifecycle';
+  const [participant] = participants;
+  const approved = participants.slice(0, 3).map(row => row.id).sort();
+  await admin`insert into domain_projects(organization_id,id) values(${organizationId},${projectId})`;
+  await admin`insert into domain_project_grants(organization_id,project_id,user_id,permissions)
+    values(${organizationId},${projectId},${userId},ARRAY['models:read','models:write'])`;
+
+  // The seeded participant enrollment is organization-wide. The API decision here is round roster approval.
+  const modelResponse = await request('/models', { organizationId, projectId, name: 'Receipt lifecycle fixture' });
+  expect(modelResponse.status).toBe(201);
+  const model = await modelResponse.json();
+  const roundResponse = await request('/federation/rounds', {
+    modelId: model.id, modelVersionHash: 'a'.repeat(64), approvedParticipantIds: approved,
+  });
+  expect(roundResponse.status).toBe(201);
+  const round = await roundResponse.json();
+  expect(round).toMatchObject({ approvedParticipantIds: approved, minCohortSize: 3 });
+
+  const frozenState = async () => ({
+    roster: [...await admin`select id, participant_id, public_key, policy_hash from round_roster
+      where round_id=${round.id} order by participant_id`],
+    manifest: (await admin`select manifest from round_manifests where round_id=${round.id}`)[0].manifest,
+  });
+  const frozen = await frozenState();
+  expect(frozen.roster.map(row => row.participant_id)).toEqual(approved);
+  expect(frozen.manifest).toMatchObject({
+    policyHash: round.policyHash, minCohortSize: 3,
+    policy: { quorum: 3, denominator: 3, roster: frozen.roster.map(row => ({
+      participantId: row.participant_id, publicKey: row.public_key,
+    })) },
+  });
+
+  const contribution = payload(participant, { modelId: model.id, roundId: round.id, policyHash: round.policyHash });
+  const submitContribution = () => request(`/federation/rounds/${round.id}/updates`, contribution, `Participant ${participant.id}`);
+  const acceptedResponse = await submitContribution();
+  expect(acceptedResponse.status).toBe(201);
+  const receipt = await acceptedResponse.json();
+  expect(receipt).toMatchObject({
+    roundId: round.id, participantId: participant.id, signature: contribution.signature,
+    signedContextDigest: signedContextDigest(contribution), contributionDigest: contribution.contributionDigest,
+  });
+
+  const history = postgresRepository(url!);
+  try {
+    // The admin update is a fixture control for the current organization-enrollment status.
+    await admin`update participants set status='suspended' where id=${participant.id}`;
+    expect((await submitContribution()).status).toBe(403);
+    const read = () => createApp(history, organizationId, security).request(`/v1/federation/rounds/${round.id}`, {
+      headers: { authorization: 'Bearer gho_owner' },
+    });
+    const historical = await read();
+    expect(historical.status).toBe(200);
+    const recorded = await historical.json();
+    expect(recorded.round).toMatchObject({ id: round.id, modelId: model.id, minCohortSize: 3 });
+    expect(recorded.updates).toEqual([receipt]);
+
+    await admin`update domain_project_grants set revoked_at=now()
+      where organization_id=${organizationId} and project_id=${projectId} and user_id=${userId}`;
+    const denied = await read();
+    expect(denied.status).toBe(404);
+    expect(await denied.json()).toEqual({ error: 'not_found' });
+
+    await admin`update domain_project_grants set revoked_at=null
+      where organization_id=${organizationId} and project_id=${projectId} and user_id=${userId}`;
+    const restored = await read();
+    expect(restored.status).toBe(200);
+    expect((await restored.json()).updates).toEqual([receipt]);
+    expect((await submitContribution()).status).toBe(403);
+    expect(await frozenState()).toEqual(frozen);
+    expect(await admin`select id from client_updates where round_id=${round.id}`).toHaveLength(1);
+    expect(await admin`select id from audit_events where organization_id=${organizationId}
+      and kind='federation.contribution.accepted' and subject_id=${receipt.id}`).toHaveLength(1);
+  } finally {
+    await admin`update participants set status='enrolled' where id=${participant.id}`;
+    await history.close();
+  }
  });
  it('returns an existing receipt on a completed simulated round and rejects late conflicting content',async()=>{
   expect((await submit(payload(participants[3]))).status).toBe(403);

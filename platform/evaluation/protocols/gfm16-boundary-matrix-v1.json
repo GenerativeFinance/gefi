@@ -1,0 +1,51 @@
+{
+  "id": "gfm16-boundary-matrix-v1",
+  "model": "GF-M16",
+  "issue": 129,
+  "population": {
+    "fixture": "fixtures/gfm16-boundary-matrix-v1.json",
+    "caseCount": 36,
+    "computedCount": 27,
+    "rejectedCount": 9,
+    "selection": "Fixed authored conformance matrix; no adaptive selection"
+  },
+  "split": "All cases fixed conformance probes. No train/holdout split, fitting, or empirical accuracy estimate.",
+  "cutoff": "Each input asOfDate; later-recorded facts withheld. Selected rule effectiveness binds asOfDate, not historical travel period. No approved law/treaty pack.",
+  "producers": [
+    "tax-residency-1.0.0",
+    "tax-residency-tests-1.0.0 empty domesticTests parity only"
+  ],
+  "oracle": "Frozen hand expectations and rationale. Independent Gregorian calendar enumeration using calendar.monthrange. No producer private helpers or #412 generator for expectations.",
+  "baseline": "Day-count-only with independent counts; gaps treated absent, both met dual, never abstains. Diagnostic agreement only; no baseline pass threshold.",
+  "metrics": [
+    "exact outcome/jurisdiction/decisive-rule agreement",
+    "calendar count and trace exactness",
+    "abstention recall",
+    "validation error code/field exactness",
+    "configuration/rule/period/cutoff identity",
+    "withheld/used facts, missing reasons and date ranges",
+    "baseline agreement and abstention frequency"
+  ],
+  "thresholds": {
+    "allComputedCasesExact": true,
+    "allExpectedErrorsExact": true,
+    "abstentionRecall": 1,
+    "traceExactness": 1,
+    "unexpectedErrors": 0,
+    "reportability": "not_assessed",
+    "experimentStatus": "not_run"
+  },
+  "negativeControls": [
+    "mutate outcome/count/trace order/fact id/missing range/missing reason/withheld ids",
+    "mutate rule identity/effective dates/threshold/config digest/cutoff/period/reportability/experiment status",
+    "remove or add result; reject coverage mismatch"
+  ],
+  "limitations": [
+    "Synthetic research only; no expert-reviewed labels or jurisdiction/treaty correctness.",
+    "Conflicting overlapping stays are rejected; ordered tests are not conflict resolution for one fact.",
+    "Pre-recorded caller declarations are not verified observations.",
+    "No production reportability, registry approval, authorized run/artifact, qualified review or UI acceptance.",
+    "Original studies/receipts remain unchanged."
+  ],
+  "replay": "From platform: PYTHONPATH=evaluation:services/quant-engine python -m tax_residency_boundary_matrix --out /tmp/gfm16-matrix.json"
+}

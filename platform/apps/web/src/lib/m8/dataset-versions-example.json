@@ -728,6 +728,122 @@
     "snapshotId": "DS-0120-v1",
     "correctionReason": "Treasury reclassified 41 disputed receivables"
    }
+  },
+  {
+   "key": "DS-0124@1",
+   "dataset": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "DS-0124",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "cedar-merchant-services",
+    "name": "Cedar merchant receivables",
+    "storageBoundary": "participant_local",
+    "fields": [
+     {
+      "name": "amount",
+      "type": "number",
+      "unit": "USD minor units"
+     },
+     {
+      "name": "loan_status_12m",
+      "type": "string",
+      "unit": "repaid | default | open"
+     }
+    ]
+   },
+   "recordedPolicy": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "LIC-D-0124",
+    "datasetId": "DS-0124",
+    "scope": {
+     "tenantId": "northwind-analytics",
+     "projectId": "sme-credit-pilot"
+    },
+    "providerId": "cedar-merchant-services",
+    "version": 1,
+    "validFrom": "2026-03-01T00:00:00Z",
+    "expiresAt": "2027-12-31T00:00:00Z",
+    "revoked": false,
+    "permittedUses": [
+     "training",
+     "evaluation"
+    ],
+    "permittedOutputs": [
+     "aggregate_metrics"
+    ],
+    "existingArtifactAction": "require_review",
+    "retentionUntil": "2028-06-30T00:00:00Z"
+   },
+   "recordedPolicyDigest": "d52508f2b7d1d1b6117f85655ae51e4d44ab4440c6930c4ff1937351fbbd5e73",
+   "snapshot": {
+    "snapshotDigest": "929c714cf21bd28536ad06644d23f3da06bc091951c97a35457034c7b9c1f272",
+    "body": {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "DS-0124-v1",
+     "datasetId": "DS-0124",
+     "scope": {
+      "tenantId": "northwind-analytics",
+      "projectId": "sme-credit-pilot"
+     },
+     "providerId": "cedar-merchant-services",
+     "contentDigest": "413f9543c34ca887c3a3c2d9717d3c300c9e5c17b5df8adb6bbc29f270da6ed1",
+     "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+     "policyDigest": "d52508f2b7d1d1b6117f85655ae51e4d44ab4440c6930c4ff1937351fbbd5e73",
+     "asOf": "2026-10-20T00:00:00Z",
+     "interval": {
+      "start": "2025-10-01T00:00:00Z",
+      "end": "2026-10-01T00:00:00Z"
+     },
+     "records": [
+      {
+       "id": "merchant-receivables-2026q3",
+       "eventTime": "2026-09-30T00:00:00Z",
+       "availableAt": "2026-10-18T00:00:00Z",
+       "vintageId": "original"
+      }
+     ],
+     "quality": [
+      {
+       "checkId": "cutoff-consistency",
+       "status": "passed",
+       "limitation": "Synthetic catalogue: cutoff metadata only."
+      }
+     ],
+     "parentSnapshotId": null,
+     "correctionReason": null
+    }
+   },
+   "revocation": {
+    "policy": {
+     "schemaVersion": "gefi.domain.v1",
+     "id": "LIC-D-0124",
+     "datasetId": "DS-0124",
+     "scope": {
+      "tenantId": "northwind-analytics",
+      "projectId": "sme-credit-pilot"
+     },
+     "providerId": "cedar-merchant-services",
+     "version": 2,
+     "validFrom": "2026-03-01T00:00:00Z",
+     "expiresAt": "2027-12-31T00:00:00Z",
+     "revoked": true,
+     "permittedUses": [
+      "training",
+      "evaluation"
+     ],
+     "permittedOutputs": [
+      "aggregate_metrics"
+     ],
+     "existingArtifactAction": "quarantine",
+     "retentionUntil": "2028-06-30T00:00:00Z"
+    },
+    "policyDigest": "bd7c228cfd5fa9710b6824da8034065b49b4ab63d7c54973998b1bccc0533672",
+    "recordedAt": "2026-12-03T00:00:00Z",
+    "reason": "Cedar Merchant Services withdrew the evaluation and training permission for this snapshot"
+   }
   }
  ],
  "results": [
@@ -789,6 +905,21 @@
     "snapshotDigest": "42b42152fc7b437d7b6ed1bcac24a0e6f77b9df769e0498f516decf8b0f6f8a3",
     "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
     "policyDigest": "e5b21319377ca031dd17908d1a314d654f470b764a6c1842282438a141d16977"
+   }
+  },
+  {
+   "id": "FR-121",
+   "label": "MDL-0012 v0.5 evaluation",
+   "completedAt": "2026-11-12T00:00:00Z",
+   "projectId": "sme-credit-pilot",
+   "use": "evaluation",
+   "output": "aggregate_metrics",
+   "binding": {
+    "datasetId": "DS-0124",
+    "snapshotId": "DS-0124-v1",
+    "snapshotDigest": "929c714cf21bd28536ad06644d23f3da06bc091951c97a35457034c7b9c1f272",
+    "schemaDigest": "1a55a1f07f17a70099ac8e775e732931049d923ac1ce657e2fcb29fd784c3ed5",
+    "policyDigest": "d52508f2b7d1d1b6117f85655ae51e4d44ab4440c6930c4ff1937351fbbd5e73"
    }
   }
  ]

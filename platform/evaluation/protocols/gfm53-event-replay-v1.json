@@ -1,0 +1,156 @@
+{
+  "experimentId": "GF-M53-EVENT",
+  "experimentVersion": "event-calendar-paper-v1",
+  "issue": 165,
+  "registeredAt": "2026-12-08",
+  "scope": "public_authored_synthetic_event_timing_and_paper_accounting_not_empirical_performance",
+  "fullModelExperimentStatus": "not_run",
+  "registration": "Commit complete population/rule/baselines/metrics/thresholds before scoring. No tuning, selection or trained confirmation. Retain all outcomes and failed attempts.",
+  "population": {
+    "path": "platform/evaluation/fixtures/gfm53-event-replay-v1.json",
+    "sha256": "7779a795c947b891f575be84e38247873de64961a75e71c07bc631646c55c9bc",
+    "panels": 4,
+    "barsPerPanel": 64,
+    "holdout": "Event indices[32,64) on each authored panel; all unresolved states/outcomes remain in population. Earlier context is not a fitted training split. Daily synthetic dates are not an exchange/session calendar.",
+    "source": "Raw source IDs, fixture URI, publication/receipt times, OHLCV and content hashes retained. Full timestamps must match daily date; availableAt>=publishedAt. No feed authenticity/rights are inferred from a hash."
+  },
+  "producer": {
+    "module": "gefi_quant.breakout",
+    "entries": [
+      "breakout_signals",
+      "breakout_sensitivity"
+    ],
+    "versions": [
+      "breakout-1.0.0",
+      "breakout-sensitivity-1.0.0"
+    ],
+    "sourcePins": {
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "breakout.py": "a462cd09fab78f9b128fa0461e6ec95b4455bf9fb7875a77b5411730382c6202",
+      "directional_common.py": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    }
+  },
+  "acceptedEvidence": {
+    "prs": [
+      386,
+      409
+    ],
+    "pins": {
+      "tests/breakout-fixtures.json": "322bcf8fb923b5919e4c9c28b9f96cbf5351a237ea3202dc816824023e94f02a",
+      "tests/breakout-observed.json": "a645606017d487d0f41dc20526b7ac25cd53b0706aa32f4c26018f733362c9b8",
+      "tests/breakout-sensitivity-fixtures.json": "8fea4577df0ae8ebf8f1ab1ffb6ea4ff29a851ea34b8460ca8c638163a66b218",
+      "tests/breakout-sensitivity-observed.json": "1136a11106389bed73f6a3da964c933444428e715f029407c8272f683c5b4cbc"
+    },
+    "rule": "Rerun original fixture expectations unchanged at zero tolerance; preserve producer, fixtures, archives and owner handoff; no admission claim."
+  },
+  "event": "Prior4-bar resistance=max high/support=min low. Strict close beyond level emits event, level frozen. K2 later consecutive closes beyond frozen level confirm; first inside/equal close fails; pending if not observed. Same-direction crossings suppressed through inclusive resolution bar; opposing-direction events may overlap.",
+  "outcome": "At event+H6 only, direction*(close[event+6]/close[event]-1) less20bps. This is existing event-close arithmetic, not an executable entry selected using future confirmation. End-of-panel incomplete outcomes remain null.",
+  "regime": "Exact sample variance of prior4 closes plus event close; low if variance<=.01^2, high otherwise. This is the accepted realized-regime index, not a fitted predictor. Report panel and per-regime denominators.",
+  "duplicates": "Source gateway rejects equal or decreasing daily publication dates/timestamps; producer separately returns BAR_ORDER for exact duplicate, conflicting duplicate or out-of-order bar dates. No silent dedupe, sort, OHLC aggregation or case selection.",
+  "replay": "Independent sequential state machine updates only current observed close. Compare every prefix k=4..63 with unchanged producer asOfIndex; source-truncated and future-perturbed calls at frozen cuts8/24/40/56 must match full-catalogue asOf replay exactly. Levels/citations/event IDs never depend on future state.",
+  "paper": {
+    "rawEvent": "All emitted held-out events decide at event close, enter next bar close, exit at event+6. No confirmation filter for this policy.",
+    "confirmedOnly": "Enter at first bar close strictly after confirmation observedAt; exit at event+6. Failed events do not trade; pending signals cannot trade. If entry>=exit, not_entered_horizon_exhausted. No retrospective confirmation-selected event-close entry.",
+    "accounting": "Independent unit-notional per-alert returns, overlapping alerts allowed, no capital/portfolio/fill claim. Base round-trip20bps and stress60bps, one half at entry and half at exit. Complete gross/cost/net separate from known entry fees on open trades. Awaiting entry/outcome stays incomplete, with no fabricated realized P&L.",
+    "baselines": [
+      "no trade zero outcome",
+      "raw-event next-bar policy versus confirmed-only delayed policy",
+      "accepted #409 unconditional same-horizon long/short baseline and direction-matched excess"
+    ],
+    "sensitivity": "Only frozen K2/H6 and costs[0,20,60]; keep every cell; no threshold selection. Report original exact cost linearity and positive/nonpositive break-even status."
+  },
+  "metrics": [
+    "events/resolved/confirmed/failed/pending and false-breakout rate=failed/resolved by low/high volatility and panel",
+    "confirmation/failure observation delay in bars and actual dates; lead to outcome=H-delay, not a forecast timing guarantee",
+    "native event-close gross/net and separate next-bar/after-confirmation gross,cost,net,complete/censored counts under both costs",
+    "source levels/prior citations and confirmation reconstruction; original source/config/output digests",
+    "suppressed crossings, overlapping outcome windows and duplicate/refusal controls; volume-qualified coverage including zero-volume unavailable states"
+  ],
+  "criteria": [
+    {
+      "id": "prior-level-errors",
+      "metricId": "prior-level-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Exact prior H/L/volume/variance and frozen level source identities reconstruct, excluding event bar"
+    },
+    {
+      "id": "timing-errors",
+      "metricId": "timing-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Sequential online state and all as-of prefixes match; confirmation/failure/outcomes never appear before their observing bar"
+    },
+    {
+      "id": "duplicate-errors",
+      "metricId": "duplicate-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Same-direction unresolved crossings suppressed including resolution bar; duplicate identical/conflicting daily timestamps and out-of-order sources refused"
+    },
+    {
+      "id": "outcome-errors",
+      "metricId": "outcome-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Exact event-close arithmetic, fixed false-break rate and lead time reconcile independently"
+    },
+    {
+      "id": "sensitivity-errors",
+      "metricId": "sensitivity-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "All frozen cost cells, exact unconditional baseline and break-even arithmetic agree with #409"
+    },
+    {
+      "id": "paper-ledger-errors",
+      "metricId": "paper-ledger-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Entry follows actual decision; next-bar raw/confirmed policies have reconciled gross/cost/net, explicit incomplete states and overlapping target windows"
+    },
+    {
+      "id": "coverage-control-errors",
+      "metricId": "coverage-control-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "At least one suppressed crossing, overlapping outcome window and high-vol failed event; all plants caught"
+    },
+    {
+      "id": "immutability-errors",
+      "metricId": "immutability-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Inputs remain unchanged and future valid price changes cannot alter earlier as-of output"
+    }
+  ],
+  "tolerances": {
+    "sourceIdsDatesStatesCounts": "exact",
+    "producerDecimals": "exact12-place half-even strings independently computed with high-precision Decimal/Fraction",
+    "paper": "exact Fraction identities; serialized rational numerator/denominator",
+    "statisticalUtility": "no pass threshold, significance or empirical uncertainty is claimed"
+  },
+  "computeBounds": {
+    "wallSeconds": 90,
+    "maxNewProducerCalls": 300,
+    "network": "none",
+    "gpuCount": 0
+  },
+  "attemptPolicy": "Clean committed source; exact fixture/protocol/source pins; refuse overwrite; append attempt-N.json. Canonical compact JSON retains complete expected/observed/output/provenance data. Discovery not_admitted.",
+  "unmeasured": [
+    "permitted point-in-time historical market data, feed authenticity, session/corporate-action policy",
+    "predictive performance, learned calibrated confirmation and empirical uncertainty",
+    "execution/fills, liquidity, capital-constrained portfolio, margin, borrow/funding and market-calibrated costs",
+    "reviewed model declaration, authorized durable execution/shared result admission and genuine product availability"
+  ]
+}

@@ -1,0 +1,881 @@
+{
+  "scope": "retained_synthetic_contract_reader_json_export_not_browser_download_or_admission",
+  "id": "partial-residuals:0:partial:0",
+  "sourceRevision": "63f11793af46476b11ff054a06e149ff0fe59524",
+  "node": "v24.22.3",
+  "status": "passed",
+  "measuredDifference": "none",
+  "checked": 50,
+  "empiricalStatus": "not_run",
+  "sources": {
+    "receipt": {
+      "path": "evaluation/results/gfm62-fx-paper-replay-v1.json",
+      "sha256": "b4a6d7e6fbbcb90802f5c171397a811c52f17cace949839c7b93c1f65ca63d4b",
+      "bytes": 287835
+    },
+    "extract": {
+      "path": "apps/web/src/lib/m8/fx-cash-bridge-evidence.json",
+      "sha256": "a1caf337f54714ea5ec01d89b9d76eb07a8c51ce60fc19044089bd2a98ccf57d",
+      "bytes": 89981
+    },
+    "priorExport": {
+      "path": "evaluation/results/gfm62-cash-bridge/reader-observed.json",
+      "sha256": "81508c189370ab846a7315e1249e850024dd81f83bc949e82aeb176b3df058bb",
+      "bytes": 47965
+    }
+  },
+  "exported": {
+    "id": "partial-residuals:0:partial:0",
+    "sourcePointer": "/cases/partial-residuals/cycles/0/partialLedgers/0",
+    "state": "available",
+    "currency": "USD",
+    "rows": [
+      {
+        "index": 1,
+        "from": "USD",
+        "to": "EUR",
+        "quoteId": "eurusd",
+        "debit": {
+          "numerator": "-300",
+          "denominator": "1"
+        },
+        "grossOutput": {
+          "numerator": "240",
+          "denominator": "1"
+        },
+        "fee": {
+          "numerator": "-12",
+          "denominator": "5"
+        },
+        "feeCurrency": "EUR",
+        "netCredit": {
+          "numerator": "1188",
+          "denominator": "5"
+        }
+      },
+      {
+        "index": 2,
+        "from": "EUR",
+        "to": "GBP",
+        "quoteId": "eurgbp",
+        "debit": {
+          "numerator": "-594",
+          "denominator": "5"
+        },
+        "grossOutput": {
+          "numerator": "2376",
+          "denominator": "25"
+        },
+        "fee": {
+          "numerator": "-297",
+          "denominator": "1250"
+        },
+        "feeCurrency": "GBP",
+        "netCredit": {
+          "numerator": "118503",
+          "denominator": "1250"
+        }
+      },
+      {
+        "index": 3,
+        "from": "GBP",
+        "to": "USD",
+        "quoteId": "gbpusd",
+        "debit": {
+          "numerator": "-355509",
+          "denominator": "5000"
+        },
+        "grossOutput": {
+          "numerator": "355509",
+          "denominator": "3125"
+        },
+        "fee": {
+          "numerator": "-355509",
+          "denominator": "3125000"
+        },
+        "feeCurrency": "USD",
+        "netCredit": {
+          "numerator": "355153491",
+          "denominator": "3125000"
+        }
+      }
+    ],
+    "endingCash": {
+      "numerator": "2542653491",
+      "denominator": "3125000"
+    },
+    "cashChange": {
+      "numerator": "-582346509",
+      "denominator": "3125000"
+    },
+    "allocatedWalletCash": {
+      "numerator": "589528491",
+      "denominator": "3125000"
+    },
+    "unspentAllocated": {
+      "numerator": "75",
+      "denominator": "1"
+    },
+    "returnedCash": {
+      "numerator": "355153491",
+      "denominator": "3125000"
+    },
+    "foreignExposure": [
+      {
+        "currency": "EUR",
+        "amount": {
+          "numerator": "594",
+          "denominator": "5"
+        }
+      },
+      {
+        "currency": "GBP",
+        "amount": {
+          "numerator": "118503",
+          "denominator": "5000"
+        }
+      }
+    ],
+    "economicPnL": null,
+    "grossMargin": null,
+    "feeErasesMargin": null
+  },
+  "checks": [
+    {
+      "label": "receipt/sha256",
+      "expected": "b4a6d7e6fbbcb90802f5c171397a811c52f17cace949839c7b93c1f65ca63d4b",
+      "observed": "b4a6d7e6fbbcb90802f5c171397a811c52f17cace949839c7b93c1f65ca63d4b",
+      "passed": true
+    },
+    {
+      "label": "extract/sha256",
+      "expected": "a1caf337f54714ea5ec01d89b9d76eb07a8c51ce60fc19044089bd2a98ccf57d",
+      "observed": "a1caf337f54714ea5ec01d89b9d76eb07a8c51ce60fc19044089bd2a98ccf57d",
+      "passed": true
+    },
+    {
+      "label": "priorExport/sha256",
+      "expected": "81508c189370ab846a7315e1249e850024dd81f83bc949e82aeb176b3df058bb",
+      "observed": "81508c189370ab846a7315e1249e850024dd81f83bc949e82aeb176b3df058bb",
+      "passed": true
+    },
+    {
+      "label": "contract-reader-state",
+      "expected": "available",
+      "observed": "available",
+      "passed": true
+    },
+    {
+      "label": "selected-record-state",
+      "expected": "available",
+      "observed": "available",
+      "passed": true
+    },
+    {
+      "label": "complete-prior-export-parity",
+      "expected": {
+        "id": "partial-residuals:0:partial:0",
+        "sourcePointer": "/cases/partial-residuals/cycles/0/partialLedgers/0",
+        "state": "available",
+        "currency": "USD",
+        "rows": [
+          {
+            "index": 1,
+            "from": "USD",
+            "to": "EUR",
+            "quoteId": "eurusd",
+            "debit": {
+              "numerator": "-300",
+              "denominator": "1"
+            },
+            "grossOutput": {
+              "numerator": "240",
+              "denominator": "1"
+            },
+            "fee": {
+              "numerator": "-12",
+              "denominator": "5"
+            },
+            "feeCurrency": "EUR",
+            "netCredit": {
+              "numerator": "1188",
+              "denominator": "5"
+            }
+          },
+          {
+            "index": 2,
+            "from": "EUR",
+            "to": "GBP",
+            "quoteId": "eurgbp",
+            "debit": {
+              "numerator": "-594",
+              "denominator": "5"
+            },
+            "grossOutput": {
+              "numerator": "2376",
+              "denominator": "25"
+            },
+            "fee": {
+              "numerator": "-297",
+              "denominator": "1250"
+            },
+            "feeCurrency": "GBP",
+            "netCredit": {
+              "numerator": "118503",
+              "denominator": "1250"
+            }
+          },
+          {
+            "index": 3,
+            "from": "GBP",
+            "to": "USD",
+            "quoteId": "gbpusd",
+            "debit": {
+              "numerator": "-355509",
+              "denominator": "5000"
+            },
+            "grossOutput": {
+              "numerator": "355509",
+              "denominator": "3125"
+            },
+            "fee": {
+              "numerator": "-355509",
+              "denominator": "3125000"
+            },
+            "feeCurrency": "USD",
+            "netCredit": {
+              "numerator": "355153491",
+              "denominator": "3125000"
+            }
+          }
+        ],
+        "endingCash": {
+          "numerator": "2542653491",
+          "denominator": "3125000"
+        },
+        "cashChange": {
+          "numerator": "-582346509",
+          "denominator": "3125000"
+        },
+        "allocatedWalletCash": {
+          "numerator": "589528491",
+          "denominator": "3125000"
+        },
+        "unspentAllocated": {
+          "numerator": "75",
+          "denominator": "1"
+        },
+        "returnedCash": {
+          "numerator": "355153491",
+          "denominator": "3125000"
+        },
+        "foreignExposure": [
+          {
+            "currency": "EUR",
+            "amount": {
+              "numerator": "594",
+              "denominator": "5"
+            }
+          },
+          {
+            "currency": "GBP",
+            "amount": {
+              "numerator": "118503",
+              "denominator": "5000"
+            }
+          }
+        ],
+        "economicPnL": null,
+        "grossMargin": null,
+        "feeErasesMargin": null
+      },
+      "observed": {
+        "id": "partial-residuals:0:partial:0",
+        "sourcePointer": "/cases/partial-residuals/cycles/0/partialLedgers/0",
+        "state": "available",
+        "currency": "USD",
+        "rows": [
+          {
+            "index": 1,
+            "from": "USD",
+            "to": "EUR",
+            "quoteId": "eurusd",
+            "debit": {
+              "numerator": "-300",
+              "denominator": "1"
+            },
+            "grossOutput": {
+              "numerator": "240",
+              "denominator": "1"
+            },
+            "fee": {
+              "numerator": "-12",
+              "denominator": "5"
+            },
+            "feeCurrency": "EUR",
+            "netCredit": {
+              "numerator": "1188",
+              "denominator": "5"
+            }
+          },
+          {
+            "index": 2,
+            "from": "EUR",
+            "to": "GBP",
+            "quoteId": "eurgbp",
+            "debit": {
+              "numerator": "-594",
+              "denominator": "5"
+            },
+            "grossOutput": {
+              "numerator": "2376",
+              "denominator": "25"
+            },
+            "fee": {
+              "numerator": "-297",
+              "denominator": "1250"
+            },
+            "feeCurrency": "GBP",
+            "netCredit": {
+              "numerator": "118503",
+              "denominator": "1250"
+            }
+          },
+          {
+            "index": 3,
+            "from": "GBP",
+            "to": "USD",
+            "quoteId": "gbpusd",
+            "debit": {
+              "numerator": "-355509",
+              "denominator": "5000"
+            },
+            "grossOutput": {
+              "numerator": "355509",
+              "denominator": "3125"
+            },
+            "fee": {
+              "numerator": "-355509",
+              "denominator": "3125000"
+            },
+            "feeCurrency": "USD",
+            "netCredit": {
+              "numerator": "355153491",
+              "denominator": "3125000"
+            }
+          }
+        ],
+        "endingCash": {
+          "numerator": "2542653491",
+          "denominator": "3125000"
+        },
+        "cashChange": {
+          "numerator": "-582346509",
+          "denominator": "3125000"
+        },
+        "allocatedWalletCash": {
+          "numerator": "589528491",
+          "denominator": "3125000"
+        },
+        "unspentAllocated": {
+          "numerator": "75",
+          "denominator": "1"
+        },
+        "returnedCash": {
+          "numerator": "355153491",
+          "denominator": "3125000"
+        },
+        "foreignExposure": [
+          {
+            "currency": "EUR",
+            "amount": {
+              "numerator": "594",
+              "denominator": "5"
+            }
+          },
+          {
+            "currency": "GBP",
+            "amount": {
+              "numerator": "118503",
+              "denominator": "5000"
+            }
+          }
+        ],
+        "economicPnL": null,
+        "grossMargin": null,
+        "feeErasesMargin": null
+      },
+      "passed": true
+    },
+    {
+      "label": "three-conversion-rows",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "label": "mixed-output-fee-currencies",
+      "expected": [
+        "EUR",
+        "GBP",
+        "USD"
+      ],
+      "observed": [
+        "EUR",
+        "GBP",
+        "USD"
+      ],
+      "passed": true
+    },
+    {
+      "label": "leg1/from",
+      "expected": "USD",
+      "observed": "USD",
+      "passed": true
+    },
+    {
+      "label": "leg1/to",
+      "expected": "EUR",
+      "observed": "EUR",
+      "passed": true
+    },
+    {
+      "label": "leg1/quoteId",
+      "expected": "eurusd",
+      "observed": "eurusd",
+      "passed": true
+    },
+    {
+      "label": "leg1/feeCurrency",
+      "expected": "EUR",
+      "observed": "EUR",
+      "passed": true
+    },
+    {
+      "label": "leg1/index",
+      "expected": 1,
+      "observed": 1,
+      "passed": true
+    },
+    {
+      "label": "leg1/signed-conversion-debit",
+      "expected": {
+        "numerator": "-300",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "-300",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg1/gross-conversion-credit",
+      "expected": {
+        "numerator": "240",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "240",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg1/separate-signed-fee",
+      "expected": {
+        "numerator": "-12",
+        "denominator": "5"
+      },
+      "observed": {
+        "numerator": "-12",
+        "denominator": "5"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg1/net-conversion-credit",
+      "expected": {
+        "numerator": "1188",
+        "denominator": "5"
+      },
+      "observed": {
+        "numerator": "1188",
+        "denominator": "5"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg1/columns",
+      "expected": [
+        "debit",
+        "fee",
+        "feeCurrency",
+        "from",
+        "grossOutput",
+        "index",
+        "netCredit",
+        "quoteId",
+        "to"
+      ],
+      "observed": [
+        "debit",
+        "fee",
+        "feeCurrency",
+        "from",
+        "grossOutput",
+        "index",
+        "netCredit",
+        "quoteId",
+        "to"
+      ],
+      "passed": true
+    },
+    {
+      "label": "leg2/from",
+      "expected": "EUR",
+      "observed": "EUR",
+      "passed": true
+    },
+    {
+      "label": "leg2/to",
+      "expected": "GBP",
+      "observed": "GBP",
+      "passed": true
+    },
+    {
+      "label": "leg2/quoteId",
+      "expected": "eurgbp",
+      "observed": "eurgbp",
+      "passed": true
+    },
+    {
+      "label": "leg2/feeCurrency",
+      "expected": "GBP",
+      "observed": "GBP",
+      "passed": true
+    },
+    {
+      "label": "leg2/index",
+      "expected": 2,
+      "observed": 2,
+      "passed": true
+    },
+    {
+      "label": "leg2/signed-conversion-debit",
+      "expected": {
+        "numerator": "-594",
+        "denominator": "5"
+      },
+      "observed": {
+        "numerator": "-594",
+        "denominator": "5"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg2/gross-conversion-credit",
+      "expected": {
+        "numerator": "2376",
+        "denominator": "25"
+      },
+      "observed": {
+        "numerator": "2376",
+        "denominator": "25"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg2/separate-signed-fee",
+      "expected": {
+        "numerator": "-297",
+        "denominator": "1250"
+      },
+      "observed": {
+        "numerator": "-297",
+        "denominator": "1250"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg2/net-conversion-credit",
+      "expected": {
+        "numerator": "118503",
+        "denominator": "1250"
+      },
+      "observed": {
+        "numerator": "118503",
+        "denominator": "1250"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg2/columns",
+      "expected": [
+        "debit",
+        "fee",
+        "feeCurrency",
+        "from",
+        "grossOutput",
+        "index",
+        "netCredit",
+        "quoteId",
+        "to"
+      ],
+      "observed": [
+        "debit",
+        "fee",
+        "feeCurrency",
+        "from",
+        "grossOutput",
+        "index",
+        "netCredit",
+        "quoteId",
+        "to"
+      ],
+      "passed": true
+    },
+    {
+      "label": "leg3/from",
+      "expected": "GBP",
+      "observed": "GBP",
+      "passed": true
+    },
+    {
+      "label": "leg3/to",
+      "expected": "USD",
+      "observed": "USD",
+      "passed": true
+    },
+    {
+      "label": "leg3/quoteId",
+      "expected": "gbpusd",
+      "observed": "gbpusd",
+      "passed": true
+    },
+    {
+      "label": "leg3/feeCurrency",
+      "expected": "USD",
+      "observed": "USD",
+      "passed": true
+    },
+    {
+      "label": "leg3/index",
+      "expected": 3,
+      "observed": 3,
+      "passed": true
+    },
+    {
+      "label": "leg3/signed-conversion-debit",
+      "expected": {
+        "numerator": "-355509",
+        "denominator": "5000"
+      },
+      "observed": {
+        "numerator": "-355509",
+        "denominator": "5000"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg3/gross-conversion-credit",
+      "expected": {
+        "numerator": "355509",
+        "denominator": "3125"
+      },
+      "observed": {
+        "numerator": "355509",
+        "denominator": "3125"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg3/separate-signed-fee",
+      "expected": {
+        "numerator": "-355509",
+        "denominator": "3125000"
+      },
+      "observed": {
+        "numerator": "-355509",
+        "denominator": "3125000"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg3/net-conversion-credit",
+      "expected": {
+        "numerator": "355153491",
+        "denominator": "3125000"
+      },
+      "observed": {
+        "numerator": "355153491",
+        "denominator": "3125000"
+      },
+      "passed": true
+    },
+    {
+      "label": "leg3/columns",
+      "expected": [
+        "debit",
+        "fee",
+        "feeCurrency",
+        "from",
+        "grossOutput",
+        "index",
+        "netCredit",
+        "quoteId",
+        "to"
+      ],
+      "observed": [
+        "debit",
+        "fee",
+        "feeCurrency",
+        "from",
+        "grossOutput",
+        "index",
+        "netCredit",
+        "quoteId",
+        "to"
+      ],
+      "passed": true
+    },
+    {
+      "label": "returned-start-currency",
+      "expected": {
+        "numerator": "355153491",
+        "denominator": "3125000"
+      },
+      "observed": {
+        "numerator": "355153491",
+        "denominator": "3125000"
+      },
+      "passed": true
+    },
+    {
+      "label": "unspent-allocated-cash",
+      "expected": {
+        "numerator": "75",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "75",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "allocated-wallet-cash",
+      "expected": {
+        "numerator": "589528491",
+        "denominator": "3125000"
+      },
+      "observed": {
+        "numerator": "589528491",
+        "denominator": "3125000"
+      },
+      "passed": true
+    },
+    {
+      "label": "requested-unallocated-cash",
+      "expected": {
+        "numerator": "625",
+        "denominator": "1"
+      },
+      "observed": {
+        "numerator": "625",
+        "denominator": "1"
+      },
+      "passed": true
+    },
+    {
+      "label": "unmarked-foreign-residuals",
+      "expected": [
+        {
+          "currency": "EUR",
+          "amount": {
+            "numerator": "594",
+            "denominator": "5"
+          }
+        },
+        {
+          "currency": "GBP",
+          "amount": {
+            "numerator": "118503",
+            "denominator": "5000"
+          }
+        }
+      ],
+      "observed": [
+        {
+          "currency": "EUR",
+          "amount": {
+            "numerator": "594",
+            "denominator": "5"
+          }
+        },
+        {
+          "currency": "GBP",
+          "amount": {
+            "numerator": "118503",
+            "denominator": "5000"
+          }
+        }
+      ],
+      "passed": true
+    },
+    {
+      "label": "ending-cash-includes-USD-once",
+      "expected": {
+        "numerator": "2542653491",
+        "denominator": "3125000"
+      },
+      "observed": {
+        "numerator": "2542653491",
+        "denominator": "3125000"
+      },
+      "passed": true
+    },
+    {
+      "label": "cash-change-is-not-economic-PnL",
+      "expected": {
+        "numerator": "-582346509",
+        "denominator": "3125000"
+      },
+      "observed": {
+        "numerator": "-582346509",
+        "denominator": "3125000"
+      },
+      "passed": true
+    },
+    {
+      "label": "economic-PnL-unavailable",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "no-gross-comparator-invented",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "receipt/unchanged-after-read",
+      "expected": "b4a6d7e6fbbcb90802f5c171397a811c52f17cace949839c7b93c1f65ca63d4b",
+      "observed": "b4a6d7e6fbbcb90802f5c171397a811c52f17cace949839c7b93c1f65ca63d4b",
+      "passed": true
+    },
+    {
+      "label": "extract/unchanged-after-read",
+      "expected": "a1caf337f54714ea5ec01d89b9d76eb07a8c51ce60fc19044089bd2a98ccf57d",
+      "observed": "a1caf337f54714ea5ec01d89b9d76eb07a8c51ce60fc19044089bd2a98ccf57d",
+      "passed": true
+    },
+    {
+      "label": "priorExport/unchanged-after-read",
+      "expected": "81508c189370ab846a7315e1249e850024dd81f83bc949e82aeb176b3df058bb",
+      "observed": "81508c189370ab846a7315e1249e850024dd81f83bc949e82aeb176b3df058bb",
+      "passed": true
+    }
+  ]
+}
