@@ -199,7 +199,8 @@ class FinancialMembersWiringTests(unittest.TestCase):
         self.assertLess(job, at_snapshot)
         self.assertLess(at_snapshot, at_verify)
         # No other job starts between the two steps: $RUNNER_TEMP and the attempt are the same runner's.
-        self.assertIsNone(re.search(r"\n  [a-z_]+:\n", self.TEXT[at_snapshot:at_verify]))
+        # GitHub job ids may also contain capitals, digits and hyphens.
+        self.assertIsNone(re.search(r"\n  [A-Za-z0-9_-]+:\n", self.TEXT[at_snapshot:at_verify]))
         # Default step condition (success()): a failed lane, annotation or bundle check never records an inventory,
         # and the download check never runs without one.
         for block in (snapshot, verify):
