@@ -3,22 +3,23 @@
  *
  * Sections:
  *   - Active rounds visualisation with status chips
- *   - Privacy budget gauges per data source
- *   - Contribution leaderboard (TMC-Shapley scores)
+ *   - Privacy accounting availability
+ *   - Tenant contribution evidence for the selected round
  *   - Network topology SVG (stub — force-directed deferred post-launch)
  *   - Security capability status (each capability separately; see ../../assurance.ts)
  *   - Node attestation claims (labels reported by nodes; never verified hardware evidence)
  */
 import React, { useState } from "react";
 import { useApi } from "../../hooks/useApi.js";
+import { useAuth } from "../../auth/AuthContext.js";
+import { RoundContributionEvidence } from "./RoundContributionEvidence.js";
 import { stubClient } from "../../api/stub-client.js";
 import { MetricCard } from "@gefi/ui/primitives/MetricCard.js";
-import { Gauge } from "@gefi/ui/primitives/Gauge.js";
 import { JurisdictionBadge } from "@gefi/ui/primitives/JurisdictionBadge.js";
 import { Button } from "@gefi/ui/Button.js";
 import { Spinner } from "@gefi/ui/Spinner.js";
 import { Badge } from "@gefi/ui/Badge.js";
-import { CAPABILITY_ROWS, DASHBOARD_ASSURANCE, STATUS_TEXT, REFERENCE_BUDGET_NOTICE, attestationClaim } from "../../assurance.js";
+import { CAPABILITY_ROWS, DASHBOARD_ASSURANCE, STATUS_TEXT, PRIVACY_ACCOUNTING_NOTICE, attestationClaim } from "../../assurance.js";
 
 const STATUS_COLOR: Record<string, string> = {
   init:       "var(--color-muted)",
@@ -84,18 +85,16 @@ function TopologyGraph(): React.ReactElement {
 
 export default function FederationStatus(): React.ReactElement {
   const rounds      = useApi(() => stubClient.getFederationRounds(10));
-  const datasets    = useApi(() => stubClient.getDatasets());
   const [selRound, setSelRound]  = useState<string | null>(null);
-  const contributors = useApi(() =>
-    selRound ? stubClient.getContributors(selRound) : Promise.resolve([])
-  , [selRound]);
+  const tenantId = useAuth().user?.tenantId;
+  const selectedRound = rounds.data?.find((round) => round.id === selRound);
 
   return (
     <div>
       <div className="page-header">
         <div className="page-header__eyebrow">Cross-cutting</div>
         <h1 className="page-header__title">Federation Status Dashboard</h1>
-        <p className="page-header__sub">Active rounds, privacy budgets, contribution leaderboard, and network topology.</p>
+        <p className="page-header__sub">Example rounds, contribution scores, and topology from the reference fixture.</p>
       </div>
 
       {/* KPIs */}
@@ -115,14 +114,15 @@ export default function FederationStatus(): React.ReactElement {
         <div>
           <div className="section__header"><h2 className="section__title">Active Rounds</h2></div>
           {rounds.isLoading && <Spinner />}
-          {rounds.data && (
+          {rounds.error && <p role="alert">Reference rounds are unavailable.</p>}
+          {rounds.data?.length === 0 && <p role="status">No rounds in this reference history.</p>}
+          {!!rounds.data?.length && (
             <div className="gf-card" style={{ padding:0 }}>
               <table className="gf-table">
                 <thead><tr><th>Round</th><th>Model</th><th>Status</th><th style={{ textAlign:"right" }}>Nodes</th><th>Actions</th></tr></thead>
                 <tbody>
                   {rounds.data.slice(0,7).map((r) => (
-                    <tr key={r.id} style={{ cursor:"pointer", background:selRound===r.id?"var(--color-brand-subtle)":"" }}
-                        onClick={() => setSelRound((s) => s===r.id ? null : r.id)}>
+                    <tr key={r.id} style={{ background:selRound===r.id?"var(--color-brand-subtle)":"" }}>
                       <td className="num">#{r.roundNumber}</td>
                       <td style={{ fontSize:"var(--font-size-sm)" }}>{r.modelId}</td>
                       <td>
@@ -132,8 +132,10 @@ export default function FederationStatus(): React.ReactElement {
                       </td>
                       <td className="num" style={{ textAlign:"right" }}>{r.participantCount}</td>
                       <td>
-                        <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); setSelRound(r.id); }}>
-                          Leaderboard
+                        <Button size="sm" variant="ghost" aria-pressed={selRound === r.id} disabled={!tenantId}
+                          aria-label={`View contribution evidence for round ${r.roundNumber}`}
+                          onClick={() => setSelRound((prior) => prior === r.id ? null : r.id)}>
+                          View evidence
                         </Button>
                       </td>
                     </tr>
@@ -143,37 +145,8 @@ export default function FederationStatus(): React.ReactElement {
             </div>
           )}
 
-          {/* Contribution leaderboard */}
-          {selRound && (
-            <div style={{ marginTop:"var(--space-5)" }}>
-              <div className="section__header">
-                <h2 className="section__title">Contribution Leaderboard — Round {selRound}</h2>
-              </div>
-              {contributors.isLoading && <Spinner />}
-              {contributors.data && contributors.data.length > 0 && (
-                <div className="gf-card" style={{ padding:0 }}>
-                  <table className="gf-table">
-                    <thead><tr><th>Rank</th><th>Node</th><th>Attestation</th><th style={{ textAlign:"right" }}>Samples</th><th style={{ textAlign:"right" }}>Shapley Score</th><th style={{ textAlign:"right" }}>Reward (ETH)</th></tr></thead>
-                    <tbody>
-                      {[...contributors.data].sort((a,b)=>b.score-a.score).map((c,i) => (
-                        <tr key={c.participantId}>
-                          <td style={{ fontWeight:600, color: i===0?"var(--color-profit)":i===1?"var(--color-warn)":"var(--color-muted)" }}>
-                            {i===0?"🥇":i===1?"🥈":i===2?"🥉":`#${i+1}`}
-                          </td>
-                          <td className="num">{c.participantId}</td>
-                          <td>
-                            <Badge variant="neutral">{attestationClaim(c.attestationKind)}</Badge>
-                          </td>
-                          <td className="num" style={{ textAlign:"right" }}>{c.sampleCount.toLocaleString()}</td>
-                          <td className="num" style={{ textAlign:"right", fontWeight:600 }}>{c.score.toFixed(4)}</td>
-                          <td className="num" style={{ textAlign:"right", color:"var(--color-profit)" }}>{c.reward?.toFixed(4) ?? "—"}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
+          {tenantId && selectedRound && (
+            <RoundContributionEvidence key={JSON.stringify([tenantId, selectedRound.id])} tenantId={tenantId} round={selectedRound} />
           )}
         </div>
 
@@ -219,21 +192,10 @@ export default function FederationStatus(): React.ReactElement {
             </div>
           </div>
 
-          {/* Privacy budgets */}
-          {datasets.data && (
-            <div className="gf-card">
-              <div className="gf-card__header"><h3 className="gf-card__title">Privacy Budgets</h3></div>
-              <p>{REFERENCE_BUDGET_NOTICE}</p>
-              <div style={{ display:"flex", gap:"var(--space-4)", justifyContent:"center", flexWrap:"wrap" }}>
-                {datasets.data.map((d) => (
-                  <div key={d.id} style={{ textAlign:"center" }}>
-                    <Gauge value={d.privacyBudgetUsed} max={d.privacyBudgetMax} size={72} />
-                    <div style={{ fontSize:"9px", color:"var(--color-muted)", marginTop:"var(--space-1)", maxWidth:80 }}>{d.name}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+          <div className="gf-card">
+            <div className="gf-card__header"><h3 className="gf-card__title">Privacy accounting</h3></div>
+            <p>{PRIVACY_ACCOUNTING_NOTICE}</p>
+          </div>
         </div>
       </div>
     </div>

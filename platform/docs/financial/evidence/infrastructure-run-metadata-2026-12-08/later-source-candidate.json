@@ -1,0 +1,380 @@
+{
+  "candidate": {
+    "manifestId": "a48706e30b92a3255831331e7ec63364b810732c7b64e51f167a1b8ffc90edfb",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic-infrastructure-metadata",
+        "projectId": "reference-project"
+      },
+      "modelDefinitionId": "model-infrastructure-investment-modeler",
+      "modelVersionId": "infrastructure-indexed-tariffs-1_0_0",
+      "sourceRevision": "312d61193cadd4eaa1e886c88b0380534d5f0d44",
+      "sourceDigest": "2c4907415a43974e407c94edd3484cbc6a4f8c57765189708d17198e9402b83f",
+      "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "engine": {
+        "id": "gefi_quant-infrastructure_indexed_tariffs",
+        "sha256": "ecfecefd948e44ba60864630832b1e3976351ec55ea3bbcf3fb19c70d2f9d411",
+        "mediaType": "text/x-python",
+        "bytes": 4561
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "infrastructure-indexed-tariffs-1_0_0",
+      "parameters": {
+        "scope": "public_synthetic_metadata_fixture",
+        "input": {
+          "concession": {
+            "project": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "openingCashMinor": "0",
+              "reserveCashMinor": "10",
+              "periodDays": 365,
+              "facilities": [
+                {
+                  "id": "loan",
+                  "kind": "term",
+                  "priority": 0,
+                  "commitmentMinor": "80",
+                  "openingPrincipalMinor": "0",
+                  "openingUnpaidInterestMinor": "0",
+                  "openingUnpaidFeesMinor": "0",
+                  "drawPolicy": "up_to_commitment",
+                  "prepayAllowed": false,
+                  "maturityDate": "2028-12-31",
+                  "referenceFloorPpm": 0,
+                  "spreadPpm": 0,
+                  "undrawnFeePpm": 0,
+                  "dayCount": "ACT/360",
+                  "ratePath": [
+                    {
+                      "effectiveDate": "2020-01-01",
+                      "referenceRatePpm": 0
+                    }
+                  ],
+                  "prepaymentFeePolicy": "none",
+                  "interestCapitalization": "none",
+                  "arrearsPolicy": "stop_on_missed_mandatory"
+                }
+              ],
+              "periods": [
+                {
+                  "startDate": "2026-01-01",
+                  "endExclusive": "2027-01-01",
+                  "phase": "construction",
+                  "revenueMinor": "0",
+                  "cashOperatingCostMinor": "0",
+                  "taxPaidMinor": "0",
+                  "workingCapitalIncreaseMinor": "0",
+                  "maintenanceCapexMinor": "0",
+                  "constructionCapexMinor": "100",
+                  "equityContributionMinor": "30",
+                  "permittedDistributionMinorMax": "100",
+                  "debtActions": [
+                    {
+                      "facilityId": "loan",
+                      "drawMinor": "80",
+                      "scheduledPrincipalMinor": "0",
+                      "fixedFeeMinor": "0"
+                    }
+                  ]
+                },
+                {
+                  "startDate": "2027-01-01",
+                  "endExclusive": "2028-01-01",
+                  "phase": "operation",
+                  "revenueMinor": "0",
+                  "cashOperatingCostMinor": "0",
+                  "taxPaidMinor": "0",
+                  "workingCapitalIncreaseMinor": "0",
+                  "maintenanceCapexMinor": "0",
+                  "constructionCapexMinor": "0",
+                  "equityContributionMinor": "0",
+                  "permittedDistributionMinorMax": "100",
+                  "debtActions": [
+                    {
+                      "facilityId": "loan",
+                      "drawMinor": "0",
+                      "scheduledPrincipalMinor": "40",
+                      "fixedFeeMinor": "0"
+                    }
+                  ]
+                },
+                {
+                  "startDate": "2028-01-01",
+                  "endExclusive": "2028-12-31",
+                  "phase": "operation",
+                  "revenueMinor": "0",
+                  "cashOperatingCostMinor": "0",
+                  "taxPaidMinor": "0",
+                  "workingCapitalIncreaseMinor": "0",
+                  "maintenanceCapexMinor": "0",
+                  "constructionCapexMinor": "0",
+                  "equityContributionMinor": "0",
+                  "permittedDistributionMinorMax": "100",
+                  "debtActions": [
+                    {
+                      "facilityId": "loan",
+                      "drawMinor": "0",
+                      "scheduledPrincipalMinor": "40",
+                      "fixedFeeMinor": "0"
+                    }
+                  ]
+                }
+              ],
+              "cfadsDefinition": "revenue_minus_cash_opex_tax_wc_maintenance_capex",
+              "dscrDefinition": "cfads_over_due_interest_and_mandatory_principal_excludes_fees_sweep",
+              "llcrDefinition": "portfolio_operation_cfads_to_latest_current_loan_maturity_over_drawn_principal",
+              "reservePolicy": "available_for_mandatory_service_refill_before_distributions",
+              "dscrMinimumPpm": 1200000,
+              "llcrMinimumPpm": 1200000,
+              "loanDiscountRatePpmPerPeriod": 0
+            },
+            "completionDate": "2027-01-01",
+            "concessionEndExclusive": "2029-12-31",
+            "terminationDate": null,
+            "terminationCompensationMinor": "0",
+            "handbackCostMinor": "10",
+            "pricingBasis": "nominal_supplied_tariff_path_no_inferred_escalation",
+            "quantityUnit": "vehicle_trip",
+            "operatingDrivers": [
+              {
+                "fullPeriodUnits": "30",
+                "utilizationPpm": 1000000
+              },
+              {
+                "fullPeriodUnits": "30",
+                "utilizationPpm": 1000000
+              },
+              {
+                "fullPeriodUnits": "30",
+                "utilizationPpm": 1000000
+              }
+            ],
+            "discountRatePpmPerPeriod": 0
+          },
+          "tariffPeriodStarts": [
+            "2026-01-01",
+            "2027-01-01",
+            "2028-01-01"
+          ],
+          "dataClass": "synthetic",
+          "requestedAssurance": "none",
+          "tariffs": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "periodCount": 3,
+            "baseTariffMinorPerUnit": "2",
+            "baseCapMinorPerUnit": "3",
+            "capEscalation": "fixed_nominal",
+            "escalation": {
+              "type": "indexed",
+              "lagPeriods": 1,
+              "passThroughPpm": 1000000,
+              "periodFloorPpm": 0,
+              "periodCapPpm": 500000,
+              "indexId": "synthetic-index"
+            },
+            "index": [
+              {
+                "offset": -1,
+                "value": "100",
+                "sourceId": "synthetic-older",
+                "availableDate": "2025-12-31"
+              },
+              {
+                "offset": 0,
+                "value": "161",
+                "sourceId": "synthetic-base-revision-2",
+                "availableDate": "2027-02-01"
+              },
+              {
+                "offset": 1,
+                "value": "240",
+                "sourceId": "synthetic-later",
+                "availableDate": "2027-12-31"
+              }
+            ],
+            "deflator": null,
+            "discretionary": []
+          }
+        }
+      },
+      "policies": [
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 134217728,
+        "wallSeconds": 10,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "readback": {
+    "scope": "metadata_only_not_financial_or_source_approval",
+    "binding": {
+      "resultId": "metadata-result",
+      "runId": "metadata-run",
+      "attemptId": "metadata-attempt",
+      "receiptId": "metadata-receipt",
+      "manifestId": "a4f790293c211f2ccb14161f7fda073b28f2f2fdc2b6855b2d6a3f647ba1368d",
+      "configurationDigest": "b5b6bd1ae1a694beef3e79c9157d8db6c480189d2c2c60f42214bc591e7ff3bf",
+      "inputSha256": "26058711b9c8e19bee33d4c98afe2d86dc64aab60f0f8ffa2a2a656e053bdb89",
+      "artifactSha256": "cbf0c46c05cd2eb2441b9f2cb1cbc2c8d91afd4f404984a23149c2b0c261ffcc",
+      "producerVersion": "infrastructure-indexed-tariffs-1.0.0",
+      "modelVersionId": "infrastructure-indexed-tariffs-1_0_0",
+      "sourceRevision": "312d61193cadd4eaa1e886c88b0380534d5f0d44",
+      "sourceDigest": "2c4907415a43974e407c94edd3484cbc6a4f8c57765189708d17198e9402b83f",
+      "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "engineDigest": "ecfecefd948e44ba60864630832b1e3976351ec55ea3bbcf3fb19c70d2f9d411",
+      "datasets": [],
+      "policies": [
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ]
+    },
+    "retained": {
+      "dataClass": "synthetic",
+      "concession": {
+        "status": "supplied_configuration_only",
+        "completionDate": "2027-01-01",
+        "concessionEndExclusive": "2028-12-31",
+        "terminationDate": null,
+        "sourcePath": "/parameters/input/concession",
+        "approvedDocumentRevision": null,
+        "approval": "unavailable_no_accepted_source_mapping"
+      },
+      "publications": [
+        {
+          "offset": -1,
+          "value": "100",
+          "sourceId": "synthetic-older",
+          "availableDate": "2025-12-31",
+          "sourcePath": "/parameters/input/tariffs/index/0",
+          "identityStatus": "caller_label_and_supplied_date_only",
+          "acceptedSnapshotRevision": null
+        },
+        {
+          "offset": 0,
+          "value": "160",
+          "sourceId": "synthetic-base",
+          "availableDate": "2026-12-31",
+          "sourcePath": "/parameters/input/tariffs/index/1",
+          "identityStatus": "caller_label_and_supplied_date_only",
+          "acceptedSnapshotRevision": null
+        },
+        {
+          "offset": 1,
+          "value": "240",
+          "sourceId": "synthetic-later",
+          "availableDate": "2027-12-31",
+          "sourcePath": "/parameters/input/tariffs/index/2",
+          "identityStatus": "caller_label_and_supplied_date_only",
+          "acceptedSnapshotRevision": null
+        }
+      ],
+      "publicationPolicy": {
+        "type": "indexed",
+        "indexId": "synthetic-index",
+        "lagPeriods": 1,
+        "sourcePath": "/parameters/input/tariffs/escalation",
+        "approvedPolicyRevision": null,
+        "meaning": "supplied_index_and_lag_configuration_not_source_approval"
+      },
+      "assetLife": {
+        "status": "unavailable_not_in_accepted_version",
+        "years": null,
+        "revision": null,
+        "reason": "Concession end and modeled horizon do not establish engineering asset life."
+      },
+      "modeledHorizon": {
+        "startDate": "2026-01-01",
+        "endExclusive": "2028-12-31",
+        "meaning": "supplied_analysis_grid_not_asset_life"
+      },
+      "sourceApproval": {
+        "status": "unavailable_model_specific_mapping_required",
+        "reason": "Generic dataset bindings do not identify an approved concession document, publication vintage or asset-life revision."
+      }
+    },
+    "comparison": {
+      "manifestId": "a48706e30b92a3255831331e7ec63364b810732c7b64e51f167a1b8ffc90edfb",
+      "configurationDigest": "e5c48d10f96ce0e31926a24306d3bce1929b1b48e3cda9f90ecf9a955ae3d76e",
+      "sourceRevision": "312d61193cadd4eaa1e886c88b0380534d5f0d44",
+      "sourceDigest": "2c4907415a43974e407c94edd3484cbc6a4f8c57765189708d17198e9402b83f",
+      "projection": {
+        "dataClass": "synthetic",
+        "concession": {
+          "status": "supplied_configuration_only",
+          "completionDate": "2027-01-01",
+          "concessionEndExclusive": "2029-12-31",
+          "terminationDate": null,
+          "sourcePath": "/parameters/input/concession",
+          "approvedDocumentRevision": null,
+          "approval": "unavailable_no_accepted_source_mapping"
+        },
+        "publications": [
+          {
+            "offset": -1,
+            "value": "100",
+            "sourceId": "synthetic-older",
+            "availableDate": "2025-12-31",
+            "sourcePath": "/parameters/input/tariffs/index/0",
+            "identityStatus": "caller_label_and_supplied_date_only",
+            "acceptedSnapshotRevision": null
+          },
+          {
+            "offset": 0,
+            "value": "161",
+            "sourceId": "synthetic-base-revision-2",
+            "availableDate": "2027-02-01",
+            "sourcePath": "/parameters/input/tariffs/index/1",
+            "identityStatus": "caller_label_and_supplied_date_only",
+            "acceptedSnapshotRevision": null
+          },
+          {
+            "offset": 1,
+            "value": "240",
+            "sourceId": "synthetic-later",
+            "availableDate": "2027-12-31",
+            "sourcePath": "/parameters/input/tariffs/index/2",
+            "identityStatus": "caller_label_and_supplied_date_only",
+            "acceptedSnapshotRevision": null
+          }
+        ],
+        "publicationPolicy": {
+          "type": "indexed",
+          "indexId": "synthetic-index",
+          "lagPeriods": 1,
+          "sourcePath": "/parameters/input/tariffs/escalation",
+          "approvedPolicyRevision": null,
+          "meaning": "supplied_index_and_lag_configuration_not_source_approval"
+        },
+        "assetLife": {
+          "status": "unavailable_not_in_accepted_version",
+          "years": null,
+          "revision": null,
+          "reason": "Concession end and modeled horizon do not establish engineering asset life."
+        },
+        "modeledHorizon": {
+          "startDate": "2026-01-01",
+          "endExclusive": "2028-12-31",
+          "meaning": "supplied_analysis_grid_not_asset_life"
+        },
+        "sourceApproval": {
+          "status": "unavailable_model_specific_mapping_required",
+          "reason": "Generic dataset bindings do not identify an approved concession document, publication vintage or asset-life revision."
+        }
+      },
+      "status": "different_binding_prior_result_not_current",
+      "execution": "not_established_by_candidate_manifest",
+      "sourceApproval": "unavailable_owner_review_required"
+    },
+    "authorizedExecution": "not_established_by_metadata_reader",
+    "financialAssessment": "not_performed_use_809_readback"
+  }
+}

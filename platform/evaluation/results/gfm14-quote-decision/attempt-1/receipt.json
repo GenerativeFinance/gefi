@@ -1,0 +1,302 @@
+{
+  "sourceCommit": "b95e13346ea72ddfff326a00c03911298be273d8",
+  "protocolCommit": "c23b2546bed5b1298d4cafc04a97b5efac95fc8e",
+  "sourceTreeCleanAtStart": true,
+  "sourceFilesSha256": {
+    "platform/evaluation/payment_quote_decision_study.py": "a38cd72024003751f344dfee6f803caac07a19f85488634af8819330a5e4c484",
+    "platform/evaluation/record_payment_quote_decision.py": "172e4207c18e73c42f9f14c3918dc2771d36940eb175b7cfd7d1c4cf544be020",
+    "platform/evaluation/tests/test_payment_quote_decision_study.py": "41f62c3fa1428cb374a0c2184f19aa0113930912706ba00bfe9552dd47b34e8b",
+    "platform/evaluation/protocols/gfm14-quote-decision-v1.json": "bb1b24b1bb09ca46b64a8fa85e085f7aef36036042838fbafca32ae5b08b7d75",
+    "platform/evaluation/fixtures/gfm14-quote-decision-v1.json": "4192291d347bac6cac76a4e10a9af635648a33b6e58c10b349211a2c01793af5",
+    "platform/evaluation/gfm14_payment_routing_experiment.py": "7d8c0785da957f8419aaf8f7d4983b524b70907ecccca008fedf708d680cfea0",
+    "platform/evaluation/synthetic_payment_corridor_dgp.py": "806a1895bf2df1570ed151eb3e9fbf95c96e51d97cc6627d2648b62031f77583",
+    "platform/evaluation/cashflow_generator_experiment.py": "2c3dae2fa3261e1f832f585c4d581235b4e7410c559f9b028c2aed52ef2aa1ae",
+    "platform/services/quant-engine/gefi_quant/payment_quote_decision.py": "2f1339dbc888334e0f07cc2a4b6d155366652559c8b9fff1b0693461f152bd39",
+    "platform/services/quant-engine/gefi_quant/payment_router.py": "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19",
+    "platform/services/quant-engine/gefi_quant/payment_calendar.py": "f1dc3f96b6d142441a288de5355e22d463af1fa67691c0466f21ed432c47a8ac",
+    "platform/services/quant-engine/gefi_quant/payment_route_eval.py": "18e64b94cedd9a62ecde5b609aa93f55b5cc3b34e70ed9d561a62c22a94e7719",
+    "platform/services/quant-engine/gefi_quant/latency_probe.py": "adaf829766c7fd5a6677c4c6fd9052f4f07ea677fc824c93a15e54848f23b7e4",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/tests/test_payment_quote_decision.py": "6289c5d1ad0188e05720a98dba542a4580655f8c022c292046d73a83ce23c6cd",
+    "platform/services/quant-engine/tests/test_payment_router.py": "a838af887e9774a6afb8a712fb44ab9a9d1524dc3ee48b1563c040c159aa8adb",
+    "platform/services/quant-engine/tests/test_payment_calendar.py": "5c196ea34704ef77840a58449e12b6835ee19b1f6a5bc568b3eb8c08df3af657",
+    "platform/services/quant-engine/tests/test_payment_route_eval.py": "5c5d6187847b432e2e95a92abbd19da5faf94a4f2ec792b8437e65b15d109abd",
+    "platform/evaluation/tests/test_gfm14_payment_routing_experiment.py": "812aecb9f43da012c8449702f3a0e319073b5d0f6b826cfc2665dc597d7f7765",
+    "platform/ci/run.py": "b7d633df2c02ea299106c457d1ed8142ce3fa54aab3549fa750e5a9f1b494636",
+    "platform/ci/requirements.lock": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb"
+  },
+  "startedAt": "2026-12-08T01:45:54.078841+00:00",
+  "finishedAt": "2026-12-08T01:45:56.013635+00:00",
+  "runtime": {
+    "python": "3.12.14 (main, Sep 29 2026, 14:50:19) [Clang 22.1.3 ]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wallSecondsObserved": 1.9420428750454448,
+    "peakProcessRssBytes": null,
+    "cost": null,
+    "resourceEnforcement": "not_measured"
+  },
+  "resultCanonicalSha256": "4511941757e2c57a53930d6f2d3b55332117a01c1b94c9776006bf84d9ec7b56",
+  "contract": {
+    "criteria": [
+      {
+        "id": "decision-mismatch",
+        "metricId": "decision-mismatch-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Result differs from independent fixed decision/amount/rejection expectations."
+      },
+      {
+        "id": "arithmetic-mismatch",
+        "metricId": "arithmetic-mismatch-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Per-leg principal, fee, forward/inverse conversion, rounding, or reference-cost reconciliation differs."
+      },
+      {
+        "id": "infeasible-success",
+        "metricId": "infeasible-success-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Expired, unavailable, outaged, illiquid or otherwise rejected route exposed as feasible/recommended."
+      },
+      {
+        "id": "readback-escape",
+        "metricId": "readback-escape-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Substituted input/quote/route/amount/status accepted."
+      },
+      {
+        "id": "retained-study-change",
+        "metricId": "retained-study-change-count",
+        "unit": "count",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Original #663 report bytes or contract changed."
+      }
+    ],
+    "metrics": [
+      {
+        "id": "decision-mismatch-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "arithmetic-mismatch-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "infeasible-success-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "readback-escape-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 18,
+        "interval": null
+      },
+      {
+        "id": "retained-study-change-count",
+        "unit": "count",
+        "value": 0,
+        "denominator": 2,
+        "interval": null
+      }
+    ],
+    "criterionOutcomes": {
+      "decision-mismatch": "passed",
+      "arithmetic-mismatch": "passed",
+      "infeasible-success": "passed",
+      "readback-escape": "passed",
+      "retained-study-change": "passed"
+    },
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Synthetic paper-only recommendation; no payment authorization/transmission or credentials.",
+      "Fee tiers are independently selected caller quote terms; provider tier-table/amount validity needs owner-versioned contract.",
+      "Quote authenticity, liquidity and outages remain caller-declared. No independent quote-age policy beyond quoted/expiry times.",
+      "Settlement is declared constant; no new calibration or realised savings claim.",
+      "A viable route found in truncated search is not globally optimal; no survivor in truncated search is undetermined.",
+      "Shared authorized model/config/snapshot/run/artifact and product integration remain external gates."
+    ]
+  },
+  "suites": [
+    {
+      "pattern": "test_payment_quote_decision_study.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'evaluation/tests','test_payment_quote_decision_study.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('PAY_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_all_substitutions_including_promoted_rejections_are_refused (test_payment_quote_decision_study.PaymentDecisionStudyTests.test_all_substitutions_including_promoted_rejections_are_refused) ... ok\ntest_baseline_savings_remain_destination_denominated_and_conditional (test_payment_quote_decision_study.PaymentDecisionStudyTests.test_baseline_savings_remain_destination_denominated_and_conditional) ... ok\ntest_changed_retained_attempt_is_detected_without_touching_originals (test_payment_quote_decision_study.PaymentDecisionStudyTests.test_changed_retained_attempt_is_detected_without_touching_originals) ... ok\ntest_existing_evidence_contract_has_declared_zero_error_criteria (test_payment_quote_decision_study.PaymentDecisionStudyTests.test_existing_evidence_contract_has_declared_zero_error_criteria) ... ok\ntest_frozen_population_matches_all_independent_expected_decisions (test_payment_quote_decision_study.PaymentDecisionStudyTests.test_frozen_population_matches_all_independent_expected_decisions) ... ok\ntest_independent_caller_tier_binding_does_not_hide_missing_auto_selector (test_payment_quote_decision_study.PaymentDecisionStudyTests.test_independent_caller_tier_binding_does_not_hide_missing_auto_selector) ... ok\ntest_independent_decimal_audit_detects_changed_fee_and_conversion (test_payment_quote_decision_study.PaymentDecisionStudyTests.test_independent_decimal_audit_detects_changed_fee_and_conversion) ... ok\ntest_replay_cli_is_append_only (test_payment_quote_decision_study.PaymentDecisionStudyTests.test_replay_cli_is_append_only) ... ok\ntest_retained_readback_never_creates_world_or_runs_final_study (test_payment_quote_decision_study.PaymentDecisionStudyTests.test_retained_readback_never_creates_world_or_runs_final_study) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.354s\n\nOK\nPAY_COUNTS:{\"exitCode\": 0, \"collected\": 9, \"passed\": 9, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_payment_quote_decision.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_payment_quote_decision.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('PAY_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 13,
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_caller_selected_fee_tier_boundary_and_ceiling (test_payment_quote_decision.PaymentQuoteDecisionTests.test_caller_selected_fee_tier_boundary_and_ceiling) ... ok\ntest_excess_fees_and_unsupported_quote_contracts_fail_closed (test_payment_quote_decision.PaymentQuoteDecisionTests.test_excess_fees_and_unsupported_quote_contracts_fail_closed) ... ok\ntest_expiry_at_request_or_later_leg_cannot_be_successful (test_payment_quote_decision.PaymentQuoteDecisionTests.test_expiry_at_request_or_later_leg_cannot_be_successful) ... ok\ntest_forward_inverse_and_minor_digit_scaling (test_payment_quote_decision.PaymentQuoteDecisionTests.test_forward_inverse_and_minor_digit_scaling) ... ok\ntest_future_and_stale_quotes_are_excluded_at_declared_cutoff (test_payment_quote_decision.PaymentQuoteDecisionTests.test_future_and_stale_quotes_are_excluded_at_declared_cutoff) ... ok\ntest_inputs_immutable_and_accepted_ranking_independent_of_hop_order (test_payment_quote_decision.PaymentQuoteDecisionTests.test_inputs_immutable_and_accepted_ranking_independent_of_hop_order) ... ok\ntest_liquidity_checked_before_fees_at_every_leg (test_payment_quote_decision.PaymentQuoteDecisionTests.test_liquidity_checked_before_fees_at_every_leg) ... ok\ntest_nested_principal_fees_and_per_currency_ledger (test_payment_quote_decision.PaymentQuoteDecisionTests.test_nested_principal_fees_and_per_currency_ledger) ... ok\ntest_no_survivor_and_truncated_search_never_look_successful (test_payment_quote_decision.PaymentQuoteDecisionTests.test_no_survivor_and_truncated_search_never_look_successful) ... ok\ntest_partial_outage_composes_actual_surviving_route_body_and_rank (test_payment_quote_decision.PaymentQuoteDecisionTests.test_partial_outage_composes_actual_surviving_route_body_and_rank) ... ok\ntest_provider_window_and_both_outage_endpoints (test_payment_quote_decision.PaymentQuoteDecisionTests.test_provider_window_and_both_outage_endpoints) ... ok\ntest_readback_cannot_reuse_other_payment_quote_or_outage_context (test_payment_quote_decision.PaymentQuoteDecisionTests.test_readback_cannot_reuse_other_payment_quote_or_outage_context) ... ok\ntest_valid_old_quote_is_not_mislabeled_as_independently_fresh_or_executed (test_payment_quote_decision.PaymentQuoteDecisionTests.test_valid_old_quote_is_not_mislabeled_as_independently_fresh_or_executed) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.065s\n\nOK\nPAY_COUNTS:{\"exitCode\": 0, \"collected\": 13, \"passed\": 13, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_payment_router.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_payment_router.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('PAY_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_amount_conservation_across_amounts (test_payment_router.PaymentRouterTests.test_amount_conservation_across_amounts) ... ok\ntest_bounded_search (test_payment_router.PaymentRouterTests.test_bounded_search) ... ok\ntest_conversion_direction (test_payment_router.PaymentRouterTests.test_conversion_direction) ... ok\ntest_earliest_arrival_objective_and_deadline (test_payment_router.PaymentRouterTests.test_earliest_arrival_objective_and_deadline) ... ok\ntest_evaluation_against_cheapest_direct_baseline (test_payment_router.PaymentRouterTests.test_evaluation_against_cheapest_direct_baseline) ... ok\ntest_expired_quote_and_missed_cutoff_rejected (test_payment_router.PaymentRouterTests.test_expired_quote_and_missed_cutoff_rejected) ... ok\ntest_explicit_no_feasible_route_and_fees_exceed (test_payment_router.PaymentRouterTests.test_explicit_no_feasible_route_and_fees_exceed) ... ok\ntest_future_quote_withheld_and_liquidity_outage (test_payment_router.PaymentRouterTests.test_future_quote_withheld_and_liquidity_outage) ... ok\ntest_inputs_not_mutated_and_hop_order_independent (test_payment_router.PaymentRouterTests.test_inputs_not_mutated_and_hop_order_independent) ... ok\ntest_invalid_inputs_raise_specific_codes (test_payment_router.PaymentRouterTests.test_invalid_inputs_raise_specific_codes) ... ok\ntest_min_cost_ranking_hand_computed (test_payment_router.PaymentRouterTests.test_min_cost_ranking_hand_computed) ... ok\ntest_proof_required_blocked (test_payment_router.PaymentRouterTests.test_proof_required_blocked) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.044s\n\nOK\nPAY_COUNTS:{\"exitCode\": 0, \"collected\": 12, \"passed\": 12, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_payment_calendar.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_payment_calendar.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('PAY_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_after_cutoff_rollover_makes_quote_expiry_explicit (test_payment_calendar.PaymentCalendarTests.test_after_cutoff_rollover_makes_quote_expiry_explicit) ... ok\ntest_calendar_coverage_exceeded_not_assumed (test_payment_calendar.PaymentCalendarTests.test_calendar_coverage_exceeded_not_assumed) ... ok\ntest_credit_time_passed_and_receiving_holiday (test_payment_calendar.PaymentCalendarTests.test_credit_time_passed_and_receiving_holiday) ... ok\ntest_cutoff_boundary_to_the_second (test_payment_calendar.PaymentCalendarTests.test_cutoff_boundary_to_the_second) ... ok\ntest_evaluation_against_no_rollover_baseline (test_payment_calendar.PaymentCalendarTests.test_evaluation_against_no_rollover_baseline) ... ok\ntest_friday_saturday_weekend_sender (test_payment_calendar.PaymentCalendarTests.test_friday_saturday_weekend_sender) ... ok\ntest_inputs_not_mutated_and_order_independent (test_payment_calendar.PaymentCalendarTests.test_inputs_not_mutated_and_order_independent) ... ok\ntest_invalid_inputs_raise_specific_codes (test_payment_calendar.PaymentCalendarTests.test_invalid_inputs_raise_specific_codes) ... ok\ntest_proof_required_blocked (test_payment_calendar.PaymentCalendarTests.test_proof_required_blocked) ... ok\ntest_quote_statuses (test_payment_calendar.PaymentCalendarTests.test_quote_statuses) ... ok\ntest_same_day_value_date_hand_computed (test_payment_calendar.PaymentCalendarTests.test_same_day_value_date_hand_computed) ... ok\ntest_weekend_and_holiday_skipped (test_payment_calendar.PaymentCalendarTests.test_weekend_and_holiday_skipped) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.027s\n\nOK\nPAY_COUNTS:{\"exitCode\": 0, \"collected\": 12, \"passed\": 12, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_payment_route_eval.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_payment_route_eval.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('PAY_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_availability_errors (test_payment_route_eval.PaymentRouteEvalTests.test_availability_errors) ... ok\ntest_availability_under_partial_outage_by_corridor_hand_computed (test_payment_route_eval.PaymentRouteEvalTests.test_availability_under_partial_outage_by_corridor_hand_computed) ... ok\ntest_inputs_not_mutated_and_order_independent (test_payment_route_eval.PaymentRouteEvalTests.test_inputs_not_mutated_and_order_independent) ... ok\ntest_interval_declared_after_request_is_withheld_not_scored (test_payment_route_eval.PaymentRouteEvalTests.test_interval_declared_after_request_is_withheld_not_scored) ... ok\ntest_outage_window_boundaries_inclusive_arrival_exclusive_end (test_payment_route_eval.PaymentRouteEvalTests.test_outage_window_boundaries_inclusive_arrival_exclusive_end) ... ok\ntest_proof_required_blocked_for_every_entry_point (test_payment_route_eval.PaymentRouteEvalTests.test_proof_required_blocked_for_every_entry_point) ... ok\ntest_selection_latency_structure_via_shared_probe_without_timing_assertions (test_payment_route_eval.PaymentRouteEvalTests.test_selection_latency_structure_via_shared_probe_without_timing_assertions) ... ok\ntest_selection_latency_validates_before_timing (test_payment_route_eval.PaymentRouteEvalTests.test_selection_latency_validates_before_timing) ... ok\ntest_settlement_calibration_by_corridor_hand_computed (test_payment_route_eval.PaymentRouteEvalTests.test_settlement_calibration_by_corridor_hand_computed) ... ok\ntest_settlement_errors (test_payment_route_eval.PaymentRouteEvalTests.test_settlement_errors) ... ok\ntest_truncated_search_is_undetermined_never_available (test_payment_route_eval.PaymentRouteEvalTests.test_truncated_search_is_undetermined_never_available) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.070s\n\nOK\nPAY_COUNTS:{\"exitCode\": 0, \"collected\": 11, \"passed\": 11, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "pattern": "test_gfm14_payment_routing_experiment.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import sys,json; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'evaluation/tests','test_gfm14_payment_routing_experiment.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('PAY_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_deterministic_and_ordered (test_gfm14_payment_routing_experiment.Bootstrap.test_deterministic_and_ordered) ... ok\ntest_too_few_days (test_gfm14_payment_routing_experiment.Bootstrap.test_too_few_days) ... ok\ntest_isolation (test_gfm14_payment_routing_experiment.Protocol.test_isolation) ... ok\ntest_registered_shape (test_gfm14_payment_routing_experiment.Protocol.test_registered_shape) ... ok\ntest_stored_attempts_are_consistent (test_gfm14_payment_routing_experiment.Protocol.test_stored_attempts_are_consistent) ... ok\ntest_checks_detect_tampering (test_gfm14_payment_routing_experiment.World.test_checks_detect_tampering) ... ok\ntest_deterministic (test_gfm14_payment_routing_experiment.World.test_deterministic) ... ok\ntest_execution_reproduces_and_shares_hops (test_gfm14_payment_routing_experiment.World.test_execution_reproduces_and_shares_hops) ... ok\ntest_inputs_are_valid_and_point_in_time (test_gfm14_payment_routing_experiment.World.test_inputs_are_valid_and_point_in_time) ... ok\ntest_plants_do_not_leak (test_gfm14_payment_routing_experiment.World.test_plants_do_not_leak) ... ok\ntest_recommended_routes_pass_the_runner_checks (test_gfm14_payment_routing_experiment.World.test_recommended_routes_pass_the_runner_checks) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.696s\n\nOK\nPAY_COUNTS:{\"exitCode\": 0, \"collected\": 11, \"passed\": 11, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    }
+  ],
+  "status": "passed",
+  "scope": "Fixed synthetic quote-decision conformance; no funds, credentials, new final population, real savings or settlement validation."
+}

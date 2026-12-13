@@ -1,0 +1,49 @@
+{
+  "scope": "public_synthetic_asset_packaging",
+  "previousHead": "6cfa77ecf3cce437db1d85401f4674149f157241",
+  "failedHostedJob": "https://github.com/GenerativeFinance/gefi/actions/runs/48153920803/job/147788048233",
+  "cause": "Initial Next imports escaped Dockerfile.web copied directories.",
+  "correction": "Exact public JSON copies within apps/web; production producers, scores and original files unchanged.",
+  "checks": [
+    {
+      "artifact": "report",
+      "original": "evaluation/results/gfm73-paper-transfer-v1.json",
+      "bundled": "apps/web/src/lib/m8/execution-receipt-assets/report.json",
+      "expectedSha256": "8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8",
+      "observedSha256": "8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8",
+      "bytesIdentical": true
+    },
+    {
+      "artifact": "protocol",
+      "original": "evaluation/protocols/gfm73-paper-transfer-v1.json",
+      "bundled": "apps/web/src/lib/m8/execution-receipt-assets/protocol.json",
+      "expectedSha256": "11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b",
+      "observedSha256": "11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b",
+      "bytesIdentical": true
+    },
+    {
+      "artifact": "worked",
+      "original": "services/quant-engine/declarations/execution-completion-policy-1.0.0-example.json",
+      "bundled": "apps/web/src/lib/m8/execution-receipt-assets/worked.json",
+      "expectedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "observedSha256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+      "bytesIdentical": true
+    }
+  ],
+  "tests": {
+    "web": {
+      "collected": 407,
+      "passed": 407,
+      "failed": 0,
+      "skipped": 0
+    },
+    "focused": {
+      "collected": 17,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "readback": "99 checks; final output byte-identical to the previously retained readback.json",
+  "browser": "Original UI/mapping browser-tested at fff32fa75f6fac3fea4de16728844fec474e2a3b; asset transport follow-up only. No browser rerun of packaging revision claimed."
+}
