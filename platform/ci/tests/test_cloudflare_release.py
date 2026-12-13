@@ -2,6 +2,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -633,6 +634,8 @@ class WorkflowWiringTests(unittest.TestCase):
                 env = {"PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", "RUNNER_TEMP": str(temp), "GITHUB_REF": release.MAIN,
                        "GITHUB_SHA": MAIN_SHA, "GITHUB_RUN_ID": RUN_ID, "GITHUB_RUN_ATTEMPT": attempt, "CANDIDATE_ENV": "staging",
                        "GITHUB_EVENT_NAME": "workflow_dispatch", "GITHUB_OUTPUT": str(temp / "output"), "GITHUB_STEP_SUMMARY": str(temp / "summary")}
+                # setup-python's interpreter finds its shared library through this variable; nothing else is inherited.
+                env.update({key: os.environ[key] for key in ("LD_LIBRARY_PATH",) if key in os.environ})
                 (temp / "output").write_text("")
                 done = subprocess.run(["bash", "--noprofile", "--norc", "-e", "-c", script], cwd=CLOUDFLARE, env=env,
                                       capture_output=True, text=True, timeout=60)

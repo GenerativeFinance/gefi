@@ -19,6 +19,7 @@ that body, and never deploys anything. Standard library only: the deploy job run
 Exit 0: healthy. Exit 1: not healthy after every attempt. Exit 2: bad arguments.
 """
 import argparse
+import http.client
 import json
 import sys
 import time
@@ -62,8 +63,13 @@ def fetch(url, timeout):
         with _OPENER.open(request, timeout=timeout) as response:  # noqa: S310 - fixed https URL from the caller
             return response.status, response.read()
     except urllib.error.HTTPError as error:
-        return error.code, error.read()
-    except (urllib.error.URLError, TimeoutError, OSError) as error:
+        try:
+            return error.code, error.read()
+        except (http.client.HTTPException, OSError):
+            return error.code, b""  # the status arrived, its body was cut short
+    # http.client's own errors (a body cut short, a reply that is not HTTP) are not OSErrors: uncaught, one would end
+    # the step with a traceback on that attempt instead of being retried like any other failed attempt.
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as error:
         return None, str(getattr(error, "reason", error))[:200]
 
 

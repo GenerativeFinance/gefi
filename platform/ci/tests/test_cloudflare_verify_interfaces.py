@@ -15,6 +15,7 @@ import ast
 import contextlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import re
 import socket
@@ -160,6 +161,22 @@ class LocalServer:
         self.addCleanup(server.shutdown)
         return f"http://127.0.0.1:{server.server_address[1]}/health", handler
 
+    def raw(self, replies):
+        """A listener that answers each connection with the next raw bytes and closes it: replies http.server cannot send."""
+        listener = socket.create_server(("127.0.0.1", 0))
+        self.addCleanup(listener.close)
+
+        def answer():
+            with contextlib.suppress(OSError):  # the listener is closed under a test that stopped early
+                for reply in replies:
+                    connection, _ = listener.accept()
+                    with connection:
+                        connection.recv(65536)
+                        connection.sendall(reply)
+
+        threading.Thread(target=answer, daemon=True).start()
+        return f"http://127.0.0.1:{listener.getsockname()[1]}/health"
+
 
 class HealthCheckTests(LocalServer, unittest.TestCase):
     def run_check(self, script, attempts=4):
@@ -198,6 +215,18 @@ class HealthCheckTests(LocalServer, unittest.TestCase):
             port = probe.getsockname()[1]
         result = health.check(f"http://127.0.0.1:{port}/health", 3, 0, timeout=2)
         self.assertEqual((result["healthy"], result["reason"], result["attempts"]), (False, "unreachable", 3))
+
+    def test_a_reply_cut_short_or_not_http_is_retried_like_any_other_failed_attempt(self):
+        # http.client reports these outside OSError. Uncaught, the first one ended the step with a traceback: no retry,
+        # no summary, no body file, on exactly the kind of answer an edge that is still propagating can give.
+        healthy = b'HTTP/1.1 200 OK\r\nContent-Length: 11\r\n\r\n{"ok":true}'
+        for case, first, reason in (("200 body cut short", b'HTTP/1.1 200 OK\r\nContent-Length: 100\r\n\r\n{"ok":', "unreachable"),
+                                    ("not HTTP", b"garbage\r\n\r\n", "unreachable"),
+                                    ("503 body cut short", b'HTTP/1.1 503 Service Unavailable\r\nContent-Length: 100\r\n\r\n{"ok":', "http_status")):
+            with self.subTest(case):
+                result = health.check(self.raw([first, healthy]), 3, 0, timeout=5)
+                self.assertEqual((result["healthy"], [attempt["reason"] for attempt in result["history"]]), (True, [reason, "healthy"]))
+                self.assertEqual(result["last_body"], b'{"ok":true}')
 
     def test_redirect_to_a_healthy_url_is_not_this_deployments_health(self):
         target, healthy = self.serve([(200, '{"ok":true}')])
@@ -249,13 +278,18 @@ SMOKE_FIXTURES = {"valid": ([(200, '{"ok":true}')], True, 1),
                   "nested true under a false result": ([(200, '{"ok":false,"other":{"ok":true}}')], False, 6)}
 
 
+# setup-python exports LD_LIBRARY_PATH so its interpreter finds its own shared library (a9078330 restored it for a child
+# started with a restricted environment). The replays below start `python3` with little else, so they keep that one.
+INTERPRETER = {key: os.environ[key] for key in ("LD_LIBRARY_PATH",) if key in os.environ}
+
+
 class SmokeStepTests(LocalServer, unittest.TestCase):
     """The deploy job's smoke step is the checker: same host per environment, same budget, and the step fails with it."""
 
     def run_step(self, script, env, prelude=""):
         workdir = ROOT / "infrastructure" / "cloudflare"  # the job's working directory; the step reaches the checker from it
         return subprocess.run(["bash", "--noprofile", "--norc", "-e", "-c", prelude + script], cwd=workdir, capture_output=True, text=True,
-                              timeout=120, env={"PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", **env})
+                              timeout=120, env={"PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", **INTERPRETER, **env})
 
     def test_step_is_one_call_to_the_checker_with_the_loops_hosts_and_budget(self):
         step = smoke_step()
