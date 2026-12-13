@@ -244,6 +244,12 @@ jobs:
       - id: lanes
         name: Decide each lane from the changed paths
         run: python3 ci/lane_gate.py changes --out ci-results/changes.json
+      - name: Test inventory difference (informational)
+        # Lists test files and declared tests this change removes, renames or stops collecting (HEAD^1..HEAD, as
+        # above) in the job summary. A count-only report stays green when a test is deleted. Nothing reads the
+        # result and continue-on-error keeps a fault of the tool out of the applicability job Required needs.
+        continue-on-error: true
+        run: python3 ci/suite_inventory.py diff HEAD^1 HEAD --summary
       - name: Upload the applicability report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
