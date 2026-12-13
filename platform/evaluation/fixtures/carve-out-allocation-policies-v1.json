@@ -1,0 +1,32 @@
+{
+  "schema": "gefi.public.carve-out-allocation-policies.v1",
+  "scope": "synthetic_development_conformance_not_approved_policy",
+  "sourceStudySha256": "3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea",
+  "modelVersion": "carve-out-1.0.0",
+  "policies": [
+    {"id": "revenue", "revision": "gf-m26-fixture-revenue-v1", "driverRule": "source_historical_entity_revenue"},
+    {"id": "usage", "revision": "gf-m26-fixture-usage-v1", "driverRule": "supplied_usage_parent1_spin3", "parentDriver": "1", "spinDriver": "3"}
+  ],
+  "pairs": [
+    {
+      "id": "frozen-ledger",
+      "sourceCase": "reference-ledger",
+      "population": "Original seven-case study's reference ledger; vary only historical pool basis/drivers.",
+      "expected": {"reportedContributionMinor": "200", "revenueAllocatedMinor": "40", "usageAllocatedMinor": "75", "allocatedContributionChangeMinor": "-35", "strandedMinor": "10", "strandedChangeMinor": "0", "standaloneOperatingCashMinor": "115", "unresolvedDependencyIds": ["erp"], "unmappedLedgerIds": []}
+    },
+    {
+      "id": "independent-ledger",
+      "sourceCase": "independent-authored-source",
+      "population": "Authored USD minor-unit source: revenues900/300, direct costs400/100, shared80; usage1:3. History contribution200. Revenue share20 versus usage60; contributions180/140. Forecast parent900-400-50-5+20=465; segment300-100-20-15-5-20=140. Stranded12 is an explicit subset of retained parent50, independent of historical allocation.",
+      "expected": {"reportedContributionMinor": "200", "revenueAllocatedMinor": "20", "usageAllocatedMinor": "60", "allocatedContributionChangeMinor": "-40", "strandedMinor": "12", "strandedChangeMinor": "0", "standaloneOperatingCashMinor": "140", "unresolvedDependencyIds": ["erp", "tsa"], "unmappedLedgerIds": []}
+    },
+    {
+      "id": "unmapped-ledger",
+      "sourceCase": "independent-authored-source-plus-unmapped",
+      "population": "Same independent source plus one unresolved5 minor-unit ledger line. Both policy outputs must remain blocked, financial comparison amounts unavailable; ERP/TSA dependencies remain open.",
+      "expected": {"reportedContributionMinor": null, "revenueAllocatedMinor": null, "usageAllocatedMinor": null, "allocatedContributionChangeMinor": null, "strandedMinor": null, "strandedChangeMinor": null, "standaloneOperatingCashMinor": null, "unresolvedDependencyIds": ["erp", "tsa"], "unmappedLedgerIds": ["unknown"]}
+    }
+  ],
+  "measurement": "Exact typed/date/ID and signed minor-unit equality, zero tolerance, no fitted model, holdout or utility score. Policy-only differences must be confined to pool basis/parentDriver/spinDriver; full source and forecasts stay identical. Original study/attempts unchanged.",
+  "acceptance": "Both supported bases execute unchanged producers on each source. Both fixture-policy revisions and exact source/configuration/artifact identities displayed. Historical allocation changes do not manufacture forecast stranded changes. Unmapped diagnostics cannot become zero financial comparisons; unknown/mismatched source/model/revision/period must be unavailable. No approved business-policy revision or tenant receipt is inferred."
+}

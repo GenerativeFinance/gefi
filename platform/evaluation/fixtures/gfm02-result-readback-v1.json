@@ -1,0 +1,250 @@
+{
+  "cases": [
+    {
+      "derivation": "V=.04w^2+.09(1-w)^2; Vprime=.26w-.18; w=9/13; V=9/325.",
+      "expected": {
+        "exposures": [
+          "900",
+          "400"
+        ],
+        "objective": "9/325",
+        "state": "optimal",
+        "variance": "9/325",
+        "weights": [
+          "9/13",
+          "4/13"
+        ]
+      },
+      "id": "analytic",
+      "input": {
+        "capitalMinor": "1300",
+        "limits": {
+          "currentWeights": null,
+          "groups": [],
+          "lower": [
+            "0",
+            "0"
+          ],
+          "maxTurnover": null,
+          "upper": [
+            "1",
+            "1"
+          ]
+        },
+        "market": {
+          "asOfDate": "2026-01-01",
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "covarianceAsOfDate": "2025-12-31",
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariancePeriod": {
+            "endExclusive": "2026-02-01",
+            "returnType": "simple",
+            "start": "2026-01-01"
+          },
+          "covarianceSourceId": "supplied-cov-v1",
+          "covarianceUnit": "decimal_return_squared",
+          "currency": "USD",
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "minorDigits": 2,
+          "period": {
+            "endExclusive": "2026-02-01",
+            "returnType": "simple",
+            "start": "2026-01-01"
+          },
+          "returnUnit": "decimal_return",
+          "ridge": "0"
+        },
+        "objective": "minimum_variance",
+        "requestedAssurance": "none",
+        "riskAversion": "2"
+      }
+    },
+    {
+      "derivation": "Sum of supplied upper bounds is 4/5, less than budget1. Do not normalize.",
+      "expected": {
+        "objective": null,
+        "state": "infeasible",
+        "weights": null
+      },
+      "id": "infeasible",
+      "input": {
+        "capitalMinor": "1300",
+        "limits": {
+          "currentWeights": null,
+          "groups": [],
+          "lower": [
+            "0",
+            "0"
+          ],
+          "maxTurnover": null,
+          "upper": [
+            "0.4",
+            "0.4"
+          ]
+        },
+        "market": {
+          "asOfDate": "2026-01-01",
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.04",
+              "0"
+            ],
+            [
+              "0",
+              "0.09"
+            ]
+          ],
+          "covarianceAsOfDate": "2025-12-31",
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariancePeriod": {
+            "endExclusive": "2026-02-01",
+            "returnType": "simple",
+            "start": "2026-01-01"
+          },
+          "covarianceSourceId": "supplied-cov-v1",
+          "covarianceUnit": "decimal_return_squared",
+          "currency": "USD",
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "minorDigits": 2,
+          "period": {
+            "endExclusive": "2026-02-01",
+            "returnType": "simple",
+            "start": "2026-01-01"
+          },
+          "returnUnit": "decimal_return",
+          "ridge": "0"
+        },
+        "objective": "minimum_variance",
+        "requestedAssurance": "none",
+        "riskAversion": "2"
+      }
+    },
+    {
+      "derivation": "With c=.04 and diagonal increments e=1e-12 and2e-12, V=c+e*w^2+2e*(1-w)^2. Stationarity gives w=2/3; V=c+2e/3. Positive determinant=c*3e+2e^2. No ridge.",
+      "expected": {
+        "determinant": "60000000001/500000000000000000000000",
+        "exposures": [
+          "2600/3",
+          "1300/3"
+        ],
+        "objective": "60000000001/1500000000000",
+        "state": "optimal",
+        "variance": "60000000001/1500000000000",
+        "weights": [
+          "2/3",
+          "1/3"
+        ]
+      },
+      "id": "near_singular",
+      "input": {
+        "capitalMinor": "1300",
+        "limits": {
+          "currentWeights": null,
+          "groups": [],
+          "lower": [
+            "0",
+            "0"
+          ],
+          "maxTurnover": null,
+          "upper": [
+            "1",
+            "1"
+          ]
+        },
+        "market": {
+          "asOfDate": "2026-01-01",
+          "assetCurrencies": [
+            "USD",
+            "USD"
+          ],
+          "assetIds": [
+            "a",
+            "b"
+          ],
+          "covariance": [
+            [
+              "0.040000000001",
+              "0.04"
+            ],
+            [
+              "0.04",
+              "0.040000000002"
+            ]
+          ],
+          "covarianceAsOfDate": "2025-12-31",
+          "covarianceAssetIds": [
+            "a",
+            "b"
+          ],
+          "covariancePeriod": {
+            "endExclusive": "2026-02-01",
+            "returnType": "simple",
+            "start": "2026-01-01"
+          },
+          "covarianceSourceId": "synthetic-near-singular-v1",
+          "covarianceUnit": "decimal_return_squared",
+          "currency": "USD",
+          "expectedReturns": [
+            "0.1",
+            "0.2"
+          ],
+          "expectedReturnsSourceId": "supplied-mu-v1",
+          "minorDigits": 2,
+          "period": {
+            "endExclusive": "2026-02-01",
+            "returnType": "simple",
+            "start": "2026-01-01"
+          },
+          "returnUnit": "decimal_return",
+          "ridge": "0"
+        },
+        "objective": "minimum_variance",
+        "requestedAssurance": "none",
+        "riskAversion": "2"
+      }
+    }
+  ],
+  "producer": "portfolio-optimiser-1.0.0",
+  "rationalAbsoluteTolerance": "0",
+  "scope": "public_synthetic_numerical_contract_validation_not_new_holdout",
+  "volatilityAbsoluteTolerance": "0.000000000000001"
+}

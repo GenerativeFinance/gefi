@@ -12,6 +12,7 @@ import type { AcceptanceOptions } from "./acceptance.js";
 import type { ApiSecurity } from "./authorization.js";
 import { createGenuineVerifier, registerVerifierAdmissionBroker, type NumericVerifierOptions } from "./genuine-verifier.js";
 import { createApp } from "./index.js";
+import { releaseExecutorFromEnvironment } from "./node-release-executor.js";
 import { createReadiness } from "./readiness.js";
 import { readRuntimeConfig, requireSupportedRuntime } from "./runtime-config.js";
 import { groundedOptionsFromEnvironment } from "./generative/runtime.js";
@@ -58,9 +59,16 @@ export function createRuntime(
   if (env.GEFI_GOVERNANCE_POLICIES !== undefined && repository.kind !== "postgres") {
     throw new Error("Configured governance requires authenticated PostgreSQL");
   }
-  const governanceAdapter = configuredGovernance && "currentPolicy" in configuredGovernance
+  let governanceAdapter = configuredGovernance && "currentPolicy" in configuredGovernance
     ? createDurableGovernanceAdapter(configuredGovernance)
     : configuredGovernance;
+  const releaseExecutor = releaseExecutorFromEnvironment(env);
+  if (releaseExecutor) {
+    if (repository.kind !== "postgres" || !governanceAdapter || governanceAdapter.deploy) {
+      throw new Error("A private release executor requires authenticated PostgreSQL, governance policy and a single deployment adapter");
+    }
+    governanceAdapter = { ...governanceAdapter, deploy: releaseExecutor };
+  }
   const grounded = groundedOptionsFromEnvironment(env, repository);
   const app = createApp(repository, tenantId, security, acceptance, governanceAdapter, billing, readiness.check, cash, bundles, grounded, valuations);
   if (jobs) {

@@ -13,7 +13,7 @@ export default function FundingPage() {
 <FundingProgramme/>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><h2>Funding & bounties</h2><p>Choose the instrument first. Sponsorship and bounties pay for work; they are not investments and promise no return.</p></div>
-<div className="acts"><button disabled title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />Post a bounty</button></div>
+<div className="acts"><button disabled aria-describedby="prototype-unavailable-note" title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />Post a bounty</button></div>
 </div>
 <div className="call sim"><Icon name="info" size={14} /><span className="sm"><b>No money moves here.</b> Payments, escrow, awards, refunds and payouts aren&apos;t implemented. Pledges and agreements are demo drafts with simulated receipts. No wallets or blockchain transactions.</span></div>
 
@@ -38,7 +38,7 @@ export default function FundingPage() {
 <div className="card" style={{background: "#0B0E1A", marginTop: "12px"}}><div className="row"><span className="sec">Submission S-1</span><span className="tag">PR #212 @ 5be0d14</span><span className="tag">MDL-0007 v1.4-draft</span><span className="tag">RUN-2296</span></div>
 <div className="ev"><Icon name="check" size={14} /><span className="sm">Reconciliation C-01 passes on RUN-2296 (simulated)</span></div>
 <div className="ev"><Icon name="x" size={14} /><span className="sm">Private test 3 of 4 passed — negative DSO accepted without validation</span></div>
-<div className="row" style={{marginTop: "10px"}}><button disabled title="Prototype only — this action is not connected" className="btn" type="button">Request changes</button><button disabled title="Prototype only — this action is not connected" className="btn p" type="button">Accept submission</button><span className="xs mu2">Reviewer: Tomás Weber</span></div></div>
+<div className="row" style={{marginTop: "10px"}}><button disabled aria-describedby="prototype-unavailable-note" title="Prototype only — this action is not connected" className="btn" type="button">Request changes</button><button disabled aria-describedby="prototype-unavailable-note" title="Prototype only — this action is not connected" className="btn p" type="button">Accept submission</button><span className="xs mu2">Reviewer: Tomás Weber</span></div></div>
 <p className="xs mu2" style={{marginTop: "8px"}}>Acceptance records a review outcome. The reward would then show “Payment integration unavailable” — never “Paid”.</p>
 </section>
 
@@ -66,7 +66,7 @@ export default function FundingPage() {
 <div className="st err"><span className="chip bad">Ineligible</span><h4>Requires organisation membership</h4></div>
 <div className="st"><span className="chip ol">Deadline passed</span><h4>BNT-0004 closed Nov 1</h4></div>
 <div className="st"><span className="chip">Claimed</span><h4>Exclusive claim by another contributor</h4><p>Watch for release on Dec 15.</p></div>
-<div className="st err"><span className="chip bad">Submission failed</span><h4>PR not reachable from GeFi</h4><span className="btn s"  aria-disabled="true" title="Prototype only — this interaction is not connected">Re-link repository</span></div>
+<div className="st err"><span className="chip bad">Submission failed</span><h4>PR not reachable from GeFi</h4><span className="btn s"  role="button" tabIndex={0} aria-disabled="true" aria-describedby="prototype-unavailable-note" title="Prototype only — this interaction is not connected">Re-link repository</span></div>
 <div className="st warn"><span className="chip wa">Disputed</span><h4>Contributor disputes rejection</h4><p>Second reviewer assigned.</p></div>
 <div className="st"><span className="chip ok">Accepted</span><h4>Review passed</h4><p>Reward: payment integration unavailable.</p></div>
 <div className="st"><span className="chip">Withdrawn</span><h4>Sponsor withdrew BNT-0005</h4><p>Reason recorded; no funds involved.</p></div>

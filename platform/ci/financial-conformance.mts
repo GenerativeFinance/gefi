@@ -1,6 +1,6 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { bytesDigest, digest, DOMAIN_VERSION, type Admission } from "../packages/schemas/src/domain/common.ts";
 import { EvidenceRepository } from "../packages/schemas/src/domain/evidence.ts";
@@ -65,6 +65,9 @@ const evidence = new EvidenceRepository(runs);
 type Suite = { collected: number; passed: number; failed: number; skipped: number };
 const suites: { typescript: Suite | null; python: Suite | null } = { typescript: null, python: null };
 let sourceRevision: string | undefined;
+// #967: the stage the run reached, so a failure says where it stopped. Set before each step that can throw.
+let stage = "checkout";
+let stageDetail: string | undefined;
 
 function command(program: string, args: string[], env = pythonEnv) {
   const result = spawnSync(program, args, { cwd: root, env, encoding: "utf8", timeout: 120_000, maxBuffer: 4 * 1024 * 1024 });
@@ -101,6 +104,7 @@ async function run() {
   mkdirSync(dirname(output), { recursive: true });
   mkdirSync(output);
   const before = sourceRevision = git("rev-parse", "HEAD");
+  stage = "fixtures";
   const catalogue = validateRegistry(JSON.parse(readFileSync(join(root, "packages/schemas/src/domain/catalogue.v1.json"), "utf8")));
   const byExperiment = new Map(catalogue.map((definition) => [definition.experimentId, definition]));
   const { sourceDigest } = await sourceIdentity();
@@ -165,15 +169,20 @@ async function run() {
 
   const reportEnv = Object.fromEntries(plans.flatMap(({ component, report }) => "reportVariable" in component ? [[component.reportVariable, report]] : []));
   const vitestReport = join(output, "vitest.json");
+  stage = "typescript-suite";
   try {
     command("pnpm", ["--filter", "@gefi/calc", "exec", "vitest", "run", "--reporter=json", `--outputFile=${vitestReport}`], { ...pythonEnv, ...reportEnv });
   } finally {
     if (existsSync(vitestReport)) {
       const ts = JSON.parse(readFileSync(vitestReport, "utf8"));
       suites.typescript = { collected: ts.numTotalTests, passed: ts.numPassedTests, failed: ts.numFailedTests, skipped: ts.numPendingTests + (ts.numTodoTests ?? 0) };
+      const failed = (ts.testResults ?? []).flatMap((file: { name: string; assertionResults?: { status: string; fullName: string; failureMessages?: string[] }[] }) =>
+        (file.assertionResults ?? []).filter(test => test.status === "failed").map(test => ({ file: file.name, test })))[0];
+      if (failed) stageDetail = `${relative(root, failed.file)}: ${failed.test.fullName}: ${String(failed.test.failureMessages?.[0] ?? "failed").split("\n")[0]}`;
     }
   }
   requirePassingSuite(suites.typescript);
+  stage = "python-suite";
   const pythonTestRunner = `import json,sys,unittest
 r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.discover(sys.argv[1]))
 failed=len(r.errors)+len(r.failures)+len(r.unexpectedSuccesses)
@@ -204,6 +213,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     components.push({ component: component.id, catalogueExperimentId: component.catalogueExperimentId, catalogueExperimentStatus: "not_run",
       units, manifest, receipt, evidence: evidence.export(context, `${id}-result`, () => true) });
   }
+  stage = "owner-studies";
   const ownerStudies = [];
   for (const { profile, study, queueId, parameters, manifest, attempt, criteriaDigest } of queuePlans) {
     const published = study.version === "owner-queue";
@@ -245,6 +255,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
       limitations: ["Recorded public synthetic owner observations. Full catalogue experiments remain not_run."] });
     ownerStudies.push({ profile, manifest, receipt, evidence: evidence.export(context, `${queueId}-result`, () => true) });
   }
+  stage = "owner-reference-studies";
   const referenceRunner = join(root, "evaluation/owner_references.py");
   const referenceRunnerBytes = readFileSync(referenceRunner);
   const modelReferenceStudies = await admitOwnerReferenceStudies({
@@ -256,6 +267,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
       return report;
     },
   });
+  stage = "gfm-experiments";
   const gfmRunner = join(root, "evaluation/gfm_experiments.py");
   const gfmRunnerBytes = readFileSync(gfmRunner);
   const gfmExperiments = await admitGfmExperiments({
@@ -272,6 +284,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     },
   });
   // #72/#91: retrieve each admitted report's exact bytes and execute it again, classified by the replay lifecycle.
+  stage = "gfm-replay";
   const gfmProtocols = join(root, "evaluation/gfm_protocols");
   const replayProtocols = loadProtocols(gfmProtocols);
   checkWallClockDeclaration(replayProtocols.map(({ protocol }) => protocol));
@@ -304,6 +317,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     },
   });
   // #81: every model-version declaration held to its pinned bytes and to the GF-M producer this run admitted.
+  stage = "model-declarations";
   const modelDeclarations = checkModelDeclarations({
     root, producerRoot: quantRoot, declarations: join(quantRoot, "declarations"),
     protocols: Object.fromEntries(replayProtocols.map(({ protocol }) => [protocol.experimentId, { modelDefinitionId: protocol.modelDefinitionId }])),
@@ -316,9 +330,11 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   });
   writeFileSync(join(output, "model-declarations.json"), JSON.stringify(modelDeclarations, null, 2) + "\n");
   // Registered research studies and their retained attempts, checked and shown beside the model they measure (#73/#81).
+  stage = "registered-studies";
   const registeredStudies = discoverRegisteredStudies({ protocols: join(root, "evaluation/protocols"), results: join(root, "evaluation/results") });
   writeFileSync(join(output, "registered-studies.json"), JSON.stringify(registeredStudies, null, 2) + "\n");
   if (git("status", "--porcelain") || git("rev-parse", "HEAD") !== before) throw new Error("checkout changed during financial conformance");
+  stage = "experiment-coverage";
   const statusProjection = projectNumericalReceiptStatus({
     catalogue, sourceRevision: before, context, runs, evidence,
     resultIds: [...plans.map(({ id }) => `${id}-result`), ...queuePlans.map(({ queueId }) => `${queueId}-result`), ...modelReferenceStudies.map(({ id }) => id)],
@@ -339,6 +355,7 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   });
   writeFileSync(join(output, "experiment-coverage.json"), JSON.stringify(coverage, null, 2) + "\n");
   // One self-verifying admission bundle per experiment: what a project imports before it can activate a version.
+  stage = "admission-bundles";
   mkdirSync(join(output, "gfm-admissions"));
   const gfmAdmissions = [];
   for (const { id, experimentId } of gfmExperiments) {
@@ -365,7 +382,17 @@ try {
   writeFileSync(join(output, "summary.json"), JSON.stringify(summary, null, 2) + "\n");
   console.log(JSON.stringify({ sourceRevision: summary.sourceRevision, suites: summary.suites, components: summary.components.length }));
 } catch (error) {
-  if (sourceRevision) writeFileSync(join(output, "summary.json"), JSON.stringify({ status: "failed", sourceRevision, suites }, null, 2) + "\n");
+  // #967: a failed summary says where and why; a failure before the revision is read leaves not-run.json instead,
+  // so absent evidence is never mistaken for a failed assertion (and no summary.json is invented).
+  const message = (stageDetail ?? (error instanceof Error ? error.message : String(error))).split("\n")[0].slice(0, 500);
+  mkdirSync(output, { recursive: true });
+  if (sourceRevision) {
+    writeFileSync(join(output, "summary.json"), JSON.stringify({ status: "failed", sourceRevision, suites, stage, message }, null, 2) + "\n");
+  } else {
+    let head: string | null = null;
+    try { head = git("rev-parse", "HEAD"); } catch { head = null; }
+    writeFileSync(join(output, "not-run.json"), JSON.stringify({ stage, message, sourceRevision: head }, null, 2) + "\n");
+  }
   console.error(error);
   process.exitCode = 1;
 }

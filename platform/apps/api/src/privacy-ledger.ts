@@ -41,7 +41,10 @@ export function privacyExposureLedger(repository:Repository,tenantId:string,opti
  async function account(h:CompleteProtectedHistory,exposures:GaussianExposure[]){if(!options.account)throw new PrivacyLedgerError('accountant_unavailable');const value=resultSchema.parse(await options.account(h.scope.id,exposures,h.scope.delta));if(value.protected_scope_id!==h.scope.id||value.delta!==h.scope.delta||value.exposure_count!==exposures.length||value.duplicate_deliveries!==0||value.orders.length!==value.rdp.length)throw new PrivacyLedgerError('accountant_result_binding_mismatch');return value;}
  return {
   readCompleteProtectedScope:(p:Principal,scopeId:string)=>tx(p,async s=>history(s,scopeId)),
-  async accountCurrent(p:Principal,scopeId:string){const h=await tx(p,async s=>history(s,scopeId));return {actual:await account(h,h.actual),includingReservations:await account(h,[...h.actual,...h.reservations]),productionRelease:'blocked_sampler_unavailable' as const};},
+  async accountCurrent(p:Principal,scopeId:string){const h=await tx(p,async s=>history(s,scopeId));return {actual:await account(h,h.actual),includingReservations:await account(h,[...h.actual,...h.reservations]),productionRelease:'blocked_sampler_unavailable' as const,
+   // #64: what the bound is over. One protected scope (its enrolled unit), cumulative over the scope's whole lifetime:
+   // nothing resets, expires or refunds a possible exposure. A reset window would be a separate, approved policy.
+   basis:{unit:'protected_scope' as const,period:'protected_scope_lifetime' as const}};},
   async reserve(p:Principal,input:{roundId:string;operationKey:string;artifactDigest:string}){
    if(!/^[A-Za-z0-9:_-]{1,128}$/.test(input.operationKey)||!/^[a-f0-9]{64}$/.test(input.artifactDigest))throw new PrivacyLedgerError('invalid_release_identity');
    const releaseId=randomUUID();

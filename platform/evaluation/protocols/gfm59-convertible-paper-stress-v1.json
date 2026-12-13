@@ -1,0 +1,43 @@
+{
+  "studyId": "GF-M59-CONVERTIBLE-PAPER-STRESS-V1",
+  "attemptId": "convertible-stress-001",
+  "dataClass": "public_synthetic_hand_constructed",
+  "split": "A fixed analytical conformance population with no fitting, statistical holdout or market quotes. Existing #389 and #730 artifacts remain historical observations.",
+  "informationCutoff": "One opening model mark and frozen shares per bond. Declared stock, credit and elapsed-time shocks arrive after opening. Financing uses opening model notional and frozen short shares for the whole interval. Barrier probes use distinct valuations on each side; there is no rehedging or interpolated sensitivity across a boundary.",
+  "producer": {
+    "version": "convertible-arb-1.0.0",
+    "declarationPr": 730,
+    "declarationHead": "2fef6a805ea18e43814181f0db9a089ee23f9196",
+    "declarationSha256": "0190d1cf61aed6946771fb290a41e6578ac7f3142c3c0e6f8a84f0f1e15cedd3",
+    "workedExampleSha256": "8186aef70840ffdad6f6ccee1f6ef8f7dd2c725871feff52f1325844379751bc",
+    "filesSha256": {
+      "convertible_arb.py": "e4fd5f48e64968136f5f3b30b8de927ed6f56846fb75d7c73f2fb2d04791be53",
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+    },
+    "legacyInputsSha256": "087dd73aaf4e12254ff53623700078eef05fefb85fb69d2105b9c9c63949e5f6",
+    "legacyObservedSha256": "597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba"
+  },
+  "baseline": {
+    "debt": "Use the pinned worked cash flows without conversion or call/put. Closed-form continuously discounted coupons and redemption at risk-free plus spread.",
+    "conversion": "Coupon-free, no call/put, zero dividends, ratio 2, spot 5000, the example's five-year term and 32/33 tree steps. Verify all terminal nodes convert; independent value is ratio times spot and delta is two shares per bond.",
+    "shockOracle": "Independent 60-digit Decimal, coupon-free two-component binomial rollback. Opening delta and gamma from local nodes; central delta from independently bumped values and gamma from independently bumped deltas. Compare all observed components and finite differences at absolute tolerance 1e-7, and require smooth tree delta and central delta within 0.10 shares per bond. No gamma estimate across a call kink or coupon jump.",
+    "boundaries": "At an immediately active hard call at 100, use a coupon-free ratio-2 note near 50 stock and hand payoff max(100, 2*S) where the root call binds. Preserve one-sided slopes and the null through-barrier hedge. In the debt-only coupon probe, compare marked price and price plus paid coupon immediately before, at and after year 1. Require a 4.99-5.01 downward mark jump across the coupon with cash-adjusted gap below 0.01."
+  },
+  "smoothBond": {"conversionRatio": "2", "maturityYears": "1", "spot": "50", "steps": 32, "finiteDifferenceBump": "0.05"},
+  "conversionLimit": {"spot": "5000", "steps": 32, "conversionRatio": "2"},
+  "funding": {"annualBondFinancingRate": "0.04", "annualStockBorrowRate": "0.02", "shortProceedsInterest": "0", "basis": "Simple year fractions on opening marked bond and opening short notional, no rehedge, no exit-cost assumption. Producer transaction costs are one declared opening charge."},
+  "shocks": [
+    {"id": "credit-shock", "stockMove": "0", "spreadShiftBps": "300", "elapsedYears": "0"},
+    {"id": "equity-jump", "stockMove": "0.35", "spreadShiftBps": "0", "elapsedYears": "0"},
+    {"id": "financed-joint-stress", "stockMove": "-0.25", "spreadShiftBps": "250", "elapsedYears": "0.25"}
+  ],
+  "hardCall": {"price": "100", "fromYears": "0", "spots": ["49.99", "50", "50.01"]},
+  "couponProbe": {"maturityYears": "2", "couponAmount": "5", "couponTimeYears": "1", "elapsedYears": ["0.999", "1", "1.001"]},
+  "unsupportedTerms": [{"key": "softCallTrigger", "value": "130"}, {"key": "conversionRatioReset", "value": "3"}],
+  "criteria": {"closedFormLimits": 2, "shockRows": 3, "hardCallSpots": 3, "couponTimes": 3, "unresolvedUnsupportedTerms": 2, "limitMismatches": 0, "finiteDifferenceMismatches": 0, "boundaryMismatches": 0, "paperPnlMismatches": 0},
+  "computeBounds": {"wallSeconds": 30, "maximumScenarioTreeSteps": 33, "network": "none"},
+  "unmeasured": ["empirical value, implied volatility and hedge effectiveness", "real financing, borrow availability, execution and default recovery", "soft-call trigger and reset values"]
+}

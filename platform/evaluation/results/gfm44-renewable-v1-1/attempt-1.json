@@ -1,0 +1,328 @@
+{
+  "experimentId": "GF-M44-V11",
+  "experimentVersion": "v1",
+  "issue": 156,
+  "attemptId": "GF-M44-V11-attempt-1",
+  "modelDefinitionId": "model-renewable-project-modeler",
+  "protocol": "evaluation/protocols/gfm44-renewable-v1-1-v1.json",
+  "protocolSha256": "dc36debf520761bc8f5c5c3cfbe9ac22251c49fcb0132bcd5c560052f5da5361",
+  "registrationCommit": "3784b3cc31f5c515811134fde43b9b3b5adc4718",
+  "registeredPath": "platform/evaluation/gfm_protocols/GF-M44-V11.json",
+  "revisionOf": {
+    "experimentId": "GF-M44",
+    "protocol": "evaluation/gfm_protocols/GF-M44.json",
+    "protocolSha256": "7b450d12e1fb0316d27b1d309410d7901125ca4c70f918ebff67089f18c9cce7",
+    "measures": "renewable-1.0.0",
+    "retention": "GF-M44 v1, its frozen study, observations and admitted report are unchanged and keep measuring renewable-1.0.0; this revision is a separate registered experiment and does not replace or re-score them."
+  },
+  "producer": {
+    "version": "renewable-1.1.0",
+    "entry": "gefi_quant.renewable.renewable_v1_1",
+    "declaration": "services/quant-engine/declarations/renewable-1.1.0.json",
+    "comparisonEntry": "gefi_quant.renewable.renewable"
+  },
+  "population": {
+    "study": "renewable-v1-1-2026-12-09",
+    "inputSha256": "47b40251f94df8c7e37a78049414cb602f71e49a9879524eec39b279cad0f761",
+    "referenceCases": 16,
+    "modelExecutions": 21
+  },
+  "status": "passed",
+  "criterionOutcomes": {
+    "reference-check-agreement": "passed",
+    "dimensional-conversion-violation-count": "passed",
+    "generation-recomputation-residual-max": "passed",
+    "envelope-exceedance-count": "passed",
+    "settlement-cash-bridge-residual-max": "passed",
+    "cash-waterfall-residual-max": "passed",
+    "reexecution-mismatch-count": "passed",
+    "policy-rule-mismatch-count": "passed",
+    "terminal-debt-completion-count": "passed",
+    "credit-without-operation-count": "passed"
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "value": 77.0,
+      "unit": "checks",
+      "denominator": 77,
+      "interval": null
+    },
+    {
+      "id": "dimensional-conversion-violation-count",
+      "value": 0.0,
+      "unit": "intervals",
+      "denominator": 29,
+      "interval": null
+    },
+    {
+      "id": "generation-recomputation-residual-max",
+      "value": 0.0,
+      "unit": "MWh",
+      "denominator": 29,
+      "interval": null
+    },
+    {
+      "id": "envelope-exceedance-count",
+      "value": 0.0,
+      "unit": "intervals",
+      "denominator": 29,
+      "interval": null
+    },
+    {
+      "id": "settlement-cash-bridge-residual-max",
+      "value": 0.0,
+      "unit": "USD minor units",
+      "denominator": 29,
+      "interval": null
+    },
+    {
+      "id": "cash-waterfall-residual-max",
+      "value": 0.0,
+      "unit": "USD minor units",
+      "denominator": 25,
+      "interval": null
+    },
+    {
+      "id": "minimum-operation-dscr",
+      "value": -1.1032545454545455,
+      "unit": "ratio",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "capacity-factor-dscr-sensitivity",
+      "value": 0.3565418181818182,
+      "unit": "ratio",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "funding-need-low-resource-low-price",
+      "value": 286120.0,
+      "unit": "USD minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "funding-need-max",
+      "value": 23135800.0,
+      "unit": "USD minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "negative-settlement-payment-total",
+      "value": 8526210.0,
+      "unit": "USD minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "policy-rule-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 21,
+      "interval": null
+    },
+    {
+      "id": "terminal-debt-completion-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 21,
+      "interval": null
+    },
+    {
+      "id": "credit-without-operation-count",
+      "value": 0.0,
+      "unit": "intervals",
+      "denominator": 29,
+      "interval": null
+    },
+    {
+      "id": "blocked-terminal-debt-count",
+      "value": 2.0,
+      "unit": "executions",
+      "denominator": 21,
+      "interval": null
+    },
+    {
+      "id": "credit-refusal-count",
+      "value": 1.0,
+      "unit": "executions",
+      "denominator": 21,
+      "interval": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 21,
+      "interval": null
+    }
+  ],
+  "contract": {
+    "criteria": [
+      {
+        "id": "reference-check-agreement",
+        "metricId": "reference-check-agreement",
+        "unit": "checks",
+        "operator": "eq",
+        "threshold": 77
+      },
+      {
+        "id": "dimensional-conversion-violation-count",
+        "metricId": "dimensional-conversion-violation-count",
+        "unit": "intervals",
+        "operator": "eq",
+        "threshold": 0
+      },
+      {
+        "id": "generation-recomputation-residual-max",
+        "metricId": "generation-recomputation-residual-max",
+        "unit": "MWh",
+        "operator": "eq",
+        "threshold": 0
+      },
+      {
+        "id": "envelope-exceedance-count",
+        "metricId": "envelope-exceedance-count",
+        "unit": "intervals",
+        "operator": "eq",
+        "threshold": 0
+      },
+      {
+        "id": "settlement-cash-bridge-residual-max",
+        "metricId": "settlement-cash-bridge-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0
+      },
+      {
+        "id": "cash-waterfall-residual-max",
+        "metricId": "cash-waterfall-residual-max",
+        "unit": "USD minor units",
+        "operator": "eq",
+        "threshold": 0
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "metricId": "reexecution-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0
+      },
+      {
+        "id": "policy-rule-mismatch-count",
+        "metricId": "policy-rule-mismatch-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0
+      },
+      {
+        "id": "terminal-debt-completion-count",
+        "metricId": "terminal-debt-completion-count",
+        "unit": "executions",
+        "operator": "eq",
+        "threshold": 0
+      },
+      {
+        "id": "credit-without-operation-count",
+        "metricId": "credit-without-operation-count",
+        "unit": "intervals",
+        "operator": "eq",
+        "threshold": 0
+      }
+    ],
+    "metrics": [
+      {
+        "id": "reference-check-agreement",
+        "value": 77.0,
+        "unit": "checks",
+        "denominator": 77,
+        "interval": null
+      },
+      {
+        "id": "dimensional-conversion-violation-count",
+        "value": 0.0,
+        "unit": "intervals",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "generation-recomputation-residual-max",
+        "value": 0.0,
+        "unit": "MWh",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "envelope-exceedance-count",
+        "value": 0.0,
+        "unit": "intervals",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "settlement-cash-bridge-residual-max",
+        "value": 0.0,
+        "unit": "USD minor units",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "cash-waterfall-residual-max",
+        "value": 0.0,
+        "unit": "USD minor units",
+        "denominator": 25,
+        "interval": null
+      },
+      {
+        "id": "policy-rule-mismatch-count",
+        "value": 0.0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "terminal-debt-completion-count",
+        "value": 0.0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      },
+      {
+        "id": "credit-without-operation-count",
+        "value": 0.0,
+        "unit": "intervals",
+        "denominator": 29,
+        "interval": null
+      },
+      {
+        "id": "reexecution-mismatch-count",
+        "value": 0.0,
+        "unit": "executions",
+        "denominator": 21,
+        "interval": null
+      }
+    ],
+    "criterionOutcomes": {
+      "reference-check-agreement": "passed",
+      "dimensional-conversion-violation-count": "passed",
+      "generation-recomputation-residual-max": "passed",
+      "envelope-exceedance-count": "passed",
+      "settlement-cash-bridge-residual-max": "passed",
+      "cash-waterfall-residual-max": "passed",
+      "reexecution-mismatch-count": "passed",
+      "policy-rule-mismatch-count": "passed",
+      "terminal-debt-completion-count": "passed",
+      "credit-without-operation-count": "passed"
+    },
+    "states": {
+      "computation": "passed"
+    }
+  },
+  "admission": "not_admitted",
+  "proof": "not_run",
+  "notClaimed": "Exact arithmetic and the two declared 1.1.0 rules on synthetic cases. No resource calibration, P50/P90, tax, lender or tenant result; not an activation or allowlisting of renewable-1_1_0."
+}

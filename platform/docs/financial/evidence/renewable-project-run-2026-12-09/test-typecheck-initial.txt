@@ -1,0 +1,138 @@
+../../apps/api/src/acceptance.ts(4,15): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/acceptance.ts(5,27): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './contributions.js'?
+../../apps/api/src/acceptance.ts(6,66): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './authorization.js'?
+../../apps/api/src/acceptance.ts(7,40): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './zk-verify-client.js'?
+../../apps/api/src/acceptance.ts(8,40): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './privacy-budget.js'?
+../../apps/api/src/acceptance.ts(9,61): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './project-admission.js'?
+../../apps/api/src/acceptance.ts(74,105): error TS7006: Parameter 'state' implicitly has an 'any' type.
+../../apps/api/src/admission-bundle-adoption.ts(1,15): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/admission-bundle-adoption.ts(147,114): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../apps/api/src/billing-reconcile.ts(3,15): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/billing.ts(4,15): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/cash-routes.ts(4,15): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/cash-runs.ts(2,55): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/cash-runs.ts(3,10): error TS2305: Module '"@gefi/schemas"' has no exported member 'CONTRACT_VERSION'.
+../../apps/api/src/cash-runs.ts(54,37): error TS7006: Parameter 'state' implicitly has an 'any' type.
+../../apps/api/src/cash-runs.ts(225,32): error TS2322: Type '(state: MemoryStore, actor: Principal, access: Admission, row: CashRunRow) => Promise<{ runId: string; input: { modelId: string; modelVersion: number; scenarioId: string; projectId: string; input: { ...; }; proofRequired: boolean; }; ... 8 more ...; revision: { ...; } | { ...; }; }>' is not assignable to type '(state: MemoryStore, actor: Principal, access: Admission, row: CashRunRow) => Promise<CashRunRecord>'.
+  Type 'Promise<{ runId: string; input: { modelId: string; modelVersion: number; scenarioId: string; projectId: string; input: { [x: string]: any; currency: string; minorDigits: number; startDate: string; horizonMonths: number; growthPpm: number; collectionDelayDays: number; events: { ...; }[]; }; proofRequired: boolean; };...' is not assignable to type 'Promise<CashRunRecord>'.
+    Type '{ runId: string; input: { modelId: string; modelVersion: number; scenarioId: string; projectId: string; input: { [x: string]: any; currency: string; minorDigits: number; startDate: string; horizonMonths: number; growthPpm: number; collectionDelayDays: number; events: { ...; }[]; }; proofRequired: boolean; }; ... 8 m...' is not assignable to type 'CashRunRecord'.
+      Types of property 'receipt' are incompatible.
+        Type '{ [x: string]: any; } | null' is not assignable to type '{ id: string; artifact: { id: string; sha256: string; bytes: number; mediaType: string; }; } | null'.
+          Type '{ [x: string]: any; }' is missing the following properties from type '{ id: string; artifact: { id: string; sha256: string; bytes: number; mediaType: string; }; }': id, artifact
+../../apps/api/src/cash-runs.ts(312,90): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../apps/api/src/cash-runs.ts(498,62): error TS7006: Parameter 'state' implicitly has an 'any' type.
+../../apps/api/src/cash-runs.ts(499,47): error TS7006: Parameter 'item' implicitly has an 'any' type.
+../../apps/api/src/contributions.ts(4,29): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './authorization.js'?
+../../apps/api/src/dataset-rights.ts(2,46): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/domain-access.ts(1,28): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/domain-access.ts(17,50): error TS7006: Parameter 'state' implicitly has an 'any' type.
+../../apps/api/src/experiment-evidence.ts(1,28): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/generative/routes.ts(4,14): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/generative/service.ts(7,14): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/generative/service.ts(8,9): error TS2305: Module '"@gefi/schemas"' has no exported member 'EvidenceSchema'.
+../../apps/api/src/generative/service.ts(8,24): error TS2305: Module '"@gefi/schemas"' has no exported member 'CONTRACT_VERSION'.
+../../apps/api/src/generative/service.ts(35,145): error TS7006: Parameter 's' implicitly has an 'any' type.
+../../apps/api/src/generative/service.ts(86,59): error TS7006: Parameter 'r' implicitly has an 'any' type.
+../../apps/api/src/generative/service.ts(98,68): error TS7006: Parameter 's' implicitly has an 'any' type.
+../../apps/api/src/generative/service.ts(98,117): error TS7006: Parameter 's' implicitly has an 'any' type.
+../../apps/api/src/generative/service.ts(105,97): error TS7006: Parameter 's' implicitly has an 'any' type.
+../../apps/api/src/generative/service.ts(106,140): error TS7006: Parameter 's' implicitly has an 'any' type.
+../../apps/api/src/generative/service.ts(107,265): error TS7006: Parameter 's' implicitly has an 'any' type.
+../../apps/api/src/generative/service.ts(108,141): error TS7006: Parameter 's' implicitly has an 'any' type.
+../../apps/api/src/governance.ts(4,28): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/governance.ts(54,152): error TS7006: Parameter 'state' implicitly has an 'any' type.
+../../apps/api/src/governance.ts(140,38): error TS7006: Parameter 'r' implicitly has an 'any' type.
+../../apps/api/src/governance.ts(140,75): error TS7006: Parameter 'error' implicitly has an 'any' type.
+../../apps/api/src/index.ts(21,10): error TS2305: Module '"@gefi/schemas"' has no exported member 'CalculationRequestSchema'.
+../../apps/api/src/index.ts(21,36): error TS2305: Module '"@gefi/schemas"' has no exported member 'ClientVerifyRequestSchema'.
+../../apps/api/src/index.ts(21,63): error TS2305: Module '"@gefi/schemas"' has no exported member 'CONTRACT_VERSION'.
+../../apps/api/src/index.ts(24,10): error TS2305: Module '"@gefi/db"' has no exported member 'memoryRepository'.
+../../apps/api/src/index.ts(24,33): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/index.ts(95,51): error TS7006: Parameter 'store' implicitly has an 'any' type.
+../../apps/api/src/index.ts(115,53): error TS7006: Parameter 'store' implicitly has an 'any' type.
+../../apps/api/src/job-observation-routes.ts(2,15): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/job-observations.ts(2,47): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/model-activations.ts(2,48): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/project-admission.ts(1,28): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/project-evidence-routes.ts(2,15): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/project-evidence-routes.ts(38,118): error TS7006: Parameter 'state' implicitly has an 'any' type.
+../../apps/api/src/project-evidence-routes.ts(39,65): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../../apps/api/src/project-evidence-routes.ts(46,45): error TS7006: Parameter 'item' implicitly has an 'any' type.
+../../apps/api/src/project-model-routes.ts(2,15): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/project-model-routes.ts(48,60): error TS7006: Parameter 'item' implicitly has an 'any' type.
+../../apps/api/src/project-model-routes.ts(48,98): error TS7006: Parameter 'item' implicitly has an 'any' type.
+../../apps/api/src/project-model-routes.ts(70,70): error TS7006: Parameter 'context' implicitly has an 'any' type.
+../../apps/api/src/registry-model-versions.ts(1,28): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/run-manifests.ts(1,28): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/tool-routes.ts(7,30): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './privacy-budget.js'?
+../../apps/api/src/tool-routes.ts(11,29): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './index.js'?
+../../apps/api/src/tool-routes.ts(76,64): error TS7006: Parameter 'm' implicitly has an 'any' type.
+../../apps/api/src/tool-routes.ts(79,64): error TS7006: Parameter 's' implicitly has an 'any' type.
+../../apps/api/src/tool-routes.ts(86,39): error TS7006: Parameter 'ch' implicitly has an 'any' type.
+../../apps/api/src/tool-routes.ts(100,98): error TS7006: Parameter 'ch' implicitly has an 'any' type.
+../../apps/api/src/tool-routes.ts(103,39): error TS7006: Parameter 'ch' implicitly has an 'any' type.
+../../apps/api/src/tool-routes.ts(122,52): error TS7006: Parameter 'm' implicitly has an 'any' type.
+../../apps/api/src/tool-routes.ts(123,40): error TS7006: Parameter 'u' implicitly has an 'any' type.
+../../apps/api/src/tool-routes.ts(126,26): error TS7053: Element implicitly has an 'any' type because expression of type 'any' can't be used to index type '{ readonly create_model: ZodObject<{ organizationId: ZodString; projectId: ZodOptional<ZodString>; name: ZodString; }, $strict>; ... 7 more ...; readonly export_model: ZodObject<...>; }'.
+../../apps/api/src/tool-routes.ts(128,41): error TS7006: Parameter 'm' implicitly has an 'any' type.
+../../apps/api/src/tool-routes.ts(129,61): error TS7006: Parameter 's' implicitly has an 'any' type.
+../../apps/api/src/tool-routes.ts(136,53): error TS7006: Parameter 'a' implicitly has an 'any' type.
+../../apps/api/src/valuation-runs.ts(2,28): error TS2305: Module '"@gefi/db"' has no exported member 'Repository'.
+../../apps/api/src/valuation-runs.ts(3,10): error TS2305: Module '"@gefi/schemas"' has no exported member 'CONTRACT_VERSION'.
+../../apps/api/src/zk-verify-client.ts(4,3): error TS2305: Module '"@gefi/schemas"' has no exported member 'CONTRACT_VERSION'.
+../../apps/api/src/zk-verify-client.ts(5,3): error TS2305: Module '"@gefi/schemas"' has no exported member 'ClientVerifyRequestSchema'.
+../../apps/api/src/zk-verify-client.ts(6,3): error TS2305: Module '"@gefi/schemas"' has no exported member 'AggregationVerifyRequestSchema'.
+../../apps/api/src/zk-verify-client.ts(7,3): error TS2305: Module '"@gefi/schemas"' has no exported member 'VerifyResultSchema'.
+../../apps/api/src/zk-verify-client.ts(8,3): error TS2305: Module '"@gefi/schemas"' has no exported member 'ServiceErrorSchema'.
+../../apps/api/src/zk-verify-client.ts(9,8): error TS2305: Module '"@gefi/schemas"' has no exported member 'VerifyResult'.
+../../apps/api/src/zk-verify-client.ts(11,15): error TS2305: Module '"@gefi/schemas"' has no exported member 'VerifyResult'.
+../ai-tools/src/index.ts(15,10): error TS2305: Module '"@gefi/schemas"' has no exported member 'CalculationRequestSchema'.
+../ai-tools/src/index.ts(15,36): error TS2305: Module '"@gefi/schemas"' has no exported member 'UnitSchema'.
+../ai-tools/src/index.ts(15,53): error TS2305: Module '"@gefi/schemas"' has no exported member 'CalculationRequest'.
+../ai-tools/src/index.ts(15,78): error TS2305: Module '"@gefi/schemas"' has no exported member 'CalculationResult'.
+../ai-tools/src/index.ts(37,118): error TS7006: Parameter 'req' implicitly has an 'any' type.
+../ai-tools/src/index.ts(37,122): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+../ai-tools/src/index.ts(38,33): error TS7006: Parameter 'a' implicitly has an 'any' type.
+../ai-tools/src/index.ts(47,226): error TS7006: Parameter 'req' implicitly has an 'any' type.
+../ai-tools/src/index.ts(47,230): error TS7006: Parameter 'ctx' implicitly has an 'any' type.
+../ai-tools/src/index.ts(48,168): error TS7006: Parameter 'a' implicitly has an 'any' type.
+../ai-tools/src/index.ts(132,33): error TS7006: Parameter 's' implicitly has an 'any' type.
+../calc/src/index.ts(2,15): error TS2305: Module '"@gefi/schemas"' has no exported member 'CalculationRequest'.
+../calc/src/index.ts(2,35): error TS2305: Module '"@gefi/schemas"' has no exported member 'CalculationResult'.
+../calc/src/index.ts(27,33): error TS7006: Parameter 'a' implicitly has an 'any' type.
+../calc/src/index.ts(131,41): error TS7006: Parameter 'a' implicitly has an 'any' type.
+../calc/src/index.ts(156,32): error TS7006: Parameter 'a' implicitly has an 'any' type.
+../calc/src/index.ts(160,38): error TS7006: Parameter 'a' implicitly has an 'any' type.
+src/index.ts(1,15): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './schema.js'?
+src/index.ts(2,15): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './repository.js'?
+src/index.ts(3,15): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './migration-state.js'?
+src/index.ts(7,25): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './schema.js'?
+src/repository.ts(2,53): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './index.js'?
+tests/renewable-run-boundary.test.ts(173,42): error TS7006: Parameter 'row' implicitly has an 'any' type.
+../schemas/src/domain/datasets.ts(2,127): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './common.js'?
+../schemas/src/domain/evidence.ts(2,32): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean '../service-contracts.js'?
+../schemas/src/domain/evidence.ts(3,127): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './common.js'?
+../schemas/src/domain/evidence.ts(4,36): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './manifests.js'?
+../schemas/src/domain/evidence.ts(5,69): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './numerical-evidence.js'?
+../schemas/src/domain/evidence.ts(93,93): error TS7006: Parameter 'd' implicitly has an 'any' type.
+../schemas/src/domain/evidence.ts(98,75): error TS7006: Parameter 'a' implicitly has an 'any' type.
+../schemas/src/domain/manifests.ts(2,142): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './common.js'?
+../schemas/src/domain/manifests.ts(3,34): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './models.js'?
+../schemas/src/domain/models.ts(2,44): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './common.js'?
+../schemas/src/domain/replay.ts(2,90): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './common.js'?
+../schemas/src/domain/replay.ts(3,34): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './models.js'?
+../schemas/src/domain/replay.ts(4,69): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './manifests.js'?
+../schemas/src/domain/replay.ts(30,207): error TS7006: Parameter 'd' implicitly has an 'any' type.
+../schemas/src/financial-cash-v1.ts(2,29): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './service-contracts.js'?
+../schemas/src/financial-cash-v1.ts(3,80): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './domain/common.js'?
+../schemas/src/financial-cash-v1.ts(7,41): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../schemas/src/financial-cash-v1.ts(8,38): error TS7006: Parameter 'v' implicitly has an 'any' type.
+../schemas/src/index.ts(1,15): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './model-graph.js'?
+../schemas/src/index.ts(2,15): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './privacy.js'?
+../schemas/src/index.ts(3,15): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './fl.js'?
+../schemas/src/index.ts(27,15): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './service-contracts.js'?
+../schemas/src/verifier-contracts-v2.ts(2,65): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './service-contracts.js'?
+../schemas/src/verifier-contracts-v2.ts(3,40): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './domain/common.js'?
+undefined
+/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-156-project-run-evidence-20261209/platform/packages/db:
+ ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL  Command failed with exit code 2: tsc --noEmit --strict --target ES2022 --module NodeNext --moduleResolution NodeNext --skipLibCheck --esModuleInterop --resolveJsonModule --allowImportingTsExtensions tests/renewable-run-boundary.test.ts

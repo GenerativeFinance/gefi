@@ -1,0 +1,775 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-growth-equity-model",
+  "experimentId": "GF-M29",
+  "issue": 142,
+  "producer": {
+    "version": "growth-equity-1.0.0",
+    "modelVersionId": "growth-equity-1_0_0",
+    "module": "gefi_quant.growth_equity",
+    "entry": "gefi_quant.growth_equity.growth_equity",
+    "path": "services/quant-engine/gefi_quant/growth_equity.py",
+    "sha256": "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/dated_returns.py",
+        "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/fund_performance.py",
+        "sha256": "2eee47c886329768bcdac977e013fc7247edfd988ff0cb28a0a2030c1634dd23"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/sparse_dated_returns.py",
+        "sha256": "776166804f53bac8a74d2ab81c6e87eb08f637432917f325b25d6b13eb956e31"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/waterfall.py",
+        "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "growth-equity-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M29.json",
+        "sha256": "bd5d92b67fa60bd81b0e249813555f9911d99c373d7c0166312d1fabef2ff9de"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/growth-equity-2026-12-04-inputs.json",
+        "sha256": "7433a86833a0f8bd4efe10bb3b8507395646b576179b46bbd33104f4e7b9c6fa"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/growth-equity-2026-12-04-observed.json",
+        "sha256": "85db4a954cf37176978bd6c69c9d880c3d93cc3fe7071b2f1a97360f29ebf905"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "Seven supplied synthetic financing and exit cases reconcile exactly under the registered arithmetic criteria. No operating forecast, exit value, security terms or investment utility is validated.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts.",
+      "separateProducers": [
+        "growth_equity_exit (exit bridge) and growth_equity_result_validation (#825) are separate modules; this declaration does not cover them."
+      ]
+    }
+  },
+  "contracts": {
+    "irr": "$defs/irr is the reviewed sparse_dated_irrs contract from mbo-1.1.0, copied verbatim. With two dated flows only the single_sign_change_ACT_365F variants are reachable.",
+    "exitWaterfall": "$defs/waterfall describes the GF-M35 waterfall-1.0.0 output as this producer calls it: fixed class ids, class_best_response_preference_on_tie and largest_remainder_id_tie."
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "One caller-supplied currency with 0-6 minor digits; money as canonical signed 64-bit integer minor-unit strings. No FX conversion.",
+    "units": "Whole common-equivalent units as canonical integer strings; price is a positive integer number of minor units per unit.",
+    "preference": "Preference multiple and participation cap in ppm of the primary amount invested (1000000 = 1x).",
+    "ratios": "Ownership, dilution and MOIC are exact rationals {numerator, denominator}. The IRR is an ACT/365F annual ratio with its declared bracket, tolerances and status."
+  },
+  "horizon": "Single entry date and single exit date; exit strictly after entry and at most 36600 days later.",
+  "rounding": "Funding, ownership and dilution are exact. Preference claim and cap are half-even rounded to minor units from ppm (waterfall-1.0.0). Exit payouts are computed exactly, then posted by largest remainder with class-id tie order, so posted payouts sum to proceeds (conservationResidualMinor 0). MOIC is exact. The IRR is a bracketed root with rateAbsoluteTolerance 1e-12 and npvAbsoluteToleranceMinor 1e-8.",
+  "missingValues": "Every input key is required; none defaults. With no primary units the preference must be kind none. Issuer fees above opening cash plus primary proceeds give computationStatus blocked_issuer_funding with the funding gap and a negative closing cash, and null exit waterfall, proceeds, MOIC and IRR; funding is never invented. Zero exit proceeds give IRR status undefined rather than a number.",
+  "permittedUse": [
+    "Reconcile one supplied primary preferred issuance and secondary common transfer into company cash, seller proceeds, ownership, dilution and a supplied-exit waterfall, MOIC and IRR on synthetic or permitted research data; no legal, security, tax or investment approval."
+  ],
+  "limitations": [
+    "The exit equity value is a supplied scenario, not a forecast (scenarioStatus supplied_exit_not_predictive_forecast). Operating growth, margins and exit timing are not modelled.",
+    "Existing capitalisation must be supplied as post-conversion common; SAFEs, notes, existing preferred classes, multiple sellers or prices and option pools are outside this version.",
+    "Secondary units transfer existing common and keep common rights; they add no company cash and do not change post-round units. Exit proceeds are total distributable equity including retained cash; cash is not added again.",
+    "JSON Schema validates structure; the producer additionally requires at least one investor unit, secondary below pre-round common, exit after entry within 36600 days, a cap at or above the preference multiple, a none preference without primary units, and signed 64-bit sums.",
+    "No authorised project execution, dataset permission, catalogue activation, API allowlist entry or complete-workload proof is provided by this declaration."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "modelCodes": [
+      "GROWTH_PERIOD_BASIS",
+      "GROWTH_SHARE_DOMAIN",
+      "NO_PRIMARY_PREFERENCE"
+    ],
+    "waterfallCodes": [
+      "NO_UNIQUE_STABLE_ELECTION_PAYOUT",
+      "UNALLOCATED_PROCEEDS_TERMS_REQUIRED",
+      "UNRESOLVED_PREFERENCE_CLAUSE",
+      "UNSUPPORTED_PREFERENCE_KIND"
+    ],
+    "sharedCodes": [
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "AMOUNT_RANGE",
+      "NEGATIVE_DOMAIN",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "INVALID_CURRENCY"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "positive": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "preference": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "preferenceMultiplePpm",
+              "participationCapMultiplePpm",
+              "conversionRight"
+            ],
+            "properties": {
+              "kind": {
+                "const": "none"
+              },
+              "preferenceMultiplePpm": {
+                "const": 0
+              },
+              "participationCapMultiplePpm": {
+                "type": "null"
+              },
+              "conversionRight": {
+                "const": "not_applicable"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "preferenceMultiplePpm",
+              "participationCapMultiplePpm",
+              "conversionRight"
+            ],
+            "properties": {
+              "kind": {
+                "const": "non_participating"
+              },
+              "preferenceMultiplePpm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "participationCapMultiplePpm": {
+                "type": "null"
+              },
+              "conversionRight": {
+                "enum": [
+                  "elect_common",
+                  "never"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "preferenceMultiplePpm",
+              "participationCapMultiplePpm",
+              "conversionRight"
+            ],
+            "properties": {
+              "kind": {
+                "const": "participating"
+              },
+              "preferenceMultiplePpm": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10000000
+              },
+              "participationCapMultiplePpm": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 100000000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "conversionRight": {
+                "enum": [
+                  "elect_common",
+                  "never"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "entryDate",
+      "exitDate",
+      "preRoundCommonUnits",
+      "primaryUnits",
+      "secondaryUnits",
+      "priceMinorPerUnit",
+      "issuerOpeningCashMinor",
+      "issuerFeesMinor",
+      "investorFeesMinor",
+      "primaryPreference",
+      "exitEquityProceedsMinor",
+      "capitalizationBasis"
+    ],
+    "properties": {
+      "currency": {
+        "$ref": "#/$defs/currency"
+      },
+      "minorDigits": {
+        "$ref": "#/$defs/minorDigits"
+      },
+      "entryDate": {
+        "$ref": "#/$defs/date"
+      },
+      "exitDate": {
+        "$ref": "#/$defs/date"
+      },
+      "preRoundCommonUnits": {
+        "$ref": "#/$defs/positive"
+      },
+      "primaryUnits": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "secondaryUnits": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "priceMinorPerUnit": {
+        "$ref": "#/$defs/positive"
+      },
+      "issuerOpeningCashMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "issuerFeesMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "investorFeesMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "primaryPreference": {
+        "$ref": "#/$defs/preference"
+      },
+      "exitEquityProceedsMinor": {
+        "$ref": "#/$defs/nonnegative"
+      },
+      "capitalizationBasis": {
+        "const": "supplied_post_conversion_common_secondary_keeps_common_rights"
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "positive": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "waterfallClass": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "classId",
+          "payoutExactMinor",
+          "payoutMinor",
+          "election",
+          "preferenceClaimMinor",
+          "participationCapMinor"
+        ],
+        "properties": {
+          "classId": {
+            "enum": [
+              "investorPrimary",
+              "investorSecondary",
+              "remainingCommon"
+            ]
+          },
+          "payoutExactMinor": {
+            "$ref": "#/$defs/ratio"
+          },
+          "payoutMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "election": {
+            "enum": [
+              "preference",
+              "converted_common",
+              "common"
+            ]
+          },
+          "preferenceClaimMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "participationCapMinor": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/nonnegative"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "waterfall": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "currency",
+          "minorDigits",
+          "proceedsMinor",
+          "classes",
+          "conservationResidualMinor",
+          "exactConservationResidualMinor",
+          "electionProfilesEvaluated",
+          "unresolvedClauseCount"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M35"
+          },
+          "modelVersion": {
+            "const": "waterfall-1.0.0"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "$ref": "#/$defs/minorDigits"
+          },
+          "proceedsMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "classes": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 3,
+            "items": {
+              "$ref": "#/$defs/waterfallClass"
+            },
+            "contains": {
+              "properties": {
+                "classId": {
+                  "const": "remainingCommon"
+                }
+              }
+            }
+          },
+          "conservationResidualMinor": {
+            "const": "0"
+          },
+          "exactConservationResidualMinor": {
+            "const": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "electionProfilesEvaluated": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "unresolvedClauseCount": {
+            "const": 0
+          }
+        }
+      },
+      "irr": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "method",
+              "status",
+              "reason",
+              "annualRate"
+            ],
+            "properties": {
+              "method": {
+                "const": "single_sign_change_ACT_365F"
+              },
+              "status": {
+                "const": "undefined"
+              },
+              "reason": {
+                "enum": [
+                  "identically_zero_cashflows",
+                  "no_opposite_sign_cashflows"
+                ]
+              },
+              "annualRate": {
+                "const": null
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "method",
+              "status",
+              "reason",
+              "annualRate"
+            ],
+            "properties": {
+              "method": {
+                "const": "single_sign_change_ACT_365F"
+              },
+              "status": {
+                "const": "inconclusive"
+              },
+              "reason": {
+                "enum": [
+                  "root_outside_declared_log_rate_bounds",
+                  "iteration_or_residual_limit"
+                ]
+              },
+              "annualRate": {
+                "const": null
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "method",
+              "status",
+              "annualRate",
+              "dayCount",
+              "lowerAnnualRate",
+              "upperAnnualRate",
+              "npvResidualMinor",
+              "iterations",
+              "rateAbsoluteTolerance",
+              "npvAbsoluteToleranceMinor",
+              "logOnePlusRateBounds"
+            ],
+            "properties": {
+              "method": {
+                "const": "single_sign_change_ACT_365F"
+              },
+              "status": {
+                "const": "unique"
+              },
+              "annualRate": {
+                "type": "number"
+              },
+              "dayCount": {
+                "const": "ACT/365F"
+              },
+              "lowerAnnualRate": {
+                "type": "string"
+              },
+              "upperAnnualRate": {
+                "type": "string"
+              },
+              "npvResidualMinor": {
+                "type": "string"
+              },
+              "iterations": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 256
+              },
+              "rateAbsoluteTolerance": {
+                "const": "1e-12"
+              },
+              "npvAbsoluteToleranceMinor": {
+                "const": "1e-8"
+              },
+              "logOnePlusRateBounds": {
+                "const": [
+                  "-32",
+                  "32"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "currency",
+          "minorDigits",
+          "issuerGrossPrimaryMinor",
+          "secondarySellerProceedsMinor",
+          "fundingResidualMinor",
+          "postRoundUnits",
+          "investorAsConvertedOwnership",
+          "remainingCommonDilutionFraction",
+          "scenarioStatus",
+          "computationStatus",
+          "issuerClosingCashMinor",
+          "issuerFundingGapMinor",
+          "exitWaterfall",
+          "investorExitProceedsMinor",
+          "investorMoic",
+          "investorIrr"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M29"
+          },
+          "modelVersion": {
+            "const": "growth-equity-1.0.0"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "$ref": "#/$defs/minorDigits"
+          },
+          "issuerGrossPrimaryMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "secondarySellerProceedsMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "fundingResidualMinor": {
+            "const": "0"
+          },
+          "postRoundUnits": {
+            "$ref": "#/$defs/positive"
+          },
+          "investorAsConvertedOwnership": {
+            "$ref": "#/$defs/ratio"
+          },
+          "remainingCommonDilutionFraction": {
+            "$ref": "#/$defs/ratio"
+          },
+          "scenarioStatus": {
+            "const": "supplied_exit_not_predictive_forecast"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "issuerClosingCashMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "issuerFundingGapMinor": {
+            "const": "0"
+          },
+          "exitWaterfall": {
+            "$ref": "#/$defs/waterfall"
+          },
+          "investorExitProceedsMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "investorMoic": {
+            "$ref": "#/$defs/ratio"
+          },
+          "investorIrr": {
+            "$ref": "#/$defs/irr"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "currency",
+          "minorDigits",
+          "issuerGrossPrimaryMinor",
+          "secondarySellerProceedsMinor",
+          "fundingResidualMinor",
+          "postRoundUnits",
+          "investorAsConvertedOwnership",
+          "remainingCommonDilutionFraction",
+          "scenarioStatus",
+          "computationStatus",
+          "issuerClosingCashMinor",
+          "issuerFundingGapMinor",
+          "exitWaterfall",
+          "investorExitProceedsMinor",
+          "investorMoic",
+          "investorIrr"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M29"
+          },
+          "modelVersion": {
+            "const": "growth-equity-1.0.0"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "currency": {
+            "$ref": "#/$defs/currency"
+          },
+          "minorDigits": {
+            "$ref": "#/$defs/minorDigits"
+          },
+          "issuerGrossPrimaryMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "secondarySellerProceedsMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "fundingResidualMinor": {
+            "const": "0"
+          },
+          "postRoundUnits": {
+            "$ref": "#/$defs/positive"
+          },
+          "investorAsConvertedOwnership": {
+            "$ref": "#/$defs/ratio"
+          },
+          "remainingCommonDilutionFraction": {
+            "$ref": "#/$defs/ratio"
+          },
+          "scenarioStatus": {
+            "const": "supplied_exit_not_predictive_forecast"
+          },
+          "computationStatus": {
+            "const": "blocked_issuer_funding"
+          },
+          "issuerClosingCashMinor": {
+            "type": "string",
+            "pattern": "^-[1-9][0-9]{0,18}$"
+          },
+          "issuerFundingGapMinor": {
+            "$ref": "#/$defs/positive"
+          },
+          "exitWaterfall": {
+            "type": "null"
+          },
+          "investorExitProceedsMinor": {
+            "type": "null"
+          },
+          "investorMoic": {
+            "type": "null"
+          },
+          "investorIrr": {
+            "type": "null"
+          }
+        }
+      }
+    ]
+  }
+}

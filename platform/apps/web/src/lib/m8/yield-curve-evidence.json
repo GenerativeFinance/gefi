@@ -1,0 +1,112 @@
+{
+  "scope": "recorded_synthetic_study_not_selected_project_run",
+  "experimentId": "GF-M04-JS",
+  "status": "passed",
+  "stage": "final",
+  "recordFile": "final-attempt-1.json",
+  "measurementSource": "6e5c9d0e1ff23c60e16508d06401068d8d699c29",
+  "horizonMonths": 1,
+  "scoredTenorsMonths": [
+    12,
+    60,
+    120
+  ],
+  "curveAnchorMonths": [
+    240
+  ],
+  "compounding": "continuous",
+  "forecastOrigins": 60,
+  "methods": [
+    {
+      "id": "conditionalJoint",
+      "label": "Regime-conditioned joint scenarios",
+      "energyBp": 28.750678077103647,
+      "pointRmseBp": [
+        {
+          "tenorMonths": 12,
+          "value": 35.14043255283008
+        },
+        {
+          "tenorMonths": 60,
+          "value": 31.042444061853978
+        },
+        {
+          "tenorMonths": 120,
+          "value": 30.802056208420026
+        }
+      ]
+    },
+    {
+      "id": "unchanged",
+      "label": "Unchanged curve",
+      "energyBp": 37.86014700335908,
+      "pointRmseBp": [
+        {
+          "tenorMonths": 12,
+          "value": 31.222854876943373
+        },
+        {
+          "tenorMonths": 60,
+          "value": 26.697690287114103
+        },
+        {
+          "tenorMonths": 120,
+          "value": 27.031463149448644
+        }
+      ]
+    },
+    {
+      "id": "forwardImplied",
+      "label": "Forward-implied comparison",
+      "energyBp": 38.27313839648659,
+      "pointRmseBp": [
+        {
+          "tenorMonths": 12,
+          "value": 31.631647303153706
+        },
+        {
+          "tenorMonths": 60,
+          "value": 26.774158353822358
+        },
+        {
+          "tenorMonths": 120,
+          "value": 27.112727638509558
+        }
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "forecastProtocol",
+      "label": "Synthetic forecast protocol and population",
+      "revision": "09d5cb3d13d9a3b3b11c655f287e11a50a9e0646",
+      "path": "evaluation/protocols/gfm04-joint-scenarios-v1.json",
+      "sha256": "0b16194e6641bb53c4611f38acb48a443b860384527aaae51bfbe48bdce40b64",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/09d5cb3d13d9a3b3b11c655f287e11a50a9e0646/platform/evaluation/protocols/gfm04-joint-scenarios-v1.json"
+    },
+    {
+      "id": "forecastRecord",
+      "label": "Retained synthetic forecast inputs, draws and results",
+      "revision": "09d5cb3d13d9a3b3b11c655f287e11a50a9e0646",
+      "path": "evaluation/results/gfm04-joint-scenarios/final-attempt-1.json",
+      "sha256": "211affd618ff9f7e98d2990ed65993c54d21dda599909680c0ca3fb638b90d19",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/09d5cb3d13d9a3b3b11c655f287e11a50a9e0646/platform/evaluation/results/gfm04-joint-scenarios/final-attempt-1.json"
+    },
+    {
+      "id": "qualification",
+      "label": "Source and repricing qualification: scope and remaining gates",
+      "revision": "d4d7ff95b24ff951fdaa8abba95aae1106f0eca4",
+      "path": "evaluation/GFM04-PUBLICATION-QUALIFICATION.md",
+      "sha256": "56cf1a71777039aaa889ee7377182c648d2d42256f70b0bbc50be1977759382c",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/d4d7ff95b24ff951fdaa8abba95aae1106f0eca4/platform/evaluation/GFM04-PUBLICATION-QUALIFICATION.md"
+    },
+    {
+      "id": "qualificationProtocol",
+      "label": "Invented source-timing and pricing conformance inputs",
+      "revision": "d4d7ff95b24ff951fdaa8abba95aae1106f0eca4",
+      "path": "evaluation/protocols/gfm04-publication-qualification-v1.json",
+      "sha256": "3c3eb52320bd34d7faa1cedb1db2ac335538729391dcc58615a2a7238e0ab678",
+      "url": "https://github.com/GenerativeFinance/gefi/blob/d4d7ff95b24ff951fdaa8abba95aae1106f0eca4/platform/evaluation/protocols/gfm04-publication-qualification-v1.json"
+    }
+  ]
+}

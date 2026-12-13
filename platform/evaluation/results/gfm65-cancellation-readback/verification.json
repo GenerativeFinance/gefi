@@ -1,0 +1,119 @@
+{
+  "scope": "synthetic_cancellation_contract_readback_not_new_paper_run_or_admission",
+  "sourceRevision": "0ab566f8ccdf83a922a5e536f6b9c883b510b3d0",
+  "node": "v24.22.3",
+  "mainBase": "209dbde2054a62e0e4e741f6fc237f3af53fa164",
+  "previousPrHead": "aaf186c41cf8b1c797d527ee2e31e9c58f4490d3",
+  "frozenFixtureCommit": "9a82d324413065c5edaa79b3dd53a00e83b2ef73",
+  "readerChecks": 67,
+  "commands": [
+    {
+      "command": "node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/market-making-cancellation.test.mjs src/lib/m8/market-making-receipt.test.mjs",
+      "exitCode": 0,
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "19e7dd17808e3841b1dc6a8837851d395785768e068bc0472f5ce21df9bd107b",
+      "observedTail": [
+        "\u2714 missing fields, version, cap, clock, units, source and financial tampering refuse the pinned archive (138.773042ms)",
+        "\u2714 large exact cash/clock strings and repeating rates never round through Number (0.237125ms)",
+        "\u2714 projection leaves immutable archive, original outcomes and configurations untouched (8.673958ms)",
+        "\u2714 raw paired study is rejected by the existing shared receipt reader, not silently granted admission (9.667042ms)",
+        "\u2139 tests 25",
+        "\u2139 suites 0",
+        "\u2139 pass 25",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 861.405834"
+      ]
+    },
+    {
+      "command": "npm test",
+      "exitCode": 0,
+      "passed": 475,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "a034fa9e08e68623a8fbdf35de91c30a415292c069fe0cf28b97d723806a4525",
+      "observedTail": [
+        "Reparsing as ES module because module syntax was detected. This incurs a performance overhead.",
+        "To eliminate this warning, add \"type\": \"module\" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-177-inventory-receipt/platform/apps/web/package.json.",
+        "(Use `node --trace-warnings ...` to show where the warning was created)",
+        "(node:82148) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time",
+        "\u2139 tests 475",
+        "\u2139 suites 0",
+        "\u2139 pass 475",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 3317.006334"
+      ]
+    },
+    {
+      "command": "npm run typecheck",
+      "exitCode": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": null,
+      "logSha256": "536535e5519ac263f03bf287e061a1d750858fe2748d10a5ed3fbdf4ff77ec01",
+      "observedTail": [
+        "",
+        "> @gefi/web@0.1.0 typecheck",
+        "> tsc --noEmit",
+        ""
+      ]
+    },
+    {
+      "command": "npm run lint",
+      "exitCode": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": null,
+      "logSha256": "095f6d26fd507fba4dda37a4371ac175a45f3acd6e82b24d675d64d78fc8a41d",
+      "observedTail": [
+        "",
+        "> @gefi/web@0.1.0 lint",
+        "> eslint",
+        "",
+        "",
+        "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-177-inventory-receipt/platform/apps/web/scripts/state-contrast-browser-check.mjs",
+        "  109:15  warning  'dashes' is assigned a value but never used  @typescript-eslint/no-unused-vars",
+        "",
+        "\u2716 1 problem (0 errors, 1 warning)",
+        ""
+      ]
+    }
+  ],
+  "cwd": "platform/apps/web",
+  "preservedObjects": [
+    {
+      "path": "platform/services/quant-engine/gefi_quant/market_making.py",
+      "gitObject": "ccc09b796b88cb89b1a91df830566ef1bdc29270"
+    },
+    {
+      "path": "platform/evaluation/protocols/gfm65-paper-quoting-v1.json",
+      "gitObject": "077738ce95252aa60c46a1243d7b481223779716"
+    },
+    {
+      "path": "platform/evaluation/results/gfm65-paper-quoting-v1.json",
+      "gitObject": "b5fa00728ff8181307d54f137c1cf5503309d9bc"
+    },
+    {
+      "path": "platform/apps/web/src/lib/m8/market-making-receipt-evidence.json",
+      "gitObject": "69a5e80187c21f867633145531a3b922a8acbc45"
+    },
+    {
+      "path": "platform/evaluation/results/gfm65-inventory-reader",
+      "gitObject": "7c42e8703053186b55ca63c3f78d3d82101a3daa"
+    },
+    {
+      "path": "platform/apps/web/src/components/m8/market-making-receipt.tsx",
+      "gitObject": "7601b3755bc77cbcbed68f9fd9d3732378600ba4"
+    }
+  ],
+  "empiricalStatus": "not_run",
+  "authorizedAdmission": "not_admitted",
+  "browserStatus": "not_rerun_contract_reader_only_UI_unchanged"
+}

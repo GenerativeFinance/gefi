@@ -7,8 +7,12 @@ publish = false
 license = "Apache-2.0"
 
 [dependencies]
-fzkml-core = { git = "https://github.com/FZKML/fzkml.git", rev = "1a8192fb1552ae4e124ef305841e81f540079d43" }
+fzkml-core = { path = "../vendor/crates/fzkml-core" }
 ed25519-dalek = { version = "=2.2.0", features = ["rand_core"] }
-rand = "=0.8.5"
+rand = "=0.8.6"
 serde_json = "=1.0.145"
 sha2 = "=0.10.8"
+
+# Keep the existing R1CS implementation with patched tracing (see vendor/README.md).
+[patch.crates-io]
+ark-relations = { path = "../vendor/ark-relations-0.5.1" }
