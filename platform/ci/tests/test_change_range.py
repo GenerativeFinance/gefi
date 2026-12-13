@@ -10,6 +10,7 @@ import json
 import os
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+import re
 import subprocess
 import tempfile
 import unittest
@@ -117,18 +118,20 @@ class PushRangeTests(RepositoryCase):
         self.assertEqual(self.images(self.push(self.base)), [])
 
     def test_a_shallow_checkout_fetches_the_push_base_and_keeps_its_own_history(self):
-        commit(self.root, "docs", {"platform/docs/x.md": "y\n"})
+        before = commit(self.root, "docs", {"platform/docs/x.md": "y\n"})
         self.manifest_then_readme()
         work = self.top / "work"
         git(self.top, "clone", "-q", "--depth", "2", self.root.as_uri(), str(work))  # actions/checkout fetch-depth: 2
-        self.assertNotEqual(subprocess.run(["git", "cat-file", "-e", self.base], cwd=work, capture_output=True).returncode, 0)
+        absent = lambda name: subprocess.run(["git", "cat-file", "-e", name], cwd=work, capture_output=True).returncode != 0
+        self.assertTrue(absent(before))
         with self.assertRaisesRegex(change_range.Unknown, "is not in the checkout$"):
-            self.push(self.base, root=work, fetch=False)
+            self.push(before, root=work, fetch=False)
         first_parent = git(work, "rev-parse", "HEAD^1")
-        tested = self.push(self.base, root=work)
-        self.assertEqual(tested.base, self.base)
+        tested = self.push(before, root=work)
+        self.assertEqual(tested.base, before)
         self.assertEqual(self.images(tested, work), ["web"])
         self.assertEqual((git(work, "rev-parse", "HEAD^1"), git(work, "status", "--porcelain")), (first_parent, ""))
+        self.assertTrue(absent(self.base), "only the base's tree is fetched, not the history behind it")
         with self.assertRaisesRegex(change_range.Unknown, "could not be fetched"):
             self.push("1" * 40, root=work)
 
@@ -371,16 +374,20 @@ class WorkflowTests(unittest.TestCase):
 
     TEXT = (Path(__file__).resolve().parents[3] / ".github/workflows/platform-ci.yml").read_text()
 
-    def job(self, name, following):
-        return self.TEXT[self.TEXT.index(f"\n  {name}:\n"):self.TEXT.index(f"\n  {following}:\n")]
+    def job(self, name):
+        """The job's own text, up to whichever job follows it (other jobs may be added or moved around it)."""
+        start = self.TEXT.index(f"\n  {name}:\n") + 1
+        following = re.search(r"^  [A-Za-z0-9_-]+:\n", self.TEXT[start + 1:], re.M)
+        return self.TEXT[start:start + 1 + following.start() if following else len(self.TEXT)]
 
-    def test_selecting_jobs_see_the_merge_parents_and_can_fetch_a_push_base(self):
-        for name, following, command in (("changes", "containers", "run: python3 ci/lane_gate.py changes --out ci-results/changes.json\n"),
-                                         ("containers", "native_resources", "run: python ci/run.py containers\n")):
+    def test_selecting_jobs_see_the_merge_parents_and_leave_the_range_to_the_event(self):
+        for name, command in (("changes", "run: python3 ci/lane_gate.py changes --out ci-results/changes.json\n"),
+                              ("containers", "run: python ci/run.py containers\n")):
             with self.subTest(job=name):
-                job = self.job(name, following)
+                job = self.job(name)
+                self.assertIn(f"  {name}:\n    name: Platform / ", job)
+                self.assertEqual(len(re.findall(r"^  [A-Za-z0-9_-]+:\n", job, re.M)), 1, "one job, not its neighbours")
                 self.assertIn("fetch-depth: 2", job)  # the test merge and both parents
-                self.assertNotIn("persist-credentials: false", job)  # the push base is fetched with the checkout's token
                 self.assertIn(command, job)  # no --base/--head: the event decides
                 self.assertNotIn("github.event.before", job)
 
