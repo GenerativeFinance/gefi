@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import aggregate
+import change_range
 import containers
 import lane_gate
 import merge_applicability
@@ -267,7 +268,9 @@ class UngatedLaneTests(unittest.TestCase):
 class ChangesCommandTests(unittest.TestCase):
     def run_cli(self, directory, side_effect):
         out, outputs = Path(directory) / "changes.json", Path(directory) / "outputs"
+        # The range is fixed here, so the runner's own event (a pull request or push in CI) cannot decide these cases.
         with patch.object(containers, "changed_paths", side_effect=side_effect), \
+                patch.object(change_range, "resolve", return_value=change_range.Range("HEAD^1", "HEAD", "test")), \
                 redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             code = lane_gate.main(["changes", "--out", str(out), "--revision", SHA, "--github-output", str(outputs)])
         return code, json.loads(out.read_text()), outputs.read_text() if outputs.exists() else ""
