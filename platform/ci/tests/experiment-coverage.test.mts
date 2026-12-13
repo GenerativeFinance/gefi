@@ -340,6 +340,10 @@ test("counts the reverse direction apart from the earlier total, whose meaning i
   const unknown = experimentCoverage({ ...await fixture(), studies: [registered("no-status", "GF-M38", null)] });
   assert.deepEqual(unknown.studyOutcomeDisagreements, []);
   assert.deepEqual([unknown.totals.studyOutcomeDiffersFromExperiment, unknown.totals.studyOutcomeDisagreementModels], [1, 0]);
+  // Statuses are compared as recorded: a final attempt that recorded another word is named with it, not dropped.
+  const other = experimentCoverage({ ...await fixture(), studies: [registered("partial", "GF-M38", "incomplete")] });
+  assert.deepEqual(other.studyOutcomeDisagreements.flatMap(row => row.studies.map(s => s.direction)), ["experiment_passed_study_incomplete"]);
+  assert.deepEqual([other.totals.studyOutcomeDiffersFromExperiment, other.totals.experimentOutcomeDiffersFromStudy], [1, 0]);
   // Without discovery in this run the list is empty rather than guessed.
   assert.deepEqual((await fixture().then(experimentCoverage)).studyOutcomeDisagreements, []);
 });
@@ -353,7 +357,11 @@ test("names GF-M49, GF-M64 and GF-M92 from the retained study outcomes as discov
   const discovered = discoverRegisteredStudies({ protocols: `${platform}evaluation/protocols`, results: `${platform}evaluation/results` });
   let input = await fixture();
   for (const [experimentId, status] of [["GF-M92", "passed"], ["GF-M64", "failed"], ["GF-M49", "passed"]] as const) input = await admit(input, experimentId, status);
-  const coverage = experimentCoverage({ ...input, studies: discovered.studies });
+  // Only these three retained studies are pinned. A study registered later for one of the admitted models is healthy
+  // input (an open pull request registers a second GF-M64 study that recorded `passed`) and must not fail this test,
+  // so the exact list and totals are asserted on the three studies alone, as discovered.
+  const pinned = ["gfm49-forecast-accuracy", "gfm64-dated-paper-hedge", "gfm92-truncation-intervals"];
+  const coverage = experimentCoverage({ ...input, studies: discovered.studies.filter(s => pinned.includes(s.studyId)) });
   assert.deepEqual(coverage.studyOutcomeDisagreements.map(row => [row.experimentId, row.experiment.status,
     row.studies.map(s => [s.studyId, s.experimentId, s.status, s.direction])]), [
     ["GF-M49", "passed", [["gfm49-forecast-accuracy", "GF-M49-FA", "failed", "experiment_passed_study_failed"]]],
@@ -366,4 +374,11 @@ test("names GF-M49, GF-M64 and GF-M92 from the retained study outcomes as discov
   }
   assert.deepEqual([coverage.totals.studyOutcomeDiffersFromExperiment, coverage.totals.experimentOutcomeDiffersFromStudy,
     coverage.totals.studyOutcomeDisagreementModels, coverage.totals.studyOutcomeDisagreementPairs], [2, 1, 3, 3]);
+  // With every discovered study the same three pairs are still named, unchanged, whatever else is listed beside them.
+  const all = experimentCoverage({ ...input, studies: discovered.studies }).studyOutcomeDisagreements;
+  for (const row of coverage.studyOutcomeDisagreements) {
+    const beside = all.find(r => r.experimentId === row.experimentId)!;
+    assert.deepEqual(beside.experiment, row.experiment);
+    for (const s of row.studies) assert.deepEqual(beside.studies.find(b => b.studyId === s.studyId), s);
+  }
 });

@@ -147,7 +147,7 @@ An admitted experiment and a registered study of the same model answer separate 
 | `studies[]` | Each study whose recorded outcome differs: `studyId`, the study's own `experimentId` and `protocolSha256`, the `attempt` and `kind` that gave the outcome, its `status`, and `direction` |
 | `direction` | `experiment_<status>_study_<status>`, for example `experiment_passed_study_failed` or `experiment_failed_study_passed` |
 
-Only outcomes that both sides recorded are compared. A model with no admitted experiment, a study with no outcome and an attempt that recorded no status are not disagreements. A disagreement does not fail the run, and it changes neither outcome, `evidenceState`, `admittedVersion` nor `availability`.
+Only outcomes that both sides recorded are compared. A model with no admitted experiment, a study with no outcome and an attempt that recorded no status are not disagreements. Statuses are compared as recorded, so one outside `passed`, `failed` and `inconclusive` (an experiment admitted as `blocked`, an attempt that recorded `incomplete`) is listed under its own name in `direction`. A disagreement does not fail the run, and it changes neither outcome, `evidenceState`, `admittedVersion` nor `availability`.
 
 | Total | Counts |
 |---|---|
@@ -155,7 +155,7 @@ Only outcomes that both sides recorded are compared. A model with no admitted ex
 | `experimentOutcomeDiffersFromStudy` | The reverse direction: models where a study recorded `passed` while the experiment did not pass |
 | `studyOutcomeDisagreementModels`, `studyOutcomeDisagreementPairs` | Models and (experiment, study) pairs in the list, including pairs in neither direction above, such as `failed` beside `inconclusive` |
 
-At `cf68fd84` these totals are 2, 1, 3 and 3. GF-M49 and GF-M92 passed while `gfm49-forecast-accuracy` and `gfm92-truncation-intervals` recorded `failed`. GF-M64 failed while `gfm64-dated-paper-hedge` recorded `passed`.
+On the repository data of 13 December 2026 (main at `86c8b37e`) these totals are 2, 1, 3 and 3; a study registered later can add a pair. GF-M49 and GF-M92 passed while `gfm49-forecast-accuracy` and `gfm92-truncation-intervals` recorded `failed`. GF-M64 failed while `gfm64-dated-paper-hedge` recorded `passed`.
 
 The run fails when:
 
