@@ -1,0 +1,328 @@
+{
+  "fixture": "gfm05-source-vintage-v1",
+  "rights": "Invented voyages, sources, and receiver windows created for this repository. Permitted-use states are fixture controls.",
+  "canonicalUnits": {
+    "oil": "barrels"
+  },
+  "conversions": [],
+  "minCoverage": "0.75",
+  "overlapToleranceHours": 0,
+  "sources": [
+    {
+      "sourceId": "synthetic-ais",
+      "scope": "generated synthetic input for warehouse conformance only",
+      "recordKind": "voyage",
+      "policyVersion": "fixture-policy-1",
+      "validFrom": "2024-02-01T00:00:00Z",
+      "expiresAt": "2024-04-01T00:00:00Z",
+      "permittedUses": [
+        "evaluation"
+      ],
+      "permittedOutputs": [
+        "aggregate_metrics"
+      ]
+    },
+    {
+      "sourceId": "synthetic-customs",
+      "scope": "generated synthetic input for warehouse conformance only",
+      "recordKind": "voyage",
+      "policyVersion": "fixture-policy-1",
+      "validFrom": "2024-02-01T00:00:00Z",
+      "expiresAt": "2024-04-01T00:00:00Z",
+      "permittedUses": [
+        "evaluation"
+      ],
+      "permittedOutputs": [
+        "aggregate_metrics"
+      ]
+    },
+    {
+      "sourceId": "synthetic-ais-roster",
+      "scope": "generated synthetic input for warehouse conformance only",
+      "recordKind": "coverage",
+      "policyVersion": "fixture-policy-1",
+      "validFrom": "2024-02-01T00:00:00Z",
+      "expiresAt": "2024-04-01T00:00:00Z",
+      "permittedUses": [
+        "evaluation"
+      ],
+      "permittedOutputs": [
+        "aggregate_metrics"
+      ]
+    },
+    {
+      "sourceId": "synthetic-restricted-satellite",
+      "scope": "generated synthetic input for warehouse conformance only",
+      "recordKind": "voyage",
+      "policyVersion": "fixture-policy-1",
+      "validFrom": "2024-02-01T00:00:00Z",
+      "expiresAt": "2024-04-01T00:00:00Z",
+      "permittedUses": [],
+      "permittedOutputs": []
+    }
+  ],
+  "partitions": {
+    "calibration": {
+      "corridorId": "north",
+      "week": "2024-W08",
+      "loadPort": "synthetic-load-west",
+      "dischargePort": "synthetic-north"
+    },
+    "candidate_holdout": {
+      "corridorId": "south",
+      "week": "2024-W11",
+      "loadPort": "synthetic-load-west",
+      "dischargePort": "synthetic-south"
+    }
+  },
+  "vintages": [
+    {
+      "vintageId": "north-ais-v1",
+      "availableAt": "2024-02-24T07:00:00Z",
+      "observation": {
+        "recordId": "north-ais",
+        "sourceId": "synthetic-ais",
+        "sourceType": "ais",
+        "vesselId": "vessel-n",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-north",
+        "departedAt": "2024-02-20T03:00:00Z",
+        "arrivedAt": "2024-02-24T04:00:00Z",
+        "cargoClass": "oil",
+        "quantity": "700",
+        "unit": "barrels",
+        "revisionOf": null,
+        "receivedAt": "2024-02-24T07:00:00Z",
+        "relativeError": "0.1"
+      }
+    },
+    {
+      "vintageId": "south-ais-v1",
+      "availableAt": "2024-03-17T12:00:00Z",
+      "observation": {
+        "recordId": "south-ais",
+        "sourceId": "synthetic-ais",
+        "sourceType": "ais",
+        "vesselId": "vessel-s",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south",
+        "departedAt": "2024-03-14T01:00:00Z",
+        "arrivedAt": "2024-03-16T06:00:00Z",
+        "cargoClass": "oil",
+        "quantity": "900",
+        "unit": "barrels",
+        "revisionOf": null,
+        "receivedAt": "2024-03-17T12:00:00Z",
+        "relativeError": "0.1"
+      }
+    },
+    {
+      "vintageId": "south-separate-v1",
+      "availableAt": "2024-03-12T03:00:00Z",
+      "observation": {
+        "recordId": "south-separate",
+        "sourceId": "synthetic-ais",
+        "sourceType": "ais",
+        "vesselId": "vessel-s",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south",
+        "departedAt": "2024-03-11T01:00:00Z",
+        "arrivedAt": "2024-03-12T02:00:00Z",
+        "cargoClass": "oil",
+        "quantity": "40",
+        "unit": "barrels",
+        "revisionOf": null,
+        "receivedAt": "2024-03-12T03:00:00Z",
+        "relativeError": "0.1"
+      }
+    },
+    {
+      "vintageId": "south-customs-v1",
+      "availableAt": "2024-03-18T08:00:00Z",
+      "observation": {
+        "recordId": "south-customs",
+        "sourceId": "synthetic-customs",
+        "sourceType": "customs",
+        "vesselId": "vessel-s",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south",
+        "departedAt": "2024-03-14T01:00:00Z",
+        "arrivedAt": "2024-03-16T06:00:00Z",
+        "cargoClass": "oil",
+        "quantity": "158.987294928",
+        "unit": "m3",
+        "revisionOf": null,
+        "receivedAt": "2024-03-18T08:00:00Z",
+        "relativeError": "0.05"
+      }
+    },
+    {
+      "vintageId": "south-customs-revision-v1",
+      "availableAt": "2024-03-19T12:00:00Z",
+      "observation": {
+        "recordId": "south-customs-revision",
+        "sourceId": "synthetic-customs",
+        "sourceType": "customs",
+        "vesselId": "vessel-s",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south",
+        "departedAt": "2024-03-14T01:00:00Z",
+        "arrivedAt": "2024-03-16T06:00:00Z",
+        "cargoClass": "oil",
+        "quantity": "190.7847539136",
+        "unit": "m3",
+        "revisionOf": "south-customs",
+        "receivedAt": "2024-03-19T12:00:00Z",
+        "relativeError": "0.05"
+      }
+    },
+    {
+      "vintageId": "south-denied-v1",
+      "availableAt": "2024-03-16T08:00:00Z",
+      "observation": {
+        "recordId": "south-denied",
+        "sourceId": "synthetic-restricted-satellite",
+        "sourceType": "satellite",
+        "vesselId": "vessel-q",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south",
+        "departedAt": "2024-03-14T01:00:00Z",
+        "arrivedAt": "2024-03-16T06:00:00Z",
+        "cargoClass": "oil",
+        "quantity": "5000",
+        "unit": "barrels",
+        "revisionOf": null,
+        "receivedAt": "2024-03-16T08:00:00Z",
+        "relativeError": "0.1"
+      }
+    },
+    {
+      "vintageId": "south-unclocked-v1",
+      "availableAt": null,
+      "observation": {
+        "recordId": "south-unclocked",
+        "sourceId": "synthetic-ais",
+        "sourceType": "ais",
+        "vesselId": "vessel-p",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south",
+        "departedAt": "2024-03-14T01:00:00Z",
+        "arrivedAt": "2024-03-16T06:00:00Z",
+        "cargoClass": "oil",
+        "quantity": "3000",
+        "unit": "barrels",
+        "revisionOf": null,
+        "receivedAt": "2024-03-16T08:00:00Z",
+        "relativeError": "0.1"
+      }
+    }
+  ],
+  "coverageRosters": [
+    {
+      "sourceId": "synthetic-ais-roster",
+      "rosterVersion": "north-roster-v1",
+      "corridorId": "north",
+      "week": "2024-W08",
+      "publishedAt": "2024-02-24T09:00:00Z",
+      "segments": [
+        {
+          "id": "north-hour",
+          "start": "2024-02-24T04:00:00Z",
+          "endExclusive": "2024-02-24T05:00:00Z",
+          "receivedAt": "2024-02-24T08:00:00Z"
+        }
+      ]
+    },
+    {
+      "sourceId": "synthetic-ais-roster",
+      "rosterVersion": "south-roster-v1",
+      "corridorId": "south",
+      "week": "2024-W11",
+      "publishedAt": "2024-03-17T13:00:00Z",
+      "segments": [
+        {
+          "id": "s1",
+          "start": "2024-03-12T02:00:00Z",
+          "endExclusive": "2024-03-12T03:00:00Z",
+          "receivedAt": "2024-03-12T04:00:00Z"
+        },
+        {
+          "id": "s2",
+          "start": "2024-03-15T06:00:00Z",
+          "endExclusive": "2024-03-15T07:00:00Z",
+          "receivedAt": "2024-03-17T11:00:00Z"
+        },
+        {
+          "id": "s3",
+          "start": "2024-03-16T06:00:00Z",
+          "endExclusive": "2024-03-16T07:00:00Z",
+          "receivedAt": "2024-03-19T12:00:00Z"
+        },
+        {
+          "id": "s4",
+          "start": "2024-03-16T07:00:00Z",
+          "endExclusive": "2024-03-16T08:00:00Z",
+          "receivedAt": null
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "north-calibration",
+      "partition": "calibration",
+      "asOf": "2024-02-25T00:00:00Z",
+      "use": "evaluation",
+      "output": "aggregate_metrics",
+      "withRoster": true
+    },
+    {
+      "id": "just-before-first-customs",
+      "partition": "candidate_holdout",
+      "asOf": "2024-03-18T07:59:59Z",
+      "use": "evaluation",
+      "output": "aggregate_metrics",
+      "withRoster": true
+    },
+    {
+      "id": "first-customs-at-cutoff",
+      "partition": "candidate_holdout",
+      "asOf": "2024-03-18T08:00:00Z",
+      "use": "evaluation",
+      "output": "aggregate_metrics",
+      "withRoster": true
+    },
+    {
+      "id": "before-revision",
+      "partition": "candidate_holdout",
+      "asOf": "2024-03-19T11:59:59Z",
+      "use": "evaluation",
+      "output": "aggregate_metrics",
+      "withRoster": true
+    },
+    {
+      "id": "revision-and-late-segment-at-cutoff",
+      "partition": "candidate_holdout",
+      "asOf": "2024-03-19T12:00:00Z",
+      "use": "evaluation",
+      "output": "aggregate_metrics",
+      "withRoster": true
+    },
+    {
+      "id": "no-coverage-roster",
+      "partition": "candidate_holdout",
+      "asOf": "2024-03-19T12:00:00Z",
+      "use": "evaluation",
+      "output": "aggregate_metrics",
+      "withRoster": false
+    },
+    {
+      "id": "release-denied",
+      "partition": "candidate_holdout",
+      "asOf": "2024-03-19T12:00:00Z",
+      "use": "marketplace_redistribution",
+      "output": "raw_records",
+      "withRoster": true
+    }
+  ]
+}

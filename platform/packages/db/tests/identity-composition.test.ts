@@ -81,22 +81,40 @@ describe.skipIf(!url)('merged identity Worker and canonical PostgreSQL compositi
   relay.listen(socket);
   await once(relay, 'listening');
   const apiDir = fileURLToPath(new URL('../../../apps/api', import.meta.url));
-  const child = spawn(join(apiDir, 'node_modules/.bin/tsx'), ['src/serve.ts'], {
-   cwd: apiDir, env: { ...process.env, GEFI_MODE: 'demo', NODE_ENV: 'test', PORT: String(port),
-    DATABASE_URL: url, GEFI_ORGANIZATION_ID: orgA, GEFI_IDENTITY_SOCKET: socket, GEFI_IDENTITY_AUDIENCE: env.AUTH_USER_AUDIENCE },
-   stdio: ['ignore', 'pipe', 'pipe'],
-  });
-  let logs = '';
-  child.stderr!.on('data', bytes => { logs += bytes; });
-  child.stdout!.resume();
+  const launch = (socketPath: string) => {
+   const subprocess = spawn(join(apiDir, 'node_modules/.bin/tsx'), ['src/serve.ts'], {
+    cwd: apiDir, env: { ...process.env, GEFI_MODE: 'demo', NODE_ENV: 'test', PORT: String(port),
+     DATABASE_URL: url, GEFI_ORGANIZATION_ID: orgA, GEFI_IDENTITY_SOCKET: socketPath, GEFI_IDENTITY_AUDIENCE: env.AUTH_USER_AUDIENCE },
+    stdio: ['ignore', 'pipe', 'pipe'],
+   });
+   let logs = '';
+   for (const stream of [subprocess.stdout, subprocess.stderr]) stream.on('data', bytes => { logs += bytes; });
+   return { subprocess, logs: () => logs };
+  };
+  let child: ReturnType<typeof launch> | undefined;
   const origin = `http://127.0.0.1:${port}`;
   const get = (path: string, token?: string) => nodeFetch(origin + path, {
    headers: { ...(token && { authorization: `Bearer ${token}` }), 'x-tenant-id': orgB, 'x-gefi-role': 'admin' },
   });
   try {
+   configured = false;
+   for (const [socketPath, diagnostic] of [
+    [socket, 'The private identity verifier is missing its OAuth app or audience configuration'],
+    [join(directory, 'absent.sock'), 'The private identity verifier relay is unavailable or returned an invalid startup response'],
+   ]) {
+    const failed = launch(socketPath);
+    const [code] = await once(failed.subprocess, 'close');
+    expect(code).toBe(1);
+    expect(failed.logs()).toContain(diagnostic);
+    expect(failed.logs()).not.toContain(socketPath);
+    expect(failed.logs()).not.toContain(env.GITHUB_OAUTH_CLIENT_SECRET);
+    expect(failed.logs()).not.toContain('gefi-api listening');
+   }
+   configured = true;
+   child = launch(socket);
    let live: Response | undefined;
    for (let attempt = 0; attempt < 80; attempt++) {
-    if (child.exitCode !== null) throw new Error(`Canonical runtime exited: ${logs}`);
+    if (child.subprocess.exitCode !== null) throw new Error(`Canonical runtime exited: ${child.logs()}`);
     live = await get('/live').catch(() => undefined);
     if (live?.ok) break;
     await new Promise(resolve => setTimeout(resolve, 75));
@@ -126,19 +144,26 @@ describe.skipIf(!url)('merged identity Worker and canonical PostgreSQL compositi
    expired = false;
    expect(await (await get('/ready')).json()).toMatchObject({ storage: 'postgres', productionReady: false,
     proofVerification: 'unavailable', dependencies: { identity: 'ready', postgres: 'ready' } });
+   outage = true;
+   const unavailable = await get('/v1/auth/me', 'gho_userA');
+   expect(unavailable.status).toBe(503);
+   expect(await unavailable.json()).toEqual({ error: 'identity_verifier_unavailable' });
+   expect(child.logs()).not.toContain('gho_userA');
+   expect(child.logs()).not.toContain(env.GITHUB_OAUTH_CLIENT_SECRET);
+   outage = false;
    configured = false;
    expect((await get('/v1/models', 'gho_userA')).status).toBe(503);
    expect((await get('/v1/projects', 'gho_userA')).status).toBe(503);
    expect(await (await get('/ready')).json()).toMatchObject({ ok: false, dependencies: { identity: 'unavailable' } });
   } finally {
-   if (child.exitCode === null) {
-    const exited = once(child, 'exit');
-    child.kill('SIGTERM');
+   if (child?.subprocess.exitCode === null) {
+    const exited = once(child.subprocess, 'exit');
+    child.subprocess.kill('SIGTERM');
     await exited;
    }
    relay.closeAllConnections();
    await new Promise<void>(resolve => relay.close(() => resolve()));
    await rm(directory, { recursive: true, force: true });
   }
- }, 15_000);
+ }, 30_000);
 });

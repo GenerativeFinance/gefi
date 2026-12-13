@@ -1,0 +1,34 @@
+{
+  "configDigest": "sha256:a0ae5b2d01429df5495d91cfe112a29f2e50eb39ce3b0d9f8b9f298f4dcd04c3",
+  "dockerfile": "platform/infra/docker/Dockerfile.verifier",
+  "excluded": [
+    {
+      "kind": "symlink",
+      "path": "etc/ssl/certs/Fixture_Root.pem"
+    }
+  ],
+  "image": "verifier-fixture",
+  "layers": [
+    {
+      "diffId": "sha256:4100f371f50b744fbd50327a7fd45063885a40a655d3fd0fcbf919630f4c9084",
+      "digest": "sha256:aad8e6325a7192152517bd9845d3f5702b8b39de8a9b050ba1c7b8eade028895",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+    },
+    {
+      "diffId": "sha256:a31fe66ce250235c8f2b612a9f9c5f86fb7e6179ce42b0909673ad7e421b7832",
+      "digest": "sha256:f8ca932528af4d6a4fadb14011b67915757190462f002ceefbddd8fe404e81ac",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+    },
+    {
+      "diffId": "sha256:60b349be62d1ca27ed993c7b51eb34ebd7dc876950d97936591670d9ea713c63",
+      "digest": "sha256:60b349be62d1ca27ed993c7b51eb34ebd7dc876950d97936591670d9ea713c63",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar"
+    }
+  ],
+  "manifestDigest": "sha256:8dc2e9bbd60b4300ffa2469f5de94e723411c6c9783550d6c9a9f5d266d19061",
+  "reference": "verifier-fixture",
+  "regularFiles": 14,
+  "rootfsBytes": 20480,
+  "rootfsSha256": "66e5fce97123e781b6824d04a2263d9ae44451b2f8186f408bdc6adce0eba227",
+  "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff"
+}

@@ -1,0 +1,336 @@
+{
+  "input": {
+    "recapitalization": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "closingDate": "2026-01-01",
+      "openingCashMinor": "20",
+      "equityInjectionMinor": "100",
+      "requestedDistributionMinor": "100",
+      "transactionFeesMinor": "5",
+      "oldFacilities": [
+        {
+          "id": "old",
+          "principalMinor": "100",
+          "accruedInterestMinor": "5",
+          "prepaymentFeeMinor": "5"
+        }
+      ],
+      "proposedDebt": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "openingCashMinor": "0",
+        "reserveCashMinor": "0",
+        "sweepPpm": 0,
+        "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+        "facilities": [
+          {
+            "id": "loan",
+            "kind": "term",
+            "priority": 0,
+            "commitmentMinor": "200",
+            "openingPrincipalMinor": "200",
+            "openingUnpaidInterestMinor": "0",
+            "openingUnpaidFeesMinor": "0",
+            "drawPolicy": "none",
+            "prepayAllowed": true,
+            "maturityDate": "2030-01-01",
+            "referenceFloorPpm": 0,
+            "spreadPpm": 0,
+            "undrawnFeePpm": 0,
+            "dayCount": "ACT/365F",
+            "ratePath": [
+              {
+                "effectiveDate": "2020-01-01",
+                "referenceRatePpm": 100000
+              }
+            ],
+            "prepaymentFeePolicy": "none",
+            "interestCapitalization": "none",
+            "arrearsPolicy": "stop_on_missed_mandatory"
+          }
+        ],
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "operatingCashFlowMinor": "50",
+            "actions": [
+              {
+                "facilityId": "loan",
+                "drawMinor": "0",
+                "scheduledPrincipalMinor": "0",
+                "fixedFeeMinor": "0"
+              }
+            ]
+          }
+        ]
+      },
+      "covenantEbitdaMinor": "50",
+      "maxNetLeveragePpm": "4000000"
+    },
+    "capTable": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "openingDate": "2026-01-01",
+      "asOfDate": "2026-12-31",
+      "securityPolicy": "single_common_class_whole_shares_no_treasury",
+      "positions": [
+        {
+          "holder": "founder",
+          "shares": "800"
+        }
+      ],
+      "awards": [],
+      "unallocatedPoolShares": "200",
+      "unresolvedInstruments": [],
+      "events": [
+        {
+          "id": "recap-equity",
+          "date": "2026-01-01",
+          "type": "round",
+          "payload": {
+            "investor": "sponsor",
+            "preMoneyMinor": "1000",
+            "investmentMinor": "100",
+            "poolTopupShares": "0",
+            "poolTiming": "post_money",
+            "pricingBasis": "known_fully_diluted_including_unallocated"
+          }
+        },
+        {
+          "id": "growth",
+          "date": "2026-06-01",
+          "type": "round",
+          "payload": {
+            "investor": "growth",
+            "preMoneyMinor": "2200",
+            "investmentMinor": "550",
+            "poolTopupShares": "100",
+            "poolTiming": "pre_money",
+            "pricingBasis": "known_fully_diluted_including_unallocated"
+          }
+        }
+      ]
+    }
+  },
+  "output": {
+    "model": "GF-M27",
+    "modelVersion": "recapitalization-equity-rounds-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "recapitalization": {
+      "model": "GF-M27",
+      "modelVersion": "recapitalization-1.1.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "currency": "USD",
+      "minorDigits": 2,
+      "computationStatus": "computed",
+      "sourcesMinor": "320",
+      "payoffMinor": "110",
+      "transactionFeesMinor": "5",
+      "distributionMinor": "100",
+      "unfulfilledDistributionMinor": "0",
+      "retainedCashMinor": "105",
+      "fundingGapMinor": "0",
+      "closingResidualMinor": "0",
+      "oldPrincipalMinor": "100",
+      "newPrincipalMinor": "200",
+      "netLeverage": {
+        "numerator": "19",
+        "denominator": "10"
+      },
+      "netLeverageStatus": "defined",
+      "suppliedCovenantHeadroom": {
+        "numerator": "21",
+        "denominator": "10"
+      },
+      "covenantDefinition": "supplied_net_debt_over_ebitda_not_legal_interpretation",
+      "debtSchedule": {
+        "model": "GF-M48",
+        "modelVersion": "debt-1.0.0",
+        "experimentStatus": "not_run",
+        "computationStatus": "computed",
+        "fundingStatus": "covered",
+        "covenantStatus": "not_evaluated_definitions_required",
+        "currency": "USD",
+        "minorDigits": 2,
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "openingCashMinor": "105",
+            "operatingCashFlowMinor": "50",
+            "drawsMinor": "0",
+            "cashPaidMinor": "20",
+            "closingCashMinor": "135",
+            "fundingShortfallMinor": "0",
+            "unpaidMandatoryMinor": "0",
+            "cashResidualMinor": "0",
+            "facilities": [
+              {
+                "facilityId": "loan",
+                "kind": "term",
+                "priority": 0,
+                "openingPrincipalMinor": "200",
+                "drawMinor": "0",
+                "deniedDrawMinor": "0",
+                "accruedInterestMinor": "20",
+                "accruedFeesMinor": "0",
+                "interestDueMinor": "20",
+                "feesDueMinor": "0",
+                "mandatoryPrincipalDueMinor": "0",
+                "principalBeforePaymentMinor": "200",
+                "maturityDate": "2030-01-01",
+                "segments": [
+                  {
+                    "startDate": "2026-01-01",
+                    "endExclusive": "2027-01-01",
+                    "referenceRatePpm": 100000,
+                    "effectiveRatePpm": 100000,
+                    "yearFractionNumerator": "1",
+                    "yearFractionDenominator": "1"
+                  }
+                ],
+                "annualizedAccrualCost": {
+                  "status": "finite",
+                  "numerator": "1",
+                  "denominator": "10",
+                  "unit": "annual_ratio"
+                },
+                "feesPaidMinor": "0",
+                "interestPaidMinor": "20",
+                "mandatoryPrincipalPaidMinor": "0",
+                "sweepPrincipalPaidMinor": "0",
+                "closingPrincipalMinor": "200",
+                "unpaidInterestMinor": "0",
+                "unpaidFeesMinor": "0",
+                "undrawnCapacityMinor": "0",
+                "principalResidualMinor": "0"
+              }
+            ],
+            "remainingMaturityConcentrationMinor": {
+              "2030-01-01": "200"
+            },
+            "cashEvents": [
+              {
+                "id": "draw_loan_0",
+                "date": "2026-01-01",
+                "amountMinor": "0",
+                "currency": "USD"
+              },
+              {
+                "id": "service_loan_0",
+                "date": "2027-01-01",
+                "amountMinor": "-20",
+                "currency": "USD"
+              }
+            ]
+          }
+        ]
+      },
+      "requestedDistributionMinor": "100",
+      "proposedDistributionFundingStatus": "computed",
+      "distributionWithheldForDebtFunding": false
+    },
+    "closingDate": "2026-01-01",
+    "equityInjectionMinor": "100",
+    "closingRoundsInvestmentMinor": "100",
+    "equityReconciliationResidualMinor": "0",
+    "compositionStatus": "computed",
+    "rounds": [
+      {
+        "eventId": "recap-equity",
+        "date": "2026-01-01",
+        "atRecapitalizationClosing": true,
+        "investor": "sponsor",
+        "investmentMinor": "100",
+        "preMoneyMinor": "1000",
+        "postMoneyMinor": "1100",
+        "poolTopupShares": "0",
+        "poolTiming": "post_money",
+        "priceExactMinorPerShare": {
+          "numerator": "1",
+          "denominator": "1"
+        },
+        "newShares": "100",
+        "outstandingSharesBefore": "800",
+        "outstandingSharesAfter": "900",
+        "knownFullyDilutedSharesBefore": "1000",
+        "knownFullyDilutedSharesAfter": "1100"
+      },
+      {
+        "eventId": "growth",
+        "date": "2026-06-01",
+        "atRecapitalizationClosing": false,
+        "investor": "growth",
+        "investmentMinor": "550",
+        "preMoneyMinor": "2200",
+        "postMoneyMinor": "2750",
+        "poolTopupShares": "100",
+        "poolTiming": "pre_money",
+        "priceExactMinorPerShare": {
+          "numerator": "11",
+          "denominator": "6"
+        },
+        "newShares": "300",
+        "outstandingSharesBefore": "900",
+        "outstandingSharesAfter": "1200",
+        "knownFullyDilutedSharesBefore": "1100",
+        "knownFullyDilutedSharesAfter": "1500"
+      }
+    ],
+    "postTransaction": {
+      "asOfDate": "2026-12-31",
+      "outstandingShares": "1200",
+      "knownFullyDilutedShares": "1500",
+      "unallocatedPoolShares": "300",
+      "fullyDilutedStatus": "complete_for_supported_policy",
+      "ownership": [
+        {
+          "holder": "founder",
+          "outstandingShares": "800",
+          "optionShares": "0",
+          "outstandingOwnership": {
+            "numerator": "2",
+            "denominator": "3"
+          },
+          "knownFullyDilutedOwnership": {
+            "numerator": "8",
+            "denominator": "15"
+          }
+        },
+        {
+          "holder": "growth",
+          "outstandingShares": "300",
+          "optionShares": "0",
+          "outstandingOwnership": {
+            "numerator": "1",
+            "denominator": "4"
+          },
+          "knownFullyDilutedOwnership": {
+            "numerator": "1",
+            "denominator": "5"
+          }
+        },
+        {
+          "holder": "sponsor",
+          "outstandingShares": "100",
+          "optionShares": "0",
+          "outstandingOwnership": {
+            "numerator": "1",
+            "denominator": "12"
+          },
+          "knownFullyDilutedOwnership": {
+            "numerator": "1",
+            "denominator": "15"
+          }
+        }
+      ],
+      "ownershipResidualShares": "0"
+    }
+  }
+}

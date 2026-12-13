@@ -1,0 +1,207 @@
+{
+  "attempt": 1,
+  "protocol": {
+    "path": "evaluation/protocols/gfm48-construction-capitalization-v1.json",
+    "sha256": "0bcfb674b58593475b0c622f0eae6079c7f83ad6e9af9dc428efd130c366644a",
+    "id": "gfm48-construction-capitalization-v1"
+  },
+  "experimentId": "GF-M48",
+  "producerVersion": "debt-construction-capitalization-1.0.0",
+  "producerSha256": "230183f76f1dcbe349478ad783cc4ee548b4ff358d07ab876f9b42eececa2865",
+  "pinsVerified": true,
+  "status": "passed",
+  "criteria": [
+    {
+      "id": "exact-rows",
+      "status": "passed",
+      "passed": 5,
+      "measured": 5
+    },
+    {
+      "id": "independent-recomputation",
+      "status": "passed",
+      "passed": 5,
+      "measured": 5
+    },
+    {
+      "id": "closure",
+      "status": "passed",
+      "passed": 5,
+      "measured": 5
+    },
+    {
+      "id": "capitalization-timing",
+      "status": "passed",
+      "passed": 2,
+      "measured": 2
+    },
+    {
+      "id": "commitment-bound",
+      "status": "passed",
+      "passed": 5,
+      "measured": 5
+    },
+    {
+      "id": "denied-draw",
+      "status": "passed",
+      "passed": 1,
+      "measured": 1
+    },
+    {
+      "id": "half-even",
+      "status": "passed",
+      "passed": 1,
+      "measured": 1
+    },
+    {
+      "id": "blocked-prefix",
+      "status": "passed",
+      "passed": 2,
+      "measured": 2
+    },
+    {
+      "id": "explicit-refusal",
+      "status": "passed",
+      "passed": 10,
+      "measured": 10
+    },
+    {
+      "id": "v1-preserved",
+      "status": "passed",
+      "passed": 1,
+      "measured": 1
+    }
+  ],
+  "cases": [
+    {
+      "id": "timing-two-period",
+      "inputSha256": "b9df388714c5e2a32146e4043631ef712ad18cf8f1cc0ec06e50c06e54359c40",
+      "outputSha256": "169a19eadc852010d45da9f7dfc5280deeae61edf34848831366f0c158b542f6",
+      "computationStatus": "computed",
+      "rows": 2,
+      "exactRows": true,
+      "independentRecomputation": true
+    },
+    {
+      "id": "commitment-cap-cash-coupon",
+      "inputSha256": "bfccf0f265c5f22a72711b26a0ab13e9c19ea83768dff16c756731da3c3766df",
+      "outputSha256": "05e9870bf8f72bcbd8e9db8e32b2b29450f866daa87d50356bde5c1018237ea7",
+      "computationStatus": "computed",
+      "rows": 2,
+      "exactRows": true,
+      "independentRecomputation": true
+    },
+    {
+      "id": "unpaid-coupon-blocks-prefix",
+      "inputSha256": "21c9386b9ea0de1543f3cdada5c67cfddfcb3c7c87fc4be966c11712cfc88b36",
+      "outputSha256": "ec4b17c55164638b58fe208a8161fd2a71258bcf0893054f3005a091555b74a2",
+      "computationStatus": "blocked",
+      "rows": 1,
+      "exactRows": true,
+      "independentRecomputation": true
+    },
+    {
+      "id": "capex-deficit-blocks",
+      "inputSha256": "4cfe9871098665b7d5bdf0b37bae06afdd2f12a34775351ec359298499e5c93b",
+      "outputSha256": "9e6bed6d495b42048e4a03661691cd548b14c7d3c2a157e0c75a1663782e25cf",
+      "computationStatus": "blocked",
+      "rows": 1,
+      "exactRows": true,
+      "independentRecomputation": true
+    },
+    {
+      "id": "half-even-ties",
+      "inputSha256": "c9cc2d6018f5a68e8a01f07b82f7c31128bb6ffa5e7338bddb2123807493144a",
+      "outputSha256": "53cf42ce8251cd38bfba5cdac0d70989557c70c5f59f7943318e7cc386d2a36e",
+      "computationStatus": "computed",
+      "rows": 2,
+      "exactRows": true,
+      "independentRecomputation": true
+    }
+  ],
+  "refusals": [
+    {
+      "id": "proof-required",
+      "observed": {
+        "returns": {
+          "computationStatus": "blocked",
+          "code": "UNSUPPORTED_CAPABILITY"
+        }
+      },
+      "matches": true
+    },
+    {
+      "id": "extra-field",
+      "observed": {
+        "raises": "INPUT_FIELDS: construction_debt"
+      },
+      "matches": true
+    },
+    {
+      "id": "opening-above-commitment",
+      "observed": {
+        "raises": "COMMITMENT_EXCEEDED: openingPrincipalMinor"
+      },
+      "matches": true
+    },
+    {
+      "id": "coupon-above-100pct",
+      "observed": {
+        "raises": "INVALID_INTEGER: annualCouponPpm"
+      },
+      "matches": true
+    },
+    {
+      "id": "unsupported-day-count",
+      "observed": {
+        "raises": "UNSUPPORTED_DAY_COUNT: dayCount"
+      },
+      "matches": true
+    },
+    {
+      "id": "no-periods",
+      "observed": {
+        "raises": "PERIOD_LIMIT: periods"
+      },
+      "matches": true
+    },
+    {
+      "id": "zero-length-period",
+      "observed": {
+        "raises": "INVALID_INTEGER: periodDays"
+      },
+      "matches": true
+    },
+    {
+      "id": "gap-between-periods",
+      "observed": {
+        "raises": "NONCONTIGUOUS_PERIODS: startDate"
+      },
+      "matches": true
+    },
+    {
+      "id": "period-reaches-maturity",
+      "observed": {
+        "raises": "OPERATING_TERM_REQUIRED_AT_MATURITY: endExclusive"
+      },
+      "matches": true
+    },
+    {
+      "id": "negative-capex-in-later-period",
+      "observed": {
+        "raises": "NEGATIVE_DOMAIN: constructionCapexMinor"
+      },
+      "matches": true
+    }
+  ],
+  "admission": "not_admitted",
+  "experimentStatusPerCall": "not_run",
+  "environment": {
+    "python": "3.13.18",
+    "implementation": "CPython"
+  },
+  "limitations": [
+    "Invented contractual cases only; no financing-cost, refinancing or lender-term validity is measured.",
+    "One fixed-rate construction facility per case, as the producer supports."
+  ]
+}

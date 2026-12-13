@@ -1,0 +1,1876 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-cross-border-payment-router",
+  "experimentId": "GF-M14",
+  "issue": 127,
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/payment_router.py",
+    "sha256": "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19",
+    "version": "payment-router-1.0.0",
+    "modelVersionId": "payment-router-1_0_0",
+    "module": "gefi_quant.payment_router",
+    "entry": "gefi_quant.payment_router.recommend_route",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "entries": {
+    "recommend_route": "Declared entry: bounded route enumeration, rejection with reasons and ranking for one payment request (inputSchema/outputSchema). Recommendation only.",
+    "evaluate_routes": "Research replay entry: chosen route vs a declared direct-route baseline on caller fixtures (evaluationInputSchema); used by the GF-M14 study, not a product path."
+  },
+  "capability": "deterministic",
+  "operationScope": "recommendation_only_cross_border_route_ranking",
+  "paymentInitiation": "not_supported_recommendation_only",
+  "units": {
+    "amounts": "integer minor units of the stated currency",
+    "fees": "integer minor units of the hop fromCurrency",
+    "fxRate": "quoteCurrency major units per 1 baseCurrency major unit (exact decimal)",
+    "cost": "destination-currency minor units, exact ratio: referenceLanded - landed",
+    "times": "UTC instants YYYY-MM-DDTHH:MM:SSZ; cut-offs HH:MM UTC",
+    "latency": "integer minutes",
+    "rates": "exact {numerator, denominator} ratios",
+    "percentageFee": "decimal fraction of amountIn in [0, 1)",
+    "referenceRate": "destination major units per 1 source major unit (exact decimal; 1 for same currency)",
+    "currencies": "ISO code -> minor digits (0..6)"
+  },
+  "horizon": {
+    "requestTime": "One UTC requestTime per call. Quotes with quotedAt > requestTime are withheld and counted (quote_withheld_after_request); never used.",
+    "quoteValidity": "A quote is usable on a hop iff the hop start time < expiresAt; hop start = previous arrival (requestTime first). expiresAt must be after quotedAt.",
+    "cutoffs": "A hop starting after its HH:MM UTC cut-off on that UTC day is rejected (missed_cutoff); no next-day rollover and no holiday calendar.",
+    "deadline": "Optional; final arrival after it rejects the route (misses_deadline). Must not precede requestTime.",
+    "limits": "1..50 currencies, 1..500 hops, maxHops 1..6, maxPaths 1..10000 (searchExhaustive=false if more existed), settlement 0..43200 minutes per hop, amounts within signed 64-bit minor units."
+  },
+  "rounding": {
+    "fees": "fee = fixedFeeMinor + ceil(percentageFee x amountIn), in fromCurrency minor units (rounds against the payer).",
+    "conversion": "out = floor(net x effectiveRate x 10^(toDigits - fromDigits)); the exact residual in [0,1) is reported per leg.",
+    "cost": "referenceLanded and totalCost are exact ratios in destination minor units; negative cost means more landed than the reference rate."
+  },
+  "missingValues": {
+    "quote": "A cross-currency hop with no quote is rejected (no_quote); a withheld or expired quote is rejected with its own reason. No rate is ever imputed, and the reference rate is used only to state cost, never to convert.",
+    "maxAmountMinor": "null means no declared liquidity limit for the hop.",
+    "deadline": "null means no deadline rule.",
+    "downstream": "After a hop that cannot convert, later legs carry null amounts; all reasons on every hop are still listed.",
+    "noRoute": "No feasible candidate -> result no_feasible_route with recommendedRoute null and every rejected route listed with reasons."
+  },
+  "refusals": {
+    "typed": "Invalid input raises a typed NumericalError (code, field), e.g. QUOTE_CURRENCY_MISMATCH/hops[i].fxQuote, QUOTE_WINDOW/hops[i].fxQuote, DEADLINE_BEFORE_REQUEST/payment.deadline, REFERENCE_RATE_POLICY/payment.referenceRate, FEE_RANGE/hops[i].percentageFee, FX_QUOTE_NOT_ALLOWED, UNDECLARED_CURRENCY, DUPLICATE_HOP_ID, INVALID_OBJECTIVE.",
+    "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no routes."
+  },
+  "permittedUse": [
+    "Research and private decision support on caller-declared quotes, fees, cut-offs and eligibility flags: a ranked route recommendation with rejection reasons for a human operator.",
+    "Recommendation only: not for authorising, initiating, transmitting or settling a payment, not a sanctions or compliance screen, and not a quote or settlement guarantee."
+  ],
+  "limitations": [
+    "Recommendation only: no payment is authorised, initiated or transmitted.",
+    "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+    "No sanctions screening is performed; sanctionsCleared is an input flag.",
+    "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+    "Settlement latency is a declared constant per hop; no delay prediction or guarantee.",
+    "The registered GF-M14 study passed on a synthetic world only; no real provider quotes or settled outcomes were used and no savings claim beyond that synthetic study is made.",
+    "No configured API route or worker runs this producer; payment runtime and rails, authorised runs and permitted dated provider quotes remain owner requirements."
+  ],
+  "evidence": {
+    "productAvailability": "planned",
+    "paymentRoutingStudy": {
+      "protocol": "evaluation/protocols/gfm14-payment-routing-v1.json",
+      "protocolSha256": "a5f20690e89d254d9b0a1fd95e9ab7de4e753e2a55054784b8944af473f837e7",
+      "developmentAttempt": {
+        "path": "evaluation/results/gfm14-payment-routing/development-attempt-1.json",
+        "sha256": "a7e68b77441616800b3fdc216a548a275fccbc38bee38e52f13888fd4652e387",
+        "recordedStatus": "passed"
+      },
+      "finalAttempt": {
+        "path": "evaluation/results/gfm14-payment-routing/final-attempt-1.json",
+        "sha256": "d5874a548ae842bb6b8f19ae53c61f6df3c1ca224b13e286ab7c872fb1119e57",
+        "recordedStatus": "passed"
+      },
+      "measuredProducerSha256": "25f16a81bbee2a38e1565ae79fa9951532c67e1eb1645b1bb7697b2d92b58a19",
+      "disposition": "Retained unchanged and never re-scored here; both attempts measured exactly the producer bytes pinned above (synthetic world)."
+    },
+    "declarationExample": {
+      "path": "services/quant-engine/declarations/payment-router-1.0.0-example.json",
+      "experimentStatus": "not_run"
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "payment": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "sourceNode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "destinationNode": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "sourceCurrency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "destinationCurrency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "referenceRate": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "requestTime": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          }
+        },
+        "required": [
+          "paymentId",
+          "sourceNode",
+          "destinationNode",
+          "sourceCurrency",
+          "destinationCurrency",
+          "amountMinor",
+          "referenceRate",
+          "requestTime",
+          "deadline"
+        ],
+        "additionalProperties": false
+      },
+      "currencies": {
+        "type": "object",
+        "minProperties": 1,
+        "maxProperties": 50,
+        "propertyNames": {
+          "pattern": "^[A-Z]{3}$"
+        },
+        "additionalProperties": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        }
+      },
+      "hops": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 500,
+        "items": {
+          "type": "object",
+          "properties": {
+            "hopId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "provider": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "fromNode": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "toNode": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "fromCurrency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "toCurrency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            },
+            "fixedFeeMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "percentageFee": {
+              "type": "string",
+              "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+            },
+            "fxQuote": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "quoteId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "baseCurrency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "quoteCurrency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "rate": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    "quotedAt": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                    }
+                  },
+                  "required": [
+                    "quoteId",
+                    "baseCurrency",
+                    "quoteCurrency",
+                    "rate",
+                    "quotedAt",
+                    "expiresAt"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cutoffTime": {
+              "type": "string",
+              "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+            },
+            "settlementMinutes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 43200
+            },
+            "complianceEligible": {
+              "type": "boolean"
+            },
+            "sanctionsCleared": {
+              "type": "boolean"
+            },
+            "available": {
+              "type": "boolean"
+            },
+            "maxAmountMinor": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            }
+          },
+          "required": [
+            "hopId",
+            "provider",
+            "fromNode",
+            "toNode",
+            "fromCurrency",
+            "toCurrency",
+            "fixedFeeMinor",
+            "percentageFee",
+            "fxQuote",
+            "cutoffTime",
+            "settlementMinutes",
+            "complianceEligible",
+            "sanctionsCleared",
+            "available",
+            "maxAmountMinor"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "search": {
+        "type": "object",
+        "properties": {
+          "maxHops": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "maxPaths": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          }
+        },
+        "required": [
+          "maxHops",
+          "maxPaths"
+        ],
+        "additionalProperties": false
+      },
+      "objective": {
+        "enum": [
+          "min_cost",
+          "earliest_arrival"
+        ]
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    },
+    "required": [
+      "payment",
+      "currencies",
+      "hops",
+      "search",
+      "objective",
+      "requestedAssurance"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M14"
+          },
+          "modelVersion": {
+            "const": "payment-router-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "paymentInitiation": {
+            "const": "not_supported_recommendation_only"
+          },
+          "units": {
+            "type": "object",
+            "properties": {
+              "amounts": {
+                "const": "integer minor units of the stated currency"
+              },
+              "fees": {
+                "const": "integer minor units of the hop fromCurrency"
+              },
+              "fxRate": {
+                "const": "quoteCurrency major units per 1 baseCurrency major unit (exact decimal)"
+              },
+              "cost": {
+                "const": "destination-currency minor units, exact ratio: referenceLanded - landed"
+              },
+              "times": {
+                "const": "UTC instants YYYY-MM-DDTHH:MM:SSZ; cut-offs HH:MM UTC"
+              },
+              "latency": {
+                "const": "integer minutes"
+              },
+              "rates": {
+                "const": "exact {numerator, denominator} ratios"
+              }
+            },
+            "required": [
+              "amounts",
+              "fees",
+              "fxRate",
+              "cost",
+              "times",
+              "latency",
+              "rates"
+            ],
+            "additionalProperties": false
+          },
+          "rules": {
+            "type": "object",
+            "properties": {
+              "enumeration": {
+                "const": "depth-first over hops sorted by hopId from sourceNode; simple paths only (no repeated node); hop.fromCurrency must equal the running currency (sourceCurrency first); a candidate ends at destinationNode in destinationCurrency; at most maxHops hops; stop after maxPaths candidates (searchExhaustive=false if more existed)"
+              },
+              "fee": {
+                "const": "fee = fixedFeeMinor + ceil(percentageFee * amountIn); net = amountIn - fee; net <= 0 -> fees_exceed_amount"
+              },
+              "conversion": {
+                "const": "same currency: out = net; otherwise effective = rate if baseCurrency == fromCurrency else 1/rate; exact = net * effective * 10^(toDigits - fromDigits); out = floor(exact); residual = exact - out"
+              },
+              "quoteValidity": {
+                "const": "quotes with quotedAt > requestTime are withheld (point in time); a quote is expired when hop start time >= expiresAt"
+              },
+              "timing": {
+                "const": "hop starts at the previous arrival (requestTime first); start later than that UTC day cut-off -> missed_cutoff (no next-day rollover); arrival = start + settlementMinutes"
+              },
+              "eligibility": {
+                "const": "available=false -> hop_unavailable; complianceEligible=false -> ineligible_compliance; sanctionsCleared=false -> ineligible_sanctions; amountIn > maxAmountMinor -> insufficient_liquidity"
+              },
+              "deadline": {
+                "const": "final arrival > declared deadline -> misses_deadline"
+              },
+              "feasibility": {
+                "const": "a route is feasible only with no rejection reason; all reasons on every hop are listed"
+              },
+              "cost": {
+                "const": "referenceLanded = amountMinor * referenceRate * 10^(destDigits - sourceDigits); cost = referenceLanded - landed"
+              },
+              "ranking": {
+                "const": "min_cost: (cost, arrival, hops, routeId); earliest_arrival: (arrival, cost, hops, routeId)"
+              },
+              "noRoute": {
+                "const": "no feasible candidate -> result 'no_feasible_route', recommendedRoute null"
+              }
+            },
+            "required": [
+              "enumeration",
+              "fee",
+              "conversion",
+              "quoteValidity",
+              "timing",
+              "eligibility",
+              "deadline",
+              "feasibility",
+              "cost",
+              "ranking",
+              "noRoute"
+            ],
+            "additionalProperties": false
+          },
+          "paymentId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "objective": {
+            "enum": [
+              "min_cost",
+              "earliest_arrival"
+            ]
+          },
+          "sourceCurrency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "destinationCurrency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "amountMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "requestTime": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "search": {
+            "type": "object",
+            "properties": {
+              "maxHops": {
+                "type": "integer"
+              },
+              "maxPaths": {
+                "type": "integer"
+              },
+              "candidatesEvaluated": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "searchExhaustive": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "maxHops",
+              "maxPaths",
+              "candidatesEvaluated",
+              "searchExhaustive"
+            ],
+            "additionalProperties": false
+          },
+          "withheldQuotes": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "quoteIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "quoteIds"
+            ],
+            "additionalProperties": false
+          },
+          "result": {
+            "enum": [
+              "route_recommended",
+              "no_feasible_route"
+            ]
+          },
+          "recommendedRoute": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "routeId": {
+                    "type": "string"
+                  },
+                  "hopCount": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 6
+                  },
+                  "hops": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "hopId": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "provider": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "fromNode": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "toNode": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "fromCurrency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "toCurrency": {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        "startTime": {
+                          "type": "string",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                        },
+                        "cutoffTime": {
+                          "type": "string"
+                        },
+                        "amountInMinor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^(0|[1-9][0-9]{0,18})$"
+                        },
+                        "feeMinor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^(0|[1-9][0-9]{0,18})$"
+                        },
+                        "netMinor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^-?[0-9]+$"
+                        },
+                        "amountOutMinor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^(0|[1-9][0-9]{0,18})$"
+                        },
+                        "fxRoundingResidualMinor": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "numerator": {
+                                  "type": "string",
+                                  "pattern": "^-?[0-9]+$"
+                                },
+                                "denominator": {
+                                  "type": "string",
+                                  "pattern": "^[1-9][0-9]*$"
+                                }
+                              },
+                              "required": [
+                                "numerator",
+                                "denominator"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "quote": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "quoteId": {
+                                  "type": "string",
+                                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                                },
+                                "baseCurrency": {
+                                  "type": "string",
+                                  "pattern": "^[A-Z]{3}$"
+                                },
+                                "quoteCurrency": {
+                                  "type": "string",
+                                  "pattern": "^[A-Z]{3}$"
+                                },
+                                "rate": {
+                                  "type": "string",
+                                  "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                                },
+                                "effectiveRate": {
+                                  "type": "object",
+                                  "properties": {
+                                    "numerator": {
+                                      "type": "string",
+                                      "pattern": "^-?[0-9]+$"
+                                    },
+                                    "denominator": {
+                                      "type": "string",
+                                      "pattern": "^[1-9][0-9]*$"
+                                    }
+                                  },
+                                  "required": [
+                                    "numerator",
+                                    "denominator"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "quotedAt": {
+                                  "type": "string",
+                                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                                },
+                                "expiresAt": {
+                                  "type": "string",
+                                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                                }
+                              },
+                              "required": [
+                                "quoteId",
+                                "baseCurrency",
+                                "quoteCurrency",
+                                "rate",
+                                "effectiveRate",
+                                "quotedAt",
+                                "expiresAt"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "arrivalTime": {
+                          "type": "string",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                        },
+                        "rejectionReasons": {
+                          "type": "array",
+                          "items": {
+                            "enum": [
+                              "hop_unavailable",
+                              "ineligible_compliance",
+                              "ineligible_sanctions",
+                              "missed_cutoff",
+                              "no_quote",
+                              "quote_withheld_after_request",
+                              "expired_quote",
+                              "insufficient_liquidity",
+                              "fees_exceed_amount",
+                              "misses_deadline"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "hopId",
+                        "provider",
+                        "fromNode",
+                        "toNode",
+                        "fromCurrency",
+                        "toCurrency",
+                        "startTime",
+                        "cutoffTime",
+                        "amountInMinor",
+                        "feeMinor",
+                        "netMinor",
+                        "amountOutMinor",
+                        "fxRoundingResidualMinor",
+                        "quote",
+                        "arrivalTime",
+                        "rejectionReasons"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "departureTime": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                  },
+                  "arrivalTime": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                  },
+                  "elapsedMinutes": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rank": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "landedAmountMinor": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  "referenceLandedMinor": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "totalCostDestinationMinor": {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^-?[0-9]+$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "feesByCurrency": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    }
+                  },
+                  "quoteExpiries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "hopId": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "quoteId": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "expiresAt": {
+                          "type": "string",
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                        }
+                      },
+                      "required": [
+                        "hopId",
+                        "quoteId",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "earliestQuoteExpiry": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                  }
+                },
+                "required": [
+                  "routeId",
+                  "hopCount",
+                  "hops",
+                  "departureTime",
+                  "arrivalTime",
+                  "elapsedMinutes",
+                  "rank",
+                  "landedAmountMinor",
+                  "referenceLandedMinor",
+                  "totalCostDestinationMinor",
+                  "feesByCurrency",
+                  "quoteExpiries",
+                  "earliestQuoteExpiry"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "feasibleRoutes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "routeId": {
+                  "type": "string"
+                },
+                "hopCount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "hops": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "hopId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "provider": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "fromNode": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "toNode": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "fromCurrency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "toCurrency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "startTime": {
+                        "type": "string",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                      },
+                      "cutoffTime": {
+                        "type": "string"
+                      },
+                      "amountInMinor": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "feeMinor": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "netMinor": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^-?[0-9]+$"
+                      },
+                      "amountOutMinor": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "fxRoundingResidualMinor": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "quote": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "quoteId": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                              },
+                              "baseCurrency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                              },
+                              "quoteCurrency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                              },
+                              "rate": {
+                                "type": "string",
+                                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                              },
+                              "effectiveRate": {
+                                "type": "object",
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^-?[0-9]+$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                },
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "quotedAt": {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                              },
+                              "expiresAt": {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                              }
+                            },
+                            "required": [
+                              "quoteId",
+                              "baseCurrency",
+                              "quoteCurrency",
+                              "rate",
+                              "effectiveRate",
+                              "quotedAt",
+                              "expiresAt"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "arrivalTime": {
+                        "type": "string",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                      },
+                      "rejectionReasons": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "hop_unavailable",
+                            "ineligible_compliance",
+                            "ineligible_sanctions",
+                            "missed_cutoff",
+                            "no_quote",
+                            "quote_withheld_after_request",
+                            "expired_quote",
+                            "insufficient_liquidity",
+                            "fees_exceed_amount",
+                            "misses_deadline"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "hopId",
+                      "provider",
+                      "fromNode",
+                      "toNode",
+                      "fromCurrency",
+                      "toCurrency",
+                      "startTime",
+                      "cutoffTime",
+                      "amountInMinor",
+                      "feeMinor",
+                      "netMinor",
+                      "amountOutMinor",
+                      "fxRoundingResidualMinor",
+                      "quote",
+                      "arrivalTime",
+                      "rejectionReasons"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "departureTime": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                },
+                "arrivalTime": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                },
+                "elapsedMinutes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rank": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "landedAmountMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "referenceLandedMinor": {
+                  "type": "object",
+                  "properties": {
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "additionalProperties": false
+                },
+                "totalCostDestinationMinor": {
+                  "type": "object",
+                  "properties": {
+                    "numerator": {
+                      "type": "string",
+                      "pattern": "^-?[0-9]+$"
+                    },
+                    "denominator": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]*$"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "additionalProperties": false
+                },
+                "feesByCurrency": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  }
+                },
+                "quoteExpiries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "hopId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "quoteId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "expiresAt": {
+                        "type": "string",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                      }
+                    },
+                    "required": [
+                      "hopId",
+                      "quoteId",
+                      "expiresAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "earliestQuoteExpiry": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                }
+              },
+              "required": [
+                "routeId",
+                "hopCount",
+                "hops",
+                "departureTime",
+                "arrivalTime",
+                "elapsedMinutes",
+                "rank",
+                "landedAmountMinor",
+                "referenceLandedMinor",
+                "totalCostDestinationMinor",
+                "feesByCurrency",
+                "quoteExpiries",
+                "earliestQuoteExpiry"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rejectedRoutes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "routeId": {
+                  "type": "string"
+                },
+                "hopCount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "hops": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "hopId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "provider": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "fromNode": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "toNode": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "fromCurrency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "toCurrency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "startTime": {
+                        "type": "string",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                      },
+                      "cutoffTime": {
+                        "type": "string"
+                      },
+                      "amountInMinor": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "feeMinor": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "netMinor": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^-?[0-9]+$"
+                      },
+                      "amountOutMinor": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "fxRoundingResidualMinor": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "numerator": {
+                                "type": "string",
+                                "pattern": "^-?[0-9]+$"
+                              },
+                              "denominator": {
+                                "type": "string",
+                                "pattern": "^[1-9][0-9]*$"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "quote": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "quoteId": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                              },
+                              "baseCurrency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                              },
+                              "quoteCurrency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                              },
+                              "rate": {
+                                "type": "string",
+                                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                              },
+                              "effectiveRate": {
+                                "type": "object",
+                                "properties": {
+                                  "numerator": {
+                                    "type": "string",
+                                    "pattern": "^-?[0-9]+$"
+                                  },
+                                  "denominator": {
+                                    "type": "string",
+                                    "pattern": "^[1-9][0-9]*$"
+                                  }
+                                },
+                                "required": [
+                                  "numerator",
+                                  "denominator"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "quotedAt": {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                              },
+                              "expiresAt": {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                              }
+                            },
+                            "required": [
+                              "quoteId",
+                              "baseCurrency",
+                              "quoteCurrency",
+                              "rate",
+                              "effectiveRate",
+                              "quotedAt",
+                              "expiresAt"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "arrivalTime": {
+                        "type": "string",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                      },
+                      "rejectionReasons": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "hop_unavailable",
+                            "ineligible_compliance",
+                            "ineligible_sanctions",
+                            "missed_cutoff",
+                            "no_quote",
+                            "quote_withheld_after_request",
+                            "expired_quote",
+                            "insufficient_liquidity",
+                            "fees_exceed_amount",
+                            "misses_deadline"
+                          ]
+                        }
+                      }
+                    },
+                    "required": [
+                      "hopId",
+                      "provider",
+                      "fromNode",
+                      "toNode",
+                      "fromCurrency",
+                      "toCurrency",
+                      "startTime",
+                      "cutoffTime",
+                      "amountInMinor",
+                      "feeMinor",
+                      "netMinor",
+                      "amountOutMinor",
+                      "fxRoundingResidualMinor",
+                      "quote",
+                      "arrivalTime",
+                      "rejectionReasons"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "departureTime": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                },
+                "arrivalTime": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                },
+                "elapsedMinutes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "rejectionReasons": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "hopId": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "reason": {
+                        "enum": [
+                          "hop_unavailable",
+                          "ineligible_compliance",
+                          "ineligible_sanctions",
+                          "missed_cutoff",
+                          "no_quote",
+                          "quote_withheld_after_request",
+                          "expired_quote",
+                          "insufficient_liquidity",
+                          "fees_exceed_amount",
+                          "misses_deadline"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "hopId",
+                      "reason"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "routeId",
+                "hopCount",
+                "hops",
+                "departureTime",
+                "arrivalTime",
+                "elapsedMinutes",
+                "rejectionReasons"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "limitations": {
+            "const": [
+              "Recommendation only: no payment is authorised, initiated or transmitted.",
+              "Quotes, fees, liquidity, cut-offs and eligibility flags are caller-declared and not verified.",
+              "No sanctions screening is performed; sanctionsCleared is an input flag.",
+              "Missed cut-offs are rejected, not rolled to the next business day; no holiday calendars.",
+              "Settlement latency is a declared constant per hop; no delay prediction or guarantee."
+            ]
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "paymentInitiation",
+          "units",
+          "rules",
+          "paymentId",
+          "objective",
+          "sourceCurrency",
+          "destinationCurrency",
+          "amountMinor",
+          "requestTime",
+          "deadline",
+          "search",
+          "withheldQuotes",
+          "result",
+          "recommendedRoute",
+          "feasibleRoutes",
+          "rejectedRoutes",
+          "limitations"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M14"
+          },
+          "modelVersion": {
+            "const": "payment-router-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "evaluationInputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "properties": {
+      "cases": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 200,
+        "items": {
+          "type": "object",
+          "properties": {
+            "caseId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "router": {
+              "type": "object",
+              "properties": {
+                "payment": {
+                  "type": "object",
+                  "properties": {
+                    "paymentId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "sourceNode": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "destinationNode": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "sourceCurrency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "destinationCurrency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "amountMinor": {
+                      "type": "string",
+                      "pattern": "^[1-9][0-9]{0,18}$"
+                    },
+                    "referenceRate": {
+                      "type": "string",
+                      "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                    },
+                    "requestTime": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                    },
+                    "deadline": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                    }
+                  },
+                  "required": [
+                    "paymentId",
+                    "sourceNode",
+                    "destinationNode",
+                    "sourceCurrency",
+                    "destinationCurrency",
+                    "amountMinor",
+                    "referenceRate",
+                    "requestTime",
+                    "deadline"
+                  ],
+                  "additionalProperties": false
+                },
+                "currencies": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 50,
+                  "propertyNames": {
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 6
+                  }
+                },
+                "hops": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 500,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "hopId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "provider": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "fromNode": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "toNode": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "fromCurrency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "toCurrency": {
+                        "type": "string",
+                        "pattern": "^[A-Z]{3}$"
+                      },
+                      "fixedFeeMinor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "percentageFee": {
+                        "type": "string",
+                        "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                      },
+                      "fxQuote": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "quoteId": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                              },
+                              "baseCurrency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                              },
+                              "quoteCurrency": {
+                                "type": "string",
+                                "pattern": "^[A-Z]{3}$"
+                              },
+                              "rate": {
+                                "type": "string",
+                                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+                              },
+                              "quotedAt": {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                              },
+                              "expiresAt": {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                              }
+                            },
+                            "required": [
+                              "quoteId",
+                              "baseCurrency",
+                              "quoteCurrency",
+                              "rate",
+                              "quotedAt",
+                              "expiresAt"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "cutoffTime": {
+                        "type": "string",
+                        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                      },
+                      "settlementMinutes": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 43200
+                      },
+                      "complianceEligible": {
+                        "type": "boolean"
+                      },
+                      "sanctionsCleared": {
+                        "type": "boolean"
+                      },
+                      "available": {
+                        "type": "boolean"
+                      },
+                      "maxAmountMinor": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      }
+                    },
+                    "required": [
+                      "hopId",
+                      "provider",
+                      "fromNode",
+                      "toNode",
+                      "fromCurrency",
+                      "toCurrency",
+                      "fixedFeeMinor",
+                      "percentageFee",
+                      "fxQuote",
+                      "cutoffTime",
+                      "settlementMinutes",
+                      "complianceEligible",
+                      "sanctionsCleared",
+                      "available",
+                      "maxAmountMinor"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "search": {
+                  "type": "object",
+                  "properties": {
+                    "maxHops": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 6
+                    },
+                    "maxPaths": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
+                    }
+                  },
+                  "required": [
+                    "maxHops",
+                    "maxPaths"
+                  ],
+                  "additionalProperties": false
+                },
+                "objective": {
+                  "enum": [
+                    "min_cost",
+                    "earliest_arrival"
+                  ]
+                },
+                "requestedAssurance": {
+                  "const": "none"
+                }
+              },
+              "required": [
+                "payment",
+                "currencies",
+                "hops",
+                "search",
+                "objective",
+                "requestedAssurance"
+              ],
+              "additionalProperties": false
+            },
+            "observed": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "routeId": {
+                      "type": "string"
+                    },
+                    "landedAmountMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "arrivedAt": {
+                      "type": "string",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+                    }
+                  },
+                  "required": [
+                    "routeId",
+                    "landedAmountMinor",
+                    "arrivedAt"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "caseId",
+            "router",
+            "observed"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "baseline": {
+        "enum": [
+          "cheapest_direct",
+          "fastest_direct"
+        ]
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    },
+    "required": [
+      "cases",
+      "baseline",
+      "requestedAssurance"
+    ],
+    "additionalProperties": false
+  }
+}

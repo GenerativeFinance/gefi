@@ -3,6 +3,8 @@ import { request } from "node:http";
 import { isAbsolute } from "node:path";
 import { privateBindingVerifier, type ApiSecurity } from "./authorization.js";
 
+export class IdentityVerifierNotConfigured extends Error {}
+
 /** The socket belongs to an operator-controlled relay for the private #61 binding. */
 export function createNodeIdentity(env: NodeJS.ProcessEnv): Extract<ApiSecurity, { mode: "authenticated" }> | undefined {
   const socketPath = env.GEFI_IDENTITY_SOCKET;
@@ -46,6 +48,9 @@ export function createNodeIdentity(env: NodeJS.ProcessEnv): Extract<ApiSecurity,
         method: "POST", signal: AbortSignal.timeout(2_000),
       }));
       const body = await response.json();
+      if (response.status === 503 && body?.ok === false && body.error === "auth_not_configured") {
+        throw new IdentityVerifierNotConfigured();
+      }
       if (response.status !== 401 || body?.ok !== false || body.error !== "auth_invalid") {
         throw new Error("identity_verifier_unavailable");
       }
