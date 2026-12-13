@@ -31,6 +31,25 @@ def relative(q):
     return (ask - bid) / ((bid + ask) / 2)
 
 
+def assert_close(case, got, want, path='$'):
+    """Structural equality with floats compared to 1e-12 relative: Black76 Greeks go through math.erfc and
+    math.log, which can differ by an ulp between platform math libraries (seen on ubuntu-26.04)."""
+    if isinstance(want, float) and isinstance(got, float):
+        case.assertTrue(math.isclose(got, want, rel_tol=1e-12, abs_tol=1e-15), f'{path}: {got!r} != {want!r}')
+    elif isinstance(want, dict):
+        case.assertIsInstance(got, dict, path)
+        case.assertEqual(sorted(got), sorted(want), path)
+        for k in want:
+            assert_close(case, got[k], want[k], f'{path}.{k}')
+    elif isinstance(want, list):
+        case.assertIsInstance(got, list, path)
+        case.assertEqual(len(got), len(want), path)
+        for i, (g, w) in enumerate(zip(got, want)):
+            assert_close(case, g, w, f'{path}[{i}]')
+    else:
+        case.assertEqual(got, want, path)
+
+
 class VolArbWidthTests(unittest.TestCase):
     def test_a_loose_limit_reproduces_1_0_0_rows_and_price_rmse_with_units(self):
         c = config()
@@ -80,7 +99,7 @@ class VolArbWidthTests(unittest.TestCase):
         self.assertEqual(rows['c60']['widthStatus'], 'not_priced')
         holdout = out['fit']['holdout']
         self.assertEqual((holdout['priceCount'], holdout['volCount'], holdout['excludedSpreadTooWide']), (1, 1, 1))
-        self.assertEqual(holdout['priceRmse'], abs(rows['p55']['priceResidualMidMinusModel']))
+        self.assertTrue(math.isclose(holdout['priceRmse'], abs(rows['p55']['priceResidualMidMinusModel']), rel_tol=1e-15))
         # The 1.0.0 fit is kept beside it, labelled as computed without the rule.
         self.assertEqual(out['fit']['baseProducerFit']['holdoutCount'], 2)
         self.assertFalse(out['fit']['baseProducerFit']['widthRuleApplied'])
@@ -123,7 +142,7 @@ class VolArbWidthTests(unittest.TestCase):
 
     def test_1_0_0_producer_and_its_declared_example_are_unchanged(self):
         self.assertEqual(v100.VERSION, 'vol-arb-black76-residual-1.0.0')
-        self.assertEqual(v100.vol_arb(copy.deepcopy(EXAMPLE['input'])), EXAMPLE['output'])
+        assert_close(self, v100.vol_arb(copy.deepcopy(EXAMPLE['input'])), EXAMPLE['output'])
         self.assertNotIn(b'widthRule', PRODUCER_1_0_0.read_bytes())
 
 
