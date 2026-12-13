@@ -7,9 +7,11 @@
   deploy-cloudflare.yml's own verify job, and adds no step that job lacks.
 - Unaffected paths start neither interface and apply neither lane.
 - cloudflare_health.py retries 503 until success, gives up after the attempts, and rejects malformed JSON and a
-  false or absent `ok`, all against a local server. The deploy job's current shell loop is replayed against the same
-  server to show why: without `pipefail`, `curl | tee` ends the retries on the first failed curl.
+  false or absent `ok`, all against a local server. The deploy job's smoke step calls it: the step's own script is
+  replayed against the same server, next to the shell loop it replaced, kept here to show why (without `pipefail`,
+  `curl | tee` ended the retries on the first failed curl).
 """
+import ast
 import contextlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -17,6 +19,7 @@ from pathlib import Path
 import re
 import socket
 import subprocess
+import sys
 import tempfile
 import io
 import threading
@@ -129,13 +132,15 @@ class UnaffectedPathTests(unittest.TestCase):
 
 class ScriptedHealth(BaseHTTPRequestHandler):
     """Serves the next scripted (status, body) per GET; the last one repeats."""
-    script, hits = [], []
+    script, hits, location = [], [], ""
 
     def do_GET(self):  # noqa: N802 - http.server API
         type(self).hits.append(self.path)
         status, body = self.script[min(len(self.hits) - 1, len(self.script) - 1)]
         payload = body.encode() if isinstance(body, str) else body
         self.send_response(status)
+        if 300 <= status < 400:
+            self.send_header("Location", type(self).location)
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
@@ -149,7 +154,8 @@ class LocalServer:
     def serve(self, script):
         handler = type("Handler", (ScriptedHealth,), {"script": list(script), "hits": []})
         server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
-        threading.Thread(target=server.serve_forever, daemon=True).start()
+        # shutdown() waits one poll; the default 0.5 s per server is most of this module's run time.
+        threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.02}, daemon=True).start()
         self.addCleanup(server.server_close)
         self.addCleanup(server.shutdown)
         return f"http://127.0.0.1:{server.server_address[1]}/health", handler
@@ -193,15 +199,34 @@ class HealthCheckTests(LocalServer, unittest.TestCase):
         result = health.check(f"http://127.0.0.1:{port}/health", 3, 0, timeout=2)
         self.assertEqual((result["healthy"], result["reason"], result["attempts"]), (False, "unreachable", 3))
 
+    def test_redirect_to_a_healthy_url_is_not_this_deployments_health(self):
+        target, healthy = self.serve([(200, '{"ok":true}')])
+        url, handler = self.serve([(302, "")])
+        handler.location = target
+        result = health.check(url, 2, 0, timeout=5)
+        self.assertEqual((result["healthy"], result["reason"], result["history"][-1]["detail"]), (False, "http_status", "HTTP 302"))
+        self.assertEqual((len(handler.hits), healthy.hits), (2, []), "the redirect target was never asked")
+
+    def test_checker_needs_only_the_standard_library(self):
+        # The deploy job has no setup-python step: the runner's python3 runs the file as it is.
+        tree = ast.parse(Path(health.__file__).read_text())
+        imported = {name.name.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.Import) for name in node.names}
+        imported |= {node.module.split(".")[0] for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)}
+        self.assertEqual(imported - set(sys.stdlib_module_names), set())
+
     def test_cli_writes_the_last_body_and_exit_codes(self):
-        self.enterContext(contextlib.redirect_stdout(io.StringIO()))
+        printed = self.enterContext(contextlib.redirect_stdout(io.StringIO()))
         self.enterContext(contextlib.redirect_stderr(io.StringIO()))
         url, _ = self.serve([(503, '{"ok":false}'), (200, '{"ok":true}')])
         body = Path(self.enterContext(tempfile.TemporaryDirectory())) / "health.json"
         self.assertEqual(health.main(["--url", url, "--attempts", "3", "--delay", "0", "--body", str(body)]), 0)
         self.assertEqual(json.loads(body.read_text()), {"ok": True})
-        url, _ = self.serve([(200, '{"ok":false}')])
+        printed.truncate(0), printed.seek(0)
+        url, _ = self.serve([(503, '{"ok":false,"failed":["d1"]}')])
         self.assertEqual(health.main(["--url", url, "--attempts", "2", "--delay", "0", "--body", str(body)]), 1)
+        summary = json.loads(printed.getvalue())
+        self.assertEqual((summary["healthy"], summary["reason"], summary["body"]), (False, "http_status", '{"ok":false,"failed":["d1"]}'))
+        self.assertEqual(body.read_text(), '{"ok":false,"failed":["d1"]}')
         with self.assertRaises(SystemExit) as raised:
             health.main(["--url", url, "--attempts", "0"])
         self.assertEqual(raised.exception.code, 2)
@@ -215,13 +240,78 @@ def smoke_step():
     return "\n".join(line.strip() for line in main_protection._block(lines, run) if line.strip())
 
 
-@unittest.skipUnless("| tee" in smoke_step(), "the deploy smoke step no longer pipes curl through tee")
-class CurrentSmokeLoopTests(LocalServer, unittest.TestCase):
-    """Replays the deploy job's loop under GitHub's default `bash -e {0}` against the same local server."""
+# The six bodies the 13 December CI research replayed, and whether a deploy that answers them is healthy.
+SMOKE_FIXTURES = {"valid": ([(200, '{"ok":true}')], True, 1),
+                  "valid with whitespace": ([(200, '{"ok": true}')], True, 1),
+                  "one 503, then valid": ([(503, '{"ok":false,"failed":["d1"]}'), (200, '{"ok":true}')], True, 2),
+                  "outage": ([(503, "")], False, 6),
+                  "malformed": ([(200, 'X{"ok":true}')], False, 6),
+                  "nested true under a false result": ([(200, '{"ok":false,"other":{"ok":true}}')], False, 6)}
+
+
+class SmokeStepTests(LocalServer, unittest.TestCase):
+    """The deploy job's smoke step is the checker: same host per environment, same budget, and the step fails with it."""
+
+    def run_step(self, script, env, prelude=""):
+        workdir = ROOT / "infrastructure" / "cloudflare"  # the job's working directory; the step reaches the checker from it
+        return subprocess.run(["bash", "--noprofile", "--norc", "-e", "-c", prelude + script], cwd=workdir, capture_output=True, text=True,
+                              timeout=120, env={"PATH": f"{Path(sys.executable).parent}:/usr/bin:/bin", **env})
+
+    def test_step_is_one_call_to_the_checker_with_the_loops_hosts_and_budget(self):
+        step = smoke_step()
+        for word in ("curl", "grep", "tee", "pipefail", "|", "sleep", "continue-on-error"):
+            self.assertNotIn(word, step)
+        self.assertEqual(step.count("python3 "), 1)
+        self.assertIn('python3 ../../platform/ci/cloudflare_health.py --url "https://$HOST/health" --attempts 6 --delay 5', step)
+        self.assertEqual((ROOT / "infrastructure" / "cloudflare" / "../../platform/ci/cloudflare_health.py").resolve(),
+                         Path(health.__file__).resolve())
+        # What the step asks for per environment, read from the arguments it would pass.
+        echo = 'python3() { printf "%s\n" "$@"; }\n'
+        for environment, host in (("prod", "api.gefi.io"), ("staging", "staging-api.gefi.io")):
+            done = self.run_step(step, {"DEPLOY_ENV": environment}, prelude=echo)
+            self.assertEqual(done.stdout.split(), ["../../platform/ci/cloudflare_health.py", "--url", f"https://{host}/health",
+                                                   "--attempts", "6", "--delay", "5", "--body", "/tmp/health.json"], done.stderr)
+        # It still follows the edge deploy, and nothing on the step lets a failed check pass or changes its shell.
+        lines = [line.strip() for line in job_lines("deploy-cloudflare.yml", "deploy")]
+        self.assertLess(lines.index("- name: Deploy gefi-api (edge)"), lines.index("- name: Smoke test /health"))
+        self.assertEqual(lines[lines.index("- name: Smoke test /health") + 1], "run: |")
+
+    def test_step_decides_the_six_fixtures_and_retries_through_one_503(self):
+        for case, (script, healthy, requests) in SMOKE_FIXTURES.items():
+            with self.subTest(case):
+                url, handler = self.serve(script)
+                body = Path(self.enterContext(tempfile.TemporaryDirectory())) / "health.json"
+                step = smoke_step().replace('"https://$HOST/health"', f'"{url}"').replace("--delay 5", "--delay 0")
+                step = step.replace("/tmp/health.json", str(body))
+                done = self.run_step(step, {"DEPLOY_ENV": "staging"})
+                self.assertEqual((done.returncode == 0, len(handler.hits)), (healthy, requests), done.stdout + done.stderr)
+                self.assertEqual(json.loads(done.stdout)["healthy"], healthy)
+                self.assertEqual(body.read_text(), script[-1][1])
+
+
+# The loop the step ran until it called the checker, kept so the reason stays reproducible.
+REPLACED_SMOKE_LOOP = """\
+if [ "$DEPLOY_ENV" = "prod" ]; then
+HOST="api.gefi.io"
+else
+HOST="staging-api.gefi.io"
+fi
+for i in $(seq 1 6); do
+if curl -fsS "https://$HOST/health" | tee /tmp/health.json; then
+echo
+break
+fi
+sleep 5
+done
+grep -q '"ok":true' /tmp/health.json"""
+
+
+class ReplacedSmokeLoopTests(LocalServer, unittest.TestCase):
+    """Replays the replaced loop under GitHub's default `bash -e {0}` against the same local server."""
 
     def replay(self, script, shell=("bash", "-e", "-c")):
         url, handler = self.serve(script)
-        body = smoke_step().replace('"https://$HOST/health"', f'"{url}"').replace("sleep 5", "sleep 0")
+        body = REPLACED_SMOKE_LOOP.replace('"https://$HOST/health"', f'"{url}"').replace("sleep 5", "sleep 0")
         body = body.replace("/tmp/health.json", "health.json")
         workdir = self.enterContext(tempfile.TemporaryDirectory())
         done = subprocess.run([*shell, body], cwd=workdir, env={"PATH": "/usr/bin:/bin", "DEPLOY_ENV": "staging"},
@@ -239,6 +329,10 @@ class CurrentSmokeLoopTests(LocalServer, unittest.TestCase):
     def test_the_grep_accepts_a_malformed_body(self):
         code, _ = self.replay([(200, '{"ok":true')])
         self.assertEqual(code, 0, "grep -q '\"ok\":true' passes a body that is not JSON")
+
+    def test_the_loop_decided_four_of_the_six_fixtures_wrongly(self):
+        wrong = [case for case, (script, healthy, _) in SMOKE_FIXTURES.items() if (self.replay(script)[0] == 0) != healthy]
+        self.assertEqual(wrong, ["valid with whitespace", "one 503, then valid", "malformed", "nested true under a false result"])
 
 
 if __name__ == "__main__":
