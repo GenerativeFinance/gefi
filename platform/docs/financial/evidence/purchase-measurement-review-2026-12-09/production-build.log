@@ -1,0 +1,111 @@
+
+> @gefi/web@0.1.0 build
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 8.1s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/169) ...
+   Generating static pages (42/169) 
+   Generating static pages (84/169) 
+   Generating static pages (126/169) 
+ ✓ Generating static pages (169/169)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                               Size  First Load JS
+┌ ○ /                                                    181 B         106 kB
+├ ○ /_not-found                                          993 B         104 kB
+├ ○ /about                                               192 B         106 kB
+├ ƒ /admin                                             7.33 kB         194 kB
+├ ƒ /api/control/[...path]                               137 B         103 kB
+├ ƒ /api/workspace/access                                137 B         103 kB
+├ ○ /collaboration                                       187 B         183 kB
+├ ƒ /contact                                           5.87 kB         112 kB
+├ ƒ /data                                                194 B         168 kB
+├ ○ /data/rights                                       5.61 kB         146 kB
+├ ƒ /deployments                                       6.88 kB         118 kB
+├ ƒ /deployments/jobs                                    195 B         111 kB
+├ ○ /design-system                                     9.22 kB         120 kB
+├ ƒ /evaluation                                          200 B         168 kB
+├ ƒ /evaluation/allowance-bridge                       1.65 kB         113 kB
+├ ƒ /evaluation/debt-maturities                        1.65 kB         113 kB
+├ ƒ /evaluation/evidence                                3.6 kB         156 kB
+├ ƒ /evaluation/owner-reference                        1.77 kB         113 kB
+├ ƒ /evaluation/recapitalization-reference             1.65 kB         113 kB
+├ ƒ /evaluation/runway-reference                       1.65 kB         113 kB
+├ ƒ /evidence                                          3.54 kB         171 kB
+├ ○ /evidence/experiment                               8.65 kB         149 kB
+├ ƒ /evidence/operation                                  195 B         111 kB
+├ ƒ /evidence/proof-profile                            1.65 kB         113 kB
+├ ƒ /explore/models                                      181 B         106 kB
+├ ● /explore/models/[slug]                               181 B         106 kB
+├   ├ /explore/models/macro-nowcast
+├   ├ /explore/models/portfolio-optimiser
+├   ├ /explore/models/sentiment-from-filings
+├   └ [+88 more paths]
+├ ○ /explore/models/cash-flow-runway                   8.57 kB         115 kB
+├ ○ /federation                                          137 B         103 kB
+├ ƒ /federations                                       9.48 kB         177 kB
+├ ○ /funding                                           11.1 kB         164 kB
+├ ƒ /governance                                        4.05 kB         171 kB
+├ ○ /home                                               2.4 kB         155 kB
+├ ○ /integration-review                                  195 B         111 kB
+├ ƒ /learn                                             2.48 kB         199 kB
+├ ○ /legal                                               181 B         106 kB
+├ ○ /marketplace                                       9.88 kB         162 kB
+├ ƒ /models                                            7.08 kB         118 kB
+├ ƒ /models/[slug]                                       195 B         111 kB
+├ ƒ /models/[slug]/compare                             4.05 kB         144 kB
+├ ƒ /models/[slug]/results                             11.4 kB         151 kB
+├ ƒ /models/[slug]/versions/[versionId]                  180 B         111 kB
+├ ƒ /models/builder                                      200 B         168 kB
+├ ○ /onboarding                                          195 B         111 kB
+├ ○ /portfolio                                           187 B         183 kB
+├ ○ /pricing                                             181 B         106 kB
+├ ○ /privacy                                             181 B         106 kB
+├ ○ /programme                                           180 B         111 kB
+├ ƒ /ready                                               137 B         103 kB
+├ ƒ /reports                                           8.98 kB         176 kB
+├ ○ /reports/cash-receipt                                11 kB         159 kB
+├ ƒ /reports/disclosure-lineage                        4.85 kB         145 kB
+├ ƒ /reports/scenario-narratives                       8.57 kB         149 kB
+├ ○ /resources                                           176 B         120 kB
+├ ● /resources/guides/[slug]                             192 B         106 kB
+├   ├ /resources/guides/calculated-forecast-generated
+├   ├ /resources/guides/scenario-comparisons
+├   ├ /resources/guides/runway-assumptions
+├   └ [+2 more paths]
+├ ○ /resources/methods/accretion-dilution                192 B         106 kB
+├ ○ /resources/methods/credit-oracle                     192 B         106 kB
+├ ○ /resources/methods/real-options-valuation            192 B         106 kB
+├ ○ /resources/methods/runway-calculation                192 B         106 kB
+├ ƒ /reviews                                             200 B         168 kB
+├ ○ /reviews/cash                                      19.7 kB         168 kB
+├ ƒ /reviews/operation                                   195 B         111 kB
+├ ○ /reviews/record                                    11.7 kB         152 kB
+├ ƒ /scenarios                                         15.2 kB         183 kB
+├ ƒ /scenarios/observed                                1.65 kB         113 kB
+├ ○ /use-cases                                           192 B         106 kB
+├ ● /use-cases/[slug]                                    192 B         106 kB
+├   ├ /use-cases/manage-working-capital
+├   ├ /use-cases/plan-debt-service
+├   ├ /use-cases/fund-liquidity-planning
+├   └ [+6 more paths]
+├ ○ /use-cases/forecast-cash-runway                      192 B         106 kB
+├ ƒ /workspace                                         6.17 kB         141 kB
+├ ○ /workspace/access                                    293 B         151 kB
+└ ○ /workspace/models                                  10.7 kB         154 kB
++ First Load JS shared by all                           103 kB
+  ├ chunks/5000-1e68c565ced44139.js                    46.3 kB
+  ├ chunks/e64953ca-b31d8ff4d274ff15.js                54.2 kB
+  └ other shared chunks (total)                        2.04 kB
+
+
+○  (Static)   prerendered as static content
+●  (SSG)      prerendered as static HTML (uses generateStaticParams)
+ƒ  (Dynamic)  server-rendered on demand
+

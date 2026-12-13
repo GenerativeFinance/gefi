@@ -1,0 +1,196 @@
+{
+  "experimentId": "GF-M31",
+  "experimentVersion": "v1",
+  "issue": 144,
+  "modelDefinitionId": "model-startup-financial-model",
+  "protocolSha256": "8ea056179de86bfc23e6fa1e47404d34213e67ab8618230850d1ba7be349d4cb",
+  "population": {
+    "study": "startup-2026-12-04",
+    "inputSha256": "75453c834d37f59fd3fa396c0b91a64dfdc16f3d7f39e03bcd984b0ffb36ccae",
+    "referenceCases": 6,
+    "modelExecutions": 12
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of startup-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 19,
+      "description": "Every hand-derived check of the frozen startup reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "cash-roll-forward-residual-max",
+      "metricId": "cash-roll-forward-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every computed execution (output without errorCode; reference cases and grid points) and period i of |C(i-1) + receiptsMinor(i) + F(i) - costOfRevenueMinor(i) - operatingExpenseMinor(i) - hiringCostMinor(i) - closingCashMinor(i)|, where C(-1) is the input openingCashMinor, C(i) is periods[i].closingCashMinor and F(i) is the sum of input funding amountMinor dated in [periods[i].startDate, periods[i].endExclusive); together with |openingMinor + inflowsMinor - outflowsMinor - closingMinor| of every projection.points entry, |openingMinor(k) - closingMinor(k-1)| between consecutive points, |points[0].closingMinor - input openingCashMinor| and |last point closingMinor - last period closingCashMinor|; integers, never reading the engine's residual fields"
+    },
+    {
+      "id": "statement-linkage-residual-max",
+      "metricId": "statement-linkage-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions and periods i of |recognizedRevenueMinor - costOfRevenueMinor - operatingExpenseMinor - hiringCostMinor - netIncomeMinor|; |AR(i-1) + recognizedRevenueMinor - receiptsMinor - closingReceivablesMinor| and |openingReceivablesMinor - AR(i-1)|, with AR(i) = periods[i].closingReceivablesMinor and AR(-1) = sum of input openingInvoices unpaidMinor; |E(i-1) + netIncomeMinor + F(i) - closingEquityMinor| with E(-1) = input openingCashMinor + AR(-1) and F(i) as in cash-roll-forward-residual-max; and |closingCashMinor + closingReceivablesMinor - closingEquityMinor|; integers, never reading the engine's residual fields"
+    },
+    {
+      "id": "cohort-retention-violation-count",
+      "metricId": "cohort-retention-violation-count",
+      "unit": "periods",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "computed-execution periods i where newCustomers != half-even(leads x conversionPpm / 1e6); or the cohort list is not the previous period's cohorts (the opening cohort equal to input openingCustomers in period 0) followed by one new cohort labelled str(i) holding newCustomers; or, for i > 0, a carried cohort's customers != half-even(previous customers x (1e6 - churnPpm) / 1e6) (no churn in period 0); or activeCustomers != sum of cohort customers; or recognizedRevenueMinor != activeCustomers x monthlyPriceMinor; or costOfRevenueMinor != half-even(recognizedRevenueMinor x (1e6 - grossMarginPpm) / 1e6); covers every computed case and grid point, including the zero-revenue points"
+    },
+    {
+      "id": "hiring-proration-residual-max",
+      "metricId": "hiring-proration-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions and periods i of |hiringCostMinor(i) - sum over input hires of half-even(monthlyCostMinor x activeDays / monthDays)|, activeDays = max(0, min(endExclusive(i), hire endExclusive or the horizon end) - max(startDate(i), hire startDate)) in calendar days and monthDays = calendar days of month i (leap years included); covers reference-cohorts-hire-equity, higher-churn, raised-threshold and the hire-start grid (cases without hires expect 0)"
+    },
+    {
+      "id": "funding-gap-violation-count",
+      "metricId": "funding-gap-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "computed executions where additionalFundingToThresholdMinor != max(0, input thresholdMinor - min closingMinor over projection.points), or projection.thresholdCrossing (status, date, pointIndex) differs from the first projection.points entry with closingMinor < thresholdMinor (strict; status not_reached with null date and pointIndex when none), or projection.zeroCashCrossing differs from the first entry with closingMinor <= 0"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "criterionOutcomes": {
+    "reference-check-agreement": "passed",
+    "cash-roll-forward-residual-max": "passed",
+    "statement-linkage-residual-max": "passed",
+    "cohort-retention-violation-count": "passed",
+    "hiring-proration-residual-max": "passed",
+    "funding-gap-violation-count": "passed",
+    "reexecution-mismatch-count": "passed"
+  },
+  "measurement": {
+    "module": "gfm_s03_venture.py",
+    "sha256": "226bc032ea300ce920e76c0c0f663f97e3262329e6259c277c73b0a131ebd32e",
+    "dependencies": [
+      {
+        "module": "gfm_s03_common.py",
+        "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+      }
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "value": 19.0,
+      "unit": "checks",
+      "denominator": 19,
+      "interval": null
+    },
+    {
+      "id": "cash-roll-forward-residual-max",
+      "value": 0.0,
+      "unit": "USD minor units",
+      "denominator": 10,
+      "interval": null
+    },
+    {
+      "id": "statement-linkage-residual-max",
+      "value": 0.0,
+      "unit": "USD minor units",
+      "denominator": 20,
+      "interval": null
+    },
+    {
+      "id": "cohort-retention-violation-count",
+      "value": 0.0,
+      "unit": "periods",
+      "denominator": 20,
+      "interval": null
+    },
+    {
+      "id": "hiring-proration-residual-max",
+      "value": 0.0,
+      "unit": "USD minor units",
+      "denominator": 20,
+      "interval": null
+    },
+    {
+      "id": "funding-gap-violation-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 10,
+      "interval": null
+    },
+    {
+      "id": "static-runway-reference",
+      "value": 1.7857142857142858,
+      "unit": "months",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "static-runway-zero-revenue",
+      "value": 3.8461538461538463,
+      "unit": "months",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "funding-gap-max",
+      "value": 60.0,
+      "unit": "USD minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "threshold-crossing-count",
+      "value": 1.0,
+      "unit": "executions",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "hire-start-sensitivity",
+      "value": 310.0,
+      "unit": "USD minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 12,
+      "interval": null
+    }
+  ],
+  "unavailableMetrics": {},
+  "status": "passed",
+  "computation": "passed",
+  "proof": "not_run",
+  "proofScope": "unsupported_complete_workload",
+  "privacy": "not_run",
+  "environment": {
+    "python": "3.12.14",
+    "implementation": "CPython"
+  },
+  "limitations": [
+    "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+    "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+    "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+    "Passing invariants is not evidence of predictive accuracy or investment utility."
+  ]
+}

@@ -1569,17 +1569,21 @@
     "slug": "transformer-sentiment-alpha",
     "name": "Transformer Sentiment Alpha",
     "family": "Trading / ML & Alt-Data",
-    "purpose": "Planned catalogue definition: Transformer Sentiment Alpha. Detailed financial methods and units require the owning model implementation.",
+    "purpose": "Research-stage source-aware sentiment signal specification. Existing bounded numerical slices use caller-supplied classifier labels; no transformer inference or empirical alpha validation is implemented.",
     "permittedUse": [
-      "research specification only; no financial-use authorization"
+      "research specification only; no financial-use authorization",
+      "signals only; no order placement or routing"
     ],
     "availability": "planned",
     "capabilities": [],
     "inputSchema": {},
     "outputSchema": {},
     "evaluationRequirements": [
-      "Execute the model-specific preregistered GF-M72 experiment",
-      "Declare actual input/output units and implemented engine artifacts"
+      "Register permitted point-in-time datasets, licences, annotation protocol, immutable model/data revisions and holdout split",
+      "Implement and version the transformer inference adapter separately from caller-supplied-label reference slices",
+      "Execute GF-M72 with issuer/time holdouts, leakage controls, classifier baselines, human validation and preregistered thresholds",
+      "Report classification metrics, signal information coefficient, attribution coverage, net outcomes after realistic costs and source/delay sensitivity",
+      "Integrate versioned contracts and shared result/evidence workflow through #81 and #73; use canonical CI and experiment tiers #67"
     ],
     "initialExperimentStatus": "not_run"
   },

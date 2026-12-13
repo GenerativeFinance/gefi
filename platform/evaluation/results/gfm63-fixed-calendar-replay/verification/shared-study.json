@@ -1,0 +1,41 @@
+{
+  "scope": "existing_shared_criteria_projection_not_authorized_admission",
+  "study": {
+    "protocolFile": "gfm63-fixed-calendar-replay-v1.json",
+    "protocolSha256": "70381ccf1cf6948cec0833d72e812bf9b4270a1332c90639114f4b1d0eac570c",
+    "studyId": "gfm63-fixed-calendar-replay",
+    "experimentId": "GF-M63-SYN-ROLL",
+    "catalogueExperimentId": "GF-M63",
+    "registeredAt": "2026-12-07T23:08:25Z",
+    "resultsFolder": "gfm63-fixed-calendar-replay",
+    "attempts": [
+      {
+        "file": "final-attempt-1.json",
+        "stage": "final",
+        "ordinal": 1,
+        "sha256": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c",
+        "recordedStatus": "passed",
+        "protocolBinding": "bound",
+        "protocolDigest": "bytes",
+        "contract": {
+          "file": "final-attempt-1.json#contract",
+          "registeredStatus": "passed",
+          "recomputedStatus": "passed",
+          "strictCriteria": {
+            "exact": [],
+            "inexact": [],
+            "unmapped": []
+          }
+        }
+      }
+    ],
+    "outcome": {
+      "attempt": "final-attempt-1.json",
+      "recordedStatus": "passed",
+      "kind": "final"
+    },
+    "admission": "not_admitted"
+  },
+  "criterionCount": 8,
+  "allCriteriaAndMetricsRuntimeValidated": true
+}

@@ -33,6 +33,7 @@ const WorkspaceContext = createContext<{
   runs: RunSnapshot[];
   addRun: (run: RunSnapshot) => void;
   draft: Record<string, string>;
+  hasEditedAssumptions: boolean;
   setDraft: (draft: Record<string, string>) => void;
   decisions: Record<string, Decision>;
   setDecision: (runId: string, decision: Decision) => void;
@@ -49,6 +50,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [draft, setDraft] = useState(baselineDraft);
   const [decisions, setDecisions] = useState<Record<string, Decision>>({});
   const [reviewDrafts, setReviewDrafts] = useState<Record<string, Decision>>({});
+  const hasEditedAssumptions = ASM_0007_V4.some((a) => draft[a.id] !== draftText(a));
   useEffect(() => {
     const changed =
       moduleDrafts.length > 0 ||
@@ -56,14 +58,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       runs.some((run) => run.origin === "local_session") ||
       Object.keys(decisions).length > 0 ||
       Object.values(reviewDrafts).some((item) => item.reason.trim() !== "") ||
-      ASM_0007_V4.some((a) => draft[a.id] !== draftText(a));
+      hasEditedAssumptions;
     if (!changed) return;
     const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [runs, draft, decisions, reviewDrafts, datasets, moduleDrafts]);
+  }, [runs, hasEditedAssumptions, decisions, reviewDrafts, datasets, moduleDrafts]);
   return (
     <WorkspaceContext.Provider
       value={{
@@ -105,6 +107,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
               : [...current, run],
           ),
         draft,
+        hasEditedAssumptions,
         setDraft,
         decisions,
         setDecision: (id, decision) =>
