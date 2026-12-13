@@ -1,7 +1,8 @@
 """Owner decision on #92: first-party GeFi components are LicenseRef-GeFi-Proprietary.
 
 Apache-2.0 stays limited to the components the owner approved. ``legacy/`` keeps its existing declarations
-and is not checked here. A new first-party manifest must declare the proprietary identifier, and Apache-2.0
+and is not checked here, nor is vendored third-party source under a ``vendor/`` directory, which keeps its
+own licence. A new first-party manifest must declare the proprietary identifier, and Apache-2.0
 cannot spread to another component without the owner's written approval (a change to ``APACHE``).
 """
 from __future__ import annotations
@@ -24,11 +25,18 @@ APACHE = {
 CARGO_LICENSE = re.compile(r'^license\s*=\s*"([^"]*)"', re.M)
 
 
-def manifests() -> list[str]:
-    listed = subprocess.run(
+def listed() -> list[str]:
+    return subprocess.run(
         ["git", "ls-files", "*package.json", "*Cargo.toml"], cwd=ROOT, check=True, capture_output=True, text=True
     ).stdout.split()
-    return sorted(path for path in listed if not path.startswith("legacy/") and "/node_modules/" not in path)
+
+
+def vendored(path: str) -> bool:
+    return "/vendor/" in path or "/node_modules/" in path
+
+
+def manifests() -> list[str]:
+    return sorted(path for path in listed() if not path.startswith("legacy/") and not vendored(path))
 
 
 def declared(path: str) -> str | None:
@@ -53,6 +61,12 @@ class FirstPartyLicences(unittest.TestCase):
         self.assertEqual(apache_elsewhere, [])
         for path in APACHE:
             self.assertIn(declared(path), {None, "Apache-2.0"}, path)
+
+    def test_vendored_third_party_manifests_keep_their_own_licence(self) -> None:
+        third_party = [path for path in listed() if vendored(path)]
+        relabelled = sorted(path for path in third_party if PROPRIETARY in (declared(path) or ""))
+        self.assertEqual(relabelled, [])
+        self.assertTrue(all(declared(path) for path in third_party if path.endswith("Cargo.toml")), third_party)
 
     def test_the_root_notice_names_the_holder_and_the_exceptions(self) -> None:
         text = (ROOT / "LICENSE").read_text(encoding="utf-8")
