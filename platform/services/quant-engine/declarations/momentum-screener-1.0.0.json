@@ -1,0 +1,1784 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "archivedObservations": {
+      "path": "services/quant-engine/tests/reference_studies/momentum-screener-2026-12-04-observed.json",
+      "sha256": "ebb7acd735605bc3444b3ffa65e78a36c9687dcbc574dd9dc36bbccd72b8d58a"
+    },
+    "availabilityGuardedAttempt": {
+      "path": "evaluation/results/gfm68-point-in-time-replay/final-attempt-2.json",
+      "sha256": "79f8475c5f1b27f2cf4640a63030e13990f68ca71b24525005f3a609d48c9386"
+    },
+    "availabilityGuardedOutcome": "passed",
+    "fullModelExperimentStatus": "not_run",
+    "independentInputs": {
+      "path": "services/quant-engine/tests/reference_studies/momentum-screener-2026-12-04-inputs.json",
+      "sha256": "d578ca6dab7c066a13edeef2896d74642b11d58fa24c10ddbfb6e7379435fd14"
+    },
+    "legacyDateOnlyAttempt": {
+      "path": "evaluation/results/gfm68-point-in-time-replay/final-attempt-1.json",
+      "sha256": "27884862ffd5d5bef085de1025cd88ffcad99abbc71a740e2c9559335f13aa2f"
+    },
+    "legacyDateOnlyOutcome": "failed",
+    "population": "authored_synthetic_paper_only",
+    "productAvailability": "planned",
+    "replayHarness": {
+      "path": "evaluation/gfm68_point_in_time_experiment.py",
+      "sha256": "1937b740aa3f481ec54bd62a98334f9b9dc090de1805e21aa3eefe0652234d4d"
+    },
+    "replayInputs": {
+      "path": "evaluation/results/gfm68-point-in-time-replay/inputs.json",
+      "sha256": "a8cc79388d83588efb1a6b664630e857ea1b8f6ccbe1653b06ba32d8726f915c"
+    },
+    "replayManifest": {
+      "path": "evaluation/results/gfm68-point-in-time-replay/manifest.json",
+      "sha256": "3b2e53439d24c42b1cc36c0cf350364a716c9089229134dde2582b2039ca9b94"
+    },
+    "replayProtocol": {
+      "path": "evaluation/protocols/gfm68-point-in-time-replay-v1.json",
+      "sha256": "e3136d701ec423de50c2f1a0c852ec973b26ab8aaf071929aca330fb2cbcb45e"
+    },
+    "sharedAdmission": "not_admitted"
+  },
+  "experimentId": "GF-M68",
+  "horizon": {
+    "announcements": "An earnings announcement is used only if announcementDate + announcementLagDays <= asOf and asOf - announcementDate <= maxAnnouncementAgeDays; the latest such announcement per security is used.",
+    "dateOnly": "Visibility is by calendar date only. Publication and availability times are not inputs: a revised or late-published record dated before asOf is visible. Callers needing availability-time correctness must prepare inputs with momentum-pit-availability-1.0.0.",
+    "expectations": "The consensus snapshot is the latest with snapshotDate strictly before the announcement date; later snapshots count as postAnnouncementSnapshotsExcluded.",
+    "holding": "No holding period is applied inside the screen (holdingHorizon caller_declared_outside_screen); evaluation outcomes must start after asOf.",
+    "window": "start = asOf - lookbackDays and endInclusive = asOf - skipDays (skipDays < lookbackDays); each boundary uses the last close on or before it within priceToleranceDays."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "announcementLagDays": {
+        "maximum": 30,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "asOfDate": {
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "corporateActions": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "exDate": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "securityId": {
+              "type": "string"
+            },
+            "sourceId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "splitRatio": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "securityId",
+            "exDate",
+            "splitRatio",
+            "sourceId"
+          ],
+          "type": "object"
+        },
+        "minItems": 0,
+        "type": "array"
+      },
+      "earnings": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "actualEps": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "announcementDate": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "fiscalPeriod": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "securityId": {
+              "type": "string"
+            },
+            "sourceId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "securityId",
+            "fiscalPeriod",
+            "announcementDate",
+            "actualEps",
+            "sourceId"
+          ],
+          "type": "object"
+        },
+        "minItems": 0,
+        "type": "array"
+      },
+      "evaluation": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "buckets": {
+                "maximum": 10,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "forwardReturns": {
+                "additionalProperties": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "propertyNames": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "outcomeStartDate": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              },
+              "roundTripCost": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "forwardReturns",
+              "buckets",
+              "roundTripCost",
+              "outcomeStartDate"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "expectations": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "consensusEps": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "dispersion": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "fiscalPeriod": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "securityId": {
+              "type": "string"
+            },
+            "snapshotDate": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "sourceId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "securityId",
+            "fiscalPeriod",
+            "snapshotDate",
+            "consensusEps",
+            "dispersion",
+            "sourceId"
+          ],
+          "type": "object"
+        },
+        "minItems": 0,
+        "type": "array"
+      },
+      "lookbackDays": {
+        "maximum": 3660,
+        "minimum": 2,
+        "type": "integer"
+      },
+      "market": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "bearThreshold": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "indexId": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "prices": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "close": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "date": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "close"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 0,
+                "type": "array"
+              }
+            },
+            "required": [
+              "indexId",
+              "prices",
+              "bearThreshold"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "maxAnnouncementAgeDays": {
+        "maximum": 730,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "priceToleranceDays": {
+        "maximum": 10,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "prices": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "close": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "date": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "securityId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "securityId",
+            "date",
+            "close"
+          ],
+          "type": "object"
+        },
+        "minItems": 0,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "securities": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "delistDate": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                }
+              ]
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "listedFrom": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "sector": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "sector",
+            "listedFrom",
+            "delistDate"
+          ],
+          "type": "object"
+        },
+        "maxItems": 5000,
+        "minItems": 2,
+        "type": "array"
+      },
+      "skipDays": {
+        "maximum": 3659,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "surpriseConvention": {
+        "enum": [
+          "standardised_by_dispersion",
+          "percent_of_abs_consensus"
+        ]
+      },
+      "topFraction": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "asOfDate",
+      "lookbackDays",
+      "skipDays",
+      "priceToleranceDays",
+      "announcementLagDays",
+      "maxAnnouncementAgeDays",
+      "surpriseConvention",
+      "securities",
+      "prices",
+      "corporateActions",
+      "earnings",
+      "expectations",
+      "market",
+      "topFraction",
+      "evaluation",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 180,
+  "limitations": [
+    "Date-only visibility: in the registered GF-M68 point-in-time replay the legacy date-only arm FAILED eight of fifteen criteria (eligibility, source decisions, forbidden consensus, future canaries, ranking oracle, signal, net spread and turnover); only inputs prepared by momentum-pit-availability-1.0.0 passed.",
+    "Earnings and expectation timestamps and sources are caller-declared and not verified; only split adjustments apply, so dividends and other actions are ignored.",
+    "High momentum ranks can concentrate in sectors and suffer sharp crash-regime losses; the crash flag is a single lookback-return threshold, not a risk model.",
+    "The optional evaluation is one cross-section of supplied outcomes, a research diagnostic and not investment-utility evidence.",
+    "The GF-M68 replay is authored synthetic paper-only and not admitted; the full GF-M68 experiment stays not_run. This declaration claims no performance.",
+    "No registry version, activation, API producer or UI availability is created."
+  ],
+  "missingValues": {
+    "collections": "A non-list prices, corporateActions, earnings or expectations value is read by the producer as empty rather than refused; the declared schema requires arrays.",
+    "inputs": "Missing or extra fields, duplicate ids or same-day prices, non-positive closes or split ratios, negative dispersion, out-of-range parameters and outcomes not after asOf are errors (NumericalError), never filled.",
+    "market": "A null market gives a null crashRegime; a missing index boundary gives status unavailable_missing_index_boundary.",
+    "prices": "A missing boundary close within tolerance excludes the price signal (missing_boundary_price); the security may still rank on surprise alone.",
+    "surprise": "No pre-announcement snapshot, zero dispersion or zero consensus excludes the surprise signal with that reason; combinedPercentile and agreement are null unless both signals exist.",
+    "universe": "A security delisted on or before asOf is excluded (delisted_by_as_of); one listed after the window start is excluded (insufficient_listing_history)."
+  },
+  "modelDefinitionId": "model-momentum-factor-screener",
+  "operationScope": "single_as_of_price_and_earnings_surprise_momentum_screen_supplied_dated_inputs_no_portfolio_or_orders",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M68"
+          },
+          "modelVersion": {
+            "const": "momentum-screener-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "artifactType": {
+            "const": "momentum_screen"
+          },
+          "artifactVersion": {
+            "const": 1
+          },
+          "asOfDate": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "coverage": {
+            "additionalProperties": false,
+            "properties": {
+              "both": {
+                "maximum": 5000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "earningsSurprise": {
+                "maximum": 5000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "postAnnouncementSnapshotsExcluded": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "priceMomentum": {
+                "maximum": 5000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "universe": {
+                "maximum": 5000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "universe",
+              "priceMomentum",
+              "earningsSurprise",
+              "both",
+              "postAnnouncementSnapshotsExcluded"
+            ],
+            "type": "object"
+          },
+          "crashRegime": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "status": {
+                        "const": "unavailable_missing_index_boundary"
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "flag": {
+                        "enum": [
+                          "elevated_momentum_crash_exposure_post_bear_market",
+                          "no_bear_market_lookback_flag"
+                        ]
+                      },
+                      "marketLookbackReturn": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "exact": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "denominator": {
+                                "pattern": "^[1-9][0-9]*$",
+                                "type": "string"
+                              },
+                              "numerator": {
+                                "pattern": "^-?[0-9]+$",
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "numerator",
+                              "denominator"
+                            ],
+                            "type": "object"
+                          },
+                          "value": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "exact",
+                          "value"
+                        ],
+                        "type": "object"
+                      },
+                      "status": {
+                        "const": "computed"
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "marketLookbackReturn",
+                      "flag"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              }
+            ]
+          },
+          "evaluation": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "combined": {
+                    "oneOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "maximum": 5000,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "status": {
+                            "const": "insufficient_outcomes"
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "count"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "maximum": 5000,
+                            "minimum": 3,
+                            "type": "integer"
+                          },
+                          "quantiles": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "bucketMeans": {
+                                "items": {
+                                  "type": "number"
+                                },
+                                "maxItems": 10,
+                                "minItems": 2,
+                                "type": "array"
+                              },
+                              "bucketSizes": {
+                                "items": {
+                                  "maximum": 5000,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                },
+                                "maxItems": 10,
+                                "minItems": 2,
+                                "type": "array"
+                              },
+                              "topMinusBottom": {
+                                "type": "number"
+                              },
+                              "topMinusBottomAfterCost": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "bucketMeans",
+                              "topMinusBottom",
+                              "topMinusBottomAfterCost",
+                              "bucketSizes"
+                            ],
+                            "type": "object"
+                          },
+                          "rankCorrelation": {
+                            "oneOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "maximum": 1,
+                                "minimum": -1,
+                                "type": "number"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "count",
+                          "rankCorrelation",
+                          "quantiles"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "priceOnly": {
+                    "oneOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "maximum": 5000,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "status": {
+                            "const": "insufficient_outcomes"
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "count"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "maximum": 5000,
+                            "minimum": 3,
+                            "type": "integer"
+                          },
+                          "quantiles": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "bucketMeans": {
+                                "items": {
+                                  "type": "number"
+                                },
+                                "maxItems": 10,
+                                "minItems": 2,
+                                "type": "array"
+                              },
+                              "bucketSizes": {
+                                "items": {
+                                  "maximum": 5000,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                },
+                                "maxItems": 10,
+                                "minItems": 2,
+                                "type": "array"
+                              },
+                              "topMinusBottom": {
+                                "type": "number"
+                              },
+                              "topMinusBottomAfterCost": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "bucketMeans",
+                              "topMinusBottom",
+                              "topMinusBottomAfterCost",
+                              "bucketSizes"
+                            ],
+                            "type": "object"
+                          },
+                          "rankCorrelation": {
+                            "oneOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "maximum": 1,
+                                "minimum": -1,
+                                "type": "number"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "count",
+                          "rankCorrelation",
+                          "quantiles"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  },
+                  "status": {
+                    "const": "diagnostic_single_cross_section_not_walk_forward_study"
+                  },
+                  "surpriseOnly": {
+                    "oneOf": [
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "maximum": 5000,
+                            "minimum": 0,
+                            "type": "integer"
+                          },
+                          "status": {
+                            "const": "insufficient_outcomes"
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "count"
+                        ],
+                        "type": "object"
+                      },
+                      {
+                        "additionalProperties": false,
+                        "properties": {
+                          "count": {
+                            "maximum": 5000,
+                            "minimum": 3,
+                            "type": "integer"
+                          },
+                          "quantiles": {
+                            "additionalProperties": false,
+                            "properties": {
+                              "bucketMeans": {
+                                "items": {
+                                  "type": "number"
+                                },
+                                "maxItems": 10,
+                                "minItems": 2,
+                                "type": "array"
+                              },
+                              "bucketSizes": {
+                                "items": {
+                                  "maximum": 5000,
+                                  "minimum": 1,
+                                  "type": "integer"
+                                },
+                                "maxItems": 10,
+                                "minItems": 2,
+                                "type": "array"
+                              },
+                              "topMinusBottom": {
+                                "type": "number"
+                              },
+                              "topMinusBottomAfterCost": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "bucketMeans",
+                              "topMinusBottom",
+                              "topMinusBottomAfterCost",
+                              "bucketSizes"
+                            ],
+                            "type": "object"
+                          },
+                          "rankCorrelation": {
+                            "oneOf": [
+                              {
+                                "type": "null"
+                              },
+                              {
+                                "maximum": 1,
+                                "minimum": -1,
+                                "type": "number"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "count",
+                          "rankCorrelation",
+                          "quantiles"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "priceOnly",
+                  "surpriseOnly",
+                  "combined",
+                  "status"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "excluded": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "reason": {
+                  "enum": [
+                    "delisted_by_as_of",
+                    "insufficient_listing_history",
+                    "missing_boundary_price",
+                    "no_pre_announcement_expectation",
+                    "zero_dispersion",
+                    "zero_consensus"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "reason"
+              ],
+              "type": "object"
+            },
+            "minItems": 0,
+            "type": "array"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "holdingHorizon": {
+            "const": "caller_declared_outside_screen"
+          },
+          "input": {
+            "additionalProperties": false,
+            "properties": {
+              "announcementLagDays": {
+                "maximum": 30,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "asOfDate": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              },
+              "corporateActions": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "exDate": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "securityId": {
+                      "type": "string"
+                    },
+                    "sourceId": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "splitRatio": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "securityId",
+                    "exDate",
+                    "splitRatio",
+                    "sourceId"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 0,
+                "type": "array"
+              },
+              "earnings": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "actualEps": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "announcementDate": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "fiscalPeriod": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "securityId": {
+                      "type": "string"
+                    },
+                    "sourceId": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "securityId",
+                    "fiscalPeriod",
+                    "announcementDate",
+                    "actualEps",
+                    "sourceId"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 0,
+                "type": "array"
+              },
+              "evaluation": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "buckets": {
+                        "maximum": 10,
+                        "minimum": 2,
+                        "type": "integer"
+                      },
+                      "forwardReturns": {
+                        "additionalProperties": {
+                          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                          "type": "string"
+                        },
+                        "propertyNames": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "type": "object"
+                      },
+                      "outcomeStartDate": {
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                        "type": "string"
+                      },
+                      "roundTripCost": {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "forwardReturns",
+                      "buckets",
+                      "roundTripCost",
+                      "outcomeStartDate"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "expectations": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "consensusEps": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "dispersion": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "fiscalPeriod": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "securityId": {
+                      "type": "string"
+                    },
+                    "snapshotDate": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "sourceId": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "securityId",
+                    "fiscalPeriod",
+                    "snapshotDate",
+                    "consensusEps",
+                    "dispersion",
+                    "sourceId"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 0,
+                "type": "array"
+              },
+              "lookbackDays": {
+                "maximum": 3660,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "market": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "bearThreshold": {
+                        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      },
+                      "indexId": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "prices": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "close": {
+                              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                              "type": "string"
+                            },
+                            "date": {
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "date",
+                            "close"
+                          ],
+                          "type": "object"
+                        },
+                        "minItems": 0,
+                        "type": "array"
+                      }
+                    },
+                    "required": [
+                      "indexId",
+                      "prices",
+                      "bearThreshold"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "maxAnnouncementAgeDays": {
+                "maximum": 730,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "priceToleranceDays": {
+                "maximum": 10,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "prices": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "close": {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    },
+                    "date": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "securityId": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "securityId",
+                    "date",
+                    "close"
+                  ],
+                  "type": "object"
+                },
+                "minItems": 0,
+                "type": "array"
+              },
+              "requestedAssurance": {
+                "enum": [
+                  "none",
+                  "proof_required"
+                ]
+              },
+              "securities": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "delistDate": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "listedFrom": {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    "sector": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "sector",
+                    "listedFrom",
+                    "delistDate"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 5000,
+                "minItems": 2,
+                "type": "array"
+              },
+              "skipDays": {
+                "maximum": 3659,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "surpriseConvention": {
+                "enum": [
+                  "standardised_by_dispersion",
+                  "percent_of_abs_consensus"
+                ]
+              },
+              "topFraction": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "asOfDate",
+              "lookbackDays",
+              "skipDays",
+              "priceToleranceDays",
+              "announcementLagDays",
+              "maxAnnouncementAgeDays",
+              "surpriseConvention",
+              "securities",
+              "prices",
+              "corporateActions",
+              "earnings",
+              "expectations",
+              "market",
+              "topFraction",
+              "evaluation",
+              "requestedAssurance"
+            ],
+            "type": "object"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "model": {
+            "const": "GF-M68"
+          },
+          "modelVersion": {
+            "const": "momentum-screener-1.0.0"
+          },
+          "percentileUnit": {
+            "const": "average_rank_percentile_in_[0,1]"
+          },
+          "permittedUse": {
+            "const": "research_screen_only"
+          },
+          "priceMomentumUnit": {
+            "const": "simple_return_decimal_split_adjusted"
+          },
+          "rankings": {
+            "additionalProperties": false,
+            "properties": {
+              "combined": {
+                "items": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "maxItems": 5000,
+                "minItems": 0,
+                "type": "array"
+              },
+              "priceOnly": {
+                "items": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "maxItems": 5000,
+                "minItems": 0,
+                "type": "array"
+              },
+              "surpriseOnly": {
+                "items": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "maxItems": 5000,
+                "minItems": 0,
+                "type": "array"
+              }
+            },
+            "required": [
+              "priceOnly",
+              "surpriseOnly",
+              "combined"
+            ],
+            "type": "object"
+          },
+          "riskInterpretation": {
+            "const": "high_rank_is_not_low_risk"
+          },
+          "securities": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "agreement": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "enum": [
+                        "agree_high",
+                        "agree_low",
+                        "disagree"
+                      ]
+                    }
+                  ]
+                },
+                "combinedPercentile": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^-?[0-9]+$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "earningsSurprise": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^-?[0-9]+$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "priceMomentum": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^-?[0-9]+$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "pricePercentile": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^-?[0-9]+$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "priceWindow": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "endPriceDate": {
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "type": "string"
+                        },
+                        "startPriceDate": {
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "startPriceDate",
+                        "endPriceDate"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "sector": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "surprisePercentile": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "exact": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "denominator": {
+                              "pattern": "^[1-9][0-9]*$",
+                              "type": "string"
+                            },
+                            "numerator": {
+                              "pattern": "^-?[0-9]+$",
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "type": "object"
+                        },
+                        "value": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "exact",
+                        "value"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "surpriseSource": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "announcementDate": {
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "type": "string"
+                        },
+                        "earningsSourceId": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "expectationSnapshotDate": {
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "type": "string"
+                        },
+                        "expectationSourceId": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        },
+                        "fiscalPeriod": {
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "announcementDate",
+                        "fiscalPeriod",
+                        "expectationSnapshotDate",
+                        "expectationSourceId",
+                        "earningsSourceId"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "sector",
+                "priceMomentum",
+                "priceWindow",
+                "earningsSurprise",
+                "surpriseSource",
+                "pricePercentile",
+                "surprisePercentile",
+                "combinedPercentile",
+                "agreement"
+              ],
+              "type": "object"
+            },
+            "maxItems": 5000,
+            "minItems": 0,
+            "type": "array"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "surpriseUnit": {
+            "enum": [
+              "standardised_by_dispersion",
+              "percent_of_abs_consensus"
+            ]
+          },
+          "topBucket": {
+            "additionalProperties": false,
+            "properties": {
+              "ids": {
+                "items": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "maxItems": 5000,
+                "minItems": 0,
+                "type": "array"
+              },
+              "maxSectorShare": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "exact": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "denominator": {
+                            "pattern": "^[1-9][0-9]*$",
+                            "type": "string"
+                          },
+                          "numerator": {
+                            "pattern": "^-?[0-9]+$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "type": "object"
+                      },
+                      "value": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "exact",
+                      "value"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              },
+              "sectorCounts": {
+                "additionalProperties": {
+                  "maximum": 5000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "propertyNames": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "ids",
+              "sectorCounts",
+              "maxSectorShare"
+            ],
+            "type": "object"
+          },
+          "window": {
+            "additionalProperties": false,
+            "properties": {
+              "endInclusive": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              },
+              "lookbackDays": {
+                "maximum": 3660,
+                "minimum": 2,
+                "type": "integer"
+              },
+              "skipDays": {
+                "maximum": 3659,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "start": {
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "start",
+              "endInclusive",
+              "lookbackDays",
+              "skipDays"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "artifactType",
+          "artifactVersion",
+          "asOfDate",
+          "window",
+          "priceMomentumUnit",
+          "surpriseUnit",
+          "percentileUnit",
+          "holdingHorizon",
+          "computationStatus",
+          "securities",
+          "rankings",
+          "topBucket",
+          "coverage",
+          "excluded",
+          "crashRegime",
+          "riskInterpretation",
+          "permittedUse",
+          "limitations",
+          "input",
+          "evaluation"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized offline research screen only (permittedUse research_screen_only). No portfolio construction, order, investment advice or market-data rights; a high rank is not low risk."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/ranking_eval.py",
+        "sha256": "b35983814f82d99661e54b0855cc8546c1551987714612bf613dde7c96e4f7f7"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.momentum_screener.momentum_screener",
+    "modelVersionId": "momentum-screener-1_0_0",
+    "module": "gefi_quant.momentum_screener",
+    "path": "services/quant-engine/gefi_quant/momentum_screener.py",
+    "sha256": "2851407c66935b3a911cf180a8e07b21c687df992ba501564d344a7cd28db55d",
+    "version": "momentum-screener-1.0.0"
+  },
+  "rounding": {
+    "binary64": "Every reported value is the binary64 conversion of its exact rational; rankings order by binary64 value, ties by id.",
+    "internal": "Price momentum, split adjustment and earnings surprise are exact rationals.",
+    "percentiles": "Percentiles are computed from binary64 signal values and rounded to the nearest rational with denominator at most 10^6 before dividing by n - 1."
+  },
+  "runtimeValidation": [
+    "Closed schemas define shapes. The unchanged producer enforces identifiers, dates, parameter ranges (lookback 2..3660, skip < lookback, tolerance 0..10, lag 0..30, age 1..730), 0 < topFraction <= 1, positive closes and split ratios and non-negative dispersion.",
+    "Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer."
+  ],
+  "units": {
+    "earningsSurprise": "Either (actual - consensus) / dispersion or (actual - consensus) / |consensus| (surpriseConvention, echoed as surpriseUnit); dimensionless.",
+    "evaluation": "forwardReturns and roundTripCost are fractions of price; rankCorrelation is Spearman in [-1, 1].",
+    "percentiles": "Average-rank percentiles in [0, 1] within each signal, limited to denominators of at most 10^6 before division; combinedPercentile is their mean (percentileUnit).",
+    "priceMomentum": "Split-adjusted simple return over [asOf - lookbackDays, asOf - skipDays], as an exact rational and its binary64 value (priceMomentumUnit).",
+    "prices": "Closes and split ratios are caller-supplied decimals; only split adjustments apply."
+  }
+}

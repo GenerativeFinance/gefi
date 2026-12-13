@@ -1,0 +1,1138 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-ic-credit-memo-generator",
+  "experimentId": "GF-M77",
+  "issue": 189,
+  "producer": {
+    "version": "credit-memo-facts-1.1.0",
+    "modelVersionId": "credit-memo-facts-1_1_0",
+    "module": "gefi_quant.credit_memo_thresholds",
+    "entry": "gefi_quant.credit_memo_thresholds.credit_memo_thresholds",
+    "path": "services/quant-engine/gefi_quant/credit_memo_thresholds.py",
+    "sha256": "0de345ac738b4302e9c8bf73318efd29b47730396e238dfaf2dc28ba62b52653",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/credit_memo_facts.py",
+        "sha256": "0f7f2e50f343c3b0a83a7c08accf400e7373a244b815752606c7f01b8583f493"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "evidence": {
+    "historical": {
+      "version": "credit-memo-facts-1.0.0",
+      "profile": "credit-memo-facts-2026-12-04",
+      "producer": {
+        "path": "services/quant-engine/gefi_quant/credit_memo_facts.py",
+        "sha256": "0f7f2e50f343c3b0a83a7c08accf400e7373a244b815752606c7f01b8583f493",
+        "observedModuleSha256": "0f7f2e50f343c3b0a83a7c08accf400e7373a244b815752606c7f01b8583f493"
+      },
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M77.json",
+        "sha256": "0e383d16467f6521920ed2701d158c61c7cf7cfdd670359ecd404dc27f788b45"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/credit-memo-facts-2026-12-04-inputs.json",
+        "sha256": "aa01b2d9ddecd350617fbd165d2c2a3dbb9ebbaa7d1a50c6db04e0fcad1efbf1"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/credit-memo-facts-2026-12-04-observed.json",
+        "sha256": "8d68b3db72357e3321ca5718ea367aa14f30f84e0329e2f85765b78126b062ba"
+      },
+      "meaning": "The registered GF-M77 v1 result measured gefi_quant.credit_memo_facts (credit-memo-facts-1.0.0) only, on eight frozen cases. This version calls that producer unchanged, keeps its fact order, values, ratios and headroom, and appends supplied threshold facts; the eight cases are replayed through 1.1.0 in the tests named below. The registered result says nothing about the appended facts."
+    },
+    "retainedReceipts": {
+      "thresholdArtifact": {
+        "pullRequest": 582,
+        "head": "29eead8ca96d27d85d2b87a5b860f6d5800244ab",
+        "executedSourceRevision": "53d7b50fa24a5f1759f10916494e9be9216e9633",
+        "artifactPath": "platform/evaluation/results/document-workflows/189-thresholds/document-189.json",
+        "artifactSha256": "7132ca218fed63c284fd8ee1fb3b98af9b70cc298abdcce3fd49e07e0bf40fbd",
+        "engineSha256": "0de345ac738b4302e9c8bf73318efd29b47730396e238dfaf2dc28ba62b52653",
+        "meaning": "Retained on #582's head, not on main. Its producer.provenance.engine.sha256 equals this declaration's producer sha256."
+      },
+      "memoReviewEvaluation": {
+        "pullRequest": 833,
+        "protocol": {
+          "path": "evaluation/protocols/gfm77-memo-review-v1.json",
+          "sha256": "1f354d9e4fda5d32911cd3d7e192cecacf7fcdccb9401074db60ffc4c40dd61d"
+        },
+        "result": {
+          "path": "evaluation/results/gfm77-memo-review/deterministic-review-v1.json",
+          "sha256": "318367abe8ff760ec8515d669df20746978d9e68b4b44ebbc0e6352bdd99d504"
+        },
+        "meaning": "On main; references.thresholdEvidence in both files links the #582 artifact above by head, path and sha256. Language generation and human review in that evaluation are not_run."
+      },
+      "declarationOrigin": {
+        "pullRequest": 585,
+        "head": "59d9c27c4ae6c096b8a5e0d25f3c9213239efcbc",
+        "meaning": "Schemas and contract text are #585's; pins and evidence are recomputed on main."
+      }
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "workedCases": [
+        "leverage-breach-interest-cover-pass (declarations/credit-memo-facts-1.1.0-example.json)"
+      ],
+      "tests": [
+        "services/quant-engine/tests/test_credit_memo_thresholds.py",
+        "evaluation/tests/test_credit_memo_thresholds_declaration.py"
+      ]
+    }
+  },
+  "capability": "deterministic",
+  "units": "One currency,0–6 minor digits. Supplied document money is signed64-bit minor-unit strings; emitted currency facts are major-unit decimals. Covenant ratios/headroom are exact rational with rounded display. Threshold facts are exact supplied requirements.",
+  "horizon": "One explicit reporting date range. Only exactly matching document periods enter arithmetic; off-period sources remain excluded with critical missing markers. Historical, forecast, scenario and requirement bases stay separate.",
+  "rounding": "Identity residuals use exact integer arithmetic and sum absolute residuals. Covenant comparisons/headroom use exact Fraction values; display rounds half-even at ratioPlaces0–12. Threshold facts retain up to12 fractional digits independent of display precision.",
+  "missingValues": "No estimates or source preference. Conflicting same-basis metric values remain side by side and make ratios/identities unavailable. Missing/nonpositive denominator yields undetermined ratio; supplied threshold remains present. No identity definitions means reconciliation unavailable, not zero.",
+  "permittedUse": [
+    "Prepare source-bound statement/covenant facts for independent memo review from explicitly supplied definitions.",
+    "Retain adverse findings, excluded periods and missing valuation/source evidence through a separately authorized workflow."
+  ],
+  "limitations": [
+    "No memo language, recommendation, credit/investment approval or professional reviewer correction statistic is produced.",
+    "Covenant definitions and document identity/version are caller-declared; requirement facts are not approved legal terms.",
+    "Original GF-M77 reference evidence applies to 1.0.0 only. 1.1.0 is a separately tested component extension and requires version-correct admission.",
+    "Material requirement terms are marked critical for retention; this does not mean the term itself is an adverse finding.",
+    "Supported schema bounds and producer checks remain enforced; no new shared result/serializer, ledger, source authority or activation is created."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "control": "NumericalError(code,field); invalid normal input has no completed payload.",
+    "examples": [
+      "DOCUMENT_LIMIT",
+      "COVENANT_TERMS",
+      "INVALID_DECIMAL",
+      "DECIMAL_RANGE",
+      "GROUNDING_LIMIT",
+      "INVALID_ID",
+      "AMOUNT_RANGE"
+    ]
+  },
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "reportingPeriod": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date"
+          },
+          "end": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "documents": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "version": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "role": {
+              "enum": [
+                "financials",
+                "deal_file",
+                "valuation",
+                "risk"
+              ]
+            },
+            "period": {
+              "type": "object",
+              "properties": {
+                "start": {
+                  "type": "string",
+                  "format": "date"
+                },
+                "end": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "required": [
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            },
+            "basis": {
+              "enum": [
+                "historical",
+                "forecast",
+                "scenario"
+              ]
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "amountMinor": {
+                    "type": "string",
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+                    "description": "Canonical signed64-bit input; numeric range enforced by producer."
+                  }
+                },
+                "required": [
+                  "metric",
+                  "amountMinor"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 64,
+              "minItems": 0
+            }
+          },
+          "required": [
+            "id",
+            "version",
+            "role",
+            "period",
+            "basis",
+            "lines"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 32,
+        "minItems": 1
+      },
+      "identities": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "basis": {
+              "enum": [
+                "historical",
+                "forecast",
+                "scenario"
+              ]
+            },
+            "total": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "components": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "metric": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                  },
+                  "sign": {
+                    "enum": [
+                      -1,
+                      1
+                    ]
+                  }
+                },
+                "required": [
+                  "metric",
+                  "sign"
+                ],
+                "additionalProperties": false
+              },
+              "maxItems": 32,
+              "minItems": 1
+            }
+          },
+          "required": [
+            "id",
+            "basis",
+            "total",
+            "components"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 32,
+        "minItems": 0
+      },
+      "covenants": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "basis": {
+              "enum": [
+                "historical",
+                "forecast",
+                "scenario"
+              ]
+            },
+            "numerator": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "denominator": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,128}$"
+            },
+            "comparison": {
+              "enum": [
+                "max",
+                "min"
+              ]
+            },
+            "threshold": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "description": "Producer additionally requires absolute threshold<=1000000."
+            }
+          },
+          "required": [
+            "id",
+            "basis",
+            "numerator",
+            "denominator",
+            "comparison",
+            "threshold"
+          ],
+          "additionalProperties": false
+        },
+        "maxItems": 32,
+        "minItems": 0
+      },
+      "ratioPlaces": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 12
+      }
+    },
+    "required": [
+      "requestedAssurance",
+      "currency",
+      "minorDigits",
+      "reportingPeriod",
+      "documents",
+      "identities",
+      "covenants",
+      "ratioPlaces"
+    ],
+    "additionalProperties": false,
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "Normal computation profile. Unchanged producer additionally enforces semantic periods, unique IDs/metrics, monetary range, composite identities and shared256-fact bound. Complete proof_required requests block before source validation."
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M77"
+          },
+          "modelVersion": {
+            "const": "credit-memo-facts-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "projectionVersion": {
+            "const": "grounding-payload-projection-1.0.0"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "version": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "role": {
+                      "enum": [
+                        "financials",
+                        "deal_file",
+                        "valuation",
+                        "risk"
+                      ]
+                    },
+                    "basis": {
+                      "enum": [
+                        "historical",
+                        "forecast",
+                        "scenario"
+                      ]
+                    },
+                    "status": {
+                      "const": "in_period"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "role",
+                    "basis",
+                    "status"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "version": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "role": {
+                      "enum": [
+                        "financials",
+                        "deal_file",
+                        "valuation",
+                        "risk"
+                      ]
+                    },
+                    "basis": {
+                      "enum": [
+                        "historical",
+                        "forecast",
+                        "scenario"
+                      ]
+                    },
+                    "status": {
+                      "const": "excluded_period_mismatch"
+                    },
+                    "period": {
+                      "type": "object",
+                      "properties": {
+                        "start": {
+                          "type": "string",
+                          "format": "date"
+                        },
+                        "end": {
+                          "type": "string",
+                          "format": "date"
+                        }
+                      },
+                      "required": [
+                        "start",
+                        "end"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "version",
+                    "role",
+                    "basis",
+                    "status",
+                    "period"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "maxItems": 32,
+            "minItems": 1
+          },
+          "contradictions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "basis": {
+                  "enum": [
+                    "historical",
+                    "forecast",
+                    "scenario"
+                  ]
+                },
+                "metric": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "values": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "documentId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                      },
+                      "amountMinor": {
+                        "type": "string",
+                        "pattern": "^(0|-?[1-9][0-9]*)$"
+                      }
+                    },
+                    "required": [
+                      "documentId",
+                      "amountMinor"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 32,
+                  "minItems": 2
+                }
+              },
+              "required": [
+                "basis",
+                "metric",
+                "values"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 2048,
+            "minItems": 0
+          },
+          "identities": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "status": {
+                      "enum": [
+                        "reconciled",
+                        "failed"
+                      ]
+                    },
+                    "residualMinor": {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]*)$"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "residualMinor"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "status": {
+                      "const": "unavailable"
+                    },
+                    "missing": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "metric": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                          },
+                          "reason": {
+                            "enum": [
+                              "metric_unavailable",
+                              "contradictory_source_values"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "metric",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 33,
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "missing"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "maxItems": 32,
+            "minItems": 0
+          },
+          "reconciliationStatus": {
+            "enum": [
+              "unavailable",
+              "engine_reconciled",
+              "failed"
+            ]
+          },
+          "covenants": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "status": {
+                      "const": "undetermined"
+                    },
+                    "reason": {
+                      "enum": [
+                        "metric_unavailable",
+                        "contradictory_source_values",
+                        "nonpositive_denominator"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "status": {
+                      "enum": [
+                        "passed",
+                        "breached"
+                      ]
+                    },
+                    "ratio": {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|-?[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "threshold": {
+                      "type": "string",
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "description": "Producer additionally requires absolute threshold<=1000000."
+                    },
+                    "comparison": {
+                      "enum": [
+                        "max",
+                        "min"
+                      ]
+                    },
+                    "headroom": {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|-?[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "status",
+                    "ratio",
+                    "threshold",
+                    "comparison",
+                    "headroom"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            },
+            "maxItems": 32,
+            "minItems": 0
+          },
+          "groundingPayload": {
+            "type": "object",
+            "properties": {
+              "period": {
+                "type": "object",
+                "properties": {
+                  "start": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "end": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                },
+                "required": [
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "metric": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "value": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+                          "maxLength": 128
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "unit": {
+                      "enum": [
+                        "currency_amount",
+                        "ratio",
+                        "document"
+                      ]
+                    },
+                    "currency": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^[A-Z]{3}$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "basis": {
+                      "enum": [
+                        "historical",
+                        "forecast",
+                        "scenario",
+                        "requirement"
+                      ]
+                    },
+                    "severity": {
+                      "enum": [
+                        "normal",
+                        "critical"
+                      ]
+                    },
+                    "missingReason": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "qualifiers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                      },
+                      "maxItems": 16,
+                      "minItems": 0
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "metric",
+                    "value",
+                    "unit",
+                    "currency",
+                    "basis",
+                    "severity",
+                    "missingReason",
+                    "qualifiers"
+                  ],
+                  "additionalProperties": false,
+                  "allOf": [
+                    {
+                      "if": {
+                        "properties": {
+                          "value": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "missingReason": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "unit": {
+                            "const": "currency_amount"
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$"
+                          }
+                        }
+                      },
+                      "else": {
+                        "properties": {
+                          "currency": {
+                            "type": "null"
+                          }
+                        }
+                      }
+                    },
+                    {
+                      "if": {
+                        "properties": {
+                          "qualifiers": {
+                            "contains": {
+                              "const": "supplied_covenant_threshold"
+                            }
+                          }
+                        }
+                      },
+                      "then": {
+                        "properties": {
+                          "basis": {
+                            "const": "requirement"
+                          },
+                          "unit": {
+                            "const": "ratio"
+                          },
+                          "severity": {
+                            "const": "critical"
+                          },
+                          "value": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "maxItems": 256,
+                "minItems": 0
+              },
+              "paragraphs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 8192
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "maxItems": 128,
+                "minItems": 0
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "maxItems": 64,
+                "minItems": 1
+              }
+            },
+            "required": [
+              "period",
+              "facts",
+              "paragraphs",
+              "limitations"
+            ],
+            "additionalProperties": false,
+            "$comment": "Component projection only; accepted service GroundingPayload and canonical/result validators remain authoritative."
+          },
+          "groundingPayloadSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "judgment": {
+            "const": "professional_review_required"
+          },
+          "suppliedCovenantDefinitions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "basis": {
+                  "enum": [
+                    "historical",
+                    "forecast",
+                    "scenario"
+                  ]
+                },
+                "numerator": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "denominator": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,128}$"
+                },
+                "comparison": {
+                  "enum": [
+                    "max",
+                    "min"
+                  ]
+                },
+                "threshold": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "description": "Producer additionally requires absolute threshold<=1000000."
+                }
+              },
+              "required": [
+                "id",
+                "basis",
+                "numerator",
+                "denominator",
+                "comparison",
+                "threshold"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 32,
+            "minItems": 0
+          },
+          "projectionCompatibility": {
+            "type": "object",
+            "properties": {
+              "previousProducer": {
+                "const": "credit-memo-facts-1.0.0"
+              },
+              "unchanged": {
+                "const": "Original fact order, values, ratios and headroom; threshold facts appended."
+              },
+              "registeredExperiment": {
+                "const": "Original GF-M77 receipt retained; this extension is not that experiment."
+              }
+            },
+            "required": [
+              "previousProducer",
+              "unchanged",
+              "registeredExperiment"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "projectionVersion",
+          "computationStatus",
+          "currency",
+          "minorDigits",
+          "documents",
+          "contradictions",
+          "identities",
+          "reconciliationStatus",
+          "covenants",
+          "groundingPayload",
+          "groundingPayloadSha256",
+          "judgment",
+          "suppliedCovenantDefinitions",
+          "projectionCompatibility"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M77"
+          },
+          "modelVersion": {
+            "const": "credit-memo-facts-1.1.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  }
+}

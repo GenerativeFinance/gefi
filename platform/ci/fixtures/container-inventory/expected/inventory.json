@@ -1,0 +1,191 @@
+{
+  "candidate": {
+    "bytes": 10240,
+    "id": "container-fixture-rootfs",
+    "mediaType": "application/x-tar",
+    "sha256": "3f3f45533acd90e96ffa39d4ce0fd97ca7b961783ce02cc084e05921b1c58e10"
+  },
+  "components": [
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": null,
+      "id": "image-fixture",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "native_package",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "fixture",
+      "payloadPaths": [
+        "opt/app/new.txt",
+        "usr/local/bin/gefi-fixture-service",
+        "var/lib/dpkg/info/fixture-tool.list",
+        "var/lib/dpkg/info/libfixture1:amd64.list",
+        "var/lib/dpkg/status"
+      ],
+      "requiredTexts": [],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "012661ec170c0c7eeb3804b126e690ac5174926f585b2afc9d4e6a487c0bfcc7",
+        "path": "platform/ci/fixtures/container-inventory/build_layout.py",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "version": "sha256:012661ec170c0c7eeb3804b126e690ac5174926f585b2afc9d4e6a487c0bfcc7"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-fixture",
+      "id": "deb-da68d1e1dd8c1e94",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "fixture-tool",
+      "payloadPaths": [
+        "usr/bin/fixture-tool",
+        "usr/bin/fixture-tool-alias"
+      ],
+      "requiredTexts": [],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "f8d5cbd1b54fd043b0c0e3e972df220acf07f0680c62fc99ca606c0249b0873a",
+        "path": "deb:fixture-tool:amd64",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "0.9"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-fixture",
+      "id": "deb-76adea239754dc74",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "dependency",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "libfixture1",
+      "payloadPaths": [
+        "usr/lib/libfixture.so.1"
+      ],
+      "requiredTexts": [
+        {
+          "path": "usr/share/doc/libfixture1/copyright",
+          "role": "license",
+          "sha256": "57c1ac75139274a03fab84e9fc72875eb6a668806aaf30e1fb9068d81887675f"
+        }
+      ],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": null,
+      "source": {
+        "artifactDigest": "f9db17cb7d17e482b6babe80c8feee4b95df48d6d24f12919921e6d73daadec6",
+        "path": "deb:libfixture1:amd64",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": null
+      },
+      "version": "1.2-3"
+    }
+  ],
+  "files": [
+    {
+      "bytes": 5,
+      "componentIds": [
+        "image-fixture"
+      ],
+      "path": "opt/app/new.txt",
+      "sha256": "78051faade059d70866df6a3fb83ef348721fd74a87e93ef95c493f87d0d236b"
+    },
+    {
+      "bytes": 30,
+      "componentIds": [
+        "deb-da68d1e1dd8c1e94"
+      ],
+      "path": "usr/bin/fixture-tool",
+      "sha256": "5a32ccbe36e8409ed74a9096328dec6c2135c13918fb38ec5dcc7d30a2e50d74"
+    },
+    {
+      "bytes": 30,
+      "componentIds": [
+        "deb-da68d1e1dd8c1e94"
+      ],
+      "path": "usr/bin/fixture-tool-alias",
+      "sha256": "5a32ccbe36e8409ed74a9096328dec6c2135c13918fb38ec5dcc7d30a2e50d74"
+    },
+    {
+      "bytes": 25,
+      "componentIds": [
+        "deb-76adea239754dc74"
+      ],
+      "path": "usr/lib/libfixture.so.1",
+      "sha256": "c0cfb1ff8fdf9514c702ce72248376a5e4d96b9dd70928e572c2f8a6b487f79c"
+    },
+    {
+      "bytes": 30,
+      "componentIds": [
+        "image-fixture"
+      ],
+      "path": "usr/local/bin/gefi-fixture-service",
+      "sha256": "bee90a9cc35907101ec6ae07ed3d9d566c6d1813715d1feaa7eb8ac465645a9f"
+    },
+    {
+      "bytes": 210,
+      "componentIds": [
+        "deb-76adea239754dc74"
+      ],
+      "path": "usr/share/doc/libfixture1/copyright",
+      "sha256": "57c1ac75139274a03fab84e9fc72875eb6a668806aaf30e1fb9068d81887675f"
+    },
+    {
+      "bytes": 53,
+      "componentIds": [
+        "image-fixture"
+      ],
+      "path": "var/lib/dpkg/info/fixture-tool.list",
+      "sha256": "55df2254e432adda978b38eaae82c472baa6791cdc7d410114e3d1d783fa3f5d"
+    },
+    {
+      "bytes": 102,
+      "componentIds": [
+        "image-fixture"
+      ],
+      "path": "var/lib/dpkg/info/libfixture1:amd64.list",
+      "sha256": "591ea65d60d6409105c3cb2fb57ef0bb37e7af454fcbd2054c330e4cb60b2c20"
+    },
+    {
+      "bytes": 319,
+      "componentIds": [
+        "image-fixture"
+      ],
+      "path": "var/lib/dpkg/status",
+      "sha256": "5e9fc828a48a4b89224bf87b1d340e87ef07cf349d8644091f191ee38d10c198"
+    }
+  ],
+  "id": "container-fixture",
+  "schemaVersion": "gefi.domain.v1",
+  "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff"
+}

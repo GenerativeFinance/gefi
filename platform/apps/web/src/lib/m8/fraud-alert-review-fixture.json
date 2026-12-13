@@ -1,0 +1,117 @@
+{
+  "dataKind": "synthetic_development",
+  "stage": "paired_development_diagnostic_only",
+  "caseId": "late-label-at-evaluation-end",
+  "tenantId": "SYN",
+  "currency": "EUR",
+  "minorDigits": 2,
+  "splitAt": "2026-11-02T08:30:00Z",
+  "evaluationEnd": "2026-11-02T09:30:00Z",
+  "riskEstimate": "not_supported_uncalibrated_rule_points_only",
+  "escalation": "not_supported_research_only",
+  "reviewBudget": 3,
+  "retainedLedger": {
+    "effectiveAlerts": 3,
+    "truePositives": 1,
+    "falsePositiveReviewVolume": 1,
+    "alertedUnlabelled": 1
+  },
+  "alerts": [
+    {
+      "transactionId": "T_H",
+      "rank": 1,
+      "ruleScore": 5,
+      "payerHistory": "established",
+      "amountMinor": "100",
+      "labelAtEvaluationEnd": "legit",
+      "delayedLabel": null,
+      "reasons": [
+        {
+          "reasonCode": "rule:sharedDevice",
+          "supportingEdgeIds": [
+            "H2_D",
+            "H3_D",
+            "H_D"
+          ],
+          "note": "uses_device edges of the payer and of other accounts on those devices"
+        },
+        {
+          "reasonCode": "rule:sharedAccount",
+          "supportingEdgeIds": [
+            "H_H2"
+          ],
+          "note": "account_link edges incident to the payer"
+        }
+      ],
+      "subgraphEdgeIds": [
+        "H_D",
+        "H_H2",
+        "H2_D",
+        "H3_D"
+      ]
+    },
+    {
+      "transactionId": "T_M",
+      "rank": 2,
+      "ruleScore": 4,
+      "payerHistory": "established",
+      "amountMinor": "200",
+      "labelAtEvaluationEnd": "fraud",
+      "delayedLabel": null,
+      "reasons": [
+        {
+          "reasonCode": "rule:sharedDevice",
+          "supportingEdgeIds": [
+            "M2_D",
+            "M3_D",
+            "M_D"
+          ],
+          "note": "uses_device edges of the payer and of other accounts on those devices"
+        },
+        {
+          "reasonCode": "rule:fanOut",
+          "supportingEdgeIds": [
+            "M_PAY1",
+            "M_PAY2",
+            "M_PAY3",
+            "M_PAY4",
+            "M_PAY5"
+          ],
+          "note": "payment edges from the payer"
+        }
+      ],
+      "subgraphEdgeIds": [
+        "M_D",
+        "M_PAY1",
+        "M_PAY2",
+        "M_PAY3",
+        "M_PAY4",
+        "M_PAY5",
+        "M2_D",
+        "M3_D"
+      ]
+    },
+    {
+      "transactionId": "T_B",
+      "rank": 3,
+      "ruleScore": 0,
+      "payerHistory": "new",
+      "amountMinor": "10000",
+      "labelAtEvaluationEnd": null,
+      "delayedLabel": {
+        "label": "fraud",
+        "labelledAt": "2026-11-02T09:30:00Z"
+      },
+      "reasons": [],
+      "subgraphEdgeIds": []
+    }
+  ],
+  "source": {
+    "revision": "d1820673c207b4b050499e1a0a456c20ce104f07",
+    "protocolRevision": "2da8b9983ea6a8e879de3944a3ccb8a6dc69bc73",
+    "profile": "gfm10-development-trace-v1",
+    "modelVersion": "fraud-graph-eval-1.0.0",
+    "resultSha256": "0ff742f08a8508fd7600bc3bb70c8b339515ad9776f10a6765783222077e80fb",
+    "resultCanonicalSha256": "981ef2097c7797b0480b621273705d653f04b48a4c2e682d52ab820c4024d8c3"
+  }
+}

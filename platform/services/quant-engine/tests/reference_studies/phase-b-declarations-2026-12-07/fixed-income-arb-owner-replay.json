@@ -1,0 +1,1124 @@
+{
+  "archived_observations_sha256": "e4a5228b05799e97f0628be63012d404093b2770ede127e9336bce29ae7e4b2a",
+  "baseline_id": "session07-independent-fixed-income-hand-reference",
+  "cost_basis": "Declared entry and exit costs in basis points of price, repo and haircuts.",
+  "experiment_id": "GF-M60",
+  "experiment_status": "not_run",
+  "fixture_sha256": "1df66f4cfe1aeb5dd60f16bc21f04fea8ff6b4ba434a1e83a95e16661b316bec",
+  "horizon": "Settlement date to the last declared path mark",
+  "metrics": {
+    "code": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "controlled outcome code"
+    },
+    "entrySpreadBps": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "basis points of yield"
+    },
+    "errorCode": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "controlled outcome code"
+    },
+    "legs.long.accruedPer100": {
+      "denominator": 2,
+      "matched": 2,
+      "unit": "rational price per 100 face"
+    },
+    "legs.long.dirtyPrice": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "price per 100 face"
+    },
+    "legs.long.nextCoupon": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "UTC date"
+    },
+    "legs.short.accruedPer100": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "rational price per 100 face"
+    },
+    "legs.short.nextCoupon": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "UTC date"
+    },
+    "paths.0.cashFlows.0.date": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "UTC date"
+    },
+    "paths.0.cashFlows.0.leg": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "hedge leg tag"
+    },
+    "paths.0.convergence": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "convergence status tag"
+    },
+    "paths.1.convergence": {
+      "denominator": 1,
+      "matched": 1,
+      "unit": "convergence status tag"
+    }
+  },
+  "observations": [
+    {
+      "checks": [
+        {
+          "expected": {
+            "denominator": "80",
+            "numerator": "17"
+          },
+          "path": "legs.long.accruedPer100"
+        },
+        {
+          "expected": {
+            "denominator": "1448",
+            "numerator": "1819"
+          },
+          "path": "legs.short.accruedPer100"
+        },
+        {
+          "expected": "2026-08-15",
+          "path": "legs.long.nextCoupon"
+        },
+        {
+          "expected": "2026-05-15",
+          "path": "legs.short.nextCoupon"
+        },
+        {
+          "absoluteTolerance": 1e-09,
+          "expected": 10.0,
+          "path": "entrySpreadBps"
+        },
+        {
+          "expected": "converged",
+          "path": "paths.0.convergence"
+        },
+        {
+          "expected": "non_convergence_widened",
+          "path": "paths.1.convergence"
+        },
+        {
+          "expected": "2026-05-15",
+          "path": "paths.0.cashFlows.0.date"
+        },
+        {
+          "expected": "short",
+          "path": "paths.0.cashFlows.0.leg"
+        }
+      ],
+      "id": "entry_accrual_and_paths",
+      "input": {
+        "costs": {
+          "entryBpsOfPrice": "1",
+          "exitBpsOfPrice": "1"
+        },
+        "entry": {
+          "longFace": "10000000",
+          "longHaircut": "0.02",
+          "longYield": "0.046",
+          "repoRate": "0.04",
+          "reverseRepoRate": "0.038",
+          "shortHaircut": "0.02",
+          "shortYield": "0.045",
+          "targetSpreadBps": "2"
+        },
+        "hedgeLotFace": "100000",
+        "long": {
+          "couponRate": "0.045",
+          "dayCount": "30/360",
+          "frequency": 2,
+          "id": "cheap_2036",
+          "maturity": "2036-02-15"
+        },
+        "paths": [
+          {
+            "id": "convergence",
+            "marks": [
+              {
+                "date": "2026-04-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0455",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              },
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0451",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              }
+            ]
+          },
+          {
+            "id": "liquidity_widening",
+            "marks": [
+              {
+                "date": "2026-04-01",
+                "longHaircut": "0.05",
+                "longYield": "0.0470",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              },
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.08",
+                "longYield": "0.0490",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              }
+            ]
+          },
+          {
+            "id": "funding_disruption",
+            "marks": [
+              {
+                "date": "2026-04-01",
+                "longHaircut": "0.02",
+                "longYield": "0.046",
+                "repoRate": "0.09",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.045"
+              },
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.046",
+                "repoRate": "0.09",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.045"
+              }
+            ]
+          },
+          {
+            "id": "parallel_rally",
+            "marks": [
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0410",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0400"
+              }
+            ]
+          },
+          {
+            "id": "curve_twist",
+            "marks": [
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0480",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0440"
+              }
+            ]
+          },
+          {
+            "id": "unchanged",
+            "marks": [
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.046",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.045"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none",
+        "settlement": "2026-03-02",
+        "short": {
+          "couponRate": "0.0425",
+          "dayCount": "ACT/ACT_ICMA",
+          "frequency": 2,
+          "id": "rich_2035",
+          "maturity": "2035-11-15"
+        }
+      },
+      "inputUnchanged": true,
+      "observed": {
+        "assurance": "unsupported_complete_workload",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "0cd3929640de26fdd6c4e43a41bb5160778dd77f329c67412145130fa8b54f0e",
+        "entryCost": 2007.0711123572994,
+        "entrySpreadBps": 10.000000000000009,
+        "experimentStatus": "not_run",
+        "hedge": {
+          "lotFace": 100000.0,
+          "method": "dv01_neutral_face",
+          "residualDv01": 19.10752232006962
+        },
+        "initialMarginDemand": 401414.22247145994,
+        "legs": {
+          "long": {
+            "accruedFraction": {
+              "denominator": "180",
+              "numerator": "17"
+            },
+            "accruedPer100": {
+              "denominator": "80",
+              "numerator": "17"
+            },
+            "cashFlowSign": 1,
+            "cleanPrice": 99.20639642237029,
+            "dirtyPrice": 99.4188964223703,
+            "dv01Per100": 0.07877147207825885,
+            "face": 10000000.0,
+            "id": "cheap_2036",
+            "nextCoupon": "2026-08-15"
+          },
+          "short": {
+            "accruedFraction": {
+              "denominator": "181",
+              "numerator": "107"
+            },
+            "accruedPer100": {
+              "denominator": "1448",
+              "numerator": "1819"
+            },
+            "cashFlowSign": -1,
+            "cleanPrice": 98.04595591603346,
+            "dirtyPrice": 99.30217138564673,
+            "dv01Per100": 0.07703960475986094,
+            "exactHedgeFace": 10224802.207098063,
+            "face": 10200000.0,
+            "id": "rich_2035",
+            "lots": 102,
+            "nextCoupon": "2026-05-15"
+          }
+        },
+        "limitations": [
+          "Two fixed-coupon bullets; no curve model, optionality, inflation linkage or futures delivery",
+          "Yields per mark are caller-declared; dirty price change already includes accrued interest",
+          "Full GF-M60 experiment not_run; complete-workload proof unsupported"
+        ],
+        "missingValuePolicy": "all_fields_required; no_interpolated_marks",
+        "model": "GF-M60",
+        "modelVersion": "fixed-income-arb-1.0.0",
+        "paths": [
+          {
+            "cashFlows": [
+              {
+                "amount": -216750.0,
+                "date": "2026-05-15",
+                "leg": "short"
+              }
+            ],
+            "convergence": "converged",
+            "decomposition": {
+              "couponCarry": -216750.0,
+              "dirtyPriceChange": 285812.2960807007,
+              "entryCost": -2007.0711123572994,
+              "exitCost": -2014.9323226405836,
+              "repoFinancing": -1220.1223592448805
+            },
+            "id": "convergence",
+            "marks": [
+              {
+                "couponCashToDate": 0.0,
+                "cumulativePnl": 35886.78765025891,
+                "date": "2026-04-01",
+                "dirtyLong": 100.17609253698188,
+                "dirtyShort": 99.66906858719705,
+                "dirtyValueChange": 38296.09690302661,
+                "financingToDate": -402.2381404104017,
+                "marginCall": 2262.8625203858246,
+                "marginDemand": 403677.08499184577,
+                "residualDv01": 59.81824145344217,
+                "spreadBps": 5.000000000000004
+              },
+              {
+                "couponCashToDate": -216750.0,
+                "cumulativePnl": 65835.10260909853,
+                "date": "2026-06-01",
+                "dirtyLong": 101.241018416938,
+                "dirtyShort": 98.2864841638435,
+                "dirtyValueChange": 285812.2960807007,
+                "financingToDate": -1220.1223592448805,
+                "marginCall": 1572.2420566568035,
+                "marginDemand": 402986.46452811675,
+                "residualDv01": 92.0162602881901,
+                "spreadBps": 1.0000000000000286
+              }
+            ],
+            "maxAbsResidualDv01": 92.0162602881901,
+            "maxDrawdown": 2014.9323226405832,
+            "netOutcome": 63820.17028645794,
+            "peakMarginDemand": 403677.08499184577
+          },
+          {
+            "cashFlows": [
+              {
+                "amount": -216750.0,
+                "date": "2026-05-15",
+                "leg": "short"
+              }
+            ],
+            "convergence": "non_convergence_widened",
+            "decomposition": {
+              "couponCarry": -216750.0,
+              "dirtyPriceChange": -12488.159876699166,
+              "entryCost": -2007.0711123572994,
+              "exitCost": -1985.1022770448435,
+              "repoFinancing": -1220.1223592448805
+            },
+            "id": "liquidity_widening",
+            "marks": [
+              {
+                "couponCashToDate": 0.0,
+                "cumulativePnl": -81250.01042953356,
+                "date": "2026-04-01",
+                "dirtyLong": 99.00472455618396,
+                "dirtyShort": 99.66906858719705,
+                "dirtyValueChange": -78840.70117676587,
+                "financingToDate": -402.2381404104017,
+                "marginCall": 296934.3002273419,
+                "marginDemand": 698348.5226988018,
+                "residualDv01": -50.6459934727136,
+                "spreadBps": 20.000000000000018
+              },
+              {
+                "couponCashToDate": -216750.0,
+                "cumulativePnl": -232465.35334830135,
+                "date": "2026-06-01",
+                "dirtyLong": 98.258013857364,
+                "dirtyShort": 98.2864841638435,
+                "dirtyValueChange": -12488.159876699166,
+                "financingToDate": -1220.1223592448805,
+                "marginCall": 585154.3160816927,
+                "marginDemand": 986568.5385531527,
+                "residualDv01": -184.9527893724453,
+                "spreadBps": 40.000000000000036
+              }
+            ],
+            "maxAbsResidualDv01": 184.9527893724453,
+            "maxDrawdown": 234450.4556253462,
+            "netOutcome": -234450.4556253462,
+            "peakMarginDemand": 986568.5385531527
+          },
+          {
+            "cashFlows": [
+              {
+                "amount": -216750.0,
+                "date": "2026-05-15",
+                "leg": "short"
+              }
+            ],
+            "convergence": "non_convergence_partial",
+            "decomposition": {
+              "couponCarry": -216750.0,
+              "dirtyPriceChange": 216011.62832634186,
+              "entryCost": -2007.0711123572994,
+              "exitCost": -2007.9522558651477,
+              "repoFinancing": -83765.42274992957
+            },
+            "id": "funding_disruption",
+            "marks": [
+              {
+                "couponCashToDate": 0.0,
+                "cumulativePnl": -3343.0750542490214,
+                "date": "2026-04-01",
+                "dirtyLong": 99.7837939099368,
+                "dirtyShort": 99.66906858719705,
+                "dirtyValueChange": -933.7658014813205,
+                "financingToDate": -402.2381404104017,
+                "marginCall": 1478.2652662956389,
+                "marginDemand": 402892.4877377556,
+                "residualDv01": 22.808048269168467,
+                "spreadBps": 10.000000000000009
+              },
+              {
+                "couponCashToDate": -216750.0,
+                "cumulativePnl": -86510.865535945,
+                "date": "2026-06-01",
+                "dirtyLong": 100.54301173939442,
+                "dirtyShort": 98.2864841638435,
+                "dirtyValueChange": 216011.62832634186,
+                "financingToDate": -83765.42274992957,
+                "marginCall": 176.22870156966383,
+                "marginDemand": 401590.4511730296,
+                "residualDv01": 27.129403108076986,
+                "spreadBps": 10.000000000000009
+              }
+            ],
+            "maxAbsResidualDv01": 27.129403108076986,
+            "maxDrawdown": 88518.81779181016,
+            "netOutcome": -88518.81779181016,
+            "peakMarginDemand": 402892.4877377556
+          },
+          {
+            "cashFlows": [
+              {
+                "amount": -216750.0,
+                "date": "2026-05-15",
+                "leg": "short"
+              }
+            ],
+            "convergence": "non_convergence_partial",
+            "decomposition": {
+              "couponCarry": -216750.0,
+              "dirtyPriceChange": 217573.59351730143,
+              "entryCost": -2007.0711123572994,
+              "exitCost": -2086.8532488867418,
+              "repoFinancing": -1220.122359244895
+            },
+            "id": "parallel_rally",
+            "marks": [
+              {
+                "couponCashToDate": -216750.0,
+                "cumulativePnl": -2403.5999543007647,
+                "date": "2026-06-01",
+                "dirtyLong": 104.4958712164289,
+                "dirtyShort": 102.14652320808358,
+                "dirtyValueChange": 217573.59351730143,
+                "financingToDate": -1220.122359244895,
+                "marginCall": 15956.427305888385,
+                "marginDemand": 417370.6497773483,
+                "residualDv01": 35.48117996896872,
+                "spreadBps": 10.000000000000009
+              }
+            ],
+            "maxAbsResidualDv01": 35.48117996896872,
+            "maxDrawdown": 4490.453203187506,
+            "netOutcome": -4490.453203187506,
+            "peakMarginDemand": 417370.6497773483
+          },
+          {
+            "cashFlows": [
+              {
+                "amount": -216750.0,
+                "date": "2026-05-15",
+                "leg": "short"
+              }
+            ],
+            "convergence": "non_convergence_widened",
+            "decomposition": {
+              "couponCarry": -216750.0,
+              "dirtyPriceChange": -14340.409991127697,
+              "entryCost": -2007.0711123572994,
+              "exitCost": -2000.3796733944293,
+              "repoFinancing": -1220.122359244895
+            },
+            "id": "curve_twist",
+            "marks": [
+              {
+                "couponCashToDate": -216750.0,
+                "cumulativePnl": -234317.6034627299,
+                "date": "2026-06-01",
+                "dirtyLong": 99.01262242427114,
+                "dirtyShort": 99.04445579918803,
+                "dirtyValueChange": -14340.409991127697,
+                "financingToDate": -1220.122359244895,
+                "marginCall": -1338.2877925740904,
+                "marginDemand": 400075.93467888585,
+                "residualDv01": -185.49593711422585,
+                "spreadBps": 40.000000000000036
+              }
+            ],
+            "maxAbsResidualDv01": 185.49593711422585,
+            "maxDrawdown": 236317.98313612433,
+            "netOutcome": -236317.98313612433,
+            "peakMarginDemand": 400075.93467888585
+          },
+          {
+            "cashFlows": [
+              {
+                "amount": -216750.0,
+                "date": "2026-05-15",
+                "leg": "short"
+              }
+            ],
+            "convergence": "non_convergence_partial",
+            "decomposition": {
+              "couponCarry": -216750.0,
+              "dirtyPriceChange": 216011.62832634186,
+              "entryCost": -2007.0711123572994,
+              "exitCost": -2007.9522558651477,
+              "repoFinancing": -1220.122359244895
+            },
+            "id": "unchanged",
+            "marks": [
+              {
+                "couponCashToDate": -216750.0,
+                "cumulativePnl": -3965.565145260335,
+                "date": "2026-06-01",
+                "dirtyLong": 100.54301173939442,
+                "dirtyShort": 98.2864841638435,
+                "dirtyValueChange": 216011.62832634186,
+                "financingToDate": -1220.122359244895,
+                "marginCall": 176.22870156966383,
+                "marginDemand": 401590.4511730296,
+                "residualDv01": 27.129403108076986,
+                "spreadBps": 10.000000000000009
+              }
+            ],
+            "maxAbsResidualDv01": 27.129403108076986,
+            "maxDrawdown": 5973.517401125483,
+            "netOutcome": -5973.517401125483,
+            "peakMarginDemand": 401590.4511730296
+          }
+        ],
+        "permittedUse": "research_relative_value_analysis_not_execution",
+        "roundingPolicy": "exact_rational_accrued_interest; hedge_face_rounded_half_even_to_lot",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "targetSpreadBps": 2.0,
+        "units": {
+          "amounts": "currency",
+          "dv01": "currency_per_bp",
+          "prices": "per_100_face",
+          "repo": "ACT/360_simple",
+          "yields": "annual_street_convention"
+        }
+      },
+      "reference": "Long 4.5% semiannual 30/360, settle 2026-03-02: last coupon 2026-02-15, days360 = 17 of 180, AI = 2.25*17/180 = 17/80. Short 4.25% ACT/ACT ICMA: last coupon 2025-11-15, 107 of 181 actual days, AI = 2.125*107/181 = 1819/1448. Entry spread 4.6%-4.5% = 10bp; convergence path ends at 1bp <= 2bp target; widening path ends at 40bp > 10bp. Short leg pays its 2026-05-15 coupon (negative cash flow)."
+    },
+    {
+      "checks": [
+        {
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "path": "legs.long.accruedPer100"
+        },
+        {
+          "absoluteTolerance": 1e-09,
+          "expected": 100.0,
+          "path": "legs.long.dirtyPrice"
+        }
+      ],
+      "id": "par_on_coupon_date",
+      "input": {
+        "costs": {
+          "entryBpsOfPrice": "1",
+          "exitBpsOfPrice": "1"
+        },
+        "entry": {
+          "longFace": "10000000",
+          "longHaircut": "0.02",
+          "longYield": "0.045",
+          "repoRate": "0.04",
+          "reverseRepoRate": "0.038",
+          "shortHaircut": "0.02",
+          "shortYield": "0.045",
+          "targetSpreadBps": "2"
+        },
+        "hedgeLotFace": "100000",
+        "long": {
+          "couponRate": "0.045",
+          "dayCount": "30/360",
+          "frequency": 2,
+          "id": "cheap_2036",
+          "maturity": "2036-02-15"
+        },
+        "paths": [
+          {
+            "id": "unchanged",
+            "marks": [
+              {
+                "date": "2026-03-15",
+                "longHaircut": "0.02",
+                "longYield": "0.045",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.045"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none",
+        "settlement": "2026-02-15",
+        "short": {
+          "couponRate": "0.0425",
+          "dayCount": "ACT/ACT_ICMA",
+          "frequency": 2,
+          "id": "rich_2035",
+          "maturity": "2035-11-15"
+        }
+      },
+      "inputUnchanged": true,
+      "observed": {
+        "assurance": "unsupported_complete_workload",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "959b3436a327c7ea076dffb1bed0c253b5b4bd9d95586378df3001fa145cb10a",
+        "entryCost": 2020.928064601551,
+        "entrySpreadBps": 0.0,
+        "experimentStatus": "not_run",
+        "hedge": {
+          "lotFace": 100000.0,
+          "method": "dv01_neutral_face",
+          "residualDv01": 20.024024398743677
+        },
+        "initialMarginDemand": 404185.61292031023,
+        "legs": {
+          "long": {
+            "accruedFraction": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "accruedPer100": {
+              "denominator": "1",
+              "numerator": "0"
+            },
+            "cashFlowSign": 1,
+            "cleanPrice": 100.00000000000006,
+            "dirtyPrice": 100.00000000000006,
+            "dv01Per100": 0.0798185750186704,
+            "face": 10000000.0,
+            "id": "cheap_2036",
+            "nextCoupon": "2026-08-15"
+          },
+          "short": {
+            "accruedFraction": {
+              "denominator": "181",
+              "numerator": "92"
+            },
+            "accruedPer100": {
+              "denominator": "362",
+              "numerator": "391"
+            },
+            "cashFlowSign": -1,
+            "cleanPrice": 98.03911907572851,
+            "dirtyPrice": 99.11922957296608,
+            "dv01Per100": 0.07729935415017763,
+            "exactHedgeFace": 10325904.517080234,
+            "face": 10300000.0,
+            "id": "rich_2035",
+            "lots": 103,
+            "nextCoupon": "2026-05-15"
+          }
+        },
+        "limitations": [
+          "Two fixed-coupon bullets; no curve model, optionality, inflation linkage or futures delivery",
+          "Yields per mark are caller-declared; dirty price change already includes accrued interest",
+          "Full GF-M60 experiment not_run; complete-workload proof unsupported"
+        ],
+        "missingValuePolicy": "all_fields_required; no_interpolated_marks",
+        "model": "GF-M60",
+        "modelVersion": "fixed-income-arb-1.0.0",
+        "paths": [
+          {
+            "cashFlows": [],
+            "convergence": "converged",
+            "decomposition": {
+              "couponCarry": 0.0,
+              "dirtyPriceChange": 1951.4539559172918,
+              "entryCost": -2020.928064601551,
+              "exitCost": -2028.1635583555744,
+              "repoFinancing": -314.7927573319721
+            },
+            "id": "unchanged",
+            "marks": [
+              {
+                "couponCashToDate": 0.0,
+                "cumulativePnl": -384.26686601623123,
+                "date": "2026-03-15",
+                "dirtyLong": 100.37153195748078,
+                "dirtyShort": 99.46099405638506,
+                "dirtyValueChange": 1951.4539559172918,
+                "financingToDate": -314.7927573319721,
+                "marginCall": 1447.0987508046092,
+                "marginDemand": 405632.71167111484,
+                "residualDv01": 17.91971349013056,
+                "spreadBps": 0.0
+              }
+            ],
+            "maxAbsResidualDv01": 17.91971349013056,
+            "maxDrawdown": 2412.4304243718057,
+            "netOutcome": -2412.4304243718057,
+            "peakMarginDemand": 405632.71167111484
+          }
+        ],
+        "permittedUse": "research_relative_value_analysis_not_execution",
+        "roundingPolicy": "exact_rational_accrued_interest; hedge_face_rounded_half_even_to_lot",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "targetSpreadBps": 2.0,
+        "units": {
+          "amounts": "currency",
+          "dv01": "currency_per_bp",
+          "prices": "per_100_face",
+          "repo": "ACT/360_simple",
+          "yields": "annual_street_convention"
+        }
+      },
+      "reference": "On a coupon date accrued is zero and a bond priced at its own coupon yield is worth exactly 100 per 100 face."
+    },
+    {
+      "checks": [
+        {
+          "expected": "DAY_COUNT",
+          "path": "errorCode"
+        }
+      ],
+      "id": "unsupported_day_count_rejected",
+      "input": {
+        "costs": {
+          "entryBpsOfPrice": "1",
+          "exitBpsOfPrice": "1"
+        },
+        "entry": {
+          "longFace": "10000000",
+          "longHaircut": "0.02",
+          "longYield": "0.046",
+          "repoRate": "0.04",
+          "reverseRepoRate": "0.038",
+          "shortHaircut": "0.02",
+          "shortYield": "0.045",
+          "targetSpreadBps": "2"
+        },
+        "hedgeLotFace": "100000",
+        "long": {
+          "couponRate": "0.045",
+          "dayCount": "ACT/365F",
+          "frequency": 2,
+          "id": "cheap_2036",
+          "maturity": "2036-02-15"
+        },
+        "paths": [
+          {
+            "id": "convergence",
+            "marks": [
+              {
+                "date": "2026-04-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0455",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              },
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0451",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              }
+            ]
+          },
+          {
+            "id": "liquidity_widening",
+            "marks": [
+              {
+                "date": "2026-04-01",
+                "longHaircut": "0.05",
+                "longYield": "0.0470",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              },
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.08",
+                "longYield": "0.0490",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              }
+            ]
+          },
+          {
+            "id": "funding_disruption",
+            "marks": [
+              {
+                "date": "2026-04-01",
+                "longHaircut": "0.02",
+                "longYield": "0.046",
+                "repoRate": "0.09",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.045"
+              },
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.046",
+                "repoRate": "0.09",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.045"
+              }
+            ]
+          },
+          {
+            "id": "parallel_rally",
+            "marks": [
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0410",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0400"
+              }
+            ]
+          },
+          {
+            "id": "curve_twist",
+            "marks": [
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0480",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0440"
+              }
+            ]
+          },
+          {
+            "id": "unchanged",
+            "marks": [
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.046",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.045"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "none",
+        "settlement": "2026-03-02",
+        "short": {
+          "couponRate": "0.0425",
+          "dayCount": "ACT/ACT_ICMA",
+          "frequency": 2,
+          "id": "rich_2035",
+          "maturity": "2035-11-15"
+        }
+      },
+      "inputUnchanged": true,
+      "observed": {
+        "errorCode": "DAY_COUNT",
+        "field": "long.dayCount"
+      },
+      "reference": "Only 30/360 and ACT/ACT ICMA bond bases are supported."
+    },
+    {
+      "checks": [
+        {
+          "expected": "UNSUPPORTED_CAPABILITY",
+          "path": "code"
+        }
+      ],
+      "id": "proof_required_blocked",
+      "input": {
+        "costs": {
+          "entryBpsOfPrice": "1",
+          "exitBpsOfPrice": "1"
+        },
+        "entry": {
+          "longFace": "10000000",
+          "longHaircut": "0.02",
+          "longYield": "0.046",
+          "repoRate": "0.04",
+          "reverseRepoRate": "0.038",
+          "shortHaircut": "0.02",
+          "shortYield": "0.045",
+          "targetSpreadBps": "2"
+        },
+        "hedgeLotFace": "100000",
+        "long": {
+          "couponRate": "0.045",
+          "dayCount": "30/360",
+          "frequency": 2,
+          "id": "cheap_2036",
+          "maturity": "2036-02-15"
+        },
+        "paths": [
+          {
+            "id": "convergence",
+            "marks": [
+              {
+                "date": "2026-04-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0455",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              },
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0451",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              }
+            ]
+          },
+          {
+            "id": "liquidity_widening",
+            "marks": [
+              {
+                "date": "2026-04-01",
+                "longHaircut": "0.05",
+                "longYield": "0.0470",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              },
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.08",
+                "longYield": "0.0490",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0450"
+              }
+            ]
+          },
+          {
+            "id": "funding_disruption",
+            "marks": [
+              {
+                "date": "2026-04-01",
+                "longHaircut": "0.02",
+                "longYield": "0.046",
+                "repoRate": "0.09",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.045"
+              },
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.046",
+                "repoRate": "0.09",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.045"
+              }
+            ]
+          },
+          {
+            "id": "parallel_rally",
+            "marks": [
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0410",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0400"
+              }
+            ]
+          },
+          {
+            "id": "curve_twist",
+            "marks": [
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.0480",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.0440"
+              }
+            ]
+          },
+          {
+            "id": "unchanged",
+            "marks": [
+              {
+                "date": "2026-06-01",
+                "longHaircut": "0.02",
+                "longYield": "0.046",
+                "repoRate": "0.04",
+                "reverseRepoRate": "0.038",
+                "shortHaircut": "0.02",
+                "shortYield": "0.045"
+              }
+            ]
+          }
+        ],
+        "requestedAssurance": "proof_required",
+        "settlement": "2026-03-02",
+        "short": {
+          "couponRate": "0.0425",
+          "dayCount": "ACT/ACT_ICMA",
+          "frequency": 2,
+          "id": "rich_2035",
+          "maturity": "2035-11-15"
+        }
+      },
+      "inputUnchanged": true,
+      "observed": {
+        "assurance": "unsupported_complete_workload",
+        "code": "UNSUPPORTED_CAPABILITY",
+        "computationStatus": "blocked",
+        "configurationSha256": "75c02068ff434d30eccaeea66ee4132eccc5947d6e4b29d63a3a84e1ac32b778",
+        "experimentStatus": "not_run",
+        "model": "GF-M60",
+        "modelVersion": "fixed-income-arb-1.0.0",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified"
+      },
+      "reference": "Complete-workload proof unsupported."
+    }
+  ],
+  "privacy_status": "not_run",
+  "producer": "gefi_quant.fixed_income_arb.fixed_income_arb",
+  "profile": "fixed-income-arb-2026-12-04",
+  "proof_status": "not_run",
+  "protocol": {
+    "excluded": [],
+    "protocol_digest": "46f34a599075c40bac7b014b5a7717534180d67c88651cc9fddcd6f381b0c463",
+    "splits": {
+      "test": [
+        "par_on_coupon_date",
+        "entry_accrual_and_paths",
+        "proof_required_blocked",
+        "unsupported_day_count_rejected"
+      ],
+      "train": [],
+      "validation": []
+    }
+  },
+  "scope": "public_synthetic_reference",
+  "status": "passed",
+  "version": "v1"
+}

@@ -1,0 +1,29 @@
+.reader p,
+.reader ul {
+  max-width: 74ch;
+}
+
+.reader ul {
+  padding-left: 22px;
+}
+
+.reader code,
+.reader time {
+  overflow-wrap: anywhere;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sources {
+  overflow-wrap: anywhere;
+}
+
+.sources summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 8px 0;
+}

@@ -1,0 +1,83 @@
+{
+  "scope": "synthetic_contract_readback_only",
+  "sourceRevision": "63f11793af46476b11ff054a06e149ff0fe59524",
+  "mainBase": "209dbde2054a62e0e4e741f6fc237f3af53fa164",
+  "previousPrHead": "e83d1e0aa828093f1f27d133cbda20611b01882c",
+  "node": "v24.22.3",
+  "parityChecks": 50,
+  "measuredDifference": "none",
+  "runtimeChanges": false,
+  "checkerCommand": "node --import ./scripts/ts-extension-hook.mjs scripts/check-fx-cash-export.mjs",
+  "commands": [
+    {
+      "command": "node --import ./scripts/ts-extension-hook.mjs --test src/lib/m8/fx-cash-export.test.mjs src/lib/m8/fx-cash-bridge.test.mjs",
+      "cwd": "platform/apps/web",
+      "exitCode": 0,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "2d4e3bccdd22696fad4aa161548df385e05e3119cc25563c965117d83138d5f0",
+      "observedTail": [
+        "Reparsing as ES module because module syntax was detected. This incurs a performance overhead.",
+        "To eliminate this warning, add \"type\": \"module\" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-174-fx-reporting-bridge/platform/apps/web/package.json.",
+        "(Use `node --trace-warnings ...` to show where the warning was created)",
+        "(node:64409) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time",
+        "\u2139 tests 17",
+        "\u2139 suites 0",
+        "\u2139 pass 17",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 471.070042"
+      ]
+    },
+    {
+      "command": "npm test",
+      "cwd": "platform/apps/web",
+      "exitCode": 0,
+      "passed": 467,
+      "failed": 0,
+      "skipped": 0,
+      "logSha256": "90fdc50a30dab59c0c400686bbc63364f59e0f358728094dfe839a0b6a1df856",
+      "observedTail": [
+        "Reparsing as ES module because module syntax was detected. This incurs a performance overhead.",
+        "To eliminate this warning, add \"type\": \"module\" to /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-174-fx-reporting-bridge/platform/apps/web/package.json.",
+        "(Use `node --trace-warnings ...` to show where the warning was created)",
+        "(node:64624) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time",
+        "\u2139 tests 467",
+        "\u2139 suites 0",
+        "\u2139 pass 467",
+        "\u2139 fail 0",
+        "\u2139 cancelled 0",
+        "\u2139 skipped 0",
+        "\u2139 todo 0",
+        "\u2139 duration_ms 3142.680625"
+      ]
+    },
+    {
+      "command": "npm run lint",
+      "cwd": "platform/apps/web",
+      "exitCode": 0,
+      "passed": null,
+      "failed": 0,
+      "skipped": null,
+      "logSha256": "fdbd98c27396deb953416977a1d41036b3081750eec4a880e21c99f192d02c19",
+      "observedTail": [
+        "",
+        "> @gefi/web@0.1.0 lint",
+        "> eslint",
+        "",
+        "",
+        "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-174-fx-reporting-bridge/platform/apps/web/scripts/state-contrast-browser-check.mjs",
+        "  109:15  warning  'dashes' is assigned a value but never used  @typescript-eslint/no-unused-vars",
+        "",
+        "\u2716 1 problem (0 errors, 1 warning)",
+        ""
+      ]
+    }
+  ],
+  "browserStatus": "not_rerun_no_UI_change_prior_evidence_preserved",
+  "empiricalStatus": "not_run",
+  "authorizedAdmission": "not_admitted"
+}

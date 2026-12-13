@@ -44,11 +44,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
   console.log("🤖 Registering AI Chatbot APIs...");
   registerChatbotRoutes(app);
 
-  // Register auth compatibility routes
-  console.log("🔄 Registering Auth Compatibility APIs...");
-  const registerAuthCompat = (await import("./authCompat")).default;
-  registerAuthCompat(app);
-
   console.log("📄 Registering Report APIs...");
   const reportsRouter = (await import("./reports")).default;
   app.use("/api/reports", reportsRouter);
