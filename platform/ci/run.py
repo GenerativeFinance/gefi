@@ -18,6 +18,7 @@ import time
 import urllib.request
 
 import failures
+import rust_targets
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "ci-results"
@@ -88,6 +89,17 @@ POSTGRES_WITH_RESTORE = {
 # the same test inventory, so a phase that was skipped, or never wrote its report, leaves the check unpassed.
 POSTGRES_EXTRA_PHASES = {
     "postgres-privacy": ("restart",),
+}
+# #195: cases a report must name as passed, by report. These suites register their database case only when the
+# script hands them the database (and, for the readback, the writer's handoff), next to an input check that needs
+# neither. With the variable lost the report held the input check alone and counted as 1 of 1 passed.
+_DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
+                     "cohort and receipt and refuses stale or mismatched reads")
+POSTGRES_LIVE_CASES = {
+    "postgres-deposit-evidence": ("GF-M83 retained deposit evidence serves the exact retained cohort, version and "
+                                  "receipt after restart and stops at revocation",),
+    "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
+    "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
@@ -422,8 +434,12 @@ def postgres_checks():
                 paths += [Path(directory) / f"{name}-{phase}.json" for phase in POSTGRES_EXTRA_PHASES.get(name, ())]
                 if name in POSTGRES_WITH_RESTORE:
                     paths.append(Path(directory) / f"{name}-restore.json")
-                value = postgres_counts([postgres_phase(path, suite) for path in paths])
-                check = {"name": name, "status": test_status(code, value), "exit_code": code, "counts": value, "script": script}
+                phases = [postgres_phase(path, suite) for path in paths]
+                value = postgres_counts(phases)
+                absent = [case for path, phase in zip(paths, phases)
+                          for case in POSTGRES_LIVE_CASES.get(path.stem, ()) if (phase or {}).get(case) != "passed"]
+                check = {"name": name, "status": "failed" if absent else test_status(code, value), "exit_code": code,
+                         "counts": value, "script": script}
                 if check["status"] != "passed":
                     own = failures.first(*(failures.vitest_failure(vitest_report(path)[0]) for path in paths))
                     if own:
@@ -434,6 +450,9 @@ def postgres_checks():
                     elif code != 0:
                         explain(check, shared or failures.failure(message=f"{script} exited {code}"))
                         check["reason"] = f"not_run_after:{script}"
+                    elif absent and valid_counts(value):
+                        # Everything the report names passed; the case that reads the database is not among them.
+                        check["reason"] = failures.clip(f"not_run:live case absent from the report: {absent[0]}")
                     else:
                         explain(check)
                 checks.append(check)
@@ -602,7 +621,7 @@ def python_tests():
 
 def rust():
     checks = []
-    for service, manifest in [("secure-aggregation", "services/secure-aggregation/Cargo.toml"), ("zk-verifier", "services/zk-verifier/Cargo.toml"), ("service-contracts", "packages/service-contracts/Cargo.toml")]:
+    for service, manifest in ((service, crate["manifest"]) for service, crate in rust_targets.CRATES.items()):
         checks.append(command_check(f"{service}-format", ["cargo", "fmt", "--manifest-path", manifest, "--", "--check"]))
         checks += [command_check(f"{service}-clippy", ["cargo", "clippy", "--locked", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"])]
         code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest, "--", "--format", "terse"])
@@ -610,8 +629,14 @@ def rust():
         passed, failed, skipped = (sum(int(m[i]) for m in matches) for i in range(3))
         value = counts(passed + failed + skipped, passed, failed, skipped)
         failed_test = re.search(r"^---- (\S+) stdout ----$", output, re.M)
-        checks.append(explain({"name": f"{service}-tests", "status": "blocked" if code == 127 else test_status(code, value), "exit_code": code, "counts": value},
-                              failures.failure(test_id=failed_test.group(1), message="cargo test reported FAILED") if failed_test else None))
+        targets = rust_targets.passed_by_target(service, output)
+        check = {"name": f"{service}-tests", "status": "blocked" if code == 127 else test_status(code, value), "exit_code": code, "counts": value,
+                 "targets": targets}
+        # The crate total stays positive when one target ran nothing; each mandatory target needs its own passing case.
+        idle = [target for target, passed in targets.items() if not passed]
+        if check["status"] == "passed" and idle:
+            check.update(status="failed", reason=f"not_run:cargo test target ran no passing case: {idle[0]}")
+        checks.append(explain(check, failures.failure(test_id=failed_test.group(1), message="cargo test reported FAILED") if failed_test else None))
     return write_report("rust", checks)
 
 

@@ -7,7 +7,9 @@ workflows retain their own triggers and checks.
 ## Stable checks
 
 - Platform / TypeScript: counted schemas, DB, API, calc, tools, web fixtures and
-  real PostgreSQL checks, plus typecheck, lint and build.
+  real PostgreSQL checks, plus typecheck, lint and build. A PostgreSQL report
+  listed in `POSTGRES_LIVE_CASES` (`run.py`) must name its database case as
+  passed; the input check beside it does not count for it.
 - Platform / Python: counted CI-runner, wire-contract, simulation-boundary,
   secure-aggregation transport (isolated and Packet strict mTLS), verifier
   wire-measurement and evaluation suites. The privacy accountant and its
@@ -15,6 +17,8 @@ workflows retain their own triggers and checks.
   named by `CI_ACCOUNTANT_PYTHON` and `CI_MECHANISM_PYTHON`; without them
   those two suites are blocked and the lane fails.
 - Platform / Rust: locked SecAgg, verifier and service-contract tests plus clippy.
+  Each test target in `rust_targets.py` must report a passing case of its own; a
+  crate total does not cover a target that ran nothing.
 - Platform / Live contracts: builds/starts the real Rust verifier on an ephemeral
   local port, waits for readiness, runs the existing TypeScript HTTP integration,
   and terminates only the process it started. Simulation is not a genuine proof.
