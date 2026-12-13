@@ -345,6 +345,17 @@ test("reports each detail inconsistency for every protocol while the admission d
     copy.population.modelExecutions += 0.5;
     assert.deepEqual(reportDetailInconsistencies(copy as never, protocol, plan, "passed"),
       ["population_model_executions", "count_evidence:reexecution-mismatch-count"], id);
+    // A count outside 0..denominator, or not whole, fails its `eq` criterion, so the edit is recorded as a consistent
+    // failure; only the count rule can see that the value itself is impossible.
+    for (const [metric, value] of [["reference-check-agreement", (n: number) => n + 1], ["reexecution-mismatch-count", () => -1],
+      ["reexecution-mismatch-count", () => 0.5]] as const) {
+      const copy = structuredClone(report);
+      const m = copy.metrics.find(x => x.id === metric)!;
+      m.value = value(m.denominator!);
+      copy.status = copy.computation = copy.criterionOutcomes[protocol.criteria.find(c => c.metricId === metric)!.id] = "failed";
+      assert.equal(validateReport(copy as never, protocol, sha, plan), "failed", id);
+      assert.deepEqual(reportDetailInconsistencies(copy as never, protocol, plan, "failed"), [`count_evidence:${metric}`], `${id} ${metric}`);
+    }
   }
 });
 
