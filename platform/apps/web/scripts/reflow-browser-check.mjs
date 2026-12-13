@@ -29,12 +29,7 @@ const VIEWPORTS = [
 ];
 // Unnamed scroll regions that live in files open PRs are rewriting. Keyed by route; value names the PR.
 const DEFERRED = {
-  "/scenarios": "#434 (financial-journey, scenarios page)",
-  "/evaluation": "#434 (financial-journey, evaluation page)",
-  "/reviews": "#434 (reviews page)",
-  "/reports": "#434 (reports page)",
-  "/governance": "#434 (governance page)",
-  "/marketplace": "Session 14 (marketplace page)",
+  "/evaluation": "#771, #898, #927, #949 (evaluation page)",
 };
 
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
@@ -95,7 +90,8 @@ try {
   // Keyboard: on /evidence at 320 px, the first named table region that actually overflows takes focus and
   // the arrow keys reveal its hidden columns.
   await page.setViewportSize({ width: 320, height: 800 });
-  await page.goto(base + "/evidence", { waitUntil: "networkidle" });
+  // #101: the capability table renders for a selected run; open one so the dense table is present.
+  await page.goto(base + "/evidence?run=CASH-SYN-RECORDED", { waitUntil: "networkidle" });
   const regionName = await page.evaluate(() => {
     const el = [...document.querySelectorAll('main [role="region"][tabindex="0"]')].find(
       (node) => node.checkVisibility() && node.scrollWidth > node.clientWidth + 40,

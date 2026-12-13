@@ -1,0 +1,22 @@
+{
+ "about": "Job records for actions_baseline.summarize (#968 allocation correction). 'cancelled-run' copies the public job metadata of platform-ci run 48300233016 (push, main d8bc2970, 2026-12-09), read with GET /actions/runs/48300233016/jobs?filter=latest: Rust and Exact artifact release were cancelled before a runner was allocated (runner_id 0/null, no runner name, no steps, started_at = created_at). 'blank-times' is synthetic: jobs with a missing start, a missing finish and a finish before the start. 'legacy' is synthetic: a save made before runner fields were kept.",
+ "cases": {
+  "cancelled-run": [{"id": 48300233016, "created_at": "2026-12-09T12:18:34Z", "updated_at": "2026-12-09T12:19:24Z", "conclusion": "cancelled", "jobs": [
+   {"name": "Platform / TypeScript", "conclusion": "cancelled", "created_at": "2026-12-09T12:18:35Z", "started_at": "2026-12-09T12:18:37Z", "completed_at": "2026-12-09T12:18:49Z", "runner_id": 1000026775, "runner_name": "GitHub Actions 1000026775", "steps": 12},
+   {"name": "Platform / Live contracts", "conclusion": "cancelled", "created_at": "2026-12-09T12:18:35Z", "started_at": "2026-12-09T12:18:37Z", "completed_at": "2026-12-09T12:18:49Z", "runner_id": 1000026780, "runner_name": "GitHub Actions 1000026780", "steps": 11},
+   {"name": "Platform / Financial fixture conformance", "conclusion": "cancelled", "created_at": "2026-12-09T12:18:35Z", "started_at": "2026-12-09T12:18:37Z", "completed_at": "2026-12-09T12:18:51Z", "runner_id": 1000026781, "runner_name": "GitHub Actions 1000026781", "steps": 16},
+   {"name": "Platform / Python", "conclusion": "cancelled", "created_at": "2026-12-09T12:18:35Z", "started_at": "2026-12-09T12:18:37Z", "completed_at": "2026-12-09T12:18:49Z", "runner_id": 1000026782, "runner_name": "GitHub Actions 1000026782", "steps": 10},
+   {"name": "Platform / Rust", "conclusion": "cancelled", "created_at": "2026-12-09T12:18:35Z", "started_at": "2026-12-09T12:18:35Z", "completed_at": "2026-12-09T12:18:47Z", "runner_id": 0, "runner_name": "", "steps": 0},
+   {"name": "Platform / Genuine native proof", "conclusion": "skipped", "created_at": "2026-12-09T12:18:35Z", "started_at": "2026-12-09T12:18:35Z", "completed_at": "2026-12-09T12:18:35Z", "runner_id": null, "runner_name": null, "steps": 0},
+   {"name": "Platform / Required", "conclusion": "failure", "created_at": "2026-12-09T12:18:51Z", "started_at": "2026-12-09T12:18:54Z", "completed_at": "2026-12-09T12:19:23Z", "runner_id": 1000026795, "runner_name": "GitHub Actions 1000026795", "steps": 10},
+   {"name": "Platform / Exact artifact release", "conclusion": "cancelled", "created_at": "2026-12-09T12:19:23Z", "started_at": "2026-12-09T12:19:23Z", "completed_at": "2026-12-09T12:19:23Z", "runner_id": null, "runner_name": null, "steps": 0}]}],
+  "blank-times": [{"id": 2, "created_at": "2026-12-09T13:00:00Z", "updated_at": "2026-12-09T13:20:00Z", "conclusion": "success", "jobs": [
+   {"name": "Platform / Python", "conclusion": "success", "created_at": "2026-12-09T13:00:00Z", "started_at": "2026-12-09T13:02:00Z", "completed_at": "2026-12-09T13:12:00Z", "runner_id": 5, "runner_name": "GitHub Actions 5", "steps": 9},
+   {"name": "Platform / Rust", "conclusion": "success", "created_at": "2026-12-09T13:00:00Z", "started_at": null, "completed_at": "2026-12-09T13:10:00Z", "runner_id": 6, "runner_name": "GitHub Actions 6", "steps": 9},
+   {"name": "Platform / TypeScript", "conclusion": "success", "created_at": "2026-12-09T13:00:00Z", "started_at": "2026-12-09T13:04:00Z", "completed_at": null, "runner_id": 7, "runner_name": "GitHub Actions 7", "steps": 9},
+   {"name": "Platform / Containers", "conclusion": "success", "created_at": "2026-12-09T13:00:00Z", "started_at": "2026-12-09T13:06:00Z", "completed_at": "2026-12-09T13:05:00Z", "runner_id": 8, "runner_name": "GitHub Actions 8", "steps": 9},
+   {"name": "Platform / Live contracts", "conclusion": "cancelled", "created_at": "2026-12-09T13:00:00Z", "started_at": null, "completed_at": null, "runner_id": 0, "runner_name": "", "steps": 0}]}],
+  "legacy": [{"id": 3, "created_at": "2026-12-09T14:00:00Z", "updated_at": "2026-12-09T14:05:00Z", "conclusion": "cancelled", "jobs": [
+   {"name": "Platform / Rust", "conclusion": "cancelled", "started_at": "2026-12-09T14:00:00Z", "completed_at": "2026-12-09T14:05:00Z"}]}]
+ }
+}

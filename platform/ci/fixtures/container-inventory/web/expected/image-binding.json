@@ -1,0 +1,42 @@
+{
+  "configDigest": "sha256:0b9efef745bf9ba94167097c47ae95a6799e9a547e3d1c20e754462bc7ebdd17",
+  "dockerfile": "platform/infra/docker/Dockerfile.web",
+  "excluded": [
+    {
+      "kind": "symlink",
+      "path": "app/node_modules/@fixture/ui"
+    },
+    {
+      "kind": "symlink",
+      "path": "app/node_modules/left-pad"
+    },
+    {
+      "kind": "symlink",
+      "path": "usr/local/bin/pnpm"
+    }
+  ],
+  "image": "web-fixture",
+  "layers": [
+    {
+      "diffId": "sha256:b68a7998ac4dcc2e7527426c432136141afc1d2df4db64dd068429706d45a2f3",
+      "digest": "sha256:75c1ba5bfef64431bac00c6e62bce84daa05b88311372d8a41a8f2c62d33a18e",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+    },
+    {
+      "diffId": "sha256:9aa5e97ebb514054f5335f296192817a4719849f05fc53e97c16ee8fa0f8bcd2",
+      "digest": "sha256:00d503ee02ff9dcef9a1079600580a35b47e05bb7b67e328df82d4e741a668cd",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar+gzip"
+    },
+    {
+      "diffId": "sha256:fdc75a7b09f034480099defd3f580ebfb6f791b9216277b3cb8091d49bc4c3f5",
+      "digest": "sha256:fdc75a7b09f034480099defd3f580ebfb6f791b9216277b3cb8091d49bc4c3f5",
+      "mediaType": "application/vnd.oci.image.layer.v1.tar"
+    }
+  ],
+  "manifestDigest": "sha256:258b0b02b4be7b1470f42a924941487b3936f66e458cfc7cc828267be411cae2",
+  "reference": "web-fixture",
+  "regularFiles": 31,
+  "rootfsBytes": 40960,
+  "rootfsSha256": "2e1262a61cac8c3c42252339bf436b01ceb4d5b411666891f0ffab7590055a2a",
+  "sourceRevision": "ffffffffffffffffffffffffffffffffffffffff"
+}

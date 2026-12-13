@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
+import { MacroThemeLineage } from "@/components/m8/macro-theme-lineage";
 import { ExperimentReceiptReader } from "@/components/m8/experiment-receipt-reader";
+import { CommodityFlowReader } from "@/components/m8/commodity-flow-reader";
+import commodityStudy from "@/lib/m8/fixtures/gfm05-missing-quantity-final.json";
+import commodityLineage from "@/lib/m8/fixtures/gfm05-source-vintage.json";
 import experiment from "../../../../../../../domain/examples/experiment-evidence.v1.json";
 import termExamples from "@/lib/m8/fixtures/convertible-retained-examples-v1.json";
 import run from "../../../../../../../domain/examples/run-manifest.v1.json";
@@ -26,7 +30,11 @@ export default function ExperimentEvidencePage() {
           </p>
         </div>
       </div>
+      <a className="btn" href="#macro-theme-lineage">Inspect synthetic macro theme sources</a>
       <ExperimentReceiptReader example={example} termExamples={termExamples.outputs.map(item => ({ id: item.id, bundle: item.bundle }))} />
+      <MacroThemeLineage />
+      <CommodityFlowReader study={commodityStudy} lineage={commodityLineage} />
+      <p><Link className="btn" href="/evidence/execution">Inspect retained paper execution quantities</Link></p>
       <Link className="btn" href="/evidence">
         Back to evidence
       </Link>
