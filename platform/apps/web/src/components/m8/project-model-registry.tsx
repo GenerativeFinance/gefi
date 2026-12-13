@@ -10,6 +10,7 @@ import { ValuationHistory } from "./valuation-history";
 import { RunwayRunPanel } from "./runway-run-panel";
 import { runwayDefinitionId, runwayVersionId } from "@/lib/m8/runway-run";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
+import { workspaceProjectHint, workspaceProjectHref } from "@/lib/m8/workspace-project-link";
 import {
   FAILURE_MESSAGES,
   executionSummary,
@@ -172,6 +173,10 @@ export function ProjectModelRegistry() {
   const runwaySelected = !!session && !!detail &&
     detail.version.id === runwayVersionId && detail.version.definitionId === runwayDefinitionId;
   const definitionOf = (id: string) => list?.definitions.find((d) => d.id === id);
+  const projectHint = workspaceProjectHint(params.toString());
+  const accessHref = projectHint.kind === "project" && session?.projectIds.includes(projectHint.projectId)
+    ? workspaceProjectHref("/workspace/access", projectHint.projectId)
+    : "/workspace/access";
 
   return (
     <div className="space-y-4">
@@ -326,7 +331,10 @@ export function ProjectModelRegistry() {
           )}
         </section>
       )}
-      <p className="text-sm"><Link className="text-cyan-300 underline" href="/models">Browse the public model catalogue (demo)</Link></p>
+      <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Model registry recovery">
+        <Link className="text-cyan-300 underline" href={accessHref}>Review workspace access</Link>
+        <Link className="text-cyan-300 underline" href="/explore/models">Browse the public model catalogue</Link>
+      </nav>
     </div>
   );
 }

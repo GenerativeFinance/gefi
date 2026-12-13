@@ -1,0 +1,15 @@
+{
+  "kind": "retained_uncommitted_development_check_not_qualifying_receipt",
+  "reason": "Reproduces the initial unit setup error before correction; cash.day requires a field argument. No input or threshold change.",
+  "command": [
+    "/private/tmp/gefi-s04-model-validation/bin/python",
+    "-m",
+    "unittest",
+    "-v",
+    "test_credit_decision_review",
+    "test_credit_oracle"
+  ],
+  "exitCode": 1,
+  "log": "setUpClass (test_credit_decision_review.CreditDecisionReviewTests) ... ERROR\ntest_hand_metrics (test_credit_oracle.CreditEvaluationTests.test_hand_metrics) ... ok\ntest_split_label_and_probability_checks (test_credit_oracle.CreditEvaluationTests.test_split_label_and_probability_checks) ... ok\ntest_tied_scores_form_one_threshold (test_credit_oracle.CreditEvaluationTests.test_tied_scores_form_one_threshold) ... ok\ntest_full_file_approve_candidate (test_credit_oracle.CreditScoringTests.test_full_file_approve_candidate) ... ok\ntest_hand_pd_el_reasons_and_escalation (test_credit_oracle.CreditScoringTests.test_hand_pd_el_reasons_and_escalation) ... ok\ntest_leakage_and_input_validation (test_credit_oracle.CreditScoringTests.test_leakage_and_input_validation) ... ok\ntest_missing_required_feature_is_unavailable_and_escalated (test_credit_oracle.CreditScoringTests.test_missing_required_feature_is_unavailable_and_escalated) ... ok\n\n======================================================================\nERROR: setUpClass (test_credit_decision_review.CreditDecisionReviewTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-119-credit-decision-reasons-20261208/platform/services/quant-engine/tests/test_credit_decision_review.py\", line 53, in setUpClass\n    cls.reports={key:build_credit_review(cls.inputs[key],s) for key,s in cls.scores.items()}\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-119-credit-decision-reasons-20261208/platform/services/quant-engine/gefi_quant/credit_decision_review.py\", line 56, in build_credit_review\n    return _build(expected_input, score)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-119-credit-decision-reasons-20261208/platform/services/quant-engine/gefi_quant/credit_decision_review.py\", line 70, in _build\n    decision = day(applicant['decisionDate'])\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: day() missing 1 required positional argument: 'field'\n\n----------------------------------------------------------------------\nRan 7 tests in 0.009s\n\nFAILED (errors=1)\n",
+  "readerSha256": "610a34fb8f84cd9d66a4119205dc303dd90947fcda69aefd830240704356e45e"
+}

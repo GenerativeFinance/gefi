@@ -1,5 +1,9 @@
 # Portfolio optimiser and liquidity stress model declarations
 
+Current GF-M02 result-contract follow-up: [exact portfolio result readback](portfolio-result-readback.md).
+The later #679 synthetic min-variance study is retained as passed, separately
+from the original kernel/reference `not_run` tags and project activation.
+
 | Issue | Producer version and declared registry ID | Recorded reference |
 | --- | --- | --- |
 | #115 · GF-M02 | `portfolio-optimiser-1.0.0` and `portfolio-optimiser-1_0_0` | [Inputs](../../services/quant-engine/tests/reference_studies/portfolio-2026-12-03-inputs.json) · [Observations](../../services/quant-engine/tests/reference_studies/portfolio-2026-12-03-observed.json) · [Declaration](../../services/quant-engine/declarations/portfolio-optimiser-1.0.0.json) |

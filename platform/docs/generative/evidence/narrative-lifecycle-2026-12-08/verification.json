@@ -1,0 +1,220 @@
+{
+  "assignment": "SESSION14 Assignment10; Refs #191; extends existing #804",
+  "base": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "originalPrHead": "32e3fecd3233a12b291b833b2ae2895acfc8e4a4",
+  "protocolCommit": "28ae23e1",
+  "implementationCommit": "2a3ca5139c84f717e7b8db3418da8e46565f6011",
+  "sourceTested": "14dce0ff2e7c0cc229f834bcd1b50341401298ee",
+  "branch": "codex/s14/191-narrative-lifecycle-20261208",
+  "prBranch": "codex/s01/191-narrative-review-evaluation",
+  "topology": "Actual Hono generative handlers + in-memory transaction/source/identity fixture. Browser Next/Chrome intercepts recorded handler outputs. No deployed auth, PostgreSQL or upstream/provider execution.",
+  "scope": "Historical citation-narrative consumption; current-authorized regeneration unavailable without owner resolver/atomic acceptance. No human quality scoring.",
+  "tested": {
+    "web": {
+      "passed": 322,
+      "failed": 0,
+      "skipped": 0,
+      "command": "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test"
+    },
+    "focusedApi": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "command": "pnpm --dir platform/apps/api exec vitest run src/generative/scenario-lifecycle.test.ts src/generative/scenario-review-evaluation.test.ts src/generative/scenario.test.ts src/generative/grounding.test.ts"
+    },
+    "fullApi": {
+      "passed": 153,
+      "failed": 0,
+      "skipped": 1,
+      "skip": "Existing conditional suite, not counted as executed lifecycle coverage",
+      "command": "pnpm --config.verify-deps-before-run=false --dir platform/apps/api run test; loopback allowed"
+    },
+    "python": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest test_scenario_comparison -v"
+    },
+    "apiAndWebTypecheck": "passed",
+    "lint": "passed, unchanged unrelated state-contrast-browser-check.mjs warning",
+    "productionBuild": "passed explicit demo Next build",
+    "browser": {
+      "base": "http://127.0.0.1:45671",
+      "cases": [
+        {
+          "width": 1440,
+          "scrollWidth": 1440,
+          "retainedReviewAndSourceDigest": true,
+          "changedScenarioRefusalRetained": true,
+          "providerBlockedNoReplacement": true,
+          "regenerateDisabledNoPosts": true,
+          "keyboardSubmitDisclosureScroll": true,
+          "selectionClearsAndLateReadsDiscarded": true,
+          "historyBack": true,
+          "unavailableRevokedExpiredSubstitutionRecovery": true,
+          "transport": "Playwright intercepted responses from actual Hono memory fixture; no deployed auth/provider or PostgreSQL",
+          "pageErrors": []
+        },
+        {
+          "width": 1024,
+          "scrollWidth": 1024,
+          "retainedReviewAndSourceDigest": true,
+          "changedScenarioRefusalRetained": true,
+          "providerBlockedNoReplacement": true,
+          "regenerateDisabledNoPosts": true,
+          "keyboardSubmitDisclosureScroll": true,
+          "selectionClearsAndLateReadsDiscarded": true,
+          "historyBack": true,
+          "unavailableRevokedExpiredSubstitutionRecovery": true,
+          "transport": "Playwright intercepted responses from actual Hono memory fixture; no deployed auth/provider or PostgreSQL",
+          "pageErrors": []
+        },
+        {
+          "width": 390,
+          "scrollWidth": 390,
+          "retainedReviewAndSourceDigest": true,
+          "changedScenarioRefusalRetained": true,
+          "providerBlockedNoReplacement": true,
+          "regenerateDisabledNoPosts": true,
+          "keyboardSubmitDisclosureScroll": true,
+          "selectionClearsAndLateReadsDiscarded": true,
+          "historyBack": true,
+          "unavailableRevokedExpiredSubstitutionRecovery": true,
+          "transport": "Playwright intercepted responses from actual Hono memory fixture; no deployed auth/provider or PostgreSQL",
+          "pageErrors": []
+        }
+      ],
+      "nativeSelectPopup": "selectOption plus keyboard submit tested; native popup and screen reader unverified"
+    },
+    "reviewerMachine": "162 deterministic checks passed; original report and packet hashes match #804 exactly; human/provider evaluation not_run",
+    "originalExperiment": "GF-M79 passed25/25 checks,6cases12executions, zero quantitative mismatch across71facts; original evidence unchanged"
+  },
+  "tools": {
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "next": "15.5.29",
+    "typescript": "5.9.3",
+    "pnpm": "11.25.0 fallback; repo10.33.3",
+    "playwright": "1.63.0",
+    "browser": "installed macOS Google Chrome"
+  },
+  "identities": {
+    "routeFixtureSha256": "f672b3f068144ae681242f4a7c80a450b56c04879c1c5e418092a91e47b2a5f7",
+    "oldReviewedNarrativeId": "72f67cb1-12e7-4247-9400-bc232c7d9e6a",
+    "oldRecordDigest": "35846fcb78f766241e99848de827c935a86b51f81c9640b9dd07415f630a35e0",
+    "oldRetainedEqual": true,
+    "reviewerReportSha256": "bd525af8375e778cf35a199a8e3937b46ceb02d4d340c0de9851c37538a8bc33",
+    "reviewerPacketSha256": "23e2ae89fb8b4915561eb740ee19132570a1aa46483c95b9bd7162f87695f78a",
+    "reusedVerifierSha256": "6eb0955c7ce57d462c8f294f09a5dd98fc40361cd857e2208b4bf944719185d9",
+    "reviewFixtureSha256": "fb805120aefde0dd8f83bd38bb223cd1735a8532c835bd0edfdc1d89946a9492"
+  },
+  "retainedFindings": [
+    "milder-cet1 retains same comparison label but a different digest; labels cannot distinguish versions",
+    "milder-cet1 source has+0.8pp attribution residual. Planned positive replacement is not demonstrated; actual policy refuses new draft. Initial failed expectation/output preserved.",
+    "Generic existing attempt endpoint accepts historical authorized receipts. No current-only backend enforcement is claimed; consumer disables regenerate.",
+    "Provider unavailable is blocked model_provider_unavailable, null draft/digest, retained parent lineage and original approved record unchanged"
+  ],
+  "failuresAndRecovery": [
+    "First isolated environment lacked API vitest links; dependency links completed, normal tests reran.",
+    "tsx CLI IPC denied; documented equivalent node --import tsx loader works without listener.",
+    "First new API test expected a v2 draft but actual milder fixture attribution is contradictory; preserved actual outcome and record as remaining positive-case gate, no original fixture/producer changes.",
+    "First consumer test assumed different comparison label; actual labels equal but digests differ. Corrected version-identity check, preserved result.",
+    "Full API sandbox listeners denied EPERM; retained log, standard suite passed with loopback allowed.",
+    "Two browser port collisions shadowed Next IPv6 listener with another IPv4 process. Retained failures; stopped only own listeners; actual checks passed explicit IPv4:45671."
+  ],
+  "remaining": [
+    "S01 current authorized scenario resolver and atomic version/grant recheck at existing generation admission; no production callback wired",
+    "Completed/reconciled changed upstream scenario for a positive replacement. Original milder fixture remains refused.",
+    "Approved provider identity, model version/per-attempt evidence, source activation/durable project admission, human comprehension study across registers",
+    "Hosted required CI result, deployed authenticated preview, native select-popup and screen-reader acceptance"
+  ],
+  "preserved": [
+    "#804 evaluation fixture/test/questions/keys/guide unchanged",
+    "#613 grounding quantity fix unchanged",
+    "Original GF-M79 protocol/receipts and scenario producer unchanged",
+    "Recovered verifier exact #587 bytes; no alternate serialization"
+  ],
+  "normalization": "Only new text logs trimmed trailing whitespace and terminal blank lines",
+  "files": {
+    "api-tests.txt": {
+      "bytes": 347,
+      "sha256": "5058290f224e665beb0d62c4597c4528baacdb3de5097a5eb4ece685049a0f30"
+    },
+    "api-types.txt": {
+      "bytes": 15,
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+    },
+    "browser/browser.json": {
+      "bytes": 1886,
+      "sha256": "2f068a7c386de9c649e7521e911eae23a093f19e33f348a2a8820bbf98d37dc9"
+    },
+    "browser/retained-1024.png": {
+      "bytes": 519196,
+      "sha256": "ca86d608b9aa4d0770621ee6dbed3ef810b6880d1f5ea32683efe35db9ab542f"
+    },
+    "browser/retained-1440.png": {
+      "bytes": 573421,
+      "sha256": "0839b0928efed2ec8a71647a80d7c29194e226407df017a43daafa78e032c84a"
+    },
+    "browser/retained-390.png": {
+      "bytes": 395484,
+      "sha256": "218311a2efc77505d3f0d884d4fc2e374e6b531ca8ac164ff3f478bc00878257"
+    },
+    "browser-tests.txt": {
+      "bytes": 1639,
+      "sha256": "ecfcd8d7160add62e4c2208c18604e79e807b5011e5289828f0d622ea951fd1e"
+    },
+    "build.txt": {
+      "bytes": 6658,
+      "sha256": "7bbe901cdd1641fa1849a0cfcca09eeee27106c8154e0fdc9359538e3f6e1553"
+    },
+    "focused-api.txt": {
+      "bytes": 305,
+      "sha256": "9d91faacd2f97739439b10197e3682e7fb28a2efbb4748c5e27816b8d0387c32"
+    },
+    "initial-api-listen-denied.txt": {
+      "bytes": 8349,
+      "sha256": "fe765fbc0d74f10624d1efb854b90f58d47a186acc26b0cd836893cd9e9a2290"
+    },
+    "initial-browser-port-collision.txt": {
+      "bytes": 555,
+      "sha256": "4e5cf2b5f1583fe6c1be8a175a3059dd088d11066dce4674e2ac6c6bafa103e9"
+    },
+    "initial-unreconciled-changed-source.json": {
+      "bytes": 109909,
+      "sha256": "bc847d1d25c2eb689d3e0c31328b656c42a1b834ab6d6c8762fa3f4465368433"
+    },
+    "lint.txt": {
+      "bytes": 306,
+      "sha256": "ff127f5a56a491b5a49f52b77882e78be448626bfaeb5e69c5aeeb518931a793"
+    },
+    "original-experiment-replay.json": {
+      "bytes": 8288,
+      "sha256": "74f3befa8806849276a6618df92f1bb9402023fe3141934f8c6e41baea3b7581"
+    },
+    "python-producer-tests.txt": {
+      "bytes": 996,
+      "sha256": "9ce0344fa7191cdc47ffe2df83f63b962f90206191cc6a58557030b733a4d93d"
+    },
+    "reviewer-machine-report.json": {
+      "bytes": 24263,
+      "sha256": "bd525af8375e778cf35a199a8e3937b46ceb02d4d340c0de9851c37538a8bc33"
+    },
+    "route-fixture.json": {
+      "bytes": 109824,
+      "sha256": "f672b3f068144ae681242f4a7c80a450b56c04879c1c5e418092a91e47b2a5f7"
+    },
+    "second-browser-port-collision.txt": {
+      "bytes": 555,
+      "sha256": "4e5cf2b5f1583fe6c1be8a175a3059dd088d11066dce4674e2ac6c6bafa103e9"
+    },
+    "web-tests.txt": {
+      "bytes": 67096,
+      "sha256": "bd36baf1e170cf1c8b4e2537232fe84ccfe5fbdf0fcbec5ffa2852823048a1f8"
+    },
+    "web-types.txt": {
+      "bytes": 15,
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92"
+    }
+  }
+}

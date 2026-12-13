@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import Link from "next/link";
 import { ProjectModelRegistry } from "@/components/m8/project-model-registry";
 
 export const metadata = { title: "Authorized models — GeFi" };
@@ -15,7 +14,6 @@ export default function WorkspaceModelsPage() {
       <Suspense fallback={<p>Checking workspace access…</p>}>
         <ProjectModelRegistry />
       </Suspense>
-      <Link className="text-cyan-300 underline" href="/workspace/access">Review workspace access</Link>
     </section>
   );
 }

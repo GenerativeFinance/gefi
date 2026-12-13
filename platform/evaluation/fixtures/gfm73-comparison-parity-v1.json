@@ -1,0 +1,214 @@
+{
+  "scope": "independent_synthetic_retained_readback_not_scoring_or_admission",
+  "scenario": "shallow-rally",
+  "simulator": "displayed-book",
+  "producer": "paper-book-execution-1.0.0",
+  "configuration": {
+    "order": {
+      "side": "buy",
+      "quantity": 10,
+      "arrivalPriceMinor": "100",
+      "currency": "USD",
+      "minorDigits": 2
+    },
+    "horizonBuckets": 2,
+    "bucketDurationMs": 250,
+    "participationCap": "0.5",
+    "midsMinor": [
+      100,
+      115
+    ],
+    "volumes": [
+      30,
+      24
+    ],
+    "book": {
+      "halfSpread": [
+        1,
+        1
+      ],
+      "depth": [
+        2,
+        10
+      ],
+      "latency": 0,
+      "feeBps": "4"
+    },
+    "completionPenaltyBps": "5000",
+    "terminalMarkMinor": "115",
+    "normalizerMinor": "1000",
+    "includeIncompleteOrders": true
+  },
+  "method": "Fill=min(request, remaining parent, floor(volume/2), displayed depth). Buy price=mid+1. Fee=fill*price*4/10000. Residual move=unfilled*(115-100). Penalty=unfilled*100*5000/10000. Every bps metric divides by the full parent1000minor notional, including incomplete orders.",
+  "policyProvenance": "Frozen #755 seed17 decisions only. Its distinct validation/test results are not interchangeable with #810's paper comparison.",
+  "expected": {
+    "learned": {
+      "decisionSchedule": [
+        10,
+        5
+      ],
+      "filledShares": 7,
+      "unfilledShares": 3,
+      "completionStatus": "incomplete_unfilled",
+      "buckets": [
+        {
+          "bucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          }
+        },
+        {
+          "bucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "116",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "29",
+            "denominator": "125"
+          }
+        }
+      ],
+      "executionShortfallMinor": {
+        "numerator": "102891",
+        "denominator": "1250"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "45",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "159141",
+        "denominator": "125"
+      },
+      "penalizedCostBps": {
+        "numerator": "346641",
+        "denominator": "125"
+      }
+    },
+    "arrival": {
+      "decisionSchedule": [
+        10,
+        0
+      ],
+      "filledShares": 2,
+      "unfilledShares": 8,
+      "completionStatus": "incomplete_unfilled",
+      "buckets": [
+        {
+          "bucket": 0,
+          "requestedShares": 10,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          }
+        },
+        {
+          "bucket": 1,
+          "requestedShares": 0,
+          "filledShares": 0,
+          "fillPriceMinor": null,
+          "feeMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      ],
+      "executionShortfallMinor": {
+        "numerator": "2601",
+        "denominator": "1250"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "120",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "400",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "152601",
+        "denominator": "125"
+      },
+      "penalizedCostBps": {
+        "numerator": "652601",
+        "denominator": "125"
+      }
+    },
+    "twap": {
+      "decisionSchedule": [
+        5,
+        5
+      ],
+      "filledShares": 7,
+      "unfilledShares": 3,
+      "completionStatus": "incomplete_unfilled",
+      "buckets": [
+        {
+          "bucket": 0,
+          "requestedShares": 5,
+          "filledShares": 2,
+          "fillPriceMinor": {
+            "numerator": "101",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "101",
+            "denominator": "1250"
+          }
+        },
+        {
+          "bucket": 1,
+          "requestedShares": 5,
+          "filledShares": 5,
+          "fillPriceMinor": {
+            "numerator": "116",
+            "denominator": "1"
+          },
+          "feeMinor": {
+            "numerator": "29",
+            "denominator": "125"
+          }
+        }
+      ],
+      "executionShortfallMinor": {
+        "numerator": "102891",
+        "denominator": "1250"
+      },
+      "terminalOpportunityCostMinor": {
+        "numerator": "45",
+        "denominator": "1"
+      },
+      "completionPenaltyMinor": {
+        "numerator": "150",
+        "denominator": "1"
+      },
+      "rawShortfallBps": {
+        "numerator": "159141",
+        "denominator": "125"
+      },
+      "penalizedCostBps": {
+        "numerator": "346641",
+        "denominator": "125"
+      }
+    }
+  }
+}
