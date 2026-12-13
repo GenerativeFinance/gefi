@@ -95,6 +95,101 @@ class WorkflowParityTests(unittest.TestCase):
         self.assertTrue(any("pnpm --filter @gefi/api test" in p and "typescript/typescript-api is not a Required pr-tier check" in p
                             for p in problems), problems)
 
+    def test_a_command_counts_on_pull_requests_only_when_it_executes_there(self):
+        # The eight local variations of the Docker workflow from the 13 Dec 2026 CI research. Before this test the
+        # checker accepted the four marked "missed": it only recognised `!= 'pull_request'` on a step and matched
+        # command text wherever it was written.
+        name = "      - name: TypeScript configuration and readiness regressions\n"
+        run = "        run: pnpm --filter @gefi/web test:runtime\n"
+        runtime, smoke = "pnpm --filter @gefi/web test:runtime", "python3 platform/scripts/docker-smoke.py"
+        lost = "platform-docker.yml:demo-stack: unique command {} (no canonical equivalent)".format
+        skipped = "skipped on pull requests"
+        cases = [  # label, text to replace, replacement, why the runtime suite no longer runs on pull requests, other lost commands
+            ("as checked in", name, name, None, []),
+            ("pull requests named", name, name + "        if: github.event_name == 'pull_request' || github.event_name == 'push'\n", None, []),
+            ("step removed", name + "        working-directory: platform\n" + run, "", "removed", []),
+            ("pull requests excluded", name, name + "        if: github.event_name != 'pull_request'\n", skipped, []),
+            ("missed: step on push only", name, name + "        if: github.event_name == 'push'\n", skipped, []),
+            ("missed: step on dispatch only", name, name + "        if: github.event_name == 'workflow_dispatch'\n", skipped, []),
+            ("missed: whole job on push only", "  demo-stack:\n", "  demo-stack:\n    if: github.event_name == 'push'\n", skipped, [smoke]),
+            ("missed: command printed", run, run.replace("run: pnpm", "run: echo pnpm"), "printed, not run", []),
+        ]
+        for label, old, new, state, others in cases:
+            with self.subTest(label):
+                rows, problems = workflow_parity.assess(self.copy(("platform-docker.yml", old, new)))
+                self.assertEqual(problems, [lost(f"{state}: {command}") for command in ([runtime] if state else []) + others])
+                row = next(row for row in rows if row["command"] == runtime)
+                self.assertEqual((row["pullRequests"], row["state"]), (state is None, state or "runs"))
+                self.assertEqual(row["present"], state in (None, skipped))
+        shown = {workflow_parity.presence({"state": state}) for state in ("runs", "removed", skipped, "printed, not run")}
+        self.assertEqual(shown, {"yes", "no", "not on pull requests", "printed, not run"})
+
+    def test_job_triggers_needs_and_folded_conditions_decide_pull_request_runs(self):
+        unique = ["pnpm --filter @gefi/web test:runtime", "python3 platform/scripts/docker-smoke.py"]
+        lost = [f"platform-docker.yml:demo-stack: unique command skipped on pull requests: {command} (no canonical equivalent)"
+                for command in unique]
+        for label, old, new in [
+            ("no pull_request trigger", "  pull_request:\n    paths: [\"platform/**\", \".github/workflows/platform-docker.yml\"]\n", ""),
+            ("job waits for a push-only job", "  demo-stack:\n",
+             "  gate:\n    if: github.ref == 'refs/heads/main'\n    runs-on: ubuntu-latest\n    timeout-minutes: 1\n    steps:\n"
+             "      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\n  demo-stack:\n    needs: [gate]\n"),
+            ("condition folded over lines", "  demo-stack:\n",
+             "  demo-stack:\n    if: >-\n      github.event_name == 'push' ||\n      github.event_name == 'workflow_dispatch'\n"),
+            ("condition with a comment", "  demo-stack:\n", "  demo-stack:\n    if: ${{ github.event_name == 'schedule' }} # weekly\n"),
+        ]:
+            with self.subTest(label):
+                self.assertEqual(workflow_parity.assess(self.copy(("platform-docker.yml", old, new)))[1], lost)
+        # A job that names a status check runs whatever its needs did; one that only waits for them does not.
+        text = ("on: [push, pull_request]\njobs:\n  main:\n    if: github.event_name == 'push'\n  after:\n    needs: main\n"
+                "  report:\n    needs:\n      - main\n      - after\n    if: always()\n  failed:\n    needs: [report]\n    if: failure()\n"
+                "  free:\n    if: matrix.os == 'linux'\n  later:\n    needs:\n      - free # first\n      - report\n"
+                "  never:\n    needs: [free, after-all]\n  after-all:\n    needs: [after]\n    if: success()\n")
+        self.assertEqual({job: workflow_parity.job_runs(text, job) for job in workflow_parity.job_blocks(text)},
+                         {"main": False, "after": False, "report": True, "failed": False, "free": True, "later": True,
+                          "never": False, "after-all": False})
+        for trigger, expected in (("on: push", False), ("on:\n  workflow_call:\n  push:\n    branches: [main]", False),
+                                  ("on:\n  - push\n  - workflow_dispatch", False), ("on: [push, pull_request]", True),
+                                  ("on:\n  # reviewed changes\n  - pull_request", True), ("on: pull_request_target", False),
+                                  ("'on':\n  pull_request:\n    paths: [x]\n  push:", True), ("on: pull_request # all", True)):
+            self.assertEqual(workflow_parity.job_runs(trigger + "\njobs:\n  free:\n    runs-on: x\n", "free"), expected, trigger)
+        # The canonical workflow's own conditions, read the same way: every pr-tier lane runs on pull requests and
+        # the scheduled or dispatched tiers do not.
+        from aggregate import required_lanes
+        canonical = (WORKFLOWS / "platform-ci.yml").read_text()
+        self.assertEqual([lane for lane in required_lanes("pr") if not workflow_parity.job_runs(canonical, lane)], [])
+        self.assertTrue(workflow_parity.job_runs(canonical, "required"))
+        self.assertEqual([job for job in ("research", "genuine", "release") if workflow_parity.job_runs(canonical, job)], [])
+
+    def test_a_duplicate_that_stops_running_on_pull_requests_needs_its_canonical_equivalent(self):
+        tests = "      - run: pnpm --filter @gefi/schemas test && pnpm --filter @gefi/api test\n"
+        # service-contracts runs Node 22, the canonical lane 24.22.3: each way of not running there is a problem.
+        for label, old, new, state in [
+            ("step on push only", tests, tests.replace("- run:", "- if: github.event_name == 'push'\n        run:"), "skipped on pull requests"),
+            ("job on main only", "  contracts:\n", "  contracts:\n    if: github.ref == 'refs/heads/main'\n", "skipped on pull requests"),
+            ("first half printed", tests, tests.replace("- run: pnpm", "- run: echo pnpm"), "printed, not run"),
+            ("commented out", tests, "      - run: |\n          # pnpm --filter @gefi/schemas test && pnpm --filter @gefi/api test\n          true\n",
+             "printed, not run"),
+        ]:
+            with self.subTest(label):
+                problems = [p for p in workflow_parity.assess(self.copy(("service-contracts.yml", old, new)))[1] if "schemas test" in p]
+                self.assertEqual(len(problems), 1, problems)
+                self.assertIn(f"duplicate command {state} without an equal or stricter canonical equivalent", problems[0])
+                self.assertIn("node 22 here, 24.22.3 in typescript", problems[0])
+        # A covered duplicate may stop running on pull requests in any of these ways, exactly as it may be removed.
+        directory = self.copy(("dependency-security.yml", "        if: matrix.name == 'platform'\n        run: pnpm typecheck\n",
+                               "        if: matrix.name == 'platform' && github.event_name == 'schedule'\n        run: pnpm typecheck\n"))
+        rows, problems = workflow_parity.assess(directory)
+        self.assertEqual(problems, [])
+        row = next(row for row in rows if (row["workflow"], row["command"]) == ("dependency-security.yml", "pnpm typecheck"))
+        self.assertEqual((row["present"], row["pullRequests"], row["removable"]), (True, False, "yes"))
+        # An `exact` row is still the whole line: `pnpm test || true` is not the classified `pnpm test`.
+        directory = self.copy(("platform-dependency-security.yml", "      - run: pnpm test\n", "      - run: pnpm test || true\n"))
+        rows, problems = workflow_parity.assess(directory)
+        self.assertEqual(problems, ["platform-dependency-security.yml:dependency-compatibility: unclassified run step 'pnpm test || true'; "
+                                    "add it to workflow-parity.json"])
+        row = next(row for row in rows if (row["workflow"], row["command"]) == ("platform-dependency-security.yml", "pnpm test"))
+        self.assertEqual((row["present"], row["state"]), (False, "removed"))
+
     def test_a_prerequisite_stays_while_its_consumer_runs(self):
         rows = {row["command"]: row for row in workflow_parity.assess()[0]}
         build = "cargo build --locked --manifest-path services/zk-verifier/Cargo.toml"
@@ -106,6 +201,12 @@ class WorkflowParityTests(unittest.TestCase):
         self.assertEqual(len(problems), 1)
         self.assertIn(f"duplicate command skipped on pull requests without an equal or stricter canonical equivalent: {build}", problems[0])
         self.assertIn("required by", problems[0])
+        # A consumer that is only printed no longer holds its prerequisite.
+        consumer = "pnpm --filter @gefi/api exec vitest run src/zk-verifier.integration.test.ts"
+        directory = self.copy(("service-contracts.yml", f"TEST_ZK_VERIFIER_URL=http://127.0.0.1:18092 {consumer}", f"echo {consumer}"))
+        rows = {row["command"]: row for row in workflow_parity.assess(directory)[0]}
+        self.assertEqual(rows[build]["removable"], "yes")
+        self.assertEqual(rows["vitest run src/zk-verifier.integration.test.ts"]["state"], "printed, not run")
 
     def test_conditions_stay_with_their_own_step(self):
         text = ("jobs:\n  a:\n    steps:\n      - uses: x\n        if: github.event_name != 'pull_request'\n"
