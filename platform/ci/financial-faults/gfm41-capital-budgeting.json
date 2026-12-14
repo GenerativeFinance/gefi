@@ -1,0 +1,125 @@
+{
+  "model": "GF-M41",
+  "module": "gefi_quant/capital_budgeting.py",
+  "producerVersion": "capital-budgeting-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "Fault texts as run for #1246 (PR #1308). Expected ids are measured with that PR's tests present; on a tree without them only the existing ids apply.",
+  "faults": [
+    {
+      "id": "control",
+      "rule": "none",
+      "file": "capital_budgeting.py",
+      "old": "feasible = 0",
+      "new": "feasible = 0",
+      "expectedFailingTests": []
+    },
+    {
+      "id": "commitment-off-by-one",
+      "rule": "budget feasibility uses each project's exact commitment",
+      "file": "capital_budgeting.py",
+      "old": "cost = sum(int(p[\"capitalCommitmentMinor\"]) for p in chosen)",
+      "new": "cost = sum(int(p[\"capitalCommitmentMinor\"]) + 1 for p in chosen)",
+      "expectedFailingTests": [
+        "test_capital_budgeting.CapitalTests.test_hand_known_npv_and_selection",
+        "test_capital_budgeting_dates.CapitalBudgetingDatesTests.test_convention_flips_ranking_and_selection",
+        "test_capital_budgeting_dates.CapitalBudgetingDatesTests.test_reference_study_spec",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_every_project_order_and_budget_gives_the_hand_derived_allocation",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_producer_bytes_are_the_pinned_1_0_0",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_ranking_uses_exact_values_and_ties_go_to_the_earlier_id",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_multiple_none_and_undefined_crossovers",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_pi_rank_differs_from_npv_rank_by_scale",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_reference_study_specs",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_selected_set_change_objective_and_unused_capital",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged",
+        "test_session04_slice3_receipts.Session04SliceThreeReceiptTests.test_receipts_passed_and_replay_unchanged"
+      ]
+    },
+    {
+      "id": "rank-on-rounded-npv",
+      "rule": "the objective uses exact NPV, not the rounded minor amount",
+      "file": "capital_budgeting.py",
+      "old": "Fraction(\n                    int(p[\"npvExactMinor\"][\"numerator\"]),\n                    int(p[\"npvExactMinor\"][\"denominator\"]),\n                )",
+      "new": "Fraction(int(p[\"npvMinor\"]))",
+      "expectedFailingTests": [
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_every_project_order_and_budget_gives_the_hand_derived_allocation",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_producer_bytes_are_the_pinned_1_0_0",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_ranking_uses_exact_values_and_ties_go_to_the_earlier_id",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_multiple_none_and_undefined_crossovers",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_reference_study_specs",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_selected_set_change_objective_and_unused_capital",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged",
+        "test_session04_slice3_receipts.Session04SliceThreeReceiptTests.test_receipts_passed_and_replay_unchanged"
+      ]
+    },
+    {
+      "id": "tie-keep-first",
+      "rule": "equal objectives resolve to the lexicographically smallest selection",
+      "file": "capital_budgeting.py",
+      "old": "if objective > best or (objective == best and names < selected):",
+      "new": "if objective > best:",
+      "expectedFailingTests": [
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_producer_bytes_are_the_pinned_1_0_0",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_ranking_uses_exact_values_and_ties_go_to_the_earlier_id",
+        "test_session04_slice3_receipts.Session04SliceThreeReceiptTests.test_receipts_passed_and_replay_unchanged"
+      ]
+    },
+    {
+      "id": "ignore-dependencies",
+      "rule": "a project is selected only with every project it requires",
+      "file": "capital_budgeting.py",
+      "old": "or any(not set(p[\"requires\"]) <= selected_ids for p in chosen)",
+      "new": "or False",
+      "expectedFailingTests": [
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_every_project_order_and_budget_gives_the_hand_derived_allocation",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_known_limitation_1_0_0_result_shares_the_request_requires_list",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_producer_bytes_are_the_pinned_1_0_0",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_profitable_add_on_is_not_selected_without_its_unprofitable_base",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_reference_study_specs",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged"
+      ]
+    },
+    {
+      "id": "ignore-exclusion",
+      "rule": "at most one project per exclusion group",
+      "file": "capital_budgeting.py",
+      "old": "or len(groups) != len(set(groups))",
+      "new": "or False",
+      "expectedFailingTests": [
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_every_project_order_and_budget_gives_the_hand_derived_allocation",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_producer_bytes_are_the_pinned_1_0_0",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_multiple_none_and_undefined_crossovers"
+      ]
+    },
+    {
+      "id": "empty-selection",
+      "rule": "the selected ids are exported",
+      "file": "capital_budgeting.py",
+      "old": "\"selectedProjectIds\": list(selected),",
+      "new": "\"selectedProjectIds\": [],",
+      "expectedFailingTests": [
+        "test_capital_budgeting.CapitalTests.test_hand_known_npv_and_selection",
+        "test_capital_budgeting_dates.CapitalBudgetingDatesTests.test_convention_flips_ranking_and_selection",
+        "test_capital_budgeting_dates.CapitalBudgetingDatesTests.test_reference_study_spec",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_every_project_order_and_budget_gives_the_hand_derived_allocation",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_known_limitation_1_0_0_result_shares_the_request_requires_list",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_producer_bytes_are_the_pinned_1_0_0",
+        "test_capital_budgeting_integrity.CapitalBudgetingIntegrityTests.test_ranking_uses_exact_values_and_ties_go_to_the_earlier_id",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_multiple_none_and_undefined_crossovers",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_pi_rank_differs_from_npv_rank_by_scale",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_reference_study_specs",
+        "test_capital_budgeting_sensitivity.CapitalBudgetingSensitivityTests.test_selected_set_change_objective_and_unused_capital",
+        "test_queue_conformance.QueueConformanceTests.test_complete_recorded_outputs_and_input_immutability",
+        "test_queue_conformance.QueueConformanceTests.test_default_preserves_frozen_owner_receipt",
+        "test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged",
+        "test_session04_slice3_receipts.Session04SliceThreeReceiptTests.test_receipts_passed_and_replay_unchanged"
+      ]
+    }
+  ],
+  "measured": "Whole quant-engine discovery, 14 Dec 2026, on main 7ea8ec55 plus PRs #1308 and #1310 (1,867 tests), Python 3.13, local"
+}
