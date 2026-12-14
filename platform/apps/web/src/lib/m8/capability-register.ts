@@ -39,7 +39,7 @@ export const CAPABILITIES: Capability[] = [
     endpoint: "GET /api/workspace/access → owner /v1/auth/me + /v1/projects",
     evidence: "scripts/workspace-access-browser-check.mjs",
     environment: "local Next.js + synthetic owner upstream",
-    operatorAction: "Provision browser sign-in (#58, #59); until then a bearer credential is injected by the check, not by a login.",
+    operatorAction: "Provision browser sign-in (#61). Owner authentication and PostgreSQL persistence (#58, #59) are closed; until a login exists, the check injects a bearer credential.",
   },
   {
     id: "cash-artifact",
@@ -69,13 +69,49 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Requires an empty PostgreSQL database and the owner API; identity is fixture bearer tokens, not a login.",
   },
   {
+    id: "project-model-registry",
+    operation: "List the current project's models and versions under current grants; refuse ungranted projects and missing versions",
+    route: "/workspace/models",
+    endpoint: "GET /api/workspace/access → owner /v1/auth/me + /v1/projects",
+    evidence: "scripts/project-model-registry-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Provision browser sign-in (#61); until then a bearer credential is injected by the check, not by a login.",
+  },
+  {
     id: "governance-record",
     operation: "Read a submitted governance review under current authorization, keeping current evidence separate from decision history",
     route: "/reviews/record",
     endpoint: "GET /api/control/v1/governance/reviews/:id",
     evidence: "scripts/governance-review-browser-check.mjs",
     environment: "local Next.js + owner API test worktree",
-    operatorAction: "Use the canonical owner API with current reviewer assignment and evidence adapters. Source integration and local fixture checks do not establish a provisioned hosted runtime/session; this screen cannot record a decision.",
+    operatorAction: "Use the canonical owner API with current reviewer assignment and evidence adapters. Source integration and local fixture checks do not establish a provisioned hosted runtime/session. Decisions are recorded by the separate review actions below.",
+  },
+  {
+    id: "governance-actions",
+    operation: "Record findings, remediation, decisions and release authorizations on a loaded review; the owner API authorizes each, and the record is re-read after every response",
+    route: "/reviews/record",
+    endpoint: "POST /api/control/v1/governance/reviews/:id/{findings,remediation,decisions} · POST /api/control/v1/governance/releases[/:id/executions]",
+    evidence: "scripts/governance-actions-browser-check.mjs",
+    environment: "local Next.js + owner API test worktree",
+    operatorAction: "Run against a provisioned owner API with real reviewer assignments and browser sign-in (#61); scoped audit history remains with #83.",
+  },
+  {
+    id: "grounded-documents",
+    operation: "Read grounded document drafts and compare memo revisions against their cited owner records",
+    route: "/reports/documents",
+    endpoint: "/api/control/v1/generative/** (owner generative document routes)",
+    evidence: "scripts/memo-revision-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "The check replays synthetic owner captures (#833 fixture); run it against a provisioned generative owner API with a signed-in reviewer before treating this as deployed.",
+  },
+  {
+    id: "scenario-narratives",
+    operation: "Read scenario narratives scoped to the caller's projects, with their lifecycle state",
+    route: "/reports/scenario-narratives",
+    endpoint: "/api/control/v1/generative/** (owner scenario narrative routes)",
+    evidence: "scripts/scenario-narrative-scope-browser-check.mjs",
+    environment: "local Next.js + owner API test worktree",
+    operatorAction: "The check runs the API's scenario-lifecycle fixture in-process; a provisioned generative owner API and browser sign-in are still needed.",
   },
   {
     id: "dataset-versions",
@@ -93,7 +129,7 @@ export const CAPABILITIES: Capability[] = [
     endpoint: null,
     evidence: "scripts/job-history-browser-check.mjs",
     environment: "browser-local demo",
-    operatorAction: "Needs a durable job history service (#71).",
+    operatorAction: "No job-history service is read; the page renders typed snapshot examples (#71 is closed and concerns billing). The evidence check now follows the renamed 'Inspect recovered job sample' entry on /deployments.",
   },
   {
     id: "experiment-receipt",
@@ -102,7 +138,7 @@ export const CAPABILITIES: Capability[] = [
     endpoint: null,
     evidence: "scripts/experiment-receipt-browser-check.mjs",
     environment: "committed example records",
-    operatorAction: "Needs result envelope retrieval (#73) before a tenant's own experiment can be read.",
+    operatorAction: "Experiment-result schemas and ingestion (#73) are closed; this page still reads committed example records, not a tenant's stored result.",
   },
   {
     id: "shared-reflow",
@@ -113,10 +149,20 @@ export const CAPABILITIES: Capability[] = [
     environment: "local Next.js server",
     operatorAction: "Native browser zoom and screen-reader speech remain manual checks.",
   },
+  {
+    id: "audit-activity",
+    operation: "Read organization activity exactly as GET /v1/audit returns it for the caller, oldest first, up to 100 events",
+    route: "/admin/activity",
+    endpoint: "/api/control/v1/audit",
+    evidence: "scripts/audit-activity-browser-check.mjs",
+    environment: "local Next.js + owner API test worktree",
+    operatorAction: "Needs the subject-scoped feed from #1085 on main and a provisioned owner API with browser sign-in; until then the server can return events the caller cannot read.",
+  },
 ];
 
 export const OBSERVATIONS = observations as Observation[];
 
-export function latestObservation(id: string): Observation | null {
-  return OBSERVATIONS.filter((o) => o.capability === id).sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
+export function latestObservation(id: string, observations: readonly Observation[] = OBSERVATIONS): Observation | null {
+  // Observations are appended in order, so on the same date the later entry is the newer reading.
+  return [...observations].reverse().filter((o) => o.capability === id).sort((a, b) => b.date.localeCompare(a.date))[0] ?? null;
 }

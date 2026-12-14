@@ -1219,8 +1219,11 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       .rejects.toMatchObject({ code: "23514" });
     await registry.append({ tenantId: org, projectId: gfm38.authorized }, versionBody(adopted));
     // An adopted result authorizes nothing: the capability stays blocked until an owner or admin activates it.
+    const unconfiguredExecution = { status: "blocked", reason: "valuation_runtime_unavailable" };
+    const inactive = { status: "blocked", reason: "model_not_implemented", catalogueAvailability: "planned",
+      execution: unconfiguredExecution };
     expect(await (await app.request(gfm38Capability(gfm38.authorized), { headers })).json())
-      .toEqual({ status: "blocked", reason: "model_not_implemented", catalogueAvailability: "planned" });
+      .toEqual(inactive);
     const created = await activate(gfm38.authorized, "gfm38-activation", { ...gfm38Ask, experimentResultId: adopted.resultId });
     expect(created.status).toBe(201);
     const activation = await created.json();
@@ -1228,7 +1231,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
 
     const authorized = await (await another.request(gfm38Capability(gfm38.authorized), { headers })).json();
     expect(authorized).toMatchObject({ status: "available", versionId: gfm38Version, activationId: activation.activationId,
-      catalogueAvailability: "planned", record: {
+      catalogueAvailability: "planned", execution: unconfiguredExecution, record: {
         definitionId: "model-startup-runway-tracker", experimentId: "GF-M38", experimentVersion: "v1", capability: "deterministic",
         modelVersion: { id: gfm38Version, version: "runway-1.0.0", engine: bundle.producer.engine, environment: { sha256: bundle.environment.digest } },
         source: { sourceRevision: bundle.source.revision, sourceDigest: bundle.source.digest, environmentDigest: bundle.environment.digest },
@@ -1276,7 +1279,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(revoked.status).toBe(200);
     expect(await revoked.json()).toMatchObject({ activationId: activation.activationId, status: "revoked", reason: "activation_revoked" });
     const afterRevocation = await (await app.request(gfm38Capability(gfm38.authorized), { headers })).json();
-    expect(afterRevocation).toEqual({ status: "blocked", reason: "model_not_implemented", catalogueAvailability: "planned" });
+    expect(afterRevocation).toEqual(inactive);
     const renewed = await activate(gfm38.authorized, "gfm38-renewed", { ...gfm38Ask, experimentResultId: adopted.resultId, reason: "Re-reviewed" });
     expect(renewed.status).toBe(201);
     const current = await renewed.json();

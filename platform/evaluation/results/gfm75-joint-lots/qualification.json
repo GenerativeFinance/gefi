@@ -1,0 +1,72 @@
+{
+  "scope": "new_synthetic_finite_grid_numerical_conformance_not_financial_performance",
+  "testedProducerRevision": "06c730b1",
+  "observationRevision": "8d2d520b",
+  "baseRevision": "96b63e1df53e26a050f95de73aef2bec23ca5eef",
+  "modelVersion": "strategy-joint-lots-1.0.0",
+  "methodCounts": {
+    "newNumerical": 13,
+    "unchangedStrategy": 37,
+    "declaration": 6,
+    "sharedChecker": 4
+  },
+  "focusedFailed": 0,
+  "focusedSkipped": 0,
+  "independentSmallOracleCases": 30,
+  "workedInterfaces": 14,
+  "runtimeRefusalExamples": 5,
+  "maximumExecutedCandidates": 20000,
+  "fullQuant": {
+    "baseline": {
+      "collected": 1404,
+      "failed": 2
+    },
+    "candidate": {
+      "collected": 1417,
+      "failed": 2
+    },
+    "sameFailures": [
+      "fund-pme-2026-12-04 exact archived observations",
+      "stat-arb-deterministic-2026-12-04 exact archived observations"
+    ],
+    "allPassed": false
+  },
+  "sourceSha256": {
+    "services/quant-engine/gefi_quant/strategy_joint_lots.py": "0b62741056429ad7bc7e6e0e110754bc5b96a585eba3197670b98c9316b10329",
+    "services/quant-engine/gefi_quant/__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "services/quant-engine/gefi_quant/portfolio_math.py": "c4e6a30f885ef5b8a05f5504730c5af1666bee880b0ca8c6ad8dfd0555fc51fc",
+    "services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "services/quant-engine/gefi_quant/strategy_construction.py": "44cc482db23082de5290df61bbfa84f1336bf8f63fbe093420542780e1227b16",
+    "services/quant-engine/gefi_quant/strategy_nonlinear_costs.py": "8377de2812ff2bec9769719930d3caf97d0b347a8088598b38770632a1a2003c",
+    "services/quant-engine/gefi_quant/strategy_outcomes.py": "71d8ab995cde84839c4f6611baf0c524e045005e560516daaeeee0db233e6b4a",
+    "services/quant-engine/tests/test_strategy_joint_lots.py": "ab3acc9b1574c774d376983fc18edbc3f6f73e8b8e8aff62a72137ac8a1306e9"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "pythonExecutableSha256": "746f3c20e5d05c32d55e36234b2c3213a757eabcbebeed9248a112ba4e9f18dd",
+    "lockSha256": "7768a0e4af24a2a3965dc676ecf1040d48324b843c1ac550437d56f0521a37fb",
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "sharedCheckerSourceMatchesBranch": true
+  },
+  "declarationRelation": "no_registered_experiment",
+  "registeredFinalReexecuted": false,
+  "sharedAdmission": "not_executed_numerical_conformance_only",
+  "experimentStatus": "not_run",
+  "proofScope": "unsupported_complete_workload",
+  "privacy": "not_run",
+  "execution": "proposal_only_no_orders",
+  "artifactSha256": {
+    "declaration-tests.txt": "b66cea5fc952fdf1e08d74f575a383790135a8433e43c9a2d9fff617c8928fcc",
+    "full-baseline-tests.txt": "7febd3a295038d08347b9b63f39e4be008ef336fa1555c6bc680ea27d92540ab",
+    "full-candidate-tests.txt": "f682cdda139ffbc3e23c5358a2546e20a9a6dd1dc5052eed9b4573c0881537d3",
+    "initial-fixture-errors.txt": "e1401e1e4af099ee1e3a6854ef7e7a444e85eea722431f470a0076bff653abad",
+    "maximum-domain-observation.json": "b4cd6cc877741755f47d86f0ddcaed9b289aa00696ada8676daccc504f572eef",
+    "shared-checker-tests.txt": "30580327a4b46f69538bc8f2369780941ebef48c69561493026192cbf3ed1821",
+    "shared-probe.json": "d0ae45cb3ed2a08bba6e1870fd1428f9718e3c5020c71078ebe33e5a70f6c7f1",
+    "strategy-tests.txt": "14265ccaf2dba7af954b0bd3f9ad493d744843ae39b368de1775f485fd2f2a9a",
+    "verify-declaration.mts": "6336d95fc8f9c8dcacc79071cc6d8dbbea208aa04283b6e2d9d73f72bf0aa817"
+  }
+}

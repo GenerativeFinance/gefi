@@ -8,82 +8,98 @@ maturity: Beta
 federated: false
 price: 199
 jurisdictions: [US, UK, EU]
-lead: Quarterly LP letters and board decks drafted from Fund Performance Engine records, with GIPS-aware language and auto-inserted past-performance disclaimers.
+lead: Research specification for evidence-grounded quarterly LP letters and confidential board materials. The complete generator is not runnable or evaluated.
 metrics:
-  - { label: "Figures reconciled",   value: "100%" }
-  - { label: "Median draft time",    value: "52s" }
-  - { label: "GIPS language checks", value: "Enabled" }
-  - { label: "Per-LP distribution log", value: "Audited" }
-analytics: true
+  - { label: "Financial fact checks", value: "Synthetic only" }
+  - { label: "Document model", value: "Not evaluated" }
+  - { label: "GIPS verification", value: "Not established" }
+  - { label: "LP distribution", value: "Not performed" }
+analytics: false
 demo:
   output: table
-  cta: Draft the report
-  lead: Select a fund and period. The performance table below is drafted straight from Fund Performance Engine records — every figure is reconciled against them before it renders.
+  cta: Preview fictional structure
+  lead: Illustrative fields only; not a generated or evaluated report, and not evidence of a live financial data integration.
   columns: [Metric, This period, Since inception]
   row_labels: [Net IRR, TVPI, DPI, RVPI, Called capital]
   row_count: 5
   fields:
     - name: fund
       type: select
-      label: Fund
+      label: Fictional fund
       options: [Fund III, Fund IV, Continuation vehicle I]
       value: Fund IV
     - name: period
       type: select
-      label: Period
+      label: Illustrative period
       options: [Q1, Q2, Q3, Q4]
       value: Q2
     - name: document
       type: select
-      label: Document
+      label: Proposed document
       options: [Quarterly LP letter, Board deck]
       value: Quarterly LP letter
     - name: gips
       type: checkbox
-      label: GIPS-aware performance language
+      label: Show proposed GIPS-aware wording (not verification)
       value: true
 ---
 
-## What it does
+## Current status — research, not a usable generator
 
-Pick a fund and a reporting period and it drafts the quarterly LP letter or
-board deck: IRR and TVPI tables, contribution highlights, and outlook prose,
-all built from Fund Performance Engine records rather than from a spreadsheet
-someone maintains by hand.
+The [live GeFi catalogue](https://gefi.io/explore/models/board-lp-report-generator)
+correctly identifies this capability as a **research specification, not runnable
+and not evaluated**. Older catalogue metadata such as “Beta”, the price field,
+or illustrative demo controls do not establish an available product or an
+active subscription. No current median draft latency, actual completed report
+reconciliation rate, standards certification or audited distribution rate can
+be inferred from the synthetic component tests.
 
-Performance language is **GIPS-aware** — toggles adjust how returns are
-described so the wording matches the presentation standard the fund reports
-under. Past-performance disclaimers are inserted automatically rather than
-relying on someone remembering them.
+## Intended capability
 
-A brand-kit upload means output lands in the firm's own template, so the draft
-that comes out is close to the document that goes to LPs.
+The planned system would compose a **quarterly LP letter and investor-specific
+schedule** or a **confidential board pack** from immutable performance, accounting,
+valuation and reviewed commentary sources. The audiences require separate
+permission checks and templates. The financial producer supplies typed numbers
+and lineage; language generation may only explain supported facts, never
+invent performance, valuations, a fee basis or an investment narrative.
 
-## Why it works
+The [existing numeric fact contract](../platform/docs/financial/lp-report-model.md)
+and [synthetic document-workflow evidence](../platform/docs/generative/document-workflow-evidence.md)
+are bounded components. They do not demonstrate a configured production language
+model, usable real fund data, fully provisioned LP permissions or actual external
+distribution. Changes to source marks must invalidate stale citations and
+approvals.
 
-LP reporting is high-frequency, highly repetitive, and unforgiving of small
-numeric errors. The same figures are restated across a letter, a deck, and a
-data request, and they must agree everywhere.
+## Research priorities and reporting standards
 
-The generator solves that by having exactly one source of truth. A
-**number-reconciliation monitor** asserts that every reported figure matches
-the Fund Performance Engine's record before the draft renders. A figure that
-does not reconcile blocks the draft rather than appearing in it — which is the
-right default when the reader is an LP.
+The [full GF-M78 research and delivery specification](../platform/docs/generative/board-lp-report-research.md)
+covers:
 
-## Compliance posture
+- ILPA Reporting Template v2.0 adoption in 2026, its capital-account/fees
+  schedules and machine-readable output; distinct ILPA Performance and
+  Capital Call & Distribution Template implementation timelines.
+- Carefully scoped GIPS methodology and firm-wide claims: a drafting toggle
+  cannot establish GIPS compliance or verification.
+- IPEV 2025 valuation guidance, fair-value uncertainty, mark freshness and
+  realised/unrealised, gross/net and period distinctions.
+- Money identities for DPI, RVPI, TVPI, dated IRR and NAV/capital-account rolls;
+  a non-reconciliation or missing input blocks approval.
+- Approved disclosures, separate board/LP audience permission, human review,
+  source-cited text and immutable revision/export hashes.
+- Prospective tests of numerical accuracy, narrative claims, unauthorized access,
+  stale evidence, corrected valuations and formatting drift.
 
-Report templates are governed, with legal-approved language blocks that cannot
-be silently edited into something the firm has not cleared. Every distribution
-is written to a **per-LP log**, so it is answerable later who received which
-version of which document, and when.
+## Controls and limits
 
-Drafts remain drafts until a human signs off. Nothing in this model produces a
-figure, or a characterisation of performance, that ships to an investor without
-review.
+A report should remain a **draft** until the fund-finance reviewer and required
+compliance/board or investor-relations approvers sign the exact revision.
+A disclaimer does not cure wrong performance or an unsupported advertisement.
+No recipient delivery occurs merely because an export artifact is created.
+Jurisdiction, governing LPA and the audience's actual use determine the
+applicable reporting and disclosure rules.
 
-## Pricing
+## Commercialization
 
-**Pro** plan and above, at $199/month. Requires a Fund Performance Engine
-subscription — the generator reports from its records and cannot substitute
-another source.
+The legacy catalogue contains a proposed Pro/$199-per-month listing, but this
+research specification is **not an orderable or runnable model**. Pricing and
+availability must be confirmed through the live product release process.

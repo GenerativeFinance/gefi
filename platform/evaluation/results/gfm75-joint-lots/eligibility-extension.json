@@ -1,0 +1,30 @@
+{
+  "scope": "direct_eligibility_and_profile_branch_conformance",
+  "sourceRevision": "1d4aefe3ad44f773541127e8d8b24b67db202b7d",
+  "producerUnchangedFrom": "06c730b1",
+  "numericalMethods": 13,
+  "strategyPassed": 50,
+  "declarationPassed": 6,
+  "failed": 0,
+  "skipped": 0,
+  "directlyExecutedFrozenReasons": [
+    "missing_signal",
+    "stale_signal",
+    "incompatible_horizon",
+    "missing_risk_estimate"
+  ],
+  "additionalRefusals": [
+    "foreign_liquidity_key",
+    "negative_turnover_limit",
+    "four_asset_profile"
+  ],
+  "earlierEvidencePreserved": [
+    "qualification.json",
+    "correlation-extension.json"
+  ],
+  "artifactSha256": {
+    "eligibility-shared-probe.json": "4c68439fe59060217dc741f5b3d29d0aeec69a896e7cf83c59508b247503adda",
+    "eligibility-declaration-tests.txt": "c5f1679aad59fa69ca2c023f6c7785df0b413fa46da3a1126b317cf395a32979",
+    "eligibility-strategy-tests.txt": "cf1550bc0045e939fc0950b43bc2356e81f6a094da087f9b9bf786add7251fa5"
+  }
+}

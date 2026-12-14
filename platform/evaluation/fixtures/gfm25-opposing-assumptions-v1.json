@@ -1,0 +1,11 @@
+{
+  "scope": "Independent bookkeeping expectations for a comparison of two existing public synthetic records; no new scenario execution or sensitivity scoring.",
+  "beforeId": "usage-largest-remainder",
+  "afterId": "stranded-cost-released",
+  "currency": "USD", "minorDigits": 2,
+  "before": {"parentAllocationMinor": "33", "spinAllocationMinor": "67", "parentCostMinor": "70", "parentStrandedMinor": "10", "eliminatedMinor": "10", "parentCashMinor": "245", "spinCashMinor": "115", "combinedCashMinor": "360"},
+  "after": {"parentAllocationMinor": "60", "spinAllocationMinor": "40", "parentCostMinor": "60", "parentStrandedMinor": "0", "eliminatedMinor": "20", "parentCashMinor": "255", "spinCashMinor": "115", "combinedCashMinor": "370"},
+  "delta": {"parentAllocationMinor": "27", "parentStrandedMinor": "-10", "parentCashMinor": "10", "spinCashMinor": "0", "combinedCashMinor": "10"},
+  "namedAssumptions": ["historical-allocation-driver", "standalone-cost-release"],
+  "reference": "Usage weights1:2 allocate100 as Parent33/SpinCo67 using largest remainder. Revenue weights600:400 allocate60/40. The separate forecast cost-release assumption changes Parent cost70→60 and eliminated10→20, with stranded subset10→0. Parent600-300-60-5+20=255; SpinCo remains115. Stranded is already inside Parent cost and is never deducted again."
+}

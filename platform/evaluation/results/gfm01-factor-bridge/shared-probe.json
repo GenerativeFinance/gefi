@@ -1,0 +1,38 @@
+{
+  "scope": "shared_declaration_pin_and_import_probe_not_admission",
+  "declaration": {
+    "file": "macro-factor-bridge-1.0.0.json",
+    "sha256": "02199f3c07854c20d568373da37d2efe56a3b0d1bade3becf996592199a2b900",
+    "kind": "model-version-declaration",
+    "experimentId": "GF-M01",
+    "modelDefinitionId": "model-macro-nowcast",
+    "version": "macro-factor-bridge-1.0.0",
+    "modelVersionId": "macro-factor-bridge-1_0_0",
+    "producer": {
+      "module": "gefi_quant.macro_factor_bridge",
+      "path": "services/quant-engine/gefi_quant/macro_factor_bridge.py",
+      "pin": "pinned"
+    },
+    "closure": {
+      "complete": true,
+      "missing": [],
+      "extra": []
+    },
+    "relation": "no_registered_experiment",
+    "admittedModelVersionId": null,
+    "revision": null,
+    "verifiedFiles": 7
+  },
+  "capability": "prediction",
+  "totals": {
+    "declarations": 29,
+    "examples": 9,
+    "admittedVersion": 0,
+    "revisionOfAdmitted": 0,
+    "separateProducer": 0,
+    "noRegisteredExperiment": 29,
+    "externallyPinned": 8,
+    "closureComplete": 7,
+    "closureIncomplete": 14
+  }
+}

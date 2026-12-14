@@ -1,0 +1,461 @@
+{
+  "profile": "growth-equity-exit-2026-12-07",
+  "kind": "invented conditional valuation cases",
+  "sourceRevision": "1a65bde738042a19c1e1ecc69ac8dcc2502fb647",
+  "python": "3.12.14",
+  "sources": {
+    "platform/services/quant-engine/gefi_quant/growth_equity_exit.py": "67760b2cd0188e4d17f5fa2c916eea8cd9851b943852d4b0c8a3b227c72fe139",
+    "platform/services/quant-engine/gefi_quant/growth_equity.py": "4242d56e7b11b3cd481e3c66a440baa698fd2aee034b03d63a3eb711e3c695a3",
+    "platform/services/quant-engine/gefi_quant/waterfall.py": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/gefi_quant/sparse_dated_returns.py": "776166804f53bac8a74d2ab81c6e87eb08f637432917f325b25d6b13eb956e31",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+  },
+  "input": {
+    "entry": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "entryDate": "2026-01-01",
+      "preRoundCommonUnits": "100",
+      "primaryUnits": "20",
+      "secondaryUnits": "0",
+      "priceMinorPerUnit": "10",
+      "issuerOpeningCashMinor": "50",
+      "issuerFeesMinor": "0",
+      "investorFeesMinor": "0",
+      "primaryPreference": {
+        "kind": "non_participating",
+        "preferenceMultiplePpm": 1000000,
+        "participationCapMultiplePpm": null,
+        "conversionRight": "elect_common"
+      },
+      "capitalizationBasis": "supplied_post_conversion_common_secondary_keeps_common_rights"
+    },
+    "openingRevenueMinor": "1000",
+    "seed": 142,
+    "draws": 128,
+    "requestedAssurance": "none",
+    "cases": {
+      "base": {
+        "weightPpm": 500000,
+        "revenueSteps": [
+          {
+            "asOfDate": "2028-01-01",
+            "growthPerStepPpm": 200000
+          }
+        ],
+        "ebitdaMarginPpm": 200000,
+        "exitMultiple": "5",
+        "availableCashMinor": "100",
+        "grossDebtMinor": "150",
+        "otherDebtLikeClaimsMinor": "0",
+        "exitFeesMinor": "50"
+      },
+      "upside": {
+        "weightPpm": 250000,
+        "revenueSteps": [
+          {
+            "asOfDate": "2028-01-01",
+            "growthPerStepPpm": 500000
+          }
+        ],
+        "ebitdaMarginPpm": 300000,
+        "exitMultiple": "5",
+        "availableCashMinor": "100",
+        "grossDebtMinor": "150",
+        "otherDebtLikeClaimsMinor": "0",
+        "exitFeesMinor": "50"
+      },
+      "downside": {
+        "weightPpm": 250000,
+        "revenueSteps": [
+          {
+            "asOfDate": "2028-01-01",
+            "growthPerStepPpm": -500000
+          }
+        ],
+        "ebitdaMarginPpm": 200000,
+        "exitMultiple": "5",
+        "availableCashMinor": "100",
+        "grossDebtMinor": "600",
+        "otherDebtLikeClaimsMinor": "0",
+        "exitFeesMinor": "50"
+      }
+    }
+  },
+  "expectedMinor": {
+    "base": {
+      "ev": "1200",
+      "equity": "1100",
+      "payout": "200"
+    },
+    "upside": {
+      "ev": "2250",
+      "equity": "2150",
+      "payout": "358"
+    },
+    "downside": {
+      "ev": "500",
+      "equity": "-50",
+      "payout": "0"
+    }
+  },
+  "observed": {
+    "model": "GF-M29",
+    "modelVersion": "growth-equity-exit-1.0.0",
+    "configurationSha256": "f23ac5b79e5b28caa3f196d4e6cb3d1b7a6ac0aa192cb788cae84b0426069c6b",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "minorDigits": 2,
+    "computationStatus": "computed_provisional",
+    "seed": 142,
+    "draws": 128,
+    "cases": {
+      "base": {
+        "projection": [
+          {
+            "asOfDate": "2028-01-01",
+            "growthPerStepPpm": 200000,
+            "revenueMinor": "1200"
+          }
+        ],
+        "exitDate": "2028-01-01",
+        "exitEbitdaMinorExact": {
+          "numerator": "240",
+          "denominator": "1"
+        },
+        "exitMultiple": "5",
+        "bridge": {
+          "enterpriseValueMinor": "1200",
+          "availableCashMinor": "100",
+          "grossDebtMinor": "150",
+          "otherDebtLikeClaimsMinor": "0",
+          "exitFeesMinor": "50",
+          "signedEquityMinor": "1100",
+          "distributableEquityMinor": "1100",
+          "uncoveredSeniorClaimsMinor": "0"
+        },
+        "status": "computed",
+        "issuerFundingGapMinor": "0",
+        "transaction": {
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "computationStatus": "computed",
+          "issuerGrossPrimaryMinor": "200",
+          "secondarySellerProceedsMinor": "0",
+          "issuerClosingCashMinor": "250",
+          "issuerFundingGapMinor": "0",
+          "fundingResidualMinor": "0",
+          "postRoundUnits": "120",
+          "investorAsConvertedOwnership": {
+            "numerator": "1",
+            "denominator": "6"
+          },
+          "remainingCommonDilutionFraction": {
+            "numerator": "1",
+            "denominator": "6"
+          },
+          "exitWaterfall": {
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "proceedsMinor": "1100",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "payoutExactMinor": {
+                  "numerator": "200",
+                  "denominator": "1"
+                },
+                "payoutMinor": "200",
+                "election": "preference",
+                "preferenceClaimMinor": "200",
+                "participationCapMinor": null
+              },
+              {
+                "classId": "remainingCommon",
+                "payoutExactMinor": {
+                  "numerator": "900",
+                  "denominator": "1"
+                },
+                "payoutMinor": "900",
+                "election": "common",
+                "preferenceClaimMinor": "0",
+                "participationCapMinor": null
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "exactConservationResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "electionProfilesEvaluated": 2,
+            "unresolvedClauseCount": 0
+          },
+          "investorExitProceedsMinor": "200",
+          "investorMoic": {
+            "numerator": "1",
+            "denominator": "1"
+          },
+          "investorIrr": {
+            "status": "unique",
+            "annualRate": -9.094947017725146e-13,
+            "dayCount": "ACT/365F",
+            "lowerAnnualRate": "-9.094947017725146476087626740486283833361230449974694966047E-13",
+            "upperAnnualRate": "0",
+            "npvResidualMinor": "3.637978807095021674110370366876511039051263805769754782440E-10",
+            "iterations": 46,
+            "rateAbsoluteTolerance": "1e-12",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "method": "single_sign_change_ACT_365F"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast"
+        },
+        "weightPpm": 500000,
+        "drawCount": 65
+      },
+      "upside": {
+        "projection": [
+          {
+            "asOfDate": "2028-01-01",
+            "growthPerStepPpm": 500000,
+            "revenueMinor": "1500"
+          }
+        ],
+        "exitDate": "2028-01-01",
+        "exitEbitdaMinorExact": {
+          "numerator": "450",
+          "denominator": "1"
+        },
+        "exitMultiple": "5",
+        "bridge": {
+          "enterpriseValueMinor": "2250",
+          "availableCashMinor": "100",
+          "grossDebtMinor": "150",
+          "otherDebtLikeClaimsMinor": "0",
+          "exitFeesMinor": "50",
+          "signedEquityMinor": "2150",
+          "distributableEquityMinor": "2150",
+          "uncoveredSeniorClaimsMinor": "0"
+        },
+        "status": "computed",
+        "issuerFundingGapMinor": "0",
+        "transaction": {
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "computationStatus": "computed",
+          "issuerGrossPrimaryMinor": "200",
+          "secondarySellerProceedsMinor": "0",
+          "issuerClosingCashMinor": "250",
+          "issuerFundingGapMinor": "0",
+          "fundingResidualMinor": "0",
+          "postRoundUnits": "120",
+          "investorAsConvertedOwnership": {
+            "numerator": "1",
+            "denominator": "6"
+          },
+          "remainingCommonDilutionFraction": {
+            "numerator": "1",
+            "denominator": "6"
+          },
+          "exitWaterfall": {
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "proceedsMinor": "2150",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "payoutExactMinor": {
+                  "numerator": "1075",
+                  "denominator": "3"
+                },
+                "payoutMinor": "358",
+                "election": "converted_common",
+                "preferenceClaimMinor": "200",
+                "participationCapMinor": null
+              },
+              {
+                "classId": "remainingCommon",
+                "payoutExactMinor": {
+                  "numerator": "5375",
+                  "denominator": "3"
+                },
+                "payoutMinor": "1792",
+                "election": "common",
+                "preferenceClaimMinor": "0",
+                "participationCapMinor": null
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "exactConservationResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "electionProfilesEvaluated": 2,
+            "unresolvedClauseCount": 0
+          },
+          "investorExitProceedsMinor": "358",
+          "investorMoic": {
+            "numerator": "179",
+            "denominator": "100"
+          },
+          "investorIrr": {
+            "status": "unique",
+            "annualRate": 0.33790881602607775,
+            "dayCount": "ACT/365F",
+            "lowerAnnualRate": "0.337908816025469342653484134801551797540064410330875648194790035713944",
+            "upperAnnualRate": "0.337908816026077753143299501014002474713816679325544769050565777879995",
+            "npvResidualMinor": "-3.36500183758911740318827375021748886815714033003259178772E-11",
+            "iterations": 47,
+            "rateAbsoluteTolerance": "1e-12",
+            "npvAbsoluteToleranceMinor": "1e-8",
+            "logOnePlusRateBounds": [
+              "-32",
+              "32"
+            ],
+            "method": "single_sign_change_ACT_365F"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast"
+        },
+        "weightPpm": 250000,
+        "drawCount": 28
+      },
+      "downside": {
+        "projection": [
+          {
+            "asOfDate": "2028-01-01",
+            "growthPerStepPpm": -500000,
+            "revenueMinor": "500"
+          }
+        ],
+        "exitDate": "2028-01-01",
+        "exitEbitdaMinorExact": {
+          "numerator": "100",
+          "denominator": "1"
+        },
+        "exitMultiple": "5",
+        "bridge": {
+          "enterpriseValueMinor": "500",
+          "availableCashMinor": "100",
+          "grossDebtMinor": "600",
+          "otherDebtLikeClaimsMinor": "0",
+          "exitFeesMinor": "50",
+          "signedEquityMinor": "-50",
+          "distributableEquityMinor": "0",
+          "uncoveredSeniorClaimsMinor": "50"
+        },
+        "status": "computed",
+        "issuerFundingGapMinor": "0",
+        "transaction": {
+          "model": "GF-M29",
+          "modelVersion": "growth-equity-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "computationStatus": "computed",
+          "issuerGrossPrimaryMinor": "200",
+          "secondarySellerProceedsMinor": "0",
+          "issuerClosingCashMinor": "250",
+          "issuerFundingGapMinor": "0",
+          "fundingResidualMinor": "0",
+          "postRoundUnits": "120",
+          "investorAsConvertedOwnership": {
+            "numerator": "1",
+            "denominator": "6"
+          },
+          "remainingCommonDilutionFraction": {
+            "numerator": "1",
+            "denominator": "6"
+          },
+          "exitWaterfall": {
+            "model": "GF-M35",
+            "modelVersion": "waterfall-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "proceedsMinor": "0",
+            "classes": [
+              {
+                "classId": "investorPrimary",
+                "payoutExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "payoutMinor": "0",
+                "election": "preference",
+                "preferenceClaimMinor": "200",
+                "participationCapMinor": null
+              },
+              {
+                "classId": "remainingCommon",
+                "payoutExactMinor": {
+                  "numerator": "0",
+                  "denominator": "1"
+                },
+                "payoutMinor": "0",
+                "election": "common",
+                "preferenceClaimMinor": "0",
+                "participationCapMinor": null
+              }
+            ],
+            "conservationResidualMinor": "0",
+            "exactConservationResidualMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "electionProfilesEvaluated": 2,
+            "unresolvedClauseCount": 0
+          },
+          "investorExitProceedsMinor": "0",
+          "investorMoic": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "investorIrr": {
+            "status": "undefined",
+            "reason": "no_opposite_sign_cashflows",
+            "annualRate": null,
+            "method": "single_sign_change_ACT_365F"
+          },
+          "scenarioStatus": "supplied_exit_not_predictive_forecast"
+        },
+        "weightPpm": 250000,
+        "drawCount": 35
+      }
+    },
+    "samplingMethod": "mt19937_uniform_ppm_in_base_upside_downside_order",
+    "knownLossWeightPpm": 250000,
+    "knownLossDraws": 35,
+    "unavailableWeightPpm": 0,
+    "unavailableDraws": 0,
+    "permittedUse": "caller_supplied_conditional_valuation_sensitivity",
+    "limitations": [
+      "Growth, margin, exit multiples, balance adjustments and weights are caller assumptions.",
+      "Negative EBITDA has no indicated value under this multiple method. Debt recovery requires a separate model.",
+      "The original waterfall supplies the definitive ownership and return mechanics for the stated security terms."
+    ]
+  }
+}

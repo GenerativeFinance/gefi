@@ -1,0 +1,78 @@
+name: Cloudflare verify
+
+# #966 scope 3: the verify-only interface of the Cloudflare backend, callable by the canonical
+# `Platform / ...` caller (Session 06 owns that caller in platform-ci.yml). It never deploys:
+# no environment, no secrets, no Cloudflare variables, and `contents: read` only, so a
+# pull_request caller (including a fork) gets the same check as a push to main.
+#
+# deploy-cloudflare.yml is never called (its deploy job holds `if: workflow_dispatch` under a
+# dispatched caller). Its own `verify` job keeps running unchanged until #1054 (bundle
+# packaging) and #1070 (candidate gate) settle; whoever then moves `verify` here carries their
+# packaging steps with it, so there is one copy of the verify steps.
+#
+# The pull_request trigger only covers this file, so a change to the interface is exercised on
+# its own PR; infrastructure/cloudflare/** changes keep running deploy-cloudflare.yml's verify.
+
+on:
+  workflow_call:
+  pull_request:
+    paths:
+      - ".github/workflows/cloudflare-verify.yml"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: infrastructure/cloudflare
+
+jobs:
+  verify:
+    name: Typecheck + test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0c17529a66aca453f9227af23103ed11469b1e47 # v4.0.0
+        with:
+          version: 10.26.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "24"
+          cache: pnpm
+          cache-dependency-path: infrastructure/cloudflare/pnpm-lock.yaml
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck (turbo run typecheck)
+        run: pnpm typecheck
+
+      - name: Unit tests (vitest)
+        run: pnpm test
+
+      - name: Authentication runtime tests (workerd + D1 + R2)
+        run: pnpm test:auth-runtime
+
+      - name: Artifact integrity and capability runtime tests (workerd + D1 + R2)
+        run: pnpm test:artifact-runtime
+
+      - name: UI and dashboard tests
+        run: pnpm --filter @gefi/ui --filter @gefi/dashboard test
+
+      - name: Dashboard production build
+        run: pnpm --filter @gefi/dashboard build
+
+      - name: Wrangler dry-run build (catches misconfigured bindings)
+        run: |
+          pnpm --filter @gefi/worker-auth run build
+          pnpm --filter @gefi/worker-web run build
+          pnpm --filter @gefi/worker-api run build
+          pnpm --filter @gefi/worker-compliance run build

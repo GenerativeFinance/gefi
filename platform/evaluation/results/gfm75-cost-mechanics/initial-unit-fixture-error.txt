@@ -1,0 +1,31 @@
+test_audit_detects_changed_objective_charge_cash_and_turnover (test_gfm75_cost_mechanics.StrategyMechanics.test_audit_detects_changed_objective_charge_cash_and_turnover) ... ok
+test_independent_joint_and_restricted_grid_known_solution (test_gfm75_cost_mechanics.StrategyMechanics.test_independent_joint_and_restricted_grid_known_solution) ... ok
+test_independent_tier_integration_and_quadratic_cost (test_gfm75_cost_mechanics.StrategyMechanics.test_independent_tier_integration_and_quadratic_cost) ... ok
+test_keyed_generation_is_repeatable_and_future_windows_do_not_overlap (test_gfm75_cost_mechanics.StrategyMechanics.test_keyed_generation_is_repeatable_and_future_windows_do_not_overlap) ... ok
+test_one_development_fixture_retains_every_outcome_without_final_seed (test_gfm75_cost_mechanics.StrategyMechanics.test_one_development_fixture_retains_every_outcome_without_final_seed) ... ok
+test_registered_plants_have_declared_count_and_detected_states (test_gfm75_cost_mechanics.StrategyMechanics.test_registered_plants_have_declared_count_and_detected_states) ... ERROR
+test_release_time_and_future_outcomes_do_not_enter_request (test_gfm75_cost_mechanics.StrategyMechanics.test_release_time_and_future_outcomes_do_not_enter_request) ... ok
+test_simulated_fixed_shares_compounding_and_once_only_cost (test_gfm75_cost_mechanics.StrategyMechanics.test_simulated_fixed_shares_compounding_and_once_only_cost) ... ok
+test_uncertainty_is_paired_descriptive_and_missing_below_minimum (test_gfm75_cost_mechanics.StrategyMechanics.test_uncertainty_is_paired_descriptive_and_missing_below_minimum) ... ok
+
+======================================================================
+ERROR: test_registered_plants_have_declared_count_and_detected_states (test_gfm75_cost_mechanics.StrategyMechanics.test_registered_plants_have_declared_count_and_detected_states)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-187-cost-mechanics-study-20261207/platform/evaluation/tests/test_gfm75_cost_mechanics.py", line 113, in test_registered_plants_have_declared_count_and_detected_states
+    c=request();cases=plants(c,date(2030,1,2))
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-187-cost-mechanics-study-20261207/platform/evaluation/gfm75_cost_mechanics.py", line 200, in plants
+    put('decreasing_tier_rates_rejected_COST_NOT_CONVEX',lambda c:c['convexCostModel']['tiers'][1].update(marginalRate='0'), 'COST_NOT_CONVEX')
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-187-cost-mechanics-study-20261207/platform/evaluation/gfm75_cost_mechanics.py", line 192, in put
+    c=deepcopy(request);fn(c);variants.append((name,c,expected))
+                        ^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s04-187-cost-mechanics-study-20261207/platform/evaluation/gfm75_cost_mechanics.py", line 200, in <lambda>
+    put('decreasing_tier_rates_rejected_COST_NOT_CONVEX',lambda c:c['convexCostModel']['tiers'][1].update(marginalRate='0'), 'COST_NOT_CONVEX')
+                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.286s
+
+FAILED (errors=1)

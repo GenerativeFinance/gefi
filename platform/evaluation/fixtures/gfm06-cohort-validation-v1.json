@@ -1,0 +1,212 @@
+{
+  "scope": "hand-worked synthetic fixture",
+  "input": {
+    "evaluationVersion": "credit-cohort-validation-1.0.0",
+    "horizonMonths": 12,
+    "defaultDefinition": "90-dpd",
+    "trainingCutoff": "2022-01-01",
+    "dataAsOf": "2024-01-01",
+    "heldOutLenders": [
+      "held"
+    ],
+    "calibrationEdges": [
+      "0",
+      "0.5",
+      "1"
+    ],
+    "rows": [
+      {
+        "loanId": "train-default",
+        "lenderId": "known",
+        "subgroup": "standard",
+        "originationDate": "2020-01-01",
+        "featuresObservedBy": "2020-01-01",
+        "observedThrough": "2020-07-01",
+        "defaultDate": "2020-07-01",
+        "pd": null
+      },
+      {
+        "loanId": "train-survivor",
+        "lenderId": "known",
+        "subgroup": "standard",
+        "originationDate": "2020-01-01",
+        "featuresObservedBy": "2020-01-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": null,
+        "pd": null
+      },
+      {
+        "loanId": "train-immature",
+        "lenderId": "known",
+        "subgroup": "standard",
+        "originationDate": "2021-10-01",
+        "featuresObservedBy": "2021-10-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": "2022-01-02",
+        "pd": null
+      },
+      {
+        "loanId": "later-a",
+        "lenderId": "known",
+        "subgroup": "standard",
+        "originationDate": "2022-01-01",
+        "featuresObservedBy": "2022-01-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": "2022-09-01",
+        "pd": "0.8"
+      },
+      {
+        "loanId": "later-b",
+        "lenderId": "known",
+        "subgroup": "thin",
+        "originationDate": "2022-01-01",
+        "featuresObservedBy": "2022-01-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": null,
+        "pd": "0.2"
+      },
+      {
+        "loanId": "later-c",
+        "lenderId": "known",
+        "subgroup": "thin",
+        "originationDate": "2022-01-01",
+        "featuresObservedBy": "2022-01-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": "2022-08-01",
+        "pd": "0.2"
+      },
+      {
+        "loanId": "later-d",
+        "lenderId": "known",
+        "subgroup": "standard",
+        "originationDate": "2022-01-01",
+        "featuresObservedBy": "2022-01-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": null,
+        "pd": "0.2"
+      },
+      {
+        "loanId": "later-immature",
+        "lenderId": "known",
+        "subgroup": "standard",
+        "originationDate": "2023-12-01",
+        "featuresObservedBy": "2023-12-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": "2023-12-15",
+        "pd": "0.9"
+      },
+      {
+        "loanId": "later-censored",
+        "lenderId": "known",
+        "subgroup": "standard",
+        "originationDate": "2022-01-01",
+        "featuresObservedBy": "2022-01-01",
+        "observedThrough": "2022-06-01",
+        "defaultDate": null,
+        "pd": "0.6"
+      },
+      {
+        "loanId": "later-unavailable",
+        "lenderId": "known",
+        "subgroup": "standard",
+        "originationDate": "2022-01-01",
+        "featuresObservedBy": "2022-01-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": null,
+        "pd": null
+      },
+      {
+        "loanId": "lender-a",
+        "lenderId": "held",
+        "subgroup": "standard",
+        "originationDate": "2021-01-01",
+        "featuresObservedBy": "2021-01-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": "2021-07-01",
+        "pd": "0.5"
+      },
+      {
+        "loanId": "lender-b",
+        "lenderId": "held",
+        "subgroup": "standard",
+        "originationDate": "2021-01-01",
+        "featuresObservedBy": "2021-01-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": "2022-03-01",
+        "pd": "0.5"
+      },
+      {
+        "loanId": "joint-one",
+        "lenderId": "held",
+        "subgroup": "standard",
+        "originationDate": "2022-01-01",
+        "featuresObservedBy": "2022-01-01",
+        "observedThrough": "2024-01-01",
+        "defaultDate": null,
+        "pd": "0.1"
+      }
+    ]
+  },
+  "expected": {
+    "baseline": {
+      "id": "frozen-mature-training-prevalence",
+      "loans": 2,
+      "defaults": 1,
+      "pd": "0.500000000000"
+    },
+    "population": {
+      "training": {
+        "originated": 3,
+        "observed": 2,
+        "immature": 1,
+        "censored": 0,
+        "unavailablePd": 0
+      },
+      "laterOrigination": {
+        "originated": 7,
+        "observed": 4,
+        "immature": 1,
+        "censored": 1,
+        "unavailablePd": 1
+      },
+      "heldOutLender": {
+        "originated": 2,
+        "observed": 2,
+        "immature": 0,
+        "censored": 0,
+        "unavailablePd": 0
+      },
+      "laterHeldOutLender": {
+        "originated": 1,
+        "observed": 1,
+        "immature": 0,
+        "censored": 0,
+        "unavailablePd": 0
+      }
+    },
+    "scores": {
+      "laterOrigination": {
+        "count": 4,
+        "defaults": 2,
+        "brier": "0.190000000000",
+        "baselineBrier": "0.250000000000",
+        "rocAuc": "0.750000000000",
+        "averagePrecision": "0.750000000000",
+        "calibrationGap": "-0.150000000000"
+      },
+      "heldOutLender": {
+        "count": 2,
+        "defaults": 1,
+        "brier": "0.250000000000",
+        "rocAuc": "0.500000000000"
+      },
+      "laterHeldOutLender": {
+        "count": 1,
+        "defaults": 0,
+        "brier": "0.010000000000",
+        "rocAuc": null,
+        "averagePrecision": null
+      }
+    }
+  }
+}

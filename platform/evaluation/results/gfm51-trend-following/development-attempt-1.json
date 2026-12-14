@@ -1,0 +1,415 @@
+{
+ "attempt": 1,
+ "bootstrap": {
+  "clusters": 80,
+  "level": 0.95,
+  "method": "Resample markets with replacement and take the mean per-market difference. Percentile interval, nearest rank.",
+  "minimumClusters": 20,
+  "replications": 1000,
+  "seed": 5101,
+  "unit": "market"
+ },
+ "checks": {
+  "isolation": [
+   {
+    "behaved": true,
+    "check": "proof_required:trend_following"
+   }
+  ],
+  "plants": 80
+ },
+ "compute": {
+  "bounds": {
+   "cpuSeconds": 1800,
+   "gpuCount": 0,
+   "memoryBytes": 4294967296,
+   "network": "none",
+   "wallSeconds": 1800
+  },
+  "cpuSeconds": 163.296841181,
+  "maxRssBytes": 125095936,
+  "wallSeconds": 164.35252129999998
+ },
+ "contract": {
+  "criteria": [
+   {
+    "description": "Primary. Passed if the bootstrap interval's lower end is above 0 (threshold is the smallest positive double, so #73 gte passes exactly when lower > 0); failed if its upper end is 0 or below; otherwise inconclusive.",
+    "id": "sharpe-difference",
+    "metricId": "sharpe-difference",
+    "operator": "gte",
+    "threshold": 5e-324,
+    "unit": "annualised_sharpe"
+   },
+   {
+    "description": "Per held-out run (trend and null), four items: every signal, every exposure, strategy netReturn and baseline netReturn must match the independent replay (net returns within 1e-12).",
+    "id": "replay-mismatch-count",
+    "metricId": "replay-mismatch-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "items"
+   },
+   {
+    "description": "Truncations (see checks) whose signals or exposures differ from the full run on the shared bars, or that fail.",
+    "id": "lookahead-violation-count",
+    "metricId": "lookahead-violation-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "truncations"
+   },
+   {
+    "description": "Roll and parameter plants (see checks) that do not raise the declared code.",
+    "id": "planted-refusal-failure-count",
+    "metricId": "planted-refusal-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "plants"
+   },
+   {
+    "description": "Held-out markets (trend and null) whose producer call raised.",
+    "id": "failed-run-count",
+    "metricId": "failed-run-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "markets"
+   },
+   {
+    "description": "Producer calls on held-out data, truncations and plants that raise anything other than NumericalError.",
+    "id": "unexpected-exception-count",
+    "metricId": "unexpected-exception-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "calls"
+   },
+   {
+    "description": "proof_required on trend_following must return computationStatus blocked with code UNSUPPORTED_CAPABILITY.",
+    "id": "isolation-failure-count",
+    "metricId": "isolation-failure-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "checks"
+   },
+   {
+    "description": "Market ids shared by any two partitions.",
+    "id": "partition-overlap-count",
+    "metricId": "partition-overlap-count",
+    "operator": "eq",
+    "threshold": 0,
+    "unit": "markets"
+   }
+  ],
+  "criterionOutcomes": {
+   "failed-run-count": "passed",
+   "isolation-failure-count": "passed",
+   "lookahead-violation-count": "passed",
+   "partition-overlap-count": "passed",
+   "planted-refusal-failure-count": "passed",
+   "replay-mismatch-count": "passed",
+   "sharpe-difference": "inconclusive",
+   "unexpected-exception-count": "passed"
+  },
+  "limitations": [
+   "Synthetic markets only: one instrument per market, regime-persistent drift by construction in the trend world; no claim about real futures, where trend persistence is weaker and not stationary.",
+   "The trend world is built so that trend rules can work; the primary result shows the producer extracts that signal, not that trends exist in practice. The null world bounds how much of the difference is noise.",
+   "Costs are a flat 5 bps per unit turnover; no slippage, margin, financing or contract-specific roll yield beyond the declared basis.",
+   "Only long_short_unit, lag 1 and seven rule settings are tested; long-only, other lags and regime or walk-forward outputs are not evaluated.",
+   "Sharpe ratios are computed on about 750-940 daily intervals per market; differences are per-market averages, not a portfolio."
+  ],
+  "metrics": [
+   {
+    "denominator": 160,
+    "id": "failed-run-count",
+    "interval": null,
+    "unit": "markets",
+    "value": 0
+   },
+   {
+    "denominator": 1,
+    "id": "isolation-failure-count",
+    "interval": null,
+    "unit": "checks",
+    "value": 0
+   },
+   {
+    "denominator": 320,
+    "id": "lookahead-violation-count",
+    "interval": null,
+    "unit": "truncations",
+    "value": 0
+   },
+   {
+    "denominator": null,
+    "id": "partition-overlap-count",
+    "interval": null,
+    "unit": "markets",
+    "value": 0
+   },
+   {
+    "denominator": 80,
+    "id": "planted-refusal-failure-count",
+    "interval": null,
+    "unit": "plants",
+    "value": 0
+   },
+   {
+    "denominator": 640,
+    "id": "replay-mismatch-count",
+    "interval": null,
+    "unit": "items",
+    "value": 0
+   },
+   {
+    "denominator": 80,
+    "id": "sharpe-difference",
+    "interval": [
+     -0.08840019656260034,
+     0.22947036819202332
+    ],
+    "unit": "annualised_sharpe",
+    "value": 0.0771501889682303
+   },
+   {
+    "denominator": null,
+    "id": "unexpected-exception-count",
+    "interval": null,
+    "unit": "calls",
+    "value": 0
+   }
+  ],
+  "note": "proof stays not_run: complete-workload proof is unsupported (proof_required returns blocked / UNSUPPORTED_CAPABILITY, criterion isolation-failure-count)",
+  "states": {
+   "computation": "inconclusive",
+   "privacy": "not_run",
+   "proof": "not_run",
+   "review": "unreviewed"
+  }
+ },
+ "datasetSha256": {
+  "holdout": "1676d508ab84e8452af3f240d24662f852b95e0fcc47f3b4b055f65920bd29dc",
+  "nullHoldout": "c993cee67c2aac51a7781830b105ae32f82dc369e0faf613bc2297a72e663d31",
+  "training": "64927c6d9375932d9d13b49bba3ef45c3b1c4c0c3b3d018e0f2081dd425b0cdf"
+ },
+ "environment": {
+  "platform": "Linux-6.18.44-fc-v1300-x86_64-with-glibc2.39",
+  "python": "3.13.18 (main, Oct 26 2026, 14:08:19) [Clang 23.1.3 ]"
+ },
+ "experimentId": "GF-M51",
+ "generatorParamsSha256": "ba6639bb174a07c93ed6af897716f86e0762111eefcfcfe28782a1f3b14c935c",
+ "generatorVersion": "synthetic-futures-trend-dgp-1.0.0",
+ "holdout": {
+  "null": {
+   "interval": {
+    "lower": -0.16828170365479328,
+    "upper": 0.17036788621307647
+   },
+   "markets": 80,
+   "marketsStrategyBetter": 40,
+   "meanBuyAndHoldSharpe": -0.0246949730903733,
+   "meanSharpeDifference": 0.003177872213426996,
+   "meanStrategySharpe": -0.021517100876946308,
+   "meanTurnover": 23.05,
+   "medianBuyAndHoldNetReturn": -0.10979573857674332,
+   "medianMaxDrawdown": 0.45261177689849996,
+   "medianNetReturn": -0.03144987362571909
+  },
+  "numericalErrors": {},
+  "parameters": {
+   "fastBars": 1,
+   "rule": "channel_breakout",
+   "slowBars": 55
+  },
+  "plantOutcomes": {
+   "fast_not_below_slow:FAST_NOT_BELOW_SLOW": 20,
+   "roll_close_without_roll:UNEXPECTED_ROLL_CLOSE": 20,
+   "roll_without_roll_close:ROLL_CLOSE_REQUIRED": 20,
+   "unsupported_rule:UNSUPPORTED_TREND_RULE": 20
+  },
+  "trend": {
+   "markets": 80,
+   "marketsStrategyBetter": 42,
+   "meanBuyAndHoldSharpe": 0.0018935867362589863,
+   "meanSharpeDifference": 0.0771501889682303,
+   "meanStrategySharpe": 0.07904377570448928,
+   "meanTurnover": 21.7,
+   "medianBuyAndHoldNetReturn": -0.16013332686777498,
+   "medianMaxDrawdown": 0.43477748180849995,
+   "medianNetReturn": -0.05147884898455034
+  },
+  "unexpected": []
+ },
+ "metrics": {
+  "failed-run-count": {
+   "denominator": 160,
+   "interval": null,
+   "unit": "markets",
+   "value": 0
+  },
+  "isolation-failure-count": {
+   "denominator": 1,
+   "interval": null,
+   "unit": "checks",
+   "value": 0
+  },
+  "lookahead-violation-count": {
+   "denominator": 320,
+   "interval": null,
+   "unit": "truncations",
+   "value": 0
+  },
+  "partition-overlap-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "markets",
+   "value": 0
+  },
+  "planted-refusal-failure-count": {
+   "denominator": 80,
+   "interval": null,
+   "unit": "plants",
+   "value": 0
+  },
+  "replay-mismatch-count": {
+   "denominator": 640,
+   "interval": null,
+   "unit": "items",
+   "value": 0
+  },
+  "sharpe-difference": {
+   "denominator": 80,
+   "interval": {
+    "lower": -0.08840019656260034,
+    "upper": 0.22947036819202332
+   },
+   "unit": "annualised_sharpe",
+   "value": 0.0771501889682303
+  },
+  "unexpected-exception-count": {
+   "denominator": null,
+   "interval": null,
+   "unit": "calls",
+   "value": 0
+  }
+ },
+ "notComputed": {
+  "orders": "research simulation; no orders",
+  "slippage": "only the declared turnover cost"
+ },
+ "population": {
+  "holdout": {
+   "bars": 1000,
+   "markets": 80,
+   "rolls": 15,
+   "world": "trend"
+  },
+  "nullHoldout": {
+   "bars": 1000,
+   "markets": 80,
+   "rolls": 15,
+   "world": "null"
+  },
+  "training": {
+   "bars": 1000,
+   "markets": 40,
+   "rolls": 15,
+   "world": "trend"
+  }
+ },
+ "producerSha256": {
+  "gefi_quant.trend_following": "5442d2491e629357d4d6330125d010a3106f925c65f4b1eee128b275c045d711"
+ },
+ "producerVersions": {
+  "gefi_quant.trend_following": "trend-following-1.0.0"
+ },
+ "protocolCommit": "de0b5172cc8118a05cde4755f5dd18f35ec6c3d8",
+ "protocolId": "gfm51-trend-following",
+ "protocolSha256": "5a2227e87bce4f6657748eebba938ae4c333d1e7ec78ac80a3b729572ba43517",
+ "protocolVersion": "v1",
+ "seed": 5101,
+ "selection": {
+  "chosen": {
+   "fastBars": 1,
+   "rule": "channel_breakout",
+   "slowBars": 55
+  },
+  "grid": [
+   {
+    "markets": 40,
+    "meanSharpe": 0.10513347930977614,
+    "meanSharpeDifference": 0.09809862190916356,
+    "parameters": {
+     "fastBars": 20,
+     "rule": "moving_average_crossover",
+     "slowBars": 100
+    }
+   },
+   {
+    "markets": 40,
+    "meanSharpe": -0.06480638316576257,
+    "meanSharpeDifference": -0.10904698087906607,
+    "parameters": {
+     "fastBars": 50,
+     "rule": "moving_average_crossover",
+     "slowBars": 200
+    }
+   },
+   {
+    "markets": 40,
+    "meanSharpe": 0.07333679736183962,
+    "meanSharpeDifference": 0.0866400443505218,
+    "parameters": {
+     "fastBars": 1,
+     "rule": "time_series_momentum",
+     "slowBars": 60
+    }
+   },
+   {
+    "markets": 40,
+    "meanSharpe": -0.05016286436945498,
+    "meanSharpeDifference": -0.07489340955309445,
+    "parameters": {
+     "fastBars": 1,
+     "rule": "time_series_momentum",
+     "slowBars": 120
+    }
+   },
+   {
+    "markets": 40,
+    "meanSharpe": -0.05396887194118134,
+    "meanSharpeDifference": -0.11074128874960322,
+    "parameters": {
+     "fastBars": 1,
+     "rule": "time_series_momentum",
+     "slowBars": 250
+    }
+   },
+   {
+    "markets": 40,
+    "meanSharpe": 0.11520610780448014,
+    "meanSharpeDifference": 0.12010918723962936,
+    "parameters": {
+     "fastBars": 1,
+     "rule": "channel_breakout",
+     "slowBars": 55
+    }
+   },
+   {
+    "markets": 40,
+    "meanSharpe": 0.0016331522916723656,
+    "meanSharpeDifference": -0.004363621099608091,
+    "parameters": {
+     "fastBars": 1,
+     "rule": "channel_breakout",
+     "slowBars": 100
+    }
+   }
+  ],
+  "rule": "Choose the candidate with the highest mean training annualised net Sharpe; ties keep the earlier candidate. Nothing is chosen on either holdout.",
+  "trainingErrors": {
+   "numerical": {},
+   "unexpected": 0
+  }
+ },
+ "sourceRevision": "67d84c7d2eec9cb24fc7430b7135d2153a89968b",
+ "sourceTreeSha256": "c38bd9e2e063fffabe568d72191e015747cf4cca0af0fbbf4d4e1e27e3fb6894",
+ "stage": "development",
+ "treeDirty": false
+}
