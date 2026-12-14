@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 import action_pins
+import json
 
 SHA = "11bd71901bbe5b1630ceea73d27597364c9af683"
 PINNED = f"""name: ok
@@ -30,14 +31,18 @@ RUST = """      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579d
 
 
 class ActionPinTests(unittest.TestCase):
-    def check(self, files, strict=False):
+    def check(self, files, strict=False, registry=None):
         with tempfile.TemporaryDirectory() as directory:
             for name, text in files.items():
                 (Path(directory) / name).write_text(text)
+            path = action_pins.REGISTRY
+            if registry is not None:
+                path = Path(directory) / "registry.json"
+                path.write_text(json.dumps({"actions": registry}))
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
-                code = action_pins.main(["--workflows", directory] + (["--strict-toolchains"] if strict else []))
-            return code, action_pins.check(directory)
+                code = action_pins.main(["--workflows", directory, "--registry", str(path)] + (["--strict-toolchains"] if strict else []))
+            return code, action_pins.check(directory, registry=path)
 
     def test_pinned_with_version_comment_passes(self):
         code, result = self.check({"w.yml": PINNED})
@@ -61,7 +66,8 @@ class ActionPinTests(unittest.TestCase):
     def test_one_version_pinned_to_two_shas_fails(self):
         code, result = self.check({"a.yml": PINNED, "b.yml": PINNED.replace(SHA, "a" * 40)})
         self.assertEqual(code, 1)
-        self.assertEqual(result["problems"], ["actions/checkout v4.2.2 is pinned to 2 different SHAs"])
+        self.assertEqual(result["problems"], [f"b.yml:9: actions/checkout@{'a' * 40} is not the approved pin for v4.2.2 (11bd71901bbe)",
+                                              "actions/checkout v4.2.2 is pinned to 2 different SHAs"])
 
     def test_native_workflows_are_reported_exempt_not_skipped(self):
         native = PINNED.replace(f"actions/checkout@{SHA} # v4.2.2", "actions/checkout@v4.2.2")
@@ -91,12 +97,69 @@ class ActionPinTests(unittest.TestCase):
         self.assertEqual(result["toolchain"], [f"w.yml:{line}: Rust toolchain stable is a floating channel, not an exact X.Y.Z"])
         self.assertEqual(self.check({"w.yml": PINNED + RUST}, strict=True)[0], 1)
         exact = PINNED + RUST.replace("# stable", "# 1.91.1").replace("toolchain: stable", "toolchain: 1.91.1")
-        self.assertEqual(self.check({"w.yml": exact}, strict=True)[0], 0)
+        recorded = json.loads(action_pins.REGISTRY.read_text())["actions"]
+        recorded["dtolnay/rust-toolchain"] = {"1.91.1": "39008827e6b4319a349e9a42dfc90579dd25f1ca"}
+        self.assertEqual(self.check({"w.yml": exact}, strict=True, registry=recorded)[0], 0)
         # A channel name is a version comment only for the action that publishes channel branches.
         other = PINNED.replace("# v4.2.2", "# stable")
         self.assertIn("has no version comment", self.check({"w.yml": other})[1]["problems"][0])
         self.assertIn("has no version comment",
                       self.check({"w.yml": PINNED + RUST.replace("# stable", "# latest")})[1]["problems"][0])
+
+    def test_a_pin_must_be_the_recorded_one_for_its_version(self):
+        """#970/#1159: the registry, not the workflow, says which commit a version is."""
+        recorded = json.loads(action_pins.REGISTRY.read_text())["actions"]
+        moved = "b" * 40
+        code, result = self.check({"w.yml": PINNED.replace(SHA, moved)})
+        self.assertEqual((code, result["problems"]), (1, [f"w.yml:9: actions/checkout@{moved} is not the approved pin for v4.2.2 (11bd71901bbe)"]))
+        code, result = self.check({"w.yml": PINNED.replace("# v4.2.2", "# v4.2.3")})
+        self.assertEqual(code, 1)
+        self.assertIn("version v4.2.3 is not an approved version (v4.2.2, v6)", result["problems"][0])
+        code, result = self.check({"w.yml": PINNED.replace("actions/checkout", "someone/checkout")})
+        self.assertIn("someone/checkout@", result["problems"][0])
+        self.assertIn("is not in the approved pin registry", result["problems"][0])
+        # A bump that edits the registry with the workflow passes.
+        recorded["actions/checkout"] = {"v4.2.3": moved}
+        self.assertEqual(self.check({"w.yml": PINNED.replace(SHA, moved).replace("# v4.2.2", "# v4.2.3")}, registry=recorded)[0], 0)
+        # An unreadable or malformed registry fails closed, naming itself.
+        for broken in ({"actions/checkout": {"v4.2.2": "short"}}, {"actions/checkout": {}}, []):
+            with self.subTest(registry=broken):
+                code, result = self.check({"w.yml": PINNED}, registry=broken)
+                self.assertEqual(code, 1)
+                self.assertIn("approved pin registry", result["problems"][0])
+
+    def test_the_registry_lists_exactly_the_pins_in_use(self):
+        """Every recorded pin is used, so a stale approval cannot linger after a bump."""
+        used = set()
+        for path in action_pins.WORKFLOWS.glob("*.y*ml"):
+            used |= {(action, comment.split()[0], ref) for _, action, ref, comment in action_pins.references(path.read_text())}
+        recorded = {(action, version, sha) for action, versions in action_pins.load_registry().items() for version, sha in versions.items()}
+        self.assertEqual(recorded, used)
+
+    def test_trusted_checkout_names_each_property_it_lacks(self):
+        registry = action_pins.load_registry()
+        good = f"""      - uses: actions/checkout@{SHA} # v4.2.2
+        with:
+          ref: ${{{{ github.workflow_sha }}}}
+          persist-credentials: false
+      - run: echo next
+"""
+        self.assertEqual(action_pins.trusted_checkout(good, registry), [])
+        self.assertEqual(action_pins.trusted_checkout(good.replace(SHA, "c" * 40), registry),
+                         [f"line 1: actions/checkout@{'c' * 40} is not the approved pin for v4.2.2 (11bd71901bbe)"])
+        self.assertEqual(action_pins.trusted_checkout(good.replace(f"@{SHA} # v4.2.2", "@v4"), registry),
+                         ["line 1: actions/checkout@v4 is a mutable ref, not a commit SHA"])
+        for lost in ("          persist-credentials: false\n", "persist-credentials: false", ):
+            with self.subTest(lost=lost):
+                changed = good.replace(lost, "persist-credentials: true" if "\n" not in lost else "")
+                self.assertEqual(action_pins.trusted_checkout(changed, registry),
+                                 [f"line 1: actions/checkout@{SHA} does not set persist-credentials: false"])
+        # The next step's setting does not count for this one, nor does a comment.
+        later = good.replace("          persist-credentials: false\n", "").replace("      - run: echo next\n",
+                             "      - uses: actions/checkout@" + SHA + " # v4.2.2\n        with:\n          persist-credentials: false\n")
+        self.assertEqual(action_pins.trusted_checkout(later, registry), [f"line 1: actions/checkout@{SHA} does not set persist-credentials: false"])
+        commented = good.replace("          persist-credentials: false", "          # persist-credentials: false")
+        self.assertEqual(len(action_pins.trusted_checkout(commented, registry)), 1)
 
     def test_repository_pins_every_external_action(self):
         result = action_pins.check()
