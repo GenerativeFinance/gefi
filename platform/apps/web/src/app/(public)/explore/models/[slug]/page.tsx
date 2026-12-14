@@ -9,6 +9,7 @@ import { CommodityFlowCoverage } from "@/components/site/commodity-flow-coverage
 import { AVAILABILITY_LABEL, INVENTORY, JOBS, findEntry } from "@/lib/site/inventory";
 import definitions from "@/lib/m8/catalogue-definitions.json" with { type: "json" };
 import leads from "@/lib/site/model-leads.json" with { type: "json" };
+import researchLinks from "@/lib/site/model-research-links.json" with { type: "json" };
 
 /**
  * Generic page for every catalogue entry that has no hand-built page.
@@ -35,6 +36,7 @@ export default async function ModelEntryPage({ params }: Props) {
   if (e.slug !== slug) permanentRedirect(`/explore/models/${e.slug}`);
   const def = definitions.find((d) => d.slug === e.sourceSlug);
   const lead = (leads as Record<string, string>)[e.sourceSlug];
+  const researchHref = (researchLinks as Record<string, string>)[e.sourceSlug];
   const job = JOBS.find((j) => j.id === e.job);
   const sample = e.availability === "sample";
   const creditOracle = e.sourceSlug === "credit-oracle";
@@ -118,6 +120,12 @@ export default async function ModelEntryPage({ params }: Props) {
                     Read the GF-M20 research method and numerical reference study
                   </Link>
                   {" "}— payoffs, CRR lattice, exercise policies, calibration, evidence and limitations.
+                </p>
+              )}
+              {researchHref && (
+                <p style={{ marginTop: 16 }}>
+                  <a href={researchHref} target="_blank" rel="noopener noreferrer">Read the detailed research, methodology and validation plan</a>
+                  <span className="xs mu" style={{ display: "block", marginTop: 6 }}>Evidence requirements and research citations, not a validated model result.</span>
                 </p>
               )}
             </div>
