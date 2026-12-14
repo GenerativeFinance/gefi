@@ -1,0 +1,672 @@
+{
+  "scope": "public_synthetic_refinance_not_authorized_project_or_lender_approval",
+  "archive": {
+    "path": "evaluation/results/property-refinance-2026-12-08/controls.json",
+    "sha256": "1771cd8973d586e267812dce47cc52e2f3125827e9a48832272f6507d2f2b15a"
+  },
+  "selectedCase": "after-horizon-refinance",
+  "context": {
+    "modelVersion": "re-underwriting-1.0.0",
+    "currency": "USD",
+    "minorDigits": 2,
+    "horizonStart": "2026-01-01",
+    "horizonEnd": "2028-01-01",
+    "effectiveDate": "2028-02-01",
+    "oldSettlementDate": "2028-02-01",
+    "contextDigest": "e328d0d954b29216de25879d54c2f918ec9d0208885b98370ebfb81d3664da8a",
+    "sourceSha256": "122e1f0320830f13e564d6d688fe42f53ea606ab5220e415945919af14e9c03b",
+    "payloadSha256": "684f69e0722410f7633ddb0184aa3391c754b00784550d340f9f0cef925c6683",
+    "exitAssumptions": {
+      "nextYearNoiMinor": "100",
+      "capRatePpm": 100000,
+      "sellingCostPpm": 0,
+      "fixedCostMinor": "0"
+    },
+    "oldTerms": {
+      "id": "loan",
+      "commitmentMinor": "600",
+      "maturityDate": "2028-01-01",
+      "dayCount": "ACT/365F",
+      "referenceFloorPpm": 0,
+      "spreadPpm": 0,
+      "undrawnFeePpm": 0,
+      "prepayAllowed": true,
+      "prepaymentFeePolicy": "none",
+      "interestCapitalization": "none",
+      "arrearsPolicy": "stop_on_missed_mandatory",
+      "ratePath": [
+        {
+          "effectiveDate": "2020-01-01",
+          "referenceRatePpm": 100000
+        }
+      ],
+      "kind": "term",
+      "priority": 0,
+      "openingPrincipalMinor": "0",
+      "openingUnpaidInterestMinor": "0",
+      "openingUnpaidFeesMinor": "0",
+      "drawPolicy": "up_to_commitment"
+    },
+    "newTerms": {
+      "id": "refi",
+      "commitmentMinor": "600",
+      "maturityDate": "2030-01-01",
+      "dayCount": "ACT/365F",
+      "referenceFloorPpm": 0,
+      "spreadPpm": 0,
+      "undrawnFeePpm": 0,
+      "prepayAllowed": true,
+      "prepaymentFeePolicy": "none",
+      "interestCapitalization": "none",
+      "arrearsPolicy": "stop_on_missed_mandatory",
+      "ratePath": [
+        {
+          "effectiveDate": "2020-01-01",
+          "referenceRatePpm": 0
+        }
+      ],
+      "kind": "term",
+      "priority": 1,
+      "openingPrincipalMinor": "0",
+      "openingUnpaidInterestMinor": "0",
+      "openingUnpaidFeesMinor": "0",
+      "drawPolicy": "up_to_commitment"
+    }
+  },
+  "record": {
+    "id": "after-horizon-refinance",
+    "kind": "new_synthetic_control",
+    "input": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "acquisitionDate": "2026-01-01",
+      "noiDefinition": "rent_plus_other_income_minus_property_opex_excludes_debt_capex_income_tax",
+      "facilities": [
+        {
+          "id": "loan",
+          "commitmentMinor": "600",
+          "maturityDate": "2028-01-01",
+          "dayCount": "ACT/365F",
+          "referenceFloorPpm": 0,
+          "spreadPpm": 0,
+          "undrawnFeePpm": 0,
+          "prepayAllowed": true,
+          "prepaymentFeePolicy": "none",
+          "interestCapitalization": "none",
+          "arrearsPolicy": "stop_on_missed_mandatory",
+          "ratePath": [
+            {
+              "effectiveDate": "2020-01-01",
+              "referenceRatePpm": 100000
+            }
+          ],
+          "kind": "term",
+          "priority": 0,
+          "openingPrincipalMinor": "0",
+          "openingUnpaidInterestMinor": "0",
+          "openingUnpaidFeesMinor": "0",
+          "drawPolicy": "up_to_commitment"
+        },
+        {
+          "id": "refi",
+          "commitmentMinor": "600",
+          "maturityDate": "2030-01-01",
+          "dayCount": "ACT/365F",
+          "referenceFloorPpm": 0,
+          "spreadPpm": 0,
+          "undrawnFeePpm": 0,
+          "prepayAllowed": true,
+          "prepaymentFeePolicy": "none",
+          "interestCapitalization": "none",
+          "arrearsPolicy": "stop_on_missed_mandatory",
+          "ratePath": [
+            {
+              "effectiveDate": "2020-01-01",
+              "referenceRatePpm": 0
+            }
+          ],
+          "kind": "term",
+          "priority": 1,
+          "openingPrincipalMinor": "0",
+          "openingUnpaidInterestMinor": "0",
+          "openingUnpaidFeesMinor": "0",
+          "drawPolicy": "up_to_commitment"
+        }
+      ],
+      "periods": [
+        {
+          "startDate": "2026-01-01",
+          "endExclusive": "2027-01-01",
+          "debtActions": [
+            {
+              "facilityId": "loan",
+              "drawMinor": "600",
+              "scheduledPrincipalMinor": "0",
+              "fixedFeeMinor": "0"
+            },
+            {
+              "facilityId": "refi",
+              "drawMinor": "0",
+              "scheduledPrincipalMinor": "0",
+              "fixedFeeMinor": "0"
+            }
+          ],
+          "rentRoll": [
+            {
+              "id": "unit",
+              "annualRentMinor": "200",
+              "occupancyPpm": 1000000,
+              "concessionsMinor": "0"
+            }
+          ],
+          "otherIncomeMinor": "0",
+          "propertyOperatingExpensesMinor": "100",
+          "capexMinor": "0"
+        },
+        {
+          "startDate": "2027-01-01",
+          "endExclusive": "2028-01-01",
+          "debtActions": [
+            {
+              "facilityId": "loan",
+              "drawMinor": "0",
+              "scheduledPrincipalMinor": "0",
+              "fixedFeeMinor": "0"
+            },
+            {
+              "facilityId": "refi",
+              "drawMinor": "0",
+              "scheduledPrincipalMinor": "0",
+              "fixedFeeMinor": "0"
+            }
+          ],
+          "rentRoll": [
+            {
+              "id": "unit",
+              "annualRentMinor": "200",
+              "occupancyPpm": 1000000,
+              "concessionsMinor": "0"
+            }
+          ],
+          "otherIncomeMinor": "0",
+          "propertyOperatingExpensesMinor": "100",
+          "capexMinor": "0"
+        }
+      ],
+      "exitNextYearNoiMinor": "100",
+      "exitCapRatePpm": 100000,
+      "sellingCostPpm": 0,
+      "exitFixedCostMinor": "0",
+      "purchasePriceMinor": "1000",
+      "acquisitionCostsMinor": "0",
+      "initialCapexMinor": "0",
+      "equityContributionMinor": "400",
+      "reserveCashMinor": "0",
+      "financingPolicy": "new_acquisition_no_assumed_debt",
+      "distributionPolicy": "all_excess_after_reserve_no_covenant_test",
+      "expenseOccupancyPolicy": "fixed_opex_fixed_concessions_linear_rent",
+      "exitCapScenariosPpm": [
+        100000,
+        125000
+      ]
+    },
+    "plan": {
+      "version": "synthetic-refinance-context-1",
+      "oldFacilityId": "loan",
+      "newFacilityId": "refi",
+      "effectiveDate": "2028-02-01",
+      "oldSettlementDate": "2028-02-01",
+      "scope": "synthetic_proposal_not_lender_approval"
+    },
+    "source": {
+      "path": "evaluation/fixtures/property-refinance-context-v1.json",
+      "sha256": "122e1f0320830f13e564d6d688fe42f53ea606ab5220e415945919af14e9c03b",
+      "bytes": 14897
+    },
+    "outcome": {
+      "state": "computed",
+      "output": {
+        "modelVersion": "re-underwriting-1.0.0",
+        "currency": "USD",
+        "minorDigits": 2,
+        "computationStatus": "unfunded_scenario",
+        "outstandingDebtAndArrearsBeforeExitMinor": "560",
+        "periods": [
+          {
+            "startDate": "2026-01-01",
+            "endExclusive": "2027-01-01",
+            "noiMinor": "100",
+            "noiUnit": "currency_per_365_day_year",
+            "debtServiceDueMinor": "60",
+            "investorDistributionMinor": "40",
+            "closingCashMinor": "0",
+            "fundingShortfallMinor": "0",
+            "cashOnCash": {
+              "status": "finite",
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "debt": {
+              "drawsMinor": "600",
+              "cashPaidMinor": "60",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "openingPrincipalMinor": "0",
+                  "drawMinor": "600",
+                  "deniedDrawMinor": "0",
+                  "interestPaidMinor": "60",
+                  "feesPaidMinor": "0",
+                  "mandatoryPrincipalPaidMinor": "0",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "600",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "maturityDate": "2028-01-01",
+                  "kind": "term",
+                  "priority": 0,
+                  "accruedInterestMinor": "60",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "60",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "0",
+                  "principalBeforePaymentMinor": "600",
+                  "segments": [
+                    {
+                      "startDate": "2026-01-01",
+                      "endExclusive": "2027-01-01",
+                      "referenceRatePpm": 100000,
+                      "effectiveRatePpm": 100000,
+                      "yearFractionNumerator": "1",
+                      "yearFractionDenominator": "1"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "1",
+                    "denominator": "10",
+                    "unit": "annual_ratio"
+                  },
+                  "undrawnCapacityMinor": "0",
+                  "principalResidualMinor": "0"
+                },
+                {
+                  "facilityId": "refi",
+                  "openingPrincipalMinor": "0",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "interestPaidMinor": "0",
+                  "feesPaidMinor": "0",
+                  "mandatoryPrincipalPaidMinor": "0",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "0",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "maturityDate": "2030-01-01",
+                  "kind": "term",
+                  "priority": 1,
+                  "accruedInterestMinor": "0",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "0",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "0",
+                  "principalBeforePaymentMinor": "0",
+                  "segments": [
+                    {
+                      "startDate": "2026-01-01",
+                      "endExclusive": "2027-01-01",
+                      "referenceRatePpm": 0,
+                      "effectiveRatePpm": 0,
+                      "yearFractionNumerator": "1",
+                      "yearFractionDenominator": "1"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "undefined",
+                    "reason": "no_borrowed_principal",
+                    "numerator": null,
+                    "denominator": null,
+                    "unit": "annual_ratio"
+                  },
+                  "undrawnCapacityMinor": "600",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "startDate": "2026-01-01",
+              "endExclusive": "2027-01-01",
+              "openingCashMinor": "-600",
+              "operatingCashFlowMinor": "100",
+              "closingCashMinor": "40",
+              "fundingShortfallMinor": "0",
+              "unpaidMandatoryMinor": "0",
+              "cashResidualMinor": "0",
+              "remainingMaturityConcentrationMinor": {
+                "2028-01-01": "600",
+                "2030-01-01": "0"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_0",
+                  "date": "2026-01-01",
+                  "amountMinor": "600",
+                  "currency": "USD"
+                },
+                {
+                  "id": "draw_refi_0",
+                  "date": "2026-01-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_0",
+                  "date": "2027-01-01",
+                  "amountMinor": "-60",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_refi_0",
+                  "date": "2027-01-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                }
+              ]
+            },
+            "grossPotentialRentMinor": "200",
+            "occupiedGrossRentMinor": "200",
+            "concessionsMinor": "0",
+            "effectiveRentMinor": "200",
+            "noiOnPurchasePriceRatio": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "dscr": {
+              "status": "finite",
+              "numerator": "5",
+              "denominator": "3"
+            },
+            "noiDebtServiceBreakEvenOccupancy": {
+              "status": "finite",
+              "numerator": "4",
+              "denominator": "5"
+            },
+            "cashOnCashBasis": "operating_cash_after_due_service_excludes_draws_and_exit",
+            "rentResidualMinor": "0",
+            "noiResidualMinor": "0",
+            "cashResidualMinor": "0"
+          },
+          {
+            "startDate": "2027-01-01",
+            "endExclusive": "2028-01-01",
+            "noiMinor": "100",
+            "noiUnit": "currency_per_365_day_year",
+            "debtServiceDueMinor": "660",
+            "investorDistributionMinor": "0",
+            "closingCashMinor": "0",
+            "fundingShortfallMinor": "560",
+            "cashOnCash": {
+              "status": "finite",
+              "numerator": "-7",
+              "denominator": "5"
+            },
+            "debt": {
+              "drawsMinor": "0",
+              "cashPaidMinor": "100",
+              "facilities": [
+                {
+                  "facilityId": "loan",
+                  "openingPrincipalMinor": "600",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "interestPaidMinor": "60",
+                  "feesPaidMinor": "0",
+                  "mandatoryPrincipalPaidMinor": "40",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "560",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "maturityDate": "2028-01-01",
+                  "kind": "term",
+                  "priority": 0,
+                  "accruedInterestMinor": "60",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "60",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "600",
+                  "principalBeforePaymentMinor": "600",
+                  "segments": [
+                    {
+                      "startDate": "2027-01-01",
+                      "endExclusive": "2028-01-01",
+                      "referenceRatePpm": 100000,
+                      "effectiveRatePpm": 100000,
+                      "yearFractionNumerator": "1",
+                      "yearFractionDenominator": "1"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "finite",
+                    "numerator": "1",
+                    "denominator": "10",
+                    "unit": "annual_ratio"
+                  },
+                  "undrawnCapacityMinor": "0",
+                  "principalResidualMinor": "0"
+                },
+                {
+                  "facilityId": "refi",
+                  "openingPrincipalMinor": "0",
+                  "drawMinor": "0",
+                  "deniedDrawMinor": "0",
+                  "interestPaidMinor": "0",
+                  "feesPaidMinor": "0",
+                  "mandatoryPrincipalPaidMinor": "0",
+                  "sweepPrincipalPaidMinor": "0",
+                  "closingPrincipalMinor": "0",
+                  "unpaidInterestMinor": "0",
+                  "unpaidFeesMinor": "0",
+                  "maturityDate": "2030-01-01",
+                  "kind": "term",
+                  "priority": 1,
+                  "accruedInterestMinor": "0",
+                  "accruedFeesMinor": "0",
+                  "interestDueMinor": "0",
+                  "feesDueMinor": "0",
+                  "mandatoryPrincipalDueMinor": "0",
+                  "principalBeforePaymentMinor": "0",
+                  "segments": [
+                    {
+                      "startDate": "2027-01-01",
+                      "endExclusive": "2028-01-01",
+                      "referenceRatePpm": 0,
+                      "effectiveRatePpm": 0,
+                      "yearFractionNumerator": "1",
+                      "yearFractionDenominator": "1"
+                    }
+                  ],
+                  "annualizedAccrualCost": {
+                    "status": "undefined",
+                    "reason": "no_borrowed_principal",
+                    "numerator": null,
+                    "denominator": null,
+                    "unit": "annual_ratio"
+                  },
+                  "undrawnCapacityMinor": "600",
+                  "principalResidualMinor": "0"
+                }
+              ],
+              "startDate": "2027-01-01",
+              "endExclusive": "2028-01-01",
+              "openingCashMinor": "0",
+              "operatingCashFlowMinor": "100",
+              "closingCashMinor": "0",
+              "fundingShortfallMinor": "560",
+              "unpaidMandatoryMinor": "560",
+              "cashResidualMinor": "0",
+              "remainingMaturityConcentrationMinor": {
+                "2028-01-01": "560",
+                "2030-01-01": "0"
+              },
+              "cashEvents": [
+                {
+                  "id": "draw_loan_0",
+                  "date": "2027-01-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "draw_refi_0",
+                  "date": "2027-01-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_loan_0",
+                  "date": "2028-01-01",
+                  "amountMinor": "-100",
+                  "currency": "USD"
+                },
+                {
+                  "id": "service_refi_0",
+                  "date": "2028-01-01",
+                  "amountMinor": "0",
+                  "currency": "USD"
+                }
+              ]
+            },
+            "grossPotentialRentMinor": "200",
+            "occupiedGrossRentMinor": "200",
+            "concessionsMinor": "0",
+            "effectiveRentMinor": "200",
+            "noiOnPurchasePriceRatio": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "dscr": {
+              "status": "finite",
+              "numerator": "5",
+              "denominator": "33"
+            },
+            "noiDebtServiceBreakEvenOccupancy": {
+              "status": "finite",
+              "numerator": "19",
+              "denominator": "5"
+            },
+            "cashOnCashBasis": "operating_cash_after_due_service_excludes_draws_and_exit",
+            "rentResidualMinor": "0",
+            "noiResidualMinor": "0",
+            "cashResidualMinor": "0"
+          }
+        ],
+        "exit": {
+          "exitCapRatePpm": 100000,
+          "grossSaleMinor": "1000",
+          "sellingCostsMinor": "0",
+          "netSaleMinor": "1000",
+          "equityExitAfterPayoffRequirementMinor": "440",
+          "exitFundingGapMinor": "0",
+          "investorIrr": {
+            "status": "unavailable",
+            "reason": "unfunded_scenario"
+          },
+          "exitResidualMinor": "0"
+        },
+        "investorIrr": {
+          "status": "unavailable",
+          "reason": "unfunded_scenario"
+        },
+        "propertyCashFlows": [
+          {
+            "date": "2026-01-01",
+            "amountMinor": "-1000"
+          },
+          {
+            "date": "2027-01-01",
+            "amountMinor": "100"
+          },
+          {
+            "date": "2028-01-01",
+            "amountMinor": "1100"
+          }
+        ],
+        "investorCashFlows": [
+          {
+            "date": "2026-01-01",
+            "amountMinor": "-400"
+          },
+          {
+            "date": "2027-01-01",
+            "amountMinor": "40"
+          },
+          {
+            "date": "2028-01-01",
+            "amountMinor": "440"
+          }
+        ],
+        "model": "GF-M46",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "entryCapRate": {
+          "numerator": "1",
+          "denominator": "10"
+        },
+        "acquisitionFundingGapMinor": "0",
+        "comparableCoverage": {
+          "status": "unavailable",
+          "count": null,
+          "reason": "no_authorized_dated_submarket_comparables"
+        },
+        "predictiveAccuracy": {
+          "status": "unavailable",
+          "reason": "no_held_out_observed_transactions"
+        },
+        "exitSensitivities": [
+          {
+            "exitCapRatePpm": 100000,
+            "grossSaleMinor": "1000",
+            "sellingCostsMinor": "0",
+            "netSaleMinor": "1000",
+            "equityExitAfterPayoffRequirementMinor": "440",
+            "exitFundingGapMinor": "0",
+            "investorIrr": {
+              "status": "unavailable",
+              "reason": "unfunded_scenario"
+            },
+            "exitResidualMinor": "0"
+          },
+          {
+            "exitCapRatePpm": 125000,
+            "grossSaleMinor": "800",
+            "sellingCostsMinor": "0",
+            "netSaleMinor": "800",
+            "equityExitAfterPayoffRequirementMinor": "240",
+            "exitFundingGapMinor": "0",
+            "investorIrr": {
+              "status": "unavailable",
+              "reason": "unfunded_scenario"
+            },
+            "exitResidualMinor": "0"
+          }
+        ],
+        "propertyIrr": {
+          "status": "unique",
+          "annualRate": 0.10000000000022363,
+          "dayCount": "ACT/365F",
+          "lowerAnnualRate": "0.099999999999723409169026070289284057983142834269965784697160862844318",
+          "upperAnnualRate": "0.100000000000223631255001168778523890617162565902733275801893732824599",
+          "npvResidualMinor": "-3.881203599192673512259397702677296669054003029355318993116E-10",
+          "iterations": 47,
+          "rateAbsoluteTolerance": "1e-12",
+          "npvAbsoluteToleranceMinor": "1e-8",
+          "logOnePlusRateBounds": [
+            "-32",
+            "32"
+          ]
+        }
+      }
+    },
+    "binding": {
+      "payloadSha256": "684f69e0722410f7633ddb0184aa3391c754b00784550d340f9f0cef925c6683",
+      "contextDigest": "e328d0d954b29216de25879d54c2f918ec9d0208885b98370ebfb81d3664da8a"
+    }
+  }
+}

@@ -1,0 +1,1477 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-carve-out-model",
+  "experimentId": "GF-M26",
+  "issue": 139,
+  "producer": {
+    "version": "carve-out-intercompany-1.0.0",
+    "modelVersionId": "carve-out-intercompany-1_0_0",
+    "module": "gefi_quant.carve_out_intercompany",
+    "entry": "gefi_quant.carve_out_intercompany.carve_out_intercompany",
+    "path": "services/quant-engine/gefi_quant/carve_out_intercompany.py",
+    "sha256": "d53d397ab4ae16bdfb3463817c7cdc3a19472fb7d5bd70accb62b22180a4550f",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/carve_out.py",
+        "sha256": "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/spin_off.py",
+        "sha256": "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/waterfall.py",
+        "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+      }
+    ]
+  },
+  "evidence": {
+    "historical": {
+      "version": "carve-out-1.0.0",
+      "profile": "carve-out-2026-12-04",
+      "declaration": {
+        "path": "services/quant-engine/declarations/carve-out-1.0.0.json",
+        "sha256": "5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73"
+      },
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M26.json",
+        "sha256": "cff3cf419703d81b0f916ced21aac3651b7f7f4adc71ce2ce565fe6f28a2147f"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/carve-out-2026-12-04-inputs.json",
+        "sha256": "db3a6c86244359aa2419396c27f06d8c06e540fa97c965ac8213136f2f553553"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+        "sha256": "3468f2af36684370b76d051a209c6c69e041457c233ce985baeb2418900de6ea"
+      },
+      "meaning": "The registered GF-M26 v1 result measured gefi_quant.carve_out (carve-out-1.0.0) only. This producer calls it unchanged and returns its output verbatim under carveOut; the frozen cases are replayed through carve-out-intercompany-1.0.0 with no balances in tests/test_carve_out_intercompany.py. The registered result says nothing about intercompany elimination."
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "workedCases": [
+        "hand-case-2026-02-01 (declarations/carve-out-intercompany-1.0.0-example.json)"
+      ],
+      "tests": [
+        "services/quant-engine/tests/test_carve_out_intercompany.py",
+        "evaluation/tests/test_carve_out_intercompany_declaration.py"
+      ]
+    }
+  },
+  "capability": "deterministic",
+  "units": "As carve-out-1.0.0: one caller-supplied currency with 0-6 minor digits; money as canonical integer minor-unit strings. Intercompany balances are nonnegative amounts in that currency owed by one perimeter (parent or spin) to the other. No FX conversion.",
+  "horizon": "As carve-out-1.0.0, plus one elimination date. eliminationDate must equal the first standalone forecast period's startDate: the combined view (and its elimination) runs to that date exclusive and the separated entities exist from it. Every balance must originate strictly before it. 0-1000 balances.",
+  "rounding": "No rounding: elimination, settlement and retained balances are exact integer sums. eliminationResidualMinor, cashResidualMinor and thirdPartyResidualMinor are computed from independently summed perimeter totals and must be exactly 0 or the call is refused with INTERCOMPANY_RECONCILIATION.",
+  "missingValues": "intercompany is required; balances may be empty (eliminatedMinor 0). A balance whose post-separation treatment is not decided is supplied as treatment unresolved: it is eliminated in the combined view, listed in unresolvedBalanceIds and carried as unresolvedReceivableMinor/unresolvedPayableMinor, and eliminationStatus is computed_with_unresolved_intercompany; nothing is defaulted to settlement or retention. An unmapped carve-out ledger line gives blocked_carve_out with the balances listed and combinedElimination and atSeparation null. A negative opening cash after settlement is retained, with settlementFundingGapMinor.",
+  "permittedUse": [
+    "Show, for research on synthetic or permitted data, which caller-supplied parent/spin intercompany balances are eliminated in the combined carve-out view up to a dated separation, and their supplied cash-settlement or third-party treatment on that date; no legal, accounting, tax, lender or transaction approval."
+  ],
+  "limitations": [
+    "Balances and their treatments are inputs: the producer does not discover intercompany balances from the ledger, choose a settlement or retention policy, or model capitalisation, forgiveness, interest, FX or tax.",
+    "The settlement cash change is reported beside the carve-out-1.0.0 standalone forecast, not fed into it: carveOut is exactly the 1.0.0 output for the supplied opening cash. A caller who wants the forecast to start from post-settlement cash must supply that opening cash to 1.0.0.",
+    "Each balance is one creditor/debtor pair, so the combined elimination is exact by construction; the residuals check the independent perimeter sums, not a third-party ledger.",
+    "No approved separation, accounting or allocation policy, ledger data rights, authorised project execution, catalogue activation or complete-workload proof is provided. The registered GF-M26 v1 result does not cover this producer.",
+    "JSON Schema validates structure; the producer additionally enforces INTERCOMPANY_ELIMINATION_DATE (date not the first forecast start), INTERCOMPANY_DATE_ORDER (balance originated on or after it), INTERCOMPANY_COUNTERPARTY, INTERCOMPANY_TREATMENT, DUPLICATE_INTERCOMPANY_ID, INTERCOMPANY_LIMIT, INTERCOMPANY_RECONCILIATION and every carve-out-1.0.0 check."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "modelCodes": [
+      "DUPLICATE_INTERCOMPANY_ID",
+      "INTERCOMPANY_COUNTERPARTY",
+      "INTERCOMPANY_DATE_ORDER",
+      "INTERCOMPANY_ELIMINATION_DATE",
+      "INTERCOMPANY_LIMIT",
+      "INTERCOMPANY_RECONCILIATION",
+      "INTERCOMPANY_TREATMENT"
+    ],
+    "carveOutCodes": [
+      "CARVE_OUT_LIMIT",
+      "DEPENDENCY_STATUS",
+      "DIRECT_LINE_SHARED_POOL",
+      "DOUBLE_OR_UNKNOWN_POOL",
+      "DUPLICATE_LEDGER_LINE",
+      "DUPLICATE_POOL",
+      "LEDGER_CLASSIFICATION",
+      "LEDGER_PERIMETER_RECONCILIATION",
+      "LEDGER_POOL_RECONCILIATION",
+      "MISSING_POOL_OUTCOME",
+      "POOL_DRIVER",
+      "POOL_LIMIT",
+      "POOL_OUTCOME_CONSERVATION",
+      "REPORTED_HISTORY_RECONCILIATION",
+      "SEPARATION_DATES",
+      "SEPARATION_PERIOD_LIMIT",
+      "SEPARATION_PERIOD_ORDER",
+      "SHARED_LEDGER_POOL",
+      "UNMAPPED_POLICY",
+      "UNMAPPED_POOL"
+    ],
+    "sharedCodes": [
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "AMOUNT_RANGE",
+      "NEGATIVE_DOMAIN",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "INVALID_CURRENCY",
+      "LEDGER_ID"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "intercompanyBalance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "creditor",
+          "debtor",
+          "amountMinor",
+          "originatedOn",
+          "treatment"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "creditor": {
+            "enum": [
+              "parent",
+              "spin"
+            ]
+          },
+          "debtor": {
+            "enum": [
+              "parent",
+              "spin"
+            ]
+          },
+          "amountMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "originatedOn": {
+            "$ref": "#/$defs/date"
+          },
+          "treatment": {
+            "enum": [
+              "settle_in_cash",
+              "retain_as_third_party",
+              "unresolved"
+            ]
+          }
+        }
+      },
+      "intercompany": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "eliminationDate",
+          "balances"
+        ],
+        "properties": {
+          "eliminationDate": {
+            "$ref": "#/$defs/date"
+          },
+          "balances": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "#/$defs/intercompanyBalance"
+            }
+          }
+        }
+      }
+    },
+    "type": "object",
+    "properties": {
+      "separation": {
+        "type": "object",
+        "properties": {
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "historicalPeriodStart": {
+            "$ref": "#/$defs/date"
+          },
+          "historicalPeriodEndExclusive": {
+            "$ref": "#/$defs/date"
+          },
+          "history": {
+            "type": "object",
+            "properties": {
+              "parentRevenueMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "spinRevenueMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "parentDirectCostMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "spinDirectCostMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "reportedRevenueMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "reportedCostMinor": {
+                "$ref": "#/$defs/nonnegative"
+              }
+            },
+            "required": [
+              "parentRevenueMinor",
+              "spinRevenueMinor",
+              "parentDirectCostMinor",
+              "spinDirectCostMinor",
+              "reportedRevenueMinor",
+              "reportedCostMinor"
+            ],
+            "additionalProperties": false
+          },
+          "pools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/id"
+                },
+                "costMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "basis": {
+                  "enum": [
+                    "revenue",
+                    "headcount",
+                    "usage"
+                  ]
+                },
+                "parentDriver": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinDriver": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              },
+              "required": [
+                "id",
+                "costMinor",
+                "basis",
+                "parentDriver",
+                "spinDriver"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 100
+          },
+          "parentOpeningCashMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "spinOpeningCashMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "transitionStartDate": {
+            "$ref": "#/$defs/date"
+          },
+          "transitionEndExclusive": {
+            "$ref": "#/$defs/date"
+          },
+          "periods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startDate": {
+                  "$ref": "#/$defs/date"
+                },
+                "endExclusive": {
+                  "$ref": "#/$defs/date"
+                },
+                "parentRevenueMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinRevenueMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "parentDirectCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinDirectCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "poolOutcomes": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "poolId": {
+                        "$ref": "#/$defs/id"
+                      },
+                      "unseparatedCostMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "parentCostMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "spinCostMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "eliminatedMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "parentStrandedSubsetMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      }
+                    },
+                    "required": [
+                      "poolId",
+                      "unseparatedCostMinor",
+                      "parentCostMinor",
+                      "spinCostMinor",
+                      "eliminatedMinor",
+                      "parentStrandedSubsetMinor"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 100
+                },
+                "spinNewCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "parentOneTimeCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "spinOneTimeCostMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                },
+                "fullPeriodTransitionFeeMinor": {
+                  "$ref": "#/$defs/nonnegative"
+                }
+              },
+              "required": [
+                "startDate",
+                "endExclusive",
+                "parentRevenueMinor",
+                "spinRevenueMinor",
+                "parentDirectCostMinor",
+                "spinDirectCostMinor",
+                "poolOutcomes",
+                "spinNewCostMinor",
+                "parentOneTimeCostMinor",
+                "spinOneTimeCostMinor",
+                "fullPeriodTransitionFeeMinor"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 120
+          }
+        },
+        "required": [
+          "currency",
+          "minorDigits",
+          "historicalPeriodStart",
+          "historicalPeriodEndExclusive",
+          "history",
+          "pools",
+          "parentOpeningCashMinor",
+          "spinOpeningCashMinor",
+          "transitionStartDate",
+          "transitionEndExclusive",
+          "periods"
+        ],
+        "additionalProperties": false
+      },
+      "ledgerLines": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "enum": [
+                "revenue",
+                "cost"
+              ]
+            },
+            "perimeter": {
+              "enum": [
+                "parent",
+                "spin",
+                "shared",
+                "unmapped"
+              ]
+            },
+            "poolId": {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "amountMinor": {
+              "$ref": "#/$defs/nonnegative"
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "perimeter",
+            "poolId",
+            "amountMinor"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "perimeter": {
+                    "const": "shared"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "poolId": {
+                    "$ref": "#/$defs/id"
+                  },
+                  "kind": {
+                    "const": "cost"
+                  }
+                }
+              },
+              "else": {
+                "properties": {
+                  "poolId": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "minItems": 1,
+        "maxItems": 10000
+      },
+      "dependencies": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "enum": [
+                "system",
+                "staff",
+                "contract"
+              ]
+            },
+            "status": {
+              "enum": [
+                "resolved",
+                "unresolved"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "kind",
+            "status"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 1000
+      },
+      "unmappedPolicy": {
+        "const": "block_reconstruction"
+      },
+      "intercompany": {
+        "$ref": "#/$defs/intercompany"
+      }
+    },
+    "required": [
+      "separation",
+      "ledgerLines",
+      "dependencies",
+      "unmappedPolicy",
+      "intercompany"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$defs": {
+      "date": {
+        "type": "string",
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+      },
+      "id": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+      },
+      "money": {
+        "type": "string",
+        "pattern": "^(?:0|-?[1-9][0-9]{0,18})$"
+      },
+      "nonnegative": {
+        "type": "string",
+        "pattern": "^(?:0|[1-9][0-9]{0,18})$"
+      },
+      "carveOut100": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M26"
+          },
+          "modelVersion": {
+            "const": "carve-out-1.0.0"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "unmappedLedgerIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 0,
+            "maxItems": 10000
+          },
+          "unresolvedDependencyIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/id"
+            },
+            "minItems": 0,
+            "maxItems": 1000
+          },
+          "unresolvedDiligenceCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 11000
+          },
+          "computationStatus": {
+            "enum": [
+              "computed",
+              "computed_with_diligence_gaps",
+              "blocked_funding",
+              "blocked_unmapped_ledger"
+            ]
+          },
+          "columns": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "reportedHistory": {
+                    "type": "object",
+                    "properties": {
+                      "revenueMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "directCostMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "directContributionMinor": {
+                        "$ref": "#/$defs/money"
+                      }
+                    },
+                    "required": [
+                      "revenueMinor",
+                      "directCostMinor",
+                      "directContributionMinor"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "allocatedHistory": {
+                    "type": "object",
+                    "properties": {
+                      "allocatedSharedCostMinor": {
+                        "$ref": "#/$defs/nonnegative"
+                      },
+                      "allocatedContributionMinor": {
+                        "$ref": "#/$defs/money"
+                      }
+                    },
+                    "required": [
+                      "allocatedSharedCostMinor",
+                      "allocatedContributionMinor"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "standaloneForecast": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "endExclusive": {
+                          "$ref": "#/$defs/date"
+                        },
+                        "operatingCashMinor": {
+                          "$ref": "#/$defs/money"
+                        },
+                        "closingCashMinor": {
+                          "$ref": "#/$defs/money"
+                        },
+                        "transitionFeeMinor": {
+                          "$ref": "#/$defs/nonnegative"
+                        }
+                      },
+                      "required": [
+                        "endExclusive",
+                        "operatingCashMinor",
+                        "closingCashMinor",
+                        "transitionFeeMinor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 120
+                  }
+                },
+                "required": [
+                  "reportedHistory",
+                  "allocatedHistory",
+                  "standaloneForecast"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "separation": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "model": {
+                    "const": "GF-M25"
+                  },
+                  "modelVersion": {
+                    "const": "spin-off-1.0.0"
+                  },
+                  "experimentStatus": {
+                    "const": "not_run"
+                  },
+                  "assurance": {
+                    "const": "unsupported_complete_workload"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  },
+                  "minorDigits": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 6
+                  },
+                  "historicalAllocations": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "$ref": "#/$defs/id"
+                        },
+                        "basis": {
+                          "enum": [
+                            "revenue",
+                            "headcount",
+                            "usage"
+                          ]
+                        },
+                        "parentAllocatedMinor": {
+                          "$ref": "#/$defs/nonnegative"
+                        },
+                        "spinAllocatedMinor": {
+                          "$ref": "#/$defs/nonnegative"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "basis",
+                        "parentAllocatedMinor",
+                        "spinAllocatedMinor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 0,
+                    "maxItems": 100
+                  },
+                  "historicalResidualMinor": {
+                    "const": "0"
+                  },
+                  "periods": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "endExclusive": {
+                          "$ref": "#/$defs/date"
+                        },
+                        "parentOperatingCashMinor": {
+                          "$ref": "#/$defs/money"
+                        },
+                        "spinOperatingCashMinor": {
+                          "$ref": "#/$defs/money"
+                        },
+                        "unseparatedOperatingCashMinor": {
+                          "$ref": "#/$defs/money"
+                        },
+                        "documentedSeparationAdjustmentMinor": {
+                          "$ref": "#/$defs/money"
+                        },
+                        "combinedResidualMinor": {
+                          "const": "0"
+                        },
+                        "parentStrandedCostMinor": {
+                          "$ref": "#/$defs/nonnegative"
+                        },
+                        "transitionFeeMinor": {
+                          "$ref": "#/$defs/nonnegative"
+                        },
+                        "parentClosingCashMinor": {
+                          "$ref": "#/$defs/money"
+                        },
+                        "spinClosingCashMinor": {
+                          "$ref": "#/$defs/money"
+                        },
+                        "parentFundingGapMinor": {
+                          "$ref": "#/$defs/nonnegative"
+                        },
+                        "spinFundingGapMinor": {
+                          "$ref": "#/$defs/nonnegative"
+                        }
+                      },
+                      "required": [
+                        "endExclusive",
+                        "parentOperatingCashMinor",
+                        "spinOperatingCashMinor",
+                        "unseparatedOperatingCashMinor",
+                        "documentedSeparationAdjustmentMinor",
+                        "combinedResidualMinor",
+                        "parentStrandedCostMinor",
+                        "transitionFeeMinor",
+                        "parentClosingCashMinor",
+                        "spinClosingCashMinor",
+                        "parentFundingGapMinor",
+                        "spinFundingGapMinor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 120
+                  },
+                  "forecastStatus": {
+                    "const": "explicit_standalone_assumptions_not_historical_allocations"
+                  },
+                  "computationStatus": {
+                    "enum": [
+                      "computed",
+                      "blocked_funding"
+                    ]
+                  }
+                },
+                "required": [
+                  "model",
+                  "modelVersion",
+                  "experimentStatus",
+                  "assurance",
+                  "currency",
+                  "minorDigits",
+                  "historicalAllocations",
+                  "historicalResidualMinor",
+                  "periods",
+                  "forecastStatus",
+                  "computationStatus"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ledgerResidualMinor": {
+            "const": "0"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "currency",
+          "minorDigits",
+          "unmappedLedgerIds",
+          "unresolvedDependencyIds",
+          "unresolvedDiligenceCount",
+          "computationStatus",
+          "columns",
+          "separation"
+        ],
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "computationStatus": {
+                  "const": "blocked_unmapped_ledger"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "columns": {
+                  "type": "null"
+                },
+                "separation": {
+                  "type": "null"
+                },
+                "unmappedLedgerIds": {
+                  "minItems": 1
+                }
+              },
+              "not": {
+                "required": [
+                  "ledgerResidualMinor"
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "ledgerResidualMinor"
+              ],
+              "properties": {
+                "columns": {
+                  "type": "object",
+                  "properties": {
+                    "reportedHistory": {
+                      "type": "object",
+                      "properties": {
+                        "revenueMinor": {
+                          "$ref": "#/$defs/nonnegative"
+                        },
+                        "directCostMinor": {
+                          "$ref": "#/$defs/nonnegative"
+                        },
+                        "directContributionMinor": {
+                          "$ref": "#/$defs/money"
+                        }
+                      },
+                      "required": [
+                        "revenueMinor",
+                        "directCostMinor",
+                        "directContributionMinor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "allocatedHistory": {
+                      "type": "object",
+                      "properties": {
+                        "allocatedSharedCostMinor": {
+                          "$ref": "#/$defs/nonnegative"
+                        },
+                        "allocatedContributionMinor": {
+                          "$ref": "#/$defs/money"
+                        }
+                      },
+                      "required": [
+                        "allocatedSharedCostMinor",
+                        "allocatedContributionMinor"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "standaloneForecast": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "endExclusive": {
+                            "$ref": "#/$defs/date"
+                          },
+                          "operatingCashMinor": {
+                            "$ref": "#/$defs/money"
+                          },
+                          "closingCashMinor": {
+                            "$ref": "#/$defs/money"
+                          },
+                          "transitionFeeMinor": {
+                            "$ref": "#/$defs/nonnegative"
+                          }
+                        },
+                        "required": [
+                          "endExclusive",
+                          "operatingCashMinor",
+                          "closingCashMinor",
+                          "transitionFeeMinor"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1,
+                      "maxItems": 120
+                    }
+                  },
+                  "required": [
+                    "reportedHistory",
+                    "allocatedHistory",
+                    "standaloneForecast"
+                  ],
+                  "additionalProperties": false
+                },
+                "separation": {
+                  "type": "object",
+                  "properties": {
+                    "model": {
+                      "const": "GF-M25"
+                    },
+                    "modelVersion": {
+                      "const": "spin-off-1.0.0"
+                    },
+                    "experimentStatus": {
+                      "const": "not_run"
+                    },
+                    "assurance": {
+                      "const": "unsupported_complete_workload"
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    },
+                    "minorDigits": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 6
+                    },
+                    "historicalAllocations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "$ref": "#/$defs/id"
+                          },
+                          "basis": {
+                            "enum": [
+                              "revenue",
+                              "headcount",
+                              "usage"
+                            ]
+                          },
+                          "parentAllocatedMinor": {
+                            "$ref": "#/$defs/nonnegative"
+                          },
+                          "spinAllocatedMinor": {
+                            "$ref": "#/$defs/nonnegative"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "basis",
+                          "parentAllocatedMinor",
+                          "spinAllocatedMinor"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 0,
+                      "maxItems": 100
+                    },
+                    "historicalResidualMinor": {
+                      "const": "0"
+                    },
+                    "periods": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "endExclusive": {
+                            "$ref": "#/$defs/date"
+                          },
+                          "parentOperatingCashMinor": {
+                            "$ref": "#/$defs/money"
+                          },
+                          "spinOperatingCashMinor": {
+                            "$ref": "#/$defs/money"
+                          },
+                          "unseparatedOperatingCashMinor": {
+                            "$ref": "#/$defs/money"
+                          },
+                          "documentedSeparationAdjustmentMinor": {
+                            "$ref": "#/$defs/money"
+                          },
+                          "combinedResidualMinor": {
+                            "const": "0"
+                          },
+                          "parentStrandedCostMinor": {
+                            "$ref": "#/$defs/nonnegative"
+                          },
+                          "transitionFeeMinor": {
+                            "$ref": "#/$defs/nonnegative"
+                          },
+                          "parentClosingCashMinor": {
+                            "$ref": "#/$defs/money"
+                          },
+                          "spinClosingCashMinor": {
+                            "$ref": "#/$defs/money"
+                          },
+                          "parentFundingGapMinor": {
+                            "$ref": "#/$defs/nonnegative"
+                          },
+                          "spinFundingGapMinor": {
+                            "$ref": "#/$defs/nonnegative"
+                          }
+                        },
+                        "required": [
+                          "endExclusive",
+                          "parentOperatingCashMinor",
+                          "spinOperatingCashMinor",
+                          "unseparatedOperatingCashMinor",
+                          "documentedSeparationAdjustmentMinor",
+                          "combinedResidualMinor",
+                          "parentStrandedCostMinor",
+                          "transitionFeeMinor",
+                          "parentClosingCashMinor",
+                          "spinClosingCashMinor",
+                          "parentFundingGapMinor",
+                          "spinFundingGapMinor"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 1,
+                      "maxItems": 120
+                    },
+                    "forecastStatus": {
+                      "const": "explicit_standalone_assumptions_not_historical_allocations"
+                    },
+                    "computationStatus": {
+                      "enum": [
+                        "computed",
+                        "blocked_funding"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "model",
+                    "modelVersion",
+                    "experimentStatus",
+                    "assurance",
+                    "currency",
+                    "minorDigits",
+                    "historicalAllocations",
+                    "historicalResidualMinor",
+                    "periods",
+                    "forecastStatus",
+                    "computationStatus"
+                  ],
+                  "additionalProperties": false
+                },
+                "unmappedLedgerIds": {
+                  "maxItems": 0
+                }
+              }
+            }
+          }
+        ]
+      },
+      "intercompanyBalance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "creditor",
+          "debtor",
+          "amountMinor",
+          "originatedOn",
+          "treatment"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "creditor": {
+            "enum": [
+              "parent",
+              "spin"
+            ]
+          },
+          "debtor": {
+            "enum": [
+              "parent",
+              "spin"
+            ]
+          },
+          "amountMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "originatedOn": {
+            "$ref": "#/$defs/date"
+          },
+          "treatment": {
+            "enum": [
+              "settle_in_cash",
+              "retain_as_third_party",
+              "unresolved"
+            ]
+          }
+        }
+      },
+      "perimeterCombined": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receivableFromCounterpartyMinor",
+          "payableToCounterpartyMinor"
+        ],
+        "properties": {
+          "receivableFromCounterpartyMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "payableToCounterpartyMinor": {
+            "$ref": "#/$defs/nonnegative"
+          }
+        }
+      },
+      "perimeterAtSeparation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "suppliedOpeningCashMinor",
+          "cashChangeMinor",
+          "openingCashAfterSettlementMinor",
+          "settlementFundingGapMinor",
+          "thirdPartyReceivableMinor",
+          "thirdPartyPayableMinor",
+          "unresolvedReceivableMinor",
+          "unresolvedPayableMinor"
+        ],
+        "properties": {
+          "suppliedOpeningCashMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "cashChangeMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "openingCashAfterSettlementMinor": {
+            "$ref": "#/$defs/money"
+          },
+          "settlementFundingGapMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "thirdPartyReceivableMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "thirdPartyPayableMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "unresolvedReceivableMinor": {
+            "$ref": "#/$defs/nonnegative"
+          },
+          "unresolvedPayableMinor": {
+            "$ref": "#/$defs/nonnegative"
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "carveOut",
+      "eliminationDate",
+      "eliminationStatus",
+      "balances",
+      "unresolvedBalanceIds",
+      "combinedElimination",
+      "atSeparation"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M26"
+      },
+      "modelVersion": {
+        "const": "carve-out-intercompany-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "carveOut": {
+        "$ref": "#/$defs/carveOut100"
+      },
+      "eliminationDate": {
+        "$ref": "#/$defs/date"
+      },
+      "eliminationStatus": {
+        "enum": [
+          "blocked_carve_out",
+          "computed",
+          "computed_with_unresolved_intercompany"
+        ]
+      },
+      "balances": {
+        "type": "array",
+        "maxItems": 1000,
+        "items": {
+          "$ref": "#/$defs/intercompanyBalance"
+        }
+      },
+      "unresolvedBalanceIds": {
+        "type": "array",
+        "maxItems": 1000,
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        }
+      },
+      "combinedElimination": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "throughDateExclusive",
+              "parent",
+              "spin",
+              "eliminatedMinor",
+              "eliminationResidualMinor"
+            ],
+            "properties": {
+              "throughDateExclusive": {
+                "$ref": "#/$defs/date"
+              },
+              "parent": {
+                "$ref": "#/$defs/perimeterCombined"
+              },
+              "spin": {
+                "$ref": "#/$defs/perimeterCombined"
+              },
+              "eliminatedMinor": {
+                "$ref": "#/$defs/nonnegative"
+              },
+              "eliminationResidualMinor": {
+                "const": "0"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "atSeparation": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "parent",
+              "spin",
+              "cashResidualMinor",
+              "thirdPartyResidualMinor"
+            ],
+            "properties": {
+              "parent": {
+                "$ref": "#/$defs/perimeterAtSeparation"
+              },
+              "spin": {
+                "$ref": "#/$defs/perimeterAtSeparation"
+              },
+              "cashResidualMinor": {
+                "const": "0"
+              },
+              "thirdPartyResidualMinor": {
+                "const": "0"
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "eliminationStatus": {
+              "const": "blocked_carve_out"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "combinedElimination": {
+              "type": "null"
+            },
+            "atSeparation": {
+              "type": "null"
+            },
+            "unresolvedBalanceIds": {
+              "maxItems": 0
+            },
+            "carveOut": {
+              "properties": {
+                "computationStatus": {
+                  "const": "blocked_unmapped_ledger"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "eliminationStatus": {
+              "const": "computed"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "combinedElimination": {
+              "type": "object"
+            },
+            "atSeparation": {
+              "type": "object"
+            },
+            "unresolvedBalanceIds": {
+              "maxItems": 0
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "eliminationStatus": {
+              "const": "computed_with_unresolved_intercompany"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "combinedElimination": {
+              "type": "object"
+            },
+            "atSeparation": {
+              "type": "object"
+            },
+            "unresolvedBalanceIds": {
+              "minItems": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "carveOut": {
+              "properties": {
+                "computationStatus": {
+                  "const": "blocked_unmapped_ledger"
+                }
+              }
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "eliminationStatus": {
+              "const": "blocked_carve_out"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

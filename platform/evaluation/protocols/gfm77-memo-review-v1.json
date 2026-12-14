@@ -1,0 +1,60 @@
+{
+  "id": "gfm77-memo-review-v1",
+  "modelId": "GF-M77",
+  "scope": "public_synthetic_deterministic_review",
+  "population": ["mixed-period", "missing-source-page", "contradictory-documents", "breach-and-correction"],
+  "freeze": {
+    "dataSplit": "four fixed synthetic conformance cases; no training, tuning, corpus, or holdout",
+    "informationCutoff": "2026-12-01T00:00:00Z",
+    "baseline": "independently enumerated exact source values, document references, critical risks, and expected state transitions",
+    "thresholds": {"numericalMismatches": 0, "unresolvedCitations": 0, "omittedCriticalRisks": 0, "lineageMismatches": 0}
+  },
+  "references": {
+    "thresholdEvidence": {
+      "pullRequest": 582,
+      "head": "29eead8ca96d27d85d2b87a5b860f6d5800244ab",
+      "executedSourceRevision": "53d7b50fa24a5f1759f10916494e9be9216e9633",
+      "path": "platform/evaluation/results/document-workflows/189-thresholds/document-189.json",
+      "sha256": "7132ca218fed63c284fd8ee1fb3b98af9b70cc298abdcce3fd49e07e0bf40fbd"
+    },
+    "projectBinding": {"pullRequest": 702, "mainMerge": "376ff3e83918a8dc97d446679a34c95c821f4a4a"}
+  },
+  "inputs": {
+    "period": {"start": "2026-01-01", "end": "2026-03-31"},
+    "priorPeriod": {"start": "2025-10-01", "end": "2025-12-31"},
+    "original": {"sourceRevision": "financial-v1", "debt": "400", "ebitda": "100", "leverage": "4", "limit": "3.5", "headroom": "-0.5"},
+    "corrected": {"sourceRevision": "financial-v2", "debt": "300", "ebitda": "100", "leverage": "3", "limit": "3.5", "headroom": "0.5"},
+    "otherDebt": "480",
+    "missingPage": "valuation-page-7",
+    "presentPageText": "Synthetic deal file, page 1. The valuation annex is a separate source.",
+    "requiredSections": ["summary", "financial_figures", "valuation", "risks", "covenants", "assumptions", "unresolved_diligence"]
+  },
+  "expected": {
+    "mixed-period": {"error": "source_period_mismatch", "plannerCalls": 0, "retainedRecords": 0},
+    "missing-source-page": {
+      "omittedRole": "valuation",
+      "missingReason": "missing_source_page",
+      "quoteFailure": "invalid_grounded_proposal",
+      "approvalFailure": "unresolved_evidence_gaps",
+      "draftWatermark": "DRAFT"
+    },
+    "contradictory-documents": {
+      "metric": "debt",
+      "reason": "contradictory_source_values",
+      "left": {"sourceId": "financials", "factId": "debt"},
+      "right": {"sourceId": "lender-schedule", "factId": "debt"}
+    },
+    "breach-and-correction": {
+      "foreignProjectFailure": "owned_model_required",
+      "originalCriticalRisks": ["covenant-max-leverage", "covenant-max-leverage-headroom"],
+      "mandatoryTerm": "covenant-max-leverage-limit",
+      "originalStatus": "approved",
+      "revisionInitialStatus": "draft",
+      "revisionExportFailure": "approved_revision_required",
+      "staleFailure": "stale_source_citation",
+      "selfApprovalFailure": "independent_reviewer_required",
+      "correctedStatus": "approved"
+    }
+  },
+  "unmeasured": ["provider-language-quality", "human-reviewer-correction-rate", "credit-judgment", "production-activation"]
+}

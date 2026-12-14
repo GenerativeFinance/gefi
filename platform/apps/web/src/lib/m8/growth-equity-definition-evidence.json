@@ -1,0 +1,73 @@
+{
+  "source": {
+    "revision": "f5d37c71b86051d3e88bd628cb90dc1afba2a066",
+    "implementationRevision": "7cb87dcf1973ba1efb004b94fd639111218b8111",
+    "path": "platform/evaluation/results/growth-equity-result-validation/observed-7cb87dcf.json",
+    "sha256": "b8e4376b9b493ebf65e3ae6fdbe4a738d772df87b6b3be2c36d39816afa7e31c",
+    "scope": "public_authored_synthetic_numerical_conformance",
+    "admissionStatus": "not_admitted",
+    "experimentStatus": "not_run"
+  },
+  "fundingExamples": [
+    {
+      "id": "primary-only",
+      "sourcePointer": "/cases/0",
+      "sourceLine": 368,
+      "currency": "USD",
+      "minorDigits": 2,
+      "modelVersion": "growth-equity-1.0.0",
+      "entryDate": "2026-01-01",
+      "exitDate": "2027-01-01",
+      "priceMinorPerUnit": "10",
+      "primaryUnits": "20",
+      "secondaryUnits": "0",
+      "issuerOpeningCashMinor": "50",
+      "issuerFeesMinor": "0",
+      "investorFeesMinor": "0",
+      "issuerGrossPrimaryMinor": "200",
+      "secondarySellerProceedsMinor": "0",
+      "issuerClosingCashMinor": "250",
+      "postRoundUnits": "120"
+    },
+    {
+      "id": "secondary-only",
+      "sourcePointer": "/cases/1",
+      "sourceLine": 526,
+      "currency": "USD",
+      "minorDigits": 2,
+      "modelVersion": "growth-equity-1.0.0",
+      "entryDate": "2026-01-01",
+      "exitDate": "2027-01-01",
+      "priceMinorPerUnit": "10",
+      "primaryUnits": "0",
+      "secondaryUnits": "20",
+      "issuerOpeningCashMinor": "50",
+      "issuerFeesMinor": "0",
+      "investorFeesMinor": "0",
+      "issuerGrossPrimaryMinor": "0",
+      "secondarySellerProceedsMinor": "200",
+      "issuerClosingCashMinor": "50",
+      "postRoundUnits": "100"
+    }
+  ],
+  "preferenceExample": {
+    "id": "primary-below-breakpoint",
+    "sourcePointer": "/cases/3",
+    "sourceLine": 845,
+    "currency": "USD",
+    "minorDigits": 2,
+    "modelVersion": "growth-equity-1.0.0",
+    "terms": {
+      "conversionRight": "elect_common",
+      "kind": "non_participating",
+      "participationCapMultiplePpm": null,
+      "preferenceMultiplePpm": 1000000
+    },
+    "exitDate": "2027-01-01",
+    "exitEquityProceedsMinor": "600",
+    "primaryPreferenceClaimMinor": "200",
+    "primaryElection": "preference",
+    "primaryPayoutMinor": "200",
+    "remainingCommonPayoutMinor": "400"
+  }
+}

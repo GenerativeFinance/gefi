@@ -6,7 +6,7 @@ const pagesWorker = {
     const upstream = await app.fetch(request, env, ctx);
     const response = new Response(upstream.body, upstream);
     for (const [name, value] of Object.entries(websiteHeaders)) {
-      response.headers.set(name, value);
+      if (!response.headers.has(name)) response.headers.set(name, value);
     }
     return response;
   },

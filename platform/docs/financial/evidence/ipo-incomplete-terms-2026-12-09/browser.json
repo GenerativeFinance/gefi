@@ -1,0 +1,198 @@
+{
+  "testedSha": "04f3c13b78ef29336766ba8076d2fe8882c194e0",
+  "origin": "http://localhost:4417",
+  "runtime": "production Next 15.5.29; GEFI_MODE=demo",
+  "tool": "supported in-app browser via cua_repl",
+  "widths": [
+    1440,
+    1024,
+    390
+  ],
+  "observations": [
+    {
+      "name": "mixed proceeds unchanged",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "unresolved no table",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "input focus",
+      "actual": "ipo-conversion-input",
+      "expected": "ipo-conversion-input",
+      "passed": true
+    },
+    {
+      "name": "1440 exact input pointer",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "1440 context no overflow",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "1440 return URL",
+      "actual": "http://localhost:4417/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "expected": "http://localhost:4417/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "passed": true
+    },
+    {
+      "name": "1440 return focus",
+      "actual": "ipo-scenario-result",
+      "expected": "ipo-scenario-result",
+      "passed": true
+    },
+    {
+      "name": "1024 exact supplied amounts",
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "passed": true
+    },
+    {
+      "name": "1024 no output table",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "1024 input focus",
+      "actual": "ipo-conversion-input",
+      "expected": "ipo-conversion-input",
+      "passed": true
+    },
+    {
+      "name": "1024 no overflow",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "1024 return identity",
+      "actual": "http://localhost:4417/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "expected": "http://localhost:4417/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "passed": true
+    },
+    {
+      "name": "1024 recovery focus",
+      "actual": "ipo-scenario-result",
+      "expected": "ipo-scenario-result",
+      "passed": true
+    },
+    {
+      "name": "1024 reload no output",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "1024 history restored context",
+      "actual": "/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "expected": "/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "passed": true
+    },
+    {
+      "name": "390 exact supplied amounts",
+      "actual": [
+        true,
+        true,
+        true
+      ],
+      "expected": [
+        true,
+        true,
+        true
+      ],
+      "passed": true
+    },
+    {
+      "name": "390 no output table",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "390 input focus",
+      "actual": "ipo-conversion-input",
+      "expected": "ipo-conversion-input",
+      "passed": true
+    },
+    {
+      "name": "390 no overflow",
+      "actual": true,
+      "expected": true,
+      "passed": true
+    },
+    {
+      "name": "390 return identity",
+      "actual": "http://localhost:4417/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "expected": "http://localhost:4417/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "passed": true
+    },
+    {
+      "name": "390 recovery focus",
+      "actual": "ipo-scenario-result",
+      "expected": "ipo-scenario-result",
+      "passed": true
+    },
+    {
+      "name": "390 reload no output",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "390 history restored context",
+      "actual": "/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "expected": "/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "passed": true
+    },
+    {
+      "name": "invalid context no substituted output",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "invalid-context recovery focus",
+      "actual": "ipo-scenario-result",
+      "expected": "ipo-scenario-result",
+      "passed": true
+    },
+    {
+      "name": "computed amounts remain unchanged",
+      "actual": 1,
+      "expected": 1,
+      "passed": true
+    },
+    {
+      "name": "computed case has no conversion action",
+      "actual": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "reopen same scenario",
+      "actual": "http://localhost:4417/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "expected": "http://localhost:4417/evaluation/owner-reference?ipoScenario=fractional-conversion#ipo-scenario-result",
+      "passed": true
+    }
+  ],
+  "consoleErrors": []
+}

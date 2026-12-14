@@ -1,0 +1,1169 @@
+{
+  "protocol": "gfm05-source-vintage-v1",
+  "protocolSha256": "1c6ccac3b5ff8589226b3debcec45ecd11fcb269cb5049542ef1387e0e14a34b",
+  "population": {
+    "fixture": "fixtures/gfm05-source-vintage-v1.json",
+    "fixtureSha256": "8eb7c7253c5c0c2f4bd40bd8fa27dfc1e21c483c2f5e5a23dd4333e430fffdeb",
+    "roles": {
+      "calibration": "synthetic-north / 2024-W08",
+      "candidate_holdout": "synthetic-south / 2024-W11"
+    },
+    "informationCutoff": "Explicit UTC asOf per replay probe. These conformance probes cover future intake. There is no fitted model or empirical holdout.",
+    "independence": "Distinct synthetic discharge ports and ISO weeks. Shared origin and dependence across the time probes are intentional."
+  },
+  "status": "passed",
+  "matched": 7,
+  "scored": 7,
+  "auxiliary": {
+    "retrospectiveDifferenceBarrels": "300",
+    "unreconciledFirstCustomsBarrels": "1940",
+    "sourceErrorBoundsAtRevision": [
+      "1176",
+      "1304"
+    ],
+    "deniedSource": "south-denied",
+    "unknownReceipt": "south-unclocked",
+    "missingCoverageSegment": "s4"
+  },
+  "auxiliaryExpected": {
+    "retrospectiveDifferenceBarrels": "300",
+    "unreconciledFirstCustomsBarrels": "1940",
+    "sourceErrorBoundsAtRevision": [
+      "1176",
+      "1304"
+    ],
+    "deniedSource": "south-denied",
+    "unknownReceipt": "south-unclocked",
+    "missingCoverageSegment": "s4"
+  },
+  "cases": [
+    {
+      "id": "north-calibration",
+      "asOf": "2024-02-25T00:00:00Z",
+      "partition": {
+        "corridorId": "north",
+        "week": "2024-W08",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-north"
+      },
+      "withheld": {},
+      "admitted": [
+        {
+          "recordId": "north-ais",
+          "vintageId": "north-ais-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-02-24T07:00:00Z",
+          "receivedAt": "2024-02-24T07:00:00Z"
+        }
+      ],
+      "observed": {
+        "status": "qualified_fixture",
+        "observedBarrels": "700",
+        "estimateBarrels": "700",
+        "selectedVoyages": [
+          [
+            "north-ais",
+            {
+              "numerator": "700",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 0,
+        "supersededRevisions": 0,
+        "coverage": "1",
+        "coverageFlag": "sufficient",
+        "visibleSegments": [
+          "north-hour"
+        ]
+      },
+      "coverageEvidence": {
+        "status": "roster_available",
+        "sourceId": "synthetic-ais-roster",
+        "policyVersion": "fixture-policy-1",
+        "rosterVersion": "north-roster-v1",
+        "publishedAt": "2024-02-24T09:00:00Z",
+        "expectedSegments": 1,
+        "visibleSegments": [
+          "north-hour"
+        ],
+        "missingSegments": []
+      },
+      "producer": {
+        "version": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "4f8a462ccfd17206d96b9a8f03ea2bde10c6f5fa0c3460c84ca3582f91079db8",
+        "cell": {
+          "corridorId": "north",
+          "week": "2024-W08",
+          "cargoClass": "oil",
+          "unit": "barrels",
+          "coverage": "1.000000000000",
+          "coverageFlag": "sufficient",
+          "observedQuantity": "700.000000000000",
+          "voyages": 1,
+          "estimate": "700.000000000000",
+          "interval": {
+            "lower": "630.000000000000",
+            "upper": "770.000000000000",
+            "method": "linear sum of source-declared relative errors"
+          }
+        },
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 0,
+          "unmappedLane": 0,
+          "mergedDuplicates": 0,
+          "provisionalArrival": 0
+        },
+        "voyages": [
+          {
+            "voyageId": "north-ais",
+            "corridor": "north",
+            "cargoClass": "oil",
+            "week": "2024-W08",
+            "quantity": {
+              "numerator": "700",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "ais",
+            "conversion": "identity",
+            "mergedRecordIds": [
+              "north-ais"
+            ]
+          }
+        ],
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "experimentStatus": "not_run"
+      },
+      "expected": {
+        "status": "qualified_fixture",
+        "observedBarrels": "700",
+        "estimateBarrels": "700",
+        "selectedVoyages": [
+          [
+            "north-ais",
+            {
+              "numerator": "700",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 0,
+        "supersededRevisions": 0,
+        "coverage": "1",
+        "coverageFlag": "sufficient",
+        "visibleSegments": [
+          "north-hour"
+        ]
+      },
+      "matches": true
+    },
+    {
+      "id": "just-before-first-customs",
+      "asOf": "2024-03-18T07:59:59Z",
+      "partition": {
+        "corridorId": "south",
+        "week": "2024-W11",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south"
+      },
+      "withheld": {
+        "south-customs": "after_cutoff",
+        "south-customs-revision": "after_cutoff",
+        "south-denied": "source_use_denied",
+        "south-unclocked": "availability_unknown"
+      },
+      "admitted": [
+        {
+          "recordId": "south-separate",
+          "vintageId": "south-separate-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-12T03:00:00Z",
+          "receivedAt": "2024-03-12T03:00:00Z"
+        },
+        {
+          "recordId": "south-ais",
+          "vintageId": "south-ais-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-17T12:00:00Z",
+          "receivedAt": "2024-03-17T12:00:00Z"
+        }
+      ],
+      "observed": {
+        "status": "qualified_fixture",
+        "observedBarrels": "940",
+        "estimateBarrels": null,
+        "selectedVoyages": [
+          [
+            "south-ais",
+            {
+              "numerator": "900",
+              "denominator": "1"
+            },
+            "identity"
+          ],
+          [
+            "south-separate",
+            {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 0,
+        "supersededRevisions": 0,
+        "coverage": "0.5",
+        "coverageFlag": "insufficient_coverage",
+        "visibleSegments": [
+          "s1",
+          "s2"
+        ]
+      },
+      "coverageEvidence": {
+        "status": "roster_available",
+        "sourceId": "synthetic-ais-roster",
+        "policyVersion": "fixture-policy-1",
+        "rosterVersion": "south-roster-v1",
+        "publishedAt": "2024-03-17T13:00:00Z",
+        "expectedSegments": 4,
+        "visibleSegments": [
+          "s1",
+          "s2"
+        ],
+        "missingSegments": [
+          "s3",
+          "s4"
+        ]
+      },
+      "producer": {
+        "version": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "26cd0b42903362a65afd976f2b4326a5e700057defa198b813b4de55e8621bcf",
+        "cell": {
+          "corridorId": "south",
+          "week": "2024-W11",
+          "cargoClass": "oil",
+          "unit": "barrels",
+          "coverage": "0.500000000000",
+          "coverageFlag": "insufficient_coverage",
+          "observedQuantity": "940.000000000000",
+          "voyages": 2,
+          "estimate": null,
+          "interval": null
+        },
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 0,
+          "unmappedLane": 0,
+          "mergedDuplicates": 0,
+          "provisionalArrival": 0
+        },
+        "voyages": [
+          {
+            "voyageId": "south-separate",
+            "corridor": "south",
+            "cargoClass": "oil",
+            "week": "2024-W11",
+            "quantity": {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "ais",
+            "conversion": "identity",
+            "mergedRecordIds": [
+              "south-separate"
+            ]
+          },
+          {
+            "voyageId": "south-ais",
+            "corridor": "south",
+            "cargoClass": "oil",
+            "week": "2024-W11",
+            "quantity": {
+              "numerator": "900",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "ais",
+            "conversion": "identity",
+            "mergedRecordIds": [
+              "south-ais"
+            ]
+          }
+        ],
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "experimentStatus": "not_run"
+      },
+      "expected": {
+        "status": "qualified_fixture",
+        "observedBarrels": "940",
+        "estimateBarrels": null,
+        "selectedVoyages": [
+          [
+            "south-ais",
+            {
+              "numerator": "900",
+              "denominator": "1"
+            },
+            "identity"
+          ],
+          [
+            "south-separate",
+            {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 0,
+        "supersededRevisions": 0,
+        "coverage": "0.5",
+        "coverageFlag": "insufficient_coverage",
+        "visibleSegments": [
+          "s1",
+          "s2"
+        ]
+      },
+      "matches": true
+    },
+    {
+      "id": "first-customs-at-cutoff",
+      "asOf": "2024-03-18T08:00:00Z",
+      "partition": {
+        "corridorId": "south",
+        "week": "2024-W11",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south"
+      },
+      "withheld": {
+        "south-customs-revision": "after_cutoff",
+        "south-denied": "source_use_denied",
+        "south-unclocked": "availability_unknown"
+      },
+      "admitted": [
+        {
+          "recordId": "south-separate",
+          "vintageId": "south-separate-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-12T03:00:00Z",
+          "receivedAt": "2024-03-12T03:00:00Z"
+        },
+        {
+          "recordId": "south-ais",
+          "vintageId": "south-ais-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-17T12:00:00Z",
+          "receivedAt": "2024-03-17T12:00:00Z"
+        },
+        {
+          "recordId": "south-customs",
+          "vintageId": "south-customs-v1",
+          "sourceId": "synthetic-customs",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-18T08:00:00Z",
+          "receivedAt": "2024-03-18T08:00:00Z"
+        }
+      ],
+      "observed": {
+        "status": "qualified_fixture",
+        "observedBarrels": "1040",
+        "estimateBarrels": null,
+        "selectedVoyages": [
+          [
+            "south-customs",
+            {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "definitional"
+          ],
+          [
+            "south-separate",
+            {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 1,
+        "supersededRevisions": 0,
+        "coverage": "0.5",
+        "coverageFlag": "insufficient_coverage",
+        "visibleSegments": [
+          "s1",
+          "s2"
+        ]
+      },
+      "coverageEvidence": {
+        "status": "roster_available",
+        "sourceId": "synthetic-ais-roster",
+        "policyVersion": "fixture-policy-1",
+        "rosterVersion": "south-roster-v1",
+        "publishedAt": "2024-03-17T13:00:00Z",
+        "expectedSegments": 4,
+        "visibleSegments": [
+          "s1",
+          "s2"
+        ],
+        "missingSegments": [
+          "s3",
+          "s4"
+        ]
+      },
+      "producer": {
+        "version": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "f90dea14c3a666a3d5b157335f5096ea9c3d830c28fc5599e903dc5a8b1bbbb8",
+        "cell": {
+          "corridorId": "south",
+          "week": "2024-W11",
+          "cargoClass": "oil",
+          "unit": "barrels",
+          "coverage": "0.500000000000",
+          "coverageFlag": "insufficient_coverage",
+          "observedQuantity": "1040.000000000000",
+          "voyages": 2,
+          "estimate": null,
+          "interval": null
+        },
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 0,
+          "unmappedLane": 0,
+          "mergedDuplicates": 1,
+          "provisionalArrival": 0
+        },
+        "voyages": [
+          {
+            "voyageId": "south-separate",
+            "corridor": "south",
+            "cargoClass": "oil",
+            "week": "2024-W11",
+            "quantity": {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "ais",
+            "conversion": "identity",
+            "mergedRecordIds": [
+              "south-separate"
+            ]
+          },
+          {
+            "voyageId": "south-customs",
+            "corridor": "south",
+            "cargoClass": "oil",
+            "week": "2024-W11",
+            "quantity": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "source": "customs",
+            "conversion": "definitional",
+            "mergedRecordIds": [
+              "south-ais",
+              "south-customs"
+            ]
+          }
+        ],
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "experimentStatus": "not_run"
+      },
+      "expected": {
+        "status": "qualified_fixture",
+        "observedBarrels": "1040",
+        "estimateBarrels": null,
+        "selectedVoyages": [
+          [
+            "south-customs",
+            {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "definitional"
+          ],
+          [
+            "south-separate",
+            {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 1,
+        "supersededRevisions": 0,
+        "coverage": "0.5",
+        "coverageFlag": "insufficient_coverage",
+        "visibleSegments": [
+          "s1",
+          "s2"
+        ]
+      },
+      "matches": true
+    },
+    {
+      "id": "before-revision",
+      "asOf": "2024-03-19T11:59:59Z",
+      "partition": {
+        "corridorId": "south",
+        "week": "2024-W11",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south"
+      },
+      "withheld": {
+        "south-customs-revision": "after_cutoff",
+        "south-denied": "source_use_denied",
+        "south-unclocked": "availability_unknown"
+      },
+      "admitted": [
+        {
+          "recordId": "south-separate",
+          "vintageId": "south-separate-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-12T03:00:00Z",
+          "receivedAt": "2024-03-12T03:00:00Z"
+        },
+        {
+          "recordId": "south-ais",
+          "vintageId": "south-ais-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-17T12:00:00Z",
+          "receivedAt": "2024-03-17T12:00:00Z"
+        },
+        {
+          "recordId": "south-customs",
+          "vintageId": "south-customs-v1",
+          "sourceId": "synthetic-customs",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-18T08:00:00Z",
+          "receivedAt": "2024-03-18T08:00:00Z"
+        }
+      ],
+      "observed": {
+        "status": "qualified_fixture",
+        "observedBarrels": "1040",
+        "estimateBarrels": null,
+        "selectedVoyages": [
+          [
+            "south-customs",
+            {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "definitional"
+          ],
+          [
+            "south-separate",
+            {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 1,
+        "supersededRevisions": 0,
+        "coverage": "0.5",
+        "coverageFlag": "insufficient_coverage",
+        "visibleSegments": [
+          "s1",
+          "s2"
+        ]
+      },
+      "coverageEvidence": {
+        "status": "roster_available",
+        "sourceId": "synthetic-ais-roster",
+        "policyVersion": "fixture-policy-1",
+        "rosterVersion": "south-roster-v1",
+        "publishedAt": "2024-03-17T13:00:00Z",
+        "expectedSegments": 4,
+        "visibleSegments": [
+          "s1",
+          "s2"
+        ],
+        "missingSegments": [
+          "s3",
+          "s4"
+        ]
+      },
+      "producer": {
+        "version": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "637343f15cda5f7a3b025085307eca7856541dfc550b066f3c111476c5e7e2f4",
+        "cell": {
+          "corridorId": "south",
+          "week": "2024-W11",
+          "cargoClass": "oil",
+          "unit": "barrels",
+          "coverage": "0.500000000000",
+          "coverageFlag": "insufficient_coverage",
+          "observedQuantity": "1040.000000000000",
+          "voyages": 2,
+          "estimate": null,
+          "interval": null
+        },
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 0,
+          "unmappedLane": 0,
+          "mergedDuplicates": 1,
+          "provisionalArrival": 0
+        },
+        "voyages": [
+          {
+            "voyageId": "south-separate",
+            "corridor": "south",
+            "cargoClass": "oil",
+            "week": "2024-W11",
+            "quantity": {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "ais",
+            "conversion": "identity",
+            "mergedRecordIds": [
+              "south-separate"
+            ]
+          },
+          {
+            "voyageId": "south-customs",
+            "corridor": "south",
+            "cargoClass": "oil",
+            "week": "2024-W11",
+            "quantity": {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "source": "customs",
+            "conversion": "definitional",
+            "mergedRecordIds": [
+              "south-ais",
+              "south-customs"
+            ]
+          }
+        ],
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "experimentStatus": "not_run"
+      },
+      "expected": {
+        "status": "qualified_fixture",
+        "observedBarrels": "1040",
+        "estimateBarrels": null,
+        "selectedVoyages": [
+          [
+            "south-customs",
+            {
+              "numerator": "1000",
+              "denominator": "1"
+            },
+            "definitional"
+          ],
+          [
+            "south-separate",
+            {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 1,
+        "supersededRevisions": 0,
+        "coverage": "0.5",
+        "coverageFlag": "insufficient_coverage",
+        "visibleSegments": [
+          "s1",
+          "s2"
+        ]
+      },
+      "matches": true
+    },
+    {
+      "id": "revision-and-late-segment-at-cutoff",
+      "asOf": "2024-03-19T12:00:00Z",
+      "partition": {
+        "corridorId": "south",
+        "week": "2024-W11",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south"
+      },
+      "withheld": {
+        "south-denied": "source_use_denied",
+        "south-unclocked": "availability_unknown"
+      },
+      "admitted": [
+        {
+          "recordId": "south-separate",
+          "vintageId": "south-separate-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-12T03:00:00Z",
+          "receivedAt": "2024-03-12T03:00:00Z"
+        },
+        {
+          "recordId": "south-ais",
+          "vintageId": "south-ais-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-17T12:00:00Z",
+          "receivedAt": "2024-03-17T12:00:00Z"
+        },
+        {
+          "recordId": "south-customs",
+          "vintageId": "south-customs-v1",
+          "sourceId": "synthetic-customs",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-18T08:00:00Z",
+          "receivedAt": "2024-03-18T08:00:00Z"
+        },
+        {
+          "recordId": "south-customs-revision",
+          "vintageId": "south-customs-revision-v1",
+          "sourceId": "synthetic-customs",
+          "revisionOf": "south-customs",
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-19T12:00:00Z",
+          "receivedAt": "2024-03-19T12:00:00Z"
+        }
+      ],
+      "observed": {
+        "status": "qualified_fixture",
+        "observedBarrels": "1240",
+        "estimateBarrels": "1240",
+        "selectedVoyages": [
+          [
+            "south-customs-revision",
+            {
+              "numerator": "1200",
+              "denominator": "1"
+            },
+            "definitional"
+          ],
+          [
+            "south-separate",
+            {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 1,
+        "supersededRevisions": 1,
+        "coverage": "0.75",
+        "coverageFlag": "sufficient",
+        "visibleSegments": [
+          "s1",
+          "s2",
+          "s3"
+        ]
+      },
+      "coverageEvidence": {
+        "status": "roster_available",
+        "sourceId": "synthetic-ais-roster",
+        "policyVersion": "fixture-policy-1",
+        "rosterVersion": "south-roster-v1",
+        "publishedAt": "2024-03-17T13:00:00Z",
+        "expectedSegments": 4,
+        "visibleSegments": [
+          "s1",
+          "s2",
+          "s3"
+        ],
+        "missingSegments": [
+          "s4"
+        ]
+      },
+      "producer": {
+        "version": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "45528fc648d1f7d9674cb7486041edfb811c6a9fcffe3a7d95d4f2a5226afe91",
+        "cell": {
+          "corridorId": "south",
+          "week": "2024-W11",
+          "cargoClass": "oil",
+          "unit": "barrels",
+          "coverage": "0.750000000000",
+          "coverageFlag": "sufficient",
+          "observedQuantity": "1240.000000000000",
+          "voyages": 2,
+          "estimate": "1240.000000000000",
+          "interval": {
+            "lower": "1176.000000000000",
+            "upper": "1304.000000000000",
+            "method": "linear sum of source-declared relative errors"
+          }
+        },
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 1,
+          "unmappedLane": 0,
+          "mergedDuplicates": 1,
+          "provisionalArrival": 0
+        },
+        "voyages": [
+          {
+            "voyageId": "south-separate",
+            "corridor": "south",
+            "cargoClass": "oil",
+            "week": "2024-W11",
+            "quantity": {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "ais",
+            "conversion": "identity",
+            "mergedRecordIds": [
+              "south-separate"
+            ]
+          },
+          {
+            "voyageId": "south-customs-revision",
+            "corridor": "south",
+            "cargoClass": "oil",
+            "week": "2024-W11",
+            "quantity": {
+              "numerator": "1200",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "source": "customs",
+            "conversion": "definitional",
+            "mergedRecordIds": [
+              "south-ais",
+              "south-customs-revision"
+            ]
+          }
+        ],
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "experimentStatus": "not_run"
+      },
+      "expected": {
+        "status": "qualified_fixture",
+        "observedBarrels": "1240",
+        "estimateBarrels": "1240",
+        "selectedVoyages": [
+          [
+            "south-customs-revision",
+            {
+              "numerator": "1200",
+              "denominator": "1"
+            },
+            "definitional"
+          ],
+          [
+            "south-separate",
+            {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 1,
+        "supersededRevisions": 1,
+        "coverage": "0.75",
+        "coverageFlag": "sufficient",
+        "visibleSegments": [
+          "s1",
+          "s2",
+          "s3"
+        ]
+      },
+      "matches": true
+    },
+    {
+      "id": "no-coverage-roster",
+      "asOf": "2024-03-19T12:00:00Z",
+      "partition": {
+        "corridorId": "south",
+        "week": "2024-W11",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south"
+      },
+      "withheld": {
+        "south-denied": "source_use_denied",
+        "south-unclocked": "availability_unknown"
+      },
+      "admitted": [
+        {
+          "recordId": "south-separate",
+          "vintageId": "south-separate-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-12T03:00:00Z",
+          "receivedAt": "2024-03-12T03:00:00Z"
+        },
+        {
+          "recordId": "south-ais",
+          "vintageId": "south-ais-v1",
+          "sourceId": "synthetic-ais",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-17T12:00:00Z",
+          "receivedAt": "2024-03-17T12:00:00Z"
+        },
+        {
+          "recordId": "south-customs",
+          "vintageId": "south-customs-v1",
+          "sourceId": "synthetic-customs",
+          "revisionOf": null,
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-18T08:00:00Z",
+          "receivedAt": "2024-03-18T08:00:00Z"
+        },
+        {
+          "recordId": "south-customs-revision",
+          "vintageId": "south-customs-revision-v1",
+          "sourceId": "synthetic-customs",
+          "revisionOf": "south-customs",
+          "policyVersion": "fixture-policy-1",
+          "availableAt": "2024-03-19T12:00:00Z",
+          "receivedAt": "2024-03-19T12:00:00Z"
+        }
+      ],
+      "observed": {
+        "status": "qualified_fixture",
+        "observedBarrels": "1240",
+        "estimateBarrels": null,
+        "selectedVoyages": [
+          [
+            "south-customs-revision",
+            {
+              "numerator": "1200",
+              "denominator": "1"
+            },
+            "definitional"
+          ],
+          [
+            "south-separate",
+            {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 1,
+        "supersededRevisions": 1,
+        "coverage": null,
+        "coverageFlag": "coverage_unavailable",
+        "visibleSegments": []
+      },
+      "coverageEvidence": {
+        "status": "roster_unavailable",
+        "visibleSegments": [],
+        "missingSegments": []
+      },
+      "producer": {
+        "version": "commodity-flow-interface-1.0.0",
+        "configurationSha256": "06e79046a58872eb2255213d9924968cc0d39f481127bd40f70cadf971728cc1",
+        "cell": {
+          "corridorId": "south",
+          "week": "2024-W11",
+          "cargoClass": "oil",
+          "unit": "barrels",
+          "coverage": null,
+          "coverageFlag": "coverage_unavailable",
+          "observedQuantity": "1240.000000000000",
+          "voyages": 2,
+          "estimate": null,
+          "interval": null
+        },
+        "counts": {
+          "notYetReceived": 0,
+          "supersededRevisions": 1,
+          "unmappedLane": 0,
+          "mergedDuplicates": 1,
+          "provisionalArrival": 0
+        },
+        "voyages": [
+          {
+            "voyageId": "south-separate",
+            "corridor": "south",
+            "cargoClass": "oil",
+            "week": "2024-W11",
+            "quantity": {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "10"
+            },
+            "source": "ais",
+            "conversion": "identity",
+            "mergedRecordIds": [
+              "south-separate"
+            ]
+          },
+          {
+            "voyageId": "south-customs-revision",
+            "corridor": "south",
+            "cargoClass": "oil",
+            "week": "2024-W11",
+            "quantity": {
+              "numerator": "1200",
+              "denominator": "1"
+            },
+            "relativeError": {
+              "numerator": "1",
+              "denominator": "20"
+            },
+            "source": "customs",
+            "conversion": "definitional",
+            "mergedRecordIds": [
+              "south-ais",
+              "south-customs-revision"
+            ]
+          }
+        ],
+        "priceImpact": {
+          "status": "unavailable",
+          "reason": "SEPARATE_VERSIONED_MODEL_REQUIRED"
+        },
+        "experimentStatus": "not_run"
+      },
+      "expected": {
+        "status": "qualified_fixture",
+        "observedBarrels": "1240",
+        "estimateBarrels": null,
+        "selectedVoyages": [
+          [
+            "south-customs-revision",
+            {
+              "numerator": "1200",
+              "denominator": "1"
+            },
+            "definitional"
+          ],
+          [
+            "south-separate",
+            {
+              "numerator": "40",
+              "denominator": "1"
+            },
+            "identity"
+          ]
+        ],
+        "mergedDuplicates": 1,
+        "supersededRevisions": 1,
+        "coverage": null,
+        "coverageFlag": "coverage_unavailable",
+        "visibleSegments": []
+      },
+      "matches": true
+    },
+    {
+      "id": "release-denied",
+      "asOf": "2024-03-19T12:00:00Z",
+      "partition": {
+        "corridorId": "south",
+        "week": "2024-W11",
+        "loadPort": "synthetic-load-west",
+        "dischargePort": "synthetic-south"
+      },
+      "observed": {
+        "status": "use_denied"
+      },
+      "withheld": {
+        "south-ais": "source_use_denied",
+        "south-separate": "source_use_denied",
+        "south-customs": "source_use_denied",
+        "south-customs-revision": "source_use_denied",
+        "south-denied": "source_use_denied",
+        "south-unclocked": "source_use_denied"
+      },
+      "producer": null,
+      "expected": {
+        "status": "use_denied"
+      },
+      "matches": true
+    }
+  ],
+  "scope": "synthetic source qualification; no empirical holdout or forecast scored",
+  "empiricalFlowVolumeMAE": "not_measured",
+  "empiricalCoverageCalibration": "not_measured",
+  "priceImpactError": "not_measured",
+  "historicalStudy": {
+    "head": "6fa0c47724ce9fd8c89939b7d92f4a115f08b992",
+    "developmentSha256": "93dc4319278df65037f5e9b614f72d491ef4c9fe7f4ff645f4e0a0289646ac68",
+    "finalSha256": "b11da262d7a363285aead0c6e20c562d4d9047987bfb999ec58dcfe0b611bcfc"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "os": "Darwin",
+    "machine": "arm64"
+  }
+}

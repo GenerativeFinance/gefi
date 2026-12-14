@@ -13,7 +13,7 @@ import { chromium } from "playwright";
 
 assert.ok(
   process.env.GEFI_GOVERNANCE_API_WORKTREE,
-  "Set GEFI_GOVERNANCE_API_WORKTREE to the #322 test worktree",
+  "Set GEFI_GOVERNANCE_API_WORKTREE to the repository root",
 );
 const owner = resolve(process.env.GEFI_GOVERNANCE_API_WORKTREE, "platform");
 const apiModule = (path) => import(pathToFileURL(resolve(owner, path)).href);
@@ -137,8 +137,8 @@ async function call(actor, path, body) {
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
 }
-async function submit() {
-  const response = await call(actors[0], reviewPath, input);
+async function submit(overrides) {
+  const response = await call(actors[0], reviewPath, { ...input, ...overrides });
   assert.equal(response.status, 201, await response.clone().text());
   return (await response.json()).review.id;
 }
@@ -149,6 +149,16 @@ assert.equal(
 );
 const approvedId = await submit();
 const pendingId = await submit();
+const findingsId = await submit();
+const finding = await call(actors[1], reviewPath + "/" + findingsId + "/findings", {
+  severity: "blocking", reason: "Reconcile the submitted source before approval",
+});
+assert.equal(finding.status, 201, await finding.clone().text());
+const findingId = (await finding.json()).finding.id;
+const advisory = await call(actors[1], reviewPath + "/" + approvedId + "/findings", {
+  severity: "advisory", reason: "Document optional sensitivity",
+});
+assert.equal(advisory.status, 201, await advisory.clone().text());
 const decisionPath = reviewPath + "/" + approvedId + "/decisions";
 assert.equal((await call(actors[0], decisionPath, approve)).status, 403);
 assert.equal((await call(actors[1], decisionPath, approve)).status, 200);
@@ -172,18 +182,33 @@ assert.equal(downloaded.headers.get("x-content-sha256"), sha(artifact));
 
 let delayNext;
 let alterNextScope = false;
+let nextArtifactResponse;
+const submittedArtifactPath = reviewPath + "/" + findingsId + "/artifacts/" + artifactId;
 const upstream = createServer(async (request, response) => {
+  let delayed;
   try {
     if (delayNext && request.url === reviewPath + "/" + approvedId) {
-      const delay = delayNext;
+      delayed = delayNext;
       delayNext = undefined;
-      delay.seen.resolve();
-      await delay.release.promise;
+      delayed.seen.resolve();
+      await delayed.release.promise;
     }
     const proxied = await api.request(request.url, {
       method: request.method,
       headers: request.headers,
     });
+    if (nextArtifactResponse && request.url === submittedArtifactPath && proxied.ok) {
+      const kind = nextArtifactResponse;
+      nextArtifactResponse = undefined;
+      if (kind === "missing") {
+        response.writeHead(404);
+        response.end();
+      } else {
+        response.writeHead(proxied.status, Object.fromEntries(proxied.headers));
+        response.end('{"synthetic":"substituted bytes"}');
+      }
+      return;
+    }
     response.writeHead(proxied.status, Object.fromEntries(proxied.headers));
     if (
       alterNextScope &&
@@ -199,6 +224,9 @@ const upstream = createServer(async (request, response) => {
     }
   } catch (error) {
     response.destroy(error);
+  } finally {
+    // The delayed reply for the earlier selection has now been answered or dropped.
+    delayed?.answered.resolve();
   }
 });
 async function listen(server) {
@@ -277,13 +305,20 @@ try {
   browser = await chromium.launch({
     executablePath: process.env.CHROMIUM_EXECUTABLE_PATH,
   });
-  for (const width of [1440, 768, 390]) {
+  for (const width of [1440, 1024, 390]) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     let actor = actors[1];
     await configure(page, () => actor?.token);
-    await page.goto(base + "/reviews");
+    await page.goto(base + "/reviews?run=RUN-2292");
+    const assumptions = page.getByRole("table", { name: /RUN-2292.*MDL-0007/ });
+    await assumptions.getByRole("row", { name: /A-03.*2% per month.*Downside fixture override/ }).waitFor();
+    await page.getByTestId("review-summary-decision").getByText(/no recorded decision/).waitFor();
+    await page.getByText("M8 review prototype · separate fixture", { exact: true }).click();
+    await page.getByText("Sample test reference T-14", { exact: true }).waitFor();
+    assert.ok(await page.getByRole("button", { name: "Recording unavailable in prototype" }).isDisabled());
+    await page.getByText("M8 review prototype · separate fixture", { exact: true }).click();
     await page.getByRole("link", { name: "Read a submitted review" }).click();
     const reader = page.getByLabel("Review ID");
     const read = page.getByRole("button", { name: "Read or refresh review record" });
@@ -300,6 +335,7 @@ try {
     );
     await page.keyboard.press("Enter");
     await packet.getByRole("heading", { name: /Approved by/ }).waitFor();
+    await packet.getByRole("heading", { name: "Open advisory finding" }).waitFor();
     await packet.getByRole("heading", { name: "Recorded decisions · original scope" }).waitFor();
     await decisions.getByText("Independent fixture approval").first().waitFor();
     assert.ok(
@@ -317,12 +353,103 @@ try {
       ),
     );
 
+    const loadReview = async (id) => {
+      await reader.fill(id);
+      await read.click();
+    };
+    await loadReview(findingsId);
+    const blocker = packet.getByRole("article").filter({
+      has: page.getByRole("heading", { name: "Open blocking finding", exact: true }),
+    });
+    await blocker.getByText(findingId, { exact: true }).waitFor();
+    await packet.getByText("Open blocking findings: 1.", { exact: true }).waitFor();
+    await packet.getByText("No recorded decisions for this request.", { exact: true }).waitFor();
+    assert.equal(await packet.getByText(/Document optional sensitivity/).count(), 0);
+    const findingLink = blocker.getByRole("link", { name: "Open submitted artifact" });
+    const artifactPanel = blocker.getByRole("region", { name: "Submitted artifact evidence" });
+    const artifactTitle = artifactPanel.getByRole("heading", { name: "Submitted artifact · Model v1" });
+    const findingSearch = `?review=${findingsId}&finding=${findingId}`;
+    const assertFocus = locator => locator.evaluate(element => element === document.activeElement);
+    await findingLink.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForURL(base + "/reviews/record" + findingSearch + "&evidence=submitted");
+    await artifactPanel.locator("pre").waitFor();
+    assert.equal(await artifactPanel.locator("pre").textContent(), artifact);
+    assert.ok(await assertFocus(artifactTitle));
+    await page.reload();
+    await artifactPanel.locator("pre").waitFor();
+    assert.ok(await assertFocus(artifactTitle));
+    await page.goBack();
+    await page.waitForURL(base + "/reviews/record" + findingSearch);
+    await findingLink.waitFor();
+    assert.ok(await assertFocus(findingLink));
+    await page.reload();
+    await findingLink.waitFor();
+    await page.waitForFunction(id => document.activeElement?.id === id, "review-finding-artifact-" + findingId);
+    assert.equal(await reader.inputValue(), findingsId);
+
+    nextArtifactResponse = "missing";
+    await page.keyboard.press("Enter");
+    await artifactPanel.getByText("The submitted artifact could not be loaded.").waitFor();
+    assert.equal(await artifactPanel.locator("pre").count(), 0);
+    const backToFinding = artifactPanel.getByRole("link", { name: "Return to this finding" });
+    await backToFinding.focus();
+    await page.keyboard.press("Enter");
+    await findingLink.waitFor();
+    assert.ok(await assertFocus(findingLink));
+    nextArtifactResponse = "substituted";
+    await page.keyboard.press("Enter");
+    await artifactPanel.getByText("The returned artifact does not match the submitted revision.").waitFor();
+    assert.equal(await artifactPanel.locator("pre").count(), 0);
+    await page.goBack();
+    await findingLink.waitFor();
+
+    const model = state.models.find((row) => row.id === modelId);
+    const originalArtifact = state.artifacts.find((row) => row.id === artifactId);
+    const replacement = JSON.stringify({ synthetic: "new revision", assumptions: { growthPpm: 20000 } });
+    const revisionId = randomUUID();
+    model.version = 2;
+    state.artifacts.push({
+      ...originalArtifact, id: revisionId, modelVersion: 2, content: replacement, sha256: sha(replacement),
+    });
+    try {
+      await loadReview(approvedId);
+      await packet.getByRole("heading", { name: /Stale/ }).waitFor();
+      await packet.getByText(sha(artifact), { exact: true }).first().waitFor();
+      await packet.getByText("Independent fixture approval").first().waitFor();
+      assert.equal(await packet.getByText(sha(replacement), { exact: true }).count(), 0);
+      await loadReview(findingsId);
+      await packet.getByRole("heading", { name: /Stale/ }).waitFor();
+      await findingLink.focus();
+      await page.keyboard.press("Enter");
+      await artifactPanel.getByText(/belongs to the original review/).waitFor();
+      await artifactPanel.locator("pre").waitFor();
+      assert.equal(await artifactPanel.locator("pre").textContent(), artifact);
+      assert.equal(await artifactPanel.getByText(/new revision/).count(), 0);
+
+      observation = { ...baseObservation, manifestDigest: null };
+      const noSourceId = await submit({ artifactId: revisionId });
+      const blocked = await call(actors[1], reviewPath + "/" + noSourceId + "/decisions", {
+        ...approve, reason: "Check whether the missing source blocks approval",
+      });
+      assert.equal(blocked.status, 503);
+      await loadReview(noSourceId);
+      await packet.getByRole("heading", { name: /Blocked/ }).waitFor();
+      await packet.getByText("Manifest: missing.", { exact: true }).waitFor();
+      await packet.getByText(sha(replacement), { exact: true }).first().waitFor();
+      await packet.getByText("No recorded decisions for this request.", { exact: true }).waitFor();
+      assert.equal(await packet.getByText("Independent fixture approval").count(), 0);
+    } finally {
+      state.models.find((row) => row.id === modelId).version = 1;
+      observation = structuredClone(baseObservation);
+    }
+
     if (width === 390) {
       observation = {
         ...baseObservation,
         datasetDigests: [sha("replacement-data")],
       };
-      await read.click();
+      await loadReview(approvedId);
       await packet.getByRole("heading", { name: /Stale/ }).waitFor();
       await decisions.getByText("Independent fixture approval").first().waitFor();
       await packet.getByText(/the earlier scope does not cover this policy|Earlier decisions remain historical/).first().waitFor();
@@ -359,6 +486,7 @@ try {
       const delay = {
         seen: Promise.withResolvers(),
         release: Promise.withResolvers(),
+        answered: Promise.withResolvers(),
       };
       delayNext = delay;
       await read.click();
@@ -370,7 +498,13 @@ try {
       } finally {
         delay.release.resolve();
       }
-      await packet.getByText(pendingId, { exact: true }).waitFor({ state: "attached" });
+      await packet.getByText(pendingId, { exact: true }).first().waitFor({ state: "attached" });
+      // Once the late reply for the earlier selection has been sent, the newer selection is still shown.
+      await delay.answered.promise;
+      await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+      assert.equal(await reader.inputValue(), pendingId);
+      await packet.getByText(pendingId, { exact: true }).first().waitFor({ state: "attached" });
+      assert.equal(await packet.getByText(approvedId, { exact: true }).count(), 0, "the late reply did not replace the newer selection");
 
       state.memberships = state.memberships.filter(
         (m) => m.userId !== actors[1].id,

@@ -14,7 +14,7 @@ import subprocess
 import tarfile
 import tomllib
 
-CONTRACT_SOURCE = '4e29ade5200b4ac1ec609635ce3b775d53eca13f'
+SCANNER_PATH = 'platform/ci/scan_release.py'
 UPSTREAM = '1a8192fb1552ae4e124ef305841e81f540079d43'
 HERE = Path(__file__).resolve().parent
 SCOPE = {'tenantId': 'service-release', 'projectId': 'native-service'}
@@ -33,11 +33,16 @@ def command(argv, cwd=HERE):
     return subprocess.check_output(argv, cwd=cwd, text=True, timeout=120).strip()
 
 
-def scanner(checkout):
-    if command(['git', 'rev-parse', 'HEAD'], checkout) != CONTRACT_SOURCE:
+def repository_root():
+    return Path(command(['git', 'rev-parse', '--show-toplevel']))
+
+
+def scanner(checkout, revision):
+    """The candidate's own flat-tar scanner: the checkout at the candidate revision, file unmodified (#92)."""
+    if command(['git', 'rev-parse', 'HEAD'], checkout) != revision:
         raise ValueError('shared_scanner_source_mismatch')
-    path = checkout/'platform/ci/scan_release.py'
-    original = subprocess.check_output(['git','show',CONTRACT_SOURCE+':platform/ci/scan_release.py'],cwd=checkout)
+    path = checkout/SCANNER_PATH
+    original = subprocess.check_output(['git','show',revision+':'+SCANNER_PATH],cwd=checkout)
     if path.read_bytes() != original:
         raise ValueError('shared_scanner_modified')
     spec = importlib.util.spec_from_file_location('owner_release_scanner',path)
@@ -103,15 +108,15 @@ def verify(archive, inventory, expected, reader):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--contracts',type=Path,required=True)
+    parser.add_argument('--contracts',type=Path,default=None,help='candidate checkout holding the scanner; defaults to this repository')
     parser.add_argument('--upstream',type=Path,required=True)
     parser.add_argument('--toolchain',default='1.91.1')
     parser.add_argument('--out',type=Path,required=True)
     args=parser.parse_args(); out=args.out.resolve(); out.mkdir(parents=True,exist_ok=False)
     root=Path(command(['git','rev-parse','--show-toplevel'])); source=command(['git','rev-parse','HEAD'],root)
-    if command(['git','status','--porcelain','--','platform/services/zk-verifier','platform/packages/service-contracts'],root):
+    if command(['git','status','--porcelain','--','platform/services/zk-verifier','platform/packages/service-contracts',SCANNER_PATH],root):
         raise SystemExit('commit service/packaging source before retaining evidence')
-    contracts=args.contracts.resolve(); upstream=args.upstream.resolve(); reader=scanner(contracts)
+    contracts=(args.contracts or root).resolve(); upstream=args.upstream.resolve(); reader=scanner(contracts,source)
     if command(['git','rev-parse','HEAD'],upstream)!=UPSTREAM: raise ValueError('upstream_source_mismatch')
     manifest=HERE.parent/'Cargo.toml'; cargo=['cargo','+'+args.toolchain]
     # Default normal binary, no fault feature, no inherited feature selection.
@@ -161,7 +166,8 @@ def main():
     for package in sorted(metadata['packages'],key=lambda x:x['id']):
         identity='crate-'+sha(package['id'].encode())[:16]; base=Path(package['manifest_path']).parent
         match=next((x for x in locked if x['name']==package['name'] and x['version']==package['version'] and x.get('source')==package['source']),None)
-        local=package['source'] is None
+        vendored = base.is_relative_to(manifest.parent/'vendor')
+        local = package['source'] is None and not vendored
         source_hash=sha(encoded({str(f.relative_to(base)):sha(f.read_bytes()) for f in sorted(base.rglob('*.rs')) if 'target' not in f.parts}))
         checksum=match.get('checksum') if match else None
         if checksum:
@@ -169,7 +175,7 @@ def main():
             if not cache.is_file() or sha(cache.read_bytes())!=checksum:problems.append({'component':identity,'reason':'registry_source_archive_unverified'})
         texts=[]
         preserved=next((x for x in old if x['name']==package['name'] and x['version']==package['version'] and x.get('sha256')==checksum),None)
-        if preserved:
+        if preserved and not vendored:
             for notice in preserved['license_files']:
                 data=(upstream/notice['path']).read_bytes()
                 if sha(data)!=notice['sha256']:raise ValueError('upstream_notice_hash_mismatch')
@@ -179,6 +185,8 @@ def main():
                 if f.is_file() and not f.is_symlink() and any(k in f.name.lower() for k in ['license','notice','copying','copyright']) and f.stat().st_size<=2**21:
                     texts.append((str(f.relative_to(base)),f.read_bytes(),'crate_source_archive'))
         if package['name']=='fzkml-core':texts=[('LICENSE',(upstream/'LICENSE').read_bytes(),'pinned_fzkml_checkout'),('LICENSE-MAP.md',(upstream/'LICENSE-MAP.md').read_bytes(),'pinned_fzkml_checkout')]
+        if vendored:
+            texts.append(('NOTICE-patches.md', (manifest.parent/'vendor/README.md').read_bytes(), 'gefi_dependency_patches'))
         if package.get('license_file'):
             f=base/package['license_file']
             if not any(data==f.read_bytes() for _,data,_ in texts):texts.append((f.name,f.read_bytes(),'cargo_license_file'))
@@ -190,7 +198,7 @@ def main():
         add_component(identity,package['name'],'code' if local else 'dependency',package['version'],package['license'],
           'https://github.com/GenerativeFinance/gefi' if local else 'https://github.com/FZKML/fzkml' if package['name']=='fzkml-core' else 'https://crates.io/crates/'+package['name'],
           source if local else UPSTREAM if package['name']=='fzkml-core' else None,checksum or source_hash,
-          str(base.relative_to(root)) if local else package['name'],texts)
+          str(base.relative_to(root)) if local or vendored else package['name'],texts)
         provenance.append({'componentId':identity,'cargoPackageId':package['id'],'sourceChecksum':checksum,'sourceTreeRustSha256':source_hash,
                            'observedCompilerArtifact':package['id'] in compiled,'coverage':'Conservative target-resolved locked closure; includes build/test candidates, not a claim all are linked or other targets are covered.'})
     sysroot=Path(command(['rustc','+'+args.toolchain,'--print','sysroot']))
@@ -214,7 +222,7 @@ def main():
       'cargoLockSha256':sha((manifest.parent/'Cargo.lock').read_bytes()),'normalBinarySha256':sha(binary),'normalBinaryBytes':len(binary),
       'artifactSha256':sha(archive),'artifactBytes':len(archive),'componentCount':len(components),'packagedFiles':len(files),
       'compilerArtifactPackageCount':len(compiled),'recoveredNotices':sorted(recovered_used),
-      'recoveredNoticeManifestSha256':sha(RECOVERED.read_bytes()),'sharedScannerSource':CONTRACT_SOURCE,'upstreamSource':UPSTREAM,
+      'recoveredNoticeManifestSha256':sha(RECOVERED.read_bytes()),'sharedScannerSource':source,'upstreamSource':UPSTREAM,
       'integrity':'passed','releaseEligibility':'blocked','blockingFindings':problems,
       'rights':'No exact-candidate trusted software rights decisions supplied. Dataset/model permissions are separate; none are packaged.',
       'roles':['root verifier','resident native worker dispatched by the SAME normal executable'],
