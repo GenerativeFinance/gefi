@@ -1,0 +1,92 @@
+{
+  "sourceRevision": "4625157122291f94b8709d4e008577d0a8dfd728",
+  "sourceDirty": false,
+  "collectedAtUTC": "2026-12-08T14:06:59.197739+00:00",
+  "node": "v26.8.1",
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "commands": [
+    {
+      "command": [
+        "npm",
+        "test"
+      ],
+      "cwd": "platform/apps/web",
+      "exitCode": 0,
+      "log": "web-tests.txt"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "platform/apps/web",
+      "exitCode": 0,
+      "log": "typecheck.txt"
+    },
+    {
+      "command": [
+        "npm",
+        "run",
+        "lint",
+        "--",
+        "src/lib/m8/stat-arb-selection-readable.ts",
+        "src/lib/m8/evaluation-evidence.ts"
+      ],
+      "cwd": "platform/apps/web",
+      "exitCode": 0,
+      "log": "lint.txt"
+    }
+  ],
+  "recordedCandidateScoresRecomputed": false,
+  "mappedReadbackByteIdenticalToFirstConsumer": true,
+  "unchangedArchiveAndProducerPins": {
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/AUDIT-CORRECTION.md": "52980b78dc9907a238a887f75e17faf52f6c0fcb6077fe16dd162187f6e81970",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/SHARED-DISCOVERY.md": "3c549a603b79f0bca160928047ff666d3d65551495a60df2fd6c4cc5beb202d0",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-001/attempt.json": "ba0ec07e53f3c9f911738b501e3362d02360f639af85c59449bb5122fbcbe46f",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-001/completed-folds.jsonl": "c78c9d21bc90bbddeeb3e5959c3f65a181931e3281f471ad677b178ddcdd94a2",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-001/console.txt": "43fc3550af90ecc6cab434140e0fcdf8b6ccf19b1cf1a5e9faf1a3baf68df260",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-001/development-tests.txt": "afc7addee74d50033b59faae158a727ae91b89769cec7766c3cab9ad4a932d09",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-001/failure.json": "7bb60005404e8520af966d0a666a0a05ec01911fc66a196b20928a2c7f31559d",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-001/focused-tests.txt": "54f6650eaccdad55190d75b4062d469b0437f837b2a1723b079c292525f31e9b",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-002/attempt.json": "313217b57538a3de9b907673b169f51f6b3ad0fc4df7b8ccf95f5a39b164d98a",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-002/completed-folds.jsonl": "cb45d19e892212f6612dcd64ca05467444e3f0550c83efb8d1819a449186027c",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-002/console.txt": "e3cba573182afae03a05c44c3adb30e5e9dc36ef8bf843f32a26a280de5580d1",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-002/ledgers.json.gz": "bdc7247804fbe5e5142b4e3798361e780b3bf4ce7b3870e0146ac77f2c6998b5",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-002/panels.json.gz": "f6a7d287e91f01d720d4b8bc2f46128d0060c99a5df3d6aedf8e97dfc5d4a27f",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-002/report.json": "d45055acf064625c64f92536dedac99135eb88e354f1cddc631a06140391c2f4",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-1.json": "c580a226af3434ac90a13636393f187394d58b5e022bb08fbe3a50544e3e7109",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-2.json": "ee8ce62522813daa1dde4d1d021d58c53d5b9fd9fec5bc4bd444d4829ec79468",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/canonical-counts.json": "b71c23aabcf91e34685fb1b54a62cad5a100338303aeb490e91576e798a8cdb5",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/canonical-tests.txt": "d051da9fac69fe38b1cbced8ae9f0184c3b3543849dae2c0384040933581a6c7",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/clean-main-legacy-tests.txt": "f873653a3d59c1753942c958e40db9f6cea642023e917c3055ad66a52d04a658",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/corrected-development-tests.txt": "5c5d50d9474e90a3ffb915f654b0ce7cdb5a3122b9f0101777b09ca54063eff5",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/focused-tests.txt": "dffe2b701a01d4af2d1c2ba65ae7ead7015786b4230fac70dd924de70c832caf",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/legacy-tests.txt": "1b4e3f148d12ad0bb471013b85452f49d35f8042f8d0700f2dc828ad26a4fa3d",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/prior-fold-reconciliation.json": "356f330ce8b7f526e78ea5f1c261dd20f360380636a85f411328a5969d265327",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/projection-canonical-counts.json": "799bbbca73b3ebe79ef89f4b0155959453e452e9b5ec4312f3841c5769c84a24",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/projection-canonical-tests.txt": "f3cf8f1c5bfd8418cda0a3a68b102c90220de21c3cb538ce3a28afb3a57df0cc",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/projection-focused-tests.txt": "2ae264e2ed0f6a13716f51cfeff33a68beaaa25eec8ac70f0a3f5363427959fb",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/registered-protocol.json": "61f259dfc35f6f240d08069e7cb2572f1efad42839b66edd45c90659c8e0ed99",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/shared-discovery-readback.json": "621291a242a0728cf19df9114a2b704f8596b51094f71213e3b1cb20b18bfae2",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/shared-discovery-tests.txt": "10d1da2ffbf5047520cfa6de6da23009d04c4819401d2f88ccd7b4d8d0a86f56",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/summarize.py": "72359765ed993b3500b00e42d61ad6d1dcee0472d3bc7ec78fadf225e96dddc1",
+    "platform/evaluation/results/stat-arb-selection-synthetic-v1/summary.json": "b85050c25383843cfe33d745919ccc4972165fa7d51e9ccb8d314afe533bd70d",
+    "platform/evaluation/stat_arb_selection_study.py": "13f515990896fc3f965634e5ece9df81640be3da6d062f1e5b6d9b876d21d73e",
+    "platform/evaluation/protocols/stat-arb-selection-synthetic-v1-study-v1.json": "4cfbfb31043bee9a3a15af13b8ae88781be219fd3e5052cadf89c263a3e8dfaf",
+    "platform/services/quant-engine/gefi_quant/stat_arb_causal.py": "9418e10416921aaa12977bf314b627c9cc2ee2735f3f1a556fb9ece5b057e397",
+    "platform/services/quant-engine/gefi_quant/stat_arb.py": "0eaaf02e42082d89998cf80d22c10d345487b8e36455912c96b137013ab2f8cf"
+  },
+  "readerSourceDigests": {
+    "platform/apps/web/src/lib/m8/stat-arb-selection-readable.ts": "c1657a8e8ceb7eb9b041d7ed76babe4a7701c61880f929a63c552d23a306feb1",
+    "platform/apps/web/src/lib/m8/stat-arb-selection-readable.test.mjs": "04b07e2d4ad71a66bdab8c683af3248fb31d6be743e26d807db37845231c259b",
+    "platform/apps/web/src/lib/m8/evaluation-evidence.ts": "898536154933ff2f52d931b80b4d241edb6cdfd26f7649263ac42042fa336d50",
+    "platform/evaluation/GFM57-SELECTION-READER.md": "cc08d342a82fc2ef35a67d17061bd9d043810580b473b43febc3aaef7ef352c3"
+  },
+  "sharedDiscoveryEvidence": "Reused5/5 from parent996cd136; shared discovery/protocol/source bytes unchanged; no test rerun needed for a private byte snapshot fix.",
+  "mappedReadbackReference": {
+    "path": "../readback.json",
+    "sha256": "6ea11049026976ee0c199114cfd322b2760b7ec5d788c8976025609082507daf",
+    "identicalFreshOutputRetainedByReference": true
+  }
+}

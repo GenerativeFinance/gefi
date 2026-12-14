@@ -1,0 +1,805 @@
+{
+  "absoluteTolerance": 1e-12,
+  "cases": [
+    {
+      "checks": [
+        {
+          "expected": [
+            "C",
+            "B",
+            "A"
+          ],
+          "matches": true,
+          "observed": [
+            "C",
+            "B",
+            "A"
+          ],
+          "path": "rankedOrder"
+        },
+        {
+          "expected": 1.1123724356957945,
+          "matches": true,
+          "observed": 1.1123724356957945,
+          "path": "ranking.0.score"
+        },
+        {
+          "expected": 0.6123724356957945,
+          "matches": true,
+          "observed": 0.6123724356957945,
+          "path": "ranking.0.contributions.value"
+        },
+        {
+          "expected": 0.5,
+          "matches": true,
+          "observed": 0.5,
+          "path": "ranking.0.contributions.quality"
+        },
+        {
+          "expected": 0,
+          "matches": true,
+          "observed": 0.0,
+          "path": "ranking.1.score"
+        },
+        {
+          "expected": {
+            "value": {
+              "denominator": "1",
+              "numerator": "1"
+            }
+          },
+          "matches": true,
+          "observed": {
+            "value": {
+              "denominator": "1",
+              "numerator": "1"
+            }
+          },
+          "path": "ranking.1.effectiveWeights"
+        },
+        {
+          "expected": {
+            "available": 1,
+            "required": 2
+          },
+          "matches": true,
+          "observed": {
+            "available": 1,
+            "required": 2
+          },
+          "path": "ranking.1.coverage"
+        },
+        {
+          "expected": 3,
+          "matches": true,
+          "observed": 3,
+          "path": "ranking.2.rank"
+        },
+        {
+          "expected": [],
+          "matches": true,
+          "observed": [],
+          "path": "excluded"
+        }
+      ],
+      "id": "policy-renormalize",
+      "input": {
+        "asOfDate": "2027-03-01",
+        "evaluation": null,
+        "factors": [
+          {
+            "direction": "higher_better",
+            "id": "value",
+            "weight": "0.5"
+          },
+          {
+            "direction": "higher_better",
+            "id": "quality",
+            "weight": "0.5"
+          }
+        ],
+        "observations": [
+          {
+            "factor": "value",
+            "periodEnd": "2026-12-31",
+            "publishedDate": "2027-02-15",
+            "securityId": "A",
+            "sourceId": "synthetic-A-value",
+            "value": "-1"
+          },
+          {
+            "factor": "value",
+            "periodEnd": "2026-12-31",
+            "publishedDate": "2027-02-15",
+            "securityId": "B",
+            "sourceId": "synthetic-B-value",
+            "value": "0"
+          },
+          {
+            "factor": "value",
+            "periodEnd": "2026-12-31",
+            "publishedDate": "2027-02-15",
+            "securityId": "C",
+            "sourceId": "synthetic-C-value",
+            "value": "1"
+          },
+          {
+            "factor": "quality",
+            "periodEnd": "2026-12-31",
+            "publishedDate": "2027-02-15",
+            "securityId": "A",
+            "sourceId": "synthetic-A-quality",
+            "value": "-1"
+          },
+          {
+            "factor": "quality",
+            "periodEnd": "2026-12-31",
+            "publishedDate": "2027-02-15",
+            "securityId": "C",
+            "sourceId": "synthetic-C-quality",
+            "value": "1"
+          }
+        ],
+        "policy": {
+          "maxObservationAgeDays": 365,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "renormalize_available_weights",
+          "sectorNeutral": false,
+          "standardization": "population_zscore",
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "1"
+        },
+        "requestedAssurance": "none",
+        "universe": [
+          {
+            "eligibleFrom": "2020-01-01",
+            "eligibleTo": null,
+            "id": "A",
+            "sector": "synthetic"
+          },
+          {
+            "eligibleFrom": "2020-01-01",
+            "eligibleTo": null,
+            "id": "B",
+            "sector": "synthetic"
+          },
+          {
+            "eligibleFrom": "2020-01-01",
+            "eligibleTo": null,
+            "id": "C",
+            "sector": "synthetic"
+          }
+        ],
+        "weightsApprovedBy": "synthetic-fixture-policy-author-not-real-authority"
+      },
+      "inputUnchanged": true,
+      "observed": {
+        "artifactType": "multifactor_ranking",
+        "artifactVersion": 1,
+        "asOfDate": "2027-03-01",
+        "assurance": "unsupported_complete_workload",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "e0dd835dbd37cf28e5b4c0b02efa1deb6347b0d41a20595b7a0700fb019b881a",
+        "coverage": {
+          "lookAheadObservationsExcluded": 0,
+          "ranked": 3,
+          "staleObservationsExcluded": 0,
+          "universe": 3
+        },
+        "evaluation": null,
+        "excluded": [],
+        "experimentStatus": "not_run",
+        "input": {
+          "asOfDate": "2027-03-01",
+          "evaluation": null,
+          "factors": [
+            {
+              "direction": "higher_better",
+              "id": "value",
+              "weight": "0.5"
+            },
+            {
+              "direction": "higher_better",
+              "id": "quality",
+              "weight": "0.5"
+            }
+          ],
+          "observations": [
+            {
+              "factor": "value",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-15",
+              "securityId": "A",
+              "sourceId": "synthetic-A-value",
+              "value": "-1"
+            },
+            {
+              "factor": "value",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-15",
+              "securityId": "B",
+              "sourceId": "synthetic-B-value",
+              "value": "0"
+            },
+            {
+              "factor": "value",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-15",
+              "securityId": "C",
+              "sourceId": "synthetic-C-value",
+              "value": "1"
+            },
+            {
+              "factor": "quality",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-15",
+              "securityId": "A",
+              "sourceId": "synthetic-A-quality",
+              "value": "-1"
+            },
+            {
+              "factor": "quality",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-15",
+              "securityId": "C",
+              "sourceId": "synthetic-C-quality",
+              "value": "1"
+            }
+          ],
+          "policy": {
+            "maxObservationAgeDays": 365,
+            "minimumFactorCoverage": 1,
+            "missingPolicy": "renormalize_available_weights",
+            "sectorNeutral": false,
+            "standardization": "population_zscore",
+            "winsorizeLowerQuantile": "0",
+            "winsorizeUpperQuantile": "1"
+          },
+          "requestedAssurance": "none",
+          "universe": [
+            {
+              "eligibleFrom": "2020-01-01",
+              "eligibleTo": null,
+              "id": "A",
+              "sector": "synthetic"
+            },
+            {
+              "eligibleFrom": "2020-01-01",
+              "eligibleTo": null,
+              "id": "B",
+              "sector": "synthetic"
+            },
+            {
+              "eligibleFrom": "2020-01-01",
+              "eligibleTo": null,
+              "id": "C",
+              "sector": "synthetic"
+            }
+          ],
+          "weightsApprovedBy": "synthetic-fixture-policy-author-not-real-authority"
+        },
+        "limitations": [
+          "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+          "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+          "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+        ],
+        "meanFactorContribution": {
+          "quality": 0.0,
+          "value": 0.0
+        },
+        "model": "GF-M67",
+        "modelVersion": "multifactor-ranking-1.0.0",
+        "normalisation": [
+          {
+            "clippedCount": 0,
+            "count": 3,
+            "degenerate": false,
+            "factor": "value",
+            "group": "__all__",
+            "lowerClip": -1.0,
+            "mean": 0.0,
+            "standardDeviation": 0.816496580927726,
+            "upperClip": 1.0
+          },
+          {
+            "clippedCount": 0,
+            "count": 2,
+            "degenerate": false,
+            "factor": "quality",
+            "group": "__all__",
+            "lowerClip": -1.0,
+            "mean": 0.0,
+            "standardDeviation": 1.0,
+            "upperClip": 1.0
+          }
+        ],
+        "permittedUse": "research_screen_only",
+        "probabilityInterpretation": "none",
+        "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+        "rankedOrder": [
+          "C",
+          "B",
+          "A"
+        ],
+        "ranking": [
+          {
+            "contributions": {
+              "quality": 0.5,
+              "value": 0.6123724356957945
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "effectiveWeights": {
+              "quality": {
+                "denominator": "2",
+                "numerator": "1"
+              },
+              "value": {
+                "denominator": "2",
+                "numerator": "1"
+              }
+            },
+            "id": "C",
+            "rank": 1,
+            "score": 1.1123724356957945,
+            "sector": "synthetic",
+            "sources": {
+              "quality": "synthetic-C-quality",
+              "value": "synthetic-C-value"
+            }
+          },
+          {
+            "contributions": {
+              "value": 0.0
+            },
+            "coverage": {
+              "available": 1,
+              "required": 2
+            },
+            "effectiveWeights": {
+              "value": {
+                "denominator": "1",
+                "numerator": "1"
+              }
+            },
+            "id": "B",
+            "rank": 2,
+            "score": 0.0,
+            "sector": "synthetic",
+            "sources": {
+              "value": "synthetic-B-value"
+            }
+          },
+          {
+            "contributions": {
+              "quality": -0.5,
+              "value": -0.6123724356957945
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "effectiveWeights": {
+              "quality": {
+                "denominator": "2",
+                "numerator": "1"
+              },
+              "value": {
+                "denominator": "2",
+                "numerator": "1"
+              }
+            },
+            "id": "A",
+            "rank": 3,
+            "score": -1.1123724356957945,
+            "sector": "synthetic",
+            "sources": {
+              "quality": "synthetic-A-quality",
+              "value": "synthetic-A-value"
+            }
+          }
+        ],
+        "scoreUnit": "dimensionless_weighted_zscore_sum",
+        "sectorMeanScore": {
+          "synthetic": 0.0
+        },
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "tieGroups": []
+      }
+    },
+    {
+      "checks": [
+        {
+          "expected": [
+            "C",
+            "A"
+          ],
+          "matches": true,
+          "observed": [
+            "C",
+            "A"
+          ],
+          "path": "rankedOrder"
+        },
+        {
+          "expected": 1.1123724356957945,
+          "matches": true,
+          "observed": 1.1123724356957945,
+          "path": "ranking.0.score"
+        },
+        {
+          "expected": 0.6123724356957945,
+          "matches": true,
+          "observed": 0.6123724356957945,
+          "path": "ranking.0.contributions.value"
+        },
+        {
+          "expected": 0.5,
+          "matches": true,
+          "observed": 0.5,
+          "path": "ranking.0.contributions.quality"
+        },
+        {
+          "expected": 2,
+          "matches": true,
+          "observed": 2,
+          "path": "ranking.1.rank"
+        },
+        {
+          "expected": -1.1123724356957945,
+          "matches": true,
+          "observed": -1.1123724356957945,
+          "path": "ranking.1.score"
+        },
+        {
+          "expected": [
+            {
+              "availableFactors": [
+                "value"
+              ],
+              "id": "B",
+              "reason": "insufficient_factor_coverage"
+            }
+          ],
+          "matches": true,
+          "observed": [
+            {
+              "availableFactors": [
+                "value"
+              ],
+              "id": "B",
+              "reason": "insufficient_factor_coverage"
+            }
+          ],
+          "path": "excluded"
+        }
+      ],
+      "id": "policy-exclude",
+      "input": {
+        "asOfDate": "2027-03-01",
+        "evaluation": null,
+        "factors": [
+          {
+            "direction": "higher_better",
+            "id": "value",
+            "weight": "0.5"
+          },
+          {
+            "direction": "higher_better",
+            "id": "quality",
+            "weight": "0.5"
+          }
+        ],
+        "observations": [
+          {
+            "factor": "value",
+            "periodEnd": "2026-12-31",
+            "publishedDate": "2027-02-15",
+            "securityId": "A",
+            "sourceId": "synthetic-A-value",
+            "value": "-1"
+          },
+          {
+            "factor": "value",
+            "periodEnd": "2026-12-31",
+            "publishedDate": "2027-02-15",
+            "securityId": "B",
+            "sourceId": "synthetic-B-value",
+            "value": "0"
+          },
+          {
+            "factor": "value",
+            "periodEnd": "2026-12-31",
+            "publishedDate": "2027-02-15",
+            "securityId": "C",
+            "sourceId": "synthetic-C-value",
+            "value": "1"
+          },
+          {
+            "factor": "quality",
+            "periodEnd": "2026-12-31",
+            "publishedDate": "2027-02-15",
+            "securityId": "A",
+            "sourceId": "synthetic-A-quality",
+            "value": "-1"
+          },
+          {
+            "factor": "quality",
+            "periodEnd": "2026-12-31",
+            "publishedDate": "2027-02-15",
+            "securityId": "C",
+            "sourceId": "synthetic-C-quality",
+            "value": "1"
+          }
+        ],
+        "policy": {
+          "maxObservationAgeDays": 365,
+          "minimumFactorCoverage": 1,
+          "missingPolicy": "exclude_security",
+          "sectorNeutral": false,
+          "standardization": "population_zscore",
+          "winsorizeLowerQuantile": "0",
+          "winsorizeUpperQuantile": "1"
+        },
+        "requestedAssurance": "none",
+        "universe": [
+          {
+            "eligibleFrom": "2020-01-01",
+            "eligibleTo": null,
+            "id": "A",
+            "sector": "synthetic"
+          },
+          {
+            "eligibleFrom": "2020-01-01",
+            "eligibleTo": null,
+            "id": "B",
+            "sector": "synthetic"
+          },
+          {
+            "eligibleFrom": "2020-01-01",
+            "eligibleTo": null,
+            "id": "C",
+            "sector": "synthetic"
+          }
+        ],
+        "weightsApprovedBy": "synthetic-fixture-policy-author-not-real-authority"
+      },
+      "inputUnchanged": true,
+      "observed": {
+        "artifactType": "multifactor_ranking",
+        "artifactVersion": 1,
+        "asOfDate": "2027-03-01",
+        "assurance": "unsupported_complete_workload",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "a5cfd865718fc5c803c7aa5ec5d60ca4d6e5a8da5de75d7ca6b0934df750d62e",
+        "coverage": {
+          "lookAheadObservationsExcluded": 0,
+          "ranked": 2,
+          "staleObservationsExcluded": 0,
+          "universe": 3
+        },
+        "evaluation": null,
+        "excluded": [
+          {
+            "availableFactors": [
+              "value"
+            ],
+            "id": "B",
+            "reason": "insufficient_factor_coverage"
+          }
+        ],
+        "experimentStatus": "not_run",
+        "input": {
+          "asOfDate": "2027-03-01",
+          "evaluation": null,
+          "factors": [
+            {
+              "direction": "higher_better",
+              "id": "value",
+              "weight": "0.5"
+            },
+            {
+              "direction": "higher_better",
+              "id": "quality",
+              "weight": "0.5"
+            }
+          ],
+          "observations": [
+            {
+              "factor": "value",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-15",
+              "securityId": "A",
+              "sourceId": "synthetic-A-value",
+              "value": "-1"
+            },
+            {
+              "factor": "value",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-15",
+              "securityId": "B",
+              "sourceId": "synthetic-B-value",
+              "value": "0"
+            },
+            {
+              "factor": "value",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-15",
+              "securityId": "C",
+              "sourceId": "synthetic-C-value",
+              "value": "1"
+            },
+            {
+              "factor": "quality",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-15",
+              "securityId": "A",
+              "sourceId": "synthetic-A-quality",
+              "value": "-1"
+            },
+            {
+              "factor": "quality",
+              "periodEnd": "2026-12-31",
+              "publishedDate": "2027-02-15",
+              "securityId": "C",
+              "sourceId": "synthetic-C-quality",
+              "value": "1"
+            }
+          ],
+          "policy": {
+            "maxObservationAgeDays": 365,
+            "minimumFactorCoverage": 1,
+            "missingPolicy": "exclude_security",
+            "sectorNeutral": false,
+            "standardization": "population_zscore",
+            "winsorizeLowerQuantile": "0",
+            "winsorizeUpperQuantile": "1"
+          },
+          "requestedAssurance": "none",
+          "universe": [
+            {
+              "eligibleFrom": "2020-01-01",
+              "eligibleTo": null,
+              "id": "A",
+              "sector": "synthetic"
+            },
+            {
+              "eligibleFrom": "2020-01-01",
+              "eligibleTo": null,
+              "id": "B",
+              "sector": "synthetic"
+            },
+            {
+              "eligibleFrom": "2020-01-01",
+              "eligibleTo": null,
+              "id": "C",
+              "sector": "synthetic"
+            }
+          ],
+          "weightsApprovedBy": "synthetic-fixture-policy-author-not-real-authority"
+        },
+        "limitations": [
+          "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+          "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+          "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+        ],
+        "meanFactorContribution": {
+          "quality": 0.0,
+          "value": 0.0
+        },
+        "model": "GF-M67",
+        "modelVersion": "multifactor-ranking-1.0.0",
+        "normalisation": [
+          {
+            "clippedCount": 0,
+            "count": 3,
+            "degenerate": false,
+            "factor": "value",
+            "group": "__all__",
+            "lowerClip": -1.0,
+            "mean": 0.0,
+            "standardDeviation": 0.816496580927726,
+            "upperClip": 1.0
+          },
+          {
+            "clippedCount": 0,
+            "count": 2,
+            "degenerate": false,
+            "factor": "quality",
+            "group": "__all__",
+            "lowerClip": -1.0,
+            "mean": 0.0,
+            "standardDeviation": 1.0,
+            "upperClip": 1.0
+          }
+        ],
+        "permittedUse": "research_screen_only",
+        "probabilityInterpretation": "none",
+        "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+        "rankedOrder": [
+          "C",
+          "A"
+        ],
+        "ranking": [
+          {
+            "contributions": {
+              "quality": 0.5,
+              "value": 0.6123724356957945
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "effectiveWeights": {
+              "quality": {
+                "denominator": "2",
+                "numerator": "1"
+              },
+              "value": {
+                "denominator": "2",
+                "numerator": "1"
+              }
+            },
+            "id": "C",
+            "rank": 1,
+            "score": 1.1123724356957945,
+            "sector": "synthetic",
+            "sources": {
+              "quality": "synthetic-C-quality",
+              "value": "synthetic-C-value"
+            }
+          },
+          {
+            "contributions": {
+              "quality": -0.5,
+              "value": -0.6123724356957945
+            },
+            "coverage": {
+              "available": 2,
+              "required": 2
+            },
+            "effectiveWeights": {
+              "quality": {
+                "denominator": "2",
+                "numerator": "1"
+              },
+              "value": {
+                "denominator": "2",
+                "numerator": "1"
+              }
+            },
+            "id": "A",
+            "rank": 2,
+            "score": -1.1123724356957945,
+            "sector": "synthetic",
+            "sources": {
+              "quality": "synthetic-A-quality",
+              "value": "synthetic-A-value"
+            }
+          }
+        ],
+        "scoreUnit": "dimensionless_weighted_zscore_sum",
+        "sectorMeanScore": {
+          "synthetic": 0.0
+        },
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "tieGroups": []
+      }
+    }
+  ],
+  "environment": "macOS-26.5.2-arm64-arm-64bit",
+  "experimentStatus": "not_run",
+  "fixtureSha256": "ff3e720e38290f125f433953f9bb7d5e873bb9ca8e93ee96b8465a56f8f0b367",
+  "matchedChecks": 16,
+  "producerSha256": "b793936470d988da2599e5684b6bb72164ed9993dba2416db7b3b47d799da055",
+  "python": "3.12.16",
+  "reference": "Independent population: value observations -1,0,+1 have mean0 and population SD sqrt(2/3); quality -1,+1 has mean0 and SD1. A/C scores are -(sqrt(3/2)+1)/2 and +(sqrt(3/2)+1)/2. B has value z0, no quality observation and effective value weight1 under renormalization. Excluding B changes only its eligibility and A's competition rank3->2, not the normalization population or A/C contributions. This deliberately tests normalization before coverage exclusion in producer1.0.0.",
+  "runnerSha256": "38de7ec6110071e8ad82ad6c9aa082fa11f832968947b5400dfabbeb28023c79",
+  "schemaVersion": "gefi.gfm67-policy-observed.v1",
+  "scope": "public_synthetic_numerical_reference_not_holdout",
+  "sourceRevision": "d95ff882c17c9b0ab14d77f0a73d1e8385e60dcd",
+  "sourceTreeDirty": true,
+  "status": "passed"
+}
