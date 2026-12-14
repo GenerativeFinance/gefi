@@ -51,7 +51,7 @@ if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--out',required=True);args=p.parse_args()
     if subprocess.check_output(['git','status','--porcelain'],text=True).strip():raise ValueError('clean_committed_source_required')
     source=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();result=run()
-    files=[FIXTURE,ROOT/'evaluation/protocols/tax-saved-rule-context-v1.json',ROOT/'services/quant-engine/gefi_quant/tax_saved_rule_context.py',ROOT/'services/quant-engine/gefi_quant/tax_residency.py']
+    files=[FIXTURE,ROOT/'evaluation/protocols/gfm16-saved-rule-context-v1.json',ROOT/'services/quant-engine/gefi_quant/tax_saved_rule_context.py',ROOT/'services/quant-engine/gefi_quant/tax_residency.py']
     receipt={'sourceCommit':source,'recordedAt':datetime.now(timezone.utc).isoformat(),'python':sys.version,'platform':platform.platform(),'sourceFiles':{str(f.relative_to(ROOT)):sha256(f.read_bytes()).hexdigest() for f in files},'scope':result['scope'],'note':'Fixed synthetic checks, not a shared admitted experiment, practitioner review or reportability finding.'}
     out=Path(args.out);out.mkdir(parents=True,exist_ok=False)
     for name,value in [('result.json',result),('receipt.json',receipt)]:

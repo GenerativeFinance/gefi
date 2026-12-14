@@ -96,7 +96,21 @@ Canonical normal `platform/ci/run.py::run_python_suite` on Python3.12.14/macOS:
 - No UI/API changes: browser tests not run. No runtime deployment, CPU/RSS/cost,
   permission enforcement, practitioner assessment or source-authenticity measured.
 
-New attempt is under `results/tax-saved-rule-context-v1/attempt-1/`. result.json
+Registered-study placement (GF-M16): the protocol is
+`protocols/gfm16-saved-rule-context-v1.json` and the attempt is under
+`results/gfm16-saved-rule-context/attempt-1/`, so study discovery
+(`ci/registered-studies.mts`) derives experiment `GF-M16` from the file name.
+Both were recorded as `protocols/tax-saved-rule-context-v1.json` and
+`results/tax-saved-rule-context-v1/attempt-1/`; they were moved without changing
+a byte, so the protocol digest `8b279fb2...` pinned by receipt.json and
+validation.json still identifies the protocol, and those two files keep the
+recorded path. The collector's only change is that path, so its current digest
+differs from the `deca66ae...` validation.json pinned at the tested revision.
+The attempt is a directory of fixed conformance checks with no pass/fail status,
+so discovery lists the study with no attempt outcome, as it does for
+`gfm16-boundary-matrix`.
+
+result.json
 retains both saved records, exact original/amended/future-hint readbacks, actual
 refusal stages and observations. receipt.json records clean committed execution
 source/environment; validation.json pins14source/input/test/collector files. Raw
