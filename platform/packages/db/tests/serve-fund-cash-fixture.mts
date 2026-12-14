@@ -102,7 +102,9 @@ createServer(async (req, res) => {
     const headers = new Headers();
     for (const [name, value] of Object.entries(req.headers)) if (value && !["host", "accept-encoding", "connection", "content-length"].includes(name)) headers.set(name, Array.isArray(value) ? value.join(",") : value);
     headers.set("authorization", "Bearer gho_valuationOwner"); headers.set("accept-encoding", "identity");
-    const response = await fetch(new URL(req.url!, "http://127.0.0.1:4890"), { method: req.method, headers,
+    // The destination host is fixed; only the parsed path and query of the request line are forwarded.
+    const target = new URL(req.url!, "http://127.0.0.1:4890");
+    const response = await fetch("http://127.0.0.1:4890/" + target.pathname.replace(/^\/+/, "") + target.search, { method: req.method, headers,
       body: ["GET", "HEAD"].includes(req.method!) ? undefined : Buffer.concat(body), redirect: "manual" });
     let content = Buffer.from(await response.arrayBuffer());
     if (response.headers.get("content-type")?.includes("text/html")) content = Buffer.from(content.toString("utf8").replace(/<body([^>]*)>/, '<body$1><p role="note">Local synthetic owner identity fixture. Real PostgreSQL/Python API; production browser sign-in is not tested.</p>'));
