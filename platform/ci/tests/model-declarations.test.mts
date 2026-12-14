@@ -63,6 +63,38 @@ function check(declarations: Record<string, unknown>, admitted: AdmittedProducer
   }
 }
 
+/** #1278: the 110 declarations the pending list started with (".json" omitted). The list may lose entries, never gain them. */
+const PENDING_CEILING = new Set(`
+avellaneda-stoikov-replay-1.0.0 basel-rwa-1.0.0 basel-rwa-1.0.1 basel-rwa-controls-1.0.0
+black76-forward-greeks-1.0.0 breakout-1.0.0 carry-trade-1.0.0 carve-out-1.0.0 carve-out-1.1.0
+carve-out-intercompany-1.0.0 claim-anomaly-1.0.0 claim-anomaly-1.1.0 commodity-flow-interface-1.0.0
+convertible-arb-1.0.0 credit-memo-facts-1.1.0 credit-oracle-1.0.0 credit-oracle-missing-1.0.0
+cross-sectional-reversion-1.0.0 debt-1.0.0 deposit-behavior-1.0.0 deposit-retention-grouped-1.0.0
+disclosure-facts-1.1.0 ecl-1.0.0 execution-completion-policy-1.0.0 filing-sentiment-1.0.0
+financed-startup-1.0.0 fixed-income-arb-1.0.0 fraud-graph-1.0.0 fraud-graph-transaction-1.0.0
+fund-cash-dispersion-1.0.0 fund-cash-dispersion-1.1.0 futures-calendar-marks-1.0.0 fx-triangular-cycle-1.0.0
+growth-equity-1.0.0 growth-equity-exit-1.0.0 infrastructure-1.0.0 infrastructure-indexed-tariffs-1.0.0
+ipo-1.0.0 ipo-comparables-1.0.0 irrbb-1.0.0 irrbb-gap-ledger-1.0.0 kyb-graph-1.0.0 kyb-graph-1.1.0
+l2-replay-exact-clock-1.0.0 lease-buy-1.0.0 liquidation-1.0.0 liquidity-stress-1.0.0 lp-report-facts-1.0.0
+lp-treasury-1.0.0 macro-factor-bridge-1.0.0 macro-signal-1.0.0 mbo-1.1.0 merger-arbitrage-spread-1.0.0
+momentum-pit-availability-1.0.0 momentum-screener-1.0.0 monte-carlo-run-1.0.0 mortgage-hazard-1.0.0
+multifactor-ranking-1.0.0 pairs-financing-ledger-1.0.0 paper-book-execution-1.0.0 payment-router-1.0.0
+portfolio-optimiser-1.0.0 project-finance-1.0.0 project-finance-joint-stress-1.0.0
+project-finance-sensitivity-1.0.0 purchase-allocation-1.0.0 purchase-allocation-stepup-1.0.0
+purchase-policy-journals-1.0.0 re-development-1.0.0 re-development-appraisal-1.0.0
+re-development-phase-stress-1.0.0 re-underwriting-1.0.0 re-underwriting-comparables-1.0.0
+re-underwriting-comparables-1.1.0 real-options-1.0.0 recapitalization-1.0.0 recapitalization-1.1.0
+recapitalization-equity-rounds-1.0.0 renewable-1.1.0 renewable-ppa-project-1.0.0 reserving-intervals-1.0.0
+reversal-detector-1.0.0 runway-1.0.0 scenario-comparison-1.0.0 scenario-comparison-1.1.0
+securitization-stress-1.1.0 securitization-waterfall-1.1.0 signal-composition-1.0.0 spin-off-1.0.0
+spin-off-1.1.0 startup-1.0.0 startup-unit-economics-1.0.0 stat-arb-causal-1.0.0 strategy-joint-lots-1.0.0
+strategy-nonlinear-costs-1.0.0 tax-residency-1.0.0 tax-residency-1.1.0 tm-explainer-claim-review-1.0.0
+trade-doc-ocr-recovery-1.0.0 trade-document-review-1.0.0 trend-following-1.0.0 underwriting-pricing-1.0.0
+vc-valuation-1.0.0 vendor-identity-review-1.0.0 vendor-risk-1.0.0 vol-arb-black76-residual-1.0.0
+vol-arb-black76-residual-1.1.0 working-capital-accounting-1.0.0 working-capital-schedule-1.0.0
+yield-curve-1.0.0
+`.trim().split(/\s+/).map(name => `${name}.json`));
+
 test("classifies a declaration of the admitted version, a revision, a separate producer and an unregistered experiment", () => {
   const result = check({
     "x-1.0.0.json": declaration("x-1.0.0"),
@@ -135,8 +167,9 @@ test("every declaration in the repository holds against the producers that GF-M 
   // #1278: every declaration validates; the pending list only shrinks from the 110 entries it started with (104 on main
   // at 7ea8ec55 and 6 that open PRs add), and an entry for a file not on main must name its PR.
   assert.equal(result.totals.schemaValidated, result.totals.declarations);
-  assert.ok(result.totals.pendingListed <= 110, `pending list grew to ${result.totals.pendingListed}`);
   const pending = JSON.parse(readFileSync(join(producerRoot, "declarations/accountability/pending.json"), "utf8")).files as { file: string; pr?: number }[];
+  assert.equal(PENDING_CEILING.size, 110);
+  assert.deepEqual(pending.filter(e => !PENDING_CEILING.has(e.file)).map(e => e.file), [], "pending list may only shrink");
   assert.deepEqual(pending.map(e => e.file), pending.map(e => e.file).sort(), "pending list sorted");
   for (const entry of pending) assert.ok(files.includes(entry.file) || entry.pr !== undefined, entry.file);
   // Every revision of an admitted producer names the admitted version as its history and has not run its own experiment.
