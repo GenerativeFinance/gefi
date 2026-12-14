@@ -1,0 +1,49 @@
+{
+  "scope": "synthetic_loopback_identity_real_postgresql_hono_request_no_listener",
+  "sourceRevision": "79dc5e38",
+  "postgres": "PostgreSQL 18.6 on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+  "historical": {
+    "originalManifestId": "a090de0dcfe84ee05712148fd7c93f8223ebb69f2e42b307b515abea1bde8b98",
+    "projectedManifestId": "83a1d82da3ab679ee4d8d1b8efb98c64d4bb028e6db062e1670b06d98b88c57d",
+    "attemptId": "GF-M48-attempt-1",
+    "receiptId": "GF-M48-receipt-1",
+    "modelVersionId": "debt-1_0_0",
+    "reportSha256": "4a6cc2b22f88fca779f577f3ac0f17cf11cb43a03e380e6210b3c72d559acbd9",
+    "beforeStatus": 200,
+    "afterStatus": 200
+  },
+  "construction": {
+    "producerTag": "debt-construction-capitalization-1.0.0",
+    "registryCandidateId": "debt-construction-capitalization-1_0_0",
+    "archiveSha256": "46e3eec2db70dad408453ff681f9d1f73a7bbe3f20d800d9be08793bde5f02fe",
+    "admittedEvidence": false,
+    "newServiceReceipt": null,
+    "registryAppendError": "model_version_evidence_unavailable",
+    "runStatus": 404,
+    "runError": "not_found",
+    "stage": "model_registry_lookup",
+    "executionBegan": false
+  },
+  "v1Run": {
+    "status": 409,
+    "error": "valuation_version_unsupported",
+    "stage": "execution_eligibility",
+    "executionBegan": false
+  },
+  "beforeCounts": [
+    {
+      "attempts": 1,
+      "receipts": 1
+    }
+  ],
+  "afterCounts": [
+    {
+      "attempts": 1,
+      "receipts": 1
+    }
+  ],
+  "limits": [
+    "Repository reopen is not PostgreSQL restart or restore.",
+    "Fixture identity verifier and permitted invented inputs; no production identity or deployed execution claim."
+  ]
+}

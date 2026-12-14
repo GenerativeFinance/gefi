@@ -7,10 +7,18 @@ workflows retain their own triggers and checks.
 ## Stable checks
 
 - Platform / TypeScript: counted schemas, DB, API, calc, tools, web fixtures and
-  real PostgreSQL checks, plus typecheck, lint and build.
-- Platform / Python: counted CI-runner, wire-contract, simulation-boundary and
-  evaluation suites.
+  real PostgreSQL checks, plus typecheck, lint and build. A PostgreSQL report
+  listed in `POSTGRES_LIVE_CASES` (`run.py`) must name its database case as
+  passed; the input check beside it does not count for it.
+- Platform / Python: counted CI-runner, wire-contract, simulation-boundary,
+  secure-aggregation transport (isolated and Packet strict mTLS), verifier
+  wire-measurement and evaluation suites. The privacy accountant and its
+  OpenDP mechanism run under their own CPython 3.11 hash-locked environments,
+  named by `CI_ACCOUNTANT_PYTHON` and `CI_MECHANISM_PYTHON`; without them
+  those two suites are blocked and the lane fails.
 - Platform / Rust: locked SecAgg, verifier and service-contract tests plus clippy.
+  Each test target in `rust_targets.py` must report a passing case of its own; a
+  crate total does not cover a target that ran nothing.
 - Platform / Live contracts: builds/starts the real Rust verifier on an ephemeral
   local port, waits for readiness, runs the existing TypeScript HTTP integration,
   and terminates only the process it started. Simulation is not a genuine proof.
@@ -39,6 +47,45 @@ Reports in ignored ci-results/ contain source/runtime identity and actual counts
 only named normalized JSON summaries are uploaded for seven days. Raw test output,
 private records/witnesses, credentials and application stores are not artifacts.
 No shared cache, paid API or infrastructure is introduced.
+
+## Test inventory difference (informational)
+
+A lane report holds counts, so a deleted test lowers `collected` and `passed`
+together and stays green. `python ci/suite_inventory.py diff <base> <head>`
+lists, per measured group, the test files a change removes, renames or stops
+collecting and the declared tests it removes; each side is a git revision, a
+checkout directory or a saved inventory. It reads test declarations and each
+revision's own `ci/run.py` statically, runs nothing, always exits 0 and is not
+read by `Platform / Required`. There is no checked-in list of test names to
+keep in step. Data-driven cases that only exist at run time are not seen; the
+module docstring states the limits.
+
+## Optional GF-M66 host benchmark (#178)
+
+The separate `Optional HFT benchmark` workflow is manual-only and defaults to
+disabled. It uses the existing canonical runner and pinned #815 benchmark:
+
+```sh
+python ci/run.py benchmark --profile gfm66-exact-clock-benchmark-v1
+python ci/run.py benchmark --profile gfm66-exact-clock-benchmark-v1 --enable-benchmark
+```
+
+The first command writes `not_run` / `skipped` / `unmeasured`, null performance
+and no native artifact, without invoking a benchmark process. The second runs
+the registered 432-event synthetic workload (three timing children, one separate
+RSS child) and verifies the newly retained bytes with the existing readback.
+Run and verification each have a 30-second process bound; each child has the
+original 5-second bound. No throughput or memory performance threshold exists.
+
+Each invocation retains its summary and any native artifact under a fresh
+`ci-results/benchmarks/<profile>/<invocation>/`; `ci-results/benchmark.json` is
+only the latest index. File checksums, exact source identity, workload/clock
+profile, native environment and all original observations stay inspectable.
+The manual job uploads both paths for seven days even when skipped or failed,
+and labels measurement state in the job summary. Its five-minute timeout is
+independent of required PR checks. No existing Required, PR or research-tier
+lane depends on this benchmark. Ordinary collected tests use fixed contract
+fixtures, not host timing. See [scope, reproduction and actual results](../evaluation/GFM66-BENCHMARK-LANE.md).
 
 ## Handoff / external requirements
 
@@ -69,6 +116,33 @@ tamper tests. Inspection currently records blocked software rights. Separate
 release assessment still requires exact-candidate authorization, runtime
 configuration and restore and rollback evidence.
 
+The `genuine` job also counts the upstream aggregate reference fixture (#78)
+with `ci/aggregate_fixture_gate.py`. It builds `fzkml-aggregate-demo` with
+`--locked` from the same pinned upstream checkout and runs
+`services/secure-aggregation/research/run_fixture.py`. This is a
+single-process fixture: every role runs in one native process on the public
+synthetic inputs, and the independent reference is 36/4 = 9. A missing binary,
+a failed native run or any field that differs from the reference fails the job,
+and the report names each differing field with its expected and observed value.
+The result is uploaded as `aggregate-fixture-<sha>`. It is not a network,
+separated-process, privacy or production result.
+
+The evidence readers (`ci/native_profiles.py`, `ci/recovery_profile.py` and
+`ci/aggregate_fixture_gate.py`) refuse a record that contradicts itself and put
+the refused fact in the check's `reason`, for example
+`phase_step_mismatch:2-rollout-and-recovery`, `binary_sha256_mismatch` or
+`package_python_cases_missing:<case>`. Expected case IDs are read from the
+candidate's own suites: `services/zk-verifier/distribution/test_package.py`
+and `candidate.test.mts` for the distribution inspection, the admitted-artifact
+consumer for its own cases, and the drill suite for the four procedure
+receipts. A case added to a suite is therefore required of the next record
+without a second list to update. The recovery reader rechecks the saved
+revisions, restored-state digests, access outcomes, controlled fault status and
+audit continuity. The aggregate gate hashes the binary and the native report
+itself. The admitted-artifact reader requires one verifier dispatch per case
+that reaches native verification. The distribution inspection still has to
+record blocked software rights to be counted.
+
 A local dependency validation against Session 04's exact PR216 candidate 8d95acb
 built a Linux wheel, passed its actual notice checker, 11 native adapter tests and
 a genuine public proof/tampering fixture. That result explicitly has
@@ -80,7 +154,8 @@ read-only uv-cache installation failure is retained separately, not hidden.
 
 The `financial` tier (every pull request and push to main, or a manual
 `financial` dispatch) counts the Python owner-evidence tests and both
-TypeScript admission suites individually, then runs the calc and quant
+TypeScript admission suites individually (after regenerating the ENG-28
+snapshot handoff, whose suite reads it), then runs the calc and quant
 conformance suites and writes their owner fixture reports. The normalized
 receipt records all five counts and the candidate identity. Run the same
 gate from `platform/` after a frozen install:

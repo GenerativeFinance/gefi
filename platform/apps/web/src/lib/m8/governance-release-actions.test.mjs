@@ -60,6 +60,9 @@ test("execution outcomes: deployed only on a recorded completion with a referenc
   assert.equal(executionOutcome(authId, 201, body("completed", { id: otherId, kind: "completed", deploymentRef: null, detailCode: "ok" })).tone, "unknown");
   assert.match(executionOutcome(authId, 201, body("failed", { id: otherId, kind: "failed", deploymentRef: null, detailCode: "quota" })).message, /quota/);
   assert.match(executionOutcome(authId, 502, body("identity_mismatch", { id: otherId, kind: "identity_mismatch", deploymentRef: null, detailCode: "adapter_identity_mismatch" })).title, /identity mismatch/);
+  // The API compares six identity fields (apps/api/src/governance.ts); the message names every one a reader can check.
+  const mismatch = executionOutcome(authId, 502, body("identity_mismatch", { id: otherId, kind: "identity_mismatch", deploymentRef: null, detailCode: "adapter_identity_mismatch" })).message;
+  for (const field of ["execution", "action", "environment", "artifact", "monitoring policy", "target"]) assert.match(mismatch, new RegExp(field));
   const lost = executionOutcome(authId, 503, body("outcome_unknown", { id: otherId, kind: "dispatched", deploymentRef: null, detailCode: "dispatched" }, { error: "deployment_outcome_unknown" }));
   assert.equal(lost.tone, "unknown");
   assert.match(lost.message, new RegExp(otherId + ".*same execution identity"));

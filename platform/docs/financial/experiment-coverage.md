@@ -133,14 +133,37 @@ Start with GF-M38 (#113):
 
 The `financial` tier also discovers the registered research studies (`ci/registered-studies.mts`). These are the protocols in `evaluation/protocols/` and the attempts each one retains in `evaluation/results/<study>/`. A study's recorded outcome is shown in `registeredStudies` beside the model it measures. Studies of no catalogue model, for example ENG-28, are shown in `studiesOutsideCatalogue`. The run also writes `registered-studies.json`.
 
+An attempt is a file named `[development-|final-]attempt-<N>.json` directly inside the study's results folder. A study for which no such file was read is listed in `studiesWithoutAttempts` of `registered-studies.json` with one of two states. `no_results` means nothing in `evaluation/results/` is named for the study. `results_unread` means a folder or a single report named for the study is retained in a layout the reader does not read, such as `attempt-1/result.json`, `v1-attempt-1.json` or `<study>-v1.json`; its entries are listed in `unread`. Neither state fails the run, and neither is an outcome. The totals `noResults` and `resultsUnread` count them.
+
 A study's `outcome` is the status recorded by its latest final attempt. If the study has no staged attempts, it is the status recorded by its latest single attempt. Development attempts are listed but never stand in for the outcome.
 
 The outcome is shown beside the admitted experiment and never merged into it. For example, a model can show a `passed` deterministic experiment next to a study that recorded `failed`; `studyOutcomeDiffersFromExperiment` counts those models. Every study has `admission: "not_admitted"`. Admitting one as an `ExperimentResult` is the research route (`gfm-research-study.mts`), which needs a dataset snapshot and a research split.
+
+### Experiment and study disagreements
+
+An admitted experiment and a registered study of the same model answer separate questions, so their outcomes can differ in either direction. `studyOutcomeDisagreements` names every such pair. It has one entry per model, in catalogue order, with the studies sorted by `studyId`:
+
+| Field | Meaning |
+|---|---|
+| `experiment` | The admitted experiment's current `status`, its `resultId`, its `protocolSha256` and its `replay` state |
+| `studies[]` | Each study whose recorded outcome differs: `studyId`, the study's own `experimentId` and `protocolSha256`, the `attempt` and `kind` that gave the outcome, its `status`, and `direction` |
+| `direction` | `experiment_<status>_study_<status>`, for example `experiment_passed_study_failed` or `experiment_failed_study_passed` |
+
+Only outcomes that both sides recorded are compared. A model with no admitted experiment, a study with no outcome and an attempt that recorded no status are not disagreements. Statuses are compared as recorded, so one outside `passed`, `failed` and `inconclusive` (an experiment admitted as `blocked`, an attempt that recorded `incomplete`) is listed under its own name in `direction`. A disagreement does not fail the run, and it changes neither outcome, `evidenceState`, `admittedVersion` nor `availability`.
+
+| Total | Counts |
+|---|---|
+| `studyOutcomeDiffersFromExperiment` | Models whose experiment passed while a study's final outcome is anything else. Unchanged; it also counts an attempt that recorded no status |
+| `experimentOutcomeDiffersFromStudy` | The reverse direction: models where a study recorded `passed` while the experiment did not pass |
+| `studyOutcomeDisagreementModels`, `studyOutcomeDisagreementPairs` | Models and (experiment, study) pairs in the list, including pairs in neither direction above, such as `failed` beside `inconclusive` |
+
+On the repository data of 13 December 2026 (main at `86c8b37e`) these totals are 2, 1, 3 and 3; a study registered later can add a pair. GF-M49 and GF-M92 passed while `gfm49-forecast-accuracy` and `gfm92-truncation-intervals` recorded `failed`. GF-M64 failed while `gfm64-dated-paper-hedge` recorded `passed`.
 
 The run fails when:
 
 - a protocol has no derivable experiment id, or two protocols claim one results folder;
 - a results folder holds attempts with no registered protocol;
+- two attempt files of one stage read as the same ordinal, for example `final-attempt-01.json` beside `final-attempt-1.json` (`study_attempt_ordinal_duplicate`), because the shown outcome would then depend on file order;
 - an attempt records another protocol digest or another experiment id than its protocol;
 - a #73 contract mapping (`<attempt>.contract.json`) names another protocol or report digest;
 - a contract mapping's `registeredStatus` differs from the status its attempt recorded;
