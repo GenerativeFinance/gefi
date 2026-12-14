@@ -1,4 +1,4 @@
-import { hftPerformanceView } from "@/lib/m8/hft-performance-receipt";
+import { hftPerformanceView } from "../../lib/m8/hft-performance-receipt";
 import type { ExperimentReceipt } from "@/lib/m8/experiment-receipt";
 export function HftPerformanceSummary({receipt}:{receipt:ExperimentReceipt}){
   const v=hftPerformanceView(receipt);if(!v)return null;

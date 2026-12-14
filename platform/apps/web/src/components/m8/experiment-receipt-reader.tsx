@@ -11,7 +11,7 @@ import {
 import { RecordedMetric } from "./recorded-metric";
 import styles from "./experiment-receipt.module.css";
 import { irrbbReceiptView } from "../../lib/m8/irrbb-receipt";
-import { hftPerformanceView } from "@/lib/m8/hft-performance-receipt";
+import { hftPerformanceView } from "../../lib/m8/hft-performance-receipt";
 import { HftPerformanceSummary } from "./hft-performance-summary";
 
 function pretty(value: string) {
