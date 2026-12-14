@@ -39,6 +39,7 @@ export async function assessDistribution(input: unknown, reader: PackageReader, 
   const fail = (reason: string, componentId: string | null = null) => failures.push({ componentId, reason });
   const scan = await reader.scan(inventory.candidate, admission);
   if (scan.artifactDigest !== inventory.candidate.sha256 || scan.artifactBytes !== inventory.candidate.bytes) fail("candidate_artifact_mismatch");
+  const observedFiles = new Map(scan.files.map((file) => [file.path, file]));
   const ids = inventory.components.map((c) => c.id), paths = inventory.files.map((f) => f.path);
   if (new Set(ids).size !== ids.length || new Set(paths).size !== paths.length || new Set(scan.files.map((f) => f.path)).size !== scan.files.length) fail("duplicate_component_or_package_path");
   for (const observed of scan.files) {
@@ -62,10 +63,16 @@ export async function assessDistribution(input: unknown, reader: PackageReader, 
     if (component.embeddedIn && !ids.includes(component.embeddedIn)) fail("embedded_parent_missing", component.id);
     if (component.kind === "native_package" && !inventory.components.some((c) => c.embeddedIn === component.id)) fail("native_transitive_inventory_missing", component.id);
     for (const text of component.requiredTexts) {
-      if (!packaged.some((f) => f.path === text.path && f.sha256 === text.sha256)) fail("required_license_notice_or_attribution_missing", component.id);
+      const observed = observedFiles.get(text.path);
+      if (!observed || observed.sha256 !== text.sha256 || observed.bytes <= 0 ||
+          !packaged.some((f) => f.path === text.path && f.sha256 === text.sha256 && f.bytes === observed.bytes)) {
+        fail("required_license_notice_or_attribution_missing", component.id);
+      }
     }
     const software = ["code", "dependency", "native_package"].includes(component.kind);
-    if (software && (!component.softwareLicenseExpression || ["UNKNOWN", "NOASSERTION", "NONE"].includes(component.softwareLicenseExpression.toUpperCase()) || !component.requiredTexts.some((t) => t.role === "license"))) fail("software_license_unresolved", component.id);
+    const licenseExpression = component.softwareLicenseExpression?.trim().toUpperCase();
+    if (software && (!licenseExpression || ["UNKNOWN", "NOASSERTION", "NONE"].includes(licenseExpression) ||
+        !component.requiredTexts.some((t) => t.role === "license"))) fail("software_license_unresolved", component.id);
     const requiredUse = software ? "redistribute_code" : component.kind === "dataset" ? "redistribute_data" : component.kind === "model_weights" ? "redistribute_model" : "publish_evidence";
     if (!component.intendedUses.includes(requiredUse)) fail("distribution_use_not_declared", component.id);
     // Code, model and content permissions are distinct trusted decisions, each

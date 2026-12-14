@@ -1,0 +1,98 @@
+{
+  "experimentId": "GF-M50-WF",
+  "modelDefinitionId": "model-securitization-modeler",
+  "version": "v1",
+  "issue": 162,
+  "registeredAt": "2026-12-07",
+  "registeredBy": "Session 02 (s02)",
+  "declaredBeforeExecution": true,
+  "producer": {
+    "module": "gefi_quant.securitization",
+    "entry": "model_securitization",
+    "version": "securitization-1.1.0",
+    "sha256": "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e"
+  },
+  "dataRights": "Public synthetic explicit schedules; no borrower, personal, live or vendor data.",
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": [
+      "oc_breach_turbo_writedown_delayed_recovery",
+      "reserve_draw_covers_interest_shortfall",
+      "total_loss_then_delayed_recovery_reimburses_senior",
+      "pro_rata_until_cumulative_loss_trigger_with_realised_yield",
+      "overcollateralization-senior-750",
+      "overcollateralization-senior-751",
+      "recovery-before-default",
+      "double-recovery"
+    ]
+  },
+  "informationCutoff": "2026-12-07 frozen fixture; payment dates are hypothetical events, and no outside information enters.",
+  "population": {
+    "path": "services/quant-engine/tests/reference_studies/securitization-waterfall-2026-12-07-inputs.json",
+    "sha256": "0e239700ddb4b171061d19bf1efd43dd4d94efb356e53abbb8d6dbc7848630a1",
+    "computedCases": 6
+  },
+  "computeBounds": {
+    "wallSeconds": 20,
+    "cpuSeconds": 20,
+    "memoryBytes": 268435456,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "baseline": "The previously retained hand-solvable owner fixtures, exact extra credit-enhancement and trigger boundary derivations, and the two declared recovery refusals.",
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 165,
+      "description": "Every authored fixture path agrees with the independent exact reference."
+    },
+    {
+      "id": "computed-case-count",
+      "metricId": "computed-case-count",
+      "unit": "cases",
+      "operator": "eq",
+      "threshold": 6,
+      "description": "The exact six payable and total-loss schedules compute. The two malformed recovery schedules must be rejected."
+    },
+    {
+      "id": "pool-and-cash-residual-max",
+      "metricId": "pool-and-cash-residual-max",
+      "unit": "USD minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Rebuild collateral and cash period by period from the supplied schedule. Closing collateral excludes recoveries. Cash includes pool interest, scheduled principal, prepayment, recovery and reserve draws/releases. Payments, fees, reserve deposits and residual cash exhaust sources."
+    },
+    {
+      "id": "tranche-priority-violations",
+      "metricId": "tranche-priority-violations",
+      "unit": "violations",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Independently check current-interest seniority, sequential principal seniority and junior-first loss against opening, paid and closing balances. Check contractual priority ordering by tranche ID."
+    },
+    {
+      "id": "reserve-credit-wal-violations",
+      "metricId": "reserve-credit-wal-violations",
+      "unit": "violations",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Rebuild reserve roll-forward and bound, exact enhancement by subordination and reserve, note balance/principal shortfall, and weighted life as principal plus write-down reimbursement weighted by elapsed ACT/365F time."
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "All eight cases give the same full output or rejection without mutating any input on either execution."
+    }
+  ],
+  "limitations": [
+    "A scoped deterministic evaluation of the explicit-schedule entry. No training, modeled default probabilities, market calibration, proof or privacy execution.",
+    "The separate GF-M50-SC attempt history, registry stress declaration and current product states retain their original identities."
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "canonicalCollector": {
+    "collected": 12,
+    "entryPoint": "platform/ci/run.py run_python_suite; test_ipo_result_validation.py; quant-engine import path",
+    "failed": 0,
+    "passed": 12,
+    "skipped": 0,
+    "sourceRevision": "5a3757f7ec26404a2feb9f3fb0904e6e2661b211"
+  },
+  "criteria": {
+    "acceptedForgedResults": {
+      "actual": 0,
+      "operator": "eq",
+      "outcome": "passed",
+      "threshold": 0,
+      "unit": "mutations"
+    },
+    "genuineCasesAccepted": {
+      "actual": 7,
+      "operator": "eq",
+      "outcome": "passed",
+      "threshold": 7,
+      "unit": "cases"
+    },
+    "handExpectedMismatches": {
+      "actual": 0,
+      "operator": "eq",
+      "outcome": "passed",
+      "threshold": 0,
+      "unit": "fields"
+    },
+    "oldReceiptDifferences": {
+      "actual": 0,
+      "operator": "eq",
+      "outcome": "passed",
+      "threshold": 0,
+      "unit": "fields"
+    }
+  },
+  "focusedTests": {
+    "collected": 16,
+    "failed": 0,
+    "log": "raw receipt testLog",
+    "passed": 16,
+    "skipped": 0
+  },
+  "inputsSha256": "3db54c53739f8e79f15bf8be7ccdaae9118e71ae5d48abf8bf1e02ad9ec51ac3",
+  "kind": "projection_of_retained_deterministic_conformance_not_shared_attempt_envelope",
+  "limitations": [
+    "All inputs synthetic and supplied approval flags are assertions, not independently verified security-holder rights.",
+    "Passing result conformance is not authorization, registry activation, a data permission or actual offering pricing.",
+    "Comparables, borrowed greenshoe, multi-holder sale allocation/lockups and pro-forma statements remain outside this validator.",
+    "Deterministic conformance only; no new statistical holdout, market pricing or shared ExperimentResult admission."
+  ],
+  "measurementSources": {
+    "acceptedForgedResults": "raw receipt metrics.forgedResultsAccepted (same count, plan naming)",
+    "genuineCasesAccepted": "raw receipt metrics.genuineCasesAccepted",
+    "handExpectedMismatches": "Exact recursive comparison of frozen independentExpected subsets with complete observed results; lists retain length and order.",
+    "oldReceiptDifferences": "reference_study.replay requires entire observed rows equal archived observations; executed successfully, seven cases/22 checks."
+  },
+  "mismatchedHandPaths": [],
+  "mutations": 27,
+  "oldReceiptCases": 7,
+  "oldReceiptChecks": 22,
+  "originalExperimentStatus": "passed",
+  "planCommit": "ae06859bdcdf1e8480cd7551542cf44a454bd4b9",
+  "planSha256": "bdab555e80a98e979a8e69693594f8394b9be2774d78cbf9378e99fb39242f51",
+  "receiptSha256": "30a1f10b2d6c632ba7bce85cf669ea5db18b4b82a6b064c33de3811a44ed9ab0",
+  "sourceRevision": "5a3757f7ec26404a2feb9f3fb0904e6e2661b211"
+}

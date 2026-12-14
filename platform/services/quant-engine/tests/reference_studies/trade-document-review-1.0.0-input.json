@@ -1,0 +1,383 @@
+{
+  "bundleId": "synthetic-bundle",
+  "informationCutoff": "2026-03-20",
+  "minConfidence": "0.9",
+  "normalization": {
+    "currencyMinorDigits": {
+      "USD": 2,
+      "EUR": 2
+    },
+    "quantityUnits": {
+      "KG": "1",
+      "MT": "1000"
+    },
+    "partySuffixes": [
+      "LTD"
+    ],
+    "requiredDocuments": {
+      "ruleId": "REQUIRED",
+      "documentTypes": [
+        "commercial_invoice",
+        "bill_of_lading",
+        "letter_of_credit",
+        "inspection_certificate"
+      ]
+    },
+    "ruleSet": {
+      "ruleSetId": "authored-reference",
+      "version": "1",
+      "checks": [
+        {
+          "ruleId": "AMOUNT",
+          "type": "equal",
+          "left": {
+            "documentType": "commercial_invoice",
+            "field": "amount"
+          },
+          "right": {
+            "documentType": "letter_of_credit",
+            "field": "amount"
+          },
+          "tolerance": null
+        },
+        {
+          "ruleId": "QUANTITY",
+          "type": "equal",
+          "left": {
+            "documentType": "commercial_invoice",
+            "field": "quantity"
+          },
+          "right": {
+            "documentType": "bill_of_lading",
+            "field": "quantity"
+          },
+          "tolerance": null
+        },
+        {
+          "ruleId": "INSPECTION",
+          "type": "equal",
+          "left": {
+            "documentType": "inspection_certificate",
+            "field": "quantity"
+          },
+          "right": {
+            "documentType": "bill_of_lading",
+            "field": "quantity"
+          },
+          "tolerance": null
+        },
+        {
+          "ruleId": "SHIP_DATE",
+          "type": "not_after",
+          "left": {
+            "documentType": "bill_of_lading",
+            "field": "shipmentDate"
+          },
+          "right": {
+            "documentType": "letter_of_credit",
+            "field": "latestShipmentDate"
+          },
+          "tolerance": {
+            "days": 0
+          }
+        }
+      ]
+    }
+  },
+  "integrity": {
+    "transliterationTable": {
+      "tableId": "reference",
+      "version": "1",
+      "entries": []
+    },
+    "screeningRegistry": {
+      "registryId": "empty-reference",
+      "version": "1",
+      "sources": []
+    },
+    "screeningReferences": [],
+    "partyChecks": [
+      {
+        "ruleId": "PARTY",
+        "left": {
+          "documentId": "doc-1",
+          "field": "beneficiary"
+        },
+        "right": {
+          "documentId": "doc-3",
+          "field": "beneficiary"
+        }
+      }
+    ]
+  },
+  "presentation": {
+    "calendar": {
+      "calendarId": "weekends",
+      "version": "1",
+      "weekendDays": [
+        6,
+        7
+      ],
+      "holidays": [],
+      "coverageStart": "2026-01-01",
+      "coverageEnd": "2026-12-31"
+    },
+    "credit": {
+      "amountTolerance": {
+        "lower": "0",
+        "upper": "0"
+      },
+      "quantityTolerance": {
+        "lower": "0",
+        "upper": "0"
+      },
+      "quantitySource": "commercial_invoice",
+      "partialShipments": "prohibited",
+      "presentationType": "final",
+      "presentationPeriod": {
+        "days": 21,
+        "basis": "calendar"
+      },
+      "nonBusinessDayExtension": {
+        "latestShipmentDate": false,
+        "presentationPeriodEnd": false,
+        "expiryDate": false
+      }
+    },
+    "ruleSet": {
+      "ruleSetId": "presentation-reference",
+      "version": "1",
+      "ruleIds": {
+        "aggregateAmount": "P-0",
+        "aggregateQuantity": "P-1",
+        "partialShipments": "P-2",
+        "latestShipment": "P-3",
+        "presentationPeriod": "P-4",
+        "expiry": "P-5",
+        "requiredDocuments": "P-6"
+      }
+    },
+    "requiredPerShipment": [
+      "commercial_invoice",
+      "bill_of_lading",
+      "inspection_certificate"
+    ]
+  },
+  "documents": [
+    {
+      "documentId": "doc-1",
+      "documentType": "commercial_invoice",
+      "receivedDate": "2026-03-11",
+      "artifactSha256": "1111111111111111111111111111111111111111111111111111111111111111",
+      "pageManifest": [
+        "1111111111111111111111111111111111111111111111111111111111111111"
+      ],
+      "labels": {
+        "AMOUNT": "amount",
+        "QUANTITY": "quantity",
+        "BENEFICIARY": "beneficiary"
+      },
+      "pages": [
+        {
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "lines": [
+            {
+              "line": "AMOUNT: USD 100.00",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.1",
+                "0.8",
+                "0.15"
+              ]
+            },
+            {
+              "line": "QUANTITY: 1 MT",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.2",
+                "0.8",
+                "0.25"
+              ]
+            },
+            {
+              "line": "BENEFICIARY: Acme Exports Ltd",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.30000000000000004",
+                "0.8",
+                "0.35"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "documentId": "doc-2",
+      "documentType": "bill_of_lading",
+      "receivedDate": "2026-03-11",
+      "artifactSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "pageManifest": [
+        "2222222222222222222222222222222222222222222222222222222222222222"
+      ],
+      "labels": {
+        "QUANTITY": "quantity",
+        "SHIPMENTDATE": "shipmentDate",
+        "SHIPPER": "shipper"
+      },
+      "pages": [
+        {
+          "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "lines": [
+            {
+              "line": "QUANTITY: 1000 KG",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.1",
+                "0.8",
+                "0.15"
+              ]
+            },
+            {
+              "line": "SHIPMENTDATE: 2026-03-10",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.2",
+                "0.8",
+                "0.25"
+              ]
+            },
+            {
+              "line": "SHIPPER: Acme Exports Ltd",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.30000000000000004",
+                "0.8",
+                "0.35"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "documentId": "doc-3",
+      "documentType": "letter_of_credit",
+      "receivedDate": "2026-03-11",
+      "artifactSha256": "3333333333333333333333333333333333333333333333333333333333333333",
+      "pageManifest": [
+        "3333333333333333333333333333333333333333333333333333333333333333"
+      ],
+      "labels": {
+        "AMOUNT": "amount",
+        "QUANTITY": "quantity",
+        "BENEFICIARY": "beneficiary",
+        "LATESTSHIPMENTDATE": "latestShipmentDate",
+        "EXPIRYDATE": "expiryDate"
+      },
+      "pages": [
+        {
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "lines": [
+            {
+              "line": "AMOUNT: USD 100.00",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.1",
+                "0.8",
+                "0.15"
+              ]
+            },
+            {
+              "line": "QUANTITY: 1 MT",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.2",
+                "0.8",
+                "0.25"
+              ]
+            },
+            {
+              "line": "BENEFICIARY: Acme Exports Ltd",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.30000000000000004",
+                "0.8",
+                "0.35"
+              ]
+            },
+            {
+              "line": "LATESTSHIPMENTDATE: 2026-03-10",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.4",
+                "0.8",
+                "0.45000000000000007"
+              ]
+            },
+            {
+              "line": "EXPIRYDATE: 2026-03-31",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.5",
+                "0.8",
+                "0.55"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "documentId": "doc-4",
+      "documentType": "inspection_certificate",
+      "receivedDate": "2026-03-11",
+      "artifactSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+      "pageManifest": [
+        "4444444444444444444444444444444444444444444444444444444444444444"
+      ],
+      "labels": {
+        "QUANTITY": "quantity",
+        "INSPECTIONDATE": "inspectionDate"
+      },
+      "pages": [
+        {
+          "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "lines": [
+            {
+              "line": "QUANTITY: 1000 KG",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.1",
+                "0.8",
+                "0.15"
+              ]
+            },
+            {
+              "line": "INSPECTIONDATE: 2026-03-09",
+              "confidence": "0.99",
+              "valueBox": [
+                "0.1",
+                "0.2",
+                "0.8",
+                "0.25"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+test_analytic_solution_independent_derivative_and_budget (test_portfolio_result_readback.PortfolioResultReadback.test_analytic_solution_independent_derivative_and_budget) ... ok
+test_existing_declaration_refuses_fabricated_failure_values_and_approximate_weights (test_portfolio_result_readback.PortfolioResultReadback.test_existing_declaration_refuses_fabricated_failure_values_and_approximate_weights) ... ok
+test_export_does_not_invoke_original_experiment_or_synthetic_population (test_portfolio_result_readback.PortfolioResultReadback.test_export_does_not_invoke_original_experiment_or_synthetic_population) ... ok
+test_frozen_three_cases_and_declared_outputs (test_portfolio_result_readback.PortfolioResultReadback.test_frozen_three_cases_and_declared_outputs) ... ok
+test_infeasible_constraint_set_keeps_all_financial_values_unavailable (test_portfolio_result_readback.PortfolioResultReadback.test_infeasible_constraint_set_keeps_all_financial_values_unavailable) ... ok
+test_near_singular_exact_solution_and_declared_zero_tolerances (test_portfolio_result_readback.PortfolioResultReadback.test_near_singular_exact_solution_and_declared_zero_tolerances) ... ok
+test_near_singular_one_tick_sensitivity_is_visible_not_a_stability_claim (test_portfolio_result_readback.PortfolioResultReadback.test_near_singular_one_tick_sensitivity_is_visible_not_a_stability_claim) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.175s
+
+OK
+test_portfolio_result_readback.py 0 {'collected': 7, 'passed': 7, 'failed': 0, 'skipped': 0}
+test_deterministic_and_ordered (test_gfm02_portfolio_experiment.Bootstrap.test_deterministic_and_ordered) ... ok
+test_too_few_universes (test_gfm02_portfolio_experiment.Bootstrap.test_too_few_universes) ... ok
+test_isolation (test_gfm02_portfolio_experiment.Protocol.test_isolation) ... ok
+test_registered_shape (test_gfm02_portfolio_experiment.Protocol.test_registered_shape) ... ok
+test_stored_attempts_are_consistent (test_gfm02_portfolio_experiment.Protocol.test_stored_attempts_are_consistent) ... ok
+test_deterministic_and_shaped (test_gfm02_portfolio_experiment.Universe.test_deterministic_and_shaped) ... ok
+test_exact_checks_detect_a_suboptimal_answer (test_gfm02_portfolio_experiment.Universe.test_exact_checks_detect_a_suboptimal_answer) ... ok
+test_input_uses_only_past_months (test_gfm02_portfolio_experiment.Universe.test_input_uses_only_past_months) ... ok
+test_plants (test_gfm02_portfolio_experiment.Universe.test_plants) ... ok
+test_solution_passes_exact_checks (test_gfm02_portfolio_experiment.Universe.test_solution_passes_exact_checks) ... ok
+test_universe_run_reports_reductions (test_gfm02_portfolio_experiment.Universe.test_universe_run_reports_reductions) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.821s
+
+OK
+test_gfm02_portfolio_experiment.py 0 {'collected': 11, 'passed': 11, 'failed': 0, 'skipped': 0}
+test_rejects_unavailable_covariance_before_the_producer_runs (test_portfolio_optimiser_reference.PortfolioOptimiserReferenceTests.test_rejects_unavailable_covariance_before_the_producer_runs) ... ok
+test_replays_all_exact_owner_cases_and_keeps_gf_m02_unexecuted (test_portfolio_optimiser_reference.PortfolioOptimiserReferenceTests.test_replays_all_exact_owner_cases_and_keeps_gf_m02_unexecuted) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.007s
+
+OK
+test_portfolio_optimiser_reference.py 0 {'collected': 2, 'passed': 2, 'failed': 0, 'skipped': 0}
+test_all_frozen_inputs_and_reexecuted_outputs_match (test_portfolio_liquidity_declarations.PortfolioAndLiquidityDeclarations.test_all_frozen_inputs_and_reexecuted_outputs_match) ... ok
+test_liquidity_runoff_sensitivity_preserves_scenario_and_truncation (test_portfolio_liquidity_declarations.PortfolioAndLiquidityDeclarations.test_liquidity_runoff_sensitivity_preserves_scenario_and_truncation) ... ok
+test_rejects_numeric_money_and_fabricated_unavailable_outputs (test_portfolio_liquidity_declarations.PortfolioAndLiquidityDeclarations.test_rejects_numeric_money_and_fabricated_unavailable_outputs) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.072s
+
+OK
+test_portfolio_liquidity_declarations.py 0 {'collected': 3, 'passed': 3, 'failed': 0, 'skipped': 0}
+test_binding_bounds_groups_and_one_way_turnover (test_portfolio_optimiser.PortfolioTests.test_binding_bounds_groups_and_one_way_turnover) ... ok
+test_diagonal_three_asset_and_permutation_identity (test_portfolio_optimiser.PortfolioTests.test_diagonal_three_asset_and_permutation_identity) ... ok
+test_exact_covariance_units_dates_identity_and_invalid_inputs (test_portfolio_optimiser.PortfolioTests.test_exact_covariance_units_dates_identity_and_invalid_inputs) ... ok
+test_four_asset_scope_zero_capital_proof_and_immutability (test_portfolio_optimiser.PortfolioTests.test_four_asset_scope_zero_capital_proof_and_immutability) ... ok
+test_independent_two_asset_minimum_and_mean_variance (test_portfolio_optimiser.PortfolioTests.test_independent_two_asset_minimum_and_mean_variance) ... ok
+test_infeasibility_is_preserved (test_portfolio_optimiser.PortfolioTests.test_infeasibility_is_preserved) ... ok
+test_singular_zero_risk_and_explicit_regularization (test_portfolio_optimiser.PortfolioTests.test_singular_zero_risk_and_explicit_regularization) ... ok
+test_versioned_independent_references (test_portfolio_optimiser.PortfolioTests.test_versioned_independent_references) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.094s
+
+OK
+test_portfolio_optimiser.py 0 {'collected': 8, 'passed': 8, 'failed': 0, 'skipped': 0}

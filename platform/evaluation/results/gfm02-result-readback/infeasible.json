@@ -1,0 +1,291 @@
+{
+  "scope": "synthetic_contract_readback_not_activation",
+  "input": {
+    "capitalMinor": "1300",
+    "limits": {
+      "currentWeights": null,
+      "groups": [],
+      "lower": [
+        "0",
+        "0"
+      ],
+      "maxTurnover": null,
+      "upper": [
+        "0.4",
+        "0.4"
+      ]
+    },
+    "market": {
+      "asOfDate": "2026-01-01",
+      "assetCurrencies": [
+        "USD",
+        "USD"
+      ],
+      "assetIds": [
+        "a",
+        "b"
+      ],
+      "covariance": [
+        [
+          "0.04",
+          "0"
+        ],
+        [
+          "0",
+          "0.09"
+        ]
+      ],
+      "covarianceAsOfDate": "2025-12-31",
+      "covarianceAssetIds": [
+        "a",
+        "b"
+      ],
+      "covariancePeriod": {
+        "endExclusive": "2026-02-01",
+        "returnType": "simple",
+        "start": "2026-01-01"
+      },
+      "covarianceSourceId": "supplied-cov-v1",
+      "covarianceUnit": "decimal_return_squared",
+      "currency": "USD",
+      "expectedReturns": [
+        "0.1",
+        "0.2"
+      ],
+      "expectedReturnsSourceId": "supplied-mu-v1",
+      "minorDigits": 2,
+      "period": {
+        "endExclusive": "2026-02-01",
+        "returnType": "simple",
+        "start": "2026-01-01"
+      },
+      "returnUnit": "decimal_return",
+      "ridge": "0"
+    },
+    "objective": "minimum_variance",
+    "requestedAssurance": "none",
+    "riskAversion": "2"
+  },
+  "manifest": {
+    "manifestId": "ec3ee7037749960392a151f57ae109a0c2dd2ab7e288e13ffe7d4242e8d70759",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "synthetic-portfolio-tenant",
+        "projectId": "synthetic-portfolio-project"
+      },
+      "modelDefinitionId": "model-portfolio-optimiser",
+      "modelVersionId": "portfolio-optimiser-1_0_0",
+      "sourceRevision": "19e5cf18da4f7eb81d6cf4eafd0edf13e1ddbfd5",
+      "sourceDigest": "891aabd2e14a8eed5d4227d1c0760d5b7327e7c90e50d2e3bd99678828a2eccb",
+      "environmentDigest": "181cdd11d39cafbb2a528c4721c8b108539bd615c1250af828f1ee9a7199d3d3",
+      "engine": {
+        "id": "gefi_quant-portfolio_optimiser",
+        "sha256": "129680e6fb75180270c2426a5394f5647df3b2ef79d624240dd97366b0bb01e3",
+        "mediaType": "text/x-python",
+        "bytes": 3648
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "portfolio-optimiser-1_0_0",
+      "parameters": {
+        "scope": "synthetic_ecl_serialization_control",
+        "input": {
+          "capitalMinor": "1300",
+          "limits": {
+            "currentWeights": null,
+            "groups": [],
+            "lower": [
+              "0",
+              "0"
+            ],
+            "maxTurnover": null,
+            "upper": [
+              "0.4",
+              "0.4"
+            ]
+          },
+          "market": {
+            "asOfDate": "2026-01-01",
+            "assetCurrencies": [
+              "USD",
+              "USD"
+            ],
+            "assetIds": [
+              "a",
+              "b"
+            ],
+            "covariance": [
+              [
+                "0.04",
+                "0"
+              ],
+              [
+                "0",
+                "0.09"
+              ]
+            ],
+            "covarianceAsOfDate": "2025-12-31",
+            "covarianceAssetIds": [
+              "a",
+              "b"
+            ],
+            "covariancePeriod": {
+              "endExclusive": "2026-02-01",
+              "returnType": "simple",
+              "start": "2026-01-01"
+            },
+            "covarianceSourceId": "supplied-cov-v1",
+            "covarianceUnit": "decimal_return_squared",
+            "currency": "USD",
+            "expectedReturns": [
+              "0.1",
+              "0.2"
+            ],
+            "expectedReturnsSourceId": "supplied-mu-v1",
+            "minorDigits": 2,
+            "period": {
+              "endExclusive": "2026-02-01",
+              "returnType": "simple",
+              "start": "2026-01-01"
+            },
+            "returnUnit": "decimal_return",
+            "ridge": "0"
+          },
+          "objective": "minimum_variance",
+          "requestedAssurance": "none",
+          "riskAversion": "2"
+        },
+        "configuration": {
+          "id": "portfolio-optimiser-1_0_0-declaration",
+          "sha256": "a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466",
+          "bytes": 17338,
+          "mediaType": "application/json"
+        }
+      },
+      "policies": [
+        "a2a8ce4a69d68be76dff768f99252f3e0e04e382a226d99f5a7a00d0c9b33466"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 268435456,
+        "wallSeconds": 15,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "readback-attempt-infeasible",
+    "runId": "readback-run-infeasible",
+    "manifestId": "ec3ee7037749960392a151f57ae109a0c2dd2ab7e288e13ffe7d4242e8d70759",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-08T04:26:03.890432Z"
+  },
+  "receipt": {
+    "id": "readback-receipt-infeasible",
+    "scope": {
+      "tenantId": "synthetic-portfolio-tenant",
+      "projectId": "synthetic-portfolio-project"
+    },
+    "runId": "readback-run-infeasible",
+    "attemptId": "readback-attempt-infeasible",
+    "manifestId": "ec3ee7037749960392a151f57ae109a0c2dd2ab7e288e13ffe7d4242e8d70759",
+    "modelVersionId": "portfolio-optimiser-1_0_0",
+    "artifact": {
+      "id": "readback-artifact-infeasible",
+      "sha256": "684da489f2b7123e4f088e940bd0f115e8741348532f2cab4ee62b886b5471aa",
+      "bytes": 1063,
+      "mediaType": "application/json"
+    },
+    "createdAt": "2026-12-08T04:26:03.898205Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "readback-result-infeasible",
+    "experimentId": "portfolio-output-readback",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "synthetic-portfolio-tenant",
+      "projectId": "synthetic-portfolio-project"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "readback-run-infeasible",
+      "status": "blocked",
+      "reason": "infeasible",
+      "sourceRevision": "19e5cf18da4f7eb81d6cf4eafd0edf13e1ddbfd5"
+    },
+    "attemptId": "readback-attempt-infeasible",
+    "parentAttemptId": null,
+    "manifestId": "ec3ee7037749960392a151f57ae109a0c2dd2ab7e288e13ffe7d4242e8d70759",
+    "environmentDigest": "181cdd11d39cafbb2a528c4721c8b108539bd615c1250af828f1ee9a7199d3d3",
+    "dataVersions": [],
+    "configurationDigest": "256765239abc0e8913e9c39914ac1adbb4e0b836f32e209c244d46c2676cf9e8",
+    "criteriaDigest": "64afdfb512791ad91c8715b6c5da4fdfd0191e63adf4a9fa9f8fd08202d18d57",
+    "metrics": [],
+    "artifacts": [
+      {
+        "role": "valuation_diagnostic",
+        "receiptId": "readback-receipt-infeasible"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-08T04:26:03.890432Z",
+    "completedAt": "2026-12-08T04:26:03.898205Z",
+    "states": {
+      "computation": "blocked",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Public synthetic consumer-test attempt only; not GF-M02 historical admission, regime-risk evaluation or project activation."
+    ]
+  },
+  "artifactContent": "{\"attemptId\":\"readback-attempt-infeasible\",\"manifestId\":\"ec3ee7037749960392a151f57ae109a0c2dd2ab7e288e13ffe7d4242e8d70759\",\"modelVersionId\":\"portfolio-optimiser-1_0_0\",\"output\":{\"assurance\":\"unsupported_complete_workload\",\"computationStatus\":\"infeasible\",\"configurationSha256\":\"faf022508495e42d1b0b4c25f1c19f46bd5a7ad5c007c517ab194b90e51f4c32\",\"constraintReport\":null,\"currency\":\"USD\",\"experimentStatus\":\"not_run\",\"exposurePolicy\":\"continuous_rational_minor_units_not_executable_lots\",\"feasibleCandidatesEvaluated\":0,\"minorDigits\":2,\"model\":\"GF-M02\",\"modelVersion\":\"portfolio-optimiser-1.0.0\",\"objective\":null,\"objectiveKind\":\"minimum_variance\",\"period\":{\"endExclusive\":\"2026-02-01\",\"returnType\":\"simple\",\"start\":\"2026-01-01\"},\"psdTolerance\":\"0\",\"reason\":\"no_feasible_vertex_or_stationary_face\",\"regularization\":\"0\",\"solver\":\"exact_rational_active_faces_max4\",\"sourceIdentityStatus\":\"caller_declared_not_registry_verified\",\"symmetryTolerance\":\"0\",\"weightTiePolicy\":\"lexicographically_smallest_enumerated_optimum\",\"weights\":null},\"runId\":\"readback-run-infeasible\"}",
+  "readback": {
+    "output": {
+      "assurance": "unsupported_complete_workload",
+      "computationStatus": "infeasible",
+      "configurationSha256": "faf022508495e42d1b0b4c25f1c19f46bd5a7ad5c007c517ab194b90e51f4c32",
+      "constraintReport": null,
+      "currency": "USD",
+      "experimentStatus": "not_run",
+      "exposurePolicy": "continuous_rational_minor_units_not_executable_lots",
+      "feasibleCandidatesEvaluated": 0,
+      "minorDigits": 2,
+      "model": "GF-M02",
+      "modelVersion": "portfolio-optimiser-1.0.0",
+      "objective": null,
+      "objectiveKind": "minimum_variance",
+      "period": {
+        "endExclusive": "2026-02-01",
+        "returnType": "simple",
+        "start": "2026-01-01"
+      },
+      "psdTolerance": "0",
+      "reason": "no_feasible_vertex_or_stationary_face",
+      "regularization": "0",
+      "solver": "exact_rational_active_faces_max4",
+      "sourceIdentityStatus": "caller_declared_not_registry_verified",
+      "symmetryTolerance": "0",
+      "weightTiePolicy": "lexicographically_smallest_enumerated_optimum",
+      "weights": null
+    },
+    "calculation": "infeasible",
+    "weightsAvailable": false,
+    "explanation": "No feasible portfolio under the supplied constraints; no weights or objective available.",
+    "resultId": "readback-result-infeasible",
+    "runId": "readback-run-infeasible",
+    "attemptId": "readback-attempt-infeasible",
+    "receiptId": "readback-receipt-infeasible",
+    "artifactSha256": "684da489f2b7123e4f088e940bd0f115e8741348532f2cab4ee62b886b5471aa",
+    "modelVersionId": "portfolio-optimiser-1_0_0",
+    "evidenceState": "blocked",
+    "availability": "retained_result_only_not_activation"
+  }
+}

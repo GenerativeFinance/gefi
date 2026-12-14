@@ -61,6 +61,10 @@ export const models = pgTable("models", {
   contentHash: text("content_hash"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Exactly-once creation (#82); unique per organization, creator and key (migration 0029). */
+  idempotencyKey: text("idempotency_key"),
+  inputHash: text("input_hash"),
+  createdBy: text("created_by"),
 }, table => [
   foreignKey({ name: "model_project", columns: [table.organizationId, table.projectId],
     foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
@@ -74,6 +78,10 @@ export const scenarios = pgTable("scenarios", {
   name: text("name").notNull(),
   description: text("description"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  /** Exactly-once creation (#82); unique per model, creator and key (migration 0029). */
+  idempotencyKey: text("idempotency_key"),
+  inputHash: text("input_hash"),
+  createdBy: text("created_by"),
 });
 
 export const assumptions = pgTable("assumptions", {
@@ -810,6 +818,21 @@ export const domainProjects = pgTable("domain_projects", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   archivedAt: timestamp("archived_at", { withTimezone: true }),
 }, table => [primaryKey({ columns: [table.organizationId, table.id] })]);
+
+/** #82: append-only, revisioned display names for a project; the project id never changes. */
+export const domainProjectNames = pgTable("domain_project_names", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organizationId: uuid("organization_id").notNull(),
+  projectId: text("project_id").notNull(),
+  revision: integer("revision").notNull(),
+  name: text("name").notNull(),
+  actorId: uuid("actor_id").notNull().references(() => users.id),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, table => [
+  unique("domain_project_name_revision").on(table.organizationId, table.projectId, table.revision),
+  foreignKey({ name: "domain_project_name_project", columns: [table.organizationId, table.projectId],
+    foreignColumns: [domainProjects.organizationId, domainProjects.id] }),
+]);
 
 const authorityColumns = () => ({
   id: uuid("id").primaryKey().defaultRandom(),

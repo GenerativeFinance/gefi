@@ -1,0 +1,66 @@
+{
+  "experimentId": "GF-M04-JS",
+  "modelDefinitionId": "model-yield-curve-forecaster",
+  "issue": 117,
+  "version": "v1",
+  "registeredAt": "2026-12-07",
+  "registeredBy": "S02",
+  "declaredBeforeExecution": true,
+  "data": {
+    "train": {
+      "size": 120,
+      "seed": 11710,
+      "firstMonth": 0
+    },
+    "development": {
+      "size": 24,
+      "seed": 11720,
+      "firstMonth": 130
+    },
+    "final": {
+      "size": 60,
+      "seed": 11730,
+      "firstMonth": 180
+    }
+  },
+  "tenors": [
+    12,
+    60,
+    120,
+    240
+  ],
+  "scoredTenors": [
+    12,
+    60,
+    120
+  ],
+  "compounding": "continuous",
+  "horizonMonths": 1,
+  "draws": 48,
+  "sampleSeed": 11740,
+  "bootstrapSeed": 11750,
+  "bootstrapReplications": 1000,
+  "generator": "Synthetic independent origins, alternating exogenously known calm and stressed labels. Each base curve is [-30,10,30,60] bp plus common origin offset uniformly in [-20,20] bp. Let K be 15 bp in calm and 65 in stressed. Future common level is uniform [-K,K], independent slope is uniform [-K//3,K//3], and independent tenor noise uniform [-3,3]. Tenor loadings [-2,-1,1,2] multiply slope. All draws use MT19937. Training changes mature one month after their origin.",
+  "criteria": [
+    {
+      "id": "curve-domain-violations",
+      "metricId": "curve-domain-violations",
+      "unit": "violations",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Every generated and realized curve passes the existing ordered-tenor discount round-trip and rate domain."
+    },
+    {
+      "id": "joint-energy-difference",
+      "metricId": "joint-energy-difference",
+      "unit": "basis points",
+      "operator": "lt",
+      "threshold": 0,
+      "description": "Upper bound of paired 95% energy score delta from conditional joint minus unchanged is strictly negative."
+    }
+  ],
+  "limitations": [
+    "This evaluates a synthetic joint target, where scenario class is known ahead of time. Forecasting market regimes and authentic point-in-time yield calibration remain unmeasured.",
+    "The tenor grid includes 240 months as an origin anchor. The 240-month curve point has no forward baseline with a one-month horizon and is not scored. Negative yields are permitted."
+  ]
+}

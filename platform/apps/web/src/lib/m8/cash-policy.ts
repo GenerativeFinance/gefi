@@ -13,7 +13,7 @@ const metadata = z.object({
 });
 export type ExpectedCashPolicy = z.infer<typeof expectedPolicy>;
 export type CashPolicyReading =
-  | { state: "matched" | "revoked" | "expired" | "not_yet_valid"; policy: DataPolicy; observedAt: string }
+  | { state: "matched" | "revoked" | "expired" | "not_yet_valid"; policy: DataPolicy; observedAt: string; storageBoundary: Dataset["storageBoundary"] }
   | { state: "changed" | "unavailable" | "mismatch"; reason: string };
 
 /** Metadata consistency only; the authenticated owner route remains the authorization boundary. */
@@ -41,5 +41,5 @@ export async function readBoundCashPolicy(value: unknown, expected: ExpectedCash
   const time = Date.parse(observedAt);
   const state = policy.revoked ? "revoked" : time < Date.parse(policy.validFrom) ? "not_yet_valid"
     : time >= Date.parse(policy.expiresAt) || time >= Date.parse(policy.retentionUntil) ? "expired" : "matched";
-  return { state, policy, observedAt };
+  return { state, policy, observedAt, storageBoundary: dataset.storageBoundary };
 }

@@ -1,0 +1,15 @@
+.reader { min-width: 0; overflow-wrap: anywhere; scroll-margin-top: 80px; }
+.reader h2 { font-size: clamp(1.25rem, 2.3vw, 1.8rem); line-height: 1.25; }
+.reader select { width: 100%; max-width: 38rem; text-align: left; white-space: normal; }
+.identity dd { min-width: 0; }
+.identity code { font-size: .75rem; overflow-wrap: anywhere; }
+.scroll { overflow-x: auto; max-width: 100%; min-width: 0; }
+.scroll table { min-width: 560px; width: 100%; }
+.scroll caption { text-align: left; font-size: .8rem; padding-block: .5rem; white-space: normal; }
+.scroll td, .scroll th { white-space: normal; }
+.measures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.measures h3 { font-size: .875rem; }
+.measures > div { min-width: 0; padding: .8rem; border: 1px solid var(--ln); border-radius: 8px; }
+.scrollHint { display: none; }
+@media (max-width: 600px) { .scrollHint { display: block; } }
+@media (max-width: 800px) { .measures { grid-template-columns: 1fr; } }

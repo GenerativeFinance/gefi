@@ -1,0 +1,82 @@
+{
+  "experimentId": "GF-M05-MQ",
+  "modelDefinitionId": "model-commodities-flow-nowcast",
+  "issue": 118,
+  "version": "v1",
+  "registeredAt": "2026-12-07",
+  "registeredBy": "S02",
+  "declaredBeforeExecution": true,
+  "data": {
+    "train": {
+      "weeks": 30,
+      "seed": 11810,
+      "firstMonday": "2024-01-01",
+      "ports": [
+        "train-small",
+        "train-large"
+      ]
+    },
+    "development": {
+      "weeks": 12,
+      "seed": 11820,
+      "firstMonday": "2024-09-02",
+      "ports": [
+        "dev-small",
+        "dev-large"
+      ]
+    },
+    "final": {
+      "weeks": 24,
+      "seed": 11830,
+      "firstMonday": "2025-01-06",
+      "ports": [
+        "final-small",
+        "final-large"
+      ]
+    }
+  },
+  "generator": {
+    "manifestCount": 8,
+    "minReported": 3,
+    "maxReported": 5,
+    "smallBarrels": [
+      100,
+      700
+    ],
+    "largeBarrels": [
+      1700,
+      4800
+    ],
+    "portWeekShock": [
+      -50,
+      240
+    ],
+    "seed": 11840,
+    "draws": 64,
+    "bootstrapSeed": 11850,
+    "bootstrapReplications": 1000,
+    "description": "Eight discharged voyages per known synthetic terminal roster. First three to five have reported quantities by the decision cutoff. A uniform common additive barrel shock is shared by all voyages in a port-week. Base quantities are independent uniform integer barrels in the declared corridor size bands. Class and manifest count are available before forecast. Duplicate rows and late speculative revisions are injected for known voyages."
+  },
+  "criteria": [
+    {
+      "id": "physical-or-cutoff-violations",
+      "metricId": "physical-or-cutoff-violations",
+      "unit": "violations",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Exact reports reconcile and deduplicate; a future revision does not change the as-of result; every generated total is at least the observed flow."
+    },
+    {
+      "id": "paired-crps-difference",
+      "metricId": "paired-crps-difference",
+      "unit": "barrels",
+      "operator": "lt",
+      "threshold": 0,
+      "description": "Upper 95% paired bootstrap bound of conditional missing-quantity CRPS minus observed-only is negative."
+    }
+  ],
+  "limitations": [
+    "Public synthetic source, no AIS, satellite, customs credentials, market data, or price-related modeling.",
+    "Known complete counts, cross-port exchangeability within declared size classes and reporting position independent of quantity are simulation assumptions. Real missing/unknown coverage remains unavailable."
+  ]
+}

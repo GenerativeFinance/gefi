@@ -1,0 +1,1278 @@
+{
+  "profile": "securitization-waterfall-2026-12-07",
+  "module": "securitization",
+  "entry": "model_securitization",
+  "derivedFrom": {
+    "path": "services/quant-engine/tests/securitization-fixtures.json",
+    "sha256": "67777b9d6820d04fa4b2592e012beff9491d795dda077d8b25a5d4c1abbdf969"
+  },
+  "cases": [
+    {
+      "id": "oc_breach_turbo_writedown_delayed_recovery",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2027-01-01",
+        "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+        "dayCountConvention": "actual_365_fixed",
+        "fees": {
+          "servicingFeePpmAnnual": 10000,
+          "trusteeFeeMinorPerPeriod": "5"
+        },
+        "reserve": {
+          "openingMinor": "0",
+          "targetMinor": "20"
+        },
+        "triggers": [
+          {
+            "id": "A_OC",
+            "kind": "overcollateralization",
+            "trancheId": "A",
+            "thresholdPpm": 1200000
+          }
+        ],
+        "requestedAssurance": "none",
+        "tranches": [
+          {
+            "id": "A",
+            "priority": 1,
+            "openingBalanceMinor": "700",
+            "couponPpmAnnual": 50000
+          },
+          {
+            "id": "B",
+            "priority": 2,
+            "openingBalanceMinor": "200",
+            "couponPpmAnnual": 100000
+          }
+        ],
+        "pool": {
+          "kind": "explicit_schedule",
+          "openingBalanceMinor": "1000",
+          "periods": [
+            {
+              "date": "2028-01-01",
+              "interestMinor": "100",
+              "scheduledPrincipalMinor": "100",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": []
+            },
+            {
+              "date": "2028-12-31",
+              "interestMinor": "90",
+              "scheduledPrincipalMinor": "100",
+              "prepaymentMinor": "0",
+              "defaultMinor": "200",
+              "recoveries": []
+            },
+            {
+              "date": "2029-12-31",
+              "interestMinor": "60",
+              "scheduledPrincipalMinor": "600",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": [
+                {
+                  "defaultPeriodIndex": 1,
+                  "amountMinor": "50"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "reference": "Original hand-reconciled OC deal. Closing pool 900 and reserve 20 against 600 senior / 800 total imply credit enhancement 16/45 and 2/15. The later default causes the junior-first write-down and an interest diversion.",
+      "checks": [
+        {
+          "path": "periods.0.feesPaidMinor",
+          "expected": "15"
+        },
+        {
+          "path": "periods.0.diversion",
+          "expected": null
+        },
+        {
+          "path": "periods.0.reserve.depositMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.0.reserve.closingMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.0.residualMinor",
+          "expected": "10"
+        },
+        {
+          "path": "periods.0.triggerTests.0.state",
+          "expected": "passed"
+        },
+        {
+          "path": "periods.0.triggerTests.0.numeratorMinor",
+          "expected": "900"
+        },
+        {
+          "path": "periods.0.triggerTests.0.denominatorMinor",
+          "expected": "700"
+        },
+        {
+          "path": "periods.0.tranches.0.interestPaidMinor",
+          "expected": "35"
+        },
+        {
+          "path": "periods.0.tranches.0.principalPaidMinor",
+          "expected": "100"
+        },
+        {
+          "path": "periods.0.tranches.0.closingBalanceMinor",
+          "expected": "600"
+        },
+        {
+          "path": "periods.0.tranches.1.interestPaidMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.0.tranches.1.principalPaidMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.0.tranches.1.closingBalanceMinor",
+          "expected": "200"
+        },
+        {
+          "path": "periods.1.feesPaidMinor",
+          "expected": "14"
+        },
+        {
+          "path": "periods.1.diversion.cause",
+          "expected": "A_OC"
+        },
+        {
+          "path": "periods.1.diversion.divertedToPrincipalMinor",
+          "expected": "46"
+        },
+        {
+          "path": "periods.1.reserve.depositMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.reserve.closingMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.1.residualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.triggerTests.0.state",
+          "expected": "failed"
+        },
+        {
+          "path": "periods.1.triggerTests.0.numeratorMinor",
+          "expected": "600"
+        },
+        {
+          "path": "periods.1.triggerTests.0.denominatorMinor",
+          "expected": "600"
+        },
+        {
+          "path": "periods.1.tranches.0.interestPaidMinor",
+          "expected": "30"
+        },
+        {
+          "path": "periods.1.tranches.0.principalPaidMinor",
+          "expected": "146"
+        },
+        {
+          "path": "periods.1.tranches.0.closingBalanceMinor",
+          "expected": "454"
+        },
+        {
+          "path": "periods.1.tranches.0.writedownMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.tranches.1.interestPaidMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.tranches.1.interestArrearsMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.1.tranches.1.writedownMinor",
+          "expected": "54"
+        },
+        {
+          "path": "periods.1.tranches.1.closingBalanceMinor",
+          "expected": "146"
+        },
+        {
+          "path": "periods.2.feesPaidMinor",
+          "expected": "11"
+        },
+        {
+          "path": "periods.2.diversion.cause",
+          "expected": "A_OC"
+        },
+        {
+          "path": "periods.2.diversion.divertedToPrincipalMinor",
+          "expected": "26"
+        },
+        {
+          "path": "periods.2.reserve.releaseMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.2.reserve.closingMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.2.residualMinor",
+          "expected": "7"
+        },
+        {
+          "path": "periods.2.tranches.0.interestDueMinor",
+          "expected": "23"
+        },
+        {
+          "path": "periods.2.tranches.0.interestPaidMinor",
+          "expected": "23"
+        },
+        {
+          "path": "periods.2.tranches.0.principalPaidMinor",
+          "expected": "454"
+        },
+        {
+          "path": "periods.2.tranches.0.closingBalanceMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.2.tranches.1.interestDueMinor",
+          "expected": "35"
+        },
+        {
+          "path": "periods.2.tranches.1.interestPaidMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.2.tranches.1.principalPaidMinor",
+          "expected": "146"
+        },
+        {
+          "path": "periods.2.tranches.1.arrearsPaidMinor",
+          "expected": "35"
+        },
+        {
+          "path": "periods.2.tranches.1.writedownReimbursedMinor",
+          "expected": "54"
+        },
+        {
+          "path": "periods.2.tranches.1.interestArrearsMinor",
+          "expected": "0"
+        },
+        {
+          "path": "tranches.0.trancheId",
+          "expected": "A"
+        },
+        {
+          "path": "tranches.0.interestPaidMinor",
+          "expected": "88"
+        },
+        {
+          "path": "tranches.0.principalPaidMinor",
+          "expected": "700"
+        },
+        {
+          "path": "tranches.0.writedownMinor",
+          "expected": "0"
+        },
+        {
+          "path": "tranches.0.weightedAverageLifeYears.numerator",
+          "expected": "877"
+        },
+        {
+          "path": "tranches.0.weightedAverageLifeYears.denominator",
+          "expected": "350"
+        },
+        {
+          "path": "tranches.1.trancheId",
+          "expected": "B"
+        },
+        {
+          "path": "tranches.1.interestPaidMinor",
+          "expected": "55"
+        },
+        {
+          "path": "tranches.1.principalPaidMinor",
+          "expected": "146"
+        },
+        {
+          "path": "tranches.1.writedownMinor",
+          "expected": "54"
+        },
+        {
+          "path": "tranches.1.writedownReimbursedMinor",
+          "expected": "54"
+        },
+        {
+          "path": "tranches.1.principalShortfallMinor",
+          "expected": "0"
+        },
+        {
+          "path": "tranches.1.weightedAverageLifeYears.numerator",
+          "expected": "3"
+        },
+        {
+          "path": "tranches.1.weightedAverageLifeYears.denominator",
+          "expected": "1"
+        },
+        {
+          "path": "residualTotalMinor",
+          "expected": "17"
+        },
+        {
+          "path": "firstDiversion.date",
+          "expected": "2028-12-31"
+        },
+        {
+          "path": "firstDiversion.cause",
+          "expected": "A_OC"
+        },
+        {
+          "path": "poolSummary.recoveredDefaultsMinor",
+          "expected": "50"
+        },
+        {
+          "path": "poolSummary.unrecoveredDefaultsMinor",
+          "expected": "150"
+        },
+        {
+          "path": "periods.0.tranches.0.creditEnhancement.numerator",
+          "expected": "16"
+        },
+        {
+          "path": "periods.0.tranches.0.creditEnhancement.denominator",
+          "expected": "45"
+        },
+        {
+          "path": "periods.0.tranches.1.creditEnhancement.numerator",
+          "expected": "2"
+        },
+        {
+          "path": "periods.0.tranches.1.creditEnhancement.denominator",
+          "expected": "15"
+        }
+      ]
+    },
+    {
+      "id": "reserve_draw_covers_interest_shortfall",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2027-01-01",
+        "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+        "dayCountConvention": "actual_365_fixed",
+        "fees": {
+          "servicingFeePpmAnnual": 0,
+          "trusteeFeeMinorPerPeriod": "0"
+        },
+        "reserve": {
+          "openingMinor": "10",
+          "targetMinor": "10"
+        },
+        "triggers": [],
+        "requestedAssurance": "none",
+        "tranches": [
+          {
+            "id": "A",
+            "priority": 1,
+            "openingBalanceMinor": "800",
+            "couponPpmAnnual": 100000
+          }
+        ],
+        "pool": {
+          "kind": "explicit_schedule",
+          "openingBalanceMinor": "1000",
+          "periods": [
+            {
+              "date": "2028-01-01",
+              "interestMinor": "70",
+              "scheduledPrincipalMinor": "200",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": []
+            },
+            {
+              "date": "2028-12-31",
+              "interestMinor": "60",
+              "scheduledPrincipalMinor": "800",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": []
+            }
+          ]
+        }
+      },
+      "reference": "Original hand-reconciled deal where the funded reserve covers a shortage of interest collections.",
+      "checks": [
+        {
+          "path": "periods.0.reserve.drawMinor",
+          "expected": "10"
+        },
+        {
+          "path": "periods.0.reserve.depositMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.0.reserve.closingMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.0.tranches.0.interestDueMinor",
+          "expected": "80"
+        },
+        {
+          "path": "periods.0.tranches.0.interestPaidMinor",
+          "expected": "80"
+        },
+        {
+          "path": "periods.0.tranches.0.principalPaidMinor",
+          "expected": "200"
+        },
+        {
+          "path": "periods.0.residualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.reserve.drawMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.reserve.depositMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.reserve.releaseMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.reserve.closingMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.tranches.0.interestDueMinor",
+          "expected": "60"
+        },
+        {
+          "path": "periods.1.tranches.0.interestPaidMinor",
+          "expected": "60"
+        },
+        {
+          "path": "periods.1.tranches.0.principalPaidMinor",
+          "expected": "600"
+        },
+        {
+          "path": "periods.1.residualMinor",
+          "expected": "200"
+        },
+        {
+          "path": "tranches.0.interestPaidMinor",
+          "expected": "140"
+        },
+        {
+          "path": "tranches.0.principalPaidMinor",
+          "expected": "800"
+        },
+        {
+          "path": "tranches.0.weightedAverageLifeYears.numerator",
+          "expected": "7"
+        },
+        {
+          "path": "tranches.0.weightedAverageLifeYears.denominator",
+          "expected": "4"
+        },
+        {
+          "path": "tranches.0.cashMultiple.numerator",
+          "expected": "47"
+        },
+        {
+          "path": "tranches.0.cashMultiple.denominator",
+          "expected": "40"
+        },
+        {
+          "path": "residualTotalMinor",
+          "expected": "200"
+        }
+      ]
+    },
+    {
+      "id": "total_loss_then_delayed_recovery_reimburses_senior",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2027-01-01",
+        "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+        "dayCountConvention": "actual_365_fixed",
+        "fees": {
+          "servicingFeePpmAnnual": 0,
+          "trusteeFeeMinorPerPeriod": "0"
+        },
+        "reserve": {
+          "openingMinor": "0",
+          "targetMinor": "0"
+        },
+        "triggers": [],
+        "requestedAssurance": "none",
+        "tranches": [
+          {
+            "id": "A",
+            "priority": 1,
+            "openingBalanceMinor": "80",
+            "couponPpmAnnual": 0
+          },
+          {
+            "id": "B",
+            "priority": 2,
+            "openingBalanceMinor": "20",
+            "couponPpmAnnual": 0
+          }
+        ],
+        "pool": {
+          "kind": "explicit_schedule",
+          "openingBalanceMinor": "100",
+          "periods": [
+            {
+              "date": "2027-07-01",
+              "interestMinor": "0",
+              "scheduledPrincipalMinor": "0",
+              "prepaymentMinor": "0",
+              "defaultMinor": "100",
+              "recoveries": []
+            },
+            {
+              "date": "2028-01-01",
+              "interestMinor": "0",
+              "scheduledPrincipalMinor": "0",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": [
+                {
+                  "defaultPeriodIndex": 0,
+                  "amountMinor": "30"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "reference": "Original total-loss case. Writing down claims of 80 and 20 exhausts both balances. A later recovery of 30 reimburses senior first and restores no performing pool balance.",
+      "checks": [
+        {
+          "path": "periods.0.tranches.0.writedownMinor",
+          "expected": "80"
+        },
+        {
+          "path": "periods.0.tranches.0.closingBalanceMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.0.tranches.1.writedownMinor",
+          "expected": "20"
+        },
+        {
+          "path": "periods.0.tranches.1.closingBalanceMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.0.residualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.tranches.0.writedownReimbursedMinor",
+          "expected": "30"
+        },
+        {
+          "path": "periods.1.tranches.1.writedownReimbursedMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.residualMinor",
+          "expected": "0"
+        },
+        {
+          "path": "tranches.0.writedownMinor",
+          "expected": "80"
+        },
+        {
+          "path": "tranches.0.writedownReimbursedMinor",
+          "expected": "30"
+        },
+        {
+          "path": "tranches.0.principalShortfallMinor",
+          "expected": "50"
+        },
+        {
+          "path": "tranches.0.cashMultiple.numerator",
+          "expected": "3"
+        },
+        {
+          "path": "tranches.0.cashMultiple.denominator",
+          "expected": "8"
+        },
+        {
+          "path": "tranches.1.writedownMinor",
+          "expected": "20"
+        },
+        {
+          "path": "tranches.1.principalShortfallMinor",
+          "expected": "20"
+        },
+        {
+          "path": "tranches.1.weightedAverageLifeYears",
+          "expected": null
+        },
+        {
+          "path": "tranches.1.cashMultiple.numerator",
+          "expected": "0"
+        },
+        {
+          "path": "tranches.1.cashMultiple.denominator",
+          "expected": "1"
+        },
+        {
+          "path": "poolSummary.recoveredDefaultsMinor",
+          "expected": "30"
+        },
+        {
+          "path": "poolSummary.unrecoveredDefaultsMinor",
+          "expected": "70"
+        }
+      ]
+    },
+    {
+      "id": "pro_rata_until_cumulative_loss_trigger_with_realised_yield",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2027-01-01",
+        "waterfallVersion": "pro_rata_until_trigger_v1",
+        "dayCountConvention": "actual_365_fixed",
+        "fees": {
+          "servicingFeePpmAnnual": 0,
+          "trusteeFeeMinorPerPeriod": "0"
+        },
+        "reserve": {
+          "openingMinor": "0",
+          "targetMinor": "0"
+        },
+        "tranches": [
+          {
+            "id": "A",
+            "priority": 1,
+            "openingBalanceMinor": "600",
+            "couponPpmAnnual": 0
+          },
+          {
+            "id": "B",
+            "priority": 2,
+            "openingBalanceMinor": "300",
+            "couponPpmAnnual": 0
+          }
+        ],
+        "triggers": [
+          {
+            "id": "CNL10",
+            "kind": "cumulative_net_loss",
+            "trancheId": "A",
+            "thresholdPpm": 100000
+          }
+        ],
+        "requestedAssurance": "none",
+        "pool": {
+          "kind": "explicit_schedule",
+          "openingBalanceMinor": "1000",
+          "periods": [
+            {
+              "date": "2028-01-01",
+              "interestMinor": "0",
+              "scheduledPrincipalMinor": "300",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": []
+            },
+            {
+              "date": "2028-12-31",
+              "interestMinor": "0",
+              "scheduledPrincipalMinor": "200",
+              "prepaymentMinor": "0",
+              "defaultMinor": "150",
+              "recoveries": []
+            },
+            {
+              "date": "2029-12-31",
+              "interestMinor": "0",
+              "scheduledPrincipalMinor": "350",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": [
+                {
+                  "defaultPeriodIndex": 1,
+                  "amountMinor": "100"
+                }
+              ]
+            }
+          ]
+        },
+        "investorPricing": {
+          "settlementDate": "2027-01-01",
+          "purchasePricesMinor": {
+            "A": "600",
+            "B": "300"
+          }
+        }
+      },
+      "reference": "Original pro-rata to sequential replay. The junior is paid 250 regular principal and 50 later reimbursement. The resulting principal shortfall is zero.",
+      "checks": [
+        {
+          "path": "waterfallVersion",
+          "expected": "pro_rata_until_trigger_v1"
+        },
+        {
+          "path": "periods.0.principalMode",
+          "expected": "pro_rata"
+        },
+        {
+          "path": "periods.0.diversion",
+          "expected": null
+        },
+        {
+          "path": "periods.0.triggerTests.0.state",
+          "expected": "passed"
+        },
+        {
+          "path": "periods.0.triggerTests.0.numeratorMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.0.triggerTests.0.denominatorMinor",
+          "expected": "1000"
+        },
+        {
+          "path": "periods.0.tranches.0.principalPaidMinor",
+          "expected": "200"
+        },
+        {
+          "path": "periods.0.tranches.0.closingBalanceMinor",
+          "expected": "400"
+        },
+        {
+          "path": "periods.0.tranches.1.principalPaidMinor",
+          "expected": "100"
+        },
+        {
+          "path": "periods.0.tranches.1.closingBalanceMinor",
+          "expected": "200"
+        },
+        {
+          "path": "periods.1.principalMode",
+          "expected": "sequential"
+        },
+        {
+          "path": "periods.1.diversion.cause",
+          "expected": "CNL10"
+        },
+        {
+          "path": "periods.1.diversion.divertedToPrincipalMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.triggerTests.0.state",
+          "expected": "failed"
+        },
+        {
+          "path": "periods.1.triggerTests.0.numeratorMinor",
+          "expected": "150"
+        },
+        {
+          "path": "periods.1.tranches.0.principalPaidMinor",
+          "expected": "200"
+        },
+        {
+          "path": "periods.1.tranches.0.closingBalanceMinor",
+          "expected": "200"
+        },
+        {
+          "path": "periods.1.tranches.1.principalPaidMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.1.tranches.1.writedownMinor",
+          "expected": "50"
+        },
+        {
+          "path": "periods.1.tranches.1.closingBalanceMinor",
+          "expected": "150"
+        },
+        {
+          "path": "periods.2.principalMode",
+          "expected": "sequential"
+        },
+        {
+          "path": "periods.2.diversion",
+          "expected": null
+        },
+        {
+          "path": "periods.2.triggerTests.0.state",
+          "expected": "passed"
+        },
+        {
+          "path": "periods.2.triggerTests.0.numeratorMinor",
+          "expected": "50"
+        },
+        {
+          "path": "periods.2.residualMinor",
+          "expected": "50"
+        },
+        {
+          "path": "periods.2.tranches.0.principalPaidMinor",
+          "expected": "200"
+        },
+        {
+          "path": "periods.2.tranches.0.closingBalanceMinor",
+          "expected": "0"
+        },
+        {
+          "path": "periods.2.tranches.1.principalPaidMinor",
+          "expected": "150"
+        },
+        {
+          "path": "periods.2.tranches.1.writedownReimbursedMinor",
+          "expected": "50"
+        },
+        {
+          "path": "periods.2.tranches.1.closingBalanceMinor",
+          "expected": "0"
+        },
+        {
+          "path": "tranches.0.trancheId",
+          "expected": "A"
+        },
+        {
+          "path": "tranches.0.principalPaidMinor",
+          "expected": "600"
+        },
+        {
+          "path": "tranches.0.realisedYield.status",
+          "expected": "unique"
+        },
+        {
+          "path": "tranches.0.realisedYield.purchasePriceMinor",
+          "expected": "600"
+        },
+        {
+          "path": "tranches.0.realisedYield.basis",
+          "expected": "realised_path_cash_not_promised_coupon"
+        },
+        {
+          "path": "tranches.1.trancheId",
+          "expected": "B"
+        },
+        {
+          "path": "tranches.1.principalPaidMinor",
+          "expected": "250"
+        },
+        {
+          "path": "tranches.1.writedownMinor",
+          "expected": "50"
+        },
+        {
+          "path": "tranches.1.writedownReimbursedMinor",
+          "expected": "50"
+        },
+        {
+          "path": "tranches.1.principalShortfallMinor",
+          "expected": "0"
+        },
+        {
+          "path": "tranches.1.realisedYield.status",
+          "expected": "unique"
+        },
+        {
+          "path": "tranches.1.realisedYield.purchasePriceMinor",
+          "expected": "300"
+        },
+        {
+          "path": "residualTotalMinor",
+          "expected": "50"
+        }
+      ]
+    },
+    {
+      "id": "overcollateralization-senior-750",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2027-01-01",
+        "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+        "dayCountConvention": "actual_365_fixed",
+        "fees": {
+          "servicingFeePpmAnnual": 10000,
+          "trusteeFeeMinorPerPeriod": "5"
+        },
+        "reserve": {
+          "openingMinor": "0",
+          "targetMinor": "20"
+        },
+        "triggers": [
+          {
+            "id": "A_OC",
+            "kind": "overcollateralization",
+            "trancheId": "A",
+            "thresholdPpm": 1200000
+          }
+        ],
+        "requestedAssurance": "none",
+        "tranches": [
+          {
+            "id": "A",
+            "priority": 1,
+            "openingBalanceMinor": "750",
+            "couponPpmAnnual": 50000
+          },
+          {
+            "id": "B",
+            "priority": 2,
+            "openingBalanceMinor": "150",
+            "couponPpmAnnual": 100000
+          }
+        ],
+        "pool": {
+          "kind": "explicit_schedule",
+          "openingBalanceMinor": "1000",
+          "periods": [
+            {
+              "date": "2028-01-01",
+              "interestMinor": "100",
+              "scheduledPrincipalMinor": "100",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": []
+            },
+            {
+              "date": "2028-12-31",
+              "interestMinor": "90",
+              "scheduledPrincipalMinor": "100",
+              "prepaymentMinor": "0",
+              "defaultMinor": "200",
+              "recoveries": []
+            },
+            {
+              "date": "2029-12-31",
+              "interestMinor": "60",
+              "scheduledPrincipalMinor": "600",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": [
+                {
+                  "defaultPeriodIndex": 1,
+                  "amountMinor": "50"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "reference": "Collateral 900 divided by opening senior 750 is exactly 6/5; an exact boundary passes.",
+      "checks": [
+        {
+          "path": "periods.0.triggerTests.0.state",
+          "expected": "passed"
+        },
+        {
+          "path": "periods.0.triggerTests.0.numeratorMinor",
+          "expected": "900"
+        },
+        {
+          "path": "periods.0.triggerTests.0.denominatorMinor",
+          "expected": "750"
+        }
+      ]
+    },
+    {
+      "id": "overcollateralization-senior-751",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2027-01-01",
+        "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+        "dayCountConvention": "actual_365_fixed",
+        "fees": {
+          "servicingFeePpmAnnual": 10000,
+          "trusteeFeeMinorPerPeriod": "5"
+        },
+        "reserve": {
+          "openingMinor": "0",
+          "targetMinor": "20"
+        },
+        "triggers": [
+          {
+            "id": "A_OC",
+            "kind": "overcollateralization",
+            "trancheId": "A",
+            "thresholdPpm": 1200000
+          }
+        ],
+        "requestedAssurance": "none",
+        "tranches": [
+          {
+            "id": "A",
+            "priority": 1,
+            "openingBalanceMinor": "751",
+            "couponPpmAnnual": 50000
+          },
+          {
+            "id": "B",
+            "priority": 2,
+            "openingBalanceMinor": "149",
+            "couponPpmAnnual": 100000
+          }
+        ],
+        "pool": {
+          "kind": "explicit_schedule",
+          "openingBalanceMinor": "1000",
+          "periods": [
+            {
+              "date": "2028-01-01",
+              "interestMinor": "100",
+              "scheduledPrincipalMinor": "100",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": []
+            },
+            {
+              "date": "2028-12-31",
+              "interestMinor": "90",
+              "scheduledPrincipalMinor": "100",
+              "prepaymentMinor": "0",
+              "defaultMinor": "200",
+              "recoveries": []
+            },
+            {
+              "date": "2029-12-31",
+              "interestMinor": "60",
+              "scheduledPrincipalMinor": "600",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": [
+                {
+                  "defaultPeriodIndex": 1,
+                  "amountMinor": "50"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "reference": "Collateral 900 divided by opening senior 751 is below 6/5; an exact boundary passes.",
+      "checks": [
+        {
+          "path": "periods.0.triggerTests.0.state",
+          "expected": "failed"
+        },
+        {
+          "path": "periods.0.triggerTests.0.numeratorMinor",
+          "expected": "900"
+        },
+        {
+          "path": "periods.0.triggerTests.0.denominatorMinor",
+          "expected": "751"
+        }
+      ]
+    },
+    {
+      "id": "recovery-before-default",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2027-01-01",
+        "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+        "dayCountConvention": "actual_365_fixed",
+        "fees": {
+          "servicingFeePpmAnnual": 10000,
+          "trusteeFeeMinorPerPeriod": "5"
+        },
+        "reserve": {
+          "openingMinor": "0",
+          "targetMinor": "20"
+        },
+        "triggers": [
+          {
+            "id": "A_OC",
+            "kind": "overcollateralization",
+            "trancheId": "A",
+            "thresholdPpm": 1200000
+          }
+        ],
+        "requestedAssurance": "none",
+        "tranches": [
+          {
+            "id": "A",
+            "priority": 1,
+            "openingBalanceMinor": "700",
+            "couponPpmAnnual": 50000
+          },
+          {
+            "id": "B",
+            "priority": 2,
+            "openingBalanceMinor": "200",
+            "couponPpmAnnual": 100000
+          }
+        ],
+        "pool": {
+          "kind": "explicit_schedule",
+          "openingBalanceMinor": "1000",
+          "periods": [
+            {
+              "date": "2028-01-01",
+              "interestMinor": "100",
+              "scheduledPrincipalMinor": "100",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": []
+            },
+            {
+              "date": "2028-12-31",
+              "interestMinor": "90",
+              "scheduledPrincipalMinor": "100",
+              "prepaymentMinor": "0",
+              "defaultMinor": "200",
+              "recoveries": [
+                {
+                  "defaultPeriodIndex": 1,
+                  "amountMinor": "1"
+                }
+              ]
+            },
+            {
+              "date": "2029-12-31",
+              "interestMinor": "60",
+              "scheduledPrincipalMinor": "600",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": [
+                {
+                  "defaultPeriodIndex": 1,
+                  "amountMinor": "50"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "reference": "Recovery dated in the original default interval violates the explicit recovery delay.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "RECOVERY_BEFORE_DEFAULT"
+        },
+        {
+          "path": "field",
+          "expected": "defaultPeriodIndex"
+        }
+      ]
+    },
+    {
+      "id": "double-recovery",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "closingDate": "2027-01-01",
+        "waterfallVersion": "sequential_pay_oc_ic_turbo_v1",
+        "dayCountConvention": "actual_365_fixed",
+        "fees": {
+          "servicingFeePpmAnnual": 10000,
+          "trusteeFeeMinorPerPeriod": "5"
+        },
+        "reserve": {
+          "openingMinor": "0",
+          "targetMinor": "20"
+        },
+        "triggers": [
+          {
+            "id": "A_OC",
+            "kind": "overcollateralization",
+            "trancheId": "A",
+            "thresholdPpm": 1200000
+          }
+        ],
+        "requestedAssurance": "none",
+        "tranches": [
+          {
+            "id": "A",
+            "priority": 1,
+            "openingBalanceMinor": "700",
+            "couponPpmAnnual": 50000
+          },
+          {
+            "id": "B",
+            "priority": 2,
+            "openingBalanceMinor": "200",
+            "couponPpmAnnual": 100000
+          }
+        ],
+        "pool": {
+          "kind": "explicit_schedule",
+          "openingBalanceMinor": "1000",
+          "periods": [
+            {
+              "date": "2028-01-01",
+              "interestMinor": "100",
+              "scheduledPrincipalMinor": "100",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": []
+            },
+            {
+              "date": "2028-12-31",
+              "interestMinor": "90",
+              "scheduledPrincipalMinor": "100",
+              "prepaymentMinor": "0",
+              "defaultMinor": "200",
+              "recoveries": []
+            },
+            {
+              "date": "2029-12-31",
+              "interestMinor": "60",
+              "scheduledPrincipalMinor": "600",
+              "prepaymentMinor": "0",
+              "defaultMinor": "0",
+              "recoveries": [
+                {
+                  "defaultPeriodIndex": 1,
+                  "amountMinor": "50"
+                },
+                {
+                  "defaultPeriodIndex": 1,
+                  "amountMinor": "151"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "reference": "50 previously specified on the recovery date plus 151 exceeds the original default of 200 by one minor unit.",
+      "checks": [
+        {
+          "path": "errorCode",
+          "expected": "DOUBLE_RECOVERY"
+        },
+        {
+          "path": "field",
+          "expected": "pool.periods[1]"
+        }
+      ]
+    }
+  ]
+}

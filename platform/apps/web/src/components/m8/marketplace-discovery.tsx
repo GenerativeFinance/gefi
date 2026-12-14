@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BASELINE, runwayMonths } from "@/lib/m8/fixtures";
-import { MODELS, type ModelRecord } from "@/lib/m8/model-workspace";
+import { demoResearchAvailability, MODELS, type ModelRecord } from "@/lib/m8/model-workspace";
 import { draftSignature, selectionPlacement } from "@/lib/m8/module-workflows";
 import {
   FACETS,
@@ -20,8 +20,9 @@ import {
 import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
 import { DemoLicence } from "./demo-licence";
-import { startLicence, type Licence } from "@/lib/m8/demo-licence";
-import { newListingUseRestriction, type Publication } from "@/lib/m8/listing-publication";
+import { startLicence } from "@/lib/m8/demo-licence";
+import { marketplaceComparisonHref } from "@/lib/m8/marketplace-comparison";
+import { LISTING, newListingUseRestriction, type Publication } from "@/lib/m8/listing-publication";
 
 /**
  * Marketplace discovery for a finance team choosing a model for one question (#106).
@@ -32,7 +33,7 @@ import { newListingUseRestriction, type Publication } from "@/lib/m8/listing-pub
  * separate facts; none is a grant, a charge or a checkout.
  */
 export function MarketplaceDiscovery({ publication }: { publication: Publication }) {
-  const { moduleDrafts, keepModuleDraft } = useWorkspace();
+  const { moduleDrafts, keepModuleDraft, marketplaceLicences: licences, keepMarketplaceLicence } = useWorkspace();
   const [search, setSearch] = useState("");
   const [modelClass, setClass] = useState("");
   const [facets, setFacets] = useState<FacetFilters>(NO_FACETS);
@@ -50,19 +51,19 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
     setClass(state.class);
     setFacets(Object.fromEntries(FACETS.map(({ key }) => [key, state[key]])) as FacetFilters);
     if (state.model) setModelId(state.model);
+    setFocusDetail(window.location.hash === "#marketplace-selection");
     setRestored(true);
   }, []);
   useEffect(() => {
     if (!restored) return;
     const next = marketSearch({ q: search, class: modelClass, ...facets, model: modelId });
     if (next !== window.location.search) {
-      window.history.replaceState(window.history.state, "", `${window.location.pathname}${next}`);
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${next}${window.location.hash}`);
     }
   }, [restored, search, modelClass, facets, modelId]);
 
   const model = MODELS.find((record) => record.id === modelId) ?? MODELS[0];
-  // Demo licences live in this tab, one per version, and survive moving between results.
-  const [licences, setLicences] = useState<Record<string, Licence>>({});
+  // The workspace provider keeps the demo record across selection, research navigation and Back.
   const licence = licences[model.id] ?? startLicence(model.id);
   const listing = marketListing(model.id);
   const newUseRestriction = newListingUseRestriction(publication, model.id, model.version);
@@ -72,11 +73,11 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
   const placement = selectionPlacement(results, model.id);
   // After an explicit return, focus the restored heading once it has rendered as a result.
   useEffect(() => {
-    if (focusDetail && placement === "result") {
+    if (restored && focusDetail && placement === "result") {
       detailHeading.current?.focus();
       setFocusDetail(false);
     }
-  }, [focusDetail, placement]);
+  }, [restored, focusDetail, placement]);
   const sampleMonths = runwayMonths(BASELINE);
   const licenceDrafts = moduleDrafts.filter((draft) => draft.kind === "license");
 
@@ -226,24 +227,35 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
         </section>
       ) : (
         <section className="card col" aria-label="Selected descriptor">
-          <h2 className="b" ref={detailHeading} tabIndex={-1}>{model.name} v{model.version}</h2>
+          <h2 id="marketplace-selection" className="b" ref={detailHeading} tabIndex={-1}>{model.name} v{model.version}</h2>
           <p className="sm">{listing.question}</p>
           <dl className="kvs sm">
             <dt>Expected output</dt><dd>{listing.output}</dd>
             <dt>Evidence available</dt><dd>{listing.evidence}</dd>
-            <dt>Usable version</dt>
+            <dt>Evaluation record</dt>
+            <dd>{listing.evaluation
+              // A document navigation, not client routing: the record sits in a collapsed reference section,
+              // and only a real fragment navigation opens it.
+              ? <><a href={listing.evaluation.href}>{listing.evaluation.label}</a> · static reference example on Evaluation</>
+              : "No evaluation record exists for this listing."}</dd>
+            <dt>Limitations</dt><dd>{listing.limitations}</dd>
+            <dt>Research availability</dt>
             <dd>
-              {model.capability === "local_fixture"
-                ? `v${model.version} runs as a bounded local fixture calculator in this demo.`
-                : `None. ${model.reason}.`}{" "}
+              <strong>{demoResearchAvailability(model.capability)}</strong>.{" "}
+              {model.reason}.{" "}
               Review state is a fixture: {model.review.replaceAll("_", " ")}.
             </dd>
           </dl>
+          {model.id === LISTING.model && (
+            <Link className="btn" href={marketplaceComparisonHref({ ...filters, model: model.id })}>
+              Compare versions
+            </Link>
+          )}
           <DemoLicence
             name={`${model.name} v${model.version}`}
             licence={licence}
             newUseRestriction={newUseRestriction}
-            onChange={(next) => setLicences((current) => ({ ...current, [next.modelId]: next }))}
+            onChange={keepMarketplaceLicence}
           />
           <p className="xs mu">
             Proposed use for a draft: internal research only. Rights and commercial terms are unreviewed; a draft grants no

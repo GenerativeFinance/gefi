@@ -1,0 +1,39 @@
+{
+  "scope": "registered_synthetic_two_proxy_macro_factor_bridge",
+  "status": "failed",
+  "producerUnchangedSinceRegistration": true,
+  "protocolCommit": "902256d63b2f9f948137f21cae6daebf162a6ed0",
+  "developmentSourceRevision": "540bc98b45ccc7e466f22fe83fb96ed9025da6d8",
+  "finalSourceRevision": "8c5cf6bb82598890d048dc1a95764410e0a410c4",
+  "testEvidence": {
+    "newHarnessMethods": 7,
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "registeredSeedsExecutedByTests": false,
+    "earlierUnchangedNumericalQualification": "../gfm01-factor-bridge/qualification.json"
+  },
+  "cliRefusals": {
+    "existingOutput": 2,
+    "wrongDevelopmentSource": 2,
+    "newFinalOutputCreated": false
+  },
+  "sharedAdmission": "pending_existing_owner_contract",
+  "issueClosure": false,
+  "CIIntegration": {
+    "status": "failed_missing_dependency_in_secondary_Node_jobs",
+    "handoff": "https://github.com/GenerativeFinance/gefi/issues/67#issuecomment-7488333012",
+    "jobs": [
+      146780463840,
+      146780468034
+    ],
+    "failure": "ModuleNotFoundError: No module named numpy under bare hosted Python3.14",
+    "requiredCorrection": "Use existing hash-locked Python3.12 environment and GEFI_PYTHON; do not skip the tests"
+  },
+  "artifactSha256": {
+    "development.json": "62baafb92c76c9a93c1761a40ff6c2f60c0cd489e8183ace32097188b2f21aea",
+    "final.json": "c34cafbd3a502807e90fed174e897741ed87d4bfc55411adc7d53d0b4cf4dc04",
+    "guard-checks.json": "e557ddc2acf25b9002613546c59bc94cc858e0e749cfc10538dfa15494693e4a",
+    "harness-tests.log": "cbb7be7f65be578e9eb4210e9059a3652d8d3dc5ce0cb9c2ce91397d6ce38468"
+  }
+}
