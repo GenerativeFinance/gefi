@@ -1,11 +1,14 @@
 import copy
 import json
+import os
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from unittest import mock
 
 PAGES = Path(__file__).resolve().parents[2] / "infra" / "pages"
 sys.path.insert(0, str(PAGES))
@@ -20,6 +23,11 @@ PR = 391
 IMMUTABLE = "https://bb06dcf2.gefi-pr-previews.pages.dev"
 MESSAGE = f"Build GeFi fork preview for {SOURCE}\n\n" + vp.trailer_block(PR, SOURCE, "47320516574", "1")
 NOW = datetime(2026, 12, 9, 12, tzinfo=timezone.utc)
+BRANCH = f"refs/heads/pages-fork-pr-{PR}"
+# How `gh api` fails: only the first says the object does not exist.
+GONE = subprocess.CalledProcessError(1, ["gh", "api"], stderr="gh: Not Found (HTTP 404)")
+DOWN = subprocess.CalledProcessError(1, ["gh", "api"], stderr="gh: Service Unavailable (HTTP 503)")
+OFFLINE = subprocess.CalledProcessError(1, ["gh", "api"], stderr="error connecting to api.github.com")
 
 
 def event(**changes):
@@ -44,15 +52,27 @@ def pull(state="open", sha=SOURCE, head_repo=FORK, number=PR):
 class Fake:
     """GitHub, deployment and smoke adapters with call recording."""
 
-    def __init__(self, message=MESSAGE, pulls=(pull(),), marker=SOURCE + "\n", smoke=True):
+    def __init__(self, message=MESSAGE, pulls=(pull(),), marker=SOURCE + "\n", smoke=True, mirrors=(MIRROR,)):
         self.message, self.pulls, self.marker_body, self.smoke_result = message, list(pulls), marker, smoke
-        self.posted, self.smoked, self.markers = [], [], []
+        self.mirrors = list(mirrors)  # what the reserved branch names on each successive read
+        self.posted, self.smoked, self.markers, self.calls = [], [], [], []
+
+    @staticmethod
+    def step(values):
+        """Successive answers to one lookup; the last one repeats. An exception is raised, as a failed `gh` would."""
+        value = values.pop(0) if len(values) > 1 else values[0]
+        if isinstance(value, Exception):
+            raise value
+        return value
 
     def api(self, path):
-        if path.endswith(f"/git/commits/{MIRROR}"):
+        self.calls.append(path)
+        if "/git/commits/" in path:
             return {"message": self.message}
         if path.endswith(f"/pulls/{PR}"):
-            return self.pulls.pop(0) if len(self.pulls) > 1 else self.pulls[0]
+            return self.step(self.pulls)
+        if path.endswith(f"/git/ref/{BRANCH.removeprefix('refs/')}"):
+            return {"ref": BRANCH, "object": {"sha": self.step(self.mirrors)}}
         raise AssertionError(path)
 
     def marker(self, url):
@@ -250,6 +270,301 @@ class StateMachineTests(unittest.TestCase):
         self.assertEqual((fake.markers, fake.smoked), ([], []))
 
 
+def attempt(mirror, **changes):
+    """The completed check run of another mirror commit on the same reserved branch."""
+    payload = event(**changes)
+    payload["check_run"]["head_sha"] = payload["check_run"]["check_suite"]["head_sha"] = mirror
+    return payload
+
+
+class CurrentAttemptTests(unittest.TestCase):
+    """The 13 Dec CI research replayed two attempts for one head: the late result of the replaced attempt, a success in
+    one order and a failure in the other, overwrote the newer attempt's status. Only the commit the reserved branch
+    names now may decide the status of a head that is still current."""
+    NEWER = "e" * 40
+
+    def test_late_result_of_a_replaced_attempt_is_ignored(self):
+        for conclusion in ("success", "failure"):
+            with self.subTest(conclusion):
+                fake = Fake(mirrors=[self.NEWER])
+                self.assertIsNone(fake.verify(event(conclusion=conclusion)))
+                self.assertEqual((fake.posted, fake.markers, fake.smoked), ([], [], []))
+
+    def test_either_callback_order_keeps_the_current_attempts_result(self):
+        for newer, older, kept in (("failure", "success", ("error", vp.PROVIDER_FAILED)),
+                                   ("success", "failure", ("success", vp.SUCCESS))):
+            for order in ((self.NEWER, newer), (MIRROR, older)), ((MIRROR, older), (self.NEWER, newer)):
+                with self.subTest(newer=newer, first=order[0][0] == self.NEWER):
+                    fake = Fake(mirrors=[self.NEWER])
+                    for mirror, conclusion in order:
+                        fake.verify(attempt(mirror, conclusion=conclusion))
+                    self.assertEqual([p[:3] for p in fake.posted], [(SOURCE, *kept)])
+
+    def test_mirror_replaced_during_the_smoke_is_not_success(self):
+        fake = Fake(mirrors=[MIRROR, self.NEWER])
+        self.assertIsNone(fake.verify(event()))
+        self.assertEqual((fake.posted, fake.smoked), ([], [IMMUTABLE]))
+
+    def test_deleted_branch_never_succeeds(self):
+        fake = Fake(mirrors=[GONE])
+        self.assertIsNone(fake.verify(event()))
+        self.assertEqual((fake.posted, fake.markers, fake.smoked), ([], [], []))
+
+    def test_replaced_mirror_of_a_head_that_moved_still_ends_that_heads_status(self):
+        # The branch now mirrors the new head. The old head's pending must still end, and needs no branch lookup.
+        fake = Fake(pulls=[pull(sha="c" * 40)], mirrors=[self.NEWER])
+        self.assertEqual(fake.verify(event())[:3], (SOURCE, "error", vp.SUPERSEDED))
+        self.assertFalse(any("/git/ref/" in call for call in fake.calls))
+
+    def test_another_branch_answering_the_lookup_is_not_this_mirror(self):
+        api = lambda path: {"ref": BRANCH + "0", "object": {"sha": MIRROR}}
+        self.assertIsNone(vp.mirror_head(REPO["full_name"], PR, api))
+        self.assertIsNone(vp.mirror_head(REPO["full_name"], PR, lambda path: [{"ref": BRANCH, "object": {"sha": MIRROR}}]))
+        self.assertEqual(vp.mirror_head(REPO["full_name"], PR, lambda path: {"ref": BRANCH, "object": {"sha": MIRROR}}), MIRROR)
+
+
+class LookupFailureTests(unittest.TestCase):
+    """The 13 Dec CI research failed the PR lookup with HTTP 503 and the status became `Superseded: the PR closed or
+    moved`. A read GitHub could not answer says nothing about the PR: no status is written and the run fails."""
+
+    def test_verify_writes_nothing_when_github_cannot_answer(self):
+        cases = {
+            "pull request": dict(pulls=[DOWN]), "pull request, no HTTP status": dict(pulls=[OFFLINE]),
+            "branch": dict(mirrors=[DOWN]),
+            "pull request after the smoke": dict(pulls=[pull(), DOWN]), "branch after the smoke": dict(mirrors=[MIRROR, DOWN]),
+        }
+        for name, options in cases.items():
+            with self.subTest(name):
+                fake = Fake(**options)
+                with self.assertRaises(subprocess.CalledProcessError):
+                    fake.verify(event())
+                self.assertEqual(fake.posted, [])
+
+    def test_only_not_found_means_the_pull_request_is_gone(self):
+        self.assertEqual([vp.http_status(e) for e in (GONE, DOWN, OFFLINE)], [404, 503, None])
+        # `gh` also prints the response body; a status there counts when stderr carries none.
+        self.assertEqual(vp.http_status(subprocess.CalledProcessError(1, ["gh", "api"], "HTTP 502")), 502)
+        fake = Fake(pulls=[GONE])
+        self.assertEqual(fake.verify(event())[:3], (SOURCE, "error", vp.SUPERSEDED))
+
+
+class GhAdapterTests(unittest.TestCase):
+    """The real `gh` adapter: a read is repeated a bounded number of times, a definite answer or a write is not."""
+
+    def run_gh(self, outcomes, *args, **kwargs):
+        done = lambda out: subprocess.CompletedProcess(["gh"], 0, stdout=out, stderr="")
+        waits = []
+        with mock.patch.object(vp.subprocess, "run", side_effect=[o if isinstance(o, Exception) else done(o) for o in outcomes]) as run:
+            try:
+                return vp.gh(*args, sleep=waits.append, **kwargs), run.call_count, waits
+            except subprocess.CalledProcessError as error:
+                return error, run.call_count, waits
+
+    def test_temporary_read_failures_are_retried_with_backoff(self):
+        self.assertEqual(self.run_gh([DOWN, OFFLINE, '{"id": 1}'], "repos/x/y"), ({"id": 1}, 3, [2, 4]))
+        self.assertEqual(self.run_gh([DOWN, DOWN, DOWN, '{"id": 1}'], "repos/x/y"), (DOWN, 3, [2, 4]))
+        self.assertEqual(vp.GET_ATTEMPTS, 3)
+
+    def test_definite_answers_and_writes_are_not_repeated(self):
+        self.assertEqual(self.run_gh([GONE, "{}"], "repos/x/y/pulls/1"), (GONE, 1, []))
+        self.assertEqual(self.run_gh([DOWN, ""], "repos/x/y/statuses/a", "state=error", method="POST"), (DOWN, 1, []))
+        self.assertEqual(self.run_gh([""], "repos/x/y/statuses/a", "state=error", method="POST"), (None, 1, []))
+
+
+class Hub:
+    """An in-memory GitHub for the sweep and the publisher's settle step: open PRs, reserved branches as
+    {PR: (mirror SHA, mirror commit message)}, and each commit's statuses served 100 a page, newest first."""
+
+    def __init__(self, pulls, statuses, mirrors=None, failures=None):
+        self.pulls, self.statuses = {p["number"]: p for p in pulls}, statuses
+        self.mirrors, self.failures = dict(mirrors or {}), dict(failures or {})
+        self.calls, self.posted = [], []
+
+    def api(self, path):
+        self.calls.append(path)
+        for fragment, error in self.failures.items():
+            if fragment in path:
+                raise error
+        if "pulls?state=" in path:
+            return [p for p in self.pulls.values() if p["state"] == "open"] if "state=open" in path else []
+        if "matching-refs" in path:
+            return [{"ref": f"refs/heads/pages-fork-pr-{pr}", "object": {"sha": sha}} for pr, (sha, _) in self.mirrors.items()]
+        if "/git/commits/" in path:
+            return {"message": next(m for sha, m in self.mirrors.values() if path.endswith(sha))}
+        if "/git/ref/heads/pages-fork-pr-" in path:
+            pr = int(path.rsplit("-", 1)[1])
+            if pr not in self.mirrors:
+                raise GONE
+            return {"ref": f"refs/heads/pages-fork-pr-{pr}", "object": {"sha": self.mirrors[pr][0]}}
+        if "/statuses" in path:
+            page = int((re.search(r"&page=(\d+)", path) or [0, 1])[1])
+            return self.statuses.get(path.split("/commits/")[1].split("/")[0], [])[(page - 1) * 100:page * 100]
+        if "/pulls/" in path:
+            pr = int(path.rsplit("/", 1)[1])
+            if pr not in self.pulls:
+                raise GONE
+            return self.pulls[pr]
+        raise AssertionError(path)
+
+    def publish(self, repo, sha, state, description, target):
+        if "publish" in self.failures:
+            raise self.failures["publish"]
+        self.posted.append((sha, state, description))
+
+    def status_reads(self, sha):
+        return [call for call in self.calls if f"/commits/{sha}/statuses" in call]
+
+    def sweep(self):
+        return vp.sweep(REPO["full_name"], REPO["id"], NOW, timedelta(hours=12), api=self.api, publish=self.publish)
+
+    def settle(self, head):
+        return vp.settle_replaced(REPO["full_name"], REPO["id"], PR, head, NOW, timedelta(hours=12),
+                                  api=self.api, publish=self.publish)
+
+
+def preview(state="pending", age=timedelta(minutes=5)):
+    return {"context": vp.CONTEXT, "state": state, "created_at": (NOW - age).isoformat().replace("+00:00", "Z")}
+
+
+def others(count):
+    return [{"context": f"other/{i}", "state": "success", "created_at": "2026-12-09T11:59:00Z"} for i in range(count)]
+
+
+class SweepReadTests(unittest.TestCase):
+    """The 13 Dec CI research: the sweep read only the newest 100 statuses of a commit, and it turned a PR lookup that
+    failed with HTTP 503 into `Superseded`. Unknown is now kept apart from absent and from superseded."""
+    EXPIRED = ("error", vp.EXPIRED.format(hours=12))
+
+    def test_preview_status_behind_100_newer_statuses_is_still_swept(self):
+        hub = Hub([pull()], {SOURCE: others(100) + [preview(age=timedelta(hours=14))]})
+        self.assertEqual(hub.sweep(), ([(PR, SOURCE, *self.EXPIRED)], []))
+        self.assertEqual(hub.posted, [(SOURCE, *self.EXPIRED)])
+        self.assertEqual([call.rsplit("?", 1)[1] for call in hub.status_reads(SOURCE)], ["per_page=100", "per_page=100&page=2"])
+
+    def test_newest_status_in_the_context_decides_across_pages(self):
+        hub = Hub([pull()], {SOURCE: others(100) + [preview("success"), preview(age=timedelta(hours=14))]})
+        self.assertEqual((hub.sweep(), hub.posted), (([], []), []))
+
+    def test_short_page_without_the_context_ends_the_search(self):
+        hub = Hub([pull()], {SOURCE: others(99)})
+        self.assertEqual((hub.sweep(), len(hub.status_reads(SOURCE))), (([], []), 1))
+        hub = Hub([pull()], {SOURCE: others(100)})
+        self.assertEqual((hub.sweep(), len(hub.status_reads(SOURCE))), (([], []), 2))
+
+    def test_status_list_longer_than_the_budget_is_unresolved_not_absent(self):
+        hub = Hub([pull()], {SOURCE: others(vp.STATUS_PAGES * 100) + [preview(age=timedelta(hours=14))]})
+        changed, unresolved = hub.sweep()
+        self.assertEqual((changed, hub.posted, len(hub.status_reads(SOURCE))), ([], [], vp.STATUS_PAGES))
+        self.assertEqual([u[:2] for u in unresolved], [(PR, SOURCE)])
+        self.assertIn("newest 1000 statuses", unresolved[0][2])
+
+    def test_failed_lookup_keeps_pending_and_the_other_candidates_are_still_swept(self):
+        old = "b" * 40
+        other = pull(number=400, sha="d" * 40)
+        statuses = {SOURCE: [preview()], old: [preview()], "d" * 40: [preview("success")]}
+        mirrors = {400: ("9" * 40, MESSAGE.replace(SOURCE, old).replace(f"PR: {PR}", "PR: 400"))}
+        for error, status in ((DOWN, 503), (OFFLINE, None)):
+            with self.subTest(status=status):
+                hub = Hub([pull(), other], statuses, mirrors, failures={f"/pulls/{PR}": error})
+                changed, unresolved = hub.sweep()
+                self.assertEqual(changed, [(400, old, "error", vp.SUPERSEDED)])
+                self.assertEqual(unresolved, [(PR, SOURCE, f"GitHub API call failed (HTTP {status})")])
+                self.assertEqual(hub.posted, [(old, "error", vp.SUPERSEDED)])
+
+    def test_failed_status_read_or_write_is_unresolved(self):
+        hub = Hub([pull()], {SOURCE: [preview(age=timedelta(hours=14))]}, failures={"/statuses": DOWN})
+        self.assertEqual(hub.sweep(), ([], [(PR, SOURCE, "GitHub API call failed (HTTP 503)")]))
+        hub = Hub([pull()], {SOURCE: [preview(age=timedelta(hours=14))]}, failures={"publish": DOWN})
+        self.assertEqual(hub.sweep(), ([], [(PR, SOURCE, "GitHub API call failed (HTTP 503)")]))
+
+    def test_pull_request_github_says_is_missing_is_superseded(self):
+        hub = Hub([pull()], {SOURCE: [preview()]}, failures={f"/pulls/{PR}": GONE})
+        self.assertEqual(hub.sweep(), ([(PR, SOURCE, "error", vp.SUPERSEDED)], []))
+
+    def test_failed_listing_stops_the_sweep_before_any_write(self):
+        hub = Hub([pull()], {SOURCE: [preview(age=timedelta(hours=14))]}, failures={"pulls?state=open": DOWN})
+        with self.assertRaises(subprocess.CalledProcessError):
+            hub.sweep()
+        self.assertEqual(hub.posted, [])
+
+    def test_scheduled_run_fails_when_a_candidate_stays_unresolved(self):
+        for outcome, code in ((([], []), 0), (([], [(PR, SOURCE, "GitHub API call failed (HTTP 503)")]), 1)):
+            with mock.patch.object(vp, "gh", return_value={"id": REPO["id"]}), mock.patch.object(vp, "sweep", return_value=outcome), \
+                    mock.patch.dict(os.environ, {"GITHUB_REPOSITORY": REPO["full_name"]}), mock.patch("builtins.print") as printed:
+                self.assertEqual(vp.main(["verify_preview.py", "sweep"]), code)
+                self.assertEqual(json.loads(printed.call_args[0][0]), {"changed": [], "unresolved": [list(u) for u in outcome[1]]})
+
+
+class ReplacedMirrorTests(unittest.TestCase):
+    """The 13 Dec CI research: head A was pending when the publisher replaced its mirror with head B's. The sweep then
+    looked up B only, so A stayed `pending` unless Cloudflare completed the replaced commit's check run. The publisher
+    now settles A through `settle_replaced` before its push."""
+    NEW, NEWER = "c" * 40, "e" * 40
+
+    def hub(self, **options):
+        return Hub([pull(sha=self.NEW)], {SOURCE: [preview()]}, {PR: (MIRROR, MESSAGE)}, **options)
+
+    def test_the_sweep_alone_never_sees_a_head_whose_mirror_was_replaced(self):
+        hub = self.hub()
+        hub.mirrors[PR] = (self.NEWER, MESSAGE.replace(SOURCE, self.NEW))
+        hub.statuses[self.NEW] = [preview()]
+        self.assertEqual((hub.sweep(), hub.posted, hub.status_reads(SOURCE)), (([], []), [], []))
+
+    def test_publisher_settles_the_earlier_head_then_the_sweep_has_nothing_left(self):
+        hub = self.hub()
+        self.assertEqual(hub.settle(self.NEW), (PR, SOURCE, "error", vp.SUPERSEDED))
+        self.assertEqual(hub.posted, [(SOURCE, "error", vp.SUPERSEDED)])
+        # The push, the new head's pending status, and the next hourly sweep.
+        hub.mirrors[PR] = (self.NEWER, MESSAGE.replace(SOURCE, self.NEW))
+        hub.statuses.update({SOURCE: [preview("error"), preview()], self.NEW: [preview()]})
+        self.assertEqual((hub.sweep(), len(hub.posted)), (([], []), 1))
+
+    def test_nothing_is_settled_without_an_earlier_pending_head(self):
+        cases = {
+            "the mirror is of this same head": self.hub(),
+            "no mirror yet": Hub([pull(sha=self.NEW)], {SOURCE: [preview()]}),
+            "trailers name another PR": Hub([pull(sha=self.NEW)], {SOURCE: [preview()]},
+                                            {PR: (MIRROR, MESSAGE.replace(f"PR: {PR}", "PR: 392"))}),
+            "no trusted trailers": Hub([pull(sha=self.NEW)], {SOURCE: [preview()]}, {PR: (MIRROR, "by hand")}),
+            "already terminal": Hub([pull(sha=self.NEW)], {SOURCE: [preview("success"), preview()]}, {PR: (MIRROR, MESSAGE)}),
+            "no preview status": Hub([pull(sha=self.NEW)], {SOURCE: others(3)}, {PR: (MIRROR, MESSAGE)}),
+        }
+        for name, hub in cases.items():
+            with self.subTest(name):
+                self.assertIsNone(hub.settle(SOURCE if name.startswith("the mirror") else self.NEW))
+                self.assertEqual(hub.posted, [])
+        self.assertEqual(cases["the mirror is of this same head"].status_reads(SOURCE), [])
+
+    def test_earlier_head_that_is_the_pull_requests_head_again_stays_pending(self):
+        hub = Hub([pull()], {SOURCE: [preview()]}, {PR: (MIRROR, MESSAGE)})
+        self.assertIsNone(hub.settle(self.NEW))
+        self.assertEqual(hub.posted, [])
+
+    def test_failed_lookup_settles_nothing(self):
+        for fragment in ("/git/ref/", "/git/commits/", "/statuses", f"/pulls/{PR}"):
+            with self.subTest(fragment):
+                hub = self.hub(failures={fragment: DOWN})
+                with self.assertRaises(subprocess.CalledProcessError):
+                    hub.settle(self.NEW)
+                self.assertEqual(hub.posted, [])
+        hub = Hub([pull(sha=self.NEW)], {SOURCE: others(vp.STATUS_PAGES * 100)}, {PR: (MIRROR, MESSAGE)})
+        with self.assertRaises(vp.Unread):
+            hub.settle(self.NEW)
+
+    def test_settle_command_reads_its_identity_from_the_job_and_refuses_a_malformed_one(self):
+        env = {"GITHUB_REPOSITORY": REPO["full_name"], "PR": str(PR), "HEAD_SHA": self.NEW}
+        with mock.patch.object(vp, "gh", return_value={"id": REPO["id"]}), mock.patch.object(vp, "settle_replaced") as settle, \
+                mock.patch("builtins.print"):
+            settle.return_value = None
+            with mock.patch.dict(os.environ, env):
+                self.assertEqual(vp.main(["verify_preview.py", "settle"]), 0)
+            self.assertEqual(settle.call_args[0][:4], (REPO["full_name"], REPO["id"], PR, self.NEW))
+            for bad in ({"PR": "07"}, {"PR": "7 8"}, {"HEAD_SHA": "main"}):
+                with mock.patch.dict(os.environ, {**env, **bad}), self.assertRaises(SystemExit):
+                    vp.main(["verify_preview.py", "settle"])
+            self.assertEqual(settle.call_count, 1)
+
+
 class SweeperTests(unittest.TestCase):
     def status(self, state="pending", age=timedelta(hours=1)):
         created = (NOW - age).isoformat().replace("+00:00", "Z")
@@ -318,8 +633,9 @@ class SweeperTests(unittest.TestCase):
             raise AssertionError(path)
 
         posted = []
-        changed = vp.sweep(REPO["full_name"], REPO["id"], NOW, timedelta(hours=12), api=api,
-                           publish=lambda repo, sha, state, description, target: posted.append((sha, state)))
+        changed, unresolved = vp.sweep(REPO["full_name"], REPO["id"], NOW, timedelta(hours=12), api=api,
+                                       publish=lambda repo, sha, state, description, target: posted.append((sha, state)))
+        self.assertEqual(unresolved, [])
         self.assertEqual(sorted(posted), sorted([(old, "error"), (closed_sha, "error")]))
         self.assertEqual({c[0] for c in changed}, {PR, 400})
 

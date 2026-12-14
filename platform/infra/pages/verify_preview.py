@@ -3,8 +3,14 @@
 `verify` runs on the Cloudflare app's completed `check_run` for a reserved `pages-fork-pr-<N>` mirror commit. It reads
 the PR, source SHA, build run and attempt from trailers the trusted publisher wrote. It accepts only the immutable
 `<id>.gefi-pr-previews.pages.dev` deployment of that check run. Success needs the PR open at the source SHA, the exact
-marker on that deployment and a passing smoke check. `sweep` runs on a schedule. It turns a `pending` status into
-`error` once the PR has closed or moved, or once the status is older than the deadline.
+marker on that deployment and a passing smoke check, and the reserved branch still at that mirror commit: a late result
+for an attempt the publisher has since replaced never overwrites the newer attempt's status. `sweep` runs on a
+schedule. It turns a `pending` status into `error` once the PR has closed or moved, or once the status is older than
+the deadline. `settle` runs in the publisher just before it replaces a mirror, and does the same for the head that
+mirror names, because the replaced mirror was the sweep's only record of it.
+
+A GitHub read that fails is never read as an answer. Only HTTP 404 means the PR or branch is absent. Any other failure
+is retried, then leaves the status as it was and fails the run.
 
 Mirror content is never checked out or executed: the smoke check is the default branch's script, run against the URL.
 """
@@ -13,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -32,6 +39,8 @@ TRAILERS = {
     "marker": "GeFi-Preview-Marker",
 }
 DEADLINE_HOURS = 12
+STATUS_PAGES = 10  # of 100 statuses each, newest first, over every context on the commit
+GET_ATTEMPTS = 3
 
 SUCCESS = "Landing page and dashboard verified"
 SMOKE_FAILED = "Published preview failed its website checks"
@@ -109,12 +118,13 @@ def pr_current(pull, repo_id, pr, sha):
             and head_repo.get("id") not in (None, repo_id))
 
 
-def decide(event, commit_message, pull, marker_body, smoke_passed):
+def decide(event, commit_message, pull, marker_body, smoke_passed, mirror_current=True):
     """Pure state machine for one completed check run.
 
     Returns None to ignore the event, or (source SHA, state, description, target URL). `pull` is the current PR,
     `marker_body` is the marker read from the immutable deployment (None if unread), and `smoke_passed` is the smoke
     result there (None if not run). Callers fetch lazily, so later arguments may be None when an earlier one decides.
+    `mirror_current` says whether the reserved branch still names this check run's commit.
     """
     found = relevant(event)
     if not found:
@@ -127,6 +137,10 @@ def decide(event, commit_message, pull, marker_body, smoke_passed):
     sha = trailers["source_sha"]
     if pull is None or not pr_current(pull, event["repository"]["id"], pr, sha):
         return sha, "error", SUPERSEDED, run.get("html_url")
+    if not mirror_current:
+        # A later attempt for this same head replaced the mirror, and its own check run decides the status. This
+        # result arrived late: neither its success nor its failure may replace the newer one.
+        return None
     if run.get("conclusion") != "success":
         return sha, "error", PROVIDER_FAILED, run.get("html_url")
     url = deployment_url(run, pr)
@@ -161,12 +175,25 @@ def sweep_one(pr, sha, pull, statuses, repo_id, now, deadline):
 
 # ---- GitHub and network adapters (replaced in tests) ----
 
-def gh(path, *fields, method="GET"):
+def http_status(error):
+    """The HTTP status `gh api` reported for a failed call, or None for a network failure or an unreadable error."""
+    found = re.search(r"HTTP (\d{3})", f"{getattr(error, 'stderr', None) or ''} {getattr(error, 'output', None) or ''}")
+    return int(found.group(1)) if found else None
+
+
+def gh(path, *fields, method="GET", attempts=GET_ATTEMPTS, sleep=time.sleep):
     args = ["gh", "api", "--method", method, path]
     for field in fields:
         args += ["-f", field]
-    out = subprocess.run(args, check=True, capture_output=True, text=True).stdout
-    return json.loads(out) if out.strip() else None
+    for attempt in range(1, attempts + 1):
+        try:
+            out = subprocess.run(args, check=True, capture_output=True, text=True).stdout
+            return json.loads(out) if out.strip() else None
+        except subprocess.CalledProcessError as error:
+            # Repeat a read that may have failed for a temporary reason. A definite answer is raised at once.
+            if method != "GET" or attempt == attempts or http_status(error) in (401, 403, 404, 422):
+                raise
+            sleep(2 ** attempt)
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -194,11 +221,49 @@ def post(repo, sha, state, description, target):
     gh(f"repos/{repo}/statuses/{sha}", *fields, method="POST")
 
 
+def absent(error):
+    """Only HTTP 404 says a PR or branch does not exist. A 5xx, a rate limit or a network failure says nothing."""
+    return http_status(error) == 404
+
+
 def pull_or_none(repo, pr, api):
     try:
         return api(f"repos/{repo}/pulls/{pr}")
-    except subprocess.CalledProcessError:
+    except subprocess.CalledProcessError as error:
+        if absent(error):
+            return None
+        raise
+
+
+def mirror_head(repo, pr, api):
+    """The commit the reserved branch names now, or None when the branch is gone."""
+    name = f"refs/heads/pages-fork-pr-{pr}"
+    try:
+        ref = api(f"repos/{repo}/git/ref/{name.removeprefix('refs/')}")
+    except subprocess.CalledProcessError as error:
+        if absent(error):
+            return None
+        raise
+    if not isinstance(ref, dict) or ref.get("ref", name) != name:
         return None
+    return (ref.get("object") or {}).get("sha")
+
+
+class Unread(Exception):
+    """A commit's status list is longer than the read budget, so its preview status is unknown, not absent."""
+
+
+def preview_status(repo, sha, api, pages=STATUS_PAGES):
+    """The newest status in this context on a commit, or None when it has none.
+
+    GitHub pages the list over every context, so the preview's status can sit behind 100 newer ones.
+    """
+    for page in range(1, pages + 1):
+        batch = api(f"repos/{repo}/commits/{sha}/statuses?per_page=100" + (f"&page={page}" if page > 1 else "")) or []
+        status = latest_status(batch)
+        if status or len(batch) < 100:
+            return status
+    raise Unread(f"no {CONTEXT!r} status in the newest {pages * 100} statuses of {sha}")
 
 
 def verify(event, api=gh, marker=read_marker, run_smoke=smoke, publish=post):
@@ -210,25 +275,62 @@ def verify(event, api=gh, marker=read_marker, run_smoke=smoke, publish=post):
     trailers = parse(message)
     if not trailers or trailers["pr"] != found[0]:
         return None
-    pull = pull_or_none(repo, found[0], api)
+
+    def read_current():
+        """The PR now, and whether this mirror commit still owns the status of the head it was built from."""
+        pull = pull_or_none(repo, found[0], api)
+        current = bool(pull) and pr_current(pull, event["repository"]["id"], found[0], trailers["source_sha"])
+        return pull, current, not current or mirror_head(repo, found[0], api) == found[1]
+
+    pull, current, owned = read_current()
     url = deployment_url(event["check_run"], found[0])
     body = None
-    if url and pull and pr_current(pull, event["repository"]["id"], found[0], trailers["source_sha"]) \
-            and event["check_run"].get("conclusion") == "success":
+    if url and current and owned and event["check_run"].get("conclusion") == "success":
         body = marker(url + trailers["marker"])
     smoke_passed = None
-    if decide(event, message, pull, body, None) is None and body is not None:
+    if decide(event, message, pull, body, None, owned) is None and body is not None:
         smoke_passed = run_smoke(url)
-        # Recheck the PR after the smoke so a head that moved meanwhile cannot receive success.
-        pull = pull_or_none(repo, found[0], api)
-    result = decide(event, message, pull, body, smoke_passed)
+        # Recheck after the smoke so a head that moved, or a mirror replaced, meanwhile cannot receive success.
+        pull, current, owned = read_current()
+    result = decide(event, message, pull, body, smoke_passed, owned)
     if result:
         publish(repo, *result)
     return result
 
 
+def settle(repo, repo_id, pr, sha, pulls, now, deadline, api, publish):
+    """Replace one candidate's stale `pending`. Returns the new (state, description), or None to keep the status."""
+    status = preview_status(repo, sha, api)
+    if not status:
+        return None
+    if pr not in pulls:
+        pulls[pr] = pull_or_none(repo, pr, api)
+    result = sweep_one(pr, sha, pulls[pr], [status], repo_id, now, deadline)
+    if result:
+        publish(repo, sha, *result, None)
+    return result
+
+
+def settle_replaced(repo, repo_id, pr, head_sha, now, deadline, api=gh, publish=post):
+    """Before the publisher replaces PR `pr`'s mirror with a build of `head_sha`, settle the head the mirror names.
+
+    Once replaced, nothing lists that earlier head: it is no PR's head and no mirror's source. If Cloudflare never
+    completes the replaced commit's check run, its `pending` would otherwise stay for good.
+    """
+    mirror = mirror_head(repo, pr, api)
+    trailers = mirror and parse((api(f"repos/{repo}/git/commits/{mirror}") or {}).get("message", ""))
+    if not trailers or trailers["pr"] != pr or trailers["source_sha"] == head_sha:
+        return None
+    result = settle(repo, repo_id, pr, trailers["source_sha"], {}, now, deadline, api, publish)
+    return result and (pr, trailers["source_sha"], *result)
+
+
 def sweep(repo, repo_id, now, deadline, api=gh, publish=post, lookback=timedelta(days=2)):
-    """Check open fork PR heads, current mirror sources and recently closed fork PRs."""
+    """Check open fork PR heads, current mirror sources and recently closed fork PRs.
+
+    Returns (changed, unresolved). A candidate whose status or PR could not be read keeps its status and is listed in
+    `unresolved` with the reason; the other candidates are still checked.
+    """
     candidates, pulls = set(), {}
     for state in ("open", "closed"):
         for page in range(1, 11):
@@ -247,20 +349,20 @@ def sweep(repo, repo_id, now, deadline, api=gh, publish=post, lookback=timedelta
             trailers = parse(api(f"repos/{repo}/git/commits/{ref['object']['sha']}").get("message", ""))
             if trailers and trailers["pr"] == int(match.group(1)):
                 candidates.add((trailers["pr"], trailers["source_sha"]))
-    changed = []
+    changed, unresolved = [], []
     for pr, sha in sorted(candidates):
         if not SHA.fullmatch(sha or ""):
             continue
-        statuses = api(f"repos/{repo}/commits/{sha}/statuses?per_page=100")
-        if not latest_status(statuses):
-            continue
-        if pr not in pulls:
-            pulls[pr] = pull_or_none(repo, pr, api)
-        result = sweep_one(pr, sha, pulls[pr], statuses, repo_id, now, deadline)
-        if result:
-            publish(repo, sha, *result, None)
-            changed.append((pr, sha, *result))
-    return changed
+        try:
+            result = settle(repo, repo_id, pr, sha, pulls, now, deadline, api, publish)
+        except subprocess.CalledProcessError as error:
+            unresolved.append((pr, sha, f"GitHub API call failed (HTTP {http_status(error)})"))
+        except Unread as error:
+            unresolved.append((pr, sha, str(error)))
+        else:
+            if result:
+                changed.append((pr, sha, *result))
+    return changed, unresolved
 
 
 def main(argv):
@@ -269,14 +371,22 @@ def main(argv):
         result = verify(event)
         print(json.dumps({"result": result}))
         return 0
-    if argv[1:] == ["sweep"]:
+    if argv[1:] in (["sweep"], ["settle"]):
         repo = os.environ["GITHUB_REPOSITORY"]
         repo_id = gh(f"repos/{repo}")["id"]
         hours = float(os.environ.get("PAGES_PREVIEW_DEADLINE_HOURS") or DEADLINE_HOURS)
-        changed = sweep(repo, repo_id, datetime.now(timezone.utc), timedelta(hours=hours))
-        print(json.dumps({"changed": changed}))
-        return 0
-    print("usage: verify_preview.py verify|sweep", file=sys.stderr)
+        now, deadline = datetime.now(timezone.utc), timedelta(hours=hours)
+        if argv[1] == "settle":
+            pr, head = os.environ["PR"], os.environ["HEAD_SHA"]
+            if not (re.fullmatch(r"[1-9][0-9]{0,8}", pr) and SHA.fullmatch(head)):
+                raise SystemExit("invalid PR or head SHA")
+            print(json.dumps({"settled": settle_replaced(repo, repo_id, int(pr), head, now, deadline)}))
+            return 0
+        changed, unresolved = sweep(repo, repo_id, now, deadline)
+        print(json.dumps({"changed": changed, "unresolved": unresolved}))
+        # Unread candidates kept their status. Fail the run so the gap is visible; the next hourly run retries.
+        return 1 if unresolved else 0
+    print("usage: verify_preview.py verify|sweep|settle", file=sys.stderr)
     return 2
 
 

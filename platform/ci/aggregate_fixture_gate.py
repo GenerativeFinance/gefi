@@ -35,6 +35,28 @@ def counted(status):
     return {"collected": 1, "passed": int(status == "passed"), "failed": int(status != "passed"), "skipped": 0}
 
 
+def evidence_defects(measurements, fixture, binary_sha256, report_sha256):
+    """Name every way the runner's measurements contradict what this gate read or recomputed itself.
+
+    The runner's exit code and reference comparison were the only facts checked, so measurements that claimed a
+    failed native exit, other binary or report bytes, different local updates or a wider scope still passed.
+    """
+    updates, expected = fixture.independent_reference()
+    if not measurements:
+        return ["measurements_missing"]
+    code = measurements.get("nativeExitCode")
+    facts = (("expected_reference_mismatch", measurements.get("expected") == expected),
+             ("upstream_revision_mismatch", measurements.get("upstreamRevision") == fixture.PIN),
+             ("inner_exit_code_not_zero", type(code) is int and code == 0),
+             ("binary_sha256_mismatch", measurements.get("binarySha256") == binary_sha256),
+             ("report_sha256_mismatch", measurements.get("reportSha256") == report_sha256),
+             # json.dumps keeps 10 and 10.0 apart, as the reference comparison does for the report.
+             ("independent_updates_mismatch", json.dumps(measurements.get("independentLocalUpdates")) == json.dumps(updates)),
+             ("scope_claim_mismatch:transport", measurements.get("transport") == "not exercised"),
+             ("scope_claim_mismatch:productionAcceptance", measurements.get("productionAcceptance") == "unavailable"))
+    return [name for name, holds in facts if not holds]
+
+
 def check(upstream, output, fixture_path=FIXTURE, timeout=360):
     """Return (check, evidence). Every path that does not reach an exact reference match is not passed."""
     fixture = load_fixture(fixture_path)
@@ -53,21 +75,35 @@ def check(upstream, output, fixture_path=FIXTURE, timeout=360):
     print(result.stdout, end="", flush=True)
     _, expected = fixture.independent_reference()
     try:
-        report = json.loads((output / "stdout.json").read_text())
+        retained = (output / "stdout.json").read_bytes()
+        report = json.loads(retained)
     except (OSError, ValueError):
-        report = None
+        retained = report = None
     # Recomputed here from the retained native report, so a mismatch names its values even when the runner stopped.
     mismatches = fixture.reference_mismatches(report, expected) if report is not None else None
     measurements_path = output / "measurements.json"
     measurements = json.loads(measurements_path.read_text()) if measurements_path.is_file() else {}
-    passed = (result.returncode == 0 and mismatches == [] and measurements.get("expected") == expected
-              and measurements.get("upstreamRevision") == fixture.PIN)
+    if not isinstance(measurements, dict):
+        measurements = {}
+    # Both digests are taken here from the bytes on disk, not from the runner's account of them.
+    defects = evidence_defects(measurements, fixture, hashlib.sha256((upstream / BINARY).read_bytes()).hexdigest(),
+                               hashlib.sha256(retained).hexdigest() if retained is not None else None)
+    passed = result.returncode == 0 and mismatches == [] and not defects
     entry = {"name": name, "status": "passed" if passed else "failed", "counts": counted("passed" if passed else "failed"),
              "exit_code": result.returncode, "expected": expected, "mismatches": mismatches, "scope": SCOPE}
     if report is None:
         entry["reason"] = "no native report was retained"
+    elif result.returncode:
+        entry["reason"] = f"fixture_exit_code:{result.returncode}"
+    elif mismatches:
+        entry["reason"] = "independent_reference_mismatch"
+    elif defects:
+        entry["reason"] = defects[0]
+    if defects:
+        entry["rejected"] = defects
     evidence = {key: measurements[key] for key in ("upstreamRevision", "binarySha256", "reportSha256", "nativeExitCode",
-                                                    "transport", "productionAcceptance") if key in measurements}
+                                                    "independentLocalUpdates", "transport", "productionAcceptance")
+                if key in measurements}
     return entry, evidence
 
 

@@ -73,6 +73,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 platform/infra/pages/select-target.py
+      - name: Settle the earlier head the reserved branch still names
+        # The push below drops the sweep's only record of that head, so its pending status is ended here first.
+        # A failed or hung lookup leaves that status as it was and must not stop this head's preview.
+        if: contains(fromJSON(steps.fresh.outputs.pulls), matrix.pr)
+        continue-on-error: true
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ matrix.pr }}
+        run: python3 platform/infra/pages/verify_preview.py settle
       - name: Push the isolated preview branch
         id: push
         if: contains(fromJSON(steps.fresh.outputs.pulls), matrix.pr)

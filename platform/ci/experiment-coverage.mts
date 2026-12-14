@@ -180,6 +180,26 @@ export function experimentCoverage(input: CoverageInput) {
     };
   });
   const count = (state: string) => models.filter(model => model.evidenceState === state).length;
+  // An admitted experiment and a registered study of the same model answer separate questions, so their recorded
+  // outcomes can differ either way (experiment passed / study failed, or experiment failed / study passed). Every
+  // differing pair is named here with both outcomes; neither outcome is changed, merged or ranked. Only outcomes both
+  // sides recorded are compared: a study with no outcome, or whose attempt recorded no status, is not a disagreement.
+  // Models keep catalogue order and studies are sorted by id, so the list does not depend on discovery order.
+  const order = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
+  const studyOutcomeDisagreements = models.flatMap(model => {
+    const experiment = model.experiment;
+    if (!experiment) return [];
+    const studies = model.registeredStudies.flatMap(study => {
+      const status = study.outcome?.recordedStatus;
+      if (typeof status !== "string" || status === experiment.status) return [];
+      return [{ studyId: study.studyId, experimentId: study.experimentId, protocolSha256: study.protocolSha256, attempt: study.outcome!.attempt,
+        kind: study.outcome!.kind, status, direction: `experiment_${experiment.status}_study_${status}` }];
+    }).sort((a, b) => order(a.studyId, b.studyId) || order(a.experimentId, b.experimentId) || order(a.protocolSha256, b.protocolSha256));
+    return studies.length ? [{ definitionId: model.definitionId, experimentId: model.experimentId,
+      experiment: { status: experiment.status, resultId: experiment.current.result.id, protocolSha256: experiment.protocol.sha256,
+        replay: experiment.current.replay.state },
+      studies }] : [];
+  });
   return immutable({
     view: COVERAGE_VIEW, sourceRevision: input.sourceRevision,
     totals: {
@@ -201,7 +221,14 @@ export function experimentCoverage(input: CoverageInput) {
       /** Models whose admitted experiment passed while a registered study of the same model recorded another final outcome. */
       studyOutcomeDiffersFromExperiment: models.filter(model => model.experiment?.status === "passed"
         && model.registeredStudies.some(study => study.outcome !== null && study.outcome.recordedStatus !== "passed")).length,
+      /** The reverse direction: models whose registered study recorded `passed` while the admitted experiment did not pass. */
+      experimentOutcomeDiffersFromStudy: studyOutcomeDisagreements.filter(row => row.studies.some(study => study.status === "passed")).length,
+      /** Models, and (experiment, study) pairs, listed in `studyOutcomeDisagreements`: both directions and any other differing pair. */
+      studyOutcomeDisagreementModels: studyOutcomeDisagreements.length,
+      studyOutcomeDisagreementPairs: studyOutcomeDisagreements.reduce((n, row) => n + row.studies.length, 0),
     },
+    /** Every model whose admitted experiment and a registered study recorded different outcomes, in either direction. */
+    studyOutcomeDisagreements,
     models,
     sharedComponents,
     /** Registered studies of no catalogue model (for example ENG-28), listed apart like shared components. */
