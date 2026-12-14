@@ -15,7 +15,7 @@ try {
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(base + "/deployments");
-    await page.getByRole("link", { name: "Open job history preview" }).click();
+    await page.getByRole("link", { name: "Inspect recovered job sample" }).click();
     const snapshot = page.getByRole("region", { name: "Job snapshot" });
     const history = page.getByRole("region", { name: "Job attempt history" });
     const measurements = page.getByRole("region", {

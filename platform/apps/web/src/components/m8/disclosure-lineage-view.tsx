@@ -1,6 +1,22 @@
 'use client';
 import { useEffect, useState, useRef } from 'react';
-import { bytesSha, disclosureArchivePin, disclosureCase, readDisclosureArchive, type DisclosureArchive } from '@/lib/m8/disclosure-lineage';
+import { bytesSha, disclosureArchivePin, disclosureCase, disclosureReadinessFixture, disclosureReviewReadiness, evidenceWaitingSelection, readDisclosureArchive, type DisclosureArchive } from '@/lib/m8/disclosure-lineage';
+
+function DraftReadiness({ draft }: { draft: Parameters<typeof disclosureReviewReadiness>[0] }) {
+    const readiness = disclosureReviewReadiness(draft);
+    if (readiness.kind === 'unavailable')
+        return <p role="status">Draft readiness unavailable. This reference contains no saved evidence checks for the selected draft.</p>;
+    if (readiness.kind === 'ready')
+        return <div role="status">
+            <p><strong>Draft · ready for reviewer action</strong></p>
+            <p>The captured draft has no recorded source blockers. Required-section completeness and legal sign-off need separate checks.</p>
+        </div>;
+    return <div role="status">
+        <p><strong>Draft · waiting for evidence</strong></p>
+        <ul>{readiness.reasons.map(reason => <li key={reason}>{reason}</li>)}</ul>
+    </div>;
+}
+
 export function DisclosureLineageView({ selected }: {
     selected: string | null;
 }) {
@@ -11,7 +27,10 @@ export function DisclosureLineageView({ selected }: {
         error: string | null;
     }>({ archive: null, error: null });
     const [retry, setRetry] = useState(0), [downloadError, setDownloadError] = useState<string | null>(null);
+    const needsArchive = selected !== null && selected !== evidenceWaitingSelection;
     useEffect(() => {
+        if (!needsArchive)
+            return;
         const controller = new AbortController();
         let active = true;
         fetch(disclosureArchivePin.path, { cache: 'no-store', signal: controller.signal }).then(async (r) => { if (!r.ok)
@@ -20,8 +39,9 @@ export function DisclosureLineageView({ selected }: {
             setState({ archive, error: null }); }).catch(e => { if (active)
             setState({ archive: null, error: e instanceof Error ? e.message : 'Reference unavailable.' }); });
         return () => { active = false; controller.abort(); };
-    }, [retry]);
-    const current = selected && state.archive ? disclosureCase(state.archive, selected) : null;
+    }, [needsArchive, retry]);
+    const waitingFixture = selected === evidenceWaitingSelection ? disclosureReadinessFixture : null;
+    const current = selected && !waitingFixture && state.archive ? disclosureCase(state.archive, selected) : null;
     async function download() {
         setDownloadError(null);
         if (!current?.package)
@@ -43,12 +63,23 @@ export function DisclosureLineageView({ selected }: {
     }
     return <div className="col" style={{ gap: 16, minWidth: 0 }}>
   <div className="call"><p>Public synthetic reference · retained API component observations. No tenant document, professional review or delivered filing. The language provider and production disclosure workflow remain unavailable.</p></div>
-  <form action="/reports/disclosure-lineage" className="row" style={{ flexWrap: 'wrap' }}><label>Retained revision or failure <select name="case" defaultValue={selected ?? ''} key={selected}><option value="reviewed-original">Reviewed original</option><option value="corrected-draft">Correction awaiting review</option><option value="corrected-reviewed">Correction independently reviewed</option><option value="revision-draft">New source selection awaiting review</option><option value="held">Held: unresolved review</option><option value="unavailable">Delivery backend unavailable</option></select></label><button className="btn p">Inspect reference</button></form>
-  {selected === null ? <p role="alert">Unknown or repeated selection. No revision or package shown. <a href="/reports/disclosure-lineage">Reset selection</a></p> : state.error ? <div role="alert"><p>{state.error}</p><button className="btn" onClick={() => { setState({ archive: null, error: null }); setRetry(n => n + 1); }}>Retry reference</button></div> : !current ? <p role="status">Checking the retained reference…</p> : <>
+  <form action="/reports/disclosure-lineage" className="row" style={{ flexWrap: 'wrap' }}><label>Retained revision or failure <select name="case" defaultValue={selected ?? ''} key={selected}><option value="reviewed-original">Reviewed original</option><option value="corrected-draft">Correction awaiting review</option><option value="corrected-reviewed">Correction independently reviewed</option><option value="revision-draft">New source selection awaiting review</option><option value={evidenceWaitingSelection}>Draft missing risk evidence</option><option value="held">Held export</option><option value="unavailable">Delivery backend unavailable</option></select></label><button className="btn p">Inspect reference</button></form>
+  {selected === null ? <p role="alert">Unknown or repeated selection. No revision or package shown. <a href="/reports/disclosure-lineage">Reset selection</a></p> : waitingFixture ? <section className="card col" aria-label="Disclosure lineage result" style={{ minWidth: 0 }}>
+    <h2>Draft missing risk evidence</h2>
+    <DraftReadiness draft={waitingFixture.draft} />
+    <p>Reporting period {waitingFixture.draft.period.start} to {waitingFixture.draft.period.end}.</p>
+    <p>The fixture approval request was refused before any review decision was recorded.</p>
+    <dl className="kvs" style={{ overflowWrap: 'anywhere' }}>
+        <dt>Saved draft</dt><dd>{waitingFixture.draft.id}</dd>
+        <dt>Saved body SHA256</dt><dd>{waitingFixture.draft.digest}</dd>
+        <dt>Recorded review decisions</dt><dd>{waitingFixture.approvalAttempt.recordedReviews}</dd>
+    </dl>
+  </section> : state.error ? <div role="alert"><p>{state.error}</p><button className="btn" onClick={() => { setState({ archive: null, error: null }); setRetry(n => n + 1); }}>Retry reference</button></div> : !current ? <p role="status">Checking the retained reference…</p> : <>
    <section className="card col" aria-label="Disclosure lineage result" style={{ minWidth: 0 }}>
     <h2>{current.item.label}</h2>
-    {!current.package ? <><p role="status">{current.item.status === 409 ? 'Held: the selected draft has not completed independent review. No approved package was returned.' : 'Unavailable: the configured backend returned no package. No delivery occurred.'}</p><p>Returned reason: <code>{JSON.parse(current.item.responseText).error}</code></p></> : <>
-     <p><b>{current.package.watermark === 'REVIEWED' ? 'Reviewed by an independent fixture actor' : 'Draft · fresh independent review required'}</b>. This is a recorded component event, not legal approval or filing authorization.</p>
+    {!current.package ? <><p>{current.item.status === 409 ? 'The captured request returned no approved package.' : 'Unavailable: the configured backend returned no package. No delivery occurred.'}</p>{current.item.status === 409 && <DraftReadiness draft={null} />}<p>Returned reason: <code>{JSON.parse(current.item.responseText).error}</code></p></> : <>
+     {current.package.watermark === 'REVIEWED' ? <p><strong>Reviewed by an independent fixture actor.</strong> Legal approval and filing authorization remain unavailable.</p> :
+        current.package.status === 'draft' ? <DraftReadiness draft={current.package} /> : <p><strong>Draft · rejected in fixture review</strong></p>}
      <p>Reporting period: {current.body!.context.period.start} to {current.body!.context.period.end}. Historical financial facts in USD major currency amounts.</p>
      <div className="tw" tabIndex={0} role="region" aria-label="Selected financial facts"><table className="tbl"><thead><tr><th>Financial fact</th><th>Value</th><th>Unit</th></tr></thead><tbody>{current.package.draft.facts.filter(f => f.id === 'current-net_income' || f.id === 'comparative-net_income' || f.id === 'restated-prior-net_income').map(f => <tr key={f.id}><td>{f.id.replaceAll('-', ' ')}</td><td>{f.value ?? 'Unavailable'}</td><td>{f.currency} · {f.unit}</td></tr>)}</tbody></table></div>
      <p>{current.item.id === 'reviewed-original' ? 'Original comparative USD400 is retained with its own source and review. It is not asserted to be the latest approved disclosure.' : 'The corrected source supplies comparative USD390 and current USD500. This distinct version retains its own review state; earlier approval is not inherited.'}</p>

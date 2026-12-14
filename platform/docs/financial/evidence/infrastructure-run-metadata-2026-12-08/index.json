@@ -1,0 +1,215 @@
+{
+  "schema": "gefi.infrastructure-run-metadata-evidence.v1",
+  "baseMain": "209dbde2054a62e0e4e741f6fc237f3af53fa164",
+  "original900Head": "aa3490e070fa363b7f9372b442e565365c4fc62f",
+  "testedSource": "dfc8466fc01f13de989e54485f10406fc22db21f",
+  "scope": "synthetic_reference_permission_fixture_not_authorized_service_execution",
+  "environment": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "python": "3.12.14",
+    "vitest": "4.1.12"
+  },
+  "artifacts": {
+    "809-readback-tests.txt": {
+      "sha256": "15e22e6f7d81066881d424e4c884a26aebae501e4befa4f2067678bf598f0862",
+      "bytes": 1306
+    },
+    "configured-api-first-pass.txt": {
+      "sha256": "1dd63befebf25e2aca7ebbb4760c4bb9bf792c5201e854d41510c8b972faccb4",
+      "bytes": 496
+    },
+    "execution-eligibility.json": {
+      "sha256": "abb625a33901034aa812c614d3c8f5bd884f03095fbfac5716aefd23f5e19c70",
+      "bytes": 178
+    },
+    "focused-attempt-1.txt": {
+      "sha256": "5bd5da797fd182c3eaadaa43ddf5aa729b6046b7e2ce110b311f6ab552d44abb",
+      "bytes": 520
+    },
+    "focused-attempt-2.txt": {
+      "sha256": "3417e1848316a0f1148f0c33f350e5ac04b3fa8ba9750cbe5a561814b3ec1d4a",
+      "bytes": 520
+    },
+    "focused-tests.txt": {
+      "sha256": "f03aaa549b40bc7717fd904a91de366c61c5651985abaadadb3322363711e997",
+      "bytes": 520
+    },
+    "full-api-tests.txt": {
+      "sha256": "f55569d813d24debab2d9244a87b34c79272806d6afd698cb3460edb6414609c",
+      "bytes": 496
+    },
+    "initial-focused-failures.txt": {
+      "sha256": "360af346f3aedb7b5f08ea6c08dbed238ada0973306f7bf5e614678c1c86ec66",
+      "bytes": 2477
+    },
+    "initial-typecheck-failure.txt": {
+      "sha256": "838d53e00b56b3126b0d42b4501de1ce49bb3a2eac523f8d72eb1323e0c69022",
+      "bytes": 709
+    },
+    "later-source-candidate.json": {
+      "sha256": "bc82e61566edd1d5fe8016df3d9752dab835e86dea1796f5eba04eadaea23806",
+      "bytes": 14789
+    },
+    "lifecycle-tests.txt": {
+      "sha256": "a4e5116e36a2e80d076d274dccbdcef980d29a00f94f914937173f2fb8bce0a9",
+      "bytes": 1363
+    },
+    "original-readback.json": {
+      "sha256": "0339a0997dc0ff33bffb6282b829a771e6ee49704477e571b0f78f9f425823b9",
+      "bytes": 28102
+    },
+    "producer-tests.txt": {
+      "sha256": "d0dc3bb22f3f0a63ec0ba54571d166076d62b8e4a0abab9508f70612a5c2d739",
+      "bytes": 2456
+    },
+    "registered-tests.txt": {
+      "sha256": "590932835340de4e2c9070c78336f23e6a1183ebda44d70abcb90691e42d3b70",
+      "bytes": 922
+    },
+    "sandbox-api-failures.txt": {
+      "sha256": "07586f70d84f1879ce1e6a985692ffd1a821f02c60fe7d009f7b58bbe8bcec35",
+      "bytes": 9616
+    },
+    "typecheck.txt": {
+      "sha256": "06376cc84bb340762e2ea906282a2b9e4b7ac6382d70065a449a58eca9ef810e",
+      "bytes": 166
+    },
+    "web-tests.txt": {
+      "sha256": "c8ae02b4f3128c1ef0cc88eeae240a42afb3b7c9f8109d61440d9e55c212f424",
+      "bytes": 93959
+    }
+  },
+  "sources": {
+    "platform/apps/api/src/model-results/infrastructure-run-metadata.ts": {
+      "sha256": "ac0ab154be4e90caf828de128a9b5c3cc635483d334771ffec73af493f44c04c",
+      "bytes": 10161
+    },
+    "platform/apps/api/src/model-results/infrastructure-run-metadata.test.ts": {
+      "sha256": "d5b94c1ef6f3c887c9977fc161764dd9c5d8af837c37d8e96a925fc5939301e9",
+      "bytes": 13248
+    },
+    "platform/apps/api/src/valuation-producer.ts": {
+      "sha256": "c333ae3062fddfcd167b9be223de131279968facdf7e884822f69f9f4667183c",
+      "bytes": 7199
+    },
+    "platform/apps/api/src/valuation-runs.ts": {
+      "sha256": "6a328b94e7aa711459407567ea00340336961345ea0e0b32eaac17ccba3e08fc",
+      "bytes": 14138
+    },
+    "platform/apps/web/src/components/m8/infrastructure-lifecycle.tsx": {
+      "sha256": "667f32b4768516e9144fe504e600959354b089fbbb2332f73d8a6bd8d4c2ccf9",
+      "bytes": 8380
+    },
+    "platform/apps/web/src/lib/m8/infrastructure-lifecycle.ts": {
+      "sha256": "dcc58419140f53061c3eaaeb716434a3186e3fd34d2de19f265443c980e1716f",
+      "bytes": 5863
+    },
+    "platform/apps/web/public/infrastructure-lifecycle-reference.json": {
+      "sha256": "50269b555d16147443076724ccbd20d1f993cddbce8aa69c964d54158b65b5f7",
+      "bytes": 92691
+    },
+    "platform/evaluation/tests/test_infrastructure_result_readback.py": {
+      "sha256": "bf64f5fb397a92e178737030be7058bdde3cd903fead454bfb601abccbe421e2",
+      "bytes": 8713
+    },
+    "platform/services/quant-engine/tests/reference_studies/infrastructure-indexed-tariffs-2026-12-07-observed.json": {
+      "sha256": "cf10202235c93805864ff3f29a521c3d7da5f440c13d98c7ca62b4b2d1bd7d8a",
+      "bytes": 31658
+    },
+    "platform/services/quant-engine/tests/reference_studies/infrastructure-2026-12-04-observed.json": {
+      "sha256": "5ab348bcee39f5b8accc0e3437dec550b1f190029214d633aef0a6c4c78fcfa0",
+      "bytes": 117022
+    },
+    "platform/services/quant-engine/gefi_quant/infrastructure_indexed_tariffs.py": {
+      "sha256": "ecfecefd948e44ba60864630832b1e3976351ec55ea3bbcf3fb19c70d2f9d411",
+      "bytes": 4561
+    },
+    "platform/services/quant-engine/gefi_quant/infrastructure.py": {
+      "sha256": "e9a8d39eee9c7e0ffad508731b26402cfc9763a1c1de40d4d86c3b40a6310294",
+      "bytes": 5969
+    },
+    "platform/services/quant-engine/gefi_quant/tariff_escalation.py": {
+      "sha256": "23bfec00acf158da264696dcb6d3769718185e27266b85df3ee9e5d2a670622f",
+      "bytes": 7860
+    },
+    "platform/services/quant-engine/gefi_quant/project_finance.py": {
+      "sha256": "221030b2df6be12d4ca55bc6425023f40974f1283b95b5a809cfb2631b3ce3b5",
+      "bytes": 10916
+    },
+    "platform/services/quant-engine/gefi_quant/debt.py": {
+      "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e",
+      "bytes": 17670
+    },
+    "platform/services/quant-engine/gefi_quant/cash.py": {
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+      "bytes": 8072
+    },
+    "platform/services/quant-engine/gefi_quant/reference_common.py": {
+      "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "bytes": 2098
+    },
+    "platform/services/quant-engine/gefi_quant/discounting.py": {
+      "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f",
+      "bytes": 4352
+    },
+    "platform/services/quant-engine/gefi_quant/dated_returns.py": {
+      "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661",
+      "bytes": 2600
+    }
+  },
+  "checks": {
+    "focusedMetadata": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "normalApi": {
+      "passed": 198,
+      "failed": 0,
+      "skipped": 1,
+      "skip": "existing optional service integration"
+    },
+    "normalWeb": {
+      "passed": 457,
+      "failed": 0,
+      "skipped": 0
+    },
+    "originalProducer": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    },
+    "merged809": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "existingLifecycle": {
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0
+    },
+    "registeredProjectGroup": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "apiTypecheck": "passed"
+  },
+  "priorWork": {
+    "809Head": "aa2585a8d15020d92c93a51f7e8de44281226db3",
+    "809Merge": "bd0ca56ea848c602be274082d72526254e940760",
+    "indexedArchiveSha256": "cf10202235c93805864ff3f29a521c3d7da5f440c13d98c7ca62b4b2d1bd7d8a",
+    "originalStudySha256": "5ab348bcee39f5b8accc0e3437dec550b1f190029214d633aef0a6c4c78fcfa0",
+    "lifecycleAssetSha256": "50269b555d16147443076724ccbd20d1f993cddbce8aa69c964d54158b65b5f7"
+  },
+  "limitations": [
+    "Shared reference repositories enforce fixture grants, not deployed identity, PostgreSQL or model execution.",
+    "Environment/policy b/c digests are explicit fixture placeholders; datasets=[] supplies no authorized source snapshot.",
+    "Asset-life and accepted source revisions remain unavailable; no concession-horizon inference.",
+    "Reader only checks retained metadata/version/lineage/bytes; it does not prove financial output or source truth.",
+    "No new browser run, financial holdout or quantitative outcome. Previous #900 browser evidence retained unchanged."
+  ],
+  "logNormalization": "Only trailing whitespace/blank lines normalized; substantive failures and outcomes retained."
+}

@@ -17,7 +17,7 @@ For each version, adopt the tier bundle into the project, admit the registry ver
 
 Read `GET /v1/projects/:projectId/model-registry/:versionId`. For these two versions the `execution` object reports `available` with its activation ID and configuration, or `blocked` with a reason. The optional deterministic capability query returns the same execution status. Only submit when the current version and workspace model are authorized.
 
-Send the tested request body to `POST /v1/projects/:projectId/model-registry/:versionId/runs` with a verified user bearer, `Content-Type: application/json` and a unique `Idempotency-Key`. Use the existing browser-auth transport. The request takes the project-owned workspace `modelId`, its current integer revision `modelVersion`, the producer's declared `input` and explicit `proofRequired`. Inputs are supplied directly and this adapter loads no external dataset snapshots.
+Send the tested request body to `POST /v1/projects/:projectId/model-registry/:versionId/runs` with a verified user bearer, `Content-Type: application/json` and a unique `Idempotency-Key`. Use the existing browser-auth transport. The request takes the project-owned workspace `modelId`, its current integer revision `modelVersion`, the producer's declared `input` and explicit `proofRequired`. The request may also include the `datasetSnapshotId` described below.
 
 - GF-M19 [request](examples/valuation-api/GF-M19-request.json) and [tested response](examples/valuation-api/GF-M19-response.json)
 - GF-M20 [request](examples/valuation-api/GF-M20-request.json) and [tested response](examples/valuation-api/GF-M20-response.json)
@@ -25,6 +25,46 @@ Send the tested request body to `POST /v1/projects/:projectId/model-registry/:ve
 A new recorded attempt returns 201. An identical authorized idempotent request returns the original records with 200. Changed input under the same key returns 409. Read `result.wire.status` to distinguish a computed result, a producer failure and a blocked attempt. Proof-required attempts return `blocked` and `UNSUPPORTED_CAPABILITY`, with no artifact. An unresolved liquidation priority returns `blocked_unresolved_priorities` and a diagnostic receipt. Missing activation or changed configuration/revision returns 409. An unavailable runtime returns 503.
 
 Fetch `artifact.uri` under current project grants. Verify the bytes against `receipt.artifact.sha256` and `X-Content-SHA256`. Share that receipt URI only through the authenticated API. A revoked activation prevents new execution. Historical output remains available to readers who still hold the current project grants.
+
+## Execute against a selected dataset snapshot
+
+An optional `datasetSnapshotId` selects a provider-enrolled tenant snapshot
+in the same project. Use the existing [dataset metadata API](dataset-rights.md)
+to discover it and inspect current derived-artifact rights. The operator
+registers a single-record snapshot whose `contentDigest` is the SHA-256 of
+the complete producer input as UTF-8 [canonical JSON](../../packages/schemas/src/domain/common.ts).
+The snapshot must have passed quality checks, be available as of execution
+time and have a cutoff on or before the input's UTC calendar `valuationDate`.
+This accepts an input available during the valuation day and refuses a later
+snapshot even when its current policy permits use. Participant-local records
+stay in their original environment.
+
+Send the complete authorized input in the existing `input` field together
+with its `datasetSnapshotId`. The API checks that the submitted input matches
+the commitment, then records its digest and the snapshot, schema and current
+policy identities in the manifest, together with the valuation date used
+for the cutoff. The source object is omitted from a dataset-bound manifest. The result carries the exact snapshot ID in
+`dataVersions`. Calls without a snapshot continue to use caller-supplied
+assumptions under the existing contract.
+
+Execution and artifact download require current `datasets:read` as well as
+the existing model and run permissions. The API checks the policy before the
+worker starts and again in the commit transaction. A snapshot with different
+submitted bytes returns 409 `dataset_input_mismatch`. A later snapshot
+returns 409 `dataset_after_valuation_date`. Unavailable rights
+return 403 `dataset_use_denied` on execution or 403 `artifact_use_denied` on
+download. Unknown or foreign snapshots remain 404. A policy change leaves the
+old attempt and receipt as historical evidence and withholds its artifact.
+A corrected snapshot and a fresh request key can create a new run under the
+current policy. The policy check does not perform deletion or authorize
+redistribution.
+
+To reopen the workflow, read `GET /v1/projects/:projectId/runs/:runId` for
+run identity, then the attempt and its scoped evidence and receipt routes.
+The live valuation test below selects a snapshot, executes the real liquidation
+worker, checks concurrent retry and an interrupted receipt write, revokes
+rights during execution, and verifies corrected output and evidence after
+PostgreSQL restart and restore.
 
 ## Fixture evidence
 
@@ -40,3 +80,71 @@ pnpm --filter @gefi/db exec vitest run tests/valuation-runs.test.ts
 ```
 
 Dump and restore the database into a second disposable database and rerun against that URL with `TEST_VALUATION_RESTORED=1`. Use a writable `TEST_VALUATION_EXAMPLES_DIR` to capture new examples. The passed run status refers to execution and artifact validation. The separate financial-tier experiments carry the numerical conformance evidence.
+
+## Reopen saved runs
+
+`GET /v1/projects/:projectId/model-registry/:versionId/runs?modelId=:modelId`
+lists persisted runs for one authorized workspace model and the selected
+catalogue version. The response contains `modelId`, `modelVersionId`,
+`runs` and `next`. Each row contains the run, manifest and latest attempt
+IDs and its creation time. The observed status requires `evidence:read`;
+other authorized readers see null. The history works even when the
+producer runtime or its execution activation is currently unavailable.
+
+Results are newest first by retained creation time. Runs with the same
+timestamp are ordered by ascending run ID. Use `limit` (1–50, default 25)
+and pass a non-null `next` as `after` to read the next page. `next` is the
+last returned run ID when more results remain. Keep the project, model,
+version and optional scenario filter the same across pages. A cursor must
+identify a run in the current selection. Query parameters are single-valued.
+Repeated parameters return 400.
+
+Every page reads current history. A run added ahead of the cursor appears
+when the client refreshes from the first page. A run added behind the cursor
+can appear in a later page. Follow the attempt's scoped evidence and receipt
+links to inspect the result and download any currently permitted bytes.
+
+## Compare reviewed scenario revisions
+
+For liquidation and real options, a request may select the existing
+workspace `scenarioId` together with the current workspace `modelVersion`.
+Propose and independently approve its assumption change through the existing
+tool review and apply routes before executing a new revision.
+
+| Producer | Reviewed scenario assumption | Bound producer input |
+| --- | --- | --- |
+| Liquidation | `opening_cash_minor` | `openingCashMinor` |
+| Real options | `asset_value_minor` | `assetValueMinor` |
+
+The assumption uses `currency` and a nonnegative safe integer in minor units.
+The producer input carries the equivalent minor-unit string. Other fields
+follow the existing producer input contract. The API binds the selected
+scenario, exact workspace snapshot, approved amount and source to the run
+manifest. Older workspace revisions and substituted scenario amounts return
+409. Requests without `scenarioId` retain the existing direct-input behavior.
+
+For a dataset-backed scenario, send both `scenarioId` and `datasetSnapshotId`
+in the same run request. The input must satisfy the reviewed workspace
+assumption and match the exact snapshot commitment. Changing the reviewed
+amount requires a snapshot with matching inputs and a fresh idempotency key.
+The run's evidence carries the selected snapshot ID, and the scoped receipt
+returns the original result bytes while access and dataset rights permit it.
+
+Add `scenarioId` to history to compare runs for that same scenario. Each row
+includes its scenario ID, when present, and the revision it used alongside the
+current workspace revision. A stale row remains available through the scoped
+attempt and receipt routes to authorized readers. Compare values from the two
+receipt artifacts and preserve each digest and its original revision.
+
+## Interrupted requests
+
+If the request signal is canceled before final persistence, the API stops
+the direct Python subprocess and records a failed attempt with
+`valuation_request_cancelled` and no output receipt. The same idempotency
+key reopens that attempt. Use a new key for a new execution. A worker that
+exits unexpectedly also records a failed attempt with no receipt.
+
+An interruption observed after the result has committed leaves the committed
+receipt available under its existing grants. These controls apply to the
+request-owned subprocess. Recovery if the API process itself dies before
+recording an attempt remains outside this synchronous execution path.

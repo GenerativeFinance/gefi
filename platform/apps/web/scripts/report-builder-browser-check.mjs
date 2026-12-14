@@ -18,8 +18,8 @@ const rb = page.getByTestId("report-builder");
 const exportState = () => rb.getByTestId("rb-export").getAttribute("data-state");
 const download = rb.getByRole("button", { name: "Download preview (JSON)" });
 const active = () => page.evaluate(() => document.activeElement?.closest("[data-testid]")?.dataset.testid ?? document.activeElement?.tagName);
-const previewFields = () => rb.getByTestId("rb-preview").locator("dl").evaluate((list) =>
-  Object.fromEntries([...list.querySelectorAll("dt")].map((term) => [
+const previewFields = () => rb.getByTestId("rb-preview").locator("dl dt").evaluateAll((terms) =>
+  Object.fromEntries(terms.map((term) => [
     term.textContent, term.nextElementSibling.textContent,
   ])),
 );
