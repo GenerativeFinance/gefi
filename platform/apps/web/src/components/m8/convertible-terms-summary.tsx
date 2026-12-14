@@ -1,4 +1,4 @@
-import type { ConvertibleTermsView } from "@/lib/m8/convertible-terms";
+import type { ConvertibleTermsView } from "../../lib/m8/convertible-terms";
 
 export function ConvertibleTermsSummary({ terms }: { terms: ConvertibleTermsView }) {
   return <section className="col" aria-label="Recorded convertible assumptions">

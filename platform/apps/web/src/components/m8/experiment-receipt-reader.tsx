@@ -7,7 +7,7 @@ import {
   experimentFileLimit,
   type ExperimentReceipt,
 } from "../../lib/m8/experiment-receipt";
-import { readConvertibleReceipt, type ConvertibleReceipt, type ConvertibleTermsView } from "@/lib/m8/convertible-terms";
+import { readConvertibleReceipt, type ConvertibleReceipt, type ConvertibleTermsView } from "../../lib/m8/convertible-terms";
 import { ConvertibleTermsSummary } from "./convertible-terms-summary";
 import { RecordedMetric } from "./recorded-metric";
 import styles from "./experiment-receipt.module.css";
