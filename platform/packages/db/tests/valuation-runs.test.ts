@@ -174,7 +174,9 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       const output = carveOut
         ? { ...worked.expected, computationStatus: "computed", unresolvedDependencyIds: [], unresolvedDiligenceCount: 0 }
         : worked.output ?? worked.expected;
-      const request = { modelId: model, modelVersion: 1, input, proofRequired: false };
+      // The real-options case before these leaves the shared workspace model at its third reviewed revision.
+      const modelVersion = carveOut || item.experiment === "GF-M25" ? 3 : 1;
+      const request = { modelId: model, modelVersion, input, proofRequired: false };
       const run = (key: string, value: z.infer<typeof ValuationRequest> = request, target = app, useHeaders = headers) => target.request(`${base}/runs`, {
         method: "POST", headers: { ...useHeaders, "Idempotency-Key": key }, body: JSON.stringify(value),
       });
