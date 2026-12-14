@@ -7,6 +7,25 @@
       "path": "usr/local/bin/python3"
     }
   ],
+  "firstPartyContext": {
+    "copies": [
+      {
+        "destination": "app",
+        "intoDirectory": true,
+        "sources": [
+          "services/quant-engine/requirements.txt"
+        ]
+      },
+      {
+        "destination": "app",
+        "intoDirectory": true,
+        "sources": [
+          "services/quant-engine/main.py"
+        ]
+      }
+    ],
+    "path": "platform/ci/fixtures/container-inventory/quant/context"
+  },
   "image": "quant-fixture",
   "layers": [
     {
