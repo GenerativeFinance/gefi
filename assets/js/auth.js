@@ -24,7 +24,15 @@
   function returnTo() {
     var params = new URLSearchParams(window.location.search);
     var rt = params.get("return_to");
-    if (rt && /^https?:\/\//.test(rt)) return rt;
+    if (!rt) return dashboardUrl;
+    try {
+      var target = new URL(rt, window.location.origin);
+      var dashboard = new URL(dashboardUrl, window.location.origin);
+      if (target.protocol === "https:" && !target.username && !target.password &&
+          (target.origin === window.location.origin || target.origin === dashboard.origin)) {
+        return target.href;
+      }
+    } catch (_) { /* Invalid redirect. Use the configured destination. */ }
     return dashboardUrl;
   }
 

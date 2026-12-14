@@ -33,6 +33,12 @@ try {
   for (const width of [1440, 1024, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/federations");
+    // /federations leads with readiness; the workbench preflight (and this link) sits in a collapsed disclosure.
+    const preflight = page.getByText("Inspect the selected dataset version and its separate preflight", { exact: true });
+    if (!(await preflight.evaluate((node) => node.parentElement.open))) {
+      await preflight.focus();
+      await page.keyboard.press("Enter");
+    }
     await page
       .getByRole("link", { name: "Inspect classifier proof capability" })
       .click();

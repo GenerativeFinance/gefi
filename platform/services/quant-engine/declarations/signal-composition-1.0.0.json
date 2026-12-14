@@ -1,0 +1,585 @@
+{
+  "declaration": "model-version-declaration",
+  "issue": 187,
+  "experimentId": "GF-M75",
+  "modelDefinitionId": "model-strategy-construction-engine",
+  "capability": "deterministic",
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/signal_composition.py",
+    "sha256": "507215410f243c24df358a7c0f265b534ca211b85bc76e931cc0db384680e93c",
+    "module": "gefi_quant.signal_composition",
+    "entry": "gefi_quant.signal_composition.compose_signals",
+    "version": "signal-composition-1.0.0",
+    "modelVersionId": "signal-composition-1_0_0",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ]
+  },
+  "operationScope": "point_in_time_fixed_weight_scalar_signal_composition_for_existing_constructor",
+  "units": {
+    "score": "One declared common scalar unit.",
+    "weight": "Positive integer parts per million, sum one million.",
+    "time": "UTC timestamp publication and cutoff; date-based horizon and age in calendar days."
+  },
+  "horizon": "Each selected observation must match the exact holding horizon; publication at the UTC cutoff is eligible.",
+  "rounding": "Exact rational scores retained; existing constructor bridge rounds half-even to 12 decimal places once.",
+  "missingValues": "Any missing, stale, null-score or horizon-incompatible required source yields no signal for that asset, with per-source reasons.",
+  "runtimeValidation": [
+    "1..500 assets, 1..8 uniquely named versioned sources, up to 10,000 observations.",
+    "Latest eligible observation date then latest published revision; ambiguous eligible timestamps fail.",
+    "Exact common unit, fixed compatible horizon, causal publication and exact weight total."
+  ],
+  "permittedUse": [
+    "Combine common-unit scalar signals from separately authorized source snapshots for paper research."
+  ],
+  "limitations": [
+    "Source model/snapshot IDs are caller declarations until bound through the project registry and storage.",
+    "Caller sets weights; evaluation, calibration, financial-use approval and order execution are outside this adapter.",
+    "Constructor sizing and risk/cost policy stay version-specific; exclusions and partial composition must remain visible."
+  ],
+  "evidence": {
+    "registeredExperimentStatus": "not_run",
+    "productAvailability": "planned",
+    "workedFixture": {
+      "path": "services/quant-engine/declarations/signal-composition-1.0.0-example.json",
+      "sha256": "6119ff0b6d2c567e4070dcb557fe8c4c15040c92ee1cf75d0f8ebe554f3a0514"
+    },
+    "independentNumericalTests": {
+      "path": "services/quant-engine/tests/test_signal_composition.py",
+      "sha256": "b4e5707eb70599efb5c0058fab721673d875e5ed798dd9e43e76301735d8a865"
+    },
+    "constructorIntegrationReference": {
+      "path": "services/quant-engine/gefi_quant/strategy_construction.py",
+      "sha256": "44cc482db23082de5290df61bbfa84f1336bf8f63fbe093420542780e1227b16"
+    }
+  },
+  "inputSchema": {
+    "$defs": {
+      "source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "modelVersionId",
+          "snapshotId",
+          "scoreUnit",
+          "weightPpm"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "modelVersionId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "snapshotId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "scoreUnit": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "weightPpm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        }
+      },
+      "observation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "sourceId",
+          "asOf",
+          "publishedAt",
+          "horizonDays",
+          "score"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "horizonDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3660
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "decisionCutoff",
+      "horizonDays",
+      "maxSignalAgeDays",
+      "scoreUnit",
+      "assetIds",
+      "sources",
+      "observations",
+      "requestedAssurance"
+    ],
+    "properties": {
+      "decisionCutoff": {
+        "type": "string",
+        "format": "date-time",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+      },
+      "horizonDays": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 3660
+      },
+      "maxSignalAgeDays": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 3660
+      },
+      "scoreUnit": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "assetIds": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+        },
+        "minItems": 1,
+        "maxItems": 500,
+        "uniqueItems": true
+      },
+      "sources": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/source"
+        },
+        "minItems": 1,
+        "maxItems": 8
+      },
+      "observations": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/observation"
+        },
+        "minItems": 0,
+        "maxItems": 10000
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$defs": {
+      "source": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sourceId",
+          "modelVersionId",
+          "snapshotId",
+          "scoreUnit",
+          "weightPpm"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "modelVersionId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "snapshotId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "scoreUnit": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "weightPpm": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        }
+      },
+      "observation": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "sourceId",
+          "asOf",
+          "publishedAt",
+          "horizonDays",
+          "score"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "sourceId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "horizonDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3660
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "ratio": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "numerator",
+          "denominator"
+        ],
+        "properties": {
+          "numerator": {
+            "type": "string",
+            "pattern": "^(?:0|-?[1-9][0-9]*)$"
+          },
+          "denominator": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          }
+        }
+      },
+      "component": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "status",
+          "observation",
+          "contribution"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "#/$defs/source"
+          },
+          "status": {
+            "enum": [
+              "eligible",
+              "no_published_observation",
+              "incompatible_horizon",
+              "stale_signal",
+              "missing_score"
+            ]
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/observation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "contribution": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "asset": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "status",
+          "exactScore",
+          "opposingEligibleSources",
+          "components"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "status": {
+            "enum": [
+              "composed",
+              "unavailable_required_source"
+            ]
+          },
+          "exactScore": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ratio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "opposingEligibleSources": {
+            "type": "boolean"
+          },
+          "components": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/component"
+            },
+            "minItems": 1,
+            "maxItems": 8
+          }
+        }
+      },
+      "constructorSignal": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "score",
+          "asOf",
+          "horizonDays"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "score": {
+            "type": "string",
+            "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "horizonDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3660
+          }
+        }
+      }
+    },
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "decisionCutoff",
+          "decisionDate",
+          "signalPolicy",
+          "scoreUnit",
+          "signals",
+          "assets",
+          "selectedLineageSha256",
+          "computationStatus"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M75"
+          },
+          "modelVersion": {
+            "const": "signal-composition-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "decisionCutoff": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "decisionDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "signalPolicy": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "horizonDays",
+              "maxSignalAgeDays"
+            ],
+            "properties": {
+              "horizonDays": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3660
+              },
+              "maxSignalAgeDays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3660
+              }
+            }
+          },
+          "scoreUnit": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/constructorSignal"
+            },
+            "minItems": 0,
+            "maxItems": 500
+          },
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/asset"
+            },
+            "minItems": 1,
+            "maxItems": 500
+          },
+          "selectedLineageSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "computationStatus": {
+            "enum": [
+              "computed_provisional",
+              "computed_partial",
+              "unavailable"
+            ]
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M75"
+          },
+          "modelVersion": {
+            "const": "signal-composition-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        }
+      }
+    ]
+  }
+}

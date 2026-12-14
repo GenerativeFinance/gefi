@@ -1,0 +1,1401 @@
+{
+  "arithmeticDomain": "Nonnegative guarantee coverage, unique nonnegative deduction-only capital lines, nonnegative AT1/Tier2. Signed gross/net CET1 deficits remain visible. IRB floor<1, LGD<=1, positive maturity and nonnegative maturity multiplier; these are numerical controls, not legal parameters.",
+  "bounds": "1..5000 exposures,0..8 caller approvals,0..256 deductions,64 offbalance and64 collateral rows/exposure. At most20000 nested deduction/approval/LTV/offbalance/collateral/guarantee rows. Runtime validates decimal/rate/amount bounds, cross-field semantics and finite nonnegative RWA; JSON Schema is structural, not an alternative policy validator.",
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "experimentId": "GF-M84",
+  "horizon": "Single reporting date within caller pack effectiveFrom inclusive/effectiveUntil exclusive. No projection, PD calibration or dated default/recovery cashflow model.",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "approvals": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "approach": {
+              "const": "irb_foundation"
+            },
+            "approvalId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "exposureClass": {
+              "const": "corporate"
+            }
+          },
+          "required": [
+            "approach",
+            "exposureClass",
+            "approvalId"
+          ],
+          "type": "object"
+        },
+        "maxItems": 8,
+        "minItems": 0,
+        "type": "array"
+      },
+      "capital": {
+        "additionalProperties": false,
+        "properties": {
+          "at1Minor": {
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "type": "string"
+          },
+          "cet1GrossMinor": {
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$",
+            "type": "string"
+          },
+          "deductions": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "amountMinor": {
+                  "pattern": "^(0|[1-9][0-9]{0,18})$",
+                  "type": "string"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "amountMinor"
+              ],
+              "type": "object"
+            },
+            "maxItems": 256,
+            "minItems": 0,
+            "type": "array"
+          },
+          "tier2Minor": {
+            "pattern": "^(0|[1-9][0-9]{0,18})$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cet1GrossMinor",
+          "at1Minor",
+          "tier2Minor",
+          "deductions"
+        ],
+        "type": "object"
+      },
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "exposures": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "approach": {
+              "enum": [
+                "sa",
+                "irb_foundation"
+              ]
+            },
+            "collateral": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "currencyMismatch": {
+                    "type": "boolean"
+                  },
+                  "type": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "valueMinor": {
+                    "pattern": "^(0|[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "valueMinor",
+                  "currencyMismatch"
+                ],
+                "type": "object"
+              },
+              "maxItems": 64,
+              "minItems": 0,
+              "type": "array"
+            },
+            "defaulted": {
+              "type": "boolean"
+            },
+            "exposureClass": {
+              "enum": [
+                "sovereign",
+                "bank",
+                "corporate",
+                "retail_regulatory",
+                "residential_mortgage"
+              ]
+            },
+            "grade": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                }
+              ]
+            },
+            "guarantee": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "coveredMinor": {
+                      "pattern": "^(0|[1-9][0-9]{0,18})$",
+                      "type": "string"
+                    },
+                    "guarantorClass": {
+                      "enum": [
+                        "sovereign",
+                        "bank",
+                        "corporate"
+                      ]
+                    },
+                    "guarantorGrade": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "guarantorClass",
+                    "guarantorGrade",
+                    "coveredMinor"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "ltv": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                }
+              ]
+            },
+            "offBalance": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "amountMinor": {
+                    "pattern": "^(0|[1-9][0-9]{0,18})$",
+                    "type": "string"
+                  },
+                  "type": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "type",
+                  "amountMinor"
+                ],
+                "type": "object"
+              },
+              "maxItems": 64,
+              "minItems": 0,
+              "type": "array"
+            },
+            "onBalanceMinor": {
+              "pattern": "^(0|[1-9][0-9]{0,18})$",
+              "type": "string"
+            },
+            "pd": {
+              "oneOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "exposureClass",
+            "approach",
+            "grade",
+            "ltv",
+            "defaulted",
+            "onBalanceMinor",
+            "offBalance",
+            "collateral",
+            "guarantee",
+            "pd"
+          ],
+          "type": "object"
+        },
+        "maxItems": 5000,
+        "minItems": 1,
+        "type": "array"
+      },
+      "minorDigits": {
+        "maximum": 6,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "reportingDate": {
+        "format": "date",
+        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+        "type": "string"
+      },
+      "requestedAssurance": {
+        "const": "none"
+      },
+      "rulePack": {
+        "additionalProperties": false,
+        "properties": {
+          "capitalMinimums": {
+            "additionalProperties": false,
+            "properties": {
+              "cet1": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "tier1": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "total": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "cet1",
+              "tier1",
+              "total"
+            ],
+            "type": "object"
+          },
+          "ccf": {
+            "additionalProperties": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "maxProperties": 64,
+            "type": "object"
+          },
+          "collateralHaircuts": {
+            "additionalProperties": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "maxProperties": 64,
+            "type": "object"
+          },
+          "defaultedRiskWeight": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "effectiveFrom": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "effectiveUntil": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              }
+            ]
+          },
+          "fxHaircut": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "irbFoundationCorporate": {
+            "additionalProperties": false,
+            "properties": {
+              "lgdSeniorUnsecured": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "maturityYears": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "pdFloor": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "scalingFactor": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "lgdSeniorUnsecured",
+              "maturityYears",
+              "pdFloor",
+              "scalingFactor"
+            ],
+            "type": "object"
+          },
+          "jurisdiction": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "ltvBands": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "maxLtv": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                      "type": "string"
+                    }
+                  ]
+                },
+                "riskWeight": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "maxLtv",
+                "riskWeight"
+              ],
+              "type": "object"
+            },
+            "maxItems": 64,
+            "minItems": 1,
+            "type": "array"
+          },
+          "references": {
+            "additionalProperties": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxProperties": 2048,
+            "type": "object"
+          },
+          "saRiskWeights": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "maxProperties": 256,
+              "type": "object"
+            },
+            "maxProperties": 5,
+            "type": "object"
+          },
+          "version": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "jurisdiction",
+          "effectiveFrom",
+          "effectiveUntil",
+          "references",
+          "saRiskWeights",
+          "ltvBands",
+          "defaultedRiskWeight",
+          "ccf",
+          "collateralHaircuts",
+          "fxHaircut",
+          "irbFoundationCorporate",
+          "capitalMinimums"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "requestedAssurance",
+      "currency",
+      "minorDigits",
+      "reportingDate",
+      "rulePack",
+      "approvals",
+      "exposures",
+      "capital"
+    ],
+    "type": "object"
+  },
+  "issue": 196,
+  "limitations": [
+    "Caller-provided rule packs, references, approval IDs and eligibility remain unverified. No current authorized API execution, tenant snapshot rights or registry admission is created.",
+    "No jurisdictional legal pack, operational/market RWA, leverage ratio, aggregate floor, capital conservation/countercyclical/systemic buffers, conversion/currency/maturity mismatch or legal CRM eligibility is added.",
+    "Original GF-M84 eight-case/26-execution registered numerical result stays unchanged. This distinct supplement experiment is not_run, not a predictive or regulatory validation.",
+    "Capital reversals/additions require a different explicit contract; they cannot be represented as negative deductions. No FZKML work is included."
+  ],
+  "missingValues": "Unresolved grades/guarantor grades/LTV remain excluded from supplied-book RWA with all capital ratios unavailable; zero RWA also unavailable. No invented classification, floor or approval.",
+  "modelDefinitionId": "model-basel-rwa-capital-calculator",
+  "operationScope": "bounded_arithmetic_input_controls_over_unchanged_supplied_pack_rwa_kernel",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "allocationResidualMinor": {
+        "const": "0"
+      },
+      "approachAuthorisations": {
+        "items": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "maxItems": 8,
+        "minItems": 0,
+        "type": "array"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "capitalAdjustmentContract": {
+        "const": "nonnegative_deduction_lines_no_reversal_or_addition_inference"
+      },
+      "capitalArithmeticStatus": {
+        "enum": [
+          "negative_cet1_visible",
+          "nonnegative_cet1"
+        ]
+      },
+      "capitalBridgeMinor": {
+        "additionalProperties": false,
+        "properties": {
+          "at1": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "cet1": {
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "cet1Gross": {
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "deductions": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "amountMinor": {
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "type": "string"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "amountMinor"
+              ],
+              "type": "object"
+            },
+            "maxItems": 256,
+            "minItems": 0,
+            "type": "array"
+          },
+          "tier1": {
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "tier2": {
+            "pattern": "^(0|[1-9][0-9]*)$",
+            "type": "string"
+          },
+          "total": {
+            "pattern": "^(0|-?[1-9][0-9]*)$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cet1Gross",
+          "cet1",
+          "tier1",
+          "total",
+          "at1",
+          "tier2",
+          "deductions"
+        ],
+        "type": "object"
+      },
+      "capitalRatios": {
+        "additionalProperties": false,
+        "properties": {
+          "cet1": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "unresolved_classifications",
+                      "zero_rwa"
+                    ]
+                  },
+                  "status": {
+                    "const": "unavailable"
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "denominatorRwaMinor": {
+                    "pattern": "^(0|[1-9][0-9]*)$",
+                    "type": "string"
+                  },
+                  "meetsMinimum": {
+                    "type": "boolean"
+                  },
+                  "minimum": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "numeratorMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  },
+                  "ratio": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "status": {
+                    "const": "computed"
+                  }
+                },
+                "required": [
+                  "status",
+                  "numeratorMinor",
+                  "denominatorRwaMinor",
+                  "ratio",
+                  "minimum",
+                  "meetsMinimum"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "tier1": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "unresolved_classifications",
+                      "zero_rwa"
+                    ]
+                  },
+                  "status": {
+                    "const": "unavailable"
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "denominatorRwaMinor": {
+                    "pattern": "^(0|[1-9][0-9]*)$",
+                    "type": "string"
+                  },
+                  "meetsMinimum": {
+                    "type": "boolean"
+                  },
+                  "minimum": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "numeratorMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  },
+                  "ratio": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "status": {
+                    "const": "computed"
+                  }
+                },
+                "required": [
+                  "status",
+                  "numeratorMinor",
+                  "denominatorRwaMinor",
+                  "ratio",
+                  "minimum",
+                  "meetsMinimum"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "total": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "unresolved_classifications",
+                      "zero_rwa"
+                    ]
+                  },
+                  "status": {
+                    "const": "unavailable"
+                  }
+                },
+                "required": [
+                  "status",
+                  "reason"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "denominatorRwaMinor": {
+                    "pattern": "^(0|[1-9][0-9]*)$",
+                    "type": "string"
+                  },
+                  "meetsMinimum": {
+                    "type": "boolean"
+                  },
+                  "minimum": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "numeratorMinor": {
+                    "pattern": "^(0|-?[1-9][0-9]*)$",
+                    "type": "string"
+                  },
+                  "ratio": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "denominator": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "numerator": {
+                        "pattern": "^(0|-?[1-9][0-9]*)$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "type": "object"
+                  },
+                  "status": {
+                    "const": "computed"
+                  }
+                },
+                "required": [
+                  "status",
+                  "numeratorMinor",
+                  "denominatorRwaMinor",
+                  "ratio",
+                  "minimum",
+                  "meetsMinimum"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "required": [
+          "cet1",
+          "tier1",
+          "total"
+        ],
+        "type": "object"
+      },
+      "comparativeScenarios": {
+        "const": "analytical_only"
+      },
+      "computationStatus": {
+        "enum": [
+          "computed",
+          "incomplete_unresolved_classifications"
+        ]
+      },
+      "configurationSha256": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "controlCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "exposures": {
+            "maximum": 5000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maximumNestedRows": {
+            "const": 20000
+          },
+          "nestedRows": {
+            "maximum": 20000,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "exposures",
+          "nestedRows",
+          "maximumNestedRows"
+        ],
+        "type": "object"
+      },
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "dataExceptions": {
+        "items": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "const": "GUARANTEE_NOT_BENEFICIAL"
+                },
+                "exposureId": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "exposureId",
+                "code"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "code": {
+                  "const": "INELIGIBLE_COLLATERAL_NOT_RECOGNISED"
+                },
+                "exposureId": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "type": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "exposureId",
+                "code",
+                "type"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "maxItems": 25000,
+        "minItems": 0,
+        "type": "array"
+      },
+      "eligibilityStatus": {
+        "const": "not_assessed"
+      },
+      "experimentScope": {
+        "const": "unregistered_input_controls_supplement"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "exposures": {
+        "items": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "approach": {
+                  "const": "sa"
+                },
+                "coveredByGuarantee": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "eadMinor": {
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "type": "string"
+                },
+                "exposureAfterCollateral": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "exposureClass": {
+                  "enum": [
+                    "sovereign",
+                    "bank",
+                    "corporate",
+                    "retail_regulatory",
+                    "residential_mortgage"
+                  ]
+                },
+                "guarantorRiskWeight": {
+                  "oneOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "denominator": {
+                          "pattern": "^[1-9][0-9]*$",
+                          "type": "string"
+                        },
+                        "numerator": {
+                          "pattern": "^(0|[1-9][0-9]*)$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "obligorRiskWeight": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "rwaExact": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "rwaMinor": {
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "exposureClass",
+                "eadMinor",
+                "rwaMinor",
+                "approach",
+                "exposureAfterCollateral",
+                "coveredByGuarantee",
+                "obligorRiskWeight",
+                "guarantorRiskWeight",
+                "rwaExact"
+              ],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "approach": {
+                  "const": "irb_foundation"
+                },
+                "arithmetic": {
+                  "const": "float_normal_cdf"
+                },
+                "eadMinor": {
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "type": "string"
+                },
+                "exposureClass": {
+                  "enum": [
+                    "sovereign",
+                    "bank",
+                    "corporate",
+                    "retail_regulatory",
+                    "residential_mortgage"
+                  ]
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "pdUsed": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "denominator": {
+                      "pattern": "^[1-9][0-9]*$",
+                      "type": "string"
+                    },
+                    "numerator": {
+                      "pattern": "^(0|[1-9][0-9]*)$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "numerator",
+                    "denominator"
+                  ],
+                  "type": "object"
+                },
+                "riskWeightFloat": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "rwaMinor": {
+                  "pattern": "^(0|[1-9][0-9]*)$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "exposureClass",
+                "eadMinor",
+                "rwaMinor",
+                "approach",
+                "pdUsed",
+                "riskWeightFloat",
+                "arithmetic"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "maxItems": 5000,
+        "minItems": 0,
+        "type": "array"
+      },
+      "minorDigits": {
+        "maximum": 6,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "model": {
+        "const": "GF-M84"
+      },
+      "modelVersion": {
+        "const": "basel-rwa-controls-1.0.0"
+      },
+      "regulatoryStatus": {
+        "const": "rule_pack_supplied_not_reviewed"
+      },
+      "rulePack": {
+        "additionalProperties": false,
+        "properties": {
+          "effectiveFrom": {
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "effectiveUntil": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                "type": "string"
+              }
+            ]
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "jurisdiction": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "version": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "jurisdiction",
+          "effectiveFrom",
+          "effectiveUntil",
+          "sha256"
+        ],
+        "type": "object"
+      },
+      "rwaByClassMinor": {
+        "additionalProperties": {
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "type": "string"
+        },
+        "maxProperties": 5,
+        "type": "object"
+      },
+      "sourceIdentityStatus": {
+        "const": "caller_declared_not_registry_verified"
+      },
+      "sourceReferences": {
+        "additionalProperties": false,
+        "properties": {
+          "citations": {
+            "additionalProperties": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxProperties": 2048,
+            "type": "object"
+          },
+          "completeness": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "denominator": {
+                    "pattern": "^[1-9][0-9]*$",
+                    "type": "string"
+                  },
+                  "numerator": {
+                    "pattern": "^(0|[1-9][0-9]*)$",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "numerator",
+                  "denominator"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "missing": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 2048,
+            "minItems": 0,
+            "type": "array"
+          },
+          "rulesUsed": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 2048,
+            "minItems": 0,
+            "type": "array"
+          }
+        },
+        "required": [
+          "rulesUsed",
+          "missing",
+          "completeness",
+          "citations"
+        ],
+        "type": "object"
+      },
+      "totalRwaMinor": {
+        "pattern": "^(0|[1-9][0-9]*)$",
+        "type": "string"
+      },
+      "unresolvedClassifications": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "exposureClass": {
+              "enum": [
+                "sovereign",
+                "bank",
+                "corporate",
+                "retail_regulatory",
+                "residential_mortgage"
+              ]
+            },
+            "exposureId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "reason": {
+              "enum": [
+                "ltv_missing",
+                "grade_not_in_rule_pack",
+                "guarantor_grade_not_in_rule_pack"
+              ]
+            }
+          },
+          "required": [
+            "exposureId",
+            "exposureClass",
+            "reason"
+          ],
+          "type": "object"
+        },
+        "maxItems": 5000,
+        "minItems": 0,
+        "type": "array"
+      },
+      "upstreamModelVersion": {
+        "const": "basel-rwa-1.0.0"
+      },
+      "validationScope": {
+        "const": "bounded_arithmetic_input_controls_only"
+      }
+    },
+    "required": [
+      "model",
+      "modelVersion",
+      "configurationSha256",
+      "experimentStatus",
+      "assurance",
+      "sourceIdentityStatus",
+      "computationStatus",
+      "currency",
+      "minorDigits",
+      "rulePack",
+      "exposures",
+      "rwaByClassMinor",
+      "totalRwaMinor",
+      "allocationResidualMinor",
+      "unresolvedClassifications",
+      "dataExceptions",
+      "capitalBridgeMinor",
+      "capitalRatios",
+      "sourceReferences",
+      "approachAuthorisations",
+      "regulatoryStatus",
+      "comparativeScenarios",
+      "upstreamModelVersion",
+      "validationScope",
+      "capitalAdjustmentContract",
+      "capitalArithmeticStatus",
+      "eligibilityStatus",
+      "experimentScope",
+      "controlCounts"
+    ],
+    "type": "object"
+  },
+  "permittedUse": [
+    "Deterministic supplied-pack research only; no regulatory certification, credit decision, qualified-capital determination or production approval."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/basel_rwa.py",
+        "sha256": "86e27bdb07bc2ad3267942c0aa526e56ba482645ac938ac3dc9377efe1e6dc0e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/grounding.py",
+        "sha256": "ba3a5972b90fe10feb162934d77bd9a6bc6ff71b27ff3d11890efa09c07c34a8"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.basel_rwa_controls.basel_rwa_controls",
+    "modelVersionId": "basel-rwa-controls-1_0_0",
+    "module": "gefi_quant.basel_rwa_controls",
+    "path": "services/quant-engine/gefi_quant/basel_rwa_controls.py",
+    "sha256": "4d6181125922d2e1a5c4e2f480c4300d69208a005294ac81f4531bc8fe25e2dd",
+    "version": "basel-rwa-controls-1.0.0"
+  },
+  "references": [
+    {
+      "title": "Historical BCBS CRE22 guarantee protected/unprotected context, not an effective jurisdictional policy",
+      "url": "https://www.bis.org/committees/bcbs/basel-framework/standard/cre/22/inforce/2019-12-15/published/2019-12-15"
+    }
+  ],
+  "rounding": "Unchanged upstream half-even per exposure RWA; aggregate is sum of posted exposure rows. Capital is exact integer addition/subtraction; ratios exact rational over total posted RWA.",
+  "units": "One currency, explicit minorDigits, canonical signed64 input minor-unit strings; aggregate money strings may exceed signed64. Exact SA ratios use numerator/positive-denominator strings. IRB retains float normal-CDF arithmetic."
+}

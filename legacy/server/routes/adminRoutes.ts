@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { apiLimit } from "../requestSecurity";
 import type { Express } from "express";
 import { storage } from "../storage";
 import { z } from "zod";
@@ -52,7 +54,7 @@ const requireAdminOrModerator = async (req: any, res: any, next: any) => {
 
 export function registerAdminRoutes(app: Express) {
   // Get admin statistics (admin/moderator only)
-  app.get('/api/admin/stats', requireAdminOrModerator, async (req: any, res) => {
+  app.get('/api/admin/stats', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const users = await storage.getAllUsers();
       const stats = {
@@ -73,7 +75,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Get all users (admin/moderator only)
-  app.get('/api/admin/users', requireAdminOrModerator, async (req: any, res) => {
+  app.get('/api/admin/users', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const users = await storage.getAllUsers();
       
@@ -110,7 +112,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Get user statistics (admin/moderator only)
-  app.get('/api/admin/users/stats', requireAdminOrModerator, async (req: any, res) => {
+  app.get('/api/admin/users/stats', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       // Calculate stats directly without relying on getUserStats function
       const allUsers = await storage.getAllUsers();
@@ -137,7 +139,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Update user status (admin/moderator only)
-  app.put('/api/admin/users/:id/status', requireAdminOrModerator, async (req: any, res) => {
+  app.put('/api/admin/users/:id/status', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const { id } = req.params;
       const { status } = req.body;
@@ -162,7 +164,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Update user role (admin only)
-  app.put('/api/admin/users/:id/role', requireAdminOrModerator, async (req: any, res) => {
+  app.put('/api/admin/users/:id/role', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const { id } = req.params;
       const { role } = req.body;
@@ -213,7 +215,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Get single user details (admin/moderator only)
-  app.get('/api/admin/users/:id', requireAdminOrModerator, async (req: any, res) => {
+  app.get('/api/admin/users/:id', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const { id } = req.params;
       const user = await storage.getUser(id);
@@ -252,7 +254,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Update user status
-  app.put('/api/admin/users/:userId/status', requireAdminOrModerator, async (req: any, res) => {
+  app.put('/api/admin/users/:userId/status', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const { userId } = req.params;
       const { status } = req.body;
@@ -275,7 +277,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Update user role/type
-  app.put('/api/admin/users/:userId/role', requireAdminOrModerator, async (req: any, res) => {
+  app.put('/api/admin/users/:userId/role', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const { userId } = req.params;
       const { role } = req.body;
@@ -306,7 +308,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Create new user endpoint
-  app.post('/api/admin/users', requireAdminOrModerator, async (req: any, res) => {
+  app.post('/api/admin/users', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const validatedData = createUserSchema.parse(req.body);
       
@@ -320,7 +322,7 @@ export function registerAdminRoutes(app: Express) {
       }
 
       // Generate unique user ID
-      const userId = `admin_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      const userId = `admin_${Date.now()}_${randomUUID()}`;
       
       // Map user type to role
       const role = mapUserTypeToRole(validatedData.userType);
@@ -398,7 +400,7 @@ export function registerAdminRoutes(app: Express) {
   // ==========================================
 
   // Get all AI models for admin management
-  app.get('/api/admin/ai-models', requireAdminOrModerator, async (req: any, res) => {
+  app.get('/api/admin/ai-models', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const models = await storage.getAllAiModels();
       
@@ -419,7 +421,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Update AI model status
-  app.put('/api/admin/ai-models/:id/status', requireAdminOrModerator, async (req: any, res) => {
+  app.put('/api/admin/ai-models/:id/status', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const { id } = req.params;
       const { status } = req.body;
@@ -451,7 +453,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Delete AI model
-  app.delete('/api/admin/ai-models/:id', requireAdminOrModerator, async (req: any, res) => {
+  app.delete('/api/admin/ai-models/:id', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const { id } = req.params;
       
@@ -470,7 +472,7 @@ export function registerAdminRoutes(app: Express) {
   });
 
   // Get AI model statistics for admin dashboard
-  app.get('/api/admin/ai-models/stats', requireAdminOrModerator, async (req: any, res) => {
+  app.get('/api/admin/ai-models/stats', apiLimit, requireAdminOrModerator, async (req: any, res) => {
     try {
       const models = await storage.getAllAiModels();
       

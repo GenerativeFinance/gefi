@@ -1,0 +1,133 @@
+{
+  "experimentId": "GF-M54-PURGED",
+  "experimentVersion": "purged-event-paper-v1",
+  "issue": 166,
+  "registeredAt": "2026-12-08",
+  "scope": "public_authored_synthetic_event_replay_not_empirical_predictive_performance",
+  "fullModelExperimentStatus": "not_run",
+  "registration": "Commit protocol and full frozen fixture before any scoring; no hyperparameter search, fitting or final-outcome-driven selection. Preserve every attempt.",
+  "population": {
+    "path": "platform/evaluation/fixtures/gfm54-purged-replay-v1.json",
+    "sha256": "cc7b0f4fa96c5e2b70f7b1c36d4a6e3fe53ffcb7ef9e6b5c673cda4834310248",
+    "panels": 4,
+    "barsPerPanel": 160,
+    "outerFolds": 2,
+    "holdoutBarsPerPanel": 68,
+    "holdoutReuse": "Test intervals [64,96) and[112,148) are disjoint; later expanding training may include earlier completed holdout observations, as in a chronological deployment. No rule or threshold is refit. Full target horizons and delayed entry/exit lie inside observed series.",
+    "regimes": "Calm/stressed blocks of40bars are authored and caller-declared, not inferred market regimes. Each original bar has sourceBar and availableBar; one received-late bar per panel is explicit. futureOnly fields remain label-side/non-feature data."
+  },
+  "producer": {
+    "module": "gefi_quant.reversal_detector",
+    "entry": "reversal_detector",
+    "version": "reversal-detector-1.0.0",
+    "sourcePins": {
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "reversal_detector.py": "6882f4a9965dbee116714638ecfba1b84da5250349318a66c7c629510afc672a",
+      "strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    }
+  },
+  "referenceAdmission": {
+    "pr": 411,
+    "profile": "reversal-detector-2026-12-04",
+    "fixtureSha256": "572e6329570dda9a1d5b56ca129ea69a79509088002c2dfbece5eae20ef532f6",
+    "archiveSha256": "099ffba14732cf94e9cdfa3e86a9c7dfd30a7233ee654cd2d2350de8f634ad87",
+    "rule": "Rerun existing four-case profile unchanged; no adapter/plan/fixture/archive edits"
+  },
+  "separation": {
+    "windows": "Kernel target interval [t-priorBars,t+horizonBars] includes feature context; intervals are closed. Purge every training interval touching any holdout interval. Independently enumerate pairwise overlaps and preserve exact kept/removed bars. Post-test embargo2 declared; chronological training lies before test.",
+    "maturity": "Only training labels confirmed before training end enter its unconditional base rate. All retained training targets end strictly before first holdout target starts. Training source prices known by fit cutoff. No future-only metadata, labels or held-out outcomes enter warning rules.",
+    "projection": "Causal warning features use only rows t-lookback..t with sourceBar<=t and availableBar<=t and original sourceBar==bar. Future-only nested fields are never projected. Missing/delayed history abstains. Kernel receives the full price path only for label/outcome scoring and null supplied scores on unavailable decisions; it is not a data-admission service.",
+    "plant": "At bar83 replace source with bar84 value/provenance and fresh content hash; admission must refuse it. Naive shifted lookbackReturn is retained as an invalid future-data negative control, never an evaluated valid candidate."
+  },
+  "methods": {
+    "primary": "Frozen causal slowdown rule; scores .15/.65/.8 are uncalibrated supplied scores, not producer-generated probabilities. No trained predictive model.",
+    "baselines": [
+      "causal simpleExtreme score rule",
+      "noSignal with zero scores",
+      "kernel trainingBaseRateBrier from only completed purged training labels; unconditional event rate, not direction-calibrated prediction"
+    ],
+    "threshold": "0.6 fixed; descriptive PR at .2/.6/.8 reported without selecting a winner",
+    "calibration": "Brier and five fixed [0,.2)..[.8,1] bins, mean score/frequency/ECE; per exact-bar direction target. No calibrated confidence or empirical uncertainty claim."
+  },
+  "eventMetrics": "Signal precision counts matched warnings (multiple warnings may match one event); recall/misses count unique direction+turning-bar labels. Match nearest same-direction label within1bar (tie earlier). Warning lead/lag=signalBar-turningBar, negative means early; confirmation lead=confirmationBar-signalBar. Report values/median/counts by signal regime; missed event identities by event regime. Calibration exact-bar target differs from tolerance-based event matching.",
+  "costs": "One-bar implementation delay; six-bar holding window; primary .001 per side, stress .003 per side. Gross direction*(exit/entry-1); net=gross-2*cost. Sum independent per-alert unit-notional outcomes, including overlapping alerts; NOT a capital-constrained portfolio, compounding or executable market PnL. No funding/borrow/fill/impact inference.",
+  "metrics": [
+    "precision,recall,unique missed reversals and false warnings by calm/stressed regime",
+    "Brier,training-base-rate Brier,5fixed calibration bins,ECE by regime",
+    "lead/lag and confirmation-warning lead distributions",
+    "gross,cost,net per-alert sums under base/stress cost and incomplete-trade counts",
+    "all source rows,feature projections,source digests,kernel inputs/outputs,independent labels/purge sets and expected/observed checks",
+    "caught raw overlap and shifted-source plants, delayed-source abstentions and future-only mutation canaries"
+  ],
+  "criteria": [
+    {
+      "id": "label-reference-errors",
+      "metricId": "label-reference-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Independent exact-rational extrema, invalidation and first confirmation match; label usable only after confirmation"
+    },
+    {
+      "id": "purge-errors",
+      "metricId": "purge-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Retained train target intervals have no overlap with holdout target intervals; all training outcomes known before origin; raw boundary overlap plant caught"
+    },
+    {
+      "id": "feature-provenance-errors",
+      "metricId": "feature-provenance-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Contemporaneous features and scores rebuild from available source records, no future-only field admitted"
+    },
+    {
+      "id": "future-control-errors",
+      "metricId": "future-control-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Future values/metadata cannot change earlier features/scores; shifted source and unavailable source are refused"
+    },
+    {
+      "id": "metric-reference-errors",
+      "metricId": "metric-reference-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Independent precision-recall, Brier/calibration, lead-lag, missed events and gross/cost/net agree"
+    },
+    {
+      "id": "immutability-errors",
+      "metricId": "immutability-errors",
+      "operator": "eq",
+      "threshold": 0,
+      "unit": "violations",
+      "description": "Producer and auditors leave all submitted inputs unchanged"
+    }
+  ],
+  "numericTolerance": {
+    "absolute": 1e-10,
+    "identitiesDatesCountsHashes": "exact",
+    "probability": "supplied score; calibration is evaluated not assumed"
+  },
+  "computeBounds": {
+    "wallSeconds": 90,
+    "network": "none",
+    "gpuCount": 0,
+    "kernelCalls": 48
+  },
+  "attemptPolicy": "Clean committed source; exact fixture/protocol/producer pins. Append attempt-N.json; refuse overwrite; record failed criteria. Discovery remains not_admitted.",
+  "unmeasured": [
+    "permitted point-in-time historical price/source feeds and corporate actions",
+    "trained reversal predictions or real-market precision/calibration",
+    "statistical uncertainty or selected-model holdout generalization",
+    "market execution,cost estimates,liquidity,borrow/funding and portfolio feasibility",
+    "authorized durable run/shared result admission and product exposure"
+  ]
+}
