@@ -2,7 +2,7 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
-import { comparisonIssue } from "@/lib/m8/experiment-comparison";
+import { comparisonIssue } from "../../lib/m8/experiment-comparison";
 import {
   experimentFileLimit,
   type ExperimentReceipt,
