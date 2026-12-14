@@ -14,7 +14,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use chrono::{DateTime, Utc};
 use fzkml_core::{evaluate, proof::ResearchSession, Batch};
 use gefi_service_contracts::{canonical_statement_bytes, canonical_statement_digest};
-use rand::{rngs::OsRng, RngCore};
+use rand::{rngs::SysRng, TryRng};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -192,7 +192,9 @@ impl NativeContext {
     pub fn setup() -> Result<Self, Fault> {
         let session = ResearchSession::setup().map_err(|_| Fault::Backend)?;
         let mut nonce = [0u8; 16];
-        OsRng.fill_bytes(&mut nonce);
+        SysRng
+            .try_fill_bytes(&mut nonce)
+            .map_err(|_| Fault::Backend)?;
         let key = json!({"keyContextId":format!("fzknum_context_{}",hex::encode(nonce)),"verifyingKeyDigest":session.key_id,"provingParametersDigest":session.parameters_id});
         Ok(Self {
             session: Mutex::new(session),
