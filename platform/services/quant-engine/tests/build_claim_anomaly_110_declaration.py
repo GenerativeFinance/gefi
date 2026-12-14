@@ -61,7 +61,7 @@ def declaration():
                        'meaning': f'{PARENT} is the unchanged parent module. The GF-M12 claim-image reuse study '
                                   f'measured {PARENT}; its failed final attempt is not re-run and is not evidence for '
                                   'this version.'},
-        'revised': {'experimentStatus': 'not_run', 'tests': [pin(QUANT / 'tests/test_gfm12_decision_authority_110.py')],
+        'revised': {'experimentStatus': 'not_run', 'tests': [pin(QUANT / 'declaration-tests/test_gfm12_decision_authority_110.py')],
                     'scope': 'Every 1.0.0 output of the three entries on the slice-1 fixtures is unchanged apart from '
                              'modelVersion and, on check_split_leakage and evaluate_screening, the added '
                              'decisionAuthority.',
