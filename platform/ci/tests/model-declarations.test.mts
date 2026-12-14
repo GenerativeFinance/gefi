@@ -1,12 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { loadProtocols, producerIdentity } from "../gfm-experiment-admission.mts";
+import { firstViolation } from "../declaration-schema.mts";
 import { checkModelDeclarations, type AdmittedProducer } from "../model-declarations.mts";
 
 const platform = fileURLToPath(new URL("../..", import.meta.url));
@@ -15,9 +16,10 @@ const closure = (producerRoot: string) => (paths: string[]) =>
   JSON.parse(execFileSync(process.env.GEFI_PYTHON ?? "python3", [join(platform, "ci/import_closure.py"), producerRoot, ...paths], { encoding: "utf8" }));
 
 const SOURCES = { "__init__.py": "", "model.py": "from .cash import x\n", "cash.py": "x = 1\n" };
-const PROTOCOL = '{"experimentId":"GF-X1"}\n';
+const PROTOCOL = '{"experimentId":"GF-M901"}\n';
 
 /** A temporary platform/ with one producer, one protocol and the given declarations. */
+const SCHEMA = "packages/schemas/src/domain/model-declaration.schema.json";
 function fixture(declarations: Record<string, unknown>, sources: Record<string, string> = SOURCES) {
   const root = mkdtempSync(join(tmpdir(), "gefi-declarations-"));
   const producerRoot = join(root, "services/quant-engine");
@@ -25,29 +27,37 @@ function fixture(declarations: Record<string, unknown>, sources: Record<string, 
   mkdirSync(join(producerRoot, "declarations"));
   mkdirSync(join(root, "evaluation/gfm_protocols"), { recursive: true });
   for (const [name, text] of Object.entries(sources)) writeFileSync(join(producerRoot, "gefi_quant", name), text);
-  writeFileSync(join(root, "evaluation/gfm_protocols/GF-X1.json"), PROTOCOL);
+  cpSync(join(platform, SCHEMA), join(root, SCHEMA));
+  mkdirSync(join(producerRoot, "declarations/accountability"));
+  writeFileSync(join(root, "evaluation/gfm_protocols/GF-M901.json"), PROTOCOL);
   for (const [name, body] of Object.entries(declarations)) {
+    mkdirSync(join(producerRoot, "declarations", name, ".."), { recursive: true });
     writeFileSync(join(producerRoot, "declarations", name), typeof body === "string" ? body : JSON.stringify(body, null, 1));
   }
   return { root, producerRoot };
 }
 
 const pinned = (path: string, sources = SOURCES) => ({ path: `services/quant-engine/gefi_quant/${path}`, sha256: sha(sources[path as keyof typeof SOURCES]) });
+const ACCOUNTABLE = { owner: "Fixture owner (role)", prohibitedUses: ["live decisions"], dataRequirement: "none" };
 const declaration = (version: string, extra: Record<string, unknown> = {}, producer: Record<string, unknown> = {}) => ({
-  declaration: "model-version-declaration", modelDefinitionId: "model-x", experimentId: "GF-X1",
+  declaration: "model-version-declaration", modelDefinitionId: "model-x", experimentId: "GF-M901",
   producer: { version, modelVersionId: version.replace(/\./g, "_"), module: "gefi_quant.model", entry: "gefi_quant.model.run",
     ...pinned("model.py"), dependencies: [pinned("cash.py"), pinned("__init__.py")], ...producer },
-  evidence: { protocol: "evaluation/gfm_protocols/GF-X1.json", protocolSha256: sha(PROTOCOL) },
+  evidence: { protocol: "evaluation/gfm_protocols/GF-M901.json", protocolSha256: sha(PROTOCOL) },
+  // The 14 universal fields (#1278), and inline accountability, as a declaration added after #1278 carries it.
+  issue: 1, capability: "deterministic", units: "USD", horizon: "one period", rounding: "none", missingValues: "refused",
+  permittedUse: ["synthetic test fixture"], limitations: [], inputSchema: {}, outputSchema: {},
+  ...ACCOUNTABLE,
   ...extra,
 });
-const ADMITTED: AdmittedProducer = { experimentId: "GF-X1", modelDefinitionId: "model-x", modelVersionId: "x-1_0_0",
+const ADMITTED: AdmittedProducer = { experimentId: "GF-M901", modelDefinitionId: "model-x", modelVersionId: "x-1_0_0",
   module: "gefi_quant.model", version: "x-1.0.0", engineSha256: sha(SOURCES["model.py"]) };
 
 function check(declarations: Record<string, unknown>, admitted: AdmittedProducer[] = [ADMITTED], sources = SOURCES) {
   const { root, producerRoot } = fixture(declarations, sources);
   try {
     return checkModelDeclarations({ root, producerRoot, declarations: join(producerRoot, "declarations"),
-      protocols: { "GF-X1": { modelDefinitionId: "model-x" } }, admitted, closure: closure(producerRoot) });
+      protocols: { "GF-M901": { modelDefinitionId: "model-x" } }, admitted, closure: closure(producerRoot) });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -69,7 +79,8 @@ test("classifies a declaration of the admitted version, a revision, a separate p
   assert.deepEqual(result.declarations[0].closure, { complete: true, missing: [], extra: [] });
   assert.equal(result.declarations[0].verifiedFiles, 4);
   assert.deepEqual(result.totals, { declarations: 4, examples: 1, admittedVersion: 1, revisionOfAdmitted: 1, separateProducer: 1,
-    noRegisteredExperiment: 1, externallyPinned: 0, closureComplete: 4, closureIncomplete: 0 });
+    noRegisteredExperiment: 1, externallyPinned: 0, closureComplete: 4, closureIncomplete: 0, schemaValidated: 4,
+    accountabilityInline: 4, accountabilityCompanion: 0, accountabilityPending: 0, pendingListed: 0 });
 });
 
 test("reports, without failing, a pinned producer whose declared dependencies differ from its imports", () => {
@@ -89,22 +100,22 @@ test("fails on drifted, missing or malformed pins and on mismatched identity", (
   const cases: [string, Record<string, unknown>, RegExp][] = [
     ["changed producer bytes", declaration("x-1.0.0", {}, { sha256: "0".repeat(64) }), /declaration_pin_mismatch:x\.json:services\/quant-engine\/gefi_quant\/model\.py/],
     ["changed dependency", declaration("x-1.0.0", {}, { dependencies: [{ ...pinned("cash.py"), sha256: "1".repeat(64) }] }), /declaration_pin_mismatch:x\.json:.*cash\.py/],
-    ["changed protocol", declaration("x-1.0.0", { evidence: { protocol: "evaluation/gfm_protocols/GF-X1.json", protocolSha256: "2".repeat(64) } }), /declaration_pin_mismatch:x\.json:evaluation/],
+    ["changed protocol", declaration("x-1.0.0", { evidence: { protocol: "evaluation/gfm_protocols/GF-M901.json", protocolSha256: "2".repeat(64) } }), /declaration_pin_mismatch:x\.json:evaluation/],
     ["missing file", declaration("x-1.0.0", { evidence: { inputs: { path: "services/quant-engine/tests/none.json", sha256: "3".repeat(64) } } }), /declaration_pin_missing/],
     ["escaping path", declaration("x-1.0.0", { evidence: { inputs: { path: "../outside.json", sha256: "3".repeat(64) } } }), /declaration_pin_missing/],
-    ["malformed digest", declaration("x-1.0.0", { evidence: { inputs: { path: "evaluation/gfm_protocols/GF-X1.json", sha256: "abc" } } }), /declaration_pin_invalid/],
+    ["malformed digest", declaration("x-1.0.0", { evidence: { inputs: { path: "evaluation/gfm_protocols/GF-M901.json", sha256: "abc" } } }), /declaration_pin_invalid/],
     ["version id", declaration("x-1.0.0", {}, { modelVersionId: "x-1_0_1" }), /declaration_version_id_mismatch:x\.json:x-1\.0\.0:x-1_0_1/],
-    ["definition", declaration("x-1.0.0", { modelDefinitionId: "model-other" }), /declaration_definition_mismatch:x\.json:GF-X1/],
+    ["definition", declaration("x-1.0.0", { modelDefinitionId: "model-other" }), /declaration_definition_mismatch:x\.json:GF-M901/],
     ["module path", declaration("x-1.0.0", {}, { path: "services/quant-engine/gefi_quant/cash.py", sha256: sha(SOURCES["cash.py"]) }), /declaration_invalid:x\.json:path/],
     ["kind", { ...declaration("x-1.0.0"), declaration: "something-else" }, /declaration_invalid:x\.json:kind/],
-    ["revision without its history", declaration("x-1.1.0"), /declaration_revision_unlinked:x\.json:GF-X1:x-1\.0\.0/],
+    ["revision without its history", declaration("x-1.1.0"), /declaration_revision_unlinked:x\.json:GF-M901:x-1\.0\.0/],
   ];
   for (const [label, body, error] of cases) assert.throws(() => check({ "x.json": body }), error, label);
   assert.throws(() => check({ "x.json": "{not json" }), /declaration_invalid:x\.json/);
   assert.throws(() => check({ "x-example.json": { input: {} } }), /declaration_example_orphaned/);
   // The admitted version must have the admitted engine bytes and id: a declaration cannot claim another engine's result.
-  assert.throws(() => check({ "x.json": declaration("x-1.0.0") }, [{ ...ADMITTED, engineSha256: "4".repeat(64) }]), /declaration_engine_mismatch:x\.json:GF-X1/);
-  assert.throws(() => check({ "x.json": declaration("x-1.0.0") }, []), /declaration_admission_missing:x\.json:GF-X1/);
+  assert.throws(() => check({ "x.json": declaration("x-1.0.0") }, [{ ...ADMITTED, engineSha256: "4".repeat(64) }]), /declaration_engine_mismatch:x\.json:GF-M901/);
+  assert.throws(() => check({ "x.json": declaration("x-1.0.0") }, []), /declaration_admission_missing:x\.json:GF-M901/);
 });
 
 test("every declaration in the repository holds against the producers that GF-M admission binds", async () => {
@@ -121,8 +132,72 @@ test("every declaration in the repository holds against the producers that GF-M 
     closure: closure(producerRoot) });
   const files = readdirSync(join(producerRoot, "declarations")).filter(name => name.endsWith(".json"));
   assert.equal(result.totals.declarations + result.totals.examples, files.length);
+  // #1278: every declaration validates; the pending list only shrinks from the 110 entries it started with (104 on main
+  // at 7ea8ec55 and 6 that open PRs add), and an entry for a file not on main must name its PR.
+  assert.equal(result.totals.schemaValidated, result.totals.declarations);
+  assert.ok(result.totals.pendingListed <= 110, `pending list grew to ${result.totals.pendingListed}`);
+  const pending = JSON.parse(readFileSync(join(producerRoot, "declarations/accountability/pending.json"), "utf8")).files as { file: string; pr?: number }[];
+  assert.deepEqual(pending.map(e => e.file), pending.map(e => e.file).sort(), "pending list sorted");
+  for (const entry of pending) assert.ok(files.includes(entry.file) || entry.pr !== undefined, entry.file);
   // Every revision of an admitted producer names the admitted version as its history and has not run its own experiment.
   for (const d of result.declarations.filter(d => d.relation === "revision_of_admitted")) {
     assert.equal(d.revision?.historicalVersion.replace(/\./g, "_"), d.admittedModelVersionId, d.file);
   }
+});
+
+const strip = (body: Record<string, unknown>, ...keys: string[]) => Object.fromEntries(Object.entries(body).filter(([k]) => !keys.includes(k)));
+
+test("#1278: a missing field, a wrong type and an unknown key each fail with the file and field", () => {
+  const base = declaration("x-1.0.0");
+  const cases: [string, Record<string, unknown>, string][] = [
+    ["missing required field", strip(base, "capability"), "/capability"],
+    ["wrong type", { ...base, issue: "1" }, "/issue"],
+    ["unknown top-level key", { ...base, surprise: true }, "/surprise"],
+    ["wrong producer field type", { ...base, producer: { ...(base.producer as object), version: 1 } }, "/producer/version"],
+    ["partial accountability", strip(base, "prohibitedUses"), "/prohibitedUses"],
+    ["dataRequirement outside its values", { ...base, dataRequirement: "sometimes" }, "/dataRequirement"],
+    ["a new declaration's intended use as one string", { ...base, permittedUse: "synthetic test fixture" }, "/permittedUse"],
+  ];
+  for (const [label, body, pointer] of cases) {
+    assert.throws(() => check({ "x.json": body }), (error: Error) => error.message === `declaration_schema_invalid:x.json:${pointer}`, label);
+  }
+});
+
+test("#1278: a declaration without accountability fails unless the shrink-only pending list names it", () => {
+  const bare = strip(declaration("x-1.0.0"), "owner", "prohibitedUses", "dataRequirement");
+  assert.throws(() => check({ "x-1.0.0.json": bare }), /^Error: declaration_accountability_missing:x-1\.0\.0\.json$/);
+  const pending = (files: object[]) => JSON.stringify({ files });
+  const listed = check({ "x-1.0.0.json": bare, "accountability/pending.json": pending([{ file: "x-1.0.0.json" }, { file: "w-1.0.0.json", pr: 9999 }]) });
+  assert.deepEqual([listed.declarations[0].accountability, listed.totals.accountabilityPending, listed.totals.pendingListed], ["pending", 1, 2]);
+  // An entry whose declaration now carries the fields, or names neither a file nor a PR, is removed rather than kept.
+  assert.throws(() => check({ "x-1.0.0.json": declaration("x-1.0.0"), "accountability/pending.json": pending([{ file: "x-1.0.0.json" }]) }),
+    /declaration_pending_stale:x-1\.0\.0\.json/);
+  assert.throws(() => check({ "x-1.0.0.json": declaration("x-1.0.0"), "accountability/pending.json": pending([{ file: "gone-1.0.0.json" }]) }),
+    /declaration_pending_stale:gone-1\.0\.0\.json/);
+});
+
+test("#1278: a companion record binds accountability to the pinned declaration bytes", () => {
+  const bare = strip(declaration("x-1.0.0"), "owner", "prohibitedUses", "dataRequirement");
+  const bytes = JSON.stringify(bare, null, 1);
+  const companion = (declarationSha256: string, extra: Record<string, unknown> = {}) => JSON.stringify({ record: "model-version-accountability",
+    version: "x-1.0.0", declarationSha256, owner: "Fixture owner (role)", permittedUse: ["synthetic test fixture"],
+    prohibitedUses: ["live decisions"], dataRequirement: "none", ...extra });
+  const ok = check({ "x-1.0.0.json": bytes, "accountability/x-1.0.0.json": companion(sha(bytes)) });
+  assert.deepEqual([ok.declarations[0].accountability, ok.totals.accountabilityCompanion], ["companion", 1]);
+  // One changed byte of the declaration makes the companion stale; the declaration's own pins are unaffected.
+  const changed = bytes.replace('"one period"', '"one periods"');
+  assert.throws(() => check({ "x-1.0.0.json": changed, "accountability/x-1.0.0.json": companion(sha(bytes)) }), /^Error: declaration_accountability_stale:x-1\.0\.0$/);
+  assert.throws(() => check({ "x-1.0.0.json": bytes, "accountability/x-1.0.0.json": companion(sha(bytes), { owner: "" }) }),
+    /declaration_schema_invalid:accountability\/x-1\.0\.0\.json:\/owner/);
+  assert.throws(() => check({ "x-1.0.0.json": bytes, "accountability/x-1.0.0.json": companion(sha(bytes), { dataRequirement: { kind: "snapshot" } }) }),
+    /declaration_schema_invalid:accountability\/x-1\.0\.0\.json:\/dataRequirement/);
+});
+
+test("#1278: the schema subset refuses keywords it does not evaluate", () => {
+  assert.throws(() => firstViolation({}, { type: "string", format: "date" }, "x"), /declaration_schema_keyword_unsupported:format/);
+  const schema = JSON.parse(readFileSync(join(platform, SCHEMA), "utf8"));
+  assert.equal(schema.$schema, "https://json-schema.org/draft/2020-12/schema");
+  assert.deepEqual(schema.$defs.declaration.required, ["capability", "declaration", "experimentId", "horizon", "inputSchema", "issue",
+    "limitations", "missingValues", "modelDefinitionId", "outputSchema", "permittedUse", "producer", "rounding", "units"]);
+  assert.equal(schema.$defs.declaration.additionalProperties, false);
 });
