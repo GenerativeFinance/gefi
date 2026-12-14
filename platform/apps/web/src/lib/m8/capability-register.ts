@@ -123,6 +123,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Needs the dataset registry contract (#85) before versions are read from a service.",
   },
   {
+    id: "dataset-run-selection",
+    operation: "Choose an authorized valuation and an exact provider-enrolled dataset snapshot for a new run",
+    route: "/workspace/datasets",
+    endpoint: "/api/control/v1/projects/:projectId/** (owner dataset snapshot and valuation routes)",
+    evidence: "scripts/dataset-run-selection-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Point API_INTERNAL_URL at a provisioned owner API and repeat with a real tenant session.",
+  },
+  {
     id: "job-history",
     operation: "Read job history in the shared job contract shape",
     route: "/deployments/jobs",
