@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { BASELINE, runwayMonths } from "@/lib/m8/fixtures";
-import { MODELS, type ModelRecord } from "@/lib/m8/model-workspace";
+import { demoResearchAvailability, MODELS, type ModelRecord } from "@/lib/m8/model-workspace";
 import { draftSignature, selectionPlacement } from "@/lib/m8/module-workflows";
 import {
   FACETS,
@@ -232,11 +232,17 @@ export function MarketplaceDiscovery({ publication }: { publication: Publication
           <dl className="kvs sm">
             <dt>Expected output</dt><dd>{listing.output}</dd>
             <dt>Evidence available</dt><dd>{listing.evidence}</dd>
-            <dt>Usable version</dt>
+            <dt>Evaluation record</dt>
+            <dd>{listing.evaluation
+              // A document navigation, not client routing: the record sits in a collapsed reference section,
+              // and only a real fragment navigation opens it.
+              ? <><a href={listing.evaluation.href}>{listing.evaluation.label}</a> · static reference example on Evaluation</>
+              : "No evaluation record exists for this listing."}</dd>
+            <dt>Limitations</dt><dd>{listing.limitations}</dd>
+            <dt>Research availability</dt>
             <dd>
-              {model.capability === "local_fixture"
-                ? `v${model.version} runs as a bounded local fixture calculator in this demo.`
-                : `None. ${model.reason}.`}{" "}
+              <strong>{demoResearchAvailability(model.capability)}</strong>.{" "}
+              {model.reason}.{" "}
               Review state is a fixture: {model.review.replaceAll("_", " ")}.
             </dd>
           </dl>

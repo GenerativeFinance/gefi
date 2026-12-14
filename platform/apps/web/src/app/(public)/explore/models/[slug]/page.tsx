@@ -96,6 +96,14 @@ export default async function ModelEntryPage({ params }: Props) {
                 <p className="mu" style={{ marginTop: 8 }}>The summary for this specification hasn’t been written yet.</p>
               )}
               {!hasWaterfallResearch && <p className="xs mu" style={{ marginTop: 8 }}>Summary from the research write-up. It describes intended behaviour, not something you can use today.</p>}
+              {e.sourceSlug === "portfolio-optimiser" && (
+                <div className="sm" style={{ marginTop: 14 }}>
+                  <Link href="/resources/methods/portfolio-optimiser">
+                    Read the GF-M02 research, synthetic results and limitations
+                  </Link>
+                  {" "}— model formulation, evidence, literature and next validation gates.
+                </div>
+              )}
               {e.sourceSlug === "accretion-dilution" && (
                 <p className="sm" style={{ marginTop: 14 }}>
                   <Link href="/resources/methods/accretion-dilution">

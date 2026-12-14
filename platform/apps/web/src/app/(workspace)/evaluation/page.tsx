@@ -18,11 +18,15 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 <p><Link className="btn" href="/evaluation/debt-maturities">Inspect recorded debt maturities</Link></p>
 <p><Link className="btn p" href={`/evaluation/evidence${value("run") ? `?run=${encodeURIComponent(value("run")!)}` : ""}`}>Evidence and checks for the selected run</Link></p>
 <p><Link className="btn" href="/evaluation/runway-reference">Inspect recorded GF-M38 numerical cases</Link></p>
+<p><Link className="btn" href="/evaluation/calendar-reference">Inspect calendar contracts and exit limits</Link></p>
+<p><Link className="btn" href="/evaluation/growth-equity-reference">Inspect growth equity financing and exits</Link></p>
 <p><Link className="btn" href="/evaluation/allowance-bridge">Inspect versioned allowance bridges</Link></p>
 <p><Link className="btn" href="/scenarios/observed">Compare recorded cash scenarios</Link></p>
+<p><Link className="btn" href="/evaluation/startup-funding">Compare recorded startup funding scenarios</Link></p>
 <p><Link className="btn" href="/evaluation/infrastructure-reference">Inspect infrastructure maintenance and handback</Link></p>
 <p><Link className="btn" href="/evaluation/recapitalization-reference">Compare recorded recapitalization structures</Link></p>
 <FinancialJourney view="evaluation" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />
+<p id="momentum-evidence"><Link className="btn" href="/evaluation/momentum-reference">Inspect momentum adjustment evidence</Link><br /><span className="xs mu">Retained #796 synthetic records; separate from this local run and BT-0031.</span></p>
 <details className="card col"><summary>Original static M8 reference example · not the selected run</summary>
 <nav className="seg" aria-label="Evaluation reference examples"><a href="#fin">Financial validation</a><a href="#pred">Predictive</a><a href="#bt">Strategy backtest</a><a href="#gen">Generative</a></nav>
 <p className="sm mu">Reference fixtures and design states only. Values below do not change with the selected local run above.</p>

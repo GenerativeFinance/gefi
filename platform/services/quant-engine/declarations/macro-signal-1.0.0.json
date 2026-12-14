@@ -1,0 +1,898 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "archivedObservations": {
+      "path": "services/quant-engine/tests/reference_studies/macro-signal-2026-12-04-observed.json",
+      "sha256": "3cac4280ff453abc2477842e70336487731366db89e7010113b7b7be4ef8e112"
+    },
+    "failedCriteria": [
+      "signal-errors"
+    ],
+    "finalAttempt": {
+      "path": "evaluation/results/gfm55-release-replay/attempt-1.json",
+      "sha256": "1226ef8e46cfd09bfb5acc0c6fe411f10c0c1bc67881ecb72e905c710b5f172d"
+    },
+    "finalOutcome": "failed",
+    "fullModelExperimentStatus": "not_run",
+    "independentInputs": {
+      "path": "services/quant-engine/tests/reference_studies/macro-signal-2026-12-04-inputs.json",
+      "sha256": "9f9f0667e4bb96c907dd6223f923746604de6b59cf451870348561414f9c4961"
+    },
+    "population": "synthetic",
+    "productAvailability": "planned",
+    "protocol": {
+      "path": "evaluation/protocols/gfm55-release-replay-v1.json",
+      "sha256": "da20923c19de6cb4060f9af9b171b36923f964d0b1f9b8c687c0ba5f4b15c856"
+    },
+    "rankDiagnostic": {
+      "path": "evaluation/results/gfm55-release-replay/rank-diagnostic.json",
+      "sha256": "4c63261d88c25b17cf914d241e1e3c9adeb5da0b5728fd17ce6014e347c90080"
+    },
+    "sharedAdmission": "not_admitted"
+  },
+  "experimentId": "GF-M55",
+  "horizon": {
+    "bounds": "1..50 series and assets, 1..5000 releases, 1..2000 events, tradeLagDays 0..90, maxStalenessDays 0..400. No network calls.",
+    "events": "Events are strictly chronological; each position is held over its own forward-return window. There is no rebalancing between events.",
+    "surprise": "The surprise is the first-release value minus a consensus snapshot taken strictly before the first release, divided by scale; later revisions never change the surprise and are reported only as latestVintageOn.",
+    "vintages": "At each signalOn only releases published on or before that date are visible. For each series the latest period whose first release is visible is used, if that first release is no older than maxStalenessDays."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "assets": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "exposures": {
+              "additionalProperties": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "maxProperties": 50,
+              "minProperties": 0,
+              "propertyNames": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "exposures"
+          ],
+          "type": "object"
+        },
+        "maxItems": 50,
+        "minItems": 1,
+        "type": "array"
+      },
+      "baselines": {
+        "additionalProperties": false,
+        "properties": {
+          "simpleSurpriseSeries": {
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+            "type": "string"
+          },
+          "unchangedExposure": {
+            "additionalProperties": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "maxProperties": 50,
+            "minProperties": 1,
+            "propertyNames": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "unchangedExposure",
+          "simpleSurpriseSeries"
+        ],
+        "type": "object"
+      },
+      "consensus": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "period": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "series": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "snapshotOn": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "value": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "series",
+            "period",
+            "value",
+            "snapshotOn"
+          ],
+          "type": "object"
+        },
+        "maxItems": 5000,
+        "minItems": 0,
+        "type": "array"
+      },
+      "events": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "forwardReturns": {
+              "additionalProperties": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "maxProperties": 50,
+              "minProperties": 1,
+              "propertyNames": {
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "signalOn": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "tradeOn": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "signalOn",
+            "tradeOn",
+            "forwardReturns"
+          ],
+          "type": "object"
+        },
+        "maxItems": 2000,
+        "minItems": 1,
+        "type": "array"
+      },
+      "policy": {
+        "additionalProperties": false,
+        "properties": {
+          "costPerUnitTurnover": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "maxGrossPosition": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "maxStalenessDays": {
+            "maximum": 400,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "positionScale": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "tradeLagDays": {
+            "maximum": 90,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tradeLagDays",
+          "maxStalenessDays",
+          "positionScale",
+          "maxGrossPosition",
+          "costPerUnitTurnover"
+        ],
+        "type": "object"
+      },
+      "releases": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "period": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "publishedOn": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "series": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "value": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "series",
+            "period",
+            "value",
+            "publishedOn"
+          ],
+          "type": "object"
+        },
+        "maxItems": 5000,
+        "minItems": 1,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "series": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "scale": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "sign": {
+              "enum": [
+                1,
+                -1
+              ]
+            },
+            "theme": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "theme",
+            "sign",
+            "scale"
+          ],
+          "type": "object"
+        },
+        "maxItems": 50,
+        "minItems": 1,
+        "type": "array"
+      }
+    },
+    "required": [
+      "series",
+      "releases",
+      "consensus",
+      "assets",
+      "events",
+      "policy",
+      "baselines",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 167,
+  "limitations": [
+    "Releases, consensus and returns are caller-supplied; no vendor, vintage or point-in-time provenance is verified.",
+    "Theme mapping is linear in declared signs and exposures; no narrative, positioning federation or forecast is produced.",
+    "Costs are a flat rate on turnover; no holiday calendar, latency, fills, borrow, funding or market impact.",
+    "The retained GF-M55 release-calendar replay attempt 1 is FAILED (signal-errors: a binary64 rank tie) and not admitted; it is kept as recorded, not rerun or retuned. The full GF-M55 experiment stays not_run. This declaration claims no performance.",
+    "No registry version, activation, API producer or UI availability is created."
+  ],
+  "missingValues": {
+    "inputs": "Missing or extra fields, unknown series, duplicate vintages or consensus, consensus on or after the first release, non-chronological events, lag mismatches and return-asset mismatches are errors (NumericalError), never filled.",
+    "series": "A series with no visible release within maxStalenessDays, or without a consensus for that period, is excluded from the event; coverage reports the included fraction.",
+    "statistics": "informationCoefficient is null with fewer than three assets or a constant ranking; meanInformationCoefficient and standard errors are null when undefined.",
+    "themes": "A theme with no included series scores 0."
+  },
+  "modelDefinitionId": "model-global-macro-signal-engine",
+  "operationScope": "supplied_release_vintages_and_consensus_to_theme_scores_positions_and_replay_ledger_no_data_fetch_no_orders",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M55"
+          },
+          "modelVersion": {
+            "const": "macro-signal-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "baselines": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "simpleSurprise": {
+                      "type": "number"
+                    },
+                    "unchangedExposure": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "unchangedExposure",
+                    "simpleSurprise"
+                  ],
+                  "type": "object"
+                },
+                "cost": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "coverage": {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "grossExposure": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "grossReturn": {
+                  "type": "number"
+                },
+                "grossScaleFactor": {
+                  "exclusiveMinimum": 0,
+                  "maximum": 1,
+                  "type": "number"
+                },
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "informationCoefficient": {
+                  "oneOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "inputsUsed": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "consensus": {
+                        "type": "number"
+                      },
+                      "firstPublishedOn": {
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                        "type": "string"
+                      },
+                      "firstReleaseValue": {
+                        "type": "number"
+                      },
+                      "latestVintageOn": {
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                        "type": "string"
+                      },
+                      "period": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "series": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "standardisedSurprise": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "series",
+                      "period",
+                      "firstReleaseValue",
+                      "firstPublishedOn",
+                      "latestVintageOn",
+                      "consensus",
+                      "standardisedSurprise"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 50,
+                  "minItems": 0,
+                  "type": "array"
+                },
+                "netExposure": {
+                  "type": "number"
+                },
+                "netReturn": {
+                  "type": "number"
+                },
+                "positions": {
+                  "additionalProperties": {
+                    "type": "number"
+                  },
+                  "maxProperties": 50,
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "signalOn": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "themeAttribution": {
+                  "additionalProperties": {
+                    "type": "number"
+                  },
+                  "maxProperties": 50,
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "themeScores": {
+                  "additionalProperties": {
+                    "type": "number"
+                  },
+                  "maxProperties": 50,
+                  "minProperties": 1,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "type": "object"
+                },
+                "tradeOn": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "turnover": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "signalOn",
+                "tradeOn",
+                "inputsUsed",
+                "coverage",
+                "themeScores",
+                "grossScaleFactor",
+                "positions",
+                "grossExposure",
+                "netExposure",
+                "turnover",
+                "informationCoefficient",
+                "grossReturn",
+                "cost",
+                "netReturn",
+                "themeAttribution",
+                "baselines"
+              ],
+              "type": "object"
+            },
+            "maxItems": 2000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "missingValuePolicy": {
+            "const": "series_without_visible_release_or_consensus_excluded_and_coverage_reported"
+          },
+          "model": {
+            "const": "GF-M55"
+          },
+          "modelVersion": {
+            "const": "macro-signal-1.0.0"
+          },
+          "permittedUse": {
+            "const": "research_replay_only_not_investment_advice"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "summary": {
+            "additionalProperties": false,
+            "properties": {
+              "events": {
+                "maximum": 2000,
+                "minimum": 1,
+                "type": "integer"
+              },
+              "informationCoefficientCount": {
+                "maximum": 2000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "meanInformationCoefficient": {
+                "oneOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "signal": {
+                "additionalProperties": false,
+                "properties": {
+                  "maxDrawdown": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "perEvent": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "count": {
+                        "maximum": 2000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "mean": {
+                        "oneOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "standardError": {
+                        "oneOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "count",
+                      "mean",
+                      "standardError"
+                    ],
+                    "type": "object"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "total",
+                  "perEvent",
+                  "maxDrawdown"
+                ],
+                "type": "object"
+              },
+              "simpleSurprise": {
+                "additionalProperties": false,
+                "properties": {
+                  "maxDrawdown": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "perEvent": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "count": {
+                        "maximum": 2000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "mean": {
+                        "oneOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "standardError": {
+                        "oneOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "count",
+                      "mean",
+                      "standardError"
+                    ],
+                    "type": "object"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "total",
+                  "perEvent",
+                  "maxDrawdown"
+                ],
+                "type": "object"
+              },
+              "themeAttribution": {
+                "additionalProperties": {
+                  "type": "number"
+                },
+                "maxProperties": 50,
+                "minProperties": 1,
+                "propertyNames": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              "turnover": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "unchangedExposure": {
+                "additionalProperties": false,
+                "properties": {
+                  "maxDrawdown": {
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  "perEvent": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "count": {
+                        "maximum": 2000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "mean": {
+                        "oneOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "standardError": {
+                        "oneOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      }
+                    },
+                    "required": [
+                      "count",
+                      "mean",
+                      "standardError"
+                    ],
+                    "type": "object"
+                  },
+                  "total": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "total",
+                  "perEvent",
+                  "maxDrawdown"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "events",
+              "meanInformationCoefficient",
+              "informationCoefficientCount",
+              "turnover",
+              "signal",
+              "unchangedExposure",
+              "simpleSurprise",
+              "themeAttribution"
+            ],
+            "type": "object"
+          },
+          "tradeLagDays": {
+            "maximum": 90,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "position": {
+                "const": "fraction_of_capital"
+              },
+              "returns": {
+                "const": "fraction_per_event_window"
+              },
+              "surprise": {
+                "const": "consensus_deviation_per_declared_scale"
+              },
+              "tradeLag": {
+                "const": "calendar_days"
+              },
+              "turnover": {
+                "const": "sum_abs_position_change"
+              }
+            },
+            "required": [
+              "surprise",
+              "position",
+              "returns",
+              "turnover",
+              "tradeLag"
+            ],
+            "type": "object"
+          },
+          "vintagePolicy": {
+            "const": "first_release_vs_pre_release_consensus; vintages_after_signal_invisible"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "vintagePolicy",
+          "missingValuePolicy",
+          "permittedUse",
+          "tradeLagDays",
+          "events",
+          "summary",
+          "limitations"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized offline research replay of supplied releases, consensus and returns only (permittedUse research_replay_only_not_investment_advice). No data, order, alert or advice rights."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_common.py",
+        "sha256": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+      }
+    ],
+    "entry": "gefi_quant.macro_signal.macro_signal",
+    "modelVersionId": "macro-signal-1_0_0",
+    "module": "gefi_quant.macro_signal",
+    "path": "services/quant-engine/gefi_quant/macro_signal.py",
+    "sha256": "f4adf1c63eceac99c4d5df0791f0d01d0dee26ab672cd51fec38b8e9fdb35fcb",
+    "version": "macro-signal-1.0.0"
+  },
+  "rounding": {
+    "binary64": "Decimal inputs are parsed exactly and evaluated in IEEE binary64; every reported number is an unrounded binary64 value.",
+    "display": "No decimal rounding is applied; consumers must not treat replay returns as posted money.",
+    "ranks": "informationCoefficient is a Spearman rank correlation on binary64 positions; near-equal positions can rank differently from exact arithmetic (the retained replay attempt failed one of 391 signal checks on such a tie)."
+  },
+  "runtimeValidation": [
+    "Closed schemas define shapes. The unchanged producer enforces identifiers, value ranges (scale and positionScale > 0, maxGrossPosition in (0, 100], cost in [0, 0.1], exposures in [-100, 100], returns in [-1, 10]), sign in {1, -1}, known series, asset/theme consistency and consensus timing.",
+    "Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer."
+  ],
+  "units": {
+    "costs": "cost = costPerUnitTurnover x turnover, where turnover is the sum of absolute position changes from the previous event (the first event trades from zero; no exit trade after the last event).",
+    "dates": "All dates are ISO calendar dates; tradeLagDays is in calendar days and must equal tradeOn - signalOn for every event.",
+    "positions": "Positions are fractions of capital (units.position = fraction_of_capital): positionScale x sum(exposure x theme score), scaled down pro rata when gross exceeds maxGrossPosition.",
+    "releases": "Release and consensus values are caller-declared decimals in each series' own unit; scale converts a consensus deviation into a standardised surprise (units.surprise = consensus_deviation_per_declared_scale).",
+    "returns": "forwardReturns are fractions over each event window; grossReturn, cost, netReturn, attribution and baselines are fractions of capital."
+  }
+}
