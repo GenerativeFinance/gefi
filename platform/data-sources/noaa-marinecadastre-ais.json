@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "gefi.data-source.v1",
+  "id": "noaa-marinecadastre-ais",
+  "name": "NOAA InPort 73064 and MarineCadastre AIS metadata",
+  "kind": "public",
+  "providerIds": [],
+  "terms": {
+    "url": "https://www.fisheries.noaa.gov/inport/item/73064",
+    "reference": null,
+    "version": "noaa-inport-73064-unreviewed",
+    "date": "2026-12-14",
+    "textSha256": null,
+    "textSha256Missing": "Terms text not retrieved in this session. Retrieval is part of legal review (#1257 row 4)."
+  },
+  "permittedUses": [],
+  "permittedOutputs": [],
+  "usesBasis": "none",
+  "redistribution": false,
+  "legalReview": {
+    "status": "not_reviewed",
+    "reference": null,
+    "reviewedAt": null
+  },
+  "decision": {
+    "issue": 1257,
+    "status": "not_answered",
+    "note": "#1257 has no owner or counsel answer on 2026-12-14. Its day-45 default (28 January 2027) is not applied early."
+  },
+  "withdrawnAt": null,
+  "committedRecords": [
+    "evaluation/results/gfm05-source-vintage/provider-metadata.json"
+  ],
+  "note": "Only catalogue metadata is committed; finance replay use is recorded there as unresolved. Not reviewed; no permitted use."
+}
