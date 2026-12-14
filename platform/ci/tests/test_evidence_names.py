@@ -150,7 +150,9 @@ class PostgresLiveCases(unittest.TestCase):
             self.assertIn(report, known)
             self.assertTrue(cases, report)
             source = (run.ROOT / "packages/db" / run.POSTGRES_SUITES[known[report]]).read_text(encoding="utf-8")
-            declared = {f"{group} {case}" for group in re.findall(r'\bdescribe\("([^"]+)"', source)
+            groups = re.findall(r'\bdescribe\("([^"]+)"', source)
+            # Vitest names a case outside any describe block by its title alone.
+            declared = {f"{group} {case}".strip() for group in groups or [""]
                         for case in re.findall(r'\bit\("([^"]+)"', source)}
             for case in cases:
                 # A renamed or deleted case fails here, before the PostgreSQL lane reports it missing.

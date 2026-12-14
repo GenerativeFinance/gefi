@@ -90,6 +90,11 @@ POSTGRES_FIXTURES = {
     "test-model-scenario-idempotency.sh": {
         "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
     },
+    # #1216: the GF-M48 debt readback through the PostgreSQL API, next to the construction version that stays unavailable.
+    # One phase, no restore; its archived-artifact check needs no database and passes in the same report.
+    "test-debt-runtime-boundary.sh": {
+        "postgres-debt-runtime-boundary": "tests/debt-runtime-boundary.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -114,6 +119,8 @@ POSTGRES_LIVE_CASES = {
                                   "receipt after restart and stops at revocation",),
     "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
     "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
+    "postgres-debt-runtime-boundary": ("retains v1 through the PostgreSQL API while the separate construction version "
+                                       "remains unavailable",),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
@@ -437,6 +444,7 @@ def postgres_checks():
         env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
         env.setdefault("TEST_RECAP_PYTHON", sys.executable)
         env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
+        env.setdefault("TEST_DEBT_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
