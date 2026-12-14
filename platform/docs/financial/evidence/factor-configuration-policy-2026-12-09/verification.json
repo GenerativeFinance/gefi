@@ -1,0 +1,167 @@
+{
+  "repository": "GenerativeFinance/gefi",
+  "scope": "pre_configuration_policy_explanations_not_model_configuration_or_execution",
+  "baseRevision": "8ff9ab76ee1520882232de18c9179b89ba06f41b",
+  "testedRevision": "c6ff5449d3249d735e4bcc18305b4a7bded30caa",
+  "initialPassingBrowserRevision": "6f25c42c5a2447caa51c9afb0762ebf51f82726b",
+  "route": "/models/multifactor-ranking-engine#factor-configuration-policy",
+  "tools": {
+    "node": "24.22.3",
+    "pnpm": "10.33.3",
+    "python": "3.12.14",
+    "next": "15.5.29",
+    "playwright": "1.65.1",
+    "chromium": "159.0.8154.6"
+  },
+  "checks": {
+    "normalWeb": {
+      "passed": 470,
+      "failed": 0,
+      "skipped": 0,
+      "newPolicyTests": 8
+    },
+    "unchangedRankingCore": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0
+    },
+    "typecheck": "passed",
+    "focusedEslint": "passed",
+    "productionBuild": "passed",
+    "sourceTargetsCheckedAgainstGitBytes": 4,
+    "policyHelpCombinations": {
+      "supportedNumericalExplanations": 6,
+      "unsupported": 30,
+      "modelExecutions": 0
+    },
+    "browserWidths": [
+      1440,
+      1024,
+      390
+    ],
+    "visualInspectionInitial": [
+      1440,
+      390
+    ],
+    "visualConfirmation": [
+      1440,
+      390
+    ],
+    "browserPageErrors": 0,
+    "browserApiRequests": 0
+  },
+  "retainedOutcomes": {
+    "801Development": "inconclusive",
+    "801Final": "passed_on_registered_synthetic_panel",
+    "fullEmpiricalGFM67": "not_run",
+    "926": "separate_open_candidate_unchanged"
+  },
+  "observations": [
+    "Both production browser passes passed. One bounded refinement shortened mobile select labels and spaced status lists; help meanings unchanged.",
+    "Initial focused ESLint returned one test-code no-unused-expressions warning; replaced the counting expression with if/else. Final lint has zero warnings/errors.",
+    "Normal tests exercise36 help-selection combinations, not36 model runs or a new numerical population. No score/weight contribution readback or walk-forward evaluation was invoked by the UI or help checks."
+  ],
+  "remainingGates": [
+    "Approved exact-version model declaration and activation, reviewed source and weighting policies.",
+    "Authorized point-in-time datasets/configuration save/execution and durable shared run/artifact/evidence admission.",
+    "Permitted as-published filings, dated universe/sector/delisting history, adjusted forward returns and matched costs for empirical validation.",
+    "Deployed Pages, authenticated runtime, screen-reader and multi-browser acceptance."
+  ],
+  "limits": [
+    "Local demo-configured production Next/headless Chromium acceptance only.",
+    "Help-selection state is not a model input contract, scoring engine, scheduler or authorization decision.",
+    "Source hashes bind exact archived implementation/protocol/control bytes, not reviewed policy authority or data permissions."
+  ],
+  "artifacts": [
+    {
+      "path": "browser-tests.txt",
+      "bytes": 2247,
+      "sha256": "3711ff23b90d9094c2c581bd8eccbaa1f1df4fdcfb4285b9c995b42b197bbd0c"
+    },
+    {
+      "path": "browser.json",
+      "bytes": 2050,
+      "sha256": "546bce8a59a48c32189611d4f19ce441e5336b0b85a415e9a84d5c43da54917e"
+    },
+    {
+      "path": "build.txt",
+      "bytes": 7290,
+      "sha256": "e3099cdf73d898ba29d988c58a331eec49c128b07a5615422074b341ed27caa1"
+    },
+    {
+      "path": "factor-policy-supported-1024.png",
+      "bytes": 357247,
+      "sha256": "14c4ab7890d37d4e935d40384629e19695f41ca3c897943afa205e299318701c"
+    },
+    {
+      "path": "factor-policy-supported-1440.png",
+      "bytes": 361815,
+      "sha256": "1b5a52c62b2178e515e2a7ea1351d7a07c0eb11463c4bc2808a8f38fa5eb426c"
+    },
+    {
+      "path": "factor-policy-supported-390.png",
+      "bytes": 330507,
+      "sha256": "db5cf4ffb5266e8988bb977f5b907e2292411c798a86a79b3b85d3d4872433af"
+    },
+    {
+      "path": "factor-policy-unsupported-1024.png",
+      "bytes": 264536,
+      "sha256": "bb41a27f98ede88de85957e542016a5e8daa861b0530fd513b0f12c21af813dd"
+    },
+    {
+      "path": "factor-policy-unsupported-1440.png",
+      "bytes": 268656,
+      "sha256": "df900d855c5e4c9fd02e2c9ceb29116b0b980f7c39b3c5c6c9303c508cba990f"
+    },
+    {
+      "path": "factor-policy-unsupported-390.png",
+      "bytes": 239082,
+      "sha256": "b06134aaf29bd17954d129a30b70e24302f115da58d9e69a4d199b6e9f7204c5"
+    },
+    {
+      "path": "focused-tests.txt",
+      "bytes": 1727,
+      "sha256": "3d238b5b5506a4934bc14dc6a372cdffa953c7ec926295109d31b54aebcec4bd"
+    },
+    {
+      "path": "initial-browser-pass.json",
+      "bytes": 2050,
+      "sha256": "13d2d5e76671a31b87053dc2c225555feb7f80b6ba8ee4ad347edd38134593c5"
+    },
+    {
+      "path": "initial-browser-pass.txt",
+      "bytes": 2247,
+      "sha256": "29beed621b8c301cb6f11c7e670b775a7c7b28182880ade0c2aaa77d8e2bae30"
+    },
+    {
+      "path": "install.txt",
+      "bytes": 1536,
+      "sha256": "bbefeeb65a3c82cbdc484ee84b351f8892b51609482edbfea8ba24f3121c26fb"
+    },
+    {
+      "path": "kernel-tests.txt",
+      "bytes": 619,
+      "sha256": "c6a8b5a28d2189092631e128b3f9f46bc01bdf33e6fba99ca8a7c858f0e8c89f"
+    },
+    {
+      "path": "lint.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source-links.json",
+      "bytes": 1222,
+      "sha256": "7487048c63b32f200d34caad14cda60f6931b79a13566f520f0ccd63b64976ba"
+    },
+    {
+      "path": "typecheck.txt",
+      "bytes": 165,
+      "sha256": "cce66ea3a526c91965e1b6d67ea408e6daf595ac79a104d95dafeae24efb09cd"
+    },
+    {
+      "path": "web-tests.txt",
+      "bytes": 96913,
+      "sha256": "f3f90d9b5f8d1eeed8e08dcb29aa3a08004fe320ade040d181a591018f19054a"
+    }
+  ]
+}

@@ -1,0 +1,2981 @@
+{
+  "caseCount": 10,
+  "checkCount": 40,
+  "observations": [
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": "9007199254740992",
+          "observed": "9007199254740992",
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.sampleTimeNs",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": "9007199254740993",
+          "observed": "9007199254740993",
+          "passed": true,
+          "path": "signalByDelay.0.samples.1.sampleTimeNs",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "100"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "100"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.mid.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.imbalance.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.label.midChange.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "4",
+            "numerator": "403"
+          },
+          "observed": {
+            "denominator": "4",
+            "numerator": "403"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.1.microprice.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": null,
+          "observed": null,
+          "passed": true,
+          "path": "signalByDelay.0.samples.1.label",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": 1,
+          "observed": 1,
+          "passed": true,
+          "path": "signalByDelay.0.labelledCount",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "4",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "4",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.meanSquaredError.exact",
+          "tolerance": 0
+        }
+      ],
+      "id": "high-clock-boundary",
+      "output": {
+        "artifactType": "hft_signal_research",
+        "artifactVersion": 2,
+        "assurance": "unsupported_complete_workload",
+        "causality": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate",
+        "clockEncoding": "canonical_unsigned_decimal_string",
+        "clockSource": "capture-ptp-declared",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "a4a941de6635b71accef7d91564248ffac5723f0b4febd92deac6a3fa7601c5b",
+        "dataCoverageEndNs": "9007199254740993",
+        "dataCoverageStatus": "caller_declared_not_verified",
+        "experimentStatus": "not_run",
+        "hawkes": null,
+        "imbalanceUnit": "dimensionless_in_[-1,1]",
+        "input": {
+          "clockSource": "capture-ptp-declared",
+          "dataCoverageEndNs": "9007199254740993",
+          "depthLevels": 1,
+          "forecastCoefficient": "0",
+          "hawkes": null,
+          "instrumentId": "X",
+          "labelHorizonNs": "1",
+          "messages": [
+            {
+              "asks": [
+                {
+                  "price": "101",
+                  "size": 10
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 10
+                }
+              ],
+              "seq": "1",
+              "timestampNs": "9007199254740991",
+              "type": "snapshot"
+            },
+            {
+              "price": "100",
+              "seq": "2",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "9007199254740993",
+              "type": "level"
+            }
+          ],
+          "observationDelaysNs": [
+            "0"
+          ],
+          "requestedAssurance": "none",
+          "sampleTimesNs": [
+            "9007199254740992",
+            "9007199254740993"
+          ],
+          "venueId": "synthetic-venue"
+        },
+        "limitations": [
+          "price-level (L2) book only; no order-level queue position or fill model",
+          "timestamps are caller-declared venue/capture times; clock synchronisation is not verified",
+          "Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only",
+          "predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result",
+          "coverage end is caller declared; no feed completeness or historical-data permission is verified",
+          "labels beyond declared coverage are unavailable, excluded from both predictive losses",
+          "work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA"
+        ],
+        "model": "GF-M66",
+        "modelVersion": "l2-replay-exact-clock-1.0.0",
+        "permittedUse": "research_only_no_execution_or_latency_claim",
+        "priceUnit": "currency_per_unit",
+        "replayDiagnostics": {
+          "applied": 2,
+          "duplicates": 0,
+          "finalBookCrossed": false,
+          "finalBookReliable": true,
+          "gaps": 0,
+          "messagesReceived": 2,
+          "missingMessages": "0",
+          "outOfOrder": 0,
+          "snapshots": 1
+        },
+        "replayPolicy": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot",
+        "signalByDelay": [
+          {
+            "emittedCount": 2,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "value": 0.25
+            },
+            "observationDelayNs": "0",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  },
+                  "horizonNs": "1",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "1"
+                    },
+                    "value": 0.5
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "observationCutoffNs": "9007199254740992",
+                "sampleTimeNs": "9007199254740992",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "status": "emitted"
+              },
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "1"
+                  },
+                  "value": 0.5
+                },
+                "label": null,
+                "labelStatus": "unavailable_declared_coverage_end",
+                "microprice": {
+                  "exact": {
+                    "denominator": "4",
+                    "numerator": "403"
+                  },
+                  "value": 100.75
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "201"
+                  },
+                  "value": 100.5
+                },
+                "observationCutoffNs": "9007199254740993",
+                "sampleTimeNs": "9007199254740993",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "value": 0.25
+            }
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "nanoseconds_decimal_string_caller_clock",
+        "upstreamConfigurationSha256": "279a52349ebdd6683b089771975af15e21571d143bd8fbfa79493ee0cd75fbb8",
+        "upstreamModelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+        "venueId": "synthetic-venue",
+        "workBound": {
+          "estimatedUnits": 68,
+          "maximumSnapshotLevels": 20000,
+          "maximumUnits": 2000000,
+          "scope": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time",
+          "snapshotLevels": 2
+        }
+      }
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": 2,
+          "observed": 2,
+          "passed": true,
+          "path": "signalByDelay.0.labelledCount",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.1.label.midChange.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "8",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "8",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.meanSquaredError.exact",
+          "tolerance": 0
+        }
+      ],
+      "id": "declared-coverage-extends-flat-label",
+      "output": {
+        "artifactType": "hft_signal_research",
+        "artifactVersion": 2,
+        "assurance": "unsupported_complete_workload",
+        "causality": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate",
+        "clockEncoding": "canonical_unsigned_decimal_string",
+        "clockSource": "capture-ptp-declared",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "184d278b0b1eb59f0287e6a2ee28c9c169b20aa1de359916e0a1ce8ddb71213a",
+        "dataCoverageEndNs": "9007199254740994",
+        "dataCoverageStatus": "caller_declared_not_verified",
+        "experimentStatus": "not_run",
+        "hawkes": null,
+        "imbalanceUnit": "dimensionless_in_[-1,1]",
+        "input": {
+          "clockSource": "capture-ptp-declared",
+          "dataCoverageEndNs": "9007199254740994",
+          "depthLevels": 1,
+          "forecastCoefficient": "0",
+          "hawkes": null,
+          "instrumentId": "X",
+          "labelHorizonNs": "1",
+          "messages": [
+            {
+              "asks": [
+                {
+                  "price": "101",
+                  "size": 10
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 10
+                }
+              ],
+              "seq": "1",
+              "timestampNs": "9007199254740991",
+              "type": "snapshot"
+            },
+            {
+              "price": "100",
+              "seq": "2",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "9007199254740993",
+              "type": "level"
+            }
+          ],
+          "observationDelaysNs": [
+            "0"
+          ],
+          "requestedAssurance": "none",
+          "sampleTimesNs": [
+            "9007199254740992",
+            "9007199254740993"
+          ],
+          "venueId": "synthetic-venue"
+        },
+        "limitations": [
+          "price-level (L2) book only; no order-level queue position or fill model",
+          "timestamps are caller-declared venue/capture times; clock synchronisation is not verified",
+          "Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only",
+          "predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result",
+          "coverage end is caller declared; no feed completeness or historical-data permission is verified",
+          "labels beyond declared coverage are unavailable, excluded from both predictive losses",
+          "work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA"
+        ],
+        "model": "GF-M66",
+        "modelVersion": "l2-replay-exact-clock-1.0.0",
+        "permittedUse": "research_only_no_execution_or_latency_claim",
+        "priceUnit": "currency_per_unit",
+        "replayDiagnostics": {
+          "applied": 2,
+          "duplicates": 0,
+          "finalBookCrossed": false,
+          "finalBookReliable": true,
+          "gaps": 0,
+          "messagesReceived": 2,
+          "missingMessages": "0",
+          "outOfOrder": 0,
+          "snapshots": 1
+        },
+        "replayPolicy": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot",
+        "signalByDelay": [
+          {
+            "emittedCount": 2,
+            "labelledCount": 2,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "8",
+                "numerator": "1"
+              },
+              "value": 0.125
+            },
+            "observationDelayNs": "0",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  },
+                  "horizonNs": "1",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "1"
+                    },
+                    "value": 0.5
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "observationCutoffNs": "9007199254740992",
+                "sampleTimeNs": "9007199254740992",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "status": "emitted"
+              },
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "1"
+                  },
+                  "value": 0.5
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  },
+                  "horizonNs": "1",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "4",
+                    "numerator": "403"
+                  },
+                  "value": 100.75
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "201"
+                  },
+                  "value": 100.5
+                },
+                "observationCutoffNs": "9007199254740993",
+                "sampleTimeNs": "9007199254740993",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "8",
+                "numerator": "1"
+              },
+              "value": 0.125
+            }
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "nanoseconds_decimal_string_caller_clock",
+        "upstreamConfigurationSha256": "279a52349ebdd6683b089771975af15e21571d143bd8fbfa79493ee0cd75fbb8",
+        "upstreamModelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+        "venueId": "synthetic-venue",
+        "workBound": {
+          "estimatedUnits": 68,
+          "maximumSnapshotLevels": 20000,
+          "maximumUnits": 2000000,
+          "scope": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time",
+          "snapshotLevels": 2
+        }
+      }
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": 0,
+          "observed": 0,
+          "passed": true,
+          "path": "signalByDelay.0.labelledCount",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": null,
+          "observed": null,
+          "passed": true,
+          "path": "signalByDelay.0.meanSquaredError",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": null,
+          "observed": null,
+          "passed": true,
+          "path": "signalByDelay.0.zeroForecastMeanSquaredError",
+          "tolerance": 0
+        }
+      ],
+      "id": "no-covered-labels",
+      "output": {
+        "artifactType": "hft_signal_research",
+        "artifactVersion": 2,
+        "assurance": "unsupported_complete_workload",
+        "causality": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate",
+        "clockEncoding": "canonical_unsigned_decimal_string",
+        "clockSource": "capture-ptp-declared",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "0cd2ec4e3e7ba06ad28a6085e76d2a0956001d35a30fd4833efa6ef013f22940",
+        "dataCoverageEndNs": "9007199254740993",
+        "dataCoverageStatus": "caller_declared_not_verified",
+        "experimentStatus": "not_run",
+        "hawkes": null,
+        "imbalanceUnit": "dimensionless_in_[-1,1]",
+        "input": {
+          "clockSource": "capture-ptp-declared",
+          "dataCoverageEndNs": "9007199254740993",
+          "depthLevels": 1,
+          "forecastCoefficient": "0",
+          "hawkes": null,
+          "instrumentId": "X",
+          "labelHorizonNs": "1",
+          "messages": [
+            {
+              "asks": [
+                {
+                  "price": "101",
+                  "size": 10
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 10
+                }
+              ],
+              "seq": "1",
+              "timestampNs": "9007199254740991",
+              "type": "snapshot"
+            },
+            {
+              "price": "100",
+              "seq": "2",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "9007199254740993",
+              "type": "level"
+            }
+          ],
+          "observationDelaysNs": [
+            "0"
+          ],
+          "requestedAssurance": "none",
+          "sampleTimesNs": [
+            "9007199254740993"
+          ],
+          "venueId": "synthetic-venue"
+        },
+        "limitations": [
+          "price-level (L2) book only; no order-level queue position or fill model",
+          "timestamps are caller-declared venue/capture times; clock synchronisation is not verified",
+          "Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only",
+          "predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result",
+          "coverage end is caller declared; no feed completeness or historical-data permission is verified",
+          "labels beyond declared coverage are unavailable, excluded from both predictive losses",
+          "work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA"
+        ],
+        "model": "GF-M66",
+        "modelVersion": "l2-replay-exact-clock-1.0.0",
+        "permittedUse": "research_only_no_execution_or_latency_claim",
+        "priceUnit": "currency_per_unit",
+        "replayDiagnostics": {
+          "applied": 2,
+          "duplicates": 0,
+          "finalBookCrossed": false,
+          "finalBookReliable": true,
+          "gaps": 0,
+          "messagesReceived": 2,
+          "missingMessages": "0",
+          "outOfOrder": 0,
+          "snapshots": 1
+        },
+        "replayPolicy": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot",
+        "signalByDelay": [
+          {
+            "emittedCount": 1,
+            "labelledCount": 0,
+            "meanSquaredError": null,
+            "observationDelayNs": "0",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "1"
+                  },
+                  "value": 0.5
+                },
+                "label": null,
+                "labelStatus": "unavailable_declared_coverage_end",
+                "microprice": {
+                  "exact": {
+                    "denominator": "4",
+                    "numerator": "403"
+                  },
+                  "value": 100.75
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "201"
+                  },
+                  "value": 100.5
+                },
+                "observationCutoffNs": "9007199254740993",
+                "sampleTimeNs": "9007199254740993",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": null
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "nanoseconds_decimal_string_caller_clock",
+        "upstreamConfigurationSha256": "6e6085df2bf02a672b62938d7572cefdbfc666bb5451e47b4e4217aacc71d22b",
+        "upstreamModelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+        "venueId": "synthetic-venue",
+        "workBound": {
+          "estimatedUnits": 36,
+          "maximumSnapshotLevels": 20000,
+          "maximumUnits": 2000000,
+          "scope": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time",
+          "snapshotLevels": 2
+        }
+      }
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": "9007199254740992",
+          "observed": "9007199254740992",
+          "passed": true,
+          "path": "signalByDelay.0.samples.1.observationCutoffNs",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "100"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "100"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.1.mid.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.1.imbalance.exact",
+          "tolerance": 0
+        }
+      ],
+      "id": "one-nanosecond-delay",
+      "output": {
+        "artifactType": "hft_signal_research",
+        "artifactVersion": 2,
+        "assurance": "unsupported_complete_workload",
+        "causality": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate",
+        "clockEncoding": "canonical_unsigned_decimal_string",
+        "clockSource": "capture-ptp-declared",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "81723a6d9f2067a1893dd702f4d29ee890ff0673544d22b5e2990f6a8a1afca3",
+        "dataCoverageEndNs": "9007199254740993",
+        "dataCoverageStatus": "caller_declared_not_verified",
+        "experimentStatus": "not_run",
+        "hawkes": null,
+        "imbalanceUnit": "dimensionless_in_[-1,1]",
+        "input": {
+          "clockSource": "capture-ptp-declared",
+          "dataCoverageEndNs": "9007199254740993",
+          "depthLevels": 1,
+          "forecastCoefficient": "0",
+          "hawkes": null,
+          "instrumentId": "X",
+          "labelHorizonNs": "1",
+          "messages": [
+            {
+              "asks": [
+                {
+                  "price": "101",
+                  "size": 10
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 10
+                }
+              ],
+              "seq": "1",
+              "timestampNs": "9007199254740991",
+              "type": "snapshot"
+            },
+            {
+              "price": "100",
+              "seq": "2",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "9007199254740993",
+              "type": "level"
+            }
+          ],
+          "observationDelaysNs": [
+            "1"
+          ],
+          "requestedAssurance": "none",
+          "sampleTimesNs": [
+            "9007199254740992",
+            "9007199254740993"
+          ],
+          "venueId": "synthetic-venue"
+        },
+        "limitations": [
+          "price-level (L2) book only; no order-level queue position or fill model",
+          "timestamps are caller-declared venue/capture times; clock synchronisation is not verified",
+          "Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only",
+          "predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result",
+          "coverage end is caller declared; no feed completeness or historical-data permission is verified",
+          "labels beyond declared coverage are unavailable, excluded from both predictive losses",
+          "work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA"
+        ],
+        "model": "GF-M66",
+        "modelVersion": "l2-replay-exact-clock-1.0.0",
+        "permittedUse": "research_only_no_execution_or_latency_claim",
+        "priceUnit": "currency_per_unit",
+        "replayDiagnostics": {
+          "applied": 2,
+          "duplicates": 0,
+          "finalBookCrossed": false,
+          "finalBookReliable": true,
+          "gaps": 0,
+          "messagesReceived": 2,
+          "missingMessages": "0",
+          "outOfOrder": 0,
+          "snapshots": 1
+        },
+        "replayPolicy": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot",
+        "signalByDelay": [
+          {
+            "emittedCount": 2,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "value": 0.25
+            },
+            "observationDelayNs": "1",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  },
+                  "horizonNs": "1",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "1"
+                    },
+                    "value": 0.5
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "observationCutoffNs": "9007199254740991",
+                "sampleTimeNs": "9007199254740992",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "status": "emitted"
+              },
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "label": null,
+                "labelStatus": "unavailable_declared_coverage_end",
+                "microprice": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "observationCutoffNs": "9007199254740992",
+                "sampleTimeNs": "9007199254740993",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "value": 0.25
+            }
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "nanoseconds_decimal_string_caller_clock",
+        "upstreamConfigurationSha256": "3903406d81681eadd3ad236b6d37ec7f6ffc4332c6921dbb76f48cfa5dd995f0",
+        "upstreamModelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+        "venueId": "synthetic-venue",
+        "workBound": {
+          "estimatedUnits": 68,
+          "maximumSnapshotLevels": 20000,
+          "maximumUnits": 2000000,
+          "scope": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time",
+          "snapshotLevels": 2
+        }
+      }
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.imbalance.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "2",
+            "numerator": "201"
+          },
+          "observed": {
+            "denominator": "2",
+            "numerator": "201"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.mid.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "4",
+            "numerator": "403"
+          },
+          "observed": {
+            "denominator": "4",
+            "numerator": "403"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.microprice.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.label.midChange.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.meanSquaredError.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "0"
+          },
+          "passed": true,
+          "path": "signalByDelay.1.samples.0.imbalance.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "signalByDelay.1.samples.0.label.midChange.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "signalByDelay.1.meanSquaredError.exact",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "1",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "signalByDelay.1.zeroForecastMeanSquaredError.exact",
+          "tolerance": 0
+        }
+      ],
+      "id": "legacy-causal-features-and-labels",
+      "output": {
+        "artifactType": "hft_signal_research",
+        "artifactVersion": 2,
+        "assurance": "unsupported_complete_workload",
+        "causality": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate",
+        "clockEncoding": "canonical_unsigned_decimal_string",
+        "clockSource": "capture-ptp-declared",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "0f041ce2b822ed9b287d526e85c5b9fc4f91a536142e90f1d2c329e82a110b01",
+        "dataCoverageEndNs": "2000",
+        "dataCoverageStatus": "caller_declared_not_verified",
+        "experimentStatus": "not_run",
+        "hawkes": null,
+        "imbalanceUnit": "dimensionless_in_[-1,1]",
+        "input": {
+          "clockSource": "capture-ptp-declared",
+          "dataCoverageEndNs": "2000",
+          "depthLevels": 1,
+          "forecastCoefficient": "1",
+          "hawkes": null,
+          "instrumentId": "X",
+          "labelHorizonNs": "100",
+          "messages": [
+            {
+              "asks": [
+                {
+                  "price": "101",
+                  "size": 10
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 10
+                }
+              ],
+              "seq": "1",
+              "timestampNs": "100",
+              "type": "snapshot"
+            },
+            {
+              "price": "100",
+              "seq": "2",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "200",
+              "type": "level"
+            },
+            {
+              "price": "101",
+              "seq": "3",
+              "side": "ask",
+              "size": 0,
+              "timestampNs": "300",
+              "type": "level"
+            },
+            {
+              "price": "102",
+              "seq": "4",
+              "side": "ask",
+              "size": 10,
+              "timestampNs": "300",
+              "type": "level"
+            },
+            {
+              "seq": "5",
+              "timestampNs": "310",
+              "type": "trade"
+            }
+          ],
+          "observationDelaysNs": [
+            "0",
+            "100"
+          ],
+          "requestedAssurance": "none",
+          "sampleTimesNs": [
+            "250"
+          ],
+          "venueId": "synthetic-venue"
+        },
+        "limitations": [
+          "price-level (L2) book only; no order-level queue position or fill model",
+          "timestamps are caller-declared venue/capture times; clock synchronisation is not verified",
+          "Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only",
+          "predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result",
+          "coverage end is caller declared; no feed completeness or historical-data permission is verified",
+          "labels beyond declared coverage are unavailable, excluded from both predictive losses",
+          "work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA"
+        ],
+        "model": "GF-M66",
+        "modelVersion": "l2-replay-exact-clock-1.0.0",
+        "permittedUse": "research_only_no_execution_or_latency_claim",
+        "priceUnit": "currency_per_unit",
+        "replayDiagnostics": {
+          "applied": 5,
+          "duplicates": 0,
+          "finalBookCrossed": false,
+          "finalBookReliable": true,
+          "gaps": 0,
+          "messagesReceived": 5,
+          "missingMessages": "0",
+          "outOfOrder": 0,
+          "snapshots": 1
+        },
+        "replayPolicy": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot",
+        "signalByDelay": [
+          {
+            "emittedCount": 1,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "0"
+              },
+              "value": 0.0
+            },
+            "observationDelayNs": "0",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "1"
+                  },
+                  "value": 0.5
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "1"
+                    },
+                    "value": 0.5
+                  },
+                  "horizonNs": "100",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "1"
+                    },
+                    "value": 0.5
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "4",
+                    "numerator": "403"
+                  },
+                  "value": 100.75
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "201"
+                  },
+                  "value": 100.5
+                },
+                "observationCutoffNs": "250",
+                "sampleTimeNs": "250",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "value": 0.25
+            }
+          },
+          {
+            "emittedCount": 1,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "1"
+              },
+              "value": 1.0
+            },
+            "observationDelayNs": "100",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  },
+                  "horizonNs": "100",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "1"
+                    },
+                    "value": 1.0
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "observationCutoffNs": "150",
+                "sampleTimeNs": "250",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "1"
+              },
+              "value": 1.0
+            }
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "nanoseconds_decimal_string_caller_clock",
+        "upstreamConfigurationSha256": "df75ba96655794115f668eafe3b8554a9d07ae76e01974583f11fb4de9a8ed6c",
+        "upstreamModelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+        "venueId": "synthetic-venue",
+        "workBound": {
+          "estimatedUnits": 119,
+          "maximumSnapshotLevels": 20000,
+          "maximumUnits": 2000000,
+          "scope": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time",
+          "snapshotLevels": 2
+        }
+      }
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": 1,
+          "observed": 1,
+          "passed": true,
+          "path": "replayDiagnostics.duplicates",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "observed": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.imbalance.exact",
+          "tolerance": 0
+        }
+      ],
+      "id": "legacy-duplicate-dropped",
+      "output": {
+        "artifactType": "hft_signal_research",
+        "artifactVersion": 2,
+        "assurance": "unsupported_complete_workload",
+        "causality": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate",
+        "clockEncoding": "canonical_unsigned_decimal_string",
+        "clockSource": "capture-ptp-declared",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "c67a32e3a8361c8d7c7a9aaaf981421b108b5b98aa094bc58ff5e3cca00ec6fc",
+        "dataCoverageEndNs": "2000",
+        "dataCoverageStatus": "caller_declared_not_verified",
+        "experimentStatus": "not_run",
+        "hawkes": null,
+        "imbalanceUnit": "dimensionless_in_[-1,1]",
+        "input": {
+          "clockSource": "capture-ptp-declared",
+          "dataCoverageEndNs": "2000",
+          "depthLevels": 1,
+          "forecastCoefficient": "1",
+          "hawkes": null,
+          "instrumentId": "X",
+          "labelHorizonNs": "100",
+          "messages": [
+            {
+              "asks": [
+                {
+                  "price": "101",
+                  "size": 10
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 10
+                }
+              ],
+              "seq": "1",
+              "timestampNs": "100",
+              "type": "snapshot"
+            },
+            {
+              "price": "100",
+              "seq": "2",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "200",
+              "type": "level"
+            },
+            {
+              "price": "100",
+              "seq": "2",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "200",
+              "type": "level"
+            },
+            {
+              "price": "101",
+              "seq": "3",
+              "side": "ask",
+              "size": 0,
+              "timestampNs": "300",
+              "type": "level"
+            },
+            {
+              "price": "102",
+              "seq": "4",
+              "side": "ask",
+              "size": 10,
+              "timestampNs": "300",
+              "type": "level"
+            },
+            {
+              "seq": "5",
+              "timestampNs": "310",
+              "type": "trade"
+            }
+          ],
+          "observationDelaysNs": [
+            "0",
+            "100"
+          ],
+          "requestedAssurance": "none",
+          "sampleTimesNs": [
+            "250"
+          ],
+          "venueId": "synthetic-venue"
+        },
+        "limitations": [
+          "price-level (L2) book only; no order-level queue position or fill model",
+          "timestamps are caller-declared venue/capture times; clock synchronisation is not verified",
+          "Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only",
+          "predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result",
+          "coverage end is caller declared; no feed completeness or historical-data permission is verified",
+          "labels beyond declared coverage are unavailable, excluded from both predictive losses",
+          "work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA"
+        ],
+        "model": "GF-M66",
+        "modelVersion": "l2-replay-exact-clock-1.0.0",
+        "permittedUse": "research_only_no_execution_or_latency_claim",
+        "priceUnit": "currency_per_unit",
+        "replayDiagnostics": {
+          "applied": 5,
+          "duplicates": 1,
+          "finalBookCrossed": false,
+          "finalBookReliable": true,
+          "gaps": 0,
+          "messagesReceived": 6,
+          "missingMessages": "0",
+          "outOfOrder": 0,
+          "snapshots": 1
+        },
+        "replayPolicy": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot",
+        "signalByDelay": [
+          {
+            "emittedCount": 1,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "0"
+              },
+              "value": 0.0
+            },
+            "observationDelayNs": "0",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "1"
+                  },
+                  "value": 0.5
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "1"
+                    },
+                    "value": 0.5
+                  },
+                  "horizonNs": "100",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "1"
+                    },
+                    "value": 0.5
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "4",
+                    "numerator": "403"
+                  },
+                  "value": 100.75
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "201"
+                  },
+                  "value": 100.5
+                },
+                "observationCutoffNs": "250",
+                "sampleTimeNs": "250",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "value": 0.25
+            }
+          },
+          {
+            "emittedCount": 1,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "1"
+              },
+              "value": 1.0
+            },
+            "observationDelayNs": "100",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  },
+                  "horizonNs": "100",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "1"
+                    },
+                    "value": 1.0
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "observationCutoffNs": "150",
+                "sampleTimeNs": "250",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "1"
+              },
+              "value": 1.0
+            }
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "nanoseconds_decimal_string_caller_clock",
+        "upstreamConfigurationSha256": "7cac9107a10f9c48d80d0b15c0fe3f44fc8506bc498d04be7249d5533d0d69f6",
+        "upstreamModelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+        "venueId": "synthetic-venue",
+        "workBound": {
+          "estimatedUnits": 168,
+          "maximumSnapshotLevels": 20000,
+          "maximumUnits": 2000000,
+          "scope": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time",
+          "snapshotLevels": 2
+        }
+      }
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": 1,
+          "observed": 1,
+          "passed": true,
+          "path": "replayDiagnostics.gaps",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": "1",
+          "observed": "1",
+          "passed": true,
+          "path": "replayDiagnostics.missingMessages",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": 1,
+          "observed": 1,
+          "passed": true,
+          "path": "replayDiagnostics.outOfOrder",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": "unreliable_book_awaiting_snapshot",
+          "observed": "unreliable_book_awaiting_snapshot",
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.status",
+          "tolerance": 0
+        }
+      ],
+      "id": "legacy-gap-then-out-of-order",
+      "output": {
+        "artifactType": "hft_signal_research",
+        "artifactVersion": 2,
+        "assurance": "unsupported_complete_workload",
+        "causality": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate",
+        "clockEncoding": "canonical_unsigned_decimal_string",
+        "clockSource": "capture-ptp-declared",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "26953921763579eeb95a3f7dcb0c05f438d8731d1bde92c2a0e61f9ba1e82d53",
+        "dataCoverageEndNs": "2000",
+        "dataCoverageStatus": "caller_declared_not_verified",
+        "experimentStatus": "not_run",
+        "hawkes": null,
+        "imbalanceUnit": "dimensionless_in_[-1,1]",
+        "input": {
+          "clockSource": "capture-ptp-declared",
+          "dataCoverageEndNs": "2000",
+          "depthLevels": 1,
+          "forecastCoefficient": "1",
+          "hawkes": null,
+          "instrumentId": "X",
+          "labelHorizonNs": "100",
+          "messages": [
+            {
+              "asks": [
+                {
+                  "price": "101",
+                  "size": 10
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 10
+                }
+              ],
+              "seq": "1",
+              "timestampNs": "100",
+              "type": "snapshot"
+            },
+            {
+              "price": "100",
+              "seq": "3",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "200",
+              "type": "level"
+            },
+            {
+              "price": "101",
+              "seq": "2",
+              "side": "ask",
+              "size": 5,
+              "timestampNs": "210",
+              "type": "level"
+            }
+          ],
+          "observationDelaysNs": [
+            "0",
+            "100"
+          ],
+          "requestedAssurance": "none",
+          "sampleTimesNs": [
+            "250"
+          ],
+          "venueId": "synthetic-venue"
+        },
+        "limitations": [
+          "price-level (L2) book only; no order-level queue position or fill model",
+          "timestamps are caller-declared venue/capture times; clock synchronisation is not verified",
+          "Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only",
+          "predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result",
+          "coverage end is caller declared; no feed completeness or historical-data permission is verified",
+          "labels beyond declared coverage are unavailable, excluded from both predictive losses",
+          "work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA"
+        ],
+        "model": "GF-M66",
+        "modelVersion": "l2-replay-exact-clock-1.0.0",
+        "permittedUse": "research_only_no_execution_or_latency_claim",
+        "priceUnit": "currency_per_unit",
+        "replayDiagnostics": {
+          "applied": 2,
+          "duplicates": 0,
+          "finalBookCrossed": false,
+          "finalBookReliable": false,
+          "gaps": 1,
+          "messagesReceived": 3,
+          "missingMessages": "1",
+          "outOfOrder": 1,
+          "snapshots": 1
+        },
+        "replayPolicy": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot",
+        "signalByDelay": [
+          {
+            "emittedCount": 0,
+            "labelledCount": 0,
+            "meanSquaredError": null,
+            "observationDelayNs": "0",
+            "samples": [
+              {
+                "observationCutoffNs": "250",
+                "sampleTimeNs": "250",
+                "status": "unreliable_book_awaiting_snapshot"
+              }
+            ],
+            "zeroForecastMeanSquaredError": null
+          },
+          {
+            "emittedCount": 1,
+            "labelledCount": 0,
+            "meanSquaredError": null,
+            "observationDelayNs": "100",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "label": null,
+                "labelStatus": "unavailable_book_at_label_horizon",
+                "microprice": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "observationCutoffNs": "150",
+                "sampleTimeNs": "250",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": null
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "nanoseconds_decimal_string_caller_clock",
+        "upstreamConfigurationSha256": "fb5e8ce727fc760fc6554a838a1fc3f48eda54d2c10f61b6b98eed86ce74cec7",
+        "upstreamModelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+        "venueId": "synthetic-venue",
+        "workBound": {
+          "estimatedUnits": 85,
+          "maximumSnapshotLevels": 20000,
+          "maximumUnits": 2000000,
+          "scope": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time",
+          "snapshotLevels": 2
+        }
+      }
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": "emitted",
+          "observed": "emitted",
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.status",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": {
+            "denominator": "2",
+            "numerator": "-1"
+          },
+          "observed": {
+            "denominator": "2",
+            "numerator": "-1"
+          },
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.imbalance.exact",
+          "tolerance": 0
+        }
+      ],
+      "id": "legacy-snapshot-recovery",
+      "output": {
+        "artifactType": "hft_signal_research",
+        "artifactVersion": 2,
+        "assurance": "unsupported_complete_workload",
+        "causality": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate",
+        "clockEncoding": "canonical_unsigned_decimal_string",
+        "clockSource": "capture-ptp-declared",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "c3420220b0801fb72c40a2343b4726818cbd19653b20a7688f22a8c91348cfe8",
+        "dataCoverageEndNs": "2000",
+        "dataCoverageStatus": "caller_declared_not_verified",
+        "experimentStatus": "not_run",
+        "hawkes": null,
+        "imbalanceUnit": "dimensionless_in_[-1,1]",
+        "input": {
+          "clockSource": "capture-ptp-declared",
+          "dataCoverageEndNs": "2000",
+          "depthLevels": 1,
+          "forecastCoefficient": "1",
+          "hawkes": null,
+          "instrumentId": "X",
+          "labelHorizonNs": "100",
+          "messages": [
+            {
+              "asks": [
+                {
+                  "price": "101",
+                  "size": 10
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 10
+                }
+              ],
+              "seq": "1",
+              "timestampNs": "100",
+              "type": "snapshot"
+            },
+            {
+              "price": "100",
+              "seq": "3",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "200",
+              "type": "level"
+            },
+            {
+              "price": "101",
+              "seq": "2",
+              "side": "ask",
+              "size": 5,
+              "timestampNs": "210",
+              "type": "level"
+            },
+            {
+              "asks": [
+                {
+                  "price": "100",
+                  "size": 15
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 5
+                }
+              ],
+              "seq": "10",
+              "timestampNs": "240",
+              "type": "snapshot"
+            }
+          ],
+          "observationDelaysNs": [
+            "0",
+            "100"
+          ],
+          "requestedAssurance": "none",
+          "sampleTimesNs": [
+            "250"
+          ],
+          "venueId": "synthetic-venue"
+        },
+        "limitations": [
+          "price-level (L2) book only; no order-level queue position or fill model",
+          "timestamps are caller-declared venue/capture times; clock synchronisation is not verified",
+          "Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only",
+          "predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result",
+          "coverage end is caller declared; no feed completeness or historical-data permission is verified",
+          "labels beyond declared coverage are unavailable, excluded from both predictive losses",
+          "work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA"
+        ],
+        "model": "GF-M66",
+        "modelVersion": "l2-replay-exact-clock-1.0.0",
+        "permittedUse": "research_only_no_execution_or_latency_claim",
+        "priceUnit": "currency_per_unit",
+        "replayDiagnostics": {
+          "applied": 3,
+          "duplicates": 0,
+          "finalBookCrossed": false,
+          "finalBookReliable": true,
+          "gaps": 1,
+          "messagesReceived": 4,
+          "missingMessages": "1",
+          "outOfOrder": 1,
+          "snapshots": 2
+        },
+        "replayPolicy": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot",
+        "signalByDelay": [
+          {
+            "emittedCount": 1,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "value": 0.25
+            },
+            "observationDelayNs": "0",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "-1"
+                  },
+                  "value": -0.5
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "-1"
+                    },
+                    "value": -0.5
+                  },
+                  "horizonNs": "100",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "4",
+                    "numerator": "397"
+                  },
+                  "value": 99.25
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "199"
+                  },
+                  "value": 99.5
+                },
+                "observationCutoffNs": "250",
+                "sampleTimeNs": "250",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "0"
+              },
+              "value": 0.0
+            }
+          },
+          {
+            "emittedCount": 1,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "value": 0.25
+            },
+            "observationDelayNs": "100",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  },
+                  "horizonNs": "100",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "-1"
+                    },
+                    "value": -0.5
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "observationCutoffNs": "150",
+                "sampleTimeNs": "250",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "value": 0.25
+            }
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "nanoseconds_decimal_string_caller_clock",
+        "upstreamConfigurationSha256": "3985232506cb848be601e90217848164263844b87cb1dfc738befadf85d9511c",
+        "upstreamModelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+        "venueId": "synthetic-venue",
+        "workBound": {
+          "estimatedUnits": 168,
+          "maximumSnapshotLevels": 20000,
+          "maximumUnits": 2000000,
+          "scope": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time",
+          "snapshotLevels": 4
+        }
+      }
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": "crossed_book_suppressed",
+          "observed": "crossed_book_suppressed",
+          "passed": true,
+          "path": "signalByDelay.0.samples.0.status",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": null,
+          "expected": 0,
+          "observed": 0,
+          "passed": true,
+          "path": "signalByDelay.0.emittedCount",
+          "tolerance": 0
+        }
+      ],
+      "id": "legacy-crossed-book-suppressed",
+      "output": {
+        "artifactType": "hft_signal_research",
+        "artifactVersion": 2,
+        "assurance": "unsupported_complete_workload",
+        "causality": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate",
+        "clockEncoding": "canonical_unsigned_decimal_string",
+        "clockSource": "capture-ptp-declared",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "a57b18049e16c043f61198385a6cf55c7da1e79e93ad700bc6812f7729a9f735",
+        "dataCoverageEndNs": "2000",
+        "dataCoverageStatus": "caller_declared_not_verified",
+        "experimentStatus": "not_run",
+        "hawkes": null,
+        "imbalanceUnit": "dimensionless_in_[-1,1]",
+        "input": {
+          "clockSource": "capture-ptp-declared",
+          "dataCoverageEndNs": "2000",
+          "depthLevels": 1,
+          "forecastCoefficient": "1",
+          "hawkes": null,
+          "instrumentId": "X",
+          "labelHorizonNs": "100",
+          "messages": [
+            {
+              "asks": [
+                {
+                  "price": "101",
+                  "size": 10
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 10
+                }
+              ],
+              "seq": "1",
+              "timestampNs": "100",
+              "type": "snapshot"
+            },
+            {
+              "price": "100",
+              "seq": "2",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "200",
+              "type": "level"
+            },
+            {
+              "price": "101",
+              "seq": "3",
+              "side": "bid",
+              "size": 5,
+              "timestampNs": "220",
+              "type": "level"
+            },
+            {
+              "price": "101",
+              "seq": "4",
+              "side": "ask",
+              "size": 0,
+              "timestampNs": "300",
+              "type": "level"
+            },
+            {
+              "price": "102",
+              "seq": "5",
+              "side": "ask",
+              "size": 10,
+              "timestampNs": "300",
+              "type": "level"
+            },
+            {
+              "seq": "6",
+              "timestampNs": "310",
+              "type": "trade"
+            }
+          ],
+          "observationDelaysNs": [
+            "0",
+            "100"
+          ],
+          "requestedAssurance": "none",
+          "sampleTimesNs": [
+            "250"
+          ],
+          "venueId": "synthetic-venue"
+        },
+        "limitations": [
+          "price-level (L2) book only; no order-level queue position or fill model",
+          "timestamps are caller-declared venue/capture times; clock synchronisation is not verified",
+          "Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only",
+          "predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result",
+          "coverage end is caller declared; no feed completeness or historical-data permission is verified",
+          "labels beyond declared coverage are unavailable, excluded from both predictive losses",
+          "work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA"
+        ],
+        "model": "GF-M66",
+        "modelVersion": "l2-replay-exact-clock-1.0.0",
+        "permittedUse": "research_only_no_execution_or_latency_claim",
+        "priceUnit": "currency_per_unit",
+        "replayDiagnostics": {
+          "applied": 6,
+          "duplicates": 0,
+          "finalBookCrossed": false,
+          "finalBookReliable": true,
+          "gaps": 0,
+          "messagesReceived": 6,
+          "missingMessages": "0",
+          "outOfOrder": 0,
+          "snapshots": 1
+        },
+        "replayPolicy": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot",
+        "signalByDelay": [
+          {
+            "emittedCount": 0,
+            "labelledCount": 0,
+            "meanSquaredError": null,
+            "observationDelayNs": "0",
+            "samples": [
+              {
+                "observationCutoffNs": "250",
+                "sampleTimeNs": "250",
+                "status": "crossed_book_suppressed"
+              }
+            ],
+            "zeroForecastMeanSquaredError": null
+          },
+          {
+            "emittedCount": 1,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "9"
+              },
+              "value": 2.25
+            },
+            "observationDelayNs": "100",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  },
+                  "horizonNs": "100",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "3"
+                    },
+                    "value": 1.5
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "observationCutoffNs": "150",
+                "sampleTimeNs": "250",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "9"
+              },
+              "value": 2.25
+            }
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "nanoseconds_decimal_string_caller_clock",
+        "upstreamConfigurationSha256": "e47667871375739b189f230f8a2611901d48bc19bd6efc19148016539f401073",
+        "upstreamModelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+        "venueId": "synthetic-venue",
+        "workBound": {
+          "estimatedUnits": 168,
+          "maximumSnapshotLevels": 20000,
+          "maximumUnits": 2000000,
+          "scope": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time",
+          "snapshotLevels": 2
+        }
+      }
+    },
+    {
+      "checks": [
+        {
+          "absoluteDifference": null,
+          "expected": 1,
+          "observed": 1,
+          "passed": true,
+          "path": "hawkes.eventCount",
+          "tolerance": 0
+        },
+        {
+          "absoluteDifference": 0.0,
+          "expected": 0.5,
+          "observed": 0.5,
+          "passed": true,
+          "path": "hawkes.intensityAtSamples.0.intensity",
+          "tolerance": 1e-14
+        },
+        {
+          "absoluteDifference": 0.0,
+          "expected": -1.6931471805599454,
+          "observed": -1.6931471805599454,
+          "passed": true,
+          "path": "hawkes.logLikelihood",
+          "tolerance": 1e-14
+        }
+      ],
+      "id": "hawkes-poisson-null",
+      "output": {
+        "artifactType": "hft_signal_research",
+        "artifactVersion": 2,
+        "assurance": "unsupported_complete_workload",
+        "causality": "features_use_messages_with_timestamp_le_sample_minus_delay_labels_separate",
+        "clockEncoding": "canonical_unsigned_decimal_string",
+        "clockSource": "capture-ptp-declared",
+        "computationStatus": "computed_provisional",
+        "configurationSha256": "280ca50e9ab37d8df14bf5e5c0c011ed52d3e59f430dfba0c1a7448f6be398a0",
+        "dataCoverageEndNs": "2000",
+        "dataCoverageStatus": "caller_declared_not_verified",
+        "experimentStatus": "not_run",
+        "hawkes": {
+          "branchingRatio": 0.0,
+          "eventCount": 1,
+          "intensityAtSamples": [
+            {
+              "intensity": 0.5,
+              "sampleTimeNs": "250"
+            }
+          ],
+          "logLikelihood": -1.6931471805599454,
+          "parameterSource": "supplied_not_estimated",
+          "poissonLogLikelihood": -1.6931471805599454,
+          "poissonMleRate": 0.5,
+          "stationary": true,
+          "timeUnitNs": "1000"
+        },
+        "imbalanceUnit": "dimensionless_in_[-1,1]",
+        "input": {
+          "clockSource": "capture-ptp-declared",
+          "dataCoverageEndNs": "2000",
+          "depthLevels": 1,
+          "forecastCoefficient": "1",
+          "hawkes": {
+            "alpha": "0",
+            "beta": "1",
+            "mu": "0.5",
+            "timeUnitNs": "1000",
+            "windowEndNs": "2000",
+            "windowStartNs": "0"
+          },
+          "instrumentId": "X",
+          "labelHorizonNs": "100",
+          "messages": [
+            {
+              "asks": [
+                {
+                  "price": "101",
+                  "size": 10
+                }
+              ],
+              "bids": [
+                {
+                  "price": "99",
+                  "size": 10
+                }
+              ],
+              "seq": "1",
+              "timestampNs": "100",
+              "type": "snapshot"
+            },
+            {
+              "price": "100",
+              "seq": "2",
+              "side": "bid",
+              "size": 30,
+              "timestampNs": "200",
+              "type": "level"
+            },
+            {
+              "price": "101",
+              "seq": "3",
+              "side": "ask",
+              "size": 0,
+              "timestampNs": "300",
+              "type": "level"
+            },
+            {
+              "price": "102",
+              "seq": "4",
+              "side": "ask",
+              "size": 10,
+              "timestampNs": "300",
+              "type": "level"
+            },
+            {
+              "seq": "5",
+              "timestampNs": "310",
+              "type": "trade"
+            }
+          ],
+          "observationDelaysNs": [
+            "0",
+            "100"
+          ],
+          "requestedAssurance": "none",
+          "sampleTimesNs": [
+            "250"
+          ],
+          "venueId": "synthetic-venue"
+        },
+        "limitations": [
+          "price-level (L2) book only; no order-level queue position or fill model",
+          "timestamps are caller-declared venue/capture times; clock synchronisation is not verified",
+          "Hawkes parameters are supplied, not estimated; log-likelihood is for model comparison only",
+          "predictive loss uses a pre-declared linear coefficient; it is not a trading-strategy result",
+          "coverage end is caller declared; no feed completeness or historical-data permission is verified",
+          "labels beyond declared coverage are unavailable, excluded from both predictive losses",
+          "work bound is a model-local operation estimate, not API byte limits, isolation or a latency SLA"
+        ],
+        "model": "GF-M66",
+        "modelVersion": "l2-replay-exact-clock-1.0.0",
+        "permittedUse": "research_only_no_execution_or_latency_claim",
+        "priceUnit": "currency_per_unit",
+        "replayDiagnostics": {
+          "applied": 5,
+          "duplicates": 0,
+          "finalBookCrossed": false,
+          "finalBookReliable": true,
+          "gaps": 0,
+          "messagesReceived": 5,
+          "missingMessages": "0",
+          "outOfOrder": 0,
+          "snapshots": 1
+        },
+        "replayPolicy": "drop_duplicates_drop_out_of_order_gaps_unreliable_until_snapshot",
+        "signalByDelay": [
+          {
+            "emittedCount": 1,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "0"
+              },
+              "value": 0.0
+            },
+            "observationDelayNs": "0",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "1"
+                  },
+                  "value": 0.5
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "1"
+                    },
+                    "value": 0.5
+                  },
+                  "horizonNs": "100",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "2",
+                      "numerator": "1"
+                    },
+                    "value": 0.5
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "4",
+                    "numerator": "403"
+                  },
+                  "value": 100.75
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "2",
+                    "numerator": "201"
+                  },
+                  "value": 100.5
+                },
+                "observationCutoffNs": "250",
+                "sampleTimeNs": "250",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "1"
+                  },
+                  "value": 1.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "4",
+                "numerator": "1"
+              },
+              "value": 0.25
+            }
+          },
+          {
+            "emittedCount": 1,
+            "labelledCount": 1,
+            "meanSquaredError": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "1"
+              },
+              "value": 1.0
+            },
+            "observationDelayNs": "100",
+            "samples": [
+              {
+                "bestAsk": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "101"
+                  },
+                  "value": 101.0
+                },
+                "bestBid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "99"
+                  },
+                  "value": 99.0
+                },
+                "imbalance": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "0"
+                  },
+                  "value": 0.0
+                },
+                "label": {
+                  "forecast": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "0"
+                    },
+                    "value": 0.0
+                  },
+                  "horizonNs": "100",
+                  "midChange": {
+                    "exact": {
+                      "denominator": "1",
+                      "numerator": "1"
+                    },
+                    "value": 1.0
+                  }
+                },
+                "labelStatus": "observed_horizon_inside_declared_coverage",
+                "microprice": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "mid": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "100"
+                  },
+                  "value": 100.0
+                },
+                "observationCutoffNs": "150",
+                "sampleTimeNs": "250",
+                "spread": {
+                  "exact": {
+                    "denominator": "1",
+                    "numerator": "2"
+                  },
+                  "value": 2.0
+                },
+                "status": "emitted"
+              }
+            ],
+            "zeroForecastMeanSquaredError": {
+              "exact": {
+                "denominator": "1",
+                "numerator": "1"
+              },
+              "value": 1.0
+            }
+          }
+        ],
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "timeUnit": "nanoseconds_decimal_string_caller_clock",
+        "upstreamConfigurationSha256": "334ccb94910c188c841d515cf327288e670a365488bced1725867e71dc02f09c",
+        "upstreamModelVersion": "l2-replay-imbalance-hawkes-1.0.0",
+        "venueId": "synthetic-venue",
+        "workBound": {
+          "estimatedUnits": 122,
+          "maximumSnapshotLevels": 20000,
+          "maximumUnits": 2000000,
+          "scope": "replay_level_visits_sort_comparisons_hawkes_visits_not_wall_time",
+          "snapshotLevels": 2
+        }
+      }
+    }
+  ],
+  "producerVersion": "l2-replay-exact-clock-1.0.0",
+  "status": "passed"
+}

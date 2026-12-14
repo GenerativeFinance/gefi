@@ -1,0 +1,111 @@
+{
+  "admission": "not_admitted_here",
+  "attempts": [
+    {
+      "attempt": 1,
+      "entityOverlap": 0,
+      "partitions": {
+        "holdout": {
+          "datasetSha256": "fb2b6cb08876cd800949a17c2c41c3633a48caef4e3e0af7402bfe339dfa0862",
+          "failedWithinHorizon": 157,
+          "members": 600,
+          "membersSha256": "00581642ce59e9d5517d199ea81b5a85167e58c8dc98e50c451a8252620dab02",
+          "prefix": "HO"
+        },
+        "training": {
+          "datasetSha256": "e9c44c9570bb00d7045d055439306dd087a52bdafcc01672426b1e13bd1185fc",
+          "failedWithinHorizon": 78,
+          "members": 300,
+          "membersSha256": "9f3f423825479690a1b0063eb4854f52b585908d346997369685d3fd4f17111e",
+          "prefix": "TR"
+        }
+      },
+      "primaryMetric": {
+        "denominator": 600,
+        "id": "balanced-accuracy-difference",
+        "interval": [
+          0.015501052290755934,
+          0.09169407894736847
+        ],
+        "value": 0.05296832540150387
+      },
+      "producerSha256": {
+        "gefi_quant.liquidity_stress": "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208"
+      },
+      "protocolCommit": "5a454f98131223227df2fb39da319401eca72b7c",
+      "recordedStatus": "passed",
+      "rederivedStatus": "passed",
+      "reportSha256": "1a4789628f0b9146a851804680ae1a6306fe9296cccafb57de3e39ccf6ce52c0",
+      "seed": 7001,
+      "sourceRevision": "5a454f98131223227df2fb39da319401eca72b7c",
+      "stage": "development"
+    },
+    {
+      "attempt": 1,
+      "entityOverlap": 0,
+      "partitions": {
+        "holdout": {
+          "datasetSha256": "f498b53a1d3e7d9818d29c005ff56e1b765209c1fe308c269950126ed1027274",
+          "failedWithinHorizon": 152,
+          "members": 600,
+          "membersSha256": "c9fc6d0bce717ecdfbb4fceed183cffaaf3f9080222042b1910fa28f1d9e86c0",
+          "prefix": "HO"
+        },
+        "training": {
+          "datasetSha256": "e323c8d1d267da7450268b6e9b664094a1b26e523b79993e027b6769e47ea3f5",
+          "failedWithinHorizon": 65,
+          "members": 300,
+          "membersSha256": "861cd8575ec2f41da1398f8c7230705f09dbfe5ace9bd9491756d8e4e0ae1960",
+          "prefix": "TR"
+        }
+      },
+      "primaryMetric": {
+        "denominator": 600,
+        "id": "balanced-accuracy-difference",
+        "interval": [
+          -0.01671087533156501,
+          0.04410035863628925
+        ],
+        "value": 0.012218045112781906
+      },
+      "producerSha256": {
+        "gefi_quant.liquidity_stress": "875cc18907b8bbf16675e5d6d36856b860f54daa5a676d47a4bf14da8ddfc208"
+      },
+      "protocolCommit": "5a454f98131223227df2fb39da319401eca72b7c",
+      "recordedStatus": "inconclusive",
+      "rederivedStatus": "inconclusive",
+      "reportSha256": "8bd311da06d89e9d1f9f8f02dbf45d9b4c9e79289fdb64a7e7b2a17746b23d81",
+      "seed": 7,
+      "sourceRevision": "18abab81dfea3c74621148d7870f890fb29030a1",
+      "stage": "final"
+    }
+  ],
+  "cohortRule": {
+    "basis": "Held-out firms form a separate namespace (HO-*) generated with the same seed and as-of as training (TR-*); they share no firm or flow source with training and not a later period, so the held-out set answers the new-entity question only.",
+    "entity": "firm; one record per firm",
+    "holdout": "entity"
+  },
+  "experimentId": "GF-M07",
+  "forAdmissionOwner": [
+    "declare the dataset snapshot from the regenerated partitions",
+    "declare the holdout as an entity cohort (not time or entity_and_time)",
+    "admit each attempt with its recorded status; no refit or rescoring"
+  ],
+  "generator": {
+    "module": "synthetic_liquidity_firms_dgp",
+    "paramsSha256": "08bbdc3fb5efe80ea16330d2622229682584f2cae35dc295747a673e467848ae",
+    "version": "synthetic-liquidity-firms-dgp-1.0.0"
+  },
+  "holdoutScoring": "not_run",
+  "id": "gfm07-research-handoff-1",
+  "issue": 120,
+  "modelExecution": "not_run",
+  "protocol": {
+    "canonicalSha256": "b011422240584ef3eac0b5e751c6047e056da963d5567c982dcfccf22ea53346",
+    "fileSha256": "8a0a38e080c02e4fecc61314e57ad7815ca652acd7613acd2120ac7937aae882",
+    "id": "gfm07-liquidity-early-warning",
+    "path": "evaluation/protocols/gfm07-liquidity-early-warning-v1.json",
+    "version": "v1"
+  },
+  "scope": "model_local_readback_for_shared_research_admission"
+}

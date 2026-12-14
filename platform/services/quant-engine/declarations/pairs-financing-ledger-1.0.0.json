@@ -1,0 +1,1102 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "experimentId": "GF-M58",
+  "horizon": {
+    "bars": "10..10000 input closes; one declared formation and later evaluation range; work cap2,000,000.",
+    "financing": "Opening marked notionals over [entry,actualExit); rates t accrue to close t+1. Recall exits at its first observed close.",
+    "policy": "No replacement schedule decisions after refusal/recall. Entry gross cap does not imply continuous margin or capital feasibility.",
+    "signal": "Reuses pairs-trading-1.0.0 strictly-prior rolling OLS and delayed entry/exit schedule."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "maxEntryGrossNotional": {
+        "pattern": "^(0|[1-9][0-9]{0,15})(\\.[0-9]{1,6})?$",
+        "type": "string"
+      },
+      "priceConvention": {
+        "const": "caller_supplied_adjusted_prices_same_currency"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "signal": {
+        "additionalProperties": false,
+        "properties": {
+          "adfCriticalValue": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "controlPairs": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "x": {
+                  "items": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "maxItems": 20000,
+                  "minItems": 10,
+                  "type": "array"
+                },
+                "y": {
+                  "items": {
+                    "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                    "type": "string"
+                  },
+                  "maxItems": 20000,
+                  "minItems": 10,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "id",
+                "y",
+                "x"
+              ],
+              "type": "object"
+            },
+            "maxItems": 100,
+            "minItems": 0,
+            "type": "array"
+          },
+          "costPerUnitGross": {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          "evaluation": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "start": {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "type": "object"
+          },
+          "fillDelayBars": {
+            "maximum": 20,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "formation": {
+            "additionalProperties": false,
+            "properties": {
+              "end": {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "start": {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "start",
+              "end"
+            ],
+            "type": "object"
+          },
+          "lookbackBars": {
+            "maximum": 1000,
+            "minimum": 5,
+            "type": "integer"
+          },
+          "requestedAssurance": {
+            "const": "none"
+          },
+          "thresholds": {
+            "additionalProperties": false,
+            "properties": {
+              "entryZ": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "exitZ": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              },
+              "stopZ": {
+                "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "entryZ",
+              "exitZ",
+              "stopZ"
+            ],
+            "type": "object"
+          },
+          "x": {
+            "items": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "maxItems": 10000,
+            "minItems": 10,
+            "type": "array"
+          },
+          "y": {
+            "items": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "maxItems": 10000,
+            "minItems": 10,
+            "type": "array"
+          }
+        },
+        "required": [
+          "y",
+          "x",
+          "formation",
+          "evaluation",
+          "lookbackBars",
+          "thresholds",
+          "fillDelayBars",
+          "costPerUnitGross",
+          "adfCriticalValue",
+          "controlPairs",
+          "requestedAssurance"
+        ],
+        "type": "object"
+      },
+      "slippageBps": {
+        "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+        "type": "string"
+      },
+      "terms": {
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "additionalProperties": false,
+            "properties": {
+              "borrowAvailable": {
+                "items": {
+                  "type": "boolean"
+                },
+                "maxItems": 10000,
+                "minItems": 10,
+                "type": "array"
+              },
+              "borrowPerBar": {
+                "items": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "maxItems": 10000,
+                "minItems": 10,
+                "type": "array"
+              },
+              "fundingPerBar": {
+                "items": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "maxItems": 10000,
+                "minItems": 10,
+                "type": "array"
+              }
+            },
+            "required": [
+              "borrowAvailable",
+              "borrowPerBar",
+              "fundingPerBar"
+            ],
+            "type": "object"
+          },
+          "y": {
+            "additionalProperties": false,
+            "properties": {
+              "borrowAvailable": {
+                "items": {
+                  "type": "boolean"
+                },
+                "maxItems": 10000,
+                "minItems": 10,
+                "type": "array"
+              },
+              "borrowPerBar": {
+                "items": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "maxItems": 10000,
+                "minItems": 10,
+                "type": "array"
+              },
+              "fundingPerBar": {
+                "items": {
+                  "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+                  "type": "string"
+                },
+                "maxItems": 10000,
+                "minItems": 10,
+                "type": "array"
+              }
+            },
+            "required": [
+              "borrowAvailable",
+              "borrowPerBar",
+              "fundingPerBar"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "y",
+          "x"
+        ],
+        "type": "object"
+      }
+    },
+    "required": [
+      "currency",
+      "priceConvention",
+      "signal",
+      "terms",
+      "maxEntryGrossNotional",
+      "slippageBps",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 170,
+  "limitations": [
+    "Frozen baseline schedule, not a separately optimized or adaptive financing-aware signal policy.",
+    "Caller inputs/rights and bar durations unverified; no licensed historical performance or market calibration.",
+    "Full fills at supplied closes with proportional slippage only; no quote depth, queue, latency uncertainty, partial fills, impact or recall failure.",
+    "No daily rebalance, margin, short rebate, compounding, cash interest or continuous risk cap.",
+    "Full GF-M58 experiment not_run; no multiple-testing calibration or complete-workload proof."
+  ],
+  "missingValues": {
+    "diagnostics": "Degenerate rolling fits skip decisions; undefined formation/mean/stability remain null.",
+    "prices": "Missing, zero or nonpositive closes refused; no interpolation/delisting model.",
+    "terms": "Explicit same-length availability booleans and decimal rates for both legs; absent/null differs from zero."
+  },
+  "modelDefinitionId": "model-pairs-trading-engine",
+  "operationScope": "conditional_frozen_pair_schedule_financing_numerical_replay",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M58"
+          },
+          "modelVersion": {
+            "const": "pairs-financing-ledger-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "currency": {
+            "pattern": "^[A-Z]{3}$",
+            "type": "string"
+          },
+          "executionStatus": {
+            "const": "simulated_only"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "falseDiscovery": {
+            "additionalProperties": false,
+            "properties": {
+              "controlRejectionRate": {
+                "anyOf": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "controls": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "adfStatistic": {
+                      "anyOf": [
+                        {
+                          "type": "number"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "id": {
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                      "type": "string"
+                    },
+                    "rejectsUnitRoot": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "adfStatistic",
+                    "rejectsUnitRoot"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 100,
+                "minItems": 0,
+                "type": "array"
+              }
+            },
+            "required": [
+              "controls",
+              "controlRejectionRate"
+            ],
+            "type": "object"
+          },
+          "formation": {
+            "additionalProperties": false,
+            "properties": {
+              "adfStatistic": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "declaredCriticalValue": {
+                "type": "number"
+              },
+              "hedgeRatio": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "intercept": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rejectsUnitRoot": {
+                "type": "boolean"
+              },
+              "statistic": {
+                "const": "engle_granger_residual_dickey_fuller_no_constant_lag0"
+              }
+            },
+            "required": [
+              "intercept",
+              "hedgeRatio",
+              "adfStatistic",
+              "declaredCriticalValue",
+              "rejectsUnitRoot",
+              "statistic"
+            ],
+            "type": "object"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 30,
+            "minItems": 1,
+            "type": "array"
+          },
+          "model": {
+            "const": "GF-M58"
+          },
+          "modelVersion": {
+            "const": "pairs-financing-ledger-1.0.0"
+          },
+          "permittedUse": {
+            "const": "conditional_schedule_research_only"
+          },
+          "relationshipStability": {
+            "additionalProperties": false,
+            "properties": {
+              "decisions": {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "hedgeRatioStd": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "maxHedgeRatio": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "meanHedgeRatio": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "minHedgeRatio": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "decisions",
+              "meanHedgeRatio",
+              "hedgeRatioStd",
+              "minHedgeRatio",
+              "maxHedgeRatio"
+            ],
+            "type": "object"
+          },
+          "rows": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "bar": {
+                  "maximum": 10000,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "borrowCost": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "fundingCost": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "grossPnl": {
+                  "type": "number"
+                },
+                "netPnl": {
+                  "type": "number"
+                },
+                "slippageCost": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "transactionCost": {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                "turnover": {
+                  "minimum": 0,
+                  "type": "number"
+                }
+              },
+              "required": [
+                "bar",
+                "grossPnl",
+                "transactionCost",
+                "slippageCost",
+                "borrowCost",
+                "fundingCost",
+                "turnover",
+                "netPnl"
+              ],
+              "type": "object"
+            },
+            "maxItems": 10000,
+            "minItems": 1,
+            "type": "array"
+          },
+          "signalSource": {
+            "additionalProperties": false,
+            "properties": {
+              "configurationSha256": {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              "modelVersion": {
+                "const": "pairs-trading-1.0.0"
+              },
+              "schedulePolicy": {
+                "const": "frozen_baseline_no_replacement_after_refusal_or_recall"
+              }
+            },
+            "required": [
+              "modelVersion",
+              "configurationSha256",
+              "schedulePolicy"
+            ],
+            "type": "object"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "summary": {
+            "additionalProperties": false,
+            "properties": {
+              "acceptedTrades": {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "borrowCost": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "fundingCost": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "grossPnl": {
+                "type": "number"
+              },
+              "maxDrawdown": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "netPnl": {
+                "type": "number"
+              },
+              "perBarNetPnl": {
+                "additionalProperties": false,
+                "properties": {
+                  "count": {
+                    "maximum": 10000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "mean": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "standardError": {
+                    "anyOf": [
+                      {
+                        "minimum": 0,
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "count",
+                  "mean",
+                  "standardError"
+                ],
+                "type": "object"
+              },
+              "recalledTrades": {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "refusedTrades": {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "scheduledTrades": {
+                "maximum": 10000,
+                "minimum": 0,
+                "type": "integer"
+              },
+              "slippageCost": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "transactionCost": {
+                "minimum": 0,
+                "type": "number"
+              },
+              "turnover": {
+                "minimum": 0,
+                "type": "number"
+              }
+            },
+            "required": [
+              "scheduledTrades",
+              "acceptedTrades",
+              "refusedTrades",
+              "recalledTrades",
+              "grossPnl",
+              "transactionCost",
+              "slippageCost",
+              "borrowCost",
+              "fundingCost",
+              "netPnl",
+              "turnover",
+              "perBarNetPnl",
+              "maxDrawdown"
+            ],
+            "type": "object"
+          },
+          "trades": {
+            "items": {
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "decisionBar": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "direction": {
+                      "enum": [
+                        "long_spread",
+                        "short_spread"
+                      ]
+                    },
+                    "entryBar": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "entryGrossNotional": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "hedgeRatio": {
+                      "type": "number"
+                    },
+                    "quantities": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "y",
+                        "x"
+                      ],
+                      "type": "object"
+                    },
+                    "scheduledExitBar": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "scheduledExitReason": {
+                      "enum": [
+                        "exit",
+                        "stop",
+                        "forced_end_of_evaluation"
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "refused_borrow",
+                        "refused_exposure"
+                      ]
+                    },
+                    "unavailableBorrowLegs": {
+                      "items": {
+                        "enum": [
+                          "y",
+                          "x"
+                        ]
+                      },
+                      "maxItems": 2,
+                      "minItems": 0,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "decisionBar",
+                    "entryBar",
+                    "scheduledExitBar",
+                    "scheduledExitReason",
+                    "hedgeRatio",
+                    "direction",
+                    "quantities",
+                    "entryGrossNotional",
+                    "unavailableBorrowLegs",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "barsHeld": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "borrowCost": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "decisionBar": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "direction": {
+                      "enum": [
+                        "long_spread",
+                        "short_spread"
+                      ]
+                    },
+                    "entryBar": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "entryCost": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "entryGrossNotional": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "entrySlippage": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "exitBar": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "exitCost": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "exitGrossNotional": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "exitReason": {
+                      "enum": [
+                        "exit",
+                        "stop",
+                        "forced_end_of_evaluation",
+                        "borrow_recalled"
+                      ]
+                    },
+                    "exitSlippage": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "fundingCost": {
+                      "minimum": 0,
+                      "type": "number"
+                    },
+                    "grossPnl": {
+                      "type": "number"
+                    },
+                    "hedgeRatio": {
+                      "type": "number"
+                    },
+                    "netPnl": {
+                      "type": "number"
+                    },
+                    "netReturnOnEntryGross": {
+                      "type": "number"
+                    },
+                    "quantities": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "y",
+                        "x"
+                      ],
+                      "type": "object"
+                    },
+                    "recalledLegs": {
+                      "items": {
+                        "enum": [
+                          "y",
+                          "x"
+                        ]
+                      },
+                      "maxItems": 2,
+                      "minItems": 0,
+                      "type": "array"
+                    },
+                    "scheduledExitBar": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "scheduledExitReason": {
+                      "enum": [
+                        "exit",
+                        "stop",
+                        "forced_end_of_evaluation"
+                      ]
+                    },
+                    "status": {
+                      "const": "simulated_closed"
+                    },
+                    "unavailableBorrowLegs": {
+                      "items": {
+                        "enum": [
+                          "y",
+                          "x"
+                        ]
+                      },
+                      "maxItems": 2,
+                      "minItems": 0,
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "decisionBar",
+                    "entryBar",
+                    "scheduledExitBar",
+                    "scheduledExitReason",
+                    "hedgeRatio",
+                    "direction",
+                    "quantities",
+                    "entryGrossNotional",
+                    "unavailableBorrowLegs",
+                    "status",
+                    "exitBar",
+                    "exitReason",
+                    "recalledLegs",
+                    "barsHeld",
+                    "exitGrossNotional",
+                    "entryCost",
+                    "exitCost",
+                    "entrySlippage",
+                    "exitSlippage",
+                    "borrowCost",
+                    "fundingCost",
+                    "grossPnl",
+                    "netPnl",
+                    "netReturnOnEntryGross"
+                  ],
+                  "type": "object"
+                }
+              ]
+            },
+            "maxItems": 10000,
+            "minItems": 0,
+            "type": "array"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "notionalsAndTurnover": {
+                "const": "common_currency"
+              },
+              "pnl": {
+                "const": "common_currency_for_one_unit_y_and_locked_x_hedge"
+              },
+              "prices": {
+                "const": "common_currency_per_asset_unit"
+              },
+              "rates": {
+                "const": "fraction_per_supplied_bar"
+              },
+              "slippage": {
+                "const": "basis_points_of_entry_and_exit_gross_notional"
+              }
+            },
+            "required": [
+              "prices",
+              "pnl",
+              "notionalsAndTurnover",
+              "rates",
+              "slippage"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "executionStatus",
+          "currency",
+          "signalSource",
+          "formation",
+          "relationshipStability",
+          "falseDiscovery",
+          "trades",
+          "rows",
+          "summary",
+          "units",
+          "permittedUse",
+          "limitations"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized offline conditional schedule research. No order routing, recommendation or live broker."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/pairs_trading.py",
+        "sha256": "0c3a98df694f950b32db99fc4f31630ac728bf84eb466980867e9a5b66dc2b07"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/strategy_common.py",
+        "sha256": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4"
+      }
+    ],
+    "entry": "gefi_quant.pairs_financing.pairs_financing",
+    "modelVersionId": "pairs-financing-ledger-1_0_0",
+    "module": "gefi_quant.pairs_financing",
+    "path": "services/quant-engine/gefi_quant/pairs_financing.py",
+    "sha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+    "version": "pairs-financing-ledger-1.0.0"
+  },
+  "rounding": {
+    "method": "Binary64 computation, no money posting/rounding. Hand-rational comparisons absolute1e-13.",
+    "portability": "Observed interface replay rel1e-12/abs1e-13; discrete decisions and non-numeric identities remain exact.",
+    "reconciliation": "Trade/bar net sum absolute tolerance1e-12 times max(1,sum absolute gross plus all costs)."
+  },
+  "runtimeValidation": [
+    "Closed schemas plus runtime range/dimension/chronology/unique control/work checks.",
+    "No shared admission, durable attempt, activation, tenant entitlement or UI capability is created."
+  ],
+  "units": {
+    "cash": "Major common-currency amounts, without posting to a cash ledger. No implicit currency minor digits.",
+    "positions": "One unit y and locked quantity -direction*hedgeRatio of x; not dollar-neutral or volatility-targeted.",
+    "prices": "Caller-adjusted same-currency closes per asset unit. No FX/adjustment inference.",
+    "rates": "Declared fraction per supplied bar, independently for each leg; zero short-proceeds rebate.",
+    "slippage": "Adverse proportional cash cost in bps of entry plus exit gross, separate from the baseline turnover fee."
+  }
+}

@@ -1,0 +1,1187 @@
+{
+  "scope": "public_synthetic_deterministic_conformance",
+  "cases": [
+    {
+      "id": "authored-imputed-tradelines",
+      "input": {
+        "scorecard": {
+          "id": "retail-pd",
+          "version": "1.0.0",
+          "intercept": "-4",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "dti",
+              "coefficient": "3",
+              "reference": "0.3",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "delinquencies",
+              "coefficient": "0.5",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "tradelines",
+              "coefficient": "-0.1",
+              "reference": "5",
+              "required": false,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "dti": {
+              "value": "0.5",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            },
+            "delinquencies": {
+              "value": "2",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.05",
+          "declineAtOrAbovePd": "0.3",
+          "thinFileFeature": "tradelines",
+          "thinFileMinimum": "3"
+        }
+      },
+      "expected": {
+        "logOdds": "-2.000000000000",
+        "probabilityOfDefault": "0.119202922022",
+        "expectedLossMinor": "53641",
+        "policyCandidate": "manual_escalation",
+        "escalations": [
+          "THIN_FILE",
+          "GREY_BAND_PD"
+        ],
+        "reasonFeatures": [
+          "delinquencies",
+          "dti"
+        ]
+      },
+      "reference": "z=-4+3*.5+.5*2-.1*5=-2. The missing optional tradelines contributes its reference to score, never an observation or adverse reason. delinquencies contributes1 and dti .6 relative to references. LGD .45 and EAD1000000 are separate supplied assumptions/estimates."
+    },
+    {
+      "id": "missing-required-dti",
+      "input": {
+        "scorecard": {
+          "id": "retail-pd",
+          "version": "1.0.0",
+          "intercept": "-4",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "dti",
+              "coefficient": "3",
+              "reference": "0.3",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "delinquencies",
+              "coefficient": "0.5",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "tradelines",
+              "coefficient": "-0.1",
+              "reference": "5",
+              "required": false,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "delinquencies": {
+              "value": "2",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.05",
+          "declineAtOrAbovePd": "0.3",
+          "thinFileFeature": "tradelines",
+          "thinFileMinimum": "3"
+        }
+      },
+      "expected": {
+        "logOdds": null,
+        "probabilityOfDefault": null,
+        "expectedLossMinor": null,
+        "policyCandidate": "manual_escalation",
+        "escalations": [
+          "MISSING_REQUIRED_FEATURE",
+          "THIN_FILE"
+        ],
+        "reasonFeatures": [
+          "delinquencies"
+        ]
+      },
+      "reference": "Required dti absent: no complete score/PD/loss. Remaining delinquencies is only a partial contribution, not a complete score explanation. No source/date/value for dti may be invented."
+    },
+    {
+      "id": "all-required-missing",
+      "input": {
+        "scorecard": {
+          "id": "retail-pd",
+          "version": "1.0.0",
+          "intercept": "-4",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "dti",
+              "coefficient": "3",
+              "reference": "0.3",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "delinquencies",
+              "coefficient": "0.5",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "tradelines",
+              "coefficient": "-0.1",
+              "reference": "5",
+              "required": false,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {}
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.05",
+          "declineAtOrAbovePd": "0.3",
+          "thinFileFeature": "tradelines",
+          "thinFileMinimum": "3"
+        }
+      },
+      "expected": {
+        "logOdds": null,
+        "probabilityOfDefault": null,
+        "expectedLossMinor": null,
+        "policyCandidate": "manual_escalation",
+        "escalations": [
+          "MISSING_REQUIRED_FEATURE",
+          "THIN_FILE"
+        ],
+        "reasonFeatures": []
+      },
+      "reference": "No observed features: required fields unavailable, optional reference remains explicitly imputed; no adverse observational reason."
+    },
+    {
+      "id": "explicit-zero-is-observed",
+      "input": {
+        "scorecard": {
+          "id": "retail-pd",
+          "version": "1.0.0",
+          "intercept": "-4",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "dti",
+              "coefficient": "3",
+              "reference": "0.3",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "delinquencies",
+              "coefficient": "0.5",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "tradelines",
+              "coefficient": "-0.1",
+              "reference": "5",
+              "required": false,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "dti": {
+              "value": "0.5",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            },
+            "delinquencies": {
+              "value": "2",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            },
+            "tradelines": {
+              "value": "0",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.05",
+          "declineAtOrAbovePd": "0.3",
+          "thinFileFeature": "tradelines",
+          "thinFileMinimum": "3"
+        }
+      },
+      "expected": {
+        "logOdds": "-1.500000000000",
+        "probabilityOfDefault": "0.182425523806",
+        "expectedLossMinor": "82091",
+        "policyCandidate": "manual_escalation",
+        "escalations": [
+          "THIN_FILE",
+          "GREY_BAND_PD"
+        ],
+        "reasonFeatures": [
+          "delinquencies",
+          "dti",
+          "tradelines"
+        ]
+      },
+      "reference": "Actual supplied zero contributes0 to score, positive relative delta .5 against reference5; it is not missing/reference-imputed."
+    },
+    {
+      "id": "full-file-candidate-still-review",
+      "input": {
+        "scorecard": {
+          "id": "retail-pd",
+          "version": "1.0.0",
+          "intercept": "-4",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "dti",
+              "coefficient": "3",
+              "reference": "0.3",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "delinquencies",
+              "coefficient": "0.5",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "tradelines",
+              "coefficient": "-0.1",
+              "reference": "5",
+              "required": false,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "dti": {
+              "value": "0.5",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            },
+            "delinquencies": {
+              "value": "2",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            },
+            "tradelines": {
+              "value": "8",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.1",
+          "declineAtOrAbovePd": "0.3",
+          "thinFileFeature": "tradelines",
+          "thinFileMinimum": "3"
+        }
+      },
+      "expected": {
+        "logOdds": "-2.300000000000",
+        "probabilityOfDefault": "0.091122961015",
+        "expectedLossMinor": "41005",
+        "policyCandidate": "approve_candidate",
+        "escalations": [],
+        "reasonFeatures": [
+          "delinquencies",
+          "dti"
+        ]
+      },
+      "reference": "z=-2.3, caller cutoff .1 makes an approve candidate, never recorded approval. Tradelines8 provides favorable -.3 relative contribution; reasons do not sum to score without baseline and offsets."
+    },
+    {
+      "id": "no-adverse-reasons-with-favorable-offsets",
+      "input": {
+        "scorecard": {
+          "id": "retail-pd",
+          "version": "1.0.0",
+          "intercept": "-4",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "dti",
+              "coefficient": "3",
+              "reference": "0.3",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "delinquencies",
+              "coefficient": "0.5",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "tradelines",
+              "coefficient": "-0.1",
+              "reference": "5",
+              "required": false,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "dti": {
+              "value": "0.1",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            },
+            "delinquencies": {
+              "value": "0",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            },
+            "tradelines": {
+              "value": "8",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.1",
+          "declineAtOrAbovePd": "0.3",
+          "thinFileFeature": "tradelines",
+          "thinFileMinimum": "3"
+        }
+      },
+      "expected": {
+        "logOdds": "-4.500000000000",
+        "probabilityOfDefault": "0.010986942631",
+        "expectedLossMinor": "4944",
+        "policyCandidate": "approve_candidate",
+        "escalations": [],
+        "reasonFeatures": []
+      },
+      "reference": "Negative/zero relative contributions are not adverse reasons. Empty adverse list is not missing evidence or a claim of zero risk."
+    },
+    {
+      "id": "all-observed-at-reference",
+      "input": {
+        "scorecard": {
+          "id": "retail-pd",
+          "version": "1.0.0",
+          "intercept": "-4",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "dti",
+              "coefficient": "3",
+              "reference": "0.3",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "delinquencies",
+              "coefficient": "0.5",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "tradelines",
+              "coefficient": "-0.1",
+              "reference": "5",
+              "required": false,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "dti": {
+              "value": "0.3",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            },
+            "delinquencies": {
+              "value": "0",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            },
+            "tradelines": {
+              "value": "5",
+              "observedAt": "2024-05-01",
+              "sourceId": "bureau-x"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.05",
+          "declineAtOrAbovePd": "0.3",
+          "thinFileFeature": "tradelines",
+          "thinFileMinimum": "3"
+        }
+      },
+      "expected": {
+        "logOdds": "-3.600000000000",
+        "reasonFeatures": []
+      },
+      "reference": "Reference log odds -4+.9-.5=-3.6. Zero relative contribution is legitimate observed-at-reference evidence, not an absent observation."
+    },
+    {
+      "id": "tied-top-four-are-not-full-explanation",
+      "input": {
+        "scorecard": {
+          "id": "edge-card",
+          "version": "edge-1",
+          "intercept": "-6",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "f",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "e",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "d",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "c",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "b",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            },
+            {
+              "name": "a",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "f": {
+              "value": "1",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            },
+            "e": {
+              "value": "1",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            },
+            "d": {
+              "value": "1",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            },
+            "c": {
+              "value": "1",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            },
+            "b": {
+              "value": "1",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            },
+            "a": {
+              "value": "1",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.25",
+          "declineAtOrAbovePd": "0.75",
+          "thinFileFeature": null,
+          "thinFileMinimum": "0"
+        }
+      },
+      "expected": {
+        "logOdds": "0.000000000000",
+        "probabilityOfDefault": "0.500000000000",
+        "expectedLossMinor": "225000",
+        "reasonFeatures": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "policyCandidate": "manual_escalation",
+        "escalations": [
+          "GREY_BAND_PD"
+        ]
+      },
+      "reference": "Six equal positive contributions1, sorted by name and capped at4; intercept-6 plus all6 terms gives0. Full reconciliation retains omitted reasons e/f."
+    },
+    {
+      "id": "reference-only-never-observed",
+      "input": {
+        "scorecard": {
+          "id": "edge-card",
+          "version": "edge-1",
+          "intercept": "-2",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "x",
+              "coefficient": "1",
+              "reference": "2",
+              "required": false,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {}
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.25",
+          "declineAtOrAbovePd": "0.75",
+          "thinFileFeature": null,
+          "thinFileMinimum": "0"
+        }
+      },
+      "expected": {
+        "logOdds": "0.000000000000",
+        "probabilityOfDefault": "0.500000000000",
+        "reasonFeatures": [],
+        "policyCandidate": "manual_escalation",
+        "escalations": [
+          "GREY_BAND_PD"
+        ]
+      },
+      "reference": "Missing optional x uses declared reference2; score is0 after intercept-2. No observed value/time/source or observational adverse reason may be invented."
+    },
+    {
+      "id": "below-approval",
+      "input": {
+        "scorecard": {
+          "id": "edge-card",
+          "version": "edge-1",
+          "intercept": "0",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "x",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "x": {
+              "value": "-0.000001",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.5",
+          "declineAtOrAbovePd": "0.75",
+          "thinFileFeature": null,
+          "thinFileMinimum": "0"
+        }
+      },
+      "expected": {
+        "policyCandidate": "approve_candidate",
+        "escalations": []
+      },
+      "reference": "sigmoid is increasing and sigmoid(0)=.5. Approval is strictly below its cutoff; grey band includes approval cutoff and excludes decline cutoff; decline includes its cutoff. Compare full precision before displayed rounding. No automatic decision."
+    },
+    {
+      "id": "at-approval",
+      "input": {
+        "scorecard": {
+          "id": "edge-card",
+          "version": "edge-1",
+          "intercept": "0",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "x",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "x": {
+              "value": "0",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.5",
+          "declineAtOrAbovePd": "0.75",
+          "thinFileFeature": null,
+          "thinFileMinimum": "0"
+        }
+      },
+      "expected": {
+        "policyCandidate": "manual_escalation",
+        "escalations": [
+          "GREY_BAND_PD"
+        ],
+        "logOdds": "0.000000000000",
+        "probabilityOfDefault": "0.500000000000",
+        "expectedLossMinor": "225000"
+      },
+      "reference": "sigmoid is increasing and sigmoid(0)=.5. Approval is strictly below its cutoff; grey band includes approval cutoff and excludes decline cutoff; decline includes its cutoff. Compare full precision before displayed rounding. No automatic decision."
+    },
+    {
+      "id": "above-approval",
+      "input": {
+        "scorecard": {
+          "id": "edge-card",
+          "version": "edge-1",
+          "intercept": "0",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "x",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "x": {
+              "value": "0.000001",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.5",
+          "declineAtOrAbovePd": "0.75",
+          "thinFileFeature": null,
+          "thinFileMinimum": "0"
+        }
+      },
+      "expected": {
+        "policyCandidate": "manual_escalation",
+        "escalations": [
+          "GREY_BAND_PD"
+        ]
+      },
+      "reference": "sigmoid is increasing and sigmoid(0)=.5. Approval is strictly below its cutoff; grey band includes approval cutoff and excludes decline cutoff; decline includes its cutoff. Compare full precision before displayed rounding. No automatic decision."
+    },
+    {
+      "id": "below-decline",
+      "input": {
+        "scorecard": {
+          "id": "edge-card",
+          "version": "edge-1",
+          "intercept": "0",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "x",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "x": {
+              "value": "-0.000001",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.25",
+          "declineAtOrAbovePd": "0.5",
+          "thinFileFeature": null,
+          "thinFileMinimum": "0"
+        }
+      },
+      "expected": {
+        "policyCandidate": "manual_escalation",
+        "escalations": [
+          "GREY_BAND_PD"
+        ]
+      },
+      "reference": "sigmoid is increasing and sigmoid(0)=.5. Approval is strictly below its cutoff; grey band includes approval cutoff and excludes decline cutoff; decline includes its cutoff. Compare full precision before displayed rounding. No automatic decision."
+    },
+    {
+      "id": "at-decline",
+      "input": {
+        "scorecard": {
+          "id": "edge-card",
+          "version": "edge-1",
+          "intercept": "0",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "x",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "x": {
+              "value": "0",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.25",
+          "declineAtOrAbovePd": "0.5",
+          "thinFileFeature": null,
+          "thinFileMinimum": "0"
+        }
+      },
+      "expected": {
+        "policyCandidate": "decline_candidate",
+        "escalations": [],
+        "logOdds": "0.000000000000",
+        "probabilityOfDefault": "0.500000000000",
+        "expectedLossMinor": "225000"
+      },
+      "reference": "sigmoid is increasing and sigmoid(0)=.5. Approval is strictly below its cutoff; grey band includes approval cutoff and excludes decline cutoff; decline includes its cutoff. Compare full precision before displayed rounding. No automatic decision."
+    },
+    {
+      "id": "above-decline",
+      "input": {
+        "scorecard": {
+          "id": "edge-card",
+          "version": "edge-1",
+          "intercept": "0",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "x",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "x": {
+              "value": "0.000001",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.25",
+          "declineAtOrAbovePd": "0.5",
+          "thinFileFeature": null,
+          "thinFileMinimum": "0"
+        }
+      },
+      "expected": {
+        "policyCandidate": "decline_candidate",
+        "escalations": []
+      },
+      "reference": "sigmoid is increasing and sigmoid(0)=.5. Approval is strictly below its cutoff; grey band includes approval cutoff and excludes decline cutoff; decline includes its cutoff. Compare full precision before displayed rounding. No automatic decision."
+    },
+    {
+      "id": "zero-width-at-boundary",
+      "input": {
+        "scorecard": {
+          "id": "edge-card",
+          "version": "edge-1",
+          "intercept": "0",
+          "horizonMonths": 12,
+          "defaultDefinition": "dpd90-12m",
+          "features": [
+            {
+              "name": "x",
+              "coefficient": "1",
+              "reference": "0",
+              "required": true,
+              "postOutcome": false
+            }
+          ]
+        },
+        "currency": "USD",
+        "minorDigits": 2,
+        "requestedAssurance": "none",
+        "applicant": {
+          "id": "app-1",
+          "lenderId": "lender-a",
+          "decisionDate": "2024-06-01",
+          "features": {
+            "x": {
+              "value": "0",
+              "observedAt": "2024-05-01",
+              "sourceId": "synthetic-feature"
+            }
+          }
+        },
+        "lgd": {
+          "value": "0.45",
+          "status": "assumed",
+          "sourceId": "policy-lgd-v1"
+        },
+        "ead": {
+          "amountMinor": "1000000",
+          "status": "estimated",
+          "sourceId": "ccf-v2"
+        },
+        "policy": {
+          "approveBelowPd": "0.5",
+          "declineAtOrAbovePd": "0.5",
+          "thinFileFeature": null,
+          "thinFileMinimum": "0"
+        }
+      },
+      "expected": {
+        "policyCandidate": "decline_candidate",
+        "escalations": [],
+        "logOdds": "0.000000000000",
+        "probabilityOfDefault": "0.500000000000",
+        "expectedLossMinor": "225000"
+      },
+      "reference": "sigmoid is increasing and sigmoid(0)=.5. Approval is strictly below its cutoff; grey band includes approval cutoff and excludes decline cutoff; decline includes its cutoff. Compare full precision before displayed rounding. No automatic decision."
+    }
+  ]
+}

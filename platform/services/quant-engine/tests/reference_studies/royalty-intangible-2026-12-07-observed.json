@@ -1,0 +1,237 @@
+{
+  "profile": "royalty-intangible-2026-12-07",
+  "kind": "invented royalty research scenarios",
+  "sourceRevision": "599376a11b5cdae045fa1ac83f3cb7b7730b4266",
+  "python": "3.12.14",
+  "sources": {
+    "platform/services/quant-engine/gefi_quant/royalty_intangible.py": "2f57de5cdbb05af11156b00c7aa43e08ddfba7a8999d7634ec29c25d98c93e58",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/gefi_quant/purchase_allocation.py": "0bcbb992862ad878b629ab28a93ffa6768e7384d94f0177724028fea3f75263b"
+  },
+  "toleranceMinor": "0",
+  "input": {
+    "assetId": "brand-a",
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2026-01-01",
+    "bookValueMinor": "13000",
+    "requestedAssurance": "none",
+    "cases": {
+      "base": {
+        "royaltyRatePpm": 100000,
+        "cashTaxRatePpm": 200000,
+        "annualDiscountRatePpm": 100000,
+        "annualEligibleRevenueMinor": [
+          "100000",
+          "121000"
+        ]
+      },
+      "upside": {
+        "royaltyRatePpm": 150000,
+        "cashTaxRatePpm": 200000,
+        "annualDiscountRatePpm": 100000,
+        "annualEligibleRevenueMinor": [
+          "100000",
+          "121000"
+        ]
+      },
+      "downside": {
+        "royaltyRatePpm": 50000,
+        "cashTaxRatePpm": 200000,
+        "annualDiscountRatePpm": 100000,
+        "annualEligibleRevenueMinor": [
+          "100000",
+          "121000"
+        ]
+      }
+    }
+  },
+  "expectedIndicativeValuesMinor": {
+    "base": "15273",
+    "upside": "22909",
+    "downside": "7636"
+  },
+  "observed": {
+    "model": "GF-M28",
+    "modelVersion": "royalty-intangible-1.0.0",
+    "configurationSha256": "977255e4a5fa00f91fa83152b21476c86464a4b6d52431ffc0fdce4a337dee66",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "assetId": "brand-a",
+    "currency": "USD",
+    "minorDigits": 2,
+    "moneyUnit": "integer_minor_units",
+    "valuationDate": "2026-01-01",
+    "projectionYears": 2,
+    "computationStatus": "computed_provisional",
+    "bookValueMinor": "13000",
+    "accountingApproval": "review_required",
+    "cases": {
+      "base": {
+        "assumptions": {
+          "royaltyRatePpm": 100000,
+          "cashTaxRatePpm": 200000,
+          "annualDiscountRatePpm": 100000,
+          "annualEligibleRevenueMinor": [
+            "100000",
+            "121000"
+          ]
+        },
+        "annual": [
+          {
+            "year": 1,
+            "eligibleRevenueMinor": "100000",
+            "grossRoyaltyMinorExact": {
+              "numerator": "10000",
+              "denominator": "1"
+            },
+            "afterTaxSavingsMinorExact": {
+              "numerator": "8000",
+              "denominator": "1"
+            },
+            "presentValueMinorExact": {
+              "numerator": "80000",
+              "denominator": "11"
+            }
+          },
+          {
+            "year": 2,
+            "eligibleRevenueMinor": "121000",
+            "grossRoyaltyMinorExact": {
+              "numerator": "12100",
+              "denominator": "1"
+            },
+            "afterTaxSavingsMinorExact": {
+              "numerator": "9680",
+              "denominator": "1"
+            },
+            "presentValueMinorExact": {
+              "numerator": "8000",
+              "denominator": "1"
+            }
+          }
+        ],
+        "presentValueMinorExact": {
+          "numerator": "168000",
+          "denominator": "11"
+        },
+        "indicativeFairValueMinor": "15273",
+        "indicativeBookAdjustmentMinor": "2273"
+      },
+      "upside": {
+        "assumptions": {
+          "royaltyRatePpm": 150000,
+          "cashTaxRatePpm": 200000,
+          "annualDiscountRatePpm": 100000,
+          "annualEligibleRevenueMinor": [
+            "100000",
+            "121000"
+          ]
+        },
+        "annual": [
+          {
+            "year": 1,
+            "eligibleRevenueMinor": "100000",
+            "grossRoyaltyMinorExact": {
+              "numerator": "15000",
+              "denominator": "1"
+            },
+            "afterTaxSavingsMinorExact": {
+              "numerator": "12000",
+              "denominator": "1"
+            },
+            "presentValueMinorExact": {
+              "numerator": "120000",
+              "denominator": "11"
+            }
+          },
+          {
+            "year": 2,
+            "eligibleRevenueMinor": "121000",
+            "grossRoyaltyMinorExact": {
+              "numerator": "18150",
+              "denominator": "1"
+            },
+            "afterTaxSavingsMinorExact": {
+              "numerator": "14520",
+              "denominator": "1"
+            },
+            "presentValueMinorExact": {
+              "numerator": "12000",
+              "denominator": "1"
+            }
+          }
+        ],
+        "presentValueMinorExact": {
+          "numerator": "252000",
+          "denominator": "11"
+        },
+        "indicativeFairValueMinor": "22909",
+        "indicativeBookAdjustmentMinor": "9909"
+      },
+      "downside": {
+        "assumptions": {
+          "royaltyRatePpm": 50000,
+          "cashTaxRatePpm": 200000,
+          "annualDiscountRatePpm": 100000,
+          "annualEligibleRevenueMinor": [
+            "100000",
+            "121000"
+          ]
+        },
+        "annual": [
+          {
+            "year": 1,
+            "eligibleRevenueMinor": "100000",
+            "grossRoyaltyMinorExact": {
+              "numerator": "5000",
+              "denominator": "1"
+            },
+            "afterTaxSavingsMinorExact": {
+              "numerator": "4000",
+              "denominator": "1"
+            },
+            "presentValueMinorExact": {
+              "numerator": "40000",
+              "denominator": "11"
+            }
+          },
+          {
+            "year": 2,
+            "eligibleRevenueMinor": "121000",
+            "grossRoyaltyMinorExact": {
+              "numerator": "6050",
+              "denominator": "1"
+            },
+            "afterTaxSavingsMinorExact": {
+              "numerator": "4840",
+              "denominator": "1"
+            },
+            "presentValueMinorExact": {
+              "numerator": "4000",
+              "denominator": "1"
+            }
+          }
+        ],
+        "presentValueMinorExact": {
+          "numerator": "84000",
+          "denominator": "11"
+        },
+        "indicativeFairValueMinor": "7636",
+        "indicativeBookAdjustmentMinor": "-5364"
+      }
+    },
+    "indicativeRangeMinor": {
+      "low": "7636",
+      "high": "22909"
+    },
+    "permittedUse": "caller_supplied_valuation_sensitivity",
+    "limitations": [
+      "The supplied revenue, comparable royalty, cash tax and discount rates are assumptions.",
+      "No terminal value, market comparable selection, tax amortization benefit, or specialist approval is inferred.",
+      "An acquisition-date value and tax basis still require independent review before allocation or journal preparation."
+    ]
+  }
+}

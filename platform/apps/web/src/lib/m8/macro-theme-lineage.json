@@ -1,0 +1,582 @@
+{
+  "scope": "archived_synthetic_theme_lineage_not_authorized_runtime",
+  "candidatePR": 915,
+  "candidateRevision": "385495ed7e53afa1d8ab35bc91c53485bf2eeaf8",
+  "unit": "capital_x_theme_loading",
+  "formula": "position × constituent weight × declared theme loading",
+  "kernel": {
+    "revision": "e547a0e27ca83f3d1f86ca9b6ffd984da60e8347",
+    "version": "macro-signal-1.0.0",
+    "path": "platform/services/quant-engine/gefi_quant/macro_signal.py",
+    "sha256": "f4adf1c63eceac99c4d5df0791f0d01d0dee26ab672cd51fec38b8e9fdb35fcb"
+  },
+  "cases": [
+    {
+      "id": "base",
+      "source": {
+        "id": "base",
+        "sha256": "4694d1bcfc8381f1ae94e2789591f095b35d0dbbf8bd22792663da32ba551091",
+        "revision": "385495ed7e53afa1d8ab35bc91c53485bf2eeaf8",
+        "path": "platform/evaluation/results/gfm55-theme-exposure/readbacks/base.json",
+        "url": "https://github.com/GenerativeFinance/gefi/blob/385495ed7e53afa1d8ab35bc91c53485bf2eeaf8/platform/evaluation/results/gfm55-theme-exposure/readbacks/base.json"
+      },
+      "resultId": "theme-result-base",
+      "runId": "theme-run-base",
+      "attemptId": "theme-attempt-base",
+      "receiptId": "theme-receipt-base",
+      "manifestId": "4b7eb861f96c2b88ad0f2995feea830e3807ab2b1873b91ed387e03112671d3f",
+      "artifactSha256": "314f7adf7e4b9e555d52204010a4aecfe37ed6a232775deba9fe149ac3882799",
+      "configurationSha256": "01086548a4375932135aac83542bd607e218269564f31f25b401d74a35706fff",
+      "sharedConfigurationDigest": "b3d4acb4046bb8dab05f850c29595ddb6625a3456e67ca9a890ffb189e3922c7",
+      "modelVersion": "macro-signal-1.0.0",
+      "outcome": "passed",
+      "definitionId": "synthetic-macro-theme-map",
+      "definitionVersion": "v1",
+      "definitionSha256": "b2aac2308ca9588d566a189dc3e018fe5743305519b7345dc33ae1622b2bc25a",
+      "effectiveFrom": "2026-01-01",
+      "effectiveThrough": "2026-01-31",
+      "eventId": "jan",
+      "signalOn": "2026-01-15",
+      "tradeOn": "2026-01-16",
+      "sources": [
+        {
+          "consensus": {
+            "series": "cpi",
+            "period": "2025-12",
+            "value": "3.0",
+            "snapshotOn": "2026-01-10"
+          },
+          "firstPublishedOn": "2026-01-14",
+          "firstReleaseValue": 3.2,
+          "latestVintageOn": "2026-01-14",
+          "period": "2025-12",
+          "series": "cpi",
+          "standardisedSurprise": 2.0000000000000018,
+          "declaredTheme": "inflation",
+          "declaredScale": "0.1",
+          "first": {
+            "series": "cpi",
+            "period": "2025-12",
+            "value": "3.2",
+            "publishedOn": "2026-01-14",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/0"
+          },
+          "vintage": {
+            "series": "cpi",
+            "period": "2025-12",
+            "value": "3.2",
+            "publishedOn": "2026-01-14",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/0"
+          },
+          "inputPointer": "Decoded artifactContent: /output/nativeOutput/events/0/inputsUsed/0",
+          "otherSuppliedVintages": []
+        },
+        {
+          "consensus": {
+            "series": "payrolls",
+            "period": "2025-12",
+            "value": "200",
+            "snapshotOn": "2026-01-05"
+          },
+          "firstPublishedOn": "2026-01-09",
+          "firstReleaseValue": 250,
+          "latestVintageOn": "2026-01-09",
+          "period": "2025-12",
+          "series": "payrolls",
+          "standardisedSurprise": 1,
+          "declaredTheme": "growth",
+          "declaredScale": "50",
+          "first": {
+            "series": "payrolls",
+            "period": "2025-12",
+            "value": "250",
+            "publishedOn": "2026-01-09",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/1"
+          },
+          "vintage": {
+            "series": "payrolls",
+            "period": "2025-12",
+            "value": "250",
+            "publishedOn": "2026-01-09",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/1"
+          },
+          "inputPointer": "Decoded artifactContent: /output/nativeOutput/events/0/inputsUsed/1",
+          "otherSuppliedVintages": [
+            {
+              "series": "payrolls",
+              "period": "2025-12",
+              "value": "100",
+              "publishedOn": "2026-02-06",
+              "pointer": "/bundle/manifest/body/parameters/input/releases/3",
+              "relationToSignal": "after_recorded_signal_date"
+            }
+          ]
+        }
+      ],
+      "themes": [
+        {
+          "theme": "growth",
+          "full": "7/20",
+          "knownPartial": "7/20",
+          "nativeAssetMap": "7/20",
+          "contributions": [
+            {
+              "id": "usd-US",
+              "assetId": "usd",
+              "position": "1/4",
+              "weight": "0.5",
+              "loading": "0",
+              "contribution": "0"
+            },
+            {
+              "id": "usd-CA",
+              "assetId": "usd",
+              "position": "1/4",
+              "weight": "0.5",
+              "loading": "1",
+              "contribution": "1/8"
+            },
+            {
+              "id": "bonds-DE",
+              "assetId": "bonds",
+              "position": "-1/4",
+              "weight": "1",
+              "loading": "-0.5",
+              "contribution": "1/8"
+            },
+            {
+              "id": "equities-US",
+              "assetId": "equities",
+              "position": "1/10",
+              "weight": "1",
+              "loading": "1",
+              "contribution": "1/10"
+            }
+          ],
+          "pointer": "/readback/projection/themes/growth"
+        },
+        {
+          "theme": "inflation",
+          "full": "1/2",
+          "knownPartial": "1/2",
+          "nativeAssetMap": "1/2",
+          "contributions": [
+            {
+              "id": "usd-US",
+              "assetId": "usd",
+              "position": "1/4",
+              "weight": "0.5",
+              "loading": "1.5",
+              "contribution": "3/16"
+            },
+            {
+              "id": "usd-CA",
+              "assetId": "usd",
+              "position": "1/4",
+              "weight": "0.5",
+              "loading": "0.5",
+              "contribution": "1/16"
+            },
+            {
+              "id": "bonds-DE",
+              "assetId": "bonds",
+              "position": "-1/4",
+              "weight": "1",
+              "loading": "-1",
+              "contribution": "1/4"
+            },
+            {
+              "id": "equities-US",
+              "assetId": "equities",
+              "position": "1/10",
+              "weight": "1",
+              "loading": "0",
+              "contribution": "0"
+            }
+          ],
+          "pointer": "/readback/projection/themes/inflation"
+        }
+      ],
+      "unresolvedActiveGross": "0",
+      "providerPublicationTime": null,
+      "providerIdentity": null,
+      "vendorVintageId": null,
+      "sourceDocumentUrl": null
+    },
+    {
+      "id": "revised",
+      "source": {
+        "id": "revised",
+        "sha256": "ee5ec6b555a6b1a2431b47aa9fd7df83933e9ee6ed19b669f2d092f592353c85",
+        "revision": "385495ed7e53afa1d8ab35bc91c53485bf2eeaf8",
+        "path": "platform/evaluation/results/gfm55-theme-exposure/readbacks/revised.json",
+        "url": "https://github.com/GenerativeFinance/gefi/blob/385495ed7e53afa1d8ab35bc91c53485bf2eeaf8/platform/evaluation/results/gfm55-theme-exposure/readbacks/revised.json"
+      },
+      "resultId": "theme-result-revised",
+      "runId": "theme-run-revised",
+      "attemptId": "theme-attempt-revised",
+      "receiptId": "theme-receipt-revised",
+      "manifestId": "33fc996aeaf2d7877eb0980eb5d26915fc4bbdd1314cf473cf27ce504aa9bb8a",
+      "artifactSha256": "f1bdb25de4764e0778e854c7f179415b6306c5ac5c74d4e84232a13eafa471f4",
+      "configurationSha256": "1e2f0875b220d0518813942658681900de3749c64d43c3587e4efef8fe54b408",
+      "sharedConfigurationDigest": "f550f8cc73a1920307646c772a038bbd17d8e65a205d8958b476d19a8a4dae5d",
+      "modelVersion": "macro-signal-1.0.0",
+      "outcome": "passed",
+      "definitionId": "synthetic-macro-theme-map",
+      "definitionVersion": "v2",
+      "definitionSha256": "a0874a245ae17eb9dcc49632d8d418fc8a274301e2e17f21a223f007586f3d07",
+      "effectiveFrom": "2026-02-01",
+      "effectiveThrough": "2026-02-28",
+      "eventId": "feb",
+      "signalOn": "2026-02-14",
+      "tradeOn": "2026-02-15",
+      "sources": [
+        {
+          "consensus": {
+            "series": "cpi",
+            "period": "2026-01",
+            "value": "3.0",
+            "snapshotOn": "2026-02-08"
+          },
+          "firstPublishedOn": "2026-02-12",
+          "firstReleaseValue": 2.9,
+          "latestVintageOn": "2026-02-12",
+          "period": "2026-01",
+          "series": "cpi",
+          "standardisedSurprise": -1.0000000000000009,
+          "declaredTheme": "inflation",
+          "declaredScale": "0.1",
+          "first": {
+            "series": "cpi",
+            "period": "2026-01",
+            "value": "2.9",
+            "publishedOn": "2026-02-12",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/4"
+          },
+          "vintage": {
+            "series": "cpi",
+            "period": "2026-01",
+            "value": "2.9",
+            "publishedOn": "2026-02-12",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/4"
+          },
+          "inputPointer": "Decoded artifactContent: /output/nativeOutput/events/0/inputsUsed/0",
+          "otherSuppliedVintages": []
+        },
+        {
+          "consensus": {
+            "series": "payrolls",
+            "period": "2026-01",
+            "value": "200",
+            "snapshotOn": "2026-02-01"
+          },
+          "firstPublishedOn": "2026-02-06",
+          "firstReleaseValue": 150,
+          "latestVintageOn": "2026-02-06",
+          "period": "2026-01",
+          "series": "payrolls",
+          "standardisedSurprise": -1,
+          "declaredTheme": "growth",
+          "declaredScale": "50",
+          "first": {
+            "series": "payrolls",
+            "period": "2026-01",
+            "value": "150",
+            "publishedOn": "2026-02-06",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/2"
+          },
+          "vintage": {
+            "series": "payrolls",
+            "period": "2026-01",
+            "value": "150",
+            "publishedOn": "2026-02-06",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/2"
+          },
+          "inputPointer": "Decoded artifactContent: /output/nativeOutput/events/0/inputsUsed/1",
+          "otherSuppliedVintages": []
+        }
+      ],
+      "themes": [
+        {
+          "theme": "growth",
+          "full": "-3/8",
+          "knownPartial": "-3/8",
+          "nativeAssetMap": "-3/8",
+          "contributions": [
+            {
+              "id": "usd-US",
+              "assetId": "usd",
+              "position": "-1/5",
+              "weight": "0.5",
+              "loading": "0",
+              "contribution": "0"
+            },
+            {
+              "id": "usd-CA",
+              "assetId": "usd",
+              "position": "-1/5",
+              "weight": "0.5",
+              "loading": "2",
+              "contribution": "-1/5"
+            },
+            {
+              "id": "bonds-DE",
+              "assetId": "bonds",
+              "position": "3/20",
+              "weight": "1",
+              "loading": "-0.5",
+              "contribution": "-3/40"
+            },
+            {
+              "id": "equities-US",
+              "assetId": "equities",
+              "position": "-1/10",
+              "weight": "1",
+              "loading": "1",
+              "contribution": "-1/10"
+            }
+          ],
+          "pointer": "/readback/projection/themes/growth"
+        },
+        {
+          "theme": "inflation",
+          "full": "-7/20",
+          "knownPartial": "-7/20",
+          "nativeAssetMap": "-7/20",
+          "contributions": [
+            {
+              "id": "usd-US",
+              "assetId": "usd",
+              "position": "-1/5",
+              "weight": "0.5",
+              "loading": "1.5",
+              "contribution": "-3/20"
+            },
+            {
+              "id": "usd-CA",
+              "assetId": "usd",
+              "position": "-1/5",
+              "weight": "0.5",
+              "loading": "0.5",
+              "contribution": "-1/20"
+            },
+            {
+              "id": "bonds-DE",
+              "assetId": "bonds",
+              "position": "3/20",
+              "weight": "1",
+              "loading": "-1",
+              "contribution": "-3/20"
+            },
+            {
+              "id": "equities-US",
+              "assetId": "equities",
+              "position": "-1/10",
+              "weight": "1",
+              "loading": "0",
+              "contribution": "0"
+            }
+          ],
+          "pointer": "/readback/projection/themes/inflation"
+        }
+      ],
+      "unresolvedActiveGross": "0",
+      "providerPublicationTime": null,
+      "providerIdentity": null,
+      "vendorVintageId": null,
+      "sourceDocumentUrl": null
+    },
+    {
+      "id": "unresolved",
+      "source": {
+        "id": "unresolved",
+        "sha256": "c1f51a5bf398d4f0a2b057ae84510ce4f02ae14dd814e55241e2a8b35c5832da",
+        "revision": "385495ed7e53afa1d8ab35bc91c53485bf2eeaf8",
+        "path": "platform/evaluation/results/gfm55-theme-exposure/readbacks/unresolved.json",
+        "url": "https://github.com/GenerativeFinance/gefi/blob/385495ed7e53afa1d8ab35bc91c53485bf2eeaf8/platform/evaluation/results/gfm55-theme-exposure/readbacks/unresolved.json"
+      },
+      "resultId": "theme-result-unresolved",
+      "runId": "theme-run-unresolved",
+      "attemptId": "theme-attempt-unresolved",
+      "receiptId": "theme-receipt-unresolved",
+      "manifestId": "cae86676e17b3e4e6c2975afa55765d359a72c2e880a129e290b8cdc0e8ff9d9",
+      "artifactSha256": "caf6e8f8e4f7ba772d7c90e1c83eefe882c46403e2f6c79ed4d5dc12ae145c19",
+      "configurationSha256": "01086548a4375932135aac83542bd607e218269564f31f25b401d74a35706fff",
+      "sharedConfigurationDigest": "e8997da82ae6c6e48b2453d4e28ea07e9fbefec0072d6ed6b8d48833e870ac6e",
+      "modelVersion": "macro-signal-1.0.0",
+      "outcome": "inconclusive",
+      "definitionId": "synthetic-incomplete-map",
+      "definitionVersion": "v1",
+      "definitionSha256": "b9b22abc18f30e256eef60a4d4554e818456903f048f3f00e36bab73a1f3e380",
+      "effectiveFrom": "2026-01-01",
+      "effectiveThrough": "2026-01-31",
+      "eventId": "jan",
+      "signalOn": "2026-01-15",
+      "tradeOn": "2026-01-16",
+      "sources": [
+        {
+          "consensus": {
+            "series": "cpi",
+            "period": "2025-12",
+            "value": "3.0",
+            "snapshotOn": "2026-01-10"
+          },
+          "firstPublishedOn": "2026-01-14",
+          "firstReleaseValue": 3.2,
+          "latestVintageOn": "2026-01-14",
+          "period": "2025-12",
+          "series": "cpi",
+          "standardisedSurprise": 2.0000000000000018,
+          "declaredTheme": "inflation",
+          "declaredScale": "0.1",
+          "first": {
+            "series": "cpi",
+            "period": "2025-12",
+            "value": "3.2",
+            "publishedOn": "2026-01-14",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/0"
+          },
+          "vintage": {
+            "series": "cpi",
+            "period": "2025-12",
+            "value": "3.2",
+            "publishedOn": "2026-01-14",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/0"
+          },
+          "inputPointer": "Decoded artifactContent: /output/nativeOutput/events/0/inputsUsed/0",
+          "otherSuppliedVintages": []
+        },
+        {
+          "consensus": {
+            "series": "payrolls",
+            "period": "2025-12",
+            "value": "200",
+            "snapshotOn": "2026-01-05"
+          },
+          "firstPublishedOn": "2026-01-09",
+          "firstReleaseValue": 250,
+          "latestVintageOn": "2026-01-09",
+          "period": "2025-12",
+          "series": "payrolls",
+          "standardisedSurprise": 1,
+          "declaredTheme": "growth",
+          "declaredScale": "50",
+          "first": {
+            "series": "payrolls",
+            "period": "2025-12",
+            "value": "250",
+            "publishedOn": "2026-01-09",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/1"
+          },
+          "vintage": {
+            "series": "payrolls",
+            "period": "2025-12",
+            "value": "250",
+            "publishedOn": "2026-01-09",
+            "pointer": "/bundle/manifest/body/parameters/input/releases/1"
+          },
+          "inputPointer": "Decoded artifactContent: /output/nativeOutput/events/0/inputsUsed/1",
+          "otherSuppliedVintages": [
+            {
+              "series": "payrolls",
+              "period": "2025-12",
+              "value": "100",
+              "publishedOn": "2026-02-06",
+              "pointer": "/bundle/manifest/body/parameters/input/releases/3",
+              "relationToSignal": "after_recorded_signal_date"
+            }
+          ]
+        }
+      ],
+      "themes": [
+        {
+          "theme": "growth",
+          "full": null,
+          "knownPartial": "9/40",
+          "nativeAssetMap": "7/20",
+          "contributions": [
+            {
+              "id": "usd-US",
+              "assetId": "usd",
+              "position": "1/4",
+              "weight": "0.5",
+              "loading": "0",
+              "contribution": "0"
+            },
+            {
+              "id": "usd-CA",
+              "assetId": "usd",
+              "position": "1/4",
+              "weight": "0.5",
+              "loading": null,
+              "contribution": null
+            },
+            {
+              "id": "bonds-DE",
+              "assetId": "bonds",
+              "position": "-1/4",
+              "weight": "1",
+              "loading": "-0.5",
+              "contribution": "1/8"
+            },
+            {
+              "id": "equities-US",
+              "assetId": "equities",
+              "position": "1/10",
+              "weight": "1",
+              "loading": "1",
+              "contribution": "1/10"
+            }
+          ],
+          "pointer": "/readback/projection/themes/growth"
+        },
+        {
+          "theme": "inflation",
+          "full": null,
+          "knownPartial": "7/16",
+          "nativeAssetMap": "1/2",
+          "contributions": [
+            {
+              "id": "usd-US",
+              "assetId": "usd",
+              "position": "1/4",
+              "weight": "0.5",
+              "loading": "1.5",
+              "contribution": "3/16"
+            },
+            {
+              "id": "usd-CA",
+              "assetId": "usd",
+              "position": "1/4",
+              "weight": "0.5",
+              "loading": null,
+              "contribution": null
+            },
+            {
+              "id": "bonds-DE",
+              "assetId": "bonds",
+              "position": "-1/4",
+              "weight": "1",
+              "loading": "-1",
+              "contribution": "1/4"
+            },
+            {
+              "id": "equities-US",
+              "assetId": "equities",
+              "position": "1/10",
+              "weight": "1",
+              "loading": "0",
+              "contribution": "0"
+            }
+          ],
+          "pointer": "/readback/projection/themes/inflation"
+        }
+      ],
+      "unresolvedActiveGross": "1/8",
+      "providerPublicationTime": null,
+      "providerIdentity": null,
+      "vendorVintageId": null,
+      "sourceDocumentUrl": null
+    }
+  ]
+}

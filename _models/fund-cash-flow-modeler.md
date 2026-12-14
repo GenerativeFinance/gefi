@@ -8,7 +8,7 @@ maturity: Beta
 federated: false
 price: 199
 jurisdictions: [US, UK, EU]
-lead: Capital-call and distribution projections with ending unfunded commitments, pacing charts, and LP-level allocation.
+lead: Forecast fund-level and LP-level capital calls, distributions, unfunded commitments, fund liquidity and investment pacing across private equity, venture capital, private credit and infrastructure strategies.
 metrics:
   - { label: "Granularity",    value: "Monthly / quarterly / annual" }
   - { label: "Pacing benchmark", value: "By strategy + vintage" }
@@ -50,42 +50,131 @@ demo:
 
 ## What it does
 
-Takes commitments, capital-call, and distribution assumptions and returns a
-**cash-flow projection** at monthly, quarterly, or annual granularity, with
-**ending unfunded commitments**, a capital-call **pacing chart**, and an
-LP-level allocation breakdown.
+The Fund Cash-Flow Modeler turns a fund's commitments, governing terms, investment plan and portfolio assumptions into a dated forecast of cash moving between the fund, its limited partners (LPs), portfolio investments and financing providers.
 
-## Unfunded commitment is the LP's real exposure
+It is designed for fund managers, finance teams, fund administrators, investment professionals and LP operations teams who need to anticipate liquidity requirements, understand unfunded commitments and communicate expected calls and distributions. It supports private equity, venture capital, private credit, real assets and infrastructure funds through strategy-specific assumptions rather than a single generic pacing curve.
 
-An LP who has committed $10M and been called $4M is not a $4M investor. They
-carry an obligation to fund $6M more, on the GP's timing, largely outside
-their control.
+The model produces monthly, quarterly or annual projections, with an LP-level allocation view and a clear separation between actual transactions, user-entered assumptions and forecast amounts. Forecasts are planning scenarios, not promises of future liquidity or investment performance.
 
-That obligation has to be held in liquid form, and the opportunity cost of
-holding it is a genuine drag on the LP's returns that appears nowhere in the
-fund's own performance figures. Projecting **ending unfunded commitment** — not
-just calls to date — is what makes an LP's liquidity planning possible.
+## Core workflow
 
-## Pacing is the assumption that drives everything
+1. **Set up the fund.** Enter total commitments, reporting currency, vintage, fund term, investment period, strategy, close dates and the relevant fund-level structure.
+2. **Load LP commitments.** Add each LP's commitment, commitment percentage, commitment date, class or series, side-letter adjustments and any special allocation rules.
+3. **Configure governing terms.** Capture management fees, fee step-downs, organizational and fund expenses, investment and follow-on budgets, recycling limits, recallable distributions, reserves and subscription-facility terms.
+4. **Build the deployment plan.** Set investment pacing by period, expected deal count and ticket size, follow-on reserves, deployment constraints and expected realization timing.
+5. **Forecast and compare.** Generate base, downside and upside cases; inspect the fund cash balance, call schedule, distribution schedule, unfunded commitments and LP-level allocations.
+6. **Review and communicate.** Export the forecast and use the notice-planning view to prepare, review and track proposed LP communications. A forecast is not itself a capital-call notice or payment instruction.
 
-Call timing determines the J-curve's depth and duration, and pacing that
-deviates from the plan cascades into every downstream number. Benchmarks are
-maintained **by strategy and vintage**, since a buyout fund and an early-stage
-venture fund call capital on entirely different schedules and comparing them
-against a single pacing curve is meaningless.
+## Inputs and assumptions
 
-## Recycling changes the arithmetic
+### Fund and commitment structure
 
-Recycling provisions let a fund reinvest realisations rather than distribute
-them, so total invested capital can exceed committed capital. This materially
-affects both projected calls and the relationship between DPI and TVPI.
+- Fund size and currency, first and final close dates, vintage, investment period, fund term and extension assumptions.
+- LP register with commitments, commitment percentages, commitment dates, classes, opt-outs and other documented allocation exceptions.
+- GP commitment and any parallel, feeder, blocker or co-investment vehicles, where they are within the selected reporting perimeter.
+- Opening cash, outstanding facility balances, accrued liabilities, outstanding calls and current unfunded commitments.
 
-Terms vary between LPAs, so recycling rules are **edited per fund** rather than
-assumed — a projection built on generic recycling assumptions can be wrong in
-the direction that matters most to an LP planning liquidity.
+### Capital-call and investment pacing
 
-Every capital-call notice is logged per LP.
+- Investment deployment by period, strategy, geography, sector or portfolio-company cohort.
+- Follow-on reserve policy, expected investment sizes, number of investments and expected funding dates.
+- Capital calls for investments, management fees, partnership expenses, working capital, facility interest and facility repayment.
+- Notice date, due date and expected settlement date as distinct fields. Forecast cash availability is based on expected settlement, while reporting dates follow the transaction-date convention selected for the fund.
 
-## Pricing
+### Distributions and realizations
 
-**Pro** plan and above, at $199/month.
+- Expected exit timing and proceeds, partial realizations, dividends, interest income, recapitalisations and other investment proceeds.
+- Cash versus in-kind distributions, reserves, escrow, withholding and estimated transaction costs where applicable.
+- Recallable distributions and recycling permissions, each linked to the applicable LPA provision and remaining contractual capacity.
+- Realization assumptions can be entered by investment or cohort; the model should not infer a guaranteed exit date or return.
+
+### Fees, expenses and financing
+
+- Management-fee basis and rate, fee offsets, step-downs, waivers and effective dates.
+- Organizational expenses, fund administration, audit, legal, tax, broken-deal costs and other partnership expenses.
+- Subscription-line commitment, borrowing base, drawn balance, interest rate, fees, maturity, repayment and availability assumptions.
+- Optional NAV-based or other fund-level facilities should be represented separately from subscription facilities and clearly identified.
+
+## Outputs
+
+### Fund cash-flow forecast
+
+A dated schedule of expected LP contributions, investment funding, operating expenses, financing drawdowns and repayments, investment proceeds, distributions and closing cash. Views can be switched between monthly, quarterly and annual periods without losing the underlying dated transactions.
+
+### Capital-call pacing
+
+A pacing chart showing forecast calls by period, cumulative paid-in capital, calls as a percentage of commitments, remaining unfunded commitments and actual-versus-forecast variance. Strategy and vintage comparisons are reference ranges only; users can inspect the source, sample size and date of any benchmark before applying it.
+
+### Distribution pacing and liquidity
+
+Forecast distributions by period, cumulative distributions, net fund cash flow, expected liquidity gaps and cash reserves. The model should make clear that forecast distributions depend on uncertain exits and portfolio outcomes.
+
+### LP allocation breakdown
+
+A dropdown lets users select an LP and inspect its commitment, share of each forecast call and distribution, cumulative paid-in capital, cumulative distributions, remaining unfunded commitment and net cash flow. Allocations follow the fund's documented commitment and class rules; they must not silently assume every LP participates pro rata when exceptions exist.
+
+### Scenario and sensitivity analysis
+
+Compare base, downside and upside cases for deployment speed, exit timing, realization proceeds, fee levels, expense overruns, facility usage and recycling. Show the resulting impact on fund cash, call timing, distribution timing and unfunded commitments. Forecast ranges are assumption-driven, not statistical confidence intervals unless a calibrated probability model is explicitly supplied.
+
+## Calculation methodology and controls
+
+### Commitment and unfunded commitment roll-forward
+
+At LP level, begin with the signed commitment and reconcile paid-in capital, valid recallable distributions, permitted recycling and any contractual adjustments. Present remaining callable commitment separately from uncalled commitment that is unavailable, expired or otherwise restricted. Do not treat a distribution as recallable merely because cash was distributed: the governing documents and the fund's accounting treatment must support that classification.
+
+### Capital calls and distributions
+
+Keep fund-to-LP cash flows separate from fund-to-investment cash flows. Calls should be classified by their intended use where known (for example, investments, management fees, partnership expenses, working capital or facility repayment). Distributions should distinguish investment proceeds, dividends and interest, return of capital, gains, in-kind distributions and recallable amounts where applicable.
+
+### Subscription facilities
+
+Model facility drawdowns, interest, fees and repayments as their own dated transactions. Show both facility-assisted (levered) and facility-neutral (unlevered) views when performance calculations are offered. A subscription line can delay the date on which LP capital is called and mechanically increase reported IRR; it does not by itself improve investment-level performance. Do not combine a facility drawdown with an LP capital call as if they were the same cash flow.
+
+### Recycling and recallable distributions
+
+Track recycling capacity and recallable distributions as distinct concepts. Recycling is the permitted reuse of proceeds or income under the LPA, usually subject to time, amount and commitment limits. Recallability affects an LP's remaining commitment under the governing terms. Prevent double counting when proceeds are recycled, re-called or used to repay a facility, and expose the rule and remaining capacity in the audit trail.
+
+### Return metrics (where enabled)
+
+The cash-flow forecast is primarily a liquidity and pacing tool. If IRR or multiples are displayed, label the perspective and methodology explicitly:
+
+- **LP net IRR:** dated LP contributions and distributions, with ending LP-attributable NAV included where the selected methodology requires it.
+- **Gross fund-level IRR:** fund-to-investor cash-flow methodology, with the selected ILPA granular or gross-up treatment disclosed.
+- **Portfolio-level gross IRR / MOIC:** dated cash flows between the fund and portfolio investments, not a substitute for LP net performance.
+- **DPI:** cumulative distributions to LPs divided by the specified paid-in-capital denominator.
+- **RVPI:** LP-attributable residual value divided by the specified paid-in-capital denominator.
+- **TVPI:** DPI plus RVPI, or equivalently total value divided by paid-in capital, using a consistent denominator and net/gross basis.
+- **MOIC:** proceeds plus residual value divided by invested capital, with recycled capital treatment stated.
+
+Use actual transaction dates for realised cash flows and an explicitly dated NAV for unrealised value. Use an irregular-date XIRR-style calculation rather than assuming evenly spaced periods when transaction dates are available. Show the valuation date, source and status of NAV; NAV is an estimate, not cash available for distribution. Do not calculate or label gross and net returns without stating which flows and fee/carry adjustments are included.
+
+### Reconciliation and auditability
+
+- Reconcile opening cash, calls, investment funding, expenses, financing, proceeds, distributions and closing cash for every period.
+- Reconcile LP-level allocations to fund-level totals, with explicit treatment of GP interests, parallel vehicles, opt-outs and non-pro-rata terms.
+- Keep actuals, forecasts, manual overrides and imported data distinguishable.
+- Preserve source, effective date, currency, exchange rate, assumption owner and last-updated timestamp for each material input.
+- Flag missing dates, duplicate transactions, over-calls, distributions exceeding available cash, negative unfunded commitments, recycling-limit breaches and unexplained reconciliation differences.
+- Never silently convert blank inputs to zero. Missing information should remain visible and affect the confidence or completeness status of the forecast.
+
+## Reporting standards and implementation context
+
+The model's data structure is designed to support, not claim certification against, ILPA's updated private-fund reporting standards. The ILPA Performance Template standardises fund- and portfolio-level performance metrics and cash-flow data. It has two versions: a Granular Methodology for GPs using fund-to-investor cash flows with itemised capital calls, and a Gross Up Methodology for GPs using fund-to-investment cash flows and/or grossed-up cash flows. ILPA states that the Performance Template should be used on a go-forward basis for funds commencing operations on or after January 1, 2026.
+
+ILPA released version 2.0 of its updated Capital Call & Distribution Template in September 2025. It is designed for closed-end funds and provides fund-level and individual-LP information, a transactions table and optional supplemental calculations. ILPA says it should first be delivered in Q1 2027; for funds implementing the new Performance Template, it should be used for funds launched on or after Q1 2026, while funds not implementing the Performance Template should use it for funds launched on or after Q1 2027. The template supplements, rather than replaces, a GP's standard notice and should be completed consistently with the LPA and accounting policies. Users should confirm the applicable implementation path with their administrator and counsel.
+
+The model is a planning and analytical aid. It does not interpret an LPA as legal advice, determine fair value, replace fund accounting, or certify compliance with ILPA, GAAP, IFRS, the SEC Marketing Rule or any other regime. All terms and reporting conventions must be reviewed against the fund's governing documents and applicable requirements.
+
+## Pricing and access
+
+The catalogue reference price is **$199/month**. Actual availability, plan entitlements and any metered inference charges are subject to the live GeFi subscription configuration.
+
+## Research references
+
+- [ILPA Performance Template and associated resources](https://ilpa.org/industry-guidance/templates-standards-model-documents/ilpa-templates-hub/ilpa-performance-template/)
+- [ILPA Capital Call & Distribution Template](https://ilpa.org/industry-guidance/templates-standards-model-documents/ilpa-templates-hub/ilpa-capital-call-distribution-template/)
+- [ILPA Capital Call & Distribution Template — suggested guidance](https://ilpa.org/wp-content/uploads/2025/09/ILPA-Suggested-Guidance-2025-Final.pdf)
+- [ILPA combined overview of reporting, performance and capital-call templates](https://ilpa.org/resources-tools/resource-library/combined-overview-ilpa-reporting-template-performance-template-and-capital-call-distribution-template/)
+- [IPEV Valuation Guidelines](https://www.privateequityvaluation.com/Valuation-Guidelines)
+- [Cyclicality, performance measurement, and cash flow liquidity in private equity — Robinson and Sensoy, Journal of Financial Economics](https://doi.org/10.1016/j.jfineco.2016.09.008)

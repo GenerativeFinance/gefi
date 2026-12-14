@@ -1,0 +1,126 @@
+{
+  "writerPid": 13083,
+  "artifactUri": "/v1/projects/runway-execution-fixture/receipts/251e60b4-4841-4393-b129-0149df3f8816/artifact",
+  "evidenceBundleSha256": "3b8a0cc17fde58bfcbad9cdadc20cc495e7f614a1f67b7470bac12d6f8c7b810",
+  "manifest": {
+    "manifestId": "9c8296374a3ae0c6e389c01007d21161bfa4c96345fa18d8828d6d3740b4bff4",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "e4380000-0000-4000-8000-000000000001",
+        "projectId": "runway-execution-fixture"
+      },
+      "modelDefinitionId": "model-startup-runway-tracker",
+      "modelVersionId": "runway-1_0_0",
+      "sourceRevision": "05364875563f2dff947689bfa979229f56c0136e",
+      "sourceDigest": "25145b19dcc5ed437af205965dbe33f5783fa266995ba408b5029a8e1f8d7e4d",
+      "environmentDigest": "618a271ca28adb6f95e16b9e32f083121e6db06c5ea1813b50de5b52f313647c",
+      "engine": {
+        "id": "gefi_quant-runway",
+        "sha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+        "mediaType": "text/x-python",
+        "bytes": 4597
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "runway-1_0_0",
+      "parameters": {
+        "execution": "catalogue_valuation_v1",
+        "requestDigest": "84b40f7194ee78f5f9909367ce87a00a1520f981820eade0ce7f948506eb383d",
+        "modelId": "e4380000-0000-4000-8000-000000000003",
+        "modelVersion": 1,
+        "modelSnapshotDigest": "6048adde2ec943d65fdb12f8d39c6c7b4fa4a1b0855c3108860d968e7788f87c",
+        "input": {
+          "cash": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2026-01-01",
+            "horizonMonths": 3,
+            "openingCashMinor": "100000",
+            "thresholdMinor": "60000",
+            "monthlyReceiptsMinor": "10000",
+            "monthlyPaymentsMinor": "30000",
+            "growthPpm": 0,
+            "collectionDelayDays": 15,
+            "events": []
+          },
+          "hires": [
+            {
+              "id": "eng",
+              "startDate": "2026-01-16",
+              "endExclusive": null,
+              "monthlyCostMinor": "31000"
+            },
+            {
+              "id": "ops",
+              "startDate": "2026-02-01",
+              "endExclusive": "2026-03-15",
+              "monthlyCostMinor": "6200"
+            }
+          ],
+          "funding": [
+            {
+              "id": "seed",
+              "date": "2026-02-10",
+              "amountMinor": "50000"
+            }
+          ],
+          "fundingScenarioId": "seed-50000",
+          "sourceObservedOn": "2025-12-28",
+          "maxAgeDays": 7,
+          "stalePolicy": "block"
+        },
+        "configuration": {
+          "id": "runway-1_0_0-declaration",
+          "sha256": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
+          "bytes": 14085,
+          "mediaType": "application/json"
+        },
+        "activationId": "1c8ff54c-dfd9-4e90-98f8-5e2fa45aa6f4",
+        "admissionEnvironment": {
+          "id": "runway-reference-environment",
+          "sha256": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff",
+          "mediaType": "application/json",
+          "bytes": 0
+        }
+      },
+      "policies": [
+        "1d5a4ebc624049698e26085d78f21a5361c4380df689a71307451816cb5da0f0"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 134217728,
+        "wallSeconds": 10,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "061ecec2-3a06-48ec-a451-a864911ea8f1",
+    "runId": "4c400f9682739ebcabc43aab029a9e1254782ae1b75d76389aa555d1f002d761",
+    "manifestId": "9c8296374a3ae0c6e389c01007d21161bfa4c96345fa18d8828d6d3740b4bff4",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-07T16:59:13.140Z"
+  },
+  "receipt": {
+    "id": "251e60b4-4841-4393-b129-0149df3f8816",
+    "scope": {
+      "tenantId": "e4380000-0000-4000-8000-000000000001",
+      "projectId": "runway-execution-fixture"
+    },
+    "runId": "4c400f9682739ebcabc43aab029a9e1254782ae1b75d76389aa555d1f002d761",
+    "attemptId": "061ecec2-3a06-48ec-a451-a864911ea8f1",
+    "manifestId": "9c8296374a3ae0c6e389c01007d21161bfa4c96345fa18d8828d6d3740b4bff4",
+    "modelVersionId": "runway-1_0_0",
+    "artifact": {
+      "id": "b9683601-1634-4682-95c6-8a458124fa57",
+      "sha256": "8a8b16b247ad5406b595490c699d9defc95986482c8e56a3b446d9721fa28c0c",
+      "mediaType": "application/json",
+      "bytes": 2552
+    },
+    "createdAt": "2026-12-07T16:59:13.624Z"
+  }
+}

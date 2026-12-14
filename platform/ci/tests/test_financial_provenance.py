@@ -1,0 +1,58 @@
+"""#967: the downloaded financial conformance evidence must come from this commit, run and attempt."""
+import io
+import json
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+import tempfile
+import unittest
+
+import financial_provenance as provenance
+
+SHA = "a" * 40
+
+
+def run(*args):
+    with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
+        return provenance.main(list(args)), err.getvalue()
+
+
+class FinancialProvenanceTests(unittest.TestCase):
+    def setUp(self):
+        self.directory = tempfile.TemporaryDirectory()
+        self.addCleanup(self.directory.cleanup)
+        self.path = str(Path(self.directory.name) / "provenance.json")
+
+    def test_written_identity_checks_against_the_same_attempt(self):
+        self.assertEqual(run("write", self.path, SHA, "48531089979", "1")[0], 0)
+        self.assertEqual(json.loads(Path(self.path).read_text()),
+                         {"source_sha": SHA, "run_id": "48531089979", "run_attempt": "1"})
+        self.assertEqual(run("check", self.path, SHA, "48531089979", "1")[0], 0)
+
+    def test_a_previous_attempt_another_run_or_commit_is_refused(self):
+        run("write", self.path, SHA, "48531089979", "1")
+        for args, field in (((SHA, "48531089979", "2"), "run_attempt"), ((SHA, "48531089980", "1"), "run_id"),
+                            (("b" * 40, "48531089979", "1"), "source_sha")):
+            with self.subTest(field=field):
+                code, err = run("check", self.path, *args)
+                self.assertEqual(code, 1)
+                self.assertIn(field, err)
+
+    def test_missing_malformed_or_extended_provenance_is_refused(self):
+        self.assertEqual(run("check", self.path, SHA, "1", "1")[0], 1)
+        for body in ("not json", "[]", json.dumps({"source_sha": SHA, "run_id": "1"}),
+                     json.dumps({"source_sha": SHA, "run_id": "1", "run_attempt": "1", "extra": True})):
+            with self.subTest(body=body):
+                Path(self.path).write_text(body)
+                self.assertEqual(run("check", self.path, SHA, "1", "1")[0], 1)
+
+    def test_unusable_identity_or_command_is_exit_2(self):
+        for args in (("write", self.path, "abc", "1", "1"), ("write", self.path, SHA, "0", "1"),
+                     ("write", self.path, SHA, "1", ""), ("check", self.path, SHA, "x", "1"),
+                     ("read", self.path, SHA, "1", "1"), ("check", self.path)):
+            with self.subTest(args=args):
+                self.assertEqual(run(*args)[0], 2)
+        self.assertFalse(Path(self.path).exists())
+
+
+if __name__ == "__main__":
+    unittest.main()

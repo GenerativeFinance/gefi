@@ -1,0 +1,74 @@
+{
+  "id": "expired-transition",
+  "replayRevision": "fad60f205d2cdd825664534944312e1c3b899141",
+  "producerSha256": "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
+  "observed": {
+    "model": "GF-M26",
+    "modelVersion": "carve-out-1.0.0",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "currency": "USD",
+    "minorDigits": 2,
+    "unmappedLedgerIds": [],
+    "unresolvedDependencyIds": [
+      "erp"
+    ],
+    "unresolvedDiligenceCount": 1,
+    "computationStatus": "computed_with_diligence_gaps",
+    "ledgerResidualMinor": "0",
+    "columns": {
+      "reportedHistory": {
+        "revenueMinor": "400",
+        "directCostMinor": "200",
+        "directContributionMinor": "200"
+      },
+      "allocatedHistory": {
+        "allocatedSharedCostMinor": "40",
+        "allocatedContributionMinor": "160"
+      },
+      "standaloneForecast": [
+        {
+          "endExclusive": "2027-01-01",
+          "operatingCashMinor": "135",
+          "closingCashMinor": "135",
+          "transitionFeeMinor": "0"
+        }
+      ]
+    },
+    "separation": {
+      "model": "GF-M25",
+      "modelVersion": "spin-off-1.0.0",
+      "experimentStatus": "not_run",
+      "assurance": "unsupported_complete_workload",
+      "currency": "USD",
+      "minorDigits": 2,
+      "historicalAllocations": [
+        {
+          "id": "it",
+          "basis": "revenue",
+          "parentAllocatedMinor": "60",
+          "spinAllocatedMinor": "40"
+        }
+      ],
+      "historicalResidualMinor": "0",
+      "periods": [
+        {
+          "endExclusive": "2027-01-01",
+          "parentOperatingCashMinor": "225",
+          "spinOperatingCashMinor": "135",
+          "unseparatedOperatingCashMinor": "400",
+          "documentedSeparationAdjustmentMinor": "-40",
+          "combinedResidualMinor": "0",
+          "parentStrandedCostMinor": "10",
+          "transitionFeeMinor": "0",
+          "parentClosingCashMinor": "225",
+          "spinClosingCashMinor": "135",
+          "parentFundingGapMinor": "0",
+          "spinFundingGapMinor": "0"
+        }
+      ],
+      "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+      "computationStatus": "computed"
+    }
+  }
+}

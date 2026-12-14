@@ -126,6 +126,14 @@ an unregistered or uncommitted protocol, or versions that differ from the regist
 The protocol's `registeredAt` field points to its registration commit, 7f20cf63 at 2026-12-07T14:21:48Z. The
 development and final attempts were committed after it, at 14:29:32Z and 14:37:18Z.
 
+**Erratum (pre-registration disclosure).** The protocol's `declaredStructure` says that no portfolio was scored
+before registration. That is inaccurate. Before committing the registration, a smoke run of the whole runner on seed
+999 (2 universes, two rebalances per partition) checked that it executes, and it computed variance reductions. Only
+the plant outcomes, error lists and invariant counts were displayed. The reductions were not looked at, and nothing
+was changed afterwards; the only change after the smoke run moved the refusal plants to the first rebalance, as the
+protocol already declared. Seed 999 is used by neither stage. The protocol is left unchanged so that its sha256
+still matches the stored attempts.
+
 Files:
 - protocol: `protocols/gfm02-min-variance-v1.json`;
 - attempts: `results/gfm02-min-variance/`;
