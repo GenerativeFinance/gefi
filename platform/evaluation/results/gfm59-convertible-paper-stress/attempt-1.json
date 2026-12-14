@@ -1,0 +1,227 @@
+{
+  "studyId": "GF-M59-CONVERTIBLE-PAPER-STRESS-V1",
+  "attemptId": "convertible-stress-001",
+  "registrationCommit": "6b69597cd583a660ff77a09c8a478d107ef66a24",
+  "protocolSha256": "231c60b5f6ad03d1a0f4138119ff0373f9dd317be981b2dc15bee4189b237d0d",
+  "declarationSha256": "0190d1cf61aed6946771fb290a41e6578ac7f3142c3c0e6f8a84f0f1e15cedd3",
+  "dataClass": "public_synthetic_hand_constructed",
+  "empiricalStatus": "not_run",
+  "unmeasured": [
+    "empirical value, implied volatility and hedge effectiveness",
+    "real financing, borrow availability, execution and default recovery",
+    "soft-call trigger and reset values"
+  ],
+  "status": "passed",
+  "measured": {
+    "closedFormLimits": 2,
+    "shockRows": 3,
+    "hardCallSpots": 3,
+    "couponTimes": 3,
+    "unresolvedUnsupportedTerms": 2,
+    "limitMismatches": 0,
+    "finiteDifferenceMismatches": 0,
+    "boundaryMismatches": 0,
+    "paperPnlMismatches": 0
+  },
+  "criterionOutcomes": {
+    "closedFormLimits": "passed",
+    "shockRows": "passed",
+    "hardCallSpots": "passed",
+    "couponTimes": "passed",
+    "unresolvedUnsupportedTerms": "passed",
+    "limitMismatches": "passed",
+    "finiteDifferenceMismatches": "passed",
+    "boundaryMismatches": "passed",
+    "paperPnlMismatches": "passed"
+  },
+  "limits": {
+    "straightDebt": {
+      "observed": {
+        "value": 99.45161008269612,
+        "debtComponent": 99.45161008269612,
+        "equityComponent": 0.0,
+        "deltaSharesPerBond": 0.0
+      },
+      "closedFormValue": 99.45161008269608,
+      "mismatches": []
+    },
+    "deepConversion": {
+      "observed": {
+        "value": 10000.0,
+        "deltaSharesPerBond": 2.0,
+        "debtComponent": 0.0,
+        "normalizedHedgeDiagnostic": 1.0
+      },
+      "closedFormValue": 10000.0,
+      "lowestTerminalConversionValue": 212.03908022697735,
+      "mismatches": []
+    }
+  },
+  "smoothAndShocks": {
+    "openingValue": 109.39332260965946,
+    "observedHedge": {
+      "treeDelta": 1.2459357956926906,
+      "treeGamma": 0.051281399389540114,
+      "finiteDifferenceDelta": 1.2244925444429213,
+      "finiteDifferenceGamma": 0.05080684464105896
+    },
+    "referenceHedge": {
+      "treeDelta": 1.2459357956926949,
+      "treeGamma": 0.05128139938954038,
+      "finiteDifferenceDelta": 1.2244925444429198,
+      "finiteDifferenceGamma": 0.05080684464105791
+    },
+    "valueMismatches": [],
+    "finiteDifferenceMismatches": [],
+    "shocks": {
+      "credit-shock": {
+        "observed": {
+          "id": "credit-shock",
+          "stock": 50.0,
+          "creditSpread": 0.05,
+          "elapsedYears": 0.0,
+          "convertibleValue": 108.02989513208806,
+          "stockHedgePnl": -0.0,
+          "decomposition": {
+            "timeAndCoupon": 0.0,
+            "equityHedgeError": 0.0,
+            "credit": -1.3634274775714061,
+            "transactionCosts": -0.14054171750197672
+          },
+          "hedgedPnlBeforeCosts": -1.3634274775714061,
+          "hedgedPnlAfterCosts": -1.503969195073383,
+          "decompositionResidual": 0.0
+        },
+        "conversionExposureBeforeHedge": 0.0,
+        "bondFinancing": -0.0,
+        "stockBorrow": -0.0,
+        "netPaperPnl": -1.503969195073383,
+        "referenceNetPaperPnl": -1.5039691950733771,
+        "mismatches": []
+      },
+      "equity-jump": {
+        "observed": {
+          "id": "equity-jump",
+          "stock": 67.5,
+          "creditSpread": 0.02,
+          "elapsedYears": 0.0,
+          "convertibleValue": 137.00240145371484,
+          "stockHedgePnl": -21.803876424622086,
+          "decomposition": {
+            "timeAndCoupon": 0.0,
+            "equityHedgeError": 5.805202419433289,
+            "credit": 0.0,
+            "transactionCosts": -0.14054171750197672
+          },
+          "hedgedPnlBeforeCosts": 5.805202419433289,
+          "hedgedPnlAfterCosts": 5.664660701931313,
+          "decompositionResidual": 0.0
+        },
+        "conversionExposureBeforeHedge": 27.60907884405539,
+        "bondFinancing": -0.0,
+        "stockBorrow": -0.0,
+        "netPaperPnl": 5.664660701931313,
+        "referenceNetPaperPnl": 5.664660701931252,
+        "mismatches": []
+      },
+      "financed-joint-stress": {
+        "observed": {
+          "id": "financed-joint-stress",
+          "stock": 37.5,
+          "creditSpread": 0.045,
+          "elapsedYears": 0.25,
+          "convertibleValue": 96.68196989836713,
+          "stockHedgePnl": 15.574197446158633,
+          "decomposition": {
+            "timeAndCoupon": -0.9509116454004811,
+            "equityHedgeError": 5.38991179845061,
+            "credit": -1.5761554181838306,
+            "transactionCosts": -0.14054171750197672
+          },
+          "hedgedPnlBeforeCosts": 2.8628447348662984,
+          "hedgedPnlAfterCosts": 2.7223030173643217,
+          "decompositionResidual": 0.0
+        },
+        "conversionExposureBeforeHedge": -10.184285647707947,
+        "bondFinancing": -1.0939332260965946,
+        "stockBorrow": -0.31148394892317266,
+        "netPaperPnl": 1.3168858423445544,
+        "referenceNetPaperPnl": 1.3168858423442606,
+        "mismatches": []
+      }
+    }
+  },
+  "boundaries": {
+    "hardCall": {
+      "probes": [
+        {
+          "spot": "49.99",
+          "value": 100.0,
+          "expectedContractValue": 100.0
+        },
+        {
+          "spot": "50",
+          "value": 100.0,
+          "expectedContractValue": 100.0
+        },
+        {
+          "spot": "50.01",
+          "value": 100.02,
+          "expectedContractValue": 100.02
+        }
+      ],
+      "leftSlope": 0.0,
+      "rightSlope": 1.999999999999602,
+      "throughBarrierHedge": null
+    },
+    "coupon": {
+      "probes": [
+        {
+          "elapsedYears": "0.999",
+          "mark": 100.11793642810048,
+          "paidCoupon": 0.0,
+          "cashAdjusted": 100.11793642810048,
+          "referenceMark": 100.11793642810049
+        },
+        {
+          "elapsedYears": "1",
+          "mark": 95.12294245007138,
+          "paidCoupon": 5.0,
+          "cashAdjusted": 100.12294245007138,
+          "referenceMark": 95.1229424500714
+        },
+        {
+          "elapsedYears": "1.001",
+          "mark": 95.12769871609962,
+          "paidCoupon": 5.0,
+          "cashAdjusted": 100.12769871609962,
+          "referenceMark": 95.12769871609956
+        }
+      ],
+      "markDropAtCoupon": 4.9949939780291,
+      "cashAdjustedGap": 0.00500602197089961,
+      "throughEventGamma": null
+    },
+    "mismatches": []
+  },
+  "unsupportedTerms": [
+    {
+      "term": "softCallTrigger",
+      "status": "unresolved_unsupported_term",
+      "schemaRefused": true,
+      "runtimeError": "INPUT_FIELDS",
+      "value": null,
+      "hedgeSharesPerBond": null,
+      "netPaperPnl": null
+    },
+    {
+      "term": "conversionRatioReset",
+      "status": "unresolved_unsupported_term",
+      "schemaRefused": true,
+      "runtimeError": "INPUT_FIELDS",
+      "value": null,
+      "hedgeSharesPerBond": null,
+      "netPaperPnl": null
+    }
+  ]
+}

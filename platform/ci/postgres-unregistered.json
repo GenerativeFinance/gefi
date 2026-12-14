@@ -1,0 +1,73 @@
+{
+  "tests/basel-project-policy.test.ts": {
+    "variable": "TEST_BASEL_PROJECT_POLICY_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_basel_project_policy_test, and needs TEST_BASEL_PROJECT_PYTHON."
+  },
+  "tests/credit-project-evidence.test.ts": {
+    "variable": "TEST_CREDIT_PROJECT_EVIDENCE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_credit_project_evidence_test, and needs TEST_CREDIT_PYTHON."
+  },
+  "tests/debt-runtime-boundary.test.ts": {
+    "variable": "TEST_DEBT_DATABASE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case needs TEST_DEBT_PYTHON, and records its observation to TEST_DEBT_OBSERVATION under TEST_DEBT_SOURCE_REVISION when those are set."
+  },
+  "tests/ecl-project-readback.test.ts": {
+    "variable": "TEST_ECL_PROJECT_READBACK_URL",
+    "script": null,
+    "pending": "#935",
+    "reason": "Added by open pull request #935 without a fixture script, so its gated case would join this list the day it merges. Listed ahead so that pull request is not failed by this ratchet."
+  },
+  "tests/liquidity-project-execution.test.ts": {
+    "variable": "TEST_LIQUIDITY_PROJECT_EXECUTION_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_liquidity_project_execution_test, and needs TEST_LIQUIDITY_PYTHON."
+  },
+  "tests/model-scenario-idempotency.test.ts": {
+    "variable": "TEST_IDEMPOTENCY_DATABASE_URL",
+    "script": "test-model-scenario-idempotency.sh",
+    "reason": "Its script passes against PostgreSQL 16, but the writer and the reader register different test names, so the registry's paired-phase count is 0 of 0 and the check would fail. The text pin of migration 0029 that it keeps for a missing database is asserted only in that branch, so registering the file as it is would drop that pin from the default run."
+  },
+  "tests/monte-carlo-evidence.test.ts": {
+    "variable": "TEST_MONTE_CARLO_EVIDENCE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_monte_carlo_evidence_test, and reads the financial lane's GF-M88 admission bundle from TEST_MONTE_CARLO_BUNDLE."
+  },
+  "tests/renewable-run-boundary.test.ts": {
+    "variable": "TEST_RENEWABLE_DATABASE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case needs TEST_RENEWABLE_PYTHON, and records its observation to TEST_RENEWABLE_OBSERVATION under TEST_RENEWABLE_SOURCE_REVISION when those are set."
+  },
+  "tests/reserving-interval-evidence.test.ts": {
+    "variable": "TEST_RESERVING_EVIDENCE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_reserving_evidence_test, and needs TEST_RESERVING_PYTHON."
+  },
+  "tests/securitization-run-binding.test.ts": {
+    "variable": "TEST_SECURITIZATION_DATABASE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case needs TEST_SECURITIZATION_PYTHON, and records its observation to TEST_SECURITIZATION_OBSERVATION under TEST_SECURITIZATION_SOURCE_REVISION when those are set."
+  },
+  "tests/underwriting-evidence.test.ts": {
+    "variable": "TEST_UNDERWRITING_EVIDENCE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_underwriting_evidence_test, and reads the financial lane's GF-M91 admission bundle from TEST_UNDERWRITING_BUNDLE."
+  },
+  "tests/valuation-runs.test.ts": {
+    "variable": "TEST_VALUATION_DATABASE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database or its restored copy (TEST_VALUATION_RESTORED). The gated cases need TEST_VALUATION_PYTHON and the admission bundles in TEST_VALUATION_BUNDLES_DIR."
+  },
+  "tests/valuation-scenario-reconciliation.test.ts": {
+    "variable": "TEST_SCENARIO_DATABASE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case needs TEST_SCENARIO_PYTHON and the GF-M19 admission bundle in TEST_SCENARIO_BUNDLE, which only the financial lane produces."
+  },
+  "tests/valuation-scenario-restart.test.ts": {
+    "variable": "TEST_SCENARIO_DATABASE_URL",
+    "script": "test-valuation-scenario-restart.sh",
+    "reason": "Its script needs the GF-M19 admission bundle in TEST_SCENARIO_BUNDLE, which only the financial lane produces, and the writer and the reader register different test names, so the registry's paired-phase count would be 0 of 0."
+  }
+}

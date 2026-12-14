@@ -1,5 +1,5 @@
 source_generation,source_path,source_url,target_url,target_state,action,migration_task,requirement
-jekyll,404.md,/404.html,/404.html,staged,retain-source-until-cutover,MIG-02,Page not found
+jekyll,404.md,/404.html,,retired,retain-source-until-cutover,MIG-02,Page not found
 jekyll,_models/accretion-dilution.md,/models/accretion-dilution/,/models/accretion-dilution,staged,retain-source-until-cutover,MIG-01,Accretion / Dilution
 jekyll,_models/alt-data-alpha-scanner.md,/models/alt-data-alpha-scanner/,/models/alt-data-alpha-scanner,staged,retain-source-until-cutover,MIG-01,Alternative Data Alpha Scanner
 jekyll,_models/basel-rwa-capital-calculator.md,/models/basel-rwa-capital-calculator/,/models/basel-rwa-capital-calculator,staged,retain-source-until-cutover,MIG-01,Basel RWA & Capital Calculator
@@ -92,10 +92,18 @@ jekyll,_models/wallet-risk-scorer.md,/models/wallet-risk-scorer/,/models/wallet-
 jekyll,_models/waterfall-distribution.md,/models/waterfall-distribution/,/models/waterfall-distribution,staged,retain-source-until-cutover,MIG-01,Waterfall Distribution Engine
 jekyll,_models/working-capital-forecaster.md,/models/working-capital-forecaster/,/models/working-capital-forecaster,staged,retain-source-until-cutover,MIG-01,Working Capital Forecaster
 jekyll,_models/yield-curve-forecaster.md,/models/yield-curve-forecaster/,/models/yield-curve-forecaster,staged,retain-source-until-cutover,MIG-01,Yield-Curve Forecaster
-jekyll,_posts/2026-04-15-welcome-to-gefi.md,/blog/2026/04/15/welcome-to-gefi/,/blog/2026/04/15/welcome-to-gefi,staged,retain-source-until-cutover,MIG-02,Welcome to GeFi
-jekyll,_research/audit-log-design.md,/research/audit-log-design/,/research/audit-log-design,staged,retain-source-until-cutover,MIG-02,How the GeFi audit log works
-jekyll,_research/why-federated-learning-finance.md,/research/why-federated-learning-finance/,/research/why-federated-learning-finance,staged,retain-source-until-cutover,MIG-02,Why federated learning is the right shape for financial AI
-jekyll,about.md,/about/,/about,staged,retain-source-until-cutover,MIG-02,About
+jekyll,_posts/2026-04-15-welcome-to-gefi.md,/blog/2026/04/15/welcome-to-gefi/,,retired,retain-source-until-cutover,MIG-02,Welcome to GeFi
+jekyll,_research/audit-log-design.md,/research/audit-log-design/,,retired,retain-source-until-cutover,MIG-02,How the GeFi audit log works
+jekyll,_research/options-volatility-arbitrage-engine-specification.md,/research/options-volatility-arbitrage-engine-specification/,,retired,retain-source-until-cutover,MIG-02,Options Volatility Arbitrage Engine: quantitative specification
+jekyll,_research/options-volatility-arbitrage.md,/research/options-volatility-arbitrage/,,retired,retain-source-until-cutover,MIG-02,Options volatility arbitrage: research foundations
+jekyll,_research/risk-parity-allocator.md,/research/risk-parity-allocator/,,retired,retain-source-until-cutover,MIG-02,Risk Parity Allocator — Research and Implementation Specification
+jekyll,_research/securitization-modeler-product-specification.md,/research/securitization-modeler-product-specification/,,retired,retain-source-until-cutover,MIG-02,Securitization Modeler: product and validation specification
+jekyll,_research/sentiment-from-filings-methodology.md,/research/sentiment-from-filings-methodology/,,retired,retain-source-until-cutover,MIG-02,"Sentiment from Filings: research, evaluation, and production design"
+jekyll,_research/spin-off-model-evidence.md,/research/spin-off-model-evidence/,,retired,retain-source-until-cutover,MIG-02,"Spin-off model — economics, execution and evidence"
+jekyll,_research/transformer-sentiment-alpha-evidence.md,/research/transformer-sentiment-alpha-evidence/,,retired,retain-source-until-cutover,MIG-02,Transformer Sentiment Alpha — Research Evidence and Validation Plan
+jekyll,_research/why-federated-learning-finance.md,/research/why-federated-learning-finance/,,retired,retain-source-until-cutover,MIG-02,Why federated learning is the right shape for financial AI
+jekyll,_research/yield-curve-forecasting-evidence.md,/research/yield-curve-forecasting-evidence/,,retired,retain-source-until-cutover,MIG-02,"Yield-curve forecasting — models, data and what the evidence can prove"
+jekyll,about.md,/about/,/about,existing-partial,retain-source-until-cutover,MIG-02,About
 jekyll,admin.md,/admin/,/admin,existing-partial,retain-source-until-cutover,MIG-01,Operator sign-in; M8 demo route only; feature/backend parity remains staged
 jekyll,app/ai-portfolio.md,/app/ai-portfolio/,/portfolio,existing-partial,retain-source-until-cutover,MIG-01,AI Portfolio; M8 demo route only; feature/backend parity remains staged
 jekyll,app/analytics.md,/app/analytics/,/portfolio/risk,staged,retain-source-until-cutover,MIG-01,Investor Overview
@@ -145,26 +153,26 @@ jekyll,app/signup.md,/app/signup/,/register,staged,retain-source-until-cutover,M
 jekyll,app/transactions.md,/app/transactions/,/portfolio/transactions,staged,retain-source-until-cutover,MIG-01,Investor Overview
 jekyll,app/watchlist.md,/app/watchlist/,/portfolio/watchlist,staged,retain-source-until-cutover,MIG-01,Investor Overview
 jekyll,app/zkml.md,/app/zkml/,/evidence,existing-partial,retain-source-until-cutover,MIG-01,zKML Verification; M8 demo route only; feature/backend parity remains staged
-jekyll,blog.md,/blog/,/blog,staged,retain-source-until-cutover,MIG-02,Blog
-jekyll,compliance.md,/compliance/,/compliance,staged,retain-source-until-cutover,MIG-02,Compliance & Trust
-jekyll,contact.md,/contact/,/contact,staged,retain-source-until-cutover,MIG-02,Contact
+jekyll,blog.md,/blog/,,retired,retain-source-until-cutover,MIG-02,Blog
+jekyll,compliance.md,/compliance/,/privacy,existing-partial,retain-source-until-cutover,MIG-02,Compliance & Trust
+jekyll,contact.md,/contact/,/contact,existing-partial,retain-source-until-cutover,MIG-02,Contact
 jekyll,dashboard.md,/dashboard/,/portfolio,existing-partial,retain-source-until-cutover,MIG-01,Dashboard preview; M8 demo route only; feature/backend parity remains staged
 jekyll,data.md,/data/,/data,existing-partial,retain-source-until-cutover,MIG-02,Data-Feed Catalog; M8 demo route only; feature/backend parity remains staged
-jekyll,demo.md,/demo/,/demo,staged,retain-source-until-cutover,MIG-02,Request a demo
-jekyll,docs.md,/docs/,/docs,staged,retain-source-until-cutover,MIG-02,Documentation
-jekyll,emails.md,/emails/,/emails,staged,retain-source-until-cutover,MIG-02,Transactional email fixtures
-jekyll,features.md,/features/,/features,staged,retain-source-until-cutover,MIG-02,Features
+jekyll,demo.md,/demo/,/contact,existing-partial,retain-source-until-cutover,MIG-02,Request a demo
+jekyll,docs.md,/docs/,/resources,existing-partial,retain-source-until-cutover,MIG-02,Documentation
+jekyll,emails.md,/emails/,,retired,retain-source-until-cutover,MIG-02,Transactional email fixtures
+jekyll,features.md,/features/,,retired,retain-source-until-cutover,MIG-02,Features
 jekyll,index.html,/,/,existing-partial,retain-source-until-cutover,MIG-02,"AI financial models — federated, audited, accountable"
-jekyll,leaderboard.md,/leaderboard/,/leaderboard,staged,retain-source-until-cutover,MIG-02,Model Leaderboard
-jekyll,legal/acceptable-use.md,/legal/acceptable-use/,/legal/acceptable-use,staged,retain-source-until-cutover,MIG-02,Acceptable use policy
-jekyll,legal/cookies.md,/cookie-policy/,/cookie-policy,staged,retain-source-until-cutover,MIG-02,Cookie policy
-jekyll,legal/dpa.md,/dpa/,/dpa,staged,retain-source-until-cutover,MIG-02,Data Processing Agreement
-jekyll,legal/privacy.md,/legal/privacy/,/legal/privacy,staged,retain-source-until-cutover,MIG-02,Privacy policy
-jekyll,legal/terms.md,/legal/terms/,/legal/terms,staged,retain-source-until-cutover,MIG-02,Terms of service
+jekyll,leaderboard.md,/leaderboard/,,retired,retain-source-until-cutover,MIG-02,Model Leaderboard
+jekyll,legal/acceptable-use.md,/legal/acceptable-use/,/legal,existing-partial,retain-source-until-cutover,MIG-02,Acceptable use policy
+jekyll,legal/cookies.md,/cookie-policy/,/legal,existing-partial,retain-source-until-cutover,MIG-02,Cookie policy
+jekyll,legal/dpa.md,/dpa/,/legal,existing-partial,retain-source-until-cutover,MIG-02,Data Processing Agreement
+jekyll,legal/privacy.md,/legal/privacy/,/privacy,existing-partial,retain-source-until-cutover,MIG-02,Privacy policy
+jekyll,legal/terms.md,/legal/terms/,/legal,existing-partial,retain-source-until-cutover,MIG-02,Terms of service
 jekyll,login.md,/login/,/login,staged,retain-source-until-cutover,MIG-01,Sign in
 jekyll,models.md,/models/,/models,existing-partial,retain-source-until-cutover,MIG-01,Model catalogue
 jekyll,onboarding.md,/onboarding/,/onboarding,existing-partial,retain-source-until-cutover,MIG-01,Onboarding & KYC; M8 demo route only; feature/backend parity remains staged
-jekyll,partnerships.md,/partnerships/,/partnerships,staged,retain-source-until-cutover,MIG-02,Partnerships
+jekyll,partnerships.md,/partnerships/,/about,existing-partial,retain-source-until-cutover,MIG-02,Partnerships
 playground,playground/apps/web/404.html,/404.html,/404.html,staged,retain-source-until-cutover,MIG-07,Page not found
 playground,playground/apps/web/_categories/algorithmic-trading.md,/categories/algorithmic-trading/,/categories/algorithmic-trading,staged,retain-source-until-cutover,MIG-07,
 playground,playground/apps/web/_categories/compliance-aml.md,/categories/compliance-aml/,/categories/compliance-aml,staged,retain-source-until-cutover,MIG-07,
@@ -201,11 +209,11 @@ playground,playground/apps/web/_playground/portfolio-optimiser.md,/playground/po
 playground,playground/apps/web/_playground/sentiment-from-filings.md,/playground/sentiment-from-filings/,/playground/sentiment-from-filings,staged,retain-source-until-cutover,MIG-07,
 playground,playground/apps/web/_playground/yield-curve-predictor.md,/playground/yield-curve-predictor/,/playground/yield-curve-predictor,staged,retain-source-until-cutover,MIG-07,
 playground,playground/apps/web/index.html,/,/,existing-partial,retain-source-until-cutover,MIG-07,AI Financial Model Library
-jekyll,pricing.md,/pricing/,/pricing,staged,retain-source-until-cutover,MIG-02,Pricing
+jekyll,pricing.md,/pricing/,/pricing,existing-partial,retain-source-until-cutover,MIG-02,Pricing
 jekyll,register.md,/register/,/register,staged,retain-source-until-cutover,MIG-01,Create your account
-jekyll,research.md,/research/,/research,staged,retain-source-until-cutover,MIG-02,Research
-jekyll,security.md,/security/,/security,staged,retain-source-until-cutover,MIG-02,Security & vulnerability disclosure
-jekyll,trust/index.md,/trust/,/trust,staged,retain-source-until-cutover,MIG-02,GeFi Trust — evidence portal
+jekyll,research.md,/research/,/resources,existing-partial,retain-source-until-cutover,MIG-02,Research
+jekyll,security.md,/security/,,retired,retain-source-until-cutover,MIG-02,Security & vulnerability disclosure
+jekyll,trust/index.md,/trust/,/privacy,existing-partial,retain-source-until-cutover,MIG-02,GeFi Trust — evidence portal
 legacy-react,legacy/client/src/App.tsx,/login,/login,staged,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page
 legacy-react,legacy/client/src/App.tsx,/login-failed,/login-failed,staged,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page
 legacy-react,legacy/client/src/App.tsx,/account-pending,/account-pending,staged,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page
@@ -239,7 +247,7 @@ legacy-react,legacy/client/src/App.tsx,/risk-assessment-models,/risk-assessment-
 legacy-react,legacy/client/src/App.tsx,/data-provider,/data,existing-partial,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page; M8 demo route only; feature/backend parity remains staged
 legacy-react,legacy/client/src/App.tsx,/data-provider-marketplace,/data-provider-marketplace,staged,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page
 legacy-react,legacy/client/src/App.tsx,/regulator,/governance,existing-partial,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page; M8 demo route only; feature/backend parity remains staged
-legacy-react,legacy/client/src/App.tsx,/pricing,/pricing,staged,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page
+legacy-react,legacy/client/src/App.tsx,/pricing,/pricing,existing-partial,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page
 legacy-react,legacy/client/src/App.tsx,/checkout,/checkout,staged,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page
 legacy-react,legacy/client/src/App.tsx,/profile,/profile,staged,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page
 legacy-react,legacy/client/src/App.tsx,/profile/:userType/:userId,/profile/:userType/:userId,staged,archive-no-redirect,MIG-07,Preserve role context and object identifiers; review original router/page

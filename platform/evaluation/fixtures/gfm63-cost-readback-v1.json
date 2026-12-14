@@ -1,0 +1,23 @@
+{
+  "schema": "gefi.gfm63.cost-readback-reference.v1",
+  "scope": "independent_bookkeeping_reference_for_retained_authored_synthetic_case_not_new_holdout_scoring",
+  "recordId": "held-signed-zero-marks",
+  "producerVersion": "futures-calendar-marks-1.0.0",
+  "reportSha256": "647d4e20ca63c283994386be18ceb0f0a4ac747717f8dd5fa61799c031efdf1c",
+  "currency": "USD", "minorDigits": 2, "underlyingUnit": "bbl",
+  "costs": {"entryCrossingMajor": "20", "exitCrossingMajor": "20", "feesMajor": "12", "slippageMajor": "30", "marginFundingMajor": "6", "rollCostMajor": "20"},
+  "grossMajor": "2000", "totalCostsMajor": "108", "netMajor": "1892",
+  "ledgerGrossMajor": ["-1000", "3000"], "ledgerCostsMajor": ["72", "36"], "ledgerNetMajor": ["-1072", "2964"],
+  "independentFormula": "NEAR short: -1000*(-1-(-2))=-1000; FAR long over both segments:1000*(2-1)=1000; NEXT short: -1000*(-2-0)=2000. Gross2000 minus crossing60,fees12,slippage30,funding6 gives1892 USD.",
+  "attribution": {"grossMajor": "2000", "costsMajor": "72", "netMajor": "1928", "omittedSlippageAndFundingMajor": "36", "costScope": "crossing_and_fees_only"},
+  "signedQuoteReferences": [
+    {"date": "2027-07-04", "contractId": "NEAR", "bid": "-2.01", "ask": "-1.99"},
+    {"date": "2027-07-06", "contractId": "NEXT", "bid": "-0.01", "ask": "0.01"},
+    {"date": "2027-07-07", "contractId": "NEXT", "bid": "-2.01", "ask": "-1.99"}
+  ],
+  "curveSlopes": [{"numerator": "1095", "denominator": "62"}, {"numerator": "365", "denominator": "31"}, {"numerator": "365", "denominator": "31"}, {"numerator": "1460", "denominator": "31"}],
+  "units": {"money": "USD_major", "price": "USD_per_bbl", "spread": "USD_per_bbl", "slope": "USD_per_bbl_per_calendar_year", "multiplier": "bbl_per_contract"},
+  "logCarry": {"status": "unavailable", "value": null, "reason": "NONPOSITIVE_FUTURES_PRICE"},
+  "negativeControls": ["missing fee", "mismatched funding", "changed cost currency", "missing signed quote", "changed denominator", "false available carry", "missing result"],
+  "empiricalStatus": "not_run"
+}

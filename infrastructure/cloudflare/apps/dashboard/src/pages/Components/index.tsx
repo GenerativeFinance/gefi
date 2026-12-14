@@ -194,10 +194,10 @@ export default function ComponentShowcase(): React.ReactElement {
           <Gauge value={82} label="High" size={96} />
           <Gauge value={100} label="Max" size={96} />
         </Row>
-        <Row label="Privacy budget (ε)">
-          <Gauge value={0.8} max={10} label="Dataset A" size={80} />
-          <Gauge value={4.5} max={8}  label="Dataset B" size={80} />
-          <Gauge value={8.2} max={10} label="Dataset C" size={80} />
+        <Row label="Example quotas">
+          <Gauge value={0.8} max={10} label="Example A" size={80} />
+          <Gauge value={4.5} max={8}  label="Example B" size={80} />
+          <Gauge value={8.2} max={10} label="Example C" size={80} />
         </Row>
       </Section>
 

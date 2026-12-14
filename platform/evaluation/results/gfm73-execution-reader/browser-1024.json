@@ -1,0 +1,1649 @@
+{
+  "testedApplicationSha": "fff32fa75f6fac3fea4de16728844fec474e2a3b",
+  "browser": "Connected Chrome; version not collected",
+  "observations": [
+    {
+      "label": "deep-flat/linear-impact",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "deep-flat \u00b7 linear-impact \u00b7 complete"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "10 shares",
+          "Execution shortfall": "300/7 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "3000/7 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "0 shares \u00b7 no parent remainder",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\ndeep-flat \u00b7 linear-impact \u00b7 complete\n\nParent order filled in the paper replay.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n10 shares\nUnfilled remainder\n0 shares \u00b7 no parent remainder\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n300/7 USD minor units\nPenalized cost\n3000/7 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t10\n1\t250\t0\t0\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+          "observed": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:0 shares",
+          "observed": "0 shares \u00b7 no parent remainder",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "deep-flat/displayed-book",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "deep-flat \u00b7 displayed-book \u00b7 complete"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 2601/25 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "10 shares",
+          "Execution shortfall": "2601/250 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "2601/25 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/deep-flat/displayed-book/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "0 shares \u00b7 no parent remainder",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/deep-flat/displayed-book/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\ndeep-flat \u00b7 displayed-book \u00b7 complete\n\nParent order filled in the paper replay.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n10 shares\nUnfilled remainder\n0 shares \u00b7 no parent remainder\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n2601/250 USD minor units\nPenalized cost\n2601/25 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t10\n1\t250\t0\t0\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 2601/25 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/deep-flat/displayed-book/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/deep-flat/displayed-book/learned",
+          "observed": "paper-transfer-fixed-policy-v1/deep-flat/displayed-book/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:0 shares",
+          "observed": "0 shares \u00b7 no parent remainder",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "shallow-rally/linear-impact",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "shallow-rally \u00b7 linear-impact \u00b7 complete"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 6325/8 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "10 shares",
+          "Execution shortfall": "20/3 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "200/3 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/shallow-rally/linear-impact/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "0 shares \u00b7 no parent remainder",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/shallow-rally/linear-impact/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\nshallow-rally \u00b7 linear-impact \u00b7 complete\n\nParent order filled in the paper replay.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n10 shares\nUnfilled remainder\n0 shares \u00b7 no parent remainder\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n20/3 USD minor units\nPenalized cost\n200/3 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t10\n1\t250\t0\t0\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 6325/8 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/shallow-rally/linear-impact/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/shallow-rally/linear-impact/learned",
+          "observed": "paper-transfer-fixed-policy-v1/shallow-rally/linear-impact/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:0 shares",
+          "observed": "0 shares \u00b7 no parent remainder",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "shallow-rally/displayed-book",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "shallow-rally \u00b7 displayed-book \u00b7 incomplete unfilled"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 7 executed shares, 3 unfilled shares; 346641/125 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "7 shares",
+          "Execution shortfall": "102891/1250 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "346641/125 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/shallow-rally/displayed-book/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "3 shares \u00b7 remains open",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/shallow-rally/displayed-book/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\nshallow-rally \u00b7 displayed-book \u00b7 incomplete unfilled\n\nHorizon ended with an unfilled parent remainder.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n7 shares\nUnfilled remainder\n3 shares \u00b7 remains open\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n102891/1250 USD minor units\nPenalized cost\n346641/125 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t2\n1\t250\t5\t5\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 7 executed shares, 3 unfilled shares; 346641/125 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/shallow-rally/displayed-book/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/shallow-rally/displayed-book/learned",
+          "observed": "paper-transfer-fixed-policy-v1/shallow-rally/displayed-book/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "7 shares",
+          "observed": "7 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:3 shares",
+          "observed": "3 shares \u00b7 remains open",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "latency-selloff/linear-impact",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "latency-selloff \u00b7 linear-impact \u00b7 complete"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; -3755/9 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "10 shares",
+          "Execution shortfall": "3641/50 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "3641/5 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/latency-selloff/linear-impact/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "0 shares \u00b7 no parent remainder",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/latency-selloff/linear-impact/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\nlatency-selloff \u00b7 linear-impact \u00b7 complete\n\nParent order filled in the paper replay.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n10 shares\nUnfilled remainder\n0 shares \u00b7 no parent remainder\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n3641/50 USD minor units\nPenalized cost\n3641/5 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t9\n1\t250\t1\t1\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; -3755/9 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/latency-selloff/linear-impact/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/latency-selloff/linear-impact/learned",
+          "observed": "paper-transfer-fixed-policy-v1/latency-selloff/linear-impact/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:0 shares",
+          "observed": "0 shares \u00b7 no parent remainder",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "latency-selloff/displayed-book",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "latency-selloff \u00b7 displayed-book \u00b7 complete"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 5 executed shares, 5 unfilled shares; 4021/5 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "10 shares",
+          "Execution shortfall": "-3979/25 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "-7958/5 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/latency-selloff/displayed-book/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "0 shares \u00b7 no parent remainder",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/latency-selloff/displayed-book/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\nlatency-selloff \u00b7 displayed-book \u00b7 complete\n\nParent order filled in the paper replay.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n10 shares\nUnfilled remainder\n0 shares \u00b7 no parent remainder\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n-3979/25 USD minor units\nPenalized cost\n-7958/5 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t0\n1\t250\t5\t10\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 5 executed shares, 5 unfilled shares; 4021/5 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/latency-selloff/displayed-book/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/latency-selloff/displayed-book/learned",
+          "observed": "paper-transfer-fixed-policy-v1/latency-selloff/displayed-book/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:0 shares",
+          "observed": "0 shares \u00b7 no parent remainder",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "no-liquidity/linear-impact",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "no-liquidity \u00b7 linear-impact \u00b7 incomplete unfilled"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 0 executed shares, 10 unfilled shares; 5500 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "0 shares",
+          "Execution shortfall": "0 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "5500 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/no-liquidity/linear-impact/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "10 shares \u00b7 remains open",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/no-liquidity/linear-impact/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\nno-liquidity \u00b7 linear-impact \u00b7 incomplete unfilled\n\nHorizon ended with an unfilled parent remainder.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n0 shares\nUnfilled remainder\n10 shares \u00b7 remains open\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n0 USD minor units\nPenalized cost\n5500 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t0\n1\t250\t5\t0\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 0 executed shares, 10 unfilled shares; 5500 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/no-liquidity/linear-impact/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/no-liquidity/linear-impact/learned",
+          "observed": "paper-transfer-fixed-policy-v1/no-liquidity/linear-impact/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "0 shares",
+          "observed": "0 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:10 shares",
+          "observed": "10 shares \u00b7 remains open",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "no-liquidity/displayed-book",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "no-liquidity \u00b7 displayed-book \u00b7 incomplete unfilled"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 0 executed shares, 10 unfilled shares; 5500 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "0 shares",
+          "Execution shortfall": "0 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "5500 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/no-liquidity/displayed-book/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "10 shares \u00b7 remains open",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/no-liquidity/displayed-book/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\nno-liquidity \u00b7 displayed-book \u00b7 incomplete unfilled\n\nHorizon ended with an unfilled parent remainder.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n0 shares\nUnfilled remainder\n10 shares \u00b7 remains open\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n0 USD minor units\nPenalized cost\n5500 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t0\n1\t250\t5\t0\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 0 executed shares, 10 unfilled shares; 5500 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/no-liquidity/displayed-book/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/no-liquidity/displayed-book/learned",
+          "observed": "paper-transfer-fixed-policy-v1/no-liquidity/displayed-book/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "0 shares",
+          "observed": "0 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:10 shares",
+          "observed": "10 shares \u00b7 remains open",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "participation-squeeze/linear-impact",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "participation-squeeze \u00b7 linear-impact \u00b7 incomplete unfilled"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 7 executed shares, 3 unfilled shares; 63195/32 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "7 shares",
+          "Execution shortfall": "2463/64 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "63195/32 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/participation-squeeze/linear-impact/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "3 shares \u00b7 remains open",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/participation-squeeze/linear-impact/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\nparticipation-squeeze \u00b7 linear-impact \u00b7 incomplete unfilled\n\nHorizon ended with an unfilled parent remainder.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n7 shares\nUnfilled remainder\n3 shares \u00b7 remains open\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n2463/64 USD minor units\nPenalized cost\n63195/32 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t2\n1\t250\t5\t5\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 7 executed shares, 3 unfilled shares; 63195/32 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/participation-squeeze/linear-impact/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/participation-squeeze/linear-impact/learned",
+          "observed": "paper-transfer-fixed-policy-v1/participation-squeeze/linear-impact/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "7 shares",
+          "observed": "7 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:3 shares",
+          "observed": "3 shares \u00b7 remains open",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "participation-squeeze/displayed-book",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "participation-squeeze \u00b7 displayed-book \u00b7 incomplete unfilled"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 7 executed shares, 3 unfilled shares; 229474/125 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "7 shares",
+          "Execution shortfall": "15362/625 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "229474/125 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/participation-squeeze/displayed-book/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "3 shares \u00b7 remains open",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/participation-squeeze/displayed-book/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\nparticipation-squeeze \u00b7 displayed-book \u00b7 incomplete unfilled\n\nHorizon ended with an unfilled parent remainder.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n7 shares\nUnfilled remainder\n3 shares \u00b7 remains open\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n15362/625 USD minor units\nPenalized cost\n229474/125 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t2\n1\t250\t5\t5\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 7 executed shares, 3 unfilled shares; 229474/125 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/participation-squeeze/displayed-book/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/participation-squeeze/displayed-book/learned",
+          "observed": "paper-transfer-fixed-policy-v1/participation-squeeze/displayed-book/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "7 shares",
+          "observed": "7 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:3 shares",
+          "observed": "3 shares \u00b7 remains open",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "outage-recovery/linear-impact",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "outage-recovery \u00b7 linear-impact \u00b7 incomplete unfilled"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 5 executed shares, 5 unfilled shares; 2316 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "5 shares",
+          "Execution shortfall": "8/5 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "2316 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/outage-recovery/linear-impact/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "5 shares \u00b7 remains open",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/outage-recovery/linear-impact/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\noutage-recovery \u00b7 linear-impact \u00b7 incomplete unfilled\n\nHorizon ended with an unfilled parent remainder.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n5 shares\nUnfilled remainder\n5 shares \u00b7 remains open\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n8/5 USD minor units\nPenalized cost\n2316 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t0\n1\t250\t5\t5\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 5 executed shares, 5 unfilled shares; 2316 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/outage-recovery/linear-impact/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/outage-recovery/linear-impact/learned",
+          "observed": "paper-transfer-fixed-policy-v1/outage-recovery/linear-impact/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "5 shares",
+          "observed": "5 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:5 shares",
+          "observed": "5 shares \u00b7 remains open",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "outage-recovery/displayed-book",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "outage-recovery \u00b7 displayed-book \u00b7 incomplete unfilled"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 5 executed shares, 5 unfilled shares; 112797/50 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "5 shares",
+          "Execution shortfall": "-2203/500 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "112797/50 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/outage-recovery/displayed-book/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "5 shares \u00b7 remains open",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/outage-recovery/displayed-book/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\noutage-recovery \u00b7 displayed-book \u00b7 incomplete unfilled\n\nHorizon ended with an unfilled parent remainder.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n5 shares\nUnfilled remainder\n5 shares \u00b7 remains open\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n-2203/500 USD minor units\nPenalized cost\n112797/50 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t0\n1\t250\t5\t5\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 5 executed shares, 5 unfilled shares; 112797/50 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/outage-recovery/displayed-book/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "selected",
+          "expected": "paper-transfer-fixed-policy-v1/outage-recovery/displayed-book/learned",
+          "observed": "paper-transfer-fixed-policy-v1/outage-recovery/displayed-book/learned",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "5 shares",
+          "observed": "5 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "contains:5 shares",
+          "observed": "5 shares \u00b7 remains open",
+          "passed": true
+        },
+        {
+          "key": "field:Planned time horizon",
+          "expected": "2 buckets \u00d7 250 ms = 500 ms",
+          "observed": "2 buckets \u00d7 250 ms = 500 ms",
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "interrupted-no-benchmark",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "Interrupted contract fixture \u00b7 No simulator execution claimed \u00b7 interrupted"
+        ],
+        "benchmark": "Benchmark for this recordNo benchmark result retained. No zero cost, completion, savings or relative ranking is inferred.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "independent_synthetic_contract_fixture_not_a_producer_attempt",
+          "Executed quantity": "2 shares",
+          "Execution shortfall": "Unavailable \u00b7 no cost result retained",
+          "Observed buckets": "1 of 2",
+          "Penalized cost": "Unavailable \u00b7 no cost result retained",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Referenced frozen policy \u00b7 not executed by this fixture \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "independent-interrupted-reader-fixture-v1",
+          "Study attempt": "No admitted attempt \u00b7 independent reader fixture",
+          "Unfilled remainder": "8 shares \u00b7 remains open",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "independent-interrupted-reader-fixture-v1",
+        "source": "retained",
+        "text": "Selected paper execution\n\nInterrupted contract fixture \u00b7 No simulator execution claimed \u00b7 interrupted\n\nPaper fixture interrupted after the first bucket; no benchmark execution was retained.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n2 shares\nUnfilled remainder\n8 shares \u00b7 remains open\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n1 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nReferenced frozen policy \u00b7 not executed by this fixture \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\nUnavailable \u00b7 no cost result retained\nPenalized cost\nUnavailable \u00b7 no cost result retained\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\tUnavailable\t2\nBenchmark for this record\n\nNo benchmark result retained. No zero cost, completion, savings or relative ranking is inferred.\n\nRecord identity, source and limits\nSelected result key\nindependent-interrupted-reader-fixture-v1\nStudy attempt\nNo admitted attempt \u00b7 independent reader fixture\nEvidence scope\nindependent_synthetic_contract_fixture_not_a_producer_attempt\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "width",
+          "expected": 1024,
+          "observed": 1024,
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "2 shares",
+          "observed": "2 shares",
+          "passed": true
+        },
+        {
+          "key": "field:Unfilled remainder",
+          "expected": "8 shares \u00b7 remains open",
+          "observed": "8 shares \u00b7 remains open",
+          "passed": true
+        },
+        {
+          "key": "field:Observed buckets",
+          "expected": "1 of 2",
+          "observed": "1 of 2",
+          "passed": true
+        },
+        {
+          "key": "benchmark",
+          "expected": "contains:No benchmark result retained",
+          "observed": "Benchmark for this recordNo benchmark result retained. No zero cost, completion, savings or relative ranking is inferred.",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "missing-selected-record",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "No matching execution record. Previous quantities and benchmarks are withheld."
+        ],
+        "benchmark": null,
+        "fields": {},
+        "focus": {
+          "id": "",
+          "tag": "BODY",
+          "text": "Skip to workspace contentGeFiNorthwind Analytics (demo) / All demo projectsSearc"
+        },
+        "overflow": 0,
+        "recordPresent": false,
+        "selected": "not-retained",
+        "source": "retained",
+        "text": "",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "recordPresent",
+          "expected": false,
+          "observed": false,
+          "passed": true
+        },
+        {
+          "key": "benchmark",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "alerts",
+          "expected": "contains:Previous quantities and benchmarks are withheld",
+          "observed": [
+            "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+            "No matching execution record. Previous quantities and benchmarks are withheld."
+          ],
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "missing-source",
+      "observed": {
+        "alerts": [
+          "Missing report artifact; no result is available."
+        ],
+        "benchmark": null,
+        "fields": {},
+        "focus": {
+          "id": "",
+          "tag": "BODY",
+          "text": "Skip to workspace contentGeFiNorthwind Analytics (demo) / All demo projectsSearc"
+        },
+        "overflow": 0,
+        "recordPresent": false,
+        "selected": null,
+        "source": "missing",
+        "text": "",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "source",
+          "expected": "missing",
+          "observed": "missing",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": false,
+          "observed": false,
+          "passed": true
+        },
+        {
+          "key": "benchmark",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "alerts",
+          "expected": "contains:Missing report artifact",
+          "observed": [
+            "Missing report artifact; no result is available."
+          ],
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "keyboard-restore-missing-source",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "deep-flat \u00b7 linear-impact \u00b7 complete"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "10 shares",
+          "Execution shortfall": "300/7 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "3000/7 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "0 shares \u00b7 no parent remainder",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "H2",
+          "text": "Selected paper execution"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\ndeep-flat \u00b7 linear-impact \u00b7 complete\n\nParent order filled in the paper replay.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n10 shares\nUnfilled remainder\n0 shares \u00b7 no parent remainder\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n300/7 USD minor units\nPenalized cost\n3000/7 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t10\n1\t250\t0\t0\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "source",
+          "expected": "retained",
+          "observed": "retained",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Executed quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "focus",
+          "expected": {
+            "tag": "H2",
+            "id": "",
+            "text": "Selected paper execution"
+          },
+          "observed": {
+            "id": "",
+            "tag": "H2",
+            "text": "Selected paper execution"
+          },
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "mismatched-policy",
+      "observed": {
+        "alerts": [
+          "Mismatched report artifact; quantities, policy and benchmarks are withheld."
+        ],
+        "benchmark": null,
+        "fields": {},
+        "focus": {
+          "id": "",
+          "tag": "BODY",
+          "text": "Skip to workspace contentGeFiNorthwind Analytics (demo) / All demo projectsSearc"
+        },
+        "overflow": 0,
+        "recordPresent": false,
+        "selected": null,
+        "source": "mismatch",
+        "text": "",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "source",
+          "expected": "mismatch",
+          "observed": "mismatch",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": false,
+          "observed": false,
+          "passed": true
+        },
+        {
+          "key": "benchmark",
+          "expected": null,
+          "observed": null,
+          "passed": true
+        },
+        {
+          "key": "alerts",
+          "expected": "contains:Mismatched report artifact",
+          "observed": [
+            "Mismatched report artifact; quantities, policy and benchmarks are withheld."
+          ],
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "keyboard-restore-mismatch",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "deep-flat \u00b7 linear-impact \u00b7 complete"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "10 shares",
+          "Execution shortfall": "300/7 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "3000/7 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "0 shares \u00b7 no parent remainder",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "H2",
+          "text": "Selected paper execution"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\ndeep-flat \u00b7 linear-impact \u00b7 complete\n\nParent order filled in the paper replay.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n10 shares\nUnfilled remainder\n0 shares \u00b7 no parent remainder\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n300/7 USD minor units\nPenalized cost\n3000/7 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t10\n1\t250\t0\t0\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "source",
+          "expected": "retained",
+          "observed": "retained",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Policy version",
+          "expected": "execution-completion-policy-1.0.0",
+          "observed": "execution-completion-policy-1.0.0",
+          "passed": true
+        },
+        {
+          "key": "focus",
+          "expected": {
+            "tag": "H2",
+            "id": "",
+            "text": "Selected paper execution"
+          },
+          "observed": {
+            "id": "",
+            "tag": "H2",
+            "text": "Selected paper execution"
+          },
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "rapid-source-switches",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "deep-flat \u00b7 linear-impact \u00b7 complete"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "10 shares",
+          "Execution shortfall": "300/7 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "3000/7 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "0 shares \u00b7 no parent remainder",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "BODY",
+          "text": "Skip to workspace contentGeFiNorthwind Analytics (demo) / All demo projectsSearc"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\ndeep-flat \u00b7 linear-impact \u00b7 complete\n\nParent order filled in the paper replay.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n10 shares\nUnfilled remainder\n0 shares \u00b7 no parent remainder\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n300/7 USD minor units\nPenalized cost\n3000/7 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t10\n1\t250\t0\t0\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "source",
+          "expected": "retained",
+          "observed": "retained",
+          "passed": true
+        },
+        {
+          "key": "recordPresent",
+          "expected": true,
+          "observed": true,
+          "passed": true
+        },
+        {
+          "key": "field:Requested parent quantity",
+          "expected": "10 shares",
+          "observed": "10 shares",
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "label": "keyboard-identity-disclosure",
+      "observed": {
+        "alerts": [
+          "Retained source identities match. Synthetic comparison: passed. Empirical GF-M73: not_run. Uncertainty: unmeasured synthetic design.",
+          "deep-flat \u00b7 linear-impact \u00b7 complete"
+        ],
+        "benchmark": "Benchmark for this recordRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.",
+        "fields": {
+          "Currency and precision": "USD \u00b7 2 minor digits",
+          "Evidence scope": "public_synthetic_hand_constructed",
+          "Executed quantity": "10 shares",
+          "Execution shortfall": "300/7 USD minor units",
+          "Observed buckets": "2 of 2",
+          "Penalized cost": "3000/7 bps of full parent arrival notional",
+          "Planned time horizon": "2 buckets \u00d7 250 ms = 500 ms",
+          "Policy role": "Frozen learned policy \u00b7 seed 17",
+          "Policy source revision": "87958dd7d8326da6dafc786bcc7587faa7e4e529",
+          "Policy version": "execution-completion-policy-1.0.0",
+          "Requested parent quantity": "10 shares",
+          "Selected result key": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+          "Study attempt": "paper-transfer-fixed-policy-v1",
+          "Unfilled remainder": "0 shares \u00b7 no parent remainder",
+          "Worked export SHA-256": "8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a"
+        },
+        "focus": {
+          "id": "",
+          "tag": "SUMMARY",
+          "text": "Record identity, source and limits"
+        },
+        "overflow": 0,
+        "recordPresent": true,
+        "selected": "paper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned",
+        "source": "retained",
+        "text": "Selected paper execution\n\ndeep-flat \u00b7 linear-impact \u00b7 complete\n\nParent order filled in the paper replay.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n10 shares\nUnfilled remainder\n0 shares \u00b7 no parent remainder\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n300/7 USD minor units\nPenalized cost\n3000/7 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t10\n1\t250\t0\t0\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+        "width": 1024
+      },
+      "checks": [
+        {
+          "key": "text",
+          "expected": "contains:Shared admission: not_admitted",
+          "observed": "Selected paper execution\n\ndeep-flat \u00b7 linear-impact \u00b7 complete\n\nParent order filled in the paper replay.\n\nRequested parent quantity\n10 shares\nExecuted quantity\n10 shares\nUnfilled remainder\n0 shares \u00b7 no parent remainder\nPlanned time horizon\n2 buckets \u00d7 250 ms = 500 ms\nObserved buckets\n2 of 2\nPolicy version\nexecution-completion-policy-1.0.0\nPolicy role\nFrozen learned policy \u00b7 seed 17\nCurrency and precision\nUSD \u00b7 2 minor digits\nExecution shortfall\n300/7 USD minor units\nPenalized cost\n3000/7 bps of full parent arrival notional\n\nRequested parent shares equal executed shares plus the unfilled remainder. Child proposals can repeat an unacknowledged request; their sum is not a new parent quantity.\n\nRecorded trajectory \u00b7 elapsed time is relative to the declared bucket clock\nBucket\tElapsed ms\tProposed shares\tExecuted shares\n0\t0\t10\t10\n1\t250\t0\t0\nBenchmark for this record\n\nRetained TWAP \u00b7 same scenario and simulator: 10 executed shares, 0 unfilled shares; 20250/91 penalized bps. Original recorded cost; no new comparison or optimization.\n\nRecord identity, source and limits\nSelected result key\npaper-transfer-fixed-policy-v1/deep-flat/linear-impact/learned\nStudy attempt\npaper-transfer-fixed-policy-v1\nEvidence scope\npublic_synthetic_hand_constructed\nPolicy source revision\n87958dd7d8326da6dafc786bcc7587faa7e4e529\nWorked export SHA-256\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a\n\n#810 protocol informationCutoff: each 250 ms bucket; computeBounds.bucketsPerCase=2. Absolute start and end timestamps are unavailable. No exchange calendar or live time horizon is inferred.\n\nShared admission: not_admitted. These native artifacts contain no authorized project manifest, shared attempt lineage or output receipt. Existing shared admission and authorization remain required.\n\nThe interrupted record is an independent synthetic reader fixture, not a producer attempt or benchmark evaluation.\n\nNo new final scoring or training. #810 reports synthetic design uncertainty unmeasured and empirical GF-M73 not_run.\nThe interrupted case is a new contract fixture, not a claim that #755 or #810 emitted an interrupted production receipt.\nNative report has no shared authorized manifest, attempt lineage, dataset admission or output receipt; no durable admission is asserted.\n250 ms clock comes from the pinned protocol prose; absolute start/end timestamps are absent.\nOriginal artifact byte checksums\nevaluation/results/gfm73-paper-transfer-v1.json\n8504d44ad5f730d6f1b3b7ca5db9b02a91f84529d59d7f603636c6d55a05d7b8\nevaluation/protocols/gfm73-paper-transfer-v1.json\n11025041c70df002fc23f33f7daad472c98cef9443f24f97d39ede7e5512054b\nservices/quant-engine/declarations/execution-completion-policy-1.0.0-example.json\n8bcecac0800a656e6229e32bd2d485f7d92830ac89228e16d06672c918c4c43a",
+          "passed": true
+        },
+        {
+          "key": "overflow",
+          "expected": 0,
+          "observed": 0,
+          "passed": true
+        }
+      ]
+    }
+  ]
+}

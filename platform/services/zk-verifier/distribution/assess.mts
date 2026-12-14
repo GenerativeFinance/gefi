@@ -1,14 +1,17 @@
-// Consume Session02's existing inventory and exact-artifact assessment unchanged.
+// Assess the exact candidate with its own component rules and scanner (#92).
 import {execFileSync} from 'node:child_process';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-const [contractsArg,outArg,python]=process.argv.slice(2);
-if(!contractsArg||!outArg||!python)throw new Error('contracts checkout, evidence directory and actual Python required');
-const contracts=resolve(contractsArg),out=resolve(outArg);
-const source=execFileSync('git',['rev-parse','HEAD'],{cwd:contracts,encoding:'utf8'}).trim();
-if(source!=='4e29ade5200b4ac1ec609635ce3b775d53eca13f')throw new Error('owner contract source mismatch');
-if(execFileSync('git',['status','--porcelain','--','platform/packages/schemas/src/domain'],{cwd:contracts,encoding:'utf8'}).trim())throw new Error('owner contract source modified');
+import {bindCandidate} from './candidate.mts';
+const [checkoutArg,outArg,python]=process.argv.slice(2);
+if(!checkoutArg||!outArg||!python)throw new Error('candidate checkout, evidence directory and actual Python required');
+const contracts=resolve(checkoutArg),out=resolve(outArg);
+// Refuses a stale or mismatched candidate before any rule is loaded.
+const binding=bindCandidate(contracts,out);
+writeFileSync(join(out,'candidate-binding.json'),JSON.stringify(binding,null,2)+'\n');
+// sharedContractSource now names the candidate revision whose rules ran.
+const source=binding.ruleSource;
 const {ComponentInventory,assessDistribution}=await import(pathToFileURL(join(contracts,'platform/packages/schemas/src/domain/components.ts')).href);
 const inventory=ComponentInventory.parse(JSON.parse(readFileSync(join(out,'inventory.json'),'utf8')));
 const reader={async scan(){

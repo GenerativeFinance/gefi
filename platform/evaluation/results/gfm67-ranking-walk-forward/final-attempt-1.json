@@ -1,0 +1,4047 @@
+{
+  "audit": {
+    "checkedRanks": 1872,
+    "defects": []
+  },
+  "contract": {
+    "criteria": [
+      {
+        "description": "No independent allocation, source, rank, or future-filing mismatch.",
+        "id": "pit-audit-mismatch-count",
+        "metricId": "pit-audit-mismatch-count",
+        "operator": "eq",
+        "threshold": 0,
+        "unit": "checks"
+      },
+      {
+        "description": "Score every declared window with non-null IC across all methods.",
+        "id": "scored-window-share",
+        "metricId": "scored-window-share",
+        "operator": "eq",
+        "threshold": 1,
+        "unit": "ratio"
+      },
+      {
+        "description": "Primary comparison passes when the paired 95% interval lies above zero, fails when at or below zero throughout, and otherwise is inconclusive.",
+        "id": "net-spread-advantage",
+        "metricId": "net-spread-advantage",
+        "operator": "gte",
+        "threshold": 5e-324,
+        "unit": "return_ratio"
+      }
+    ],
+    "criterionOutcomes": {
+      "net-spread-advantage": "passed",
+      "pit-audit-mismatch-count": "passed",
+      "scored-window-share": "passed"
+    },
+    "metrics": [
+      {
+        "denominator": 48,
+        "id": "pit-audit-mismatch-count",
+        "interval": null,
+        "unit": "checks",
+        "value": 0
+      },
+      {
+        "denominator": 12,
+        "id": "scored-window-share",
+        "interval": null,
+        "unit": "ratio",
+        "value": 1.0
+      },
+      {
+        "denominator": 12,
+        "id": "net-spread-advantage",
+        "interval": [
+          0.001997222222222222,
+          0.023419444444444444
+        ],
+        "unit": "return_ratio",
+        "value": 0.011693055555555555
+      }
+    ],
+    "states": {
+      "computation": "passed"
+    }
+  },
+  "dataset": {
+    "firms": 40,
+    "generatorVersion": "synthetic-multifactor-panel-1.0.0",
+    "seed": 670731,
+    "sha256": "b2fac7643c53fdc4d2d0660f20735d0922e824d056c6ad22e59e2577c5de6bb9",
+    "windows": 12
+  },
+  "experimentId": "GF-M67-WF",
+  "limitations": [
+    "Synthetic data only. The invented return mechanism rewards its own latent factors.",
+    "No empirical trading performance or actionable trade recommendation.",
+    "No tuning on final windows. Preserve each attempt with its status.",
+    "No overlapping outcome windows. The percentile interval is exploratory on a small declared sample."
+  ],
+  "methods": {
+    "globalRaw": {
+      "periods": [
+        {
+          "asOfDate": "2028-01-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.013125,
+            -0.012775,
+            0.007100000000000001,
+            -0.002575,
+            0.00655,
+            0.004425,
+            0.013625000000000002,
+            -0.01645,
+            -0.006125,
+            -0.008733333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1276,
+            "ranked": 39,
+            "staleObservationsExcluded": 0,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "lateRevisionAudit": {
+            "qualitySourceId": "FINAL-08-quality-2027-12-27-1",
+            "securityId": "FINAL-08"
+          },
+          "maxAbsActiveSectorShare": 0.2435897435897436,
+          "outcomeEndDate": "2028-01-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-01-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-01",
+          "producerConfigurationSha256": "33d9eeba667c438bc2557079c07b13a6caf51fc051a8798e53f4f61f2c3f1f1c",
+          "publishedCutoff": "2028-01-04",
+          "rankAndSourceSha256": "3b6ddc3e111f21c073dfb9c820f5a966c9f0266fee719b08a63e04b5531e7c51",
+          "rankInformationCoefficient": 0.1254112051811084,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": 0.2435897435897436,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": -0.23076923076923078
+          },
+          "topMinusBottom": 0.021858333333333334,
+          "topMinusBottomNet": 0.017858333333333334,
+          "topTurnover": 1.0,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-02-04",
+          "bottomTurnover": 0.3333333333333333,
+          "bucketMeans": [
+            0.009175,
+            0.014875,
+            -0.006975,
+            0.004549999999999999,
+            -0.0002750000000000002,
+            -0.006050000000000001,
+            -0.0069,
+            -0.0022749999999999992,
+            -0.004175,
+            -0.002
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1160,
+            "ranked": 39,
+            "staleObservationsExcluded": 0,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "lateRevisionAudit": {
+            "qualitySourceId": "FINAL-08-quality-2027-12-27-2",
+            "securityId": "FINAL-08"
+          },
+          "maxAbsActiveSectorShare": 0.4935897435897436,
+          "outcomeEndDate": "2028-02-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-02-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-02",
+          "producerConfigurationSha256": "ddfeaf7b5cc7b061f4c2583c56dd46ff4327ddd16d5f0e564ad98bead3de019a",
+          "publishedCutoff": "2028-02-04",
+          "rankAndSourceSha256": "e0971b88238a451c751235895113776fce137f011da5d62c0b5c5f8db2ddd13e",
+          "rankInformationCoefficient": 0.151525887131654,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": 0.4935897435897436,
+            "technology": -0.2564102564102564,
+            "utilities": -0.23076923076923078
+          },
+          "topMinusBottom": 0.011175000000000001,
+          "topMinusBottomNet": 0.008508333333333335,
+          "topTurnover": 1.0,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-03-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.010725,
+            -0.008575,
+            0.0019500000000000001,
+            -0.01965,
+            0.008775,
+            -0.008400000000000001,
+            0.010125,
+            0.0103,
+            -0.00145,
+            -0.020533333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1044,
+            "ranked": 39,
+            "staleObservationsExcluded": 117,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-03-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-03-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-03",
+          "producerConfigurationSha256": "95d050defc9c9a6fc249db0df6a2445ab01599cda6f07b55dde0983d75677127",
+          "publishedCutoff": "2028-03-04",
+          "rankAndSourceSha256": "9eb023747a5eea0ca1300523076c550968d3db6f5814a7bea5e857616029a86b",
+          "rankInformationCoefficient": 0.07419779329891689,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.03125833333333333,
+          "topMinusBottomNet": 0.028925,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-04-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.0149,
+            0.0015500000000000002,
+            -0.00785,
+            0.00285,
+            0.01355,
+            -0.005350000000000001,
+            -0.017225,
+            -0.008249999999999999,
+            0.00485,
+            -0.0015333333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 928,
+            "ranked": 39,
+            "staleObservationsExcluded": 232,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.4935897435897436,
+          "outcomeEndDate": "2028-04-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-04-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-04",
+          "producerConfigurationSha256": "90846f28a78d7fde48bb7d9eac7761a99848a2074ee81b9e3187b227b6c245fd",
+          "publishedCutoff": "2028-04-04",
+          "rankAndSourceSha256": "334eaa71ac6edd18299f7213967d7edf16f0785cf09b14fc258e8fee9a589620",
+          "rankInformationCoefficient": 0.13026975066027968,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": 0.4935897435897436,
+            "technology": -0.2564102564102564,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.016433333333333335,
+          "topMinusBottomNet": 0.0131,
+          "topTurnover": 1.0,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-05-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            -0.007825,
+            -0.00825,
+            0.00755,
+            0.013224999999999999,
+            -0.009075,
+            0.00042500000000000133,
+            0.004150000000000001,
+            -0.013225,
+            -0.012875000000000001,
+            -0.0019999999999999996
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 812,
+            "ranked": 39,
+            "staleObservationsExcluded": 348,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-05-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-05-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-05",
+          "producerConfigurationSha256": "191174cd107ab78f650b9c6db088a946c85c506eca04367cd546e58d635f2298",
+          "publishedCutoff": "2028-05-04",
+          "rankAndSourceSha256": "b803046c301f7517bea2d2cb50c6e90b4f4e8337a3e802264e3211af9852ca78",
+          "rankInformationCoefficient": 0.03776259218435623,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": -0.005825,
+          "topMinusBottomNet": -0.008658333333333334,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-06-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.017225,
+            0.0201,
+            -0.0164,
+            0.0021000000000000003,
+            0.014325000000000001,
+            -0.008125,
+            -0.022675,
+            -0.013649999999999999,
+            -0.031375,
+            -0.034333333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 696,
+            "ranked": 39,
+            "staleObservationsExcluded": 464,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2435897435897436,
+          "outcomeEndDate": "2028-06-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-06-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-06",
+          "producerConfigurationSha256": "390bb292774fde74038b93bd38e0b56fde1de55c9d5b12822e266cee4aa38a4e",
+          "publishedCutoff": "2028-06-04",
+          "rankAndSourceSha256": "1ab0b2d63dec767b67e6e56f8fedfb01062c838f8f58727d705bced2735b98bd",
+          "rankInformationCoefficient": 0.6427450790153659,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": 0.2435897435897436,
+            "technology": -0.0064102564102563875,
+            "utilities": -0.23076923076923078
+          },
+          "topMinusBottom": 0.05155833333333333,
+          "topMinusBottomNet": 0.048225,
+          "topTurnover": 1.0,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-07-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.006774999999999999,
+            0.030100000000000002,
+            0.018875,
+            -0.00885,
+            0.00525,
+            0.0022500000000000003,
+            -0.00725,
+            -0.00715,
+            -0.024325,
+            -0.02803333333333333
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 580,
+            "ranked": 39,
+            "staleObservationsExcluded": 580,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-07-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-07-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-07",
+          "producerConfigurationSha256": "6a1d68c95fd89796f03ddb53d7d9af2834f3ede2a0e0eef0951e9f1736f4448b",
+          "publishedCutoff": "2028-07-04",
+          "rankAndSourceSha256": "cf7c2c8eb7b3be7a7d4dbe425106e8aa3e443da5396c9514389cc3cc5541b5f1",
+          "rankInformationCoefficient": 0.6004656341734993,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.03480833333333333,
+          "topMinusBottomNet": 0.03130833333333333,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-08-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.026675,
+            0.034575,
+            0.017875,
+            -0.012625,
+            -0.013625,
+            0.015,
+            0.012575,
+            -0.01445,
+            -0.0066500000000000005,
+            -0.025966666666666666
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 464,
+            "ranked": 39,
+            "staleObservationsExcluded": 696,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2692307692307692,
+          "outcomeEndDate": "2028-08-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-08-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-08",
+          "producerConfigurationSha256": "3ced3173d9bcc10966c089201efe62ea6fd59ea91f5f3edfdea4768bf59e928c",
+          "publishedCutoff": "2028-08-04",
+          "rankAndSourceSha256": "6cf70f5bfcb8f0d6705ff0ed76b0b78e4bc412907fbf803643ee3257a0351f4d",
+          "rankInformationCoefficient": 0.5348448814987706,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.2564102564102564,
+            "utilities": 0.2692307692307692
+          },
+          "topMinusBottom": 0.05264166666666667,
+          "topMinusBottomNet": 0.05014166666666667,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-09-04",
+          "bottomTurnover": 0.3333333333333333,
+          "bucketMeans": [
+            -0.0042,
+            0.021500000000000002,
+            0.0033250000000000003,
+            -0.011625,
+            -0.0018,
+            -0.007600000000000001,
+            0.004275,
+            -0.0103,
+            -0.015025,
+            -0.0075
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 348,
+            "ranked": 39,
+            "staleObservationsExcluded": 812,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2692307692307692,
+          "outcomeEndDate": "2028-09-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-09-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-09",
+          "producerConfigurationSha256": "18ace215212bf7ad331d7cdbb1cf0de8eaf3b78ec32ffb860f6ff704e53840cc",
+          "publishedCutoff": "2028-09-04",
+          "rankAndSourceSha256": "00fc9592c3ad0d21fced58e529c6dcafb8e17719dd592b316ef6ed0a3d1e7775",
+          "rankInformationCoefficient": 0.2647907286148342,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": 0.2435897435897436,
+            "industrials": -0.2564102564102564,
+            "technology": -0.2564102564102564,
+            "utilities": 0.2692307692307692
+          },
+          "topMinusBottom": 0.0033,
+          "topMinusBottomNet": 0.0021333333333333334,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-10-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.01885,
+            0.0074,
+            0.0075,
+            0.00755,
+            0.01215,
+            0.00022500000000000026,
+            -0.0010750000000000004,
+            -0.0010999999999999998,
+            -0.005849999999999999,
+            -0.0101
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 232,
+            "ranked": 39,
+            "staleObservationsExcluded": 928,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-10-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-10-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-10",
+          "producerConfigurationSha256": "81fbac9af2579a51eeeb91e47854947af0f647b1e2cb0a44149a72f8b18c4ed4",
+          "publishedCutoff": "2028-10-04",
+          "rankAndSourceSha256": "21d567ba0675cc2976a465fffc9c245e85380b6fc0316abd0f0a4aca8253d996",
+          "rankInformationCoefficient": 0.36795222188480614,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.028949999999999997,
+          "topMinusBottomNet": 0.026616666666666663,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-11-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            -0.0032000000000000006,
+            0.010974999999999999,
+            -0.0111,
+            0.005200000000000001,
+            0.013375,
+            -0.0023250000000000007,
+            -0.015775,
+            0.009149999999999998,
+            -0.0042,
+            -0.002033333333333333
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 116,
+            "ranked": 39,
+            "staleObservationsExcluded": 1044,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-11-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-11-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-11",
+          "producerConfigurationSha256": "abc49276ce2cbe0657ae10400fc22520443942cfc884f81f4ebdb712d945f08c",
+          "publishedCutoff": "2028-11-04",
+          "rankAndSourceSha256": "86c70c0d25eb2cee9e14b21761426eb72acee424ec8560d7d79f31bdb9166f98",
+          "rankInformationCoefficient": 0.0915072375746533,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": 0.2435897435897436,
+            "technology": -0.2564102564102564,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": -0.0011666666666666674,
+          "topMinusBottomNet": -0.0041666666666666675,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-12-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            -0.006874999999999999,
+            0.016575,
+            0.022675,
+            0.00245,
+            -0.012575,
+            -0.007625,
+            -0.0063,
+            -0.0231,
+            -0.004575000000000001,
+            -0.013733333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 0,
+          "coverage": {
+            "lookAheadObservationsExcluded": 0,
+            "ranked": 39,
+            "staleObservationsExcluded": 1160,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-12-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-12-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-12",
+          "producerConfigurationSha256": "a93bb5565607cf5ff0cb7f01c51b9ad4b17d2930071db58cf47141e0ba6fe060",
+          "publishedCutoff": "2028-12-04",
+          "rankAndSourceSha256": "1dc442d4248c1a397260a910f899afe470a54bfa527a4c197dcedf0d9cca4f0b",
+          "rankInformationCoefficient": 0.37230488915882176,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": 0.2435897435897436,
+            "technology": -0.2564102564102564,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.006858333333333334,
+          "topMinusBottomNet": 0.004358333333333334,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        }
+      ],
+      "summary": {
+        "icHitRate": 1.0,
+        "icStandardDeviation": 0.2163762778669477,
+        "icTStatistic": 4.527757394822548,
+        "meanBottomTurnover": 0.7272727272727273,
+        "meanIc": 0.2828148250314222,
+        "meanMaxAbsActiveSectorShare": 0.2168803418803419,
+        "meanTopMinusBottom": 0.020987500000000003,
+        "meanTopMinusBottomNet": 0.01819583333333333,
+        "meanTopTurnover": 0.6136363636363636,
+        "periods": 12,
+        "periodsWithIc": 12
+      }
+    },
+    "globalWinsor": {
+      "periods": [
+        {
+          "asOfDate": "2028-01-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.0011499999999999995,
+            -0.0013749999999999993,
+            0.0053,
+            -0.00019999999999999966,
+            -0.0023499999999999992,
+            0.025125,
+            -0.0012249999999999995,
+            -0.0005750000000000003,
+            -0.01165,
+            -0.01846666666666667
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 23,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1276,
+            "ranked": 39,
+            "staleObservationsExcluded": 0,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "lateRevisionAudit": {
+            "qualitySourceId": "FINAL-08-quality-2027-12-27-1",
+            "securityId": "FINAL-08"
+          },
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-01-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-01-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-01",
+          "producerConfigurationSha256": "6ceea7c032f44fdf11e9ac6653f868b86e77b599b2f7f81e585b9ce226b2ef65",
+          "publishedCutoff": "2028-01-04",
+          "rankAndSourceSha256": "04e4d4c8ce61f85a044b041040def7e30308f3a4d272bdeb22bc218b59641de4",
+          "rankInformationCoefficient": 0.15496735684606697,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": 0.2435897435897436,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.019616666666666668,
+          "topMinusBottomNet": 0.015616666666666668,
+          "topTurnover": 1.0,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-02-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.01145,
+            0.0126,
+            -0.004425,
+            0.013975,
+            -0.009925,
+            0.0015000000000000002,
+            -0.017525,
+            0.0016000000000000003,
+            -0.0034,
+            -0.007200000000000001
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1160,
+            "ranked": 39,
+            "staleObservationsExcluded": 0,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "lateRevisionAudit": {
+            "qualitySourceId": "FINAL-08-quality-2027-12-27-2",
+            "securityId": "FINAL-08"
+          },
+          "maxAbsActiveSectorShare": 0.4935897435897436,
+          "outcomeEndDate": "2028-02-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-02-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-02",
+          "producerConfigurationSha256": "819ab8e6d0a80cebe913b9894e2d9626207bd455d1e7c2e627978d9c86f4ed14",
+          "publishedCutoff": "2028-02-04",
+          "rankAndSourceSha256": "029cc0ae51b8e4672f38e994c6d2acb02879455cd1af3462cd97e6b7da3db8fe",
+          "rankInformationCoefficient": 0.2181284480752935,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": 0.4935897435897436,
+            "technology": -0.2564102564102564,
+            "utilities": -0.23076923076923078
+          },
+          "topMinusBottom": 0.01865,
+          "topMinusBottomNet": 0.015316666666666666,
+          "topTurnover": 1.0,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-03-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.019825,
+            -0.00225,
+            -0.0081,
+            0.003225,
+            -0.005825,
+            -0.0026,
+            0.004200000000000001,
+            0.0015,
+            -0.006175,
+            -0.020533333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 24,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1044,
+            "ranked": 39,
+            "staleObservationsExcluded": 117,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2435897435897436,
+          "outcomeEndDate": "2028-03-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-03-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-03",
+          "producerConfigurationSha256": "eec50282eecfb933ede1c6a326d637ac20c46f74fdf04f98cac45c533cf48be0",
+          "publishedCutoff": "2028-03-04",
+          "rankAndSourceSha256": "09db1b27755614db3a8bd467b5e4d15f6db2810383dad21e925c0aae4160b755",
+          "rankInformationCoefficient": 0.2127745723251341,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": 0.2435897435897436,
+            "technology": -0.0064102564102563875,
+            "utilities": -0.23076923076923078
+          },
+          "topMinusBottom": 0.04035833333333333,
+          "topMinusBottomNet": 0.038525,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-04-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.024575,
+            0.0008499999999999992,
+            -0.016825,
+            0.015875,
+            -0.00215,
+            -0.003225,
+            -0.001075,
+            -0.0186,
+            -0.0003999999999999996,
+            -0.0015333333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 928,
+            "ranked": 39,
+            "staleObservationsExcluded": 232,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-04-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-04-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-04",
+          "producerConfigurationSha256": "79c185ecbd931c5f871abe386fd18e5ee9c52ff35eeff14cd53508fe2e99b806",
+          "publishedCutoff": "2028-04-04",
+          "rankAndSourceSha256": "510d9227c639fa2756b9528bde94c1c70c57848e1472d1ef7200f2babef156aa",
+          "rankInformationCoefficient": 0.22177235718467195,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": 0.2435897435897436,
+            "technology": -0.2564102564102564,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.026108333333333334,
+          "topMinusBottomNet": 0.023275,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-05-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            -0.004475,
+            -0.0015500000000000002,
+            0.00425,
+            0.00945,
+            0.00045000000000000075,
+            0.0045000000000000005,
+            -0.012424999999999999,
+            -0.004625,
+            -0.021475,
+            -0.0019999999999999996
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 812,
+            "ranked": 39,
+            "staleObservationsExcluded": 348,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-05-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-05-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-05",
+          "producerConfigurationSha256": "2d6862018484277238802adb042fe78120ad512c92a755b427bde1560b2cd9f2",
+          "publishedCutoff": "2028-05-04",
+          "rankAndSourceSha256": "f55263bc2fe3a226f343ca4bb440a5526f3aeb72aa076f59992c93b1cddee72b",
+          "rankInformationCoefficient": 0.16168058905741794,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": -0.002475,
+          "topMinusBottomNet": -0.004808333333333333,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-06-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.0228,
+            0.01115,
+            -0.0016249999999999993,
+            0.0095,
+            0.002125,
+            -0.026425,
+            0.0029,
+            -0.027525,
+            -0.0292,
+            -0.037233333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 20,
+          "coverage": {
+            "lookAheadObservationsExcluded": 696,
+            "ranked": 39,
+            "staleObservationsExcluded": 464,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2435897435897436,
+          "outcomeEndDate": "2028-06-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-06-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-06",
+          "producerConfigurationSha256": "9f0d7402b7a6a56841052b84db06dced712008349fef5d580fb781584201dbf0",
+          "publishedCutoff": "2028-06-04",
+          "rankAndSourceSha256": "85079d6981f8a3bd969d41921bbd57cd3d63da03609a0f6c61481f6ec8275a21",
+          "rankInformationCoefficient": 0.7146110642281077,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": 0.2435897435897436,
+            "technology": -0.0064102564102563875,
+            "utilities": -0.23076923076923078
+          },
+          "topMinusBottom": 0.060033333333333334,
+          "topMinusBottomNet": 0.05653333333333333,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-07-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.030575,
+            0.0026499999999999996,
+            0.002399999999999999,
+            0.005974999999999999,
+            -0.009749999999999998,
+            0.007724999999999999,
+            -0.0157,
+            0.00665,
+            -0.0151,
+            -0.0277
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 580,
+            "ranked": 39,
+            "staleObservationsExcluded": 580,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-07-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-07-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-07",
+          "producerConfigurationSha256": "0d99fbc2ff1cf520f53552c7c577a27ecf0f61be8ada61bcafc68c9bdeb0fc58",
+          "publishedCutoff": "2028-07-04",
+          "rankAndSourceSha256": "f5406b1bef5f0775a18cfda73ab8da40439ccb8a8fd775b88e39fe9fbaf03ab8",
+          "rankInformationCoefficient": 0.5313290818908797,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.058275,
+          "topMinusBottomNet": 0.05544166666666667,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-08-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.0316,
+            0.023799999999999998,
+            0.020575,
+            0.005174999999999999,
+            -0.01415,
+            -0.004300000000000001,
+            0.01225,
+            -0.0099,
+            -0.009274999999999999,
+            -0.0212
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 21,
+          "coverage": {
+            "lookAheadObservationsExcluded": 464,
+            "ranked": 39,
+            "staleObservationsExcluded": 696,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2692307692307692,
+          "outcomeEndDate": "2028-08-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-08-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-08",
+          "producerConfigurationSha256": "ce2ef7da42c1d846ae1370db0270b1eec1cf65a1da35b01c45e555fef7faec8d",
+          "publishedCutoff": "2028-08-04",
+          "rankAndSourceSha256": "d22c1d09f025eae8a9ba9e0f1ba614c0402160d903f2ab0daded41c17df72255",
+          "rankInformationCoefficient": 0.5235082753807044,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.2564102564102564,
+            "utilities": 0.2692307692307692
+          },
+          "topMinusBottom": 0.0528,
+          "topMinusBottomNet": 0.0498,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-09-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.01195,
+            -0.0005499999999999997,
+            -0.0010499999999999997,
+            0.006225,
+            -0.004624999999999999,
+            0.002525,
+            -0.016825,
+            -0.003,
+            -0.011475,
+            -0.013666666666666667
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 24,
+          "coverage": {
+            "lookAheadObservationsExcluded": 348,
+            "ranked": 39,
+            "staleObservationsExcluded": 812,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-09-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-09-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-09",
+          "producerConfigurationSha256": "28c06dbcdfb63caba1f0dbcd56cf05ce85e13665a029963a6600d5880316c7f1",
+          "publishedCutoff": "2028-09-04",
+          "rankAndSourceSha256": "252f1b44273d484ef6a61da970406ae8a1a07ace04742f7c4840ac303e83df0a",
+          "rankInformationCoefficient": 0.292727365120069,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": 0.2435897435897436,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.2564102564102564,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.02561666666666667,
+          "topMinusBottomNet": 0.023283333333333336,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-10-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.0109,
+            0.005825,
+            -7.499999999999993e-05,
+            0.020874999999999998,
+            0.003,
+            0.010275,
+            0.005125,
+            -0.0071,
+            -0.0058249999999999994,
+            -0.006566666666666666
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 23,
+          "coverage": {
+            "lookAheadObservationsExcluded": 232,
+            "ranked": 39,
+            "staleObservationsExcluded": 928,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2692307692307692,
+          "outcomeEndDate": "2028-10-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-10-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-10",
+          "producerConfigurationSha256": "4c1822453749ccdb431273403405211346c86abfad66560cb8e1ee42ff22d3f3",
+          "publishedCutoff": "2028-10-04",
+          "rankAndSourceSha256": "8fb8bb148b93c16b807b8592ab41f85cdbf482d896d6b867641ba35669c23dfd",
+          "rankInformationCoefficient": 0.24121874683672437,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.2564102564102564,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.2692307692307692
+          },
+          "topMinusBottom": 0.017466666666666665,
+          "topMinusBottomNet": 0.014466666666666666,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-11-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.0013499999999999994,
+            0.00044999999999999945,
+            0.014425,
+            -0.008425,
+            0.014924999999999999,
+            -0.00575,
+            -0.018325,
+            0.0029500000000000004,
+            -0.0028000000000000004,
+            0.0023666666666666667
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 23,
+          "coverage": {
+            "lookAheadObservationsExcluded": 116,
+            "ranked": 39,
+            "staleObservationsExcluded": 1044,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-11-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-11-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-11",
+          "producerConfigurationSha256": "6e001eef5f9d2c7bc20dc1d55daa84c520b25b039617e57f10555201e5c217ba",
+          "publishedCutoff": "2028-11-04",
+          "rankAndSourceSha256": "e2252485e72ac3b9c60479b3d1272fdfc39d952fd79322aa02e905cb92aca2d8",
+          "rankInformationCoefficient": 0.15457030063771637,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": 0.2435897435897436,
+            "industrials": -0.2564102564102564,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": -0.0010166666666666672,
+          "topMinusBottomNet": -0.0028500000000000005,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-12-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.014425,
+            0.009125,
+            0.010275,
+            -0.007699999999999999,
+            -0.016925,
+            -0.0056,
+            0.0013999999999999993,
+            -0.008125,
+            -0.016225,
+            -0.013733333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 20,
+          "coverage": {
+            "lookAheadObservationsExcluded": 0,
+            "ranked": 39,
+            "staleObservationsExcluded": 1160,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2435897435897436,
+          "outcomeEndDate": "2028-12-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-12-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-12",
+          "producerConfigurationSha256": "5da01f5223dce6c480e3626475139771934c6d98295c5f7421a31430d46b4792",
+          "publishedCutoff": "2028-12-04",
+          "rankAndSourceSha256": "67ce7f4b10aff608f6364d208f6269b6704bd0ff58a23fa15752931af8d06053",
+          "rankInformationCoefficient": 0.4104666464217026,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": 0.2435897435897436,
+            "utilities": -0.23076923076923078
+          },
+          "topMinusBottom": 0.028158333333333334,
+          "topMinusBottomNet": 0.024658333333333334,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        }
+      ],
+      "summary": {
+        "icHitRate": 1.0,
+        "icStandardDeviation": 0.18293544250723218,
+        "icTStatistic": 6.056040149486544,
+        "meanBottomTurnover": 0.7878787878787878,
+        "meanIc": 0.3198129003337074,
+        "meanMaxAbsActiveSectorShare": 0.23557692307692307,
+        "meanTopMinusBottom": 0.02863263888888889,
+        "meanTopMinusBottomNet": 0.025771527777777775,
+        "meanTopTurnover": 0.5909090909090909,
+        "periods": 12,
+        "periodsWithIc": 12
+      }
+    },
+    "momentumOnly": {
+      "periods": [
+        {
+          "asOfDate": "2028-01-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.010925,
+            -0.011224999999999999,
+            0.0021999999999999997,
+            0.004300000000000001,
+            0.011875,
+            0.002,
+            -0.004375,
+            -0.002025,
+            -0.0020249999999999995,
+            -0.015066666666666667
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 23,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1276,
+            "ranked": 39,
+            "staleObservationsExcluded": 0,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "lateRevisionAudit": {
+            "qualitySourceId": "FINAL-08-quality-2027-12-27-1",
+            "securityId": "FINAL-08"
+          },
+          "maxAbsActiveSectorShare": 0.5192307692307692,
+          "outcomeEndDate": "2028-01-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-01-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-01",
+          "producerConfigurationSha256": "e5877fd8faf8e843de7491de78833d9739cdde9b4732dd422fc40aefabb2a43a",
+          "publishedCutoff": "2028-01-04",
+          "rankAndSourceSha256": "c95d2c96ba57c1f5319308b0b2ef4d0cab046c82e1a25fbc7cf8532b866547d1",
+          "rankInformationCoefficient": 0.15591769429601698,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-10",
+              "FINAL-11",
+              "FINAL-23",
+              "FINAL-27"
+            ],
+            [
+              "FINAL-05",
+              "FINAL-08"
+            ],
+            [
+              "FINAL-29",
+              "FINAL-36"
+            ],
+            [
+              "FINAL-07",
+              "FINAL-32"
+            ],
+            [
+              "FINAL-25",
+              "FINAL-31"
+            ],
+            [
+              "FINAL-22",
+              "FINAL-26"
+            ],
+            [
+              "FINAL-01",
+              "FINAL-14"
+            ],
+            [
+              "FINAL-09",
+              "FINAL-24",
+              "FINAL-33",
+              "FINAL-37"
+            ],
+            [
+              "FINAL-02",
+              "FINAL-17",
+              "FINAL-18",
+              "FINAL-30",
+              "FINAL-34"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-04",
+              "FINAL-13"
+            ],
+            [
+              "FINAL-03",
+              "FINAL-15",
+              "FINAL-19",
+              "FINAL-20",
+              "FINAL-35"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": -0.2564102564102564,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.5192307692307692
+          },
+          "topMinusBottom": 0.02599166666666667,
+          "topMinusBottomNet": 0.02199166666666667,
+          "topTurnover": 1.0,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-02-04",
+          "bottomTurnover": 0.3333333333333333,
+          "bucketMeans": [
+            0.016375,
+            0.022475,
+            -0.006975,
+            0.0132,
+            0.012175,
+            -0.019475,
+            0.0086,
+            -0.016025,
+            -0.020125,
+            -0.013033333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1160,
+            "ranked": 39,
+            "staleObservationsExcluded": 0,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "lateRevisionAudit": {
+            "qualitySourceId": "FINAL-08-quality-2027-12-27-2",
+            "securityId": "FINAL-08"
+          },
+          "maxAbsActiveSectorShare": 0.2692307692307692,
+          "outcomeEndDate": "2028-02-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-02-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-02",
+          "producerConfigurationSha256": "5f45a6ccc79aa7aeabb2cb680749e6fc5b30fe8e9a817a026d3fef7e3d4f1360",
+          "publishedCutoff": "2028-02-04",
+          "rankAndSourceSha256": "fe7f5d22d447fdaf563da166d95d19879ab4fa4595f7bb1b7b08aad8259ea37b",
+          "rankInformationCoefficient": 0.5097092941691951,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-08",
+              "FINAL-10",
+              "FINAL-11",
+              "FINAL-23"
+            ],
+            [
+              "FINAL-07",
+              "FINAL-28"
+            ],
+            [
+              "FINAL-26",
+              "FINAL-35"
+            ],
+            [
+              "FINAL-12",
+              "FINAL-29"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ],
+            [
+              "FINAL-33",
+              "FINAL-36"
+            ],
+            [
+              "FINAL-02",
+              "FINAL-03",
+              "FINAL-19",
+              "FINAL-20",
+              "FINAL-30"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.2564102564102564,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.2692307692307692
+          },
+          "topMinusBottom": 0.029408333333333335,
+          "topMinusBottomNet": 0.02824166666666667,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-03-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.01035,
+            0.01685,
+            -0.004249999999999999,
+            -0.0082,
+            0.00030000000000000057,
+            0.010624999999999999,
+            0.010875,
+            -0.007125,
+            -0.024975,
+            -0.021400000000000002
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 24,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1044,
+            "ranked": 39,
+            "staleObservationsExcluded": 117,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2692307692307692,
+          "outcomeEndDate": "2028-03-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-03-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-03",
+          "producerConfigurationSha256": "1af0ae6b4383f053c2296c10e62ce65d32ecb5a01e24c36ab7f99e4fa6ad2ed2",
+          "publishedCutoff": "2028-03-04",
+          "rankAndSourceSha256": "a474221b951ce170a39dafaea014698b75023e074941d140d8e39cc5deb91787",
+          "rankInformationCoefficient": 0.36542649605625205,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-05",
+              "FINAL-07",
+              "FINAL-11",
+              "FINAL-22"
+            ],
+            [
+              "FINAL-10",
+              "FINAL-26"
+            ],
+            [
+              "FINAL-24",
+              "FINAL-27"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ],
+            [
+              "FINAL-28",
+              "FINAL-29"
+            ],
+            [
+              "FINAL-03",
+              "FINAL-14",
+              "FINAL-15",
+              "FINAL-20",
+              "FINAL-37"
+            ],
+            [
+              "FINAL-25",
+              "FINAL-36"
+            ],
+            [
+              "FINAL-02",
+              "FINAL-33",
+              "FINAL-34",
+              "FINAL-38"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.2692307692307692
+          },
+          "topMinusBottom": 0.03175,
+          "topMinusBottomNet": 0.02825,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-04-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.009600000000000001,
+            0.022225,
+            0.010725,
+            -0.009425000000000001,
+            0.009200000000000002,
+            0.002075,
+            -0.0137,
+            -0.014325,
+            0.0002999999999999995,
+            -0.025066666666666668
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 928,
+            "ranked": 39,
+            "staleObservationsExcluded": 232,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-04-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-04-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-04",
+          "producerConfigurationSha256": "d650d2feb8e33673404abfc19168b3f995e536b4a41ae0b60c8c4c15df85b52e",
+          "publishedCutoff": "2028-04-04",
+          "rankAndSourceSha256": "c3f1eb3e2b478864d3fc934f200edd5dbda0d7fd143f755d1cb4c157340c25f6",
+          "rankInformationCoefficient": 0.5087012885950053,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-01",
+              "FINAL-05",
+              "FINAL-10",
+              "FINAL-11",
+              "FINAL-23"
+            ],
+            [
+              "FINAL-16",
+              "FINAL-26"
+            ],
+            [
+              "FINAL-07",
+              "FINAL-22"
+            ],
+            [
+              "FINAL-12",
+              "FINAL-28",
+              "FINAL-32"
+            ],
+            [
+              "FINAL-25",
+              "FINAL-27"
+            ],
+            [
+              "FINAL-33",
+              "FINAL-37"
+            ],
+            [
+              "FINAL-13",
+              "FINAL-36"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-04",
+              "FINAL-24"
+            ],
+            [
+              "FINAL-17",
+              "FINAL-20",
+              "FINAL-34"
+            ],
+            [
+              "FINAL-02",
+              "FINAL-03",
+              "FINAL-30",
+              "FINAL-38"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": 0.2435897435897436,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.034666666666666665,
+          "topMinusBottomNet": 0.03233333333333333,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-05-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.0007250000000000003,
+            0.0070750000000000006,
+            0.006600000000000001,
+            -0.00505,
+            0.006574999999999999,
+            -0.0095,
+            -0.001425,
+            -0.012424999999999999,
+            -0.029275000000000002,
+            0.012400000000000001
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 812,
+            "ranked": 39,
+            "staleObservationsExcluded": 348,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.5192307692307692,
+          "outcomeEndDate": "2028-05-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-05-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-05",
+          "producerConfigurationSha256": "44eee765def76f0accfb8925b7719728e4fd0c9414f5096aa7ee49c5dc9dc7f8",
+          "publishedCutoff": "2028-05-04",
+          "rankAndSourceSha256": "57402abebbede0e8a12e277de7778579eceebbbac66ab65c610c150dffa87ebd",
+          "rankInformationCoefficient": 0.27915629005907533,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-06",
+              "FINAL-11",
+              "FINAL-23",
+              "FINAL-31"
+            ],
+            [
+              "FINAL-26",
+              "FINAL-32"
+            ],
+            [
+              "FINAL-01",
+              "FINAL-07"
+            ],
+            [
+              "FINAL-08",
+              "FINAL-09",
+              "FINAL-10",
+              "FINAL-29"
+            ],
+            [
+              "FINAL-12",
+              "FINAL-16",
+              "FINAL-21"
+            ],
+            [
+              "FINAL-02",
+              "FINAL-13",
+              "FINAL-25"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ],
+            [
+              "FINAL-15",
+              "FINAL-36"
+            ],
+            [
+              "FINAL-14",
+              "FINAL-19"
+            ],
+            [
+              "FINAL-03",
+              "FINAL-17",
+              "FINAL-20",
+              "FINAL-34",
+              "FINAL-35",
+              "FINAL-37"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": -0.2564102564102564,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.5192307692307692
+          },
+          "topMinusBottom": -0.011675000000000001,
+          "topMinusBottomNet": -0.015175000000000001,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-06-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            -0.01145,
+            -0.0046,
+            -0.01235,
+            0.0019749999999999993,
+            -0.014124999999999999,
+            0.023075,
+            0.00044999999999999945,
+            -0.029175,
+            -0.0052250000000000005,
+            -0.017066666666666667
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 20,
+          "coverage": {
+            "lookAheadObservationsExcluded": 696,
+            "ranked": 39,
+            "staleObservationsExcluded": 464,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.7692307692307692,
+          "outcomeEndDate": "2028-06-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-06-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-06",
+          "producerConfigurationSha256": "794b3f4f4a2716f4f24eee25e28b08a75a6357519dbd4b50633420d169314f2f",
+          "publishedCutoff": "2028-06-04",
+          "rankAndSourceSha256": "2e6e8e1739f34e70b20a8cbe4b54f37c058879900fc5e5ad6cf4048bbc8d0ced",
+          "rankInformationCoefficient": 0.0550879048610682,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-07",
+              "FINAL-11",
+              "FINAL-23",
+              "FINAL-31"
+            ],
+            [
+              "FINAL-01",
+              "FINAL-08",
+              "FINAL-27"
+            ],
+            [
+              "FINAL-05",
+              "FINAL-21"
+            ],
+            [
+              "FINAL-24",
+              "FINAL-32"
+            ],
+            [
+              "FINAL-16",
+              "FINAL-26",
+              "FINAL-29"
+            ],
+            [
+              "FINAL-09",
+              "FINAL-36"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-04",
+              "FINAL-35"
+            ],
+            [
+              "FINAL-13",
+              "FINAL-33"
+            ],
+            [
+              "FINAL-15",
+              "FINAL-17",
+              "FINAL-25",
+              "FINAL-30",
+              "FINAL-38"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": -0.2564102564102564,
+            "technology": -0.2564102564102564,
+            "utilities": 0.7692307692307692
+          },
+          "topMinusBottom": 0.005616666666666667,
+          "topMinusBottomNet": 0.0031166666666666673,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-07-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            -0.0016000000000000003,
+            0.014825,
+            0.003675,
+            0.003875000000000001,
+            -0.012125,
+            -0.0056,
+            0.015099999999999999,
+            0.0016249999999999993,
+            -0.009600000000000001,
+            -0.0207
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 580,
+            "ranked": 39,
+            "staleObservationsExcluded": 580,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.5192307692307692,
+          "outcomeEndDate": "2028-07-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-07-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-07",
+          "producerConfigurationSha256": "a0556b5bcbe53ec10adb981aab4300b8221cf71c56aefca4b4d44f0422f3581a",
+          "publishedCutoff": "2028-07-04",
+          "rankAndSourceSha256": "78f6d33e1926b10567685862c2685c3e02a4e08c35f43062bf962965c38f0cf1",
+          "rankInformationCoefficient": 0.1374976693008413,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-07",
+              "FINAL-10",
+              "FINAL-11",
+              "FINAL-31"
+            ],
+            [
+              "FINAL-01",
+              "FINAL-08"
+            ],
+            [
+              "FINAL-23",
+              "FINAL-36"
+            ],
+            [
+              "FINAL-14",
+              "FINAL-22"
+            ],
+            [
+              "FINAL-09",
+              "FINAL-33"
+            ],
+            [
+              "FINAL-25",
+              "FINAL-27",
+              "FINAL-32"
+            ],
+            [
+              "FINAL-12",
+              "FINAL-13"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-03",
+              "FINAL-04"
+            ],
+            [
+              "FINAL-37",
+              "FINAL-38"
+            ],
+            [
+              "FINAL-17",
+              "FINAL-20"
+            ],
+            [
+              "FINAL-02",
+              "FINAL-15",
+              "FINAL-19",
+              "FINAL-30"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": -0.2564102564102564,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.5192307692307692
+          },
+          "topMinusBottom": 0.0191,
+          "topMinusBottomNet": 0.017266666666666666,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-08-04",
+          "bottomTurnover": 0.3333333333333333,
+          "bucketMeans": [
+            0.01155,
+            0.021175,
+            0.007975,
+            0.0109,
+            0.017975,
+            -0.00885,
+            0.0010499999999999989,
+            -0.017025000000000002,
+            0.0001250000000000001,
+            -0.006666666666666665
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 21,
+          "coverage": {
+            "lookAheadObservationsExcluded": 464,
+            "ranked": 39,
+            "staleObservationsExcluded": 696,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-08-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-08-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-08",
+          "producerConfigurationSha256": "5f1bc8bae1fa97368db54658330a6e2e0f14c8b98dffdd7953596bf7caf29aa5",
+          "publishedCutoff": "2028-08-04",
+          "rankAndSourceSha256": "e797acef505b91bceeac11dfb0dcee02a67c7f9abf2559f4b16a2544610355f9",
+          "rankInformationCoefficient": 0.30398689509904236,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-05",
+              "FINAL-08",
+              "FINAL-10",
+              "FINAL-11",
+              "FINAL-23"
+            ],
+            [
+              "FINAL-31",
+              "FINAL-32"
+            ],
+            [
+              "FINAL-06",
+              "FINAL-27"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-04",
+              "FINAL-21"
+            ],
+            [
+              "FINAL-09",
+              "FINAL-13",
+              "FINAL-14"
+            ],
+            [
+              "FINAL-28",
+              "FINAL-29"
+            ],
+            [
+              "FINAL-17",
+              "FINAL-35"
+            ],
+            [
+              "FINAL-03",
+              "FINAL-15",
+              "FINAL-19",
+              "FINAL-34"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.018216666666666666,
+          "topMinusBottomNet": 0.01655,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-09-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.008075,
+            0.003925,
+            0.011875,
+            -0.018199999999999997,
+            0.0010249999999999999,
+            0.017775,
+            -0.013725000000000001,
+            -0.016900000000000002,
+            -0.009600000000000001,
+            -0.015100000000000002
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 24,
+          "coverage": {
+            "lookAheadObservationsExcluded": 348,
+            "ranked": 39,
+            "staleObservationsExcluded": 812,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2692307692307692,
+          "outcomeEndDate": "2028-09-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-09-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-09",
+          "producerConfigurationSha256": "28892e8cce921a9c1dd427fd9fc0bf9b79400931224073821e323fcc95731376",
+          "publishedCutoff": "2028-09-04",
+          "rankAndSourceSha256": "05c347f3546a96a73438abd10901852e4849d3d7f3bfab7d4b68155c28592340",
+          "rankInformationCoefficient": 0.28761189499112894,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-05",
+              "FINAL-07",
+              "FINAL-11",
+              "FINAL-22"
+            ],
+            [
+              "FINAL-06",
+              "FINAL-26"
+            ],
+            [
+              "FINAL-09",
+              "FINAL-14",
+              "FINAL-32"
+            ],
+            [
+              "FINAL-16",
+              "FINAL-19"
+            ],
+            [
+              "FINAL-03",
+              "FINAL-21",
+              "FINAL-35"
+            ],
+            [
+              "FINAL-02",
+              "FINAL-13"
+            ],
+            [
+              "FINAL-34",
+              "FINAL-37"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-04",
+              "FINAL-20",
+              "FINAL-38"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.2692307692307692
+          },
+          "topMinusBottom": 0.023175,
+          "topMinusBottomNet": 0.020175000000000002,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-10-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.01665,
+            0.01205,
+            -0.0032999999999999995,
+            -0.0086,
+            0.005075,
+            -0.004525,
+            0.0234,
+            0.0036,
+            -0.0116,
+            0.007100000000000001
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 23,
+          "coverage": {
+            "lookAheadObservationsExcluded": 232,
+            "ranked": 39,
+            "staleObservationsExcluded": 928,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.5192307692307692,
+          "outcomeEndDate": "2028-10-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-10-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-10",
+          "producerConfigurationSha256": "4874b80baf1309dfa8877cbb5dcc3841e80ff3878f331af7c3bf29b029ef1088",
+          "publishedCutoff": "2028-10-04",
+          "rankAndSourceSha256": "78c2cb0b0695ca0fac532221024b79b209b649b2ca4b3708412f87e5f754ddff",
+          "rankInformationCoefficient": 0.11337725477072427,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-01",
+              "FINAL-07",
+              "FINAL-11",
+              "FINAL-23"
+            ],
+            [
+              "FINAL-10",
+              "FINAL-26",
+              "FINAL-31"
+            ],
+            [
+              "FINAL-06",
+              "FINAL-12",
+              "FINAL-14"
+            ],
+            [
+              "FINAL-22",
+              "FINAL-29"
+            ],
+            [
+              "FINAL-21",
+              "FINAL-34"
+            ],
+            [
+              "FINAL-20",
+              "FINAL-27",
+              "FINAL-35",
+              "FINAL-37"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ],
+            [
+              "FINAL-03",
+              "FINAL-09",
+              "FINAL-15"
+            ],
+            [
+              "FINAL-02",
+              "FINAL-30"
+            ],
+            [
+              "FINAL-13",
+              "FINAL-19",
+              "FINAL-24",
+              "FINAL-33"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.2564102564102564,
+            "utilities": 0.5192307692307692
+          },
+          "topMinusBottom": 0.00955,
+          "topMinusBottomNet": 0.006549999999999999,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-11-04",
+          "bottomTurnover": 0.0,
+          "bucketMeans": [
+            -0.003275000000000001,
+            0.009125,
+            0.01045,
+            -0.01345,
+            0.014225,
+            -0.00885,
+            -0.008075,
+            -0.0008000000000000006,
+            0.0034,
+            -0.0029
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 23,
+          "coverage": {
+            "lookAheadObservationsExcluded": 116,
+            "ranked": 39,
+            "staleObservationsExcluded": 1044,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.5192307692307692,
+          "outcomeEndDate": "2028-11-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-11-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-11",
+          "producerConfigurationSha256": "0daf32f626e0640ff117ee05f757e6d3beb4a9cad874e45f4423937b063b1d2b",
+          "publishedCutoff": "2028-11-04",
+          "rankAndSourceSha256": "ee09661c26e82cb9042d368273b75a217dbd409edada350eef83123a737fd014",
+          "rankInformationCoefficient": 0.09446528807984057,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-07",
+              "FINAL-11",
+              "FINAL-23",
+              "FINAL-26"
+            ],
+            [
+              "FINAL-05",
+              "FINAL-10"
+            ],
+            [
+              "FINAL-06",
+              "FINAL-37"
+            ],
+            [
+              "FINAL-09",
+              "FINAL-31",
+              "FINAL-34"
+            ],
+            [
+              "FINAL-01",
+              "FINAL-36"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ],
+            [
+              "FINAL-15",
+              "FINAL-25",
+              "FINAL-28",
+              "FINAL-35"
+            ],
+            [
+              "FINAL-02",
+              "FINAL-03",
+              "FINAL-19",
+              "FINAL-24",
+              "FINAL-33"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": -0.2564102564102564,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.5192307692307692
+          },
+          "topMinusBottom": -0.0003750000000000012,
+          "topMinusBottomNet": -0.0008750000000000012,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        },
+        {
+          "asOfDate": "2028-12-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            -0.005549999999999999,
+            0.0015999999999999992,
+            -0.0013999999999999993,
+            -0.0061,
+            0.010775,
+            -0.0007750000000000003,
+            0.013175,
+            -0.008525,
+            -0.01855,
+            -0.019066666666666666
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 20,
+          "coverage": {
+            "lookAheadObservationsExcluded": 0,
+            "ranked": 39,
+            "staleObservationsExcluded": 1160,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2692307692307692,
+          "outcomeEndDate": "2028-12-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-12-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-12",
+          "producerConfigurationSha256": "39003bd1ab3782f65b47cb561aa87d3ec146ae6e5389f027b12e6c8aaf12c33a",
+          "publishedCutoff": "2028-12-04",
+          "rankAndSourceSha256": "f2bdd20d1990452417d88096c67f8f36bb1358895e360133745c6de98a6d9966",
+          "rankInformationCoefficient": 0.16847147655050243,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-08",
+              "FINAL-11",
+              "FINAL-16",
+              "FINAL-23"
+            ],
+            [
+              "FINAL-01",
+              "FINAL-06"
+            ],
+            [
+              "FINAL-07",
+              "FINAL-18"
+            ],
+            [
+              "FINAL-22",
+              "FINAL-27"
+            ],
+            [
+              "FINAL-14",
+              "FINAL-31"
+            ],
+            [
+              "FINAL-12",
+              "FINAL-29"
+            ],
+            [
+              "FINAL-09",
+              "FINAL-21"
+            ],
+            [
+              "FINAL-24",
+              "FINAL-28",
+              "FINAL-30"
+            ],
+            [
+              "FINAL-00",
+              "FINAL-02",
+              "FINAL-04",
+              "FINAL-15",
+              "FINAL-17",
+              "FINAL-37",
+              "FINAL-38"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": 0.2435897435897436,
+            "industrials": -0.2564102564102564,
+            "technology": -0.2564102564102564,
+            "utilities": 0.2692307692307692
+          },
+          "topMinusBottom": 0.013516666666666666,
+          "topMinusBottomNet": 0.010516666666666667,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "1",
+            "quality": "0",
+            "value": "0"
+          }
+        }
+      ],
+      "summary": {
+        "icHitRate": 1.0,
+        "icStandardDeviation": 0.1542858176401263,
+        "icTStatistic": 5.574598081869592,
+        "meanBottomTurnover": 0.7272727272727273,
+        "meanIc": 0.24828412056905771,
+        "meanMaxAbsActiveSectorShare": 0.3931623931623931,
+        "meanTopMinusBottom": 0.01657847222222222,
+        "meanTopMinusBottomNet": 0.014078472222222221,
+        "meanTopTurnover": 0.45454545454545453,
+        "periods": 12,
+        "periodsWithIc": 12
+      }
+    },
+    "sectorWinsor": {
+      "periods": [
+        {
+          "asOfDate": "2028-01-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            -0.004475000000000001,
+            0.012775,
+            -0.0091,
+            0.009825,
+            0.004675,
+            0.0131,
+            -0.0062499999999999995,
+            -0.0027749999999999997,
+            -0.008450000000000001,
+            -0.011966666666666667
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1276,
+            "ranked": 39,
+            "staleObservationsExcluded": 0,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "lateRevisionAudit": {
+            "qualitySourceId": "FINAL-08-quality-2027-12-27-1",
+            "securityId": "FINAL-08"
+          },
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-01-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-01-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-01",
+          "producerConfigurationSha256": "63a8bf324d1042b1383072601ea719bdf6226a2ccfda047826fec082c8a950e3",
+          "publishedCutoff": "2028-01-04",
+          "rankAndSourceSha256": "8225f3efde4eeac9521f942cfb16708a9a519533b4edbeb2e6fc125685b3e314",
+          "rankInformationCoefficient": 0.12176729607172997,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.2564102564102564,
+            "industrials": -0.0064102564102563875,
+            "technology": 0.2435897435897436,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.0074916666666666664,
+          "topMinusBottomNet": 0.0034916666666666664,
+          "topTurnover": 1.0,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-02-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.007174999999999999,
+            -0.009475,
+            0.023325000000000002,
+            0.006775,
+            0.00215,
+            -0.00625,
+            -0.0242,
+            -0.008375,
+            0.01815,
+            -0.011766666666666667
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 23,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1160,
+            "ranked": 39,
+            "staleObservationsExcluded": 0,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "lateRevisionAudit": {
+            "qualitySourceId": "FINAL-08-quality-2027-12-27-2",
+            "securityId": "FINAL-08"
+          },
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-02-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-02-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-02",
+          "producerConfigurationSha256": "6088524cd6efb62db509c91e09410b82d10adc42b8707e163459e105b2103a44",
+          "publishedCutoff": "2028-02-04",
+          "rankAndSourceSha256": "6ad480370674fe80970d912aa86cac5cb32e7d379eaec5735dd932efc269eb40",
+          "rankInformationCoefficient": 0.1814869175865435,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": 0.2435897435897436,
+            "technology": -0.2564102564102564,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.018941666666666666,
+          "topMinusBottomNet": 0.015608333333333332,
+          "topTurnover": 1.0,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-03-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.004350000000000001,
+            0.0016249999999999993,
+            0.0113,
+            -0.0014999999999999994,
+            -0.009025,
+            0.01425,
+            -0.0132,
+            0.005974999999999999,
+            -0.009975,
+            -0.020533333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 24,
+          "coverage": {
+            "lookAheadObservationsExcluded": 1044,
+            "ranked": 39,
+            "staleObservationsExcluded": 117,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-03-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-03-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-03",
+          "producerConfigurationSha256": "3d2619a3016a0ba5214dbd8a7974c05ad2935340c2a8b5714c266b64ce99e37d",
+          "publishedCutoff": "2028-03-04",
+          "rankAndSourceSha256": "0ff97d5bec39219592fbd7d8604cb0f26f0667e65625992d57822b50e893a250",
+          "rankInformationCoefficient": 0.23696730438303473,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": 0.2435897435897436,
+            "industrials": -0.2564102564102564,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.024883333333333334,
+          "topMinusBottomNet": 0.021383333333333334,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-04-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.016325,
+            0.0091,
+            0.00015000000000000012,
+            -0.00845,
+            -0.00725,
+            -0.005299999999999999,
+            -0.002125,
+            -0.003025,
+            0.0020000000000000005,
+            -0.004733333333333333
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 928,
+            "ranked": 39,
+            "staleObservationsExcluded": 232,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-04-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-04-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-04",
+          "producerConfigurationSha256": "b35e7b052335df2c3861c39c76f6ee54c11ded3c9be9b9aeaf0df796d3096496",
+          "publishedCutoff": "2028-04-04",
+          "rankAndSourceSha256": "db49e4d938a04ce52d09cbe85cec4c43b7ed0e1fc98614d3a92dca7fbafc3f36",
+          "rankInformationCoefficient": 0.15658687200579074,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.02105833333333333,
+          "topMinusBottomNet": 0.017558333333333332,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-05-04",
+          "bottomTurnover": 0.3333333333333333,
+          "bucketMeans": [
+            0.00435,
+            -0.010374999999999999,
+            -0.00325,
+            8.673617379884035e-19,
+            0.0052250000000000005,
+            0.004875,
+            0.002450000000000001,
+            -0.014675,
+            -0.0024000000000000002,
+            -0.01813333333333333
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 21,
+          "coverage": {
+            "lookAheadObservationsExcluded": 812,
+            "ranked": 39,
+            "staleObservationsExcluded": 348,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2435897435897436,
+          "outcomeEndDate": "2028-05-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-05-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-05",
+          "producerConfigurationSha256": "238a577095fb36d79f5b2c245ed46e72845ae0ceab9966a04f603cb2123c56fa",
+          "publishedCutoff": "2028-05-04",
+          "rankAndSourceSha256": "719242eaa1e3429315ce88bd72230ca5fdd5137eeaae00bf25c983b27d17ca61",
+          "rankInformationCoefficient": 0.1280688448075352,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": 0.2435897435897436,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": -0.23076923076923078
+          },
+          "topMinusBottom": 0.02248333333333333,
+          "topMinusBottomNet": 0.020816666666666664,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-06-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.026525,
+            0.008025000000000001,
+            0.015875,
+            -0.004549999999999999,
+            -0.013600000000000001,
+            -0.012625,
+            -0.00355,
+            -0.020075,
+            -0.032325,
+            -0.037233333333333334
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 20,
+          "coverage": {
+            "lookAheadObservationsExcluded": 696,
+            "ranked": 39,
+            "staleObservationsExcluded": 464,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-06-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-06-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-06",
+          "producerConfigurationSha256": "7ff953b5db471a1b64a9a17c3319da0de55375192a2b998723a284172d4b0205",
+          "publishedCutoff": "2028-06-04",
+          "rankAndSourceSha256": "c9108ee78c2700e9cf9ab4cd3583f184dd4d24405dbfd58173ad72840ed6fa5d",
+          "rankInformationCoefficient": 0.6850549125631491,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.06375833333333333,
+          "topMinusBottomNet": 0.06025833333333333,
+          "topTurnover": 0.75,
+          "weights": {
+            "momentum": "0.20",
+            "quality": "0.35",
+            "value": "0.45"
+          }
+        },
+        {
+          "asOfDate": "2028-07-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.030575,
+            0.002399999999999999,
+            0.008375,
+            0.0024749999999999998,
+            -0.009375000000000001,
+            -0.0035249999999999995,
+            0.01245,
+            -0.020325,
+            -0.007625000000000001,
+            -0.0277
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 21,
+          "coverage": {
+            "lookAheadObservationsExcluded": 580,
+            "ranked": 39,
+            "staleObservationsExcluded": 580,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-07-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-07-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-07",
+          "producerConfigurationSha256": "64de8ef02c519e4619e2ab68eb3b27b5215152c989fdc5db15d5716a4f9c560d",
+          "publishedCutoff": "2028-07-04",
+          "rankAndSourceSha256": "a6a1e03dbf389e51a79518f989ac0980ad3146072c0e584070967c1dd15abc16",
+          "rankInformationCoefficient": 0.5047069541451564,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.058275,
+          "topMinusBottomNet": 0.05594166666666667,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-08-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.02375,
+            0.035325,
+            0.006925,
+            -0.0007000000000000005,
+            -0.002325,
+            0.008275,
+            0.013575,
+            -0.025750000000000002,
+            -0.0007500000000000007,
+            -0.0246
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 464,
+            "ranked": 39,
+            "staleObservationsExcluded": 696,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-08-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-08-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-08",
+          "producerConfigurationSha256": "a930f16f59440659d2330c4ffff0858fd8e1ea6c60341fc0c3cc9d85865698c1",
+          "publishedCutoff": "2028-08-04",
+          "rankAndSourceSha256": "be037d523e58b84b0566c668cc0be3875f6e0dc6702bf670776783215478be66",
+          "rankInformationCoefficient": 0.5237107147756699,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.048350000000000004,
+          "topMinusBottomNet": 0.04535,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-09-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            0.004575000000000001,
+            -0.00032499999999999977,
+            -0.0028749999999999995,
+            0.006125,
+            -0.004225,
+            -0.0048000000000000004,
+            -0.007175000000000001,
+            -0.008775,
+            0.006500000000000001,
+            -0.021466666666666665
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 21,
+          "coverage": {
+            "lookAheadObservationsExcluded": 348,
+            "ranked": 39,
+            "staleObservationsExcluded": 812,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-09-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-09-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-09",
+          "producerConfigurationSha256": "08e72582ee8a7fd832ac16d8fcc5a97f5ec3518b3aec5265cccf606a6d8ef1bf",
+          "publishedCutoff": "2028-09-04",
+          "rankAndSourceSha256": "43fc1be3e4c9050a59eac5f5e6fdea9441268c9724bac2cafcfb96a760404dd0",
+          "rankInformationCoefficient": 0.1358368340218301,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": 0.2435897435897436,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.2564102564102564,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.026041666666666664,
+          "topMinusBottomNet": 0.023041666666666665,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-10-04",
+          "bottomTurnover": 0.6666666666666666,
+          "bucketMeans": [
+            0.01065,
+            0.0004750000000000002,
+            0.0077,
+            0.007825,
+            0.013875,
+            0.010275,
+            -9.999999999999972e-05,
+            -0.0007499999999999998,
+            -0.0147,
+            0.003766666666666667
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 21,
+          "coverage": {
+            "lookAheadObservationsExcluded": 232,
+            "ranked": 39,
+            "staleObservationsExcluded": 928,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.019230769230769218,
+          "outcomeEndDate": "2028-10-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-10-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-10",
+          "producerConfigurationSha256": "ac50ab4fb88529877328c06d7f2d0eee1b94e4106e53d08b1aff87b01cd18a56",
+          "publishedCutoff": "2028-10-04",
+          "rankAndSourceSha256": "95ad70697e8a77d0c94225373a8fabfb1d2390ffeadacb4291ef350e8e7d771d",
+          "rankInformationCoefficient": 0.21297702196578602,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.0064102564102563875,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.006883333333333333,
+          "topMinusBottomNet": 0.00505,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-11-04",
+          "bottomTurnover": 1.0,
+          "bucketMeans": [
+            -0.016625,
+            0.017125,
+            0.004200000000000001,
+            -0.0013249999999999998,
+            0.011,
+            -0.0046500000000000005,
+            -0.006,
+            -0.006200000000000001,
+            0.0006000000000000001,
+            0.0032666666666666664
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 22,
+          "coverage": {
+            "lookAheadObservationsExcluded": 116,
+            "ranked": 39,
+            "staleObservationsExcluded": 1044,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-11-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-11-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-11",
+          "producerConfigurationSha256": "5699a0ddba7dda7fff91fa644d4ea58ed84c42bf1f4bce6212b9c16a15eb6df6",
+          "publishedCutoff": "2028-11-04",
+          "rankAndSourceSha256": "8e9069ee045fe8ff2339a8aeee3b43aca334b513ae8e613c809ddd696f2f69ad",
+          "rankInformationCoefficient": 0.07257819617370179,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": 0.2435897435897436,
+            "industrials": -0.2564102564102564,
+            "technology": -0.0064102564102563875,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": -0.01989166666666667,
+          "topMinusBottomNet": -0.022391666666666667,
+          "topTurnover": 0.25,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        },
+        {
+          "asOfDate": "2028-12-04",
+          "bottomTurnover": 0.3333333333333333,
+          "bucketMeans": [
+            0.006025,
+            -7.499999999999993e-05,
+            0.022775,
+            0.0030250000000000003,
+            -0.026949999999999998,
+            -0.004975,
+            0.011075,
+            -0.017125,
+            -0.00895,
+            -0.0193
+          ],
+          "bucketSizes": [
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            4,
+            3
+          ],
+          "clippedFactorObservationCount": 23,
+          "coverage": {
+            "lookAheadObservationsExcluded": 0,
+            "ranked": 39,
+            "staleObservationsExcluded": 1160,
+            "universe": 40
+          },
+          "evaluated": 39,
+          "maxAbsActiveSectorShare": 0.2564102564102564,
+          "outcomeEndDate": "2028-12-25",
+          "outcomeOverlapsNextRebalance": false,
+          "outcomeStartDate": "2028-12-05",
+          "partialCoverageCount": 1,
+          "periodId": "2028-12",
+          "producerConfigurationSha256": "806958d31a29e701770126ae6f71d2accd70f670b45161bb495c8d4aee8e1fcb",
+          "publishedCutoff": "2028-12-04",
+          "rankAndSourceSha256": "c763a5413da05889a007e1d92777d54faa1726abd51e60270605d2ef37b57779",
+          "rankInformationCoefficient": 0.34193744306103857,
+          "ranked": 39,
+          "tieGroups": [
+            [
+              "FINAL-00",
+              "FINAL-04"
+            ]
+          ],
+          "topBucketActiveSectorShare": {
+            "financials": -0.0064102564102563875,
+            "industrials": -0.2564102564102564,
+            "technology": 0.2435897435897436,
+            "utilities": 0.019230769230769218
+          },
+          "topMinusBottom": 0.025325,
+          "topMinusBottomNet": 0.023658333333333333,
+          "topTurnover": 0.5,
+          "weights": {
+            "momentum": "0.55",
+            "quality": "0.25",
+            "value": "0.20"
+          }
+        }
+      ],
+      "summary": {
+        "icHitRate": 1.0,
+        "icStandardDeviation": 0.19556850057135292,
+        "icTStatistic": 4.873549251895139,
+        "meanBottomTurnover": 0.7878787878787878,
+        "meanIc": 0.2751399426300805,
+        "meanMaxAbsActiveSectorShare": 0.15651709401709402,
+        "meanTopMinusBottom": 0.0253,
+        "meanTopMinusBottomNet": 0.022480555555555556,
+        "meanTopTurnover": 0.5681818181818182,
+        "periods": 12,
+        "periodsWithIc": 12
+      }
+    }
+  },
+  "normalizationSensitivity": {
+    "globalRaw": {
+      "meanIcDifference": -0.036998075302285216,
+      "meanNetSpreadDifference": -0.007575694444444444,
+      "meanRankCorrelation": 0.8669062320747714,
+      "meanTopDecileOverlap": 0.5625,
+      "windows": [
+        {
+          "rankCorrelation": 0.9451361473833384,
+          "topDecileOverlap": 0.5,
+          "window": "2028-01"
+        },
+        {
+          "rankCorrelation": 0.9309646725377062,
+          "topDecileOverlap": 0.75,
+          "window": "2028-02"
+        },
+        {
+          "rankCorrelation": 0.9544488308533252,
+          "topDecileOverlap": 0.75,
+          "window": "2028-03"
+        },
+        {
+          "rankCorrelation": 0.94959003947768,
+          "topDecileOverlap": 0.75,
+          "window": "2028-04"
+        },
+        {
+          "rankCorrelation": 0.929547525053143,
+          "topDecileOverlap": 0.75,
+          "window": "2028-05"
+        },
+        {
+          "rankCorrelation": 0.9064682660188278,
+          "topDecileOverlap": 0.75,
+          "window": "2028-06"
+        },
+        {
+          "rankCorrelation": 0.8072679420994028,
+          "topDecileOverlap": 0.5,
+          "window": "2028-07"
+        },
+        {
+          "rankCorrelation": 0.8649660896851908,
+          "topDecileOverlap": 0.5,
+          "window": "2028-08"
+        },
+        {
+          "rankCorrelation": 0.8103046867091811,
+          "topDecileOverlap": 0.5,
+          "window": "2028-09"
+        },
+        {
+          "rankCorrelation": 0.7558457333738232,
+          "topDecileOverlap": 0.5,
+          "window": "2028-10"
+        },
+        {
+          "rankCorrelation": 0.8044336471302763,
+          "topDecileOverlap": 0.25,
+          "window": "2028-11"
+        },
+        {
+          "rankCorrelation": 0.7439012045753619,
+          "topDecileOverlap": 0.25,
+          "window": "2028-12"
+        }
+      ]
+    },
+    "sectorWinsor": {
+      "meanIcDifference": -0.04467295770362689,
+      "meanNetSpreadDifference": -0.0032909722222222194,
+      "meanRankCorrelation": 0.9203191956000945,
+      "meanTopDecileOverlap": 0.6666666666666666,
+      "windows": [
+        {
+          "rankCorrelation": 0.958497823666363,
+          "topDecileOverlap": 0.75,
+          "window": "2028-01"
+        },
+        {
+          "rankCorrelation": 0.8874379997975503,
+          "topDecileOverlap": 0.75,
+          "window": "2028-02"
+        },
+        {
+          "rankCorrelation": 0.8957384350642777,
+          "topDecileOverlap": 0.5,
+          "window": "2028-03"
+        },
+        {
+          "rankCorrelation": 0.954853730134629,
+          "topDecileOverlap": 0.75,
+          "window": "2028-04"
+        },
+        {
+          "rankCorrelation": 0.93136957181901,
+          "topDecileOverlap": 0.75,
+          "window": "2028-05"
+        },
+        {
+          "rankCorrelation": 0.8396598846037048,
+          "topDecileOverlap": 0.5,
+          "window": "2028-06"
+        },
+        {
+          "rankCorrelation": 0.9465532948679016,
+          "topDecileOverlap": 1.0,
+          "window": "2028-07"
+        },
+        {
+          "rankCorrelation": 0.9198299423018524,
+          "topDecileOverlap": 0.25,
+          "window": "2028-08"
+        },
+        {
+          "rankCorrelation": 0.9461483955865978,
+          "topDecileOverlap": 0.75,
+          "window": "2028-09"
+        },
+        {
+          "rankCorrelation": 0.9524243344468064,
+          "topDecileOverlap": 0.5,
+          "window": "2028-10"
+        },
+        {
+          "rankCorrelation": 0.8941188379390627,
+          "topDecileOverlap": 0.75,
+          "window": "2028-11"
+        },
+        {
+          "rankCorrelation": 0.9171980969733778,
+          "topDecileOverlap": 0.75,
+          "window": "2028-12"
+        }
+      ]
+    }
+  },
+  "pairedNetSpreadDifference": [
+    -0.006375000000000002,
+    -0.012925000000000002,
+    0.010274999999999996,
+    -0.009058333333333331,
+    0.010366666666666668,
+    0.05341666666666666,
+    0.038175,
+    0.03325,
+    0.0031083333333333345,
+    0.007916666666666666,
+    -0.0019749999999999993,
+    0.014141666666666667
+  ],
+  "protocolCommit": "2a11ad7f461944784566317eb0d1d549aaf46a1d",
+  "protocolSha256": "fca2fefb8b40be9322c6d504d9e81e8bcf8b71c6fd4a96b2a0684898e210920a",
+  "python": "3.12.14",
+  "scope": "public_synthetic_walk_forward",
+  "sourceRevision": "712533194584db07ba0fbb3796cc1360077ed9d1",
+  "sourceSha256": {
+    "gfm67_ranking_walk_forward.py": "7a731b181eeb14cc6d6f3df353651ded0f4a28c3b283f1d89d28c3bf90cbeb3a",
+    "multifactor_ranking.py": "b793936470d988da2599e5684b6bb72164ed9993dba2416db7b3b47d799da055",
+    "ranking_eval.py": "b35983814f82d99661e54b0855cc8546c1551987714612bf613dde7c96e4f7f7",
+    "ranking_walk_forward.py": "11d3706623d565ca98672f765ba036df05d2db0f680659cce74fff41f57c2809",
+    "synthetic_multifactor_panel.py": "c7042c943ccd9f8281d5339f37bbe8b253bb329b7556f3428886a59abb9bf196"
+  },
+  "stage": "final",
+  "status": "passed"
+}

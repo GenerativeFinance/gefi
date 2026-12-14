@@ -1,0 +1,758 @@
+{
+  "format": "gfm58-unwind-receipt-v1",
+  "scope": "synthetic_receipt_validation_not_strategy_or_live_execution",
+  "population": "One authored five-mark tape, four explicit paper exit patterns and two missing-input controls; no holdout or performance evaluation.",
+  "referenceRules": [
+    "Locked one-unit y and x=-direction*declared hedge; no fitting/selection.",
+    "For each (t,t+1], accrue opening remaining quantity * opening mark * declared per-bar rate, before t+1 close fills.",
+    "Cash = initial - signed fills*prices - fees - slippage - borrow - funding; open value = signed residual*as-of mark.",
+    "Net marked equity = cash + open value; gross = realized entry-basis PnL + unrealized residual PnL.",
+    "Half-even once on final cash to supplied minor digits; exact rational identities before posting.",
+    "Short proceeds are book cash with zero rebate, not a withdrawal/collateral permission. No future close/fee/funding is invented."
+  ],
+  "expectedTolerance": "exact Fraction equality, no float oracle",
+  "sourcePins": {
+    "platform/services/quant-engine/gefi_quant/pairs_financing.py": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+    "platform/services/quant-engine/gefi_quant/pairs_trading.py": "0c3a98df694f950b32db99fc4f31630ac728bf84eb466980867e9a5b66dc2b07",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/declarations/pairs-financing-ledger-1.0.0.json": "cd4c7fb6c98c210f7c32b9f215f7271c40edc757650c5709629606b2171ae0db",
+    "platform/services/quant-engine/tests/reference_studies/pairs-financing-2026-12-07/rational-ledger.json": "583815c18e94345e10f93d3396ed615dc7f082a588fc8e73d66346a9e5157018",
+    "platform/services/quant-engine/tests/reference_studies/pairs-financing-2026-12-07/manifest.json": "331d797a76c05c41e516140779691254fd923702473140730aaf63a6ef4718e4"
+  },
+  "heldoutContext": {
+    "pr": 835,
+    "head": "782e630f32bed6503d2ba69c9681444fffbd5d95",
+    "protocolSha256": "0ed08cb29c8df2627c1d8826366fb6c3c5010a16bbfd5323a3a5f9878a03880e",
+    "receiptSha256": "af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9",
+    "bytes": 43015,
+    "syntheticOutcome": "inconclusive",
+    "sampleSize": 6,
+    "empiricalExperiment": "not_run",
+    "runtimeDependency": false,
+    "policy": "Read-only context verified from exact Git blob; no primary scoring/hedge/attempt changes or runtime import."
+  },
+  "cases": [
+    {
+      "id": "long-exits-first",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "parent": {
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+          "direction": "long_spread",
+          "hedgeRatio": "2",
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "entryOn": "2028-01-01T21:00:00Z"
+        },
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "y": "100",
+            "x": "50"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "y": "101",
+            "x": "49"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "y": "103",
+            "x": "48"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "y": "104",
+            "x": "47"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "y": "102",
+            "x": "46"
+          }
+        ],
+        "terms": {
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        },
+        "feesBps": "10",
+        "slippageBps": "5",
+        "exits": [
+          {
+            "id": "y-close",
+            "leg": "y",
+            "at": "2028-01-03T21:00:00Z",
+            "quantity": "-1",
+            "price": "103",
+            "currency": "USD"
+          },
+          {
+            "id": "x-close",
+            "leg": "x",
+            "at": "2028-01-05T21:00:00Z",
+            "quantity": "2",
+            "price": "46",
+            "currency": "USD"
+          }
+        ],
+        "receiptId": "SYN-GFM58-long-exits-first",
+        "observedReceipt": {
+          "cashBalance": "1009.9793",
+          "cashMinor": "100998",
+          "netAssetValue": "1009.9793",
+          "bookNetPnl": "9.9793",
+          "grossPnl": "11",
+          "realizedGrossPnl": "11",
+          "unrealizedGrossPnl": "0",
+          "openPositionValue": "0",
+          "borrowCostByLeg": {
+            "y": "0",
+            "x": "0.388"
+          },
+          "fundingCostByLeg": {
+            "y": "0.0402",
+            "x": "0"
+          },
+          "transactionCost": "0.395",
+          "slippageCost": "0.1975",
+          "remainingQuantities": {
+            "y": "0",
+            "x": "0"
+          },
+          "unwindComplete": true
+        }
+      },
+      "expectedStatus": "validated"
+    },
+    {
+      "id": "short-exits-first",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "parent": {
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+          "direction": "long_spread",
+          "hedgeRatio": "2",
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "entryOn": "2028-01-01T21:00:00Z"
+        },
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "y": "100",
+            "x": "50"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "y": "101",
+            "x": "49"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "y": "103",
+            "x": "48"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "y": "104",
+            "x": "47"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "y": "102",
+            "x": "46"
+          }
+        ],
+        "terms": {
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        },
+        "feesBps": "10",
+        "slippageBps": "5",
+        "exits": [
+          {
+            "id": "x-close",
+            "leg": "x",
+            "at": "2028-01-03T21:00:00Z",
+            "quantity": "2",
+            "price": "48",
+            "currency": "USD"
+          },
+          {
+            "id": "y-close",
+            "leg": "y",
+            "at": "2028-01-05T21:00:00Z",
+            "quantity": "-1",
+            "price": "102",
+            "currency": "USD"
+          }
+        ],
+        "receiptId": "SYN-GFM58-short-exits-first",
+        "observedReceipt": {
+          "cashBalance": "1005.1234",
+          "cashMinor": "100512",
+          "netAssetValue": "1005.1234",
+          "bookNetPnl": "5.1234",
+          "grossPnl": "6",
+          "realizedGrossPnl": "6",
+          "unrealizedGrossPnl": "0",
+          "openPositionValue": "0",
+          "borrowCostByLeg": {
+            "y": "0",
+            "x": "0.198"
+          },
+          "fundingCostByLeg": {
+            "y": "0.0816",
+            "x": "0"
+          },
+          "transactionCost": "0.398",
+          "slippageCost": "0.199",
+          "remainingQuantities": {
+            "y": "0",
+            "x": "0"
+          },
+          "unwindComplete": true
+        }
+      },
+      "expectedStatus": "validated"
+    },
+    {
+      "id": "residual-short",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "parent": {
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+          "direction": "long_spread",
+          "hedgeRatio": "2",
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "entryOn": "2028-01-01T21:00:00Z"
+        },
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "y": "100",
+            "x": "50"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "y": "101",
+            "x": "49"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "y": "103",
+            "x": "48"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "y": "104",
+            "x": "47"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "y": "102",
+            "x": "46"
+          }
+        ],
+        "terms": {
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        },
+        "feesBps": "10",
+        "slippageBps": "5",
+        "exits": [
+          {
+            "id": "y-close",
+            "leg": "y",
+            "at": "2028-01-03T21:00:00Z",
+            "quantity": "-1",
+            "price": "103",
+            "currency": "USD"
+          },
+          {
+            "id": "x-partial",
+            "leg": "x",
+            "at": "2028-01-04T21:00:00Z",
+            "quantity": "1",
+            "price": "47",
+            "currency": "USD"
+          }
+        ],
+        "receiptId": "SYN-GFM58-residual-short",
+        "observedReceipt": {
+          "cashBalance": "1055.0938",
+          "cashMinor": "105509",
+          "netAssetValue": "1009.0938",
+          "bookNetPnl": "9.0938",
+          "grossPnl": "10",
+          "realizedGrossPnl": "6",
+          "unrealizedGrossPnl": "4",
+          "openPositionValue": "-46",
+          "borrowCostByLeg": {
+            "y": "0",
+            "x": "0.341"
+          },
+          "fundingCostByLeg": {
+            "y": "0.0402",
+            "x": "0"
+          },
+          "transactionCost": "0.35",
+          "slippageCost": "0.175",
+          "remainingQuantities": {
+            "y": "0",
+            "x": "-1"
+          },
+          "unwindComplete": false
+        }
+      },
+      "expectedStatus": "validated"
+    },
+    {
+      "id": "both-short-negative-hedge",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "parent": {
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+          "direction": "short_spread",
+          "hedgeRatio": "-2",
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "entryOn": "2028-01-01T21:00:00Z"
+        },
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "y": "100",
+            "x": "50"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "y": "101",
+            "x": "49"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "y": "103",
+            "x": "48"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "y": "104",
+            "x": "47"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "y": "102",
+            "x": "46"
+          }
+        ],
+        "terms": {
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        },
+        "feesBps": "10",
+        "slippageBps": "5",
+        "exits": [
+          {
+            "id": "y-close",
+            "leg": "y",
+            "at": "2028-01-03T21:00:00Z",
+            "quantity": "1",
+            "price": "103",
+            "currency": "USD"
+          },
+          {
+            "id": "x-close",
+            "leg": "x",
+            "at": "2028-01-05T21:00:00Z",
+            "quantity": "2",
+            "price": "46",
+            "currency": "USD"
+          }
+        ],
+        "receiptId": "SYN-GFM58-both-short-negative-hedge",
+        "observedReceipt": {
+          "cashBalance": "1003.8185",
+          "cashMinor": "100382",
+          "netAssetValue": "1003.8185",
+          "bookNetPnl": "3.8185",
+          "grossPnl": "5",
+          "realizedGrossPnl": "5",
+          "unrealizedGrossPnl": "0",
+          "openPositionValue": "0",
+          "borrowCostByLeg": {
+            "y": "0.201",
+            "x": "0.388"
+          },
+          "fundingCostByLeg": {
+            "y": "0",
+            "x": "0"
+          },
+          "transactionCost": "0.395",
+          "slippageCost": "0.1975",
+          "remainingQuantities": {
+            "y": "0",
+            "x": "0"
+          },
+          "unwindComplete": true
+        }
+      },
+      "expectedStatus": "validated"
+    },
+    {
+      "id": "missing-active-borrow",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "parent": {
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+          "direction": "long_spread",
+          "hedgeRatio": "2",
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "entryOn": "2028-01-01T21:00:00Z"
+        },
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "y": "100",
+            "x": "50"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "y": "101",
+            "x": "49"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "y": "103",
+            "x": "48"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "y": "104",
+            "x": "47"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "y": "102",
+            "x": "46"
+          }
+        ],
+        "terms": {
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              null
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        },
+        "feesBps": "10",
+        "slippageBps": "5",
+        "exits": [
+          {
+            "id": "y-close",
+            "leg": "y",
+            "at": "2028-01-03T21:00:00Z",
+            "quantity": "-1",
+            "price": "103",
+            "currency": "USD"
+          },
+          {
+            "id": "x-partial",
+            "leg": "x",
+            "at": "2028-01-04T21:00:00Z",
+            "quantity": "1",
+            "price": "47",
+            "currency": "USD"
+          }
+        ],
+        "receiptId": "SYN-GFM58-missing-active-borrow",
+        "observedReceipt": {
+          "cashBalance": "1055.0938",
+          "cashMinor": "105509",
+          "netAssetValue": "1009.0938",
+          "bookNetPnl": "9.0938",
+          "grossPnl": "10",
+          "realizedGrossPnl": "6",
+          "unrealizedGrossPnl": "4",
+          "openPositionValue": "-46",
+          "borrowCostByLeg": {
+            "y": "0",
+            "x": "0.341"
+          },
+          "fundingCostByLeg": {
+            "y": "0.0402",
+            "x": "0"
+          },
+          "transactionCost": "0.35",
+          "slippageCost": "0.175",
+          "remainingQuantities": {
+            "y": "0",
+            "x": "-1"
+          },
+          "unwindComplete": false
+        }
+      },
+      "expectedStatus": "unavailable_missing_input"
+    },
+    {
+      "id": "missing-open-mark",
+      "input": {
+        "currency": "USD",
+        "minorDigits": 2,
+        "parent": {
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+          "direction": "long_spread",
+          "hedgeRatio": "2",
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "entryOn": "2028-01-01T21:00:00Z"
+        },
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "y": "100",
+            "x": "50"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "y": "101",
+            "x": "49"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "y": "103",
+            "x": "48"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "y": "104",
+            "x": "47"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "y": "102",
+            "x": null
+          }
+        ],
+        "terms": {
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        },
+        "feesBps": "10",
+        "slippageBps": "5",
+        "exits": [
+          {
+            "id": "y-close",
+            "leg": "y",
+            "at": "2028-01-03T21:00:00Z",
+            "quantity": "-1",
+            "price": "103",
+            "currency": "USD"
+          },
+          {
+            "id": "x-partial",
+            "leg": "x",
+            "at": "2028-01-04T21:00:00Z",
+            "quantity": "1",
+            "price": "47",
+            "currency": "USD"
+          }
+        ],
+        "receiptId": "SYN-GFM58-missing-open-mark",
+        "observedReceipt": {
+          "cashBalance": "1055.0938",
+          "cashMinor": "105509",
+          "netAssetValue": "1009.0938",
+          "bookNetPnl": "9.0938",
+          "grossPnl": "10",
+          "realizedGrossPnl": "6",
+          "unrealizedGrossPnl": "4",
+          "openPositionValue": "-46",
+          "borrowCostByLeg": {
+            "y": "0",
+            "x": "0.341"
+          },
+          "fundingCostByLeg": {
+            "y": "0.0402",
+            "x": "0"
+          },
+          "transactionCost": "0.35",
+          "slippageCost": "0.175",
+          "remainingQuantities": {
+            "y": "0",
+            "x": "-1"
+          },
+          "unwindComplete": false
+        }
+      },
+      "expectedStatus": "unavailable_missing_input"
+    }
+  ]
+}

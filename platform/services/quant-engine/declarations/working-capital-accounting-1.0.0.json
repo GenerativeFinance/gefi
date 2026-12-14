@@ -1,0 +1,1296 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-working-capital-forecaster",
+  "experimentId": "GF-M49",
+  "issue": 161,
+  "scope": "explicit_driver_accounting_only",
+  "producer": {
+    "version": "working-capital-1.0.0",
+    "modelVersionId": "working-capital-1_0_0",
+    "module": "gefi_quant.working_capital",
+    "entry": "gefi_quant.working_capital.forecast_working_capital",
+    "periodKernel": "gefi_quant.working_capital.working_capital_period",
+    "path": "services/quant-engine/gefi_quant/working_capital.py",
+    "sha256": "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      }
+    ]
+  },
+  "evidence": {
+    "registered": {
+      "version": "v1",
+      "profile": "working-capital-forecast-2026-12-04",
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M49.json",
+        "sha256": "7483f3736f46e30601924308f6a9e6cb75d2cbe2bcec563dc814aae340b489d4"
+      },
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/working-capital-forecast-2026-12-04-inputs.json",
+        "sha256": "6a2c0bd7d8b2714745e8ea6ebf092a2520e88f3a3aca0ad8d037705f7b007152"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/working-capital-forecast-2026-12-04-observed.json",
+        "sha256": "42b92d415338ba94dfcc78ee1ddc4308d8812847ddcc6671896ade559d5fb5bd"
+      },
+      "outcome": "passed",
+      "outcomeMeaning": "Supplied synthetic drivers roll balances forward and reconcile cash, income and the working-capital change exactly. This is accounting arithmetic, not forecast accuracy.",
+      "execution": "Retained registered result is separate from per-call experimentStatus:not_run; replays do not register new attempts."
+    },
+    "periodKernelReference": {
+      "profile": "working-capital-2026-12-04",
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/working-capital-2026-12-04-inputs.json",
+        "sha256": "a6d5bca7f46374a440e290fd8d594851947e0bba76b8c48efa5739cd7bb7b06d"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/working-capital-2026-12-04-observed.json",
+        "sha256": "9cff26d8131f0f0f230c30384ea26c6fa5a9cb1f35c23f1f4a5a6c8ce903e2fb"
+      }
+    },
+    "separateDeclarations": [
+      {
+        "path": "services/quant-engine/declarations/working-capital-schedule-1.0.0.json",
+        "relation": "Same module and version string, other entry (schedule_collections), experiment GF-M49-FA. Its registered 13-week cash-gap forecast criterion failed and that outcome stands; nothing here revises or supersedes it."
+      }
+    ]
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "Canonical nonnegative integer minor-unit strings within signed 64-bit range in one caller-supplied currency with 0-6 minor digits. Working-capital change, cash effect, cash generated and operating income may be negative. No FX conversion.",
+    "ratios": "DSO, DIO, DPO and the cash conversion cycle are exact rational day counts (numerator/denominator strings): average of opening and closing balance x period days / period flow. Denominators are credit sales, cost of sales and credit purchases."
+  },
+  "horizon": "1-120 contiguous periods of 1-366 calendar days, start-inclusive and end-exclusive. Each period's closing balances become the next period's opening balances.",
+  "rounding": "None. Balances, cash and income are exact integer sums; day ratios are exact fractions with no rounding.",
+  "missingValues": "Every key is required and none defaults; a null flow or balance is refused with MISSING_OBSERVATION. A zero ratio denominator gives status undefined with reason zero_denominator, and the cash conversion cycle is then undefined (component_undefined), never zero.",
+  "permittedUse": [
+    "Roll caller-supplied receivables, inventory and payables drivers forward and reconcile cash generated, operating income and the working-capital change on synthetic or permitted research data."
+  ],
+  "limitations": [
+    "Explicit-driver accounting only. Nothing is fitted or forecast: every period's sales, collections, purchases, payments, write-offs and write-downs are supplied by the caller.",
+    "The separate GF-M49-FA cash-gap forecast study failed; this declaration gives no predictive-accuracy or cash-management approval.",
+    "Credit purchases may not exceed inventory purchases; the remainder is treated as cash purchases. Negative closing balances are refused, not clipped.",
+    "fundingGapLevelMinor is max(0, closing working capital) and incrementalFundingNeedMinor is max(0, change); they are accounting quantities, not financing advice.",
+    "The registered GF-M49 v1 result covers 6 frozen synthetic chains plus a declared perturbation grid. It is not evidence on real ledgers.",
+    "This declaration activates no registry version, catalogue availability, API allowlist entry, project grant, dataset binding or authorized execution."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "modelCodes": [
+      "CREDIT_PURCHASES_EXCEED_TOTAL",
+      "MISSING_OBSERVATION",
+      "NEGATIVE_CLOSING_BALANCE",
+      "NONCONTIGUOUS_PERIODS",
+      "PERIOD_LIMIT"
+    ],
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "NEGATIVE_DOMAIN"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "currency",
+      "minorDigits",
+      "opening",
+      "periods"
+    ],
+    "properties": {
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "opening": {
+        "$ref": "#/$defs/balances"
+      },
+      "periods": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 120,
+        "items": {
+          "$ref": "#/$defs/periodInput"
+        }
+      }
+    },
+    "$defs": {
+      "balances": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receivablesMinor",
+          "inventoryMinor",
+          "payablesMinor"
+        ],
+        "properties": {
+          "receivablesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "inventoryMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "payablesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          }
+        }
+      },
+      "periodInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "startDate",
+          "endExclusive",
+          "creditSalesMinor",
+          "collectionsMinor",
+          "receivableWriteoffsMinor",
+          "inventoryPurchasesMinor",
+          "costOfSalesMinor",
+          "inventoryWritedownsMinor",
+          "creditPurchasesMinor",
+          "supplierPaymentsMinor"
+        ],
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "endExclusive": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "creditSalesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "collectionsMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "receivableWriteoffsMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "inventoryPurchasesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "costOfSalesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "inventoryWritedownsMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "creditPurchasesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "supplierPaymentsMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          }
+        }
+      },
+      "periodOutput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "method",
+          "experimentStatus",
+          "currency",
+          "minorDigits",
+          "startDate",
+          "endExclusive",
+          "periodDays",
+          "closing",
+          "ratios",
+          "denominators",
+          "openingWorkingCapitalMinor",
+          "closingWorkingCapitalMinor",
+          "changeWorkingCapitalMinor",
+          "workingCapitalCashEffectMinor",
+          "cashGeneratedMinor",
+          "operatingIncomeBeforeOtherExpensesMinor",
+          "fundingGapLevelMinor",
+          "incrementalFundingNeedMinor",
+          "reconciliationResidualMinor",
+          "cashEvent"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M49"
+          },
+          "modelVersion": {
+            "const": "working-capital-1.0.0"
+          },
+          "method": {
+            "const": "deterministic_operating_cycle_baseline"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "endExclusive": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "periodDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "closing": {
+            "$ref": "#/$defs/balances"
+          },
+          "ratios": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dso",
+              "dio",
+              "dpo",
+              "cashConversionCycle"
+            ],
+            "properties": {
+              "dso": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "finite"
+                      },
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "undefined"
+                      },
+                      "reason": {
+                        "const": "zero_denominator"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "reason": {
+                        "const": "missing_observation"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  }
+                ]
+              },
+              "dio": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "finite"
+                      },
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "undefined"
+                      },
+                      "reason": {
+                        "const": "zero_denominator"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "reason": {
+                        "const": "missing_observation"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  }
+                ]
+              },
+              "dpo": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "finite"
+                      },
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "undefined"
+                      },
+                      "reason": {
+                        "const": "zero_denominator"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "reason": {
+                        "const": "missing_observation"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  }
+                ]
+              },
+              "cashConversionCycle": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "finite"
+                      },
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|-?[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "undefined"
+                      },
+                      "reason": {
+                        "const": "component_undefined"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "denominators": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dso",
+              "dio",
+              "dpo"
+            ],
+            "properties": {
+              "dso": {
+                "const": "creditSalesMinor"
+              },
+              "dio": {
+                "const": "costOfSalesMinor"
+              },
+              "dpo": {
+                "const": "creditPurchasesMinor"
+              }
+            }
+          },
+          "openingWorkingCapitalMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "closingWorkingCapitalMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "changeWorkingCapitalMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "workingCapitalCashEffectMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "cashGeneratedMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "operatingIncomeBeforeOtherExpensesMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "fundingGapLevelMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "incrementalFundingNeedMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "reconciliationResidualMinor": {
+            "const": "0"
+          },
+          "cashEvent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "amountMinor",
+              "currency"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "amountMinor": {
+                "type": "string",
+                "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "method",
+      "periods",
+      "closing"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M49"
+      },
+      "modelVersion": {
+        "const": "working-capital-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "method": {
+        "const": "explicit_driver_accounting_baseline"
+      },
+      "periods": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 120,
+        "items": {
+          "$ref": "#/$defs/periodOutput"
+        }
+      },
+      "closing": {
+        "$ref": "#/$defs/balances"
+      }
+    },
+    "$defs": {
+      "balances": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receivablesMinor",
+          "inventoryMinor",
+          "payablesMinor"
+        ],
+        "properties": {
+          "receivablesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "inventoryMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "payablesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          }
+        }
+      },
+      "periodInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "startDate",
+          "endExclusive",
+          "creditSalesMinor",
+          "collectionsMinor",
+          "receivableWriteoffsMinor",
+          "inventoryPurchasesMinor",
+          "costOfSalesMinor",
+          "inventoryWritedownsMinor",
+          "creditPurchasesMinor",
+          "supplierPaymentsMinor"
+        ],
+        "properties": {
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "endExclusive": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "creditSalesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "collectionsMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "receivableWriteoffsMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "inventoryPurchasesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "costOfSalesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "inventoryWritedownsMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "creditPurchasesMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "supplierPaymentsMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          }
+        }
+      },
+      "periodOutput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "method",
+          "experimentStatus",
+          "currency",
+          "minorDigits",
+          "startDate",
+          "endExclusive",
+          "periodDays",
+          "closing",
+          "ratios",
+          "denominators",
+          "openingWorkingCapitalMinor",
+          "closingWorkingCapitalMinor",
+          "changeWorkingCapitalMinor",
+          "workingCapitalCashEffectMinor",
+          "cashGeneratedMinor",
+          "operatingIncomeBeforeOtherExpensesMinor",
+          "fundingGapLevelMinor",
+          "incrementalFundingNeedMinor",
+          "reconciliationResidualMinor",
+          "cashEvent"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M49"
+          },
+          "modelVersion": {
+            "const": "working-capital-1.0.0"
+          },
+          "method": {
+            "const": "deterministic_operating_cycle_baseline"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "endExclusive": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "periodDays": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          },
+          "closing": {
+            "$ref": "#/$defs/balances"
+          },
+          "ratios": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dso",
+              "dio",
+              "dpo",
+              "cashConversionCycle"
+            ],
+            "properties": {
+              "dso": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "finite"
+                      },
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "undefined"
+                      },
+                      "reason": {
+                        "const": "zero_denominator"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "reason": {
+                        "const": "missing_observation"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  }
+                ]
+              },
+              "dio": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "finite"
+                      },
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "undefined"
+                      },
+                      "reason": {
+                        "const": "zero_denominator"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "reason": {
+                        "const": "missing_observation"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  }
+                ]
+              },
+              "dpo": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "finite"
+                      },
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "undefined"
+                      },
+                      "reason": {
+                        "const": "zero_denominator"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "unavailable"
+                      },
+                      "reason": {
+                        "const": "missing_observation"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  }
+                ]
+              },
+              "cashConversionCycle": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "finite"
+                      },
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|-?[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "status",
+                      "reason",
+                      "numerator",
+                      "denominator",
+                      "unit"
+                    ],
+                    "properties": {
+                      "status": {
+                        "const": "undefined"
+                      },
+                      "reason": {
+                        "const": "component_undefined"
+                      },
+                      "numerator": {
+                        "type": "null"
+                      },
+                      "denominator": {
+                        "type": "null"
+                      },
+                      "unit": {
+                        "const": "days"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "denominators": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dso",
+              "dio",
+              "dpo"
+            ],
+            "properties": {
+              "dso": {
+                "const": "creditSalesMinor"
+              },
+              "dio": {
+                "const": "costOfSalesMinor"
+              },
+              "dpo": {
+                "const": "creditPurchasesMinor"
+              }
+            }
+          },
+          "openingWorkingCapitalMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "closingWorkingCapitalMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "changeWorkingCapitalMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "workingCapitalCashEffectMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "cashGeneratedMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "operatingIncomeBeforeOtherExpensesMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "fundingGapLevelMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "incrementalFundingNeedMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "reconciliationResidualMinor": {
+            "const": "0"
+          },
+          "cashEvent": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "date",
+              "amountMinor",
+              "currency"
+            ],
+            "properties": {
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "amountMinor": {
+                "type": "string",
+                "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

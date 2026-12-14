@@ -1,0 +1,196 @@
+{
+  "experimentId": "GF-M81",
+  "experimentVersion": "v1",
+  "issue": 193,
+  "modelDefinitionId": "model-cecl-ifrs9-ecl-engine",
+  "protocolSha256": "8490e2473c078701b96d3c8a7f7e555eb4597e8cc9ac109bb4e74a86fe841e90",
+  "population": {
+    "study": "ecl-2026-12-04",
+    "inputSha256": "52d5aa18e15df116e914263c61a8e5e495edadc60db89ec7c92bad18e6048939",
+    "referenceCases": 8,
+    "modelExecutions": 25
+  },
+  "baseline": {
+    "kind": "independent hand derivation",
+    "source": "reference text and checks of ecl-2026-12-04-inputs.json, written before the engine was run on them"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 25,
+      "description": "Every hand-derived check of the frozen ecl reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "scenario-weighting-residual-max",
+      "metricId": "scenario-weighting-residual-max",
+      "unit": "input-currency minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every exposure and scenario of every computed execution (reference cases and grid points) of |weightedEcl - sum_s w_s * scenarioEcl[s]| with w_s the input scenario weights, |scenarioOnlyEcl[s] - sum over exposures of scenarioEcl[s]|, |exactWeightedEcl - sum over exposures of weightedEcl| and |postingRoundingResidual - (allowanceMinor - exactWeightedEcl)|; exact rationals recomputed outside the engine"
+    },
+    {
+      "id": "loss-timing-residual-max",
+      "metricId": "loss-timing-residual-max",
+      "unit": "input-currency minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over every exposure and scenario of every computed execution of |scenarioEcl[s] - L_s|, where L_s is recomputed from the input with exact rationals: DF_t = (1 + eirPpm/1e6/periodsPerYear)^-t; IFRS 9 stage 1 L_s = sum over t = 1..min(periodsPerYear, life) of PD_s,t * LGD_s,t * EAD_t * DF_t, stage 2 the same sum over t = 1..life, stage 3 L_s = LGD_s,1 * EAD_1 (stage from the output, itself checked by stage-rule-violation-count); CECL L_s = sum over t = 1..life of rate_t * EAD_t * D_t with D_t = DF_t for discounting eir and 1 for undiscounted, rate_t = PD_s,t * LGD_s,t for t <= forecastPeriods F, rate_t = last + (historicalLossRate - last) * (t - F) / (reversionPeriods + 1) for F < t <= F + reversionPeriods where last = PD_s,min(F,life) * LGD_s,min(F,life), and historicalLossRate after"
+    },
+    {
+      "id": "stage-rule-violation-count",
+      "metricId": "stage-rule-violation-count",
+      "unit": "exposures",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "IFRS 9 exposures of computed executions (reference-ifrs9-stages-bridge, dpd-backstop-transfer, downturn-weight-zero and the 5 weight grid points) whose output stage, measurement or horizonPeriods differs from the policy rule recomputed from the input: creditImpaired -> stage 3, measurement lifetime_credit_impaired, horizon 0; else stage 2 (lifetime, horizon life) if weighted lifetime PD sum_s w_s * sum_t PD_s,t >= sicrLifetimePdRatio * originationLifetimePd (or origination 0 and weighted PD > 0) or daysPastDue >= dpdBackstop; else stage 1 (twelve_month, horizon min(periodsPerYear, life)); CECL exposures are not counted here"
+    },
+    {
+      "id": "allowance-reconciliation-residual-max",
+      "metricId": "allowance-reconciliation-residual-max",
+      "unit": "input-currency minor units",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "max over computed executions of |sum of input priorAllowances + sum of bridge.movements - sum of exposure allowanceMinor|, |bridge.openingMinor - sum of input priorAllowances|, |bridge.closingMinor - sum of exposure allowanceMinor|, |allowanceMinor - sum of exposure allowanceMinor|, for IFRS 9 |sum of stageAllowancesMinor - allowanceMinor|, and per exposure |allowanceMinor - half-even rounding of weightedEcl|; integers and exact rationals, never reading bridge.residualMinor"
+    },
+    {
+      "id": "framework-crossover-violation-count",
+      "metricId": "framework-crossover-violation-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "crossover executions (framework-crossover-rejected and the 10 crossoverVariants executions) that return a computed result instead of a controlled error, plus computed executions whose output carries the other framework's form: output framework differs from the input; CECL with any non-null exposure stage or stageReasons, measurement other than lifetime, non-null stageAllowancesMinor or a transfer_stage bridge movement; IFRS 9 with an exposure stage outside 1..3 or null stageAllowancesMinor"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "A second execution of every case returns byte-identical canonical JSON and leaves the input unchanged"
+    }
+  ],
+  "criterionOutcomes": {
+    "reference-check-agreement": "passed",
+    "scenario-weighting-residual-max": "passed",
+    "loss-timing-residual-max": "passed",
+    "stage-rule-violation-count": "passed",
+    "allowance-reconciliation-residual-max": "passed",
+    "framework-crossover-violation-count": "passed",
+    "reexecution-mismatch-count": "passed"
+  },
+  "measurement": {
+    "module": "gfm_s03_banking.py",
+    "sha256": "5a8d02bc4f2f04a63916fbf1345d2a6e8e274417f18b5b9055293b3258da1fb8",
+    "dependencies": [
+      {
+        "module": "gfm_s03_common.py",
+        "sha256": "3719d47fff4917a7ae3840f243ce5f1c93c7cb82d4fc73086c1cc6ac3791ed56"
+      }
+    ]
+  },
+  "metrics": [
+    {
+      "id": "reference-check-agreement",
+      "value": 25.0,
+      "unit": "checks",
+      "denominator": 25,
+      "interval": null
+    },
+    {
+      "id": "scenario-weighting-residual-max",
+      "value": 0.0,
+      "unit": "input-currency minor units",
+      "denominator": 12,
+      "interval": null
+    },
+    {
+      "id": "loss-timing-residual-max",
+      "value": 0.0,
+      "unit": "input-currency minor units",
+      "denominator": 12,
+      "interval": null
+    },
+    {
+      "id": "stage-rule-violation-count",
+      "value": 0.0,
+      "unit": "exposures",
+      "denominator": 24,
+      "interval": null
+    },
+    {
+      "id": "allowance-reconciliation-residual-max",
+      "value": 0.0,
+      "unit": "input-currency minor units",
+      "denominator": 12,
+      "interval": null
+    },
+    {
+      "id": "framework-crossover-violation-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 23,
+      "interval": null
+    },
+    {
+      "id": "provision-delta-reference",
+      "value": 444843.0,
+      "unit": "input-currency minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "scenario-weight-allowance-range",
+      "value": 155702.0,
+      "unit": "input-currency minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "forecast-pd-sensitivity",
+      "value": 8333.333333333334,
+      "unit": "input-currency minor units",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "stage-transfer-count",
+      "value": 3.0,
+      "unit": "exposures",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "unresolved-policy-assumption-count",
+      "value": 10.0,
+      "unit": "items",
+      "denominator": null,
+      "interval": null
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "value": 0.0,
+      "unit": "executions",
+      "denominator": 25,
+      "interval": null
+    }
+  ],
+  "unavailableMetrics": {},
+  "status": "passed",
+  "computation": "passed",
+  "proof": "not_run",
+  "proofScope": "unsupported_complete_workload",
+  "privacy": "not_run",
+  "environment": {
+    "python": "3.11.16",
+    "implementation": "CPython"
+  },
+  "limitations": [
+    "Deterministic arithmetic experiment over public synthetic hand-constructed cases; no market, customer or personal data.",
+    "Supplied priorities, accounting policies and assumptions are not adjudicated legal, accounting or tax conclusions.",
+    "Complete-workload proof is unsupported_complete_workload; no proof or privacy claim is made.",
+    "Passing invariants is not evidence of predictive accuracy or investment utility."
+  ]
+}
