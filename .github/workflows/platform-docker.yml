@@ -24,13 +24,21 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version-file: platform/.node-version
-      - name: TypeScript configuration and readiness regressions
+      - name: Install the frozen platform workspace
+        working-directory: platform
+        run: pnpm install --frozen-lockfile
+      # Pull requests: Platform / TypeScript (typescript-typecheck, counted typescript-api) runs these under Required on
+      # the same Node 24 pin (#968 parity matrix). Main pushes and dispatches keep them: canonical main runs can be
+      # cancelled, so this run stays independent main coverage.
+      - name: API typecheck and tests (main pushes and dispatches)
+        if: github.event_name != 'pull_request'
         working-directory: platform
         run: |
-          pnpm install --frozen-lockfile
           pnpm --filter @gefi/api typecheck
           pnpm --filter @gefi/api test
-          pnpm --filter @gefi/web test:runtime
+      - name: TypeScript configuration and readiness regressions
+        working-directory: platform
+        run: pnpm --filter @gefi/web test:runtime
       - name: Clean Docker builds and bounded service/configuration/outage smoke
         run: python3 platform/scripts/docker-smoke.py
       - name: Preserve resolved paths, builds, startups, negative probes and service logs

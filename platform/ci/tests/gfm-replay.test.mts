@@ -97,7 +97,7 @@ test("the wall-clock declaration equals what the registered protocols describe",
   const folder = new URL("../../evaluation/gfm_protocols/", import.meta.url);
   const protocols = readdirSync(folder).filter(name => name.endsWith(".json"))
     .map(name => JSON.parse(readFileSync(new URL(name, folder), "utf8")));
-  assert.equal(protocols.length, 44);
+  assert.equal(protocols.length, 47);
   checkWallClockDeclaration(protocols);
   assert.deepEqual(Object.keys(WALL_CLOCK_METRICS).sort(), ["GF-M88", "GF-M89"]);
   const gfm88 = protocols.find(p => p.experimentId === "GF-M88");

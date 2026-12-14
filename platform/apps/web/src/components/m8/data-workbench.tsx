@@ -1,7 +1,8 @@
 "use client";
+import { RunEvidenceStates } from "./run-evidence-states";
 import Link from "next/link";
 import Form from "next/form";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   createMetadataDraft,
   DATASETS,
@@ -9,6 +10,10 @@ import {
   datasetPreflight,
   inspectEvidence,
   metadataIdentity,
+  reconcileMarkings,
+  schemaRows,
+  sensitiveCategories,
+  sensitiveCategoryLabels,
   proposalPurposes,
   proposalStorageBoundaries,
   type MetadataDraftInput,
@@ -24,6 +29,12 @@ import {
 } from "@/lib/m8/dataset-versions";
 
 const CATALOGUE = catalogueMetadata();
+
+// Unsaved metadata-draft fields, held in this tab's memory only. /data remounts the workbench when the
+// inspected version changes; the draft does not belong to that version, so its typed fields carry over.
+// A refresh discards them, as the form says. Keeping the draft or clearing the form drops them.
+type UnsavedDraft = { fields: Record<string, string>; markings: Record<string, string> };
+let unsavedDraft: UnsavedDraft | null = null;
 
 export function DataWorkbench({
   view,
@@ -51,6 +62,55 @@ export function DataWorkbench({
   > | null>(null);
   const [offline, setOffline] = useState(false);
   const form = useRef<HTMLFormElement>(null);
+  // Field-level sensitivity for the draft, keyed by field name; "" means marked but no category chosen yet.
+  // Markings survive intermediate schema text while typing: one whose field is absent is set aside
+  // (not saved, and named on the page) and applies again if the field returns. Reset clears all.
+  const [schemaText, setSchemaText] = useState("");
+  const [markings, setMarkings] = useState<Record<string, string>>({});
+  const rows = schemaRows(schemaText);
+  const { kept: appliedMarkings, dropped: setAside } = reconcileMarkings(markings, rows);
+  // A changed marking or schema answers the sensitive-field error, so it no longer
+  // describes the fieldset (every category select points at that text).
+  function clearSensitiveError() {
+    setErrors((current) => {
+      if (!current.sensitiveFields) return current;
+      const rest = { ...current };
+      delete rest.sensitiveFields;
+      return rest;
+    });
+  }
+  const [restoredNote, setRestoredNote] = useState("");
+  function rememberDraft(nextMarkings: Record<string, string> = markings) {
+    if (!form.current) return;
+    const fields: Record<string, string> = {};
+    new FormData(form.current).forEach((value, name) => { if (typeof value === "string") fields[name] = value; });
+    unsavedDraft = { fields, markings: { ...nextMarkings } };
+  }
+  useEffect(() => {
+    const saved = unsavedDraft;
+    if (view !== "data" || !saved || !form.current) return;
+    for (const [name, value] of Object.entries(saved.fields)) {
+      const control = form.current.elements.namedItem(name);
+      if (control instanceof HTMLInputElement || control instanceof HTMLSelectElement) control.value = value;
+    }
+    setSchemaText(saved.fields.columns ?? "");
+    setMarkings(saved.markings);
+    setRestoredNote("Unsaved draft fields from earlier in this tab were restored. They are not kept as a draft until you choose Keep.");
+  }, [view]);
+  useEffect(() => {
+    // Category and checkbox changes live in state; remember them only while an unsaved draft exists,
+    // so Keep or Clear (which drop it) are not undone by the re-render they cause.
+    if (unsavedDraft) rememberDraft(markings);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [markings]);
+  function clearDraftForm() {
+    unsavedDraft = null;
+    setRestoredNote("");
+    setSchemaText("");
+    setMarkings({});
+    setErrors({});
+    setReceipt("");
+  }
   const dataset = records.find((dataset) => datasetKey(dataset) === selected);
   function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -58,13 +118,17 @@ export function DataWorkbench({
     const raw = Object.fromEntries(
       new FormData(event.currentTarget),
     ) as MetadataDraftInput;
-    const result = createMetadataDraft(raw);
+    const result = createMetadataDraft(raw, appliedMarkings);
     if (!result.ok) {
       setErrors(result.errors);
-      (
-        form.current?.elements.namedItem(
-          Object.keys(result.errors)[0],
-        ) as HTMLInputElement | null
+      const first = Object.keys(result.errors)[0];
+      // Focus is moved before the re-render, so find the first uncategorized marking from state.
+      const uncategorized = rows.find((row) => row.status === "field" && row.name in appliedMarkings && !appliedMarkings[row.name]);
+      (first === "sensitiveFields"
+        ? (uncategorized?.status === "field"
+            ? form.current?.querySelector<HTMLElement>(`select[aria-label="Category for ${CSS.escape(uncategorized.name)}"]`)
+            : form.current?.querySelector<HTMLElement>("#meta-sensitive-help"))
+        : (form.current?.elements.namedItem(first) as HTMLInputElement | null)
       )?.focus();
       return;
     }
@@ -78,6 +142,8 @@ export function DataWorkbench({
     const existing = datasets.find(
       (record) => metadataIdentity(record) === metadataIdentity(result.dataset),
     );
+    unsavedDraft = null;
+    setRestoredNote("");
     if (existing) {
       setReceipt(
         `${existing.id}@1 already holds this exact metadata draft; no duplicate was created.`,
@@ -200,10 +266,10 @@ export function DataWorkbench({
       </section>
       )}
       {view === "data" && (
-        <form noValidate ref={form} className="card col" onSubmit={register}>
+        <form noValidate ref={form} className="card col" onSubmit={register} onReset={clearDraftForm} onInput={() => rememberDraft()}>
           <h2 className="b">Prepare metadata draft</h2>
           <ul className="sm">
-            <li><b>Retained:</b> the proposal fields below, in this browser tab&apos;s memory only. Refreshing the tab discards them.</li>
+            <li><b>Retained:</b> the proposal fields below, in this browser tab&apos;s memory only, including while you inspect another version. Refreshing the tab discards them.</li>
             <li><b>Reads raw records:</b> no. Nothing is uploaded, and no file or connector is read.</li>
             <li><b>Session-local:</b> the LOCAL-DATA identifier, version 1 and the pending-review status.</li>
             <li><b>Before it can be used:</b> provider enrollment, an authorized project, a verified source artifact, a rights policy and a bound snapshot. The provider registration write is unavailable here.</li>
@@ -212,6 +278,7 @@ export function DataWorkbench({
             Keeps a LOCAL-DATA proposal for local review. The proposed time and requested purpose record intent.
             Use a non-secret artifact reference. Keep credentials and personal records out of the form.
           </p>
+          <p role="status" className="sm">{restoredNote}</p>
           {Object.keys(errors).length > 0 && (
             <div role="alert" className="call bad">
               Correct the marked metadata fields. {errors._form}
@@ -247,6 +314,7 @@ export function DataWorkbench({
                   }
                   aria-invalid={!!errors[key]}
                   aria-describedby={`meta-help-${key}`}
+                  onChange={key === "columns" ? (event) => { setSchemaText(event.currentTarget.value); clearSensitiveError(); } : undefined}
                 />
                 <p className="xs mu" id={`meta-help-${key}`}>
                   {errors[key] ??
@@ -258,6 +326,73 @@ export function DataWorkbench({
               </div>
             ))}
           </div>
+          <fieldset className="col sm" aria-describedby="meta-sensitive-help">
+            <legend className="b">Sensitive fields</legend>
+            <p className="xs mu" id="meta-sensitive-help" tabIndex={-1}>
+              {errors.sensitiveFields ??
+                "Mark fields whose values are sensitive. The marking stays in this tab's draft; it is not part of the shared dataset schema and is not sent anywhere."}
+            </p>
+            <p role="status" className="xs">
+              {setAside.length > 0 &&
+                `Sensitive marking not applied for ${setAside.join(", ")}: the field is not in the typed schema, so the draft will not keep it. It applies again if the field returns.`}
+            </p>
+            {rows.length === 0 ? (
+              <p className="xs mu">Enter the typed schema above to list its fields here.</p>
+            ) : (
+              <ul className="col" style={{ listStyle: "none", padding: 0 }} aria-label="Fields in the typed schema">
+                {rows.map((row) => {
+                  const entry = `Entry ${row.index + 1}`;
+                  if (row.status === "empty")
+                    return <li key={row.index} className="xs">{entry} is empty. Remove the extra comma; an empty entry cannot be marked.</li>;
+                  if (row.status === "malformed")
+                    return <li key={row.index} className="xs">{entry} (&ldquo;{row.text.trim()}&rdquo;) is not name:type:unit, so it cannot be marked.</li>;
+                  if (row.status === "duplicate")
+                    return <li key={row.index} className="xs">{entry} repeats field {row.name} from entry {row.firstIndex + 1}. Remove the repeat; only the first entry can be marked.</li>;
+                  const marked = row.name in markings;
+                  const missing = marked && !markings[row.name] && !!errors.sensitiveFields;
+                  return (
+                    <li key={row.index} className="row" style={{ flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+                      <label className="row" style={{ gap: 6 }}>
+                        <input
+                          type="checkbox"
+                          checked={marked}
+                          onChange={(event) => {
+                            const checked = event.currentTarget.checked;
+                            clearSensitiveError();
+                            setMarkings((current) => {
+                              const next = { ...current };
+                              if (checked) next[row.name] = "";
+                              else delete next[row.name];
+                              return next;
+                            });
+                          }}
+                        />
+                        <span>Sensitive: <code>{row.name}</code> <span className="mu">({row.type}, {row.unit})</span></span>
+                      </label>
+                        <select
+                          className="btn"
+                          aria-label={`Category for ${row.name}`}
+                          value={markings[row.name] ?? ""}
+                          disabled={!marked}
+                          aria-invalid={missing || undefined}
+                          aria-describedby="meta-sensitive-help"
+                          onChange={(event) => {
+                            const category = event.currentTarget.value;
+                            clearSensitiveError();
+                            setMarkings((current) => ({ ...current, [row.name]: category }));
+                          }}
+                        >
+                          <option value="">Choose a category</option>
+                          {sensitiveCategories.map((category) => (
+                            <option key={category} value={category}>{sensitiveCategoryLabels[category]}</option>
+                          ))}
+                        </select>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </fieldset>
           <label className="col sm">
             Currency
             <select name="currency" className="btn" defaultValue="USD">
@@ -287,6 +422,7 @@ export function DataWorkbench({
           </div>
           <div className="row">
             <button className="btn p" type="submit">Keep unregistered metadata draft</button>
+            <button className="btn" type="reset">Clear draft form</button>
             <button className="btn" type="button" disabled aria-describedby="provider-submit-help">Submit to provider review · unavailable</button>
           </div>
           <p className="xs mu" id="provider-submit-help">Provider review submissions need an authenticated registration endpoint. A draft stays unpublished.</p>
@@ -483,53 +619,7 @@ export function DataWorkbench({
               </StatePanel>
             </div>
           )}
-          <div className="tw" role="region" tabIndex={0} aria-label="Capability scope for MDL-0012 / FR-118">
-            <table className="tbl">
-              <caption>
-                Capability scope for MDL-0012 / FR-118; no authenticated
-                execution receipt supplied
-              </caption>
-              <thead>
-                <tr>
-                  <th>Mechanism</th>
-                  <th>Current frontend outcome</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[
-                  [
-                    "Raw-data location",
-                    "Unknown at runtime; fixture metadata only",
-                  ],
-                  [
-                    "Transport / storage protection",
-                    "Not measured by this UI; no connected artifact",
-                  ],
-                  [
-                    "Secure aggregation",
-                    "Not integrated with this selected classifier run",
-                  ],
-                  [
-                    "Differential privacy",
-                    "Not integrated with this selected classifier run",
-                  ],
-                  [
-                    "ZK computation verification",
-                    "Unsupported for this arbitrary classifier; no verifier call",
-                  ],
-                  [
-                    "Statistical evaluation",
-                    "EVAL-0440 is a demo reference, not proof or privacy evidence",
-                  ],
-                ].map(([label, state]) => (
-                  <tr key={label}>
-                    <th scope="row">{label}</th>
-                    <td>{state}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RunEvidenceStates />
           <p className="sm mu">
             FZKML-EX-01 remains standalone. Integration requires an authenticated run binding, proof artifact and verifier receipt
             before a real Verified state is possible. This inspector never

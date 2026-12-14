@@ -248,17 +248,23 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
 
       {shownFile && (
         <article className={`card ${styles.preview}`} data-testid="rb-preview" data-stale={state === "stale"} aria-labelledby="rb-preview-h">
+          {/* The stale notice stays outside the repeated print header so that header still fits on every printed page
+              and each page keeps the " · superseded" title (#108 / #951). Chromium stops repeating that header on short
+              sheets, so a stale preview also labels every printed page in the page margin. Fixed text only. */}
+          {state === "stale" && (
+            <style>{'@media print { @page { @top-left { content: "Superseded report preview \\00B7  not current"; font-size: 8pt; } } }'}</style>
+          )}
+          {state === "stale" && moved && (
+            <p className="call wa sm" data-testid="rb-stale">
+              <span><b>Stale.</b> {selectionMovedMessage(draft, scenario)} Figures below are kept readable and marked superseded; no download is offered.</span>
+            </p>
+          )}
+          {state === "stale" && !moved && lastChange && (
+            <p className="call wa sm" data-testid="rb-stale">
+              <span><b>Stale.</b> {lastChange.message} Figures below are kept readable and marked superseded. Generate a historical preview to download the original pinned versions with this warning.</span>
+            </p>
+          )}
           <header className={styles.identity}>
-            {state === "stale" && moved && (
-              <p className="call wa sm" data-testid="rb-stale">
-                <span><b>Stale.</b> {selectionMovedMessage(draft, scenario)} Figures below are kept readable and marked superseded; no download is offered.</span>
-              </p>
-            )}
-            {state === "stale" && !moved && lastChange && (
-              <p className="call wa sm" data-testid="rb-stale">
-                <span><b>Stale.</b> {lastChange.message} Figures below are kept readable and marked superseded. Generate a historical preview to download the original pinned versions with this warning.</span>
-              </p>
-            )}
             <h3 id="rb-preview-h" ref={previewRef} tabIndex={-1} className="b">{shownFile.title}{state === "stale" ? " · superseded" : shownFile.sourceStatus === "historical" ? " · historical sources" : ""}</h3>
             <dl className={styles.facts}>
               <dt>Period</dt><dd>{shownFile.period}</dd>
@@ -272,8 +278,9 @@ export function ReportBuilder({ runId = "RUN-2291", compareId }: { runId?: strin
               <dt>Sources</dt>
               <dd>
                 <ul>
-                  {shownFile.sources.map((source) => (
+                  {shownFile.sources.map((source, index) => (
                     <li key={source.id}>
+                      {preview?.draft.template === "scenario_comparison" && <b>{index === 0 ? "Base" : "Comparison"} </b>}
                       <span className="mono">{source.id}</span> · {source.kind} · {source.version}
                       <span className={styles.sourceLabel}>{source.label}</span>
                     </li>

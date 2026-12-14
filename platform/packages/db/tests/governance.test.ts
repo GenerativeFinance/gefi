@@ -1,5 +1,9 @@
 import { beforeAll, beforeEach, afterAll, describe, it, expect } from 'vitest';
 import { randomUUID, createHash } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
@@ -456,7 +460,11 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         const fixtureDigest = sha(JSON.stringify({ synthetic: 'fixture artifact bytes' }));
         const calls: DeploymentRequest[] = [];
         let behaviour: (request: DeploymentRequest) => Promise<DeploymentReport> = async () => { throw new Error('unset'); };
-        const report = (request: DeploymentRequest, patch: Partial<DeploymentReport> = {}): DeploymentReport => ({ state: 'completed', executionId: request.executionId, action: request.action, environment: request.environment, artifactDigest: request.artifactDigest, deploymentRef: `fixture-runtime/${request.environment}/${request.executionId}`, detailCode: 'fixture_runtime_applied', ...patch });
+        const report = (request: DeploymentRequest, patch: Partial<DeploymentReport> = {}): DeploymentReport => ({
+            ...request, state: 'completed', deploymentRef: `fixture-runtime/${request.environment}/${request.executionId}`,
+            monitoring: { state: request.action === 'retire' ? 'retired' : 'active', evidenceRef: `fixture-monitor/${request.executionId}` },
+            detailCode: 'fixture_runtime_applied', ...patch,
+        });
         const deployer: GovernanceAdapter = { inspect: () => structuredClone(observation), deploy: async (request) => { calls.push(structuredClone(request)); return behaviour(request); } };
         const deploying = () => createApp(repo, org, security, undefined, deployer);
         const execute = (id: string, actor = 2, instance = deploying()) => request(actor, `/governance/releases/${id}/executions`, 'POST', undefined, 'fixture', instance);
@@ -581,6 +589,95 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
                 if (change === 'model') await db`update models set version=1 where id=${model}`;
             }
         });
+        it('records completion only with the monitoring confirmation that matches the action, and replays a refusal', async () => {
+            const research = await authorized('exec-monitoring-research');
+            const retire = await authorized('exec-monitoring-retire', 'research', research.authorization.id, 'retire', research.reviewId);
+            const cases = [
+                ['exec-no-monitoring-confirmation', research.authorization, null],
+                ['exec-monitoring-retired-for-promote', (await authorized('exec-monitoring-retired-for-promote', 'research', null, 'promote', research.reviewId)).authorization,
+                    { state: 'retired', evidenceRef: 'fixture-monitor/wrong-state' }],
+                ['exec-monitoring-active-for-retire', retire.authorization, { state: 'active', evidenceRef: 'fixture-monitor/wrong-state' }],
+            ] as const;
+            for (const [, authorization, monitoring] of cases) {
+                behaviour = async (request) => report(request, { monitoring });
+                const response = await execute(authorization.id);
+                expect(response.status).toBe(201);
+                expect(await response.json()).toMatchObject({
+                    executionState: 'failed', execution: { kind: 'failed', action: authorization.action, detailCode: 'monitoring_confirmation_unavailable' },
+                });
+                // A later report with the right confirmation cannot overwrite the recorded refusal: it replays without a call.
+                const before = calls.length;
+                behaviour = async (request) => report(request);
+                const replay = await execute(authorization.id, 2, deploying());
+                expect(replay.status).toBe(200);
+                expect(await replay.json()).toMatchObject({ executionState: 'failed', execution: { detailCode: 'monitoring_confirmation_unavailable' } });
+                expect(calls).toHaveLength(before);
+                expect((await rows(authorization.id)).map(row => row.kind).sort()).toEqual(['dispatched', 'failed']);
+            }
+            const events = await db`select kind, payload from governance_events where review_id=${research.reviewId} and kind like 'release.%'`;
+            const forCase = (id: string) => events.filter(e => (e.payload as { authorizationId?: string }).authorizationId === id);
+            for (const [, authorization] of cases) {
+                expect(forCase(authorization.id).map(e => e.kind).sort()).toEqual(['release.authorized', 'release.dispatched', 'release.failed']);
+                expect(JSON.stringify(forCase(authorization.id))).not.toContain('fixture-monitor/wrong-state');
+            }
+        });
+        it('keeps an unscoped executor report out of the tenant history', async () => {
+            const { authorization, reviewId } = await authorized('exec-unscoped-report');
+            for (const patch of [{ organizationId: other }, { authorizationId: randomUUID() }]) {
+                behaviour = async (request) => report(request, { ...patch, deploymentRef: 'foreign-deployment' });
+                const response = await execute(authorization.id);
+                expect(response.status).toBe(503);
+                expect(await response.json()).toMatchObject({ executionState: 'outcome_unknown', execution: { deploymentRef: null } });
+            }
+            expect((await rows(authorization.id)).map(row => row.kind)).toEqual(['dispatched']);
+            const detail = await (await request(1, `/governance/reviews/${reviewId}`)).json();
+            expect(JSON.stringify(detail)).not.toContain('foreign-deployment');
+            behaviour = async (request) => report(request);
+            expect((await execute(authorization.id)).status).toBe(201);
+            expect(new Set(calls.map(row => row.executionId)).size).toBe(1);
+        });
+        it('uses the private socket for this authorization and retains monitoring evidence on retry', async () => {
+            const { authorization, reviewId } = await authorized('exec-configured-socket');
+            const directory = await mkdtemp(join(tmpdir(), 'gefi-release-'));
+            const socket = join(directory, 'release.sock');
+            const received: { method?: string; path?: string; key?: string | string[]; bearer?: string; body: DeploymentRequest }[] = [];
+            const executor = createServer(async (incoming, outgoing) => {
+                const chunks: Buffer[] = [];
+                for await (const chunk of incoming) chunks.push(chunk);
+                const body: DeploymentRequest = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+                received.push({ method: incoming.method, path: incoming.url, key: incoming.headers['idempotency-key'], bearer: incoming.headers.authorization, body });
+                outgoing.setHeader('Content-Type', 'application/json');
+                outgoing.end(received.length === 1 ? JSON.stringify({ invalid: 'oversize'.repeat(3000) }) : JSON.stringify(report(body)));
+            });
+            const runtime = createRuntime({ GEFI_MODE: 'demo', DATABASE_URL: url, GEFI_ORGANIZATION_ID: org,
+                GEFI_RELEASE_EXECUTOR_SOCKET: socket }, security, undefined, adapter);
+            try {
+                await new Promise<void>((resolve, reject) => {
+                    executor.once('error', reject);
+                    executor.listen(socket, resolve);
+                });
+                const lost = await execute(authorization.id, 2, runtime.app);
+                expect(lost.status).toBe(503);
+                expect(await lost.json()).toMatchObject({ executionState: 'outcome_unknown' });
+                expect((await execute(authorization.id, 2, runtime.app)).status).toBe(201);
+                expect((await execute(authorization.id, 2, runtime.app)).status).toBe(200);
+                expect(received).toHaveLength(2);
+                expect(received[1]).toEqual(received[0]);
+                const { body } = received[0];
+                expect(received[0]).toMatchObject({ method: 'POST', path: '/v1/releases/execute', key: body.executionId,
+                    body: { organizationId: org, authorizationId: authorization.id, artifactDigest: fixtureDigest,
+                        monitoringPolicyDigest: authorization.monitoringPolicyDigest, targetId: null } });
+                expect(received[0].bearer).toBeUndefined();
+                const details = await (await request(1, `/governance/reviews/${reviewId}`, 'GET', undefined, 'fixture', runtime.app)).json();
+                expect(details.events).toEqual(expect.arrayContaining([expect.objectContaining({ kind: 'release.completed', payload: expect.objectContaining({
+                    executionId: body.executionId, monitoringPolicyDigest: authorization.monitoringPolicyDigest,
+                    monitoring: { state: 'active', evidenceRef: `fixture-monitor/${body.executionId}` },
+                }) })]));
+            } finally {
+                await Promise.all([runtime.readiness.close(), runtime.repository.close(), new Promise<void>(resolve => executor.close(() => resolve()))]);
+                await rm(directory, { recursive: true, force: true });
+            }
+        });
         it('keeps an unreported outcome unknown and asks the adapter again with the same execution id', async () => {
             const { authorization } = await authorized('exec-lost');
             behaviour = async () => { throw new Error('runtime unreachable'); };
@@ -605,7 +702,11 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             const silent = await authorized('exec-no-ref');
             behaviour = async (request) => report(request, { deploymentRef: null });
             expect(await (await execute(silent.authorization.id)).json()).toMatchObject({ executionState: 'failed', execution: { detailCode: 'completed_without_deployment_ref' } });
-            for (const [key, patch] of [['exec-other-artifact', { artifactDigest: sha('a different artifact') }], ['exec-other-env', { environment: 'paper' }], ['exec-other-action', { action: 'retire' }], ['exec-other-id', { executionId: randomUUID() }]] as const) {
+            for (const [key, patch] of [
+                ['exec-other-artifact', { artifactDigest: sha('a different artifact') }], ['exec-other-env', { environment: 'paper' }],
+                ['exec-other-action', { action: 'retire' }], ['exec-other-id', { executionId: randomUUID() }],
+                ['exec-other-policy', { monitoringPolicyDigest: sha('another policy') }], ['exec-other-target', { targetId: randomUUID() }],
+            ] as const) {
                 const { authorization } = await authorized(key);
                 behaviour = async (request) => report(request, patch as Partial<DeploymentReport>);
                 const response = await execute(authorization.id);

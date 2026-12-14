@@ -1,0 +1,584 @@
+{
+  "id": "payment-fee-tiers-v1",
+  "registeredAt": "2026-12-10",
+  "registeredBy": "Session 04 (Claude)",
+  "issue": 127,
+  "producerVersion": "payment-router-fee-tiers-1.0.0",
+  "declaredBeforeImplementation": true,
+  "scope": "synthetic preregistered conformance cases; recommendation only; not a market, provider or measured schedule",
+  "rules": {
+    "tierSelection": "the tier whose [lowerMinor, upperMinor] (inclusive; upper null = unbounded) contains the amount entering the hop",
+    "fee": "fixedFeeMinor + ceil(percentageFee x amountIn) in hop fromCurrency minor units (rounds against the payer, as payment-router-1.0.0)",
+    "effective": "effectiveFrom <= hop start < effectiveTo",
+    "conversion": "unchanged from payment-router-1.0.0: floor(net x effective rate x 10^(toDigits - fromDigits))"
+  },
+  "base": {
+    "currencies": {
+      "USD": 2,
+      "EUR": 2
+    },
+    "requestTime": "2026-12-15T10:00:00Z",
+    "referenceRate": "0.9",
+    "quote": {
+      "quoteId": "q-usd-eur",
+      "baseCurrency": "USD",
+      "quoteCurrency": "EUR",
+      "rate": "0.9",
+      "quotedAt": "2026-12-01T00:00:00Z",
+      "expiresAt": "2027-01-02T00:00:00Z"
+    },
+    "schedules": {
+      "S1": {
+        "scheduleId": "synthetic-usd-eur-rail",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic-preregistered-schedule",
+        "effectiveFrom": "2026-12-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+          {
+            "lowerMinor": "1",
+            "upperMinor": "100000",
+            "fixedFeeMinor": "50",
+            "percentageFee": "0.0025"
+          },
+          {
+            "lowerMinor": "100001",
+            "upperMinor": "1000000",
+            "fixedFeeMinor": "100",
+            "percentageFee": "0.0015"
+          },
+          {
+            "lowerMinor": "1000001",
+            "upperMinor": null,
+            "fixedFeeMinor": "0",
+            "percentageFee": "0.001"
+          }
+        ]
+      },
+      "S2": {
+        "scheduleId": "synthetic-eur-local",
+        "scheduleVersion": "v1",
+        "sourceId": "synthetic-preregistered-schedule",
+        "effectiveFrom": "2026-12-01T00:00:00Z",
+        "effectiveTo": "2027-01-01T00:00:00Z",
+        "tiers": [
+          {
+            "lowerMinor": "1",
+            "upperMinor": "89730",
+            "fixedFeeMinor": "10",
+            "percentageFee": "0"
+          },
+          {
+            "lowerMinor": "89731",
+            "upperMinor": null,
+            "fixedFeeMinor": "0",
+            "percentageFee": "0.0001"
+          }
+        ]
+      }
+    },
+    "boundedTop": "S1 with the last tier replaced by none (tiers 0..1 only)",
+    "graphs": {
+      "direct": "H1 US-BANK->EU-BANK USD->EUR, schedule S1, quote q-usd-eur",
+      "chained": "H2 US-BANK->HUB USD->EUR, schedule S1, quote q-usd-eur; H3 HUB->EU-BANK EUR->EUR, schedule S2, no quote"
+    },
+    "hopDefaults": {
+      "cutoffTime": "23:59",
+      "settlementMinutes": 0,
+      "maxAmountMinor": null,
+      "complianceEligible": true,
+      "sanctionsCleared": true,
+      "available": true
+    },
+    "comparison": "result and routeId exact; listed hop fields exact; rejectionReasons as the exact set of (hopId, reason) pairs"
+  },
+  "amendment": "Before any implementation run: schedule-not-yet-effective originally left quotedAt after the request, which would also withhold the quote; quote moved earlier. Graphs, hop defaults and comparison stated explicitly. First frozen sha256 625d7328fdd4a8f9da73b9c4d7becc6f983514e0d704ef507d315ff9be01ac71. Second amendment, 10 Dec 2026, after implementation and by owner decision on #127: the percentage fee rounds up (ceil), matching payment-router-1.0.0 (#1076), instead of half-even. Every affected expectation was recomputed independently (Fraction arithmetic, no GeFi import); cases half-even-down, half-even-up and tier1-half-even-up were renamed exact-half-rounds-up, three-and-a-half-rounds-up and tier1-exact-half-rounds-up. Previous frozen sha256 dbece333c6902024d9cd7fa046048057d518e1d4c2ca5bcd2b68870e23cda7ad.",
+  "cases": [
+    {
+      "id": "tier0-upper-edge",
+      "shape": "direct",
+      "amountMinor": "100000",
+      "note": "last amount in tier 0 (inclusive upper bound)",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H1",
+        "hops": [
+          {
+            "hopId": "H1",
+            "tierIndex": 0,
+            "percentageFeeExactMinor": [
+              250,
+              1
+            ],
+            "feeMinor": "300",
+            "netMinor": "99700",
+            "amountOutMinor": "89730",
+            "fxRoundingResidualMinor": [
+              0,
+              1
+            ]
+          }
+        ],
+        "landedAmountMinor": "89730",
+        "totalCostDestinationMinor": [
+          270,
+          1
+        ]
+      }
+    },
+    {
+      "id": "tier1-lower-edge",
+      "shape": "direct",
+      "amountMinor": "100001",
+      "note": "first amount in tier 1",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H1",
+        "hops": [
+          {
+            "hopId": "H1",
+            "tierIndex": 1,
+            "percentageFeeExactMinor": [
+              300003,
+              2000
+            ],
+            "feeMinor": "251",
+            "netMinor": "99750",
+            "amountOutMinor": "89775",
+            "fxRoundingResidualMinor": [
+              0,
+              1
+            ]
+          }
+        ],
+        "landedAmountMinor": "89775",
+        "totalCostDestinationMinor": [
+          2259,
+          10
+        ]
+      }
+    },
+    {
+      "id": "exact-half-rounds-up",
+      "shape": "direct",
+      "amountMinor": "1000",
+      "note": "0.0025 x 1000 = 2.5 rounds up to 3 (ceil)",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H1",
+        "hops": [
+          {
+            "hopId": "H1",
+            "tierIndex": 0,
+            "percentageFeeExactMinor": [
+              5,
+              2
+            ],
+            "feeMinor": "53",
+            "netMinor": "947",
+            "amountOutMinor": "852",
+            "fxRoundingResidualMinor": [
+              3,
+              10
+            ]
+          }
+        ],
+        "landedAmountMinor": "852",
+        "totalCostDestinationMinor": [
+          48,
+          1
+        ]
+      }
+    },
+    {
+      "id": "three-and-a-half-rounds-up",
+      "shape": "direct",
+      "amountMinor": "1400",
+      "note": "0.0025 x 1400 = 3.5 rounds up to 4 (ceil)",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H1",
+        "hops": [
+          {
+            "hopId": "H1",
+            "tierIndex": 0,
+            "percentageFeeExactMinor": [
+              7,
+              2
+            ],
+            "feeMinor": "54",
+            "netMinor": "1346",
+            "amountOutMinor": "1211",
+            "fxRoundingResidualMinor": [
+              2,
+              5
+            ]
+          }
+        ],
+        "landedAmountMinor": "1211",
+        "totalCostDestinationMinor": [
+          49,
+          1
+        ]
+      }
+    },
+    {
+      "id": "above-half",
+      "shape": "direct",
+      "amountMinor": "1001",
+      "note": "0.0025 x 1001 = 2.5025 rounds up to 3 (ceil)",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H1",
+        "hops": [
+          {
+            "hopId": "H1",
+            "tierIndex": 0,
+            "percentageFeeExactMinor": [
+              1001,
+              400
+            ],
+            "feeMinor": "53",
+            "netMinor": "948",
+            "amountOutMinor": "853",
+            "fxRoundingResidualMinor": [
+              1,
+              5
+            ]
+          }
+        ],
+        "landedAmountMinor": "853",
+        "totalCostDestinationMinor": [
+          479,
+          10
+        ]
+      }
+    },
+    {
+      "id": "tier1-exact-half-rounds-up",
+      "shape": "direct",
+      "amountMinor": "101000",
+      "note": "0.0015 x 101000 = 151.5 rounds up to 152 (ceil)",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H1",
+        "hops": [
+          {
+            "hopId": "H1",
+            "tierIndex": 1,
+            "percentageFeeExactMinor": [
+              303,
+              2
+            ],
+            "feeMinor": "252",
+            "netMinor": "100748",
+            "amountOutMinor": "90673",
+            "fxRoundingResidualMinor": [
+              1,
+              5
+            ]
+          }
+        ],
+        "landedAmountMinor": "90673",
+        "totalCostDestinationMinor": [
+          227,
+          1
+        ]
+      }
+    },
+    {
+      "id": "tier1-upper-edge",
+      "shape": "direct",
+      "amountMinor": "1000000",
+      "note": "last amount in tier 1",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H1",
+        "hops": [
+          {
+            "hopId": "H1",
+            "tierIndex": 1,
+            "percentageFeeExactMinor": [
+              1500,
+              1
+            ],
+            "feeMinor": "1600",
+            "netMinor": "998400",
+            "amountOutMinor": "898560",
+            "fxRoundingResidualMinor": [
+              0,
+              1
+            ]
+          }
+        ],
+        "landedAmountMinor": "898560",
+        "totalCostDestinationMinor": [
+          1440,
+          1
+        ]
+      }
+    },
+    {
+      "id": "tier2-lower-edge",
+      "shape": "direct",
+      "amountMinor": "1000001",
+      "note": "first amount in tier 2; 1000.001 rounds up to 1001 (ceil)",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H1",
+        "hops": [
+          {
+            "hopId": "H1",
+            "tierIndex": 2,
+            "percentageFeeExactMinor": [
+              1000001,
+              1000
+            ],
+            "feeMinor": "1001",
+            "netMinor": "999000",
+            "amountOutMinor": "899100",
+            "fxRoundingResidualMinor": [
+              0,
+              1
+            ]
+          }
+        ],
+        "landedAmountMinor": "899100",
+        "totalCostDestinationMinor": [
+          9009,
+          10
+        ]
+      }
+    },
+    {
+      "id": "smallest-amount",
+      "shape": "direct",
+      "amountMinor": "1",
+      "note": "tier 0: fee 50 + ceil(0.0025) = 51 >= amount 1 is fees_exceed_amount",
+      "expected": {
+        "result": "no_feasible_route",
+        "rejectionReasons": [
+          [
+            "H1",
+            "fees_exceed_amount"
+          ]
+        ],
+        "hops": [
+          {
+            "hopId": "H1",
+            "tierIndex": 0,
+            "feeMinor": "51",
+            "netMinor": "-50"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chained-downstream-tier0",
+      "shape": "chained",
+      "amountMinor": "100000",
+      "note": "tier on the second hop is chosen by the first hop output",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H2>H3",
+        "hops": [
+          {
+            "hopId": "H2",
+            "tierIndex": 0,
+            "feeMinor": "300",
+            "amountOutMinor": "89730"
+          },
+          {
+            "hopId": "H3",
+            "tierIndex": 0,
+            "feeMinor": "10",
+            "percentageFeeExactMinor": [
+              0,
+              1
+            ],
+            "amountOutMinor": "89720"
+          }
+        ],
+        "landedAmountMinor": "89720"
+      }
+    },
+    {
+      "id": "chained-downstream-tier1",
+      "shape": "chained",
+      "amountMinor": "100001",
+      "note": "tier on the second hop is chosen by the first hop output",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H2>H3",
+        "hops": [
+          {
+            "hopId": "H2",
+            "tierIndex": 1,
+            "feeMinor": "251",
+            "amountOutMinor": "89775"
+          },
+          {
+            "hopId": "H3",
+            "tierIndex": 1,
+            "feeMinor": "9",
+            "percentageFeeExactMinor": [
+              3591,
+              400
+            ],
+            "amountOutMinor": "89766"
+          }
+        ],
+        "landedAmountMinor": "89766"
+      }
+    },
+    {
+      "id": "schedule-not-yet-effective",
+      "shape": "direct",
+      "amountMinor": "100000",
+      "mutation": {
+        "requestTime": "2026-11-30T23:59:59Z",
+        "quoteQuotedAt": "2026-11-30T00:00:00Z"
+      },
+      "note": "start before effectiveFrom; quote moved earlier so only the schedule rule fails",
+      "expected": {
+        "result": "no_feasible_route",
+        "rejectionReasons": [
+          [
+            "H1",
+            "fee_schedule_not_effective"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "schedule-effective-from-edge",
+      "shape": "direct",
+      "amountMinor": "100000",
+      "mutation": {
+        "requestTime": "2026-12-01T00:00:00Z"
+      },
+      "note": "start == effectiveFrom is effective (inclusive)",
+      "expected": {
+        "result": "route_recommended",
+        "routeId": "H1",
+        "landedAmountMinor": "89730",
+        "hops": [
+          {
+            "hopId": "H1",
+            "tierIndex": 0,
+            "feeMinor": "300"
+          }
+        ]
+      }
+    },
+    {
+      "id": "schedule-expired-at-edge",
+      "shape": "direct",
+      "amountMinor": "100000",
+      "mutation": {
+        "requestTime": "2027-01-01T00:00:00Z"
+      },
+      "note": "start == effectiveTo is not effective (exclusive); the FX quote is still valid until 2027-01-02",
+      "expected": {
+        "result": "no_feasible_route",
+        "rejectionReasons": [
+          [
+            "H1",
+            "fee_schedule_not_effective"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "schedule-absent",
+      "shape": "direct",
+      "amountMinor": "100000",
+      "mutation": {
+        "feeSchedule": null
+      },
+      "note": "hop declares no schedule",
+      "expected": {
+        "result": "no_feasible_route",
+        "rejectionReasons": [
+          [
+            "H1",
+            "no_fee_schedule"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "amount-above-bounded-schedule",
+      "shape": "direct",
+      "amountMinor": "1000001",
+      "mutation": {
+        "boundedTop": true,
+        "amountMinor": "1000001"
+      },
+      "note": "last tier upper 1000000; amount 1000001",
+      "expected": {
+        "result": "no_feasible_route",
+        "rejectionReasons": [
+          [
+            "H1",
+            "amount_outside_fee_schedule"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fx-quote-absent",
+      "shape": "direct",
+      "amountMinor": "100000",
+      "mutation": {
+        "fxQuote": null
+      },
+      "note": "cross-currency hop without a quote",
+      "expected": {
+        "result": "no_feasible_route",
+        "rejectionReasons": [
+          [
+            "H1",
+            "no_quote"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fx-quote-expired-at-edge",
+      "shape": "direct",
+      "amountMinor": "100000",
+      "mutation": {
+        "quoteExpiresAt": "2026-12-15T10:00:00Z"
+      },
+      "note": "hop start == expiresAt is expired",
+      "expected": {
+        "result": "no_feasible_route",
+        "rejectionReasons": [
+          [
+            "H1",
+            "expired_quote"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fx-quote-after-request",
+      "shape": "direct",
+      "amountMinor": "100000",
+      "mutation": {
+        "quoteQuotedAt": "2026-12-15T10:00:01Z"
+      },
+      "note": "quote issued after the request is withheld",
+      "expected": {
+        "result": "no_feasible_route",
+        "rejectionReasons": [
+          [
+            "H1",
+            "quote_withheld_after_request"
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -20,12 +20,15 @@ export const SESSION03_EXPERIMENTS = ["GF-M17", "GF-M18", "GF-M25", "GF-M26", "G
   "GF-M38", "GF-M42", "GF-M43", "GF-M44", "GF-M45", "GF-M46", "GF-M47", "GF-M48", "GF-M49", "GF-M77", "GF-M78", "GF-M79", "GF-M80",
   "GF-M81", "GF-M82", "GF-M83", "GF-M84"];
 /** Session 04 experiments over frozen, admitted reference studies (#174). */
-export const SESSION04_EXPERIMENTS = ["GF-M62", "GF-M63", "GF-M65"];
+export const SESSION04_EXPERIMENTS = ["GF-M61", "GF-M62", "GF-M63", "GF-M64", "GF-M65", "GF-M66"];
 /** The required set. The protocol folder must equal it exactly: an omitted protocol and an unregistered one
  * both fail admission, so discovery can neither drop an experiment nor admit one nobody registered. */
 export const REGISTERED_EXPERIMENTS = [...SESSION02_EXPERIMENTS, ...SESSION02_SYNTHETIC_EXPERIMENTS, ...SESSION03_EXPERIMENTS,
   ...SESSION04_EXPERIMENTS].sort();
 if (new Set(REGISTERED_EXPERIMENTS).size !== REGISTERED_EXPERIMENTS.length) throw new Error("gfm_registry_duplicate");
+/** Whether an inconsistent report detail (reportDetailInconsistencies) refuses admission. false: it is only reported, in
+ * summary.json gfmReportDetail, until hosted runs show no inconsistency on real reports; true makes it fail the stage. */
+export const GFM_REPORT_DETAIL_ENFORCED = false;
 /** A protocol may register a descriptive metric as unavailable for its population; the reason is mandatory. */
 const UNAVAILABLE = /^unavailable: \S/;
 
@@ -41,7 +44,8 @@ type Protocol = {
 type Report = {
   experimentId: string; experimentVersion: string; modelDefinitionId: string; protocolSha256: string; status: string;
   criteria: ExperimentPlan["criteria"]; criterionOutcomes: Record<string, string>; metrics: ExperimentResult["metrics"];
-  population: { inputSha256: string; modelExecutions: number }; proof: string; privacy: string; limitations: string[];
+  population: { study?: string; referenceCases?: number; inputSha256: string; modelExecutions: number };
+  computation?: string; proof: string; privacy: string; limitations: string[];
   /** Why each null metric has no value: registered unavailable by the protocol, or unmeasurable in this execution. */
   unavailableMetrics?: Record<string, { source: "protocol" | "execution"; reason: string }>;
   environment?: { python?: string; implementation?: string };
@@ -122,6 +126,48 @@ export function validateReport(report: Report, protocol: Protocol, protocolSha25
   const status = evaluate(plan, report.metrics);
   if (status !== report.status) throw new Error(`gfm_outcome_mismatch:${protocol.experimentId}`);
   return status;
+}
+
+/**
+ * The producer's detailed claims beside its overall status, which validateReport does not read: each criterion's own
+ * outcome, the study and reference case count, the computation label, and the two count metrics whose denominators the
+ * runner defines (reference-check-agreement over every registered reference check, which its `eq` threshold states;
+ * reexecution-mismatch-count over every model execution). Other metrics may legitimately carry no denominator.
+ * Informational: admission records the result whatever this returns, and a correctly recorded failure has none.
+ * Returns one `<kind>[:<criterion or metric>]` code per inconsistency, [] when every detail agrees.
+ */
+export function reportDetailInconsistencies(report: Report, protocol: Protocol, plan: ExperimentPlan, status: string) {
+  const found: string[] = [];
+  if (report.computation !== status) found.push("computation");
+  const { study, referenceCases, modelExecutions } = report.population;
+  if (study !== protocol.population.study) found.push("population_study");
+  if (referenceCases !== protocol.population.caseIds.length) found.push("population_reference_cases");
+  if (!Number.isSafeInteger(modelExecutions)) found.push("population_model_executions");
+  const outcomes = report.criterionOutcomes;
+  const listed = outcomes !== null && typeof outcomes === "object" && !Array.isArray(outcomes);
+  const registered = new Set(plan.criteria.map(c => c.id));
+  if (!listed) found.push("criterion_inventory");
+  else found.push(...Object.keys(outcomes).filter(id => !registered.has(id)).map(id => `criterion_unregistered:${id}`));
+  for (const criterion of plan.criteria) {
+    // The criterion's own outcome under the same shared rule that recomputed the overall status.
+    if (listed && !Object.hasOwn(outcomes, criterion.id)) found.push(`criterion_missing:${criterion.id}`);
+    else if (listed && outcomes[criterion.id] !== evaluate({ ...plan, criteria: [criterion] }, report.metrics)) {
+      found.push(`criterion_outcome:${criterion.id}`);
+    }
+    let count: number;
+    if (criterion.metricId === "reference-check-agreement" && criterion.operator === "eq" && criterion.unit === "checks") {
+      count = criterion.threshold;
+    } else if (criterion.metricId === "reexecution-mismatch-count" && criterion.unit === "executions") {
+      count = modelExecutions;
+    } else continue;
+    const metric = report.metrics.find(m => m.id === criterion.metricId);
+    // A null measurement was already required to carry a reason and a null denominator: it claims no count.
+    if (!metric || metric.value === null) continue;
+    if (metric.denominator !== count || !Number.isSafeInteger(metric.value) || metric.value < 0 || metric.value > count) {
+      found.push(`count_evidence:${criterion.metricId}`);
+    }
+  }
+  return found;
 }
 
 /** The admitted result keeps each unavailable metric's reason beside its null value. */
@@ -276,6 +322,11 @@ export async function admitGfmExperiments(opts: {
     const bytes = readFileSync(join(reports, `${protocol.experimentId}.json`));
     const report = JSON.parse(bytes.toString("utf8")) as Report;
     const status = validateReport(report, protocol, protocolSha256, plan, opts.pythonVersion);
+    // Reported beside the decision (summary.json gfmReportDetail); refused only once GFM_REPORT_DETAIL_ENFORCED is set.
+    const detailInconsistencies = reportDetailInconsistencies(report, protocol, plan, status);
+    if (GFM_REPORT_DETAIL_ENFORCED && detailInconsistencies.length) {
+      throw new Error(`gfm_report_detail:${protocol.experimentId}:${detailInconsistencies.join(",")}`);
+    }
     // The report must have been measured by the code identified before execution.
     if (canonical(report.measurement ?? null) !== canonical(measurement)) {
       throw new Error(`gfm_measurement_mismatch:${protocol.experimentId}`);
@@ -294,6 +345,6 @@ export async function admitGfmExperiments(opts: {
       states: { computation: status, proof: "not_run", privacy: "not_run", review: "unreviewed" },
       limitations: [...report.limitations, ...unavailableLimitations(report)] });
     writeFileSync(join(output, `${artifact.id}.json`), bytes, { flag: "wx" });
-    return { id, experimentId: protocol.experimentId, status, manifest, receipt, evidence: evidence.export(context, id, () => true) };
+    return { id, experimentId: protocol.experimentId, status, detailInconsistencies, manifest, receipt, evidence: evidence.export(context, id, () => true) };
   }));
 }

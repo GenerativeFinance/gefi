@@ -8,6 +8,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import aggregate
+import change_range
 import containers
 import run
 from aggregate import assess, containers_decision, required_lanes
@@ -101,7 +103,8 @@ class ContextMapTests(unittest.TestCase):
             self.assertFalse(containers.assess(["README.md"], platform=platform)["affected"])
             (platform / containers.COMPOSE).write_text("services:\n  web:\n    build:\n      context: .\n      dockerfile: infra/docker/Dockerfile.web\n")
             self.assertTrue(containers.assess(["README.md"], platform=platform)["affected"])
-        with patch.object(containers, "changed_paths", side_effect=containers.MapError("cannot diff HEAD^1..HEAD")):
+        with patch.object(containers, "changed_paths", side_effect=containers.MapError("cannot diff HEAD^1..HEAD")), \
+                patch.object(change_range, "resolve", return_value=change_range.Range("HEAD^1", "HEAD", "test")):
             unknown = containers.assess()
         self.assertTrue(unknown["affected"])
         self.assertEqual(sorted(unknown["images"]), ALL)
@@ -191,11 +194,10 @@ class RequiredContainersTests(unittest.TestCase):
         for result in ("skipped", "cancelled", "failure", None):
             with self.subTest(job=result):
                 check = self.containers_check(good, result)
-                self.assertEqual(check["status"], "failed")
-                self.assertIn(f"job {result or 'missing'}", check["reason"])
+                self.assertEqual((check["status"], check["reason"], check["job_result"]), ("failed", "job_failed", result or "missing"))
         check = self.containers_check(None)
-        self.assertEqual(check["status"], "failed")
-        self.assertIn("decision missing", check["reason"])
+        self.assertEqual((check["status"], check["reason"]), ("failed", "report_missing"))
+        self.assertIn("decision missing", check["detail"])
 
     def test_not_affected_without_reason_or_affected_without_smoke_fails(self):
         smoke_failed = dict(SMOKE, status="failed", exit_code=1)
@@ -207,8 +209,12 @@ class RequiredContainersTests(unittest.TestCase):
                 self.assertEqual(self.containers_check(lane_report(checks))["status"], "failed")
         report = lane_report([decision(True, "affected: 1 of 1 changed paths reach web"), smoke_failed])
         check = self.containers_check(report)
-        self.assertEqual(check["status"], "failed")
-        self.assertIn("container-smoke missing or failed", check["reason"])
+        self.assertEqual((check["status"], check["reason"]), ("failed", "check_failed:container-smoke"))
+        self.assertIn("container-smoke missing or failed", check["detail"])
+        check = self.containers_check(lane_report([decision(True, "affected: 1 of 1 changed paths reach web")]))
+        self.assertEqual(check["reason"], "evidence_absent:container-smoke")
+        check = self.containers_check(lane_report([decision(False, "")]))
+        self.assertEqual(check["reason"], "evidence_absent:container-applicability")
         self.assertEqual(containers_decision(None), (False, "container applicability decision missing or malformed"))
 
     def test_stale_or_dirty_container_report_fails(self):
@@ -217,6 +223,73 @@ class RequiredContainersTests(unittest.TestCase):
                 report = lane_report([decision(False, "not affected: 0 of 1 changed paths in any Docker context")])
                 report.update(change)
                 self.assertEqual(self.containers_check(report)["status"], "failed")
+
+
+class RequiredEntryPointTests(unittest.TestCase):
+    """#963 end to end: the lane's own report, written by run.containers(), decides `aggregate.main()`, the command
+    the Platform / Required job runs. Other lanes are synthetic passing reports; the identity is fixed."""
+
+    IDENTITY = {"revision": "candidate", "source_sha256": "same-source", "runtimes": {"python": "test"}, "dirty": False}
+
+    def required(self, decided, smoke=SMOKE_OK, job=None, drop_report=False):
+        with tempfile.TemporaryDirectory() as directory:
+            results = Path(directory)
+            with patch.object(run, "RESULTS", results), patch.object(run, "identity", return_value=dict(self.IDENTITY)), \
+                    patch.object(aggregate, "RESULTS", results), patch.object(aggregate, "identity", return_value=dict(self.IDENTITY)), \
+                    patch.object(containers, "assess", return_value=decided), patch("sys.stdout"), \
+                    patch.dict(os.environ, {"CI_CONTAINER_SMOKE_OUTPUT": str(results / "smoke"), "GITHUB_SHA": "candidate",
+                                            "CI_VALIDATION_TIER": "pr"}):
+                os.environ.pop("GITHUB_STEP_SUMMARY", None)
+                lane_code = run.containers(event="pull_request", smoke=smoke)
+                from test_runner import passing_reports
+                for lane, report in passing_reports(required_lanes("pr")).items():
+                    if lane != "containers":
+                        (results / f"{lane}.json").write_text(json.dumps(report))
+                if drop_report:
+                    (results / "containers.json").unlink()
+                jobs = {lane: {"result": "success"} for lane in required_lanes("pr")}
+                jobs["containers"] = {"result": job or ("success" if lane_code == 0 else "failure")}
+                os.environ["CI_JOB_RESULTS"] = json.dumps(jobs)
+                code = aggregate.main()
+                required = json.loads((results / "required.json").read_text())
+        checks = {check["name"]: check for check in required["checks"]}
+        return lane_code, code, required, checks["containers"]
+
+    AFFECTED = {"affected": True, "images": {"web": ["platform/apps/web/x.ts"]}, "changed_paths": 1,
+                "reason": "affected: 1 of 1 changed paths reach web"}
+    UNAFFECTED = {"affected": False, "images": {}, "changed_paths": 2, "reason": "not affected: 0 of 2 changed paths in any Docker context"}
+
+    def test_affected_build_failure_fails_required_with_the_smoke_as_first_failure(self):
+        lane_code, code, required, check = self.required(self.AFFECTED, smoke=SMOKE_FAIL)
+        self.assertEqual((lane_code, code, required["status"]), (1, 1, "failed"))
+        self.assertEqual((check["status"], check["reason"], check["job_result"]), ("failed", "check_failed:container-smoke", "failure"))
+        self.assertEqual(check["first_failure"]["check"], "container-smoke")
+        self.assertEqual(required["first_failure"]["lane"], "containers")
+
+    def test_a_failed_smoke_fails_required_even_if_the_job_reports_success(self):
+        _, code, _, check = self.required(self.AFFECTED, smoke=SMOKE_FAIL, job="success")
+        self.assertEqual((code, check["status"], check["reason"]), (1, "failed", "check_failed:container-smoke"))
+
+    def test_affected_build_that_passes_and_unaffected_change_pass_with_their_reason(self):
+        for decided in (self.AFFECTED, self.UNAFFECTED):
+            with self.subTest(affected=decided["affected"]):
+                lane_code, code, required, check = self.required(decided, smoke=SMOKE_OK)
+                self.assertEqual((lane_code, code, required["status"]), (0, 0, "passed"))
+                self.assertEqual((check["status"], check["reason"]), ("passed", decided["reason"]))
+                self.assertNotIn("first_failure", required)
+
+    def test_an_unaffected_change_never_runs_the_smoke(self):
+        lane_code, code, _, check = self.required(self.UNAFFECTED, smoke=SMOKE_FAIL)
+        self.assertEqual((lane_code, code, check["status"]), (0, 0, "passed"))
+
+    def test_a_missing_or_skipped_lane_is_terminal_and_explained(self):
+        for job, drop, reason in (("skipped", True, "job_failed"), ("cancelled", True, "job_failed"), ("success", True, "report_missing"),
+                                  ("skipped", False, "check_failed:container-smoke")):
+            with self.subTest(job=job, drop=drop):
+                _, code, _, check = self.required(self.AFFECTED, smoke=SMOKE_FAIL, job=job, drop_report=drop)
+                self.assertEqual((code, check["status"], check["reason"]), (1, "failed", reason))
+                self.assertEqual(check["job_result"], job)
+                self.assertTrue(check["first_failure"]["message"])
 
 
 if __name__ == "__main__":
