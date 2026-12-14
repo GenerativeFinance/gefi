@@ -58,6 +58,18 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: fundRuntime.declarationDigest, sourceRevision: fundRuntime.sourceRevision, contract: "fund",
     dependencies: Object.keys(fundRuntime.moduleHashes).filter(name => !["__init__", "cash", "debt", "fund_cash_model"].includes(name)),
   },
+  "spin-off-1_0_0": {
+    definitionId: "model-spin-off-model", module: "spin_off", tag: "spin-off-1.0.0",
+    sourceRevision: "475908a2c524099807b127ce323b7877deb8605e",
+    declarationDigest: "1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386",
+    dependencies: ["debt", "cap_table", "waterfall", "discounting"],
+  },
+  "carve-out-1_0_0": {
+    definitionId: "model-carve-out-model", module: "carve_out", tag: "carve-out-1.0.0",
+    sourceRevision: "475908a2c524099807b127ce323b7877deb8605e",
+    declarationDigest: "5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73",
+    dependencies: ["debt", "spin_off", "cap_table", "waterfall", "discounting"],
+  },
   "startup-1_0_0": {
     // GF-M31's admitted producer (entry `startup_model`); declaration and producer last changed at this revision.
     sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db",
@@ -82,6 +94,8 @@ const moduleHashes: Record<string, string> = {
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
   runway: "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
   runway_worker: "ffd5ba9c7bae4af555000af59da8d134634ee5ad7826ad374fc7505bb417d8a8",
+  spin_off: "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
+  carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
   startup: "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
   working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
 };
