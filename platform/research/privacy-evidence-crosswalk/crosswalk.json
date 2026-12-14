@@ -23,7 +23,7 @@
             "expect(body.privacyClaim).toContain(\"unavailable\")",
             "expect(body.privacyClaim).toContain(\"enforced differential privacy\")"
           ],
-          "definedTests": 7
+          "definedTests": 8
         }
       ],
       "state": "counted"
@@ -49,7 +49,7 @@
           "asserts": [
             "status: \"legacy_reservation_counter\", differentialPrivacy: \"not_established\""
           ],
-          "definedTests": 7
+          "definedTests": 8
         },
         {
           "check": "python-ci-tests",
@@ -253,7 +253,7 @@
           "asserts": [
             "self.assertEqual(check[\"assurance\"], {\"proof\": \"not_run\", \"privacy\": \"not_run\", \"payout\": \"not_run\"})"
           ],
-          "definedTests": 24
+          "definedTests": 26
         }
       ],
       "state": "counted"
@@ -336,7 +336,7 @@
             "self.assertEqual(checks[name][\"status\"], \"blocked\")",
             "\"CI_ACCOUNTANT_PYTHON\": \"/nonexistent/python\""
           ],
-          "definedTests": 24
+          "definedTests": 26
         }
       ]
     },
@@ -427,7 +427,7 @@
           "asserts": [
             "differentialPrivacy: \"not_established\""
           ],
-          "definedTests": 7
+          "definedTests": 8
         }
       ]
     },

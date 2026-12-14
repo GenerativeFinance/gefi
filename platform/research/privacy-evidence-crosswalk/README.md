@@ -110,6 +110,23 @@ Three `verify` mutations were also caught:
 Before #1080 merged, real merges of main + this branch with #1080 and #1106, in
 either order, gave the same report: L10, plus #1080 landed.
 
+## Refresh on main `7ea8ec55` (14 December 2026)
+
+On main, the checker had gone stale: it failed 8/8. Two cited files had gained tests that are not privacy tests:
+- `apps/api/src/index.test.ts` went from 7 to 8 tests (calculation preview and readback tests, #82).
+- `ci/tests/test_runner.py` went from 24 to 26 tests (`cf68fd84`, CI evidence counts).
+
+Every cited assertion and runtime label was still present. This refresh changes only:
+- the five recorded counts (L1, L2, M5: 7 to 8; L9, M1: 24 to 26);
+- the added-test control in `crosswalk.test.mts`, which now expects 9 against 8.
+
+| Suite | Result |
+| --- | --- |
+| crosswalk checker | 8/8 |
+| `typescript-api` `index.test.ts` (vitest) | 8/8 |
+
+The row states are unchanged: L1 to L5 and L8 to L11 are counted, and L6 and L7 are partial. No privacy label reads as verified or established. The checker is not collected by `ci/run.py`, so this kind of drift does not fail CI.
+
 ## Owner decisions (not made here)
 
 - Privacy policy activation, mechanism and sampler approval, and release.
