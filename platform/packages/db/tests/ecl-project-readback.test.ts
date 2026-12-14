@@ -98,7 +98,7 @@ if (database) it("reopens two retained CECL cases through durable project eviden
       values (${org},${scope.projectId},${operator},ARRAY['models:read','runs:read','runs:write','evidence:read','evidence:write'])`;
 
     const app = createApp(reader, org, security);
-    const get = (path: string, requestedScope = scope) => {
+    const get = (path: string, requestedScope: { tenantId: string; projectId: string } = scope) => {
       if (requestedScope.tenantId !== org) throw new Error("not_found");
       return app.request(`/v1/projects/${encodeURIComponent(requestedScope.projectId)}${path}`, { headers });
     };
