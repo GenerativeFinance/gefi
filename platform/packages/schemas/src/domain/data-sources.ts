@@ -82,7 +82,10 @@ export const DataSourceEntry = z.object({
   if ((e.kind === "fixture" || e.kind === "generated") && !none && e.usesBasis !== "repository_owned_synthetic") reject("repository sources state repository_owned_synthetic");
   if (e.kind === "tenant-supplied" && !none && e.usesBasis !== "tenant_policy") reject("tenant-supplied uses are capped by the tenant policy");
   if (e.legalReview.status === "refused" && !none) reject("a refused source permits nothing");
-  if (e.redistribution && e.legalReview.status !== "approved") reject("redistribution requires an approved legal review");
+  // Repository-authored fictional data has no third-party terms; anything else redistributes only after approval.
+  if (e.redistribution && e.legalReview.status !== "approved" && e.usesBasis !== "repository_owned_synthetic") {
+    reject("redistribution requires an approved legal review");
+  }
 });
 export type DataSourceEntry = z.infer<typeof DataSourceEntry>;
 
