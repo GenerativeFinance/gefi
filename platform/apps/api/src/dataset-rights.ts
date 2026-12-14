@@ -36,7 +36,14 @@ function snapshotMetadata(state: MemoryStore, scope: Scope, { body, snapshotDige
   const { id, datasetId, schemaDigest, policyDigest, asOf, interval, parentSnapshotId, correctionReason } = body;
   return { id, datasetId, snapshotDigest, schemaDigest, policyDigest, asOf, interval, parentSnapshotId, correctionReason,
     recordCount: body.records.length, quality: body.quality.map(({ checkId, status }) => ({ checkId, status })),
-    source: snapshotSource(state, scope, id) };
+    source: sourceMetadata(snapshotSource(state, scope, id)) };
+}
+
+/** API metadata names the source, terms and retrieved-byte digest; the locator and retrieving actor stay operator-side. */
+function sourceMetadata(source: ReturnType<typeof snapshotSource>) {
+  if (source.status !== "recorded") return source;
+  const { status, sourceId, termsVersion, retrieval: { retrievedAt, sha256 } } = source;
+  return { status, sourceId, termsVersion, retrievedAt, sha256 };
 }
 
 /** The register entry and retrieval a snapshot was admitted under, or "source not recorded" for one admitted before #1252. */

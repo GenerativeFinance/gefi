@@ -284,3 +284,42 @@ The listing is read-only. Revoking each listed policy (a new version with
 version's `existingArtifactAction` as due (#1050, above). Carrying out the
 action stays an operator step; #1253 carries out `delete`. #1050 does not
 record valuation runs, and this adds no second action.
+
+## Corrections and what leaves the participant environment (#85 criteria 2 and 4)
+
+**Corrections.** A correction is a new snapshot with `parentSnapshotId` and
+`correctionReason`, a later `asOf`, and its own source binding and retrieval
+record. The parent snapshot, its digest, its historical policy digest and its
+source binding are unchanged and still readable (tested in
+`tests/dataset-rights.test.ts`, "binds a correction to its own retrieval").
+A correction with no binding is refused like any new snapshot.
+
+**What GeFi stores per snapshot** (PostgreSQL, tenant-scoped):
+- the snapshot body: dataset, provider, `contentDigest`, schema and policy
+  digests, `asOf`, interval, quality check IDs, status and limitation text,
+  and the correction parent and reason;
+- per record: its ID, `eventTime`, `availableAt` and `vintageId`. Record
+  values are not stored; `contentDigest` commits to them;
+- the source binding: source ID, terms version, retrieval time, retrieving
+  actor, locator and the SHA-256 of the retrieved bytes.
+
+**What the provider metadata API returns** to a `datasets:read` caller:
+- snapshot ID and digest;
+- schema and policy digests, `asOf`, interval and record count;
+- correction lineage;
+- quality check IDs and status;
+- source ID, terms version, retrieval time and retrieved-byte SHA-256.
+
+It omits record IDs, per-record timestamps, quality limitation text, the
+locator and the retrieving actor.
+
+**What a run records:** each bound snapshot's `DatasetBinding` (dataset,
+snapshot, snapshot digest, schema digest, policy digest) in its manifest.
+
+**What stays with the participant:** record values, raw content and any
+witness. A `raw_records` output on a `participant_local` dataset is refused
+whatever the policy lists. Nothing here makes a commitment evidence that the
+records are true, representative or lawfully held.
+
+This is a repository description. The provider UI that shows it is S13's,
+and #85 criterion 4 stays open until that UI exists.

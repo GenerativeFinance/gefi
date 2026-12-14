@@ -438,9 +438,27 @@ describe.runIf(url)("snapshot source and retrieval binding (#1252)", () => {
     expect(Object.keys(admitted)).toEqual(["snapshotDigest", "body"]);
     await expect(datasets.resolveSource(scope, "bound")).resolves.toEqual({ status: "recorded", ...binding });
     const described = await datasets.describe(scope, sourced.id, { snapshotId: "bound" });
-    expect("snapshot" in described && described.snapshot.source).toEqual({ status: "recorded", ...binding });
+    // Provider metadata omits the locator and the retrieving actor.
+    expect("snapshot" in described && described.snapshot.source).toEqual({ status: "recorded", sourceId: binding.sourceId,
+      termsVersion: binding.termsVersion, retrievedAt: binding.retrieval.retrievedAt, sha256: binding.retrieval.sha256 });
     await expect(sql`update domain_dataset_snapshot_sources set locator='elsewhere'`).rejects.toMatchObject({ code: "23514" });
     await expect(sql`delete from domain_dataset_snapshot_sources`).rejects.toMatchObject({ code: "23514" });
+  });
+
+  it("binds a correction to its own retrieval and leaves the original snapshot and binding unchanged", async () => {
+    const original = await datasets.resolve(scope, "bound");
+    const originalSource = await datasets.resolveSource(scope, "bound");
+    const correction = { ...body("bound-correction", policyDigest), asOf: "2026-01-20T00:00:00Z", contentDigest: "d".repeat(64),
+      parentSnapshotId: "bound", correctionReason: "Provider restated the January balance" };
+    await expect(datasets.snapshot(correction, undefined)).rejects.toThrow("dataset_source_unregistered");
+    const correctedBinding = { ...binding, retrieval: { ...binding.retrieval, retrievedAt: "2026-01-21T00:00:00.000Z",
+      locator: "fixture://sourced/vintage-2", sha256: "d".repeat(64) } };
+    const corrected = await datasets.snapshot(correction, correctedBinding);
+    expect(corrected.body.parentSnapshotId).toBe("bound");
+    expect(corrected.snapshotDigest).not.toBe(original.snapshotDigest);
+    await expect(datasets.resolve(scope, "bound")).resolves.toEqual(original);
+    await expect(datasets.resolveSource(scope, "bound")).resolves.toEqual(originalSource);
+    await expect(datasets.resolveSource(scope, "bound-correction")).resolves.toEqual({ status: "recorded", ...correctedBinding });
   });
 
   it("reads a snapshot admitted before the register as source not recorded", async () => {
@@ -455,7 +473,7 @@ describe.runIf(url)("snapshot source and retrieval binding (#1252)", () => {
   it("lists the datasets and current policies bound to a withdrawn fixture source, changing nothing", async () => {
     const before = await counts();
     const listing = await repository.transaction(tenantId, async state => sourceLapseListing(state, tenantId, "operator-cash-fixture"));
-    expect(listing).toEqual([{ projectId: "portfolio", datasetId: "portfolio:sourced", snapshotIds: ["portfolio:bound"],
+    expect(listing).toEqual([{ projectId: "portfolio", datasetId: "portfolio:sourced", snapshotIds: ["portfolio:bound", "portfolio:bound-correction"],
       currentPolicy: { version: 4, policyDigest, revoked: false, existingArtifactAction: "quarantine" } }]);
     console.log(JSON.stringify({ sourceId: "operator-cash-fixture", datasets: listing }));
     await expect(repository.transaction(tenantId, async state => sourceLapseListing(state, tenantId, "ecb-yield-curve-aaa-svensson"))).resolves.toEqual([]);
