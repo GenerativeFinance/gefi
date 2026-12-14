@@ -1,0 +1,74 @@
+{
+  "id": "gfm15-review-trace-v1",
+  "issue": 128,
+  "registration": "registered",
+  "population": {
+    "fixture": "fixtures/gfm15-review-trace-v1.json",
+    "cases": 13,
+    "computed": 11,
+    "rejected": 2
+  },
+  "split": "Fixed authored synthetic conformance cases; no fit, threshold selection, final-seed generation, holdout rescore, or empirical matching-quality estimate.",
+  "cutoff": "Each case informationCutoff/asOfDate:2026-01-31; later records/reports withheld. Registry-record age maximum30days inclusive. No independent edge-age policy.",
+  "baseline": "Existing graph/freshness arithmetic coverage, without reviewer identity blockers. Diagnostic false-complete count on explicitly unresolved identity cases only; not a matching-accuracy baseline.",
+  "criteria": [
+    {
+      "id": "readback-mismatch",
+      "metricId": "readback-mismatch-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Fixed reviewer trace differs from independent expected fields."
+    },
+    {
+      "id": "false-complete",
+      "metricId": "false-complete-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Unresolved case shown as complete review coverage."
+    },
+    {
+      "id": "citation-error",
+      "metricId": "citation-error-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Path/freshness citation differs from selected source."
+    },
+    {
+      "id": "input-refusal-mismatch",
+      "metricId": "input-refusal-mismatch-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Unsupported facts or missing freshness policy accepted."
+    },
+    {
+      "id": "mutation-escape",
+      "metricId": "mutation-escape-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Substituted result not detected."
+    },
+    {
+      "id": "retained-study-change",
+      "metricId": "retained-study-change-count",
+      "unit": "count",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Original development/final report or contract identity changed."
+    }
+  ],
+  "metrics": "Exact field/ratio/path/citation/freshness agreement, false-complete count, typed refusals, source substitution controls; #640 metrics read from retained contract without recomputing holdout.",
+  "expectedReviewPolicy": "Complete enumerated review coverage requires numeric freshness-adjusted coverage complete AND no relevant unresolved name matches/name-only merges. It never means legal verification, completed review or approved KYB.",
+  "sourceStudy": "Read retained #640 development/final reports and contract; preserve original passed/inconclusive/failed states and all bytes.",
+  "limitations": [
+    "No real registry, identity authentication, sanctions/PEP screening, legal ownership conclusion or human review.",
+    "Registry operating state(active/dissolved) is unavailable in accepted record schema; retain exact refused example and owner handoff.",
+    "Shared evidence contract criteria/metrics/states reused; this local review projection is not an authorized API/run/UI deployment.",
+    "No empirical performance claim beyond #640 declared synthetic population; reviewer disagreement/calibration unmeasured."
+  ],
+  "replay": "From platform: PYTHONPATH=evaluation:services/quant-engine python -m kyb_review_trace_study --out /tmp/kyb-review-new.json"
+}
