@@ -1,0 +1,242 @@
+{
+  "runId": "b24baf77eba3588df5ced72e2fd6e67ce43bfecdffbd417f91e773ad08a257e0",
+  "manifest": {
+    "manifestId": "8147ea5697c0f83db941380d296b0c218a1aef7b81480612e7b163af3d25fd6c",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "e4110000-0000-4000-8000-000000000001",
+        "projectId": "valuation-fixture"
+      },
+      "modelDefinitionId": "model-carve-out-model",
+      "modelVersionId": "carve-out-1_0_0",
+      "sourceRevision": "475908a2c524099807b127ce323b7877deb8605e",
+      "sourceDigest": "0ac199feaf4ac2afc3d9ab646385d349ab9b459e4674bbc70e5820e20242005f",
+      "environmentDigest": "cf0a261c318b2133cfa7fedab6f676fb888e56ffdad34babb63771b6f01128c7",
+      "engine": {
+        "id": "gefi_quant-carve_out",
+        "sha256": "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
+        "mediaType": "text/x-python",
+        "bytes": 5395
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "carve-out-1_0_0",
+      "parameters": {
+        "execution": "catalogue_valuation_v1",
+        "requestDigest": "d71a2942bd348ceac8b1c3d33b5b7a0bd8e0418fc6bcfda45f45e6a631d418f9",
+        "modelId": "e4110000-0000-4000-8000-000000000004",
+        "modelVersion": 1,
+        "modelSnapshotDigest": "0611a6531e763f3dd4dd68d7b565c066191553a1e4ddd7e2460fe2e54044d77a",
+        "input": {
+          "separation": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "historicalPeriodStart": "2025-01-01",
+            "historicalPeriodEndExclusive": "2026-01-01",
+            "history": {
+              "parentRevenueMinor": "600",
+              "spinRevenueMinor": "400",
+              "parentDirectCostMinor": "300",
+              "spinDirectCostMinor": "200",
+              "reportedRevenueMinor": "1000",
+              "reportedCostMinor": "600"
+            },
+            "pools": [
+              {
+                "id": "it",
+                "costMinor": "100",
+                "basis": "revenue",
+                "parentDriver": "600",
+                "spinDriver": "400"
+              }
+            ],
+            "parentOpeningCashMinor": "0",
+            "spinOpeningCashMinor": "0",
+            "transitionStartDate": "2026-01-01",
+            "transitionEndExclusive": "2027-01-01",
+            "periods": [
+              {
+                "startDate": "2026-01-01",
+                "endExclusive": "2027-01-01",
+                "parentRevenueMinor": "600",
+                "spinRevenueMinor": "400",
+                "parentDirectCostMinor": "300",
+                "spinDirectCostMinor": "200",
+                "poolOutcomes": [
+                  {
+                    "poolId": "it",
+                    "unseparatedCostMinor": "100",
+                    "parentCostMinor": "70",
+                    "spinCostMinor": "20",
+                    "eliminatedMinor": "10",
+                    "parentStrandedSubsetMinor": "10"
+                  }
+                ],
+                "spinNewCostMinor": "30",
+                "parentOneTimeCostMinor": "5",
+                "spinOneTimeCostMinor": "15",
+                "fullPeriodTransitionFeeMinor": "20"
+              }
+            ]
+          },
+          "ledgerLines": [
+            {
+              "id": "pr",
+              "kind": "revenue",
+              "perimeter": "parent",
+              "poolId": null,
+              "amountMinor": "600"
+            },
+            {
+              "id": "sr",
+              "kind": "revenue",
+              "perimeter": "spin",
+              "poolId": null,
+              "amountMinor": "400"
+            },
+            {
+              "id": "pc",
+              "kind": "cost",
+              "perimeter": "parent",
+              "poolId": null,
+              "amountMinor": "300"
+            },
+            {
+              "id": "sc",
+              "kind": "cost",
+              "perimeter": "spin",
+              "poolId": null,
+              "amountMinor": "200"
+            },
+            {
+              "id": "it",
+              "kind": "cost",
+              "perimeter": "shared",
+              "poolId": "it",
+              "amountMinor": "100"
+            }
+          ],
+          "dependencies": [
+            {
+              "id": "erp",
+              "kind": "system",
+              "status": "resolved"
+            }
+          ],
+          "unmappedPolicy": "block_reconstruction"
+        },
+        "configuration": {
+          "id": "carve-out-1_0_0-declaration",
+          "sha256": "5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73",
+          "bytes": 33834,
+          "mediaType": "application/json"
+        },
+        "activationId": "2ccc0883-ceaa-4d51-8de3-184f9d4bbaac",
+        "admissionEnvironment": {
+          "id": "valuation-admission-environment",
+          "sha256": "6cb9b721404ab007a843b5edd480a397aaa1ff2bfdd248129a12ae70e9615d2f",
+          "mediaType": "application/json",
+          "bytes": 0
+        }
+      },
+      "policies": [
+        "aa30ac0e9de174ed308eec5aaa9e9370f479ff039b5a5378b460b0c3a127b753"
+      ],
+      "ceilings": {
+        "cpuSeconds": 10,
+        "memoryBytes": 134217728,
+        "wallSeconds": 10,
+        "artifactBytes": 4194304,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "attempt": {
+    "id": "120af66b-194c-496e-98c1-c130c05d3ddb",
+    "runId": "b24baf77eba3588df5ced72e2fd6e67ce43bfecdffbd417f91e773ad08a257e0",
+    "manifestId": "8147ea5697c0f83db941380d296b0c218a1aef7b81480612e7b163af3d25fd6c",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-07T15:33:12.419Z"
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "b59b9087-290c-41c7-a533-fcb61eca65a3",
+    "experimentId": "b24baf77eba3588df5ced72e2fd6e67ce43bfecdffbd417f91e773ad08a257e0",
+    "experimentVersion": "valuation-v1",
+    "scope": {
+      "tenantId": "e4110000-0000-4000-8000-000000000001",
+      "projectId": "valuation-fixture"
+    },
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "b24baf77eba3588df5ced72e2fd6e67ce43bfecdffbd417f91e773ad08a257e0",
+      "status": "passed",
+      "sourceRevision": "475908a2c524099807b127ce323b7877deb8605e",
+      "reason": "valuation_output_recorded"
+    },
+    "attemptId": "120af66b-194c-496e-98c1-c130c05d3ddb",
+    "parentAttemptId": null,
+    "manifestId": "8147ea5697c0f83db941380d296b0c218a1aef7b81480612e7b163af3d25fd6c",
+    "environmentDigest": "cf0a261c318b2133cfa7fedab6f676fb888e56ffdad34babb63771b6f01128c7",
+    "dataVersions": [],
+    "configurationDigest": "9562b25285211fc7f880e9a4924ee202fa90faeb4bdb457afc87008f9c9f68f9",
+    "criteriaDigest": "c317c56c637ec217c3a001ae63442a17a46d7a43e53a812bf19bd371b9b2c978",
+    "metrics": [
+      {
+        "id": "artifact_valid",
+        "value": 1,
+        "unit": "boolean",
+        "denominator": null,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "valuation_result",
+        "receiptId": "4372906a-e009-47c7-9691-269fb867abbc"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-07T15:33:12.419Z",
+    "completedAt": "2026-12-07T15:33:12.550Z",
+    "states": {
+      "computation": "passed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Caller-supplied inputs only. No external datasets, prediction claim or complete-workload proof.",
+      "The adapter enforces a subprocess deadline and output limit. CPU and memory ceilings are declared."
+    ]
+  },
+  "receipt": {
+    "id": "4372906a-e009-47c7-9691-269fb867abbc",
+    "scope": {
+      "tenantId": "e4110000-0000-4000-8000-000000000001",
+      "projectId": "valuation-fixture"
+    },
+    "runId": "b24baf77eba3588df5ced72e2fd6e67ce43bfecdffbd417f91e773ad08a257e0",
+    "attemptId": "120af66b-194c-496e-98c1-c130c05d3ddb",
+    "manifestId": "8147ea5697c0f83db941380d296b0c218a1aef7b81480612e7b163af3d25fd6c",
+    "modelVersionId": "carve-out-1_0_0",
+    "artifact": {
+      "id": "15f1352d-4be9-4361-b363-d751a95fd8f0",
+      "sha256": "eb45714fbaa6f567f6b08bcba8a9244b61ec8f079aefe611c4979ec6364f86f0",
+      "mediaType": "application/json",
+      "bytes": 1681
+    },
+    "createdAt": "2026-12-07T15:33:12.549Z"
+  },
+  "artifact": {
+    "id": "15f1352d-4be9-4361-b363-d751a95fd8f0",
+    "sha256": "eb45714fbaa6f567f6b08bcba8a9244b61ec8f079aefe611c4979ec6364f86f0",
+    "mediaType": "application/json",
+    "bytes": 1681,
+    "uri": "/v1/projects/valuation-fixture/receipts/4372906a-e009-47c7-9691-269fb867abbc/artifact"
+  }
+}

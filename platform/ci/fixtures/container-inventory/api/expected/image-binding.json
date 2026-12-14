@@ -15,6 +15,42 @@
       "path": "usr/local/bin/pnpm"
     }
   ],
+  "firstPartyContext": {
+    "copies": [
+      {
+        "destination": "app",
+        "intoDirectory": true,
+        "sources": [
+          "package.json",
+          "pnpm-lock.yaml",
+          "pnpm-workspace.yaml",
+          "tsconfig.base.json"
+        ]
+      },
+      {
+        "destination": "app/packages",
+        "intoDirectory": false,
+        "sources": [
+          "packages"
+        ]
+      },
+      {
+        "destination": "app/contracts",
+        "intoDirectory": false,
+        "sources": [
+          "contracts"
+        ]
+      },
+      {
+        "destination": "app/apps/api",
+        "intoDirectory": false,
+        "sources": [
+          "apps/api"
+        ]
+      }
+    ],
+    "path": "platform/ci/fixtures/container-inventory/api/context"
+  },
   "image": "api-fixture",
   "layers": [
     {

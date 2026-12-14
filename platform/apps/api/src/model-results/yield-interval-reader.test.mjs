@@ -10,7 +10,8 @@ import { beforeAll, test } from "vitest";
 import { DOMAIN_VERSION, bytesDigest, digest } from "@gefi/schemas/domain/common";
 import { ManifestRepository, buildManifest } from "@gefi/schemas/domain/manifests";
 import { admission, manifestBody } from "@gefi/schemas/domain/fixtures";
-import { checkExperimentReceipt, comparisonIssue } from "../../../web/src/lib/m8/experiment-receipt.ts";
+import { checkExperimentReceipt } from "../../../web/src/lib/m8/experiment-receipt.ts";
+import { comparisonIssue } from "../../../web/src/lib/m8/experiment-comparison.ts";
 import { discoverRegisteredStudies } from "../../../../ci/registered-studies.mts";
 
 const platform = new URL("../../../../", import.meta.url);

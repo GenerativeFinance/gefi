@@ -1,0 +1,572 @@
+{
+  "scope": "fixed_synthetic_temporal_conformance_not_matching_evaluation",
+  "cases": [
+    {
+      "id": "link",
+      "before": {
+        "source": {
+          "id": "link-source-v1",
+          "documentId": "synthetic-registry-link",
+          "revision": "1",
+          "effectiveFrom": "2026-01-01",
+          "availableOn": "2026-01-31",
+          "scope": "synthetic_registry_assertion_not_verified"
+        },
+        "configuration": {
+          "informationCutoff": "2026-01-31",
+          "asOfDate": "2026-01-31",
+          "freshnessPolicy": [
+            {
+              "registry": "REG",
+              "maxAgeDays": 365
+            },
+            {
+              "registry": null,
+              "maxAgeDays": 365
+            }
+          ],
+          "matchRules": {
+            "mergeThreshold": "0.8",
+            "reviewThreshold": "0.5",
+            "legalFormTokens": [
+              "ltd"
+            ]
+          },
+          "records": [
+            {
+              "id": "S",
+              "type": "organisation",
+              "name": "Subject Trading",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "S",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "A",
+              "type": "organisation",
+              "name": "Alpha Holdings",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "A",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "B",
+              "type": "organisation",
+              "name": "Beta Holdings",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "B",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "P",
+              "type": "person",
+              "name": "Pat Morgan",
+              "jurisdiction": "SYN",
+              "registry": null,
+              "registryId": null,
+              "sourceId": "synthetic-onboarding",
+              "observedDate": "2026-01-01"
+            }
+          ],
+          "ownershipEdges": [
+            {
+              "id": "as",
+              "owner": "A",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.6",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "bs",
+              "owner": "B",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.4",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "pa",
+              "owner": "P",
+              "owned": "A",
+              "kind": "shareholding",
+              "share": "1",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            }
+          ],
+          "subject": "S",
+          "beneficialOwnerPolicy": {
+            "policyId": "synthetic-bo-25",
+            "jurisdiction": "SYN",
+            "threshold": "0.25",
+            "effectiveFrom": "2025-01-01"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "after": {
+        "source": {
+          "id": "link-source-v2",
+          "documentId": "synthetic-registry-link",
+          "revision": "2",
+          "effectiveFrom": "2026-01-01",
+          "availableOn": "2026-02-10",
+          "scope": "synthetic_registry_assertion_not_verified"
+        },
+        "configuration": {
+          "informationCutoff": "2026-02-10",
+          "asOfDate": "2026-02-10",
+          "freshnessPolicy": [
+            {
+              "registry": "REG",
+              "maxAgeDays": 365
+            },
+            {
+              "registry": null,
+              "maxAgeDays": 365
+            }
+          ],
+          "matchRules": {
+            "mergeThreshold": "0.8",
+            "reviewThreshold": "0.5",
+            "legalFormTokens": [
+              "ltd"
+            ]
+          },
+          "records": [
+            {
+              "id": "S",
+              "type": "organisation",
+              "name": "Subject Trading",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "S",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "A",
+              "type": "organisation",
+              "name": "Alpha Holdings",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "A",
+              "sourceId": "registry-v2",
+              "observedDate": "2026-02-10"
+            },
+            {
+              "id": "B",
+              "type": "organisation",
+              "name": "Beta Holdings",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "A",
+              "sourceId": "registry-v2",
+              "observedDate": "2026-02-10"
+            },
+            {
+              "id": "P",
+              "type": "person",
+              "name": "Pat Morgan",
+              "jurisdiction": "SYN",
+              "registry": null,
+              "registryId": null,
+              "sourceId": "synthetic-onboarding",
+              "observedDate": "2026-01-01"
+            }
+          ],
+          "ownershipEdges": [
+            {
+              "id": "as",
+              "owner": "A",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.6",
+              "sourceId": "registry-v2",
+              "observedDate": "2026-02-10"
+            },
+            {
+              "id": "bs",
+              "owner": "B",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.4",
+              "sourceId": "registry-v2",
+              "observedDate": "2026-02-10"
+            },
+            {
+              "id": "pa",
+              "owner": "P",
+              "owned": "A",
+              "kind": "shareholding",
+              "share": "1",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            }
+          ],
+          "subject": "S",
+          "beneficialOwnerPolicy": {
+            "policyId": "synthetic-bo-25",
+            "jurisdiction": "SYN",
+            "threshold": "0.25",
+            "effectiveFrom": "2025-01-01"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "correction": {
+        "id": "link-correction",
+        "kind": "link",
+        "recordIds": [
+          "A",
+          "B"
+        ],
+        "sourceVersionId": "link-source-v2",
+        "effectiveFrom": "2026-01-01",
+        "availableOn": "2026-02-10"
+      },
+      "reviewAnnotation": {
+        "id": "link-old-investigation",
+        "recordedOn": "2026-02-01",
+        "scope": "synthetic_fixture_annotation_not_human_review",
+        "finding": "unresolved_ownership_requires_follow_up"
+      },
+      "expected": {
+        "beforeGroups": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ]
+        ],
+        "afterGroups": [
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "beforeUnattributed": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "afterUnattributed": null,
+        "afterNumericCoverage": "conflicting_evidence",
+        "afterReviewCoverage": "incomplete"
+      }
+    },
+    {
+      "id": "split",
+      "before": {
+        "source": {
+          "id": "split-source-v1",
+          "documentId": "synthetic-registry-split",
+          "revision": "1",
+          "effectiveFrom": "2026-01-01",
+          "availableOn": "2026-01-31",
+          "scope": "synthetic_registry_assertion_not_verified"
+        },
+        "configuration": {
+          "informationCutoff": "2026-01-31",
+          "asOfDate": "2026-01-31",
+          "freshnessPolicy": [
+            {
+              "registry": "REG",
+              "maxAgeDays": 365
+            },
+            {
+              "registry": null,
+              "maxAgeDays": 365
+            }
+          ],
+          "matchRules": {
+            "mergeThreshold": "0.8",
+            "reviewThreshold": "0.5",
+            "legalFormTokens": [
+              "ltd"
+            ]
+          },
+          "records": [
+            {
+              "id": "S",
+              "type": "organisation",
+              "name": "Subject Trading",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "S",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "A",
+              "type": "organisation",
+              "name": "Alpha Holdings",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "A",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "B",
+              "type": "organisation",
+              "name": "Beta Holdings",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "A",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "P",
+              "type": "person",
+              "name": "Pat Morgan",
+              "jurisdiction": "SYN",
+              "registry": null,
+              "registryId": null,
+              "sourceId": "synthetic-onboarding",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "U",
+              "type": "organisation",
+              "name": "Unresolved Holdings",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "U",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            }
+          ],
+          "ownershipEdges": [
+            {
+              "id": "as",
+              "owner": "A",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.6",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "bs",
+              "owner": "B",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.6",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "pa",
+              "owner": "P",
+              "owned": "A",
+              "kind": "shareholding",
+              "share": "1",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "us",
+              "owner": "U",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.4",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            }
+          ],
+          "subject": "S",
+          "beneficialOwnerPolicy": {
+            "policyId": "synthetic-bo-25",
+            "jurisdiction": "SYN",
+            "threshold": "0.25",
+            "effectiveFrom": "2025-01-01"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "after": {
+        "source": {
+          "id": "split-source-v2",
+          "documentId": "synthetic-registry-split",
+          "revision": "2",
+          "effectiveFrom": "2026-01-01",
+          "availableOn": "2026-02-10",
+          "scope": "synthetic_registry_assertion_not_verified"
+        },
+        "configuration": {
+          "informationCutoff": "2026-02-10",
+          "asOfDate": "2026-02-10",
+          "freshnessPolicy": [
+            {
+              "registry": "REG",
+              "maxAgeDays": 365
+            },
+            {
+              "registry": null,
+              "maxAgeDays": 365
+            }
+          ],
+          "matchRules": {
+            "mergeThreshold": "0.8",
+            "reviewThreshold": "0.5",
+            "legalFormTokens": [
+              "ltd"
+            ]
+          },
+          "records": [
+            {
+              "id": "S",
+              "type": "organisation",
+              "name": "Subject Trading",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "S",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "A",
+              "type": "organisation",
+              "name": "Alpha Holdings",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "A",
+              "sourceId": "registry-v2",
+              "observedDate": "2026-02-10"
+            },
+            {
+              "id": "B",
+              "type": "organisation",
+              "name": "Beta Holdings",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "B",
+              "sourceId": "registry-v2",
+              "observedDate": "2026-02-10"
+            },
+            {
+              "id": "P",
+              "type": "person",
+              "name": "Pat Morgan",
+              "jurisdiction": "SYN",
+              "registry": null,
+              "registryId": null,
+              "sourceId": "synthetic-onboarding",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "U",
+              "type": "organisation",
+              "name": "Unresolved Holdings",
+              "jurisdiction": "SYN",
+              "registry": "REG",
+              "registryId": "U",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            }
+          ],
+          "ownershipEdges": [
+            {
+              "id": "as",
+              "owner": "A",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.3",
+              "sourceId": "registry-v2",
+              "observedDate": "2026-02-10"
+            },
+            {
+              "id": "bs",
+              "owner": "B",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.3",
+              "sourceId": "registry-v2",
+              "observedDate": "2026-02-10"
+            },
+            {
+              "id": "pa",
+              "owner": "P",
+              "owned": "A",
+              "kind": "shareholding",
+              "share": "1",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            },
+            {
+              "id": "us",
+              "owner": "U",
+              "owned": "S",
+              "kind": "shareholding",
+              "share": "0.4",
+              "sourceId": "registry-v1",
+              "observedDate": "2026-01-01"
+            }
+          ],
+          "subject": "S",
+          "beneficialOwnerPolicy": {
+            "policyId": "synthetic-bo-25",
+            "jurisdiction": "SYN",
+            "threshold": "0.25",
+            "effectiveFrom": "2025-01-01"
+          },
+          "requestedAssurance": "none"
+        }
+      },
+      "correction": {
+        "id": "split-correction",
+        "kind": "split",
+        "recordIds": [
+          "A",
+          "B"
+        ],
+        "sourceVersionId": "split-source-v2",
+        "effectiveFrom": "2026-01-01",
+        "availableOn": "2026-02-10"
+      },
+      "reviewAnnotation": {
+        "id": "split-old-investigation",
+        "recordedOn": "2026-02-01",
+        "scope": "synthetic_fixture_annotation_not_human_review",
+        "finding": "unresolved_ownership_requires_follow_up"
+      },
+      "expected": {
+        "beforeGroups": [
+          [
+            "A",
+            "B"
+          ]
+        ],
+        "afterGroups": [
+          [
+            "A"
+          ],
+          [
+            "B"
+          ]
+        ],
+        "beforeUnattributed": {
+          "numerator": "2",
+          "denominator": "5"
+        },
+        "afterUnattributed": {
+          "numerator": "7",
+          "denominator": "10"
+        },
+        "afterNumericCoverage": "incomplete_unattributed",
+        "afterReviewCoverage": "incomplete"
+      }
+    }
+  ]
+}
