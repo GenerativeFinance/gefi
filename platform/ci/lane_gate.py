@@ -1,9 +1,11 @@
 """#966 scopes 2 and 5: which path-filtered lanes a change reaches, and how Platform / Required judges them.
 
-`changes` (the `changes` job) writes `ci-results/changes.json`: the changed paths of the tested commit (HEAD^1..HEAD,
-renames at both ends, the same diff as the container lane) and, for every lane in `merge_applicability.LANES`,
-whether it applies, the matched paths and a reason. If the diff cannot be computed it writes an error and exits 1,
-so nothing downstream can read "no paths changed" from a failure.
+`changes` (the `changes` job) writes `ci-results/changes.json`: the changed paths of the tested event (the range
+`change_range.resolve` gives: a pull request's merge against its base, a push's before..after; renames at both ends,
+the same diff as the container lane) and, for every lane in `merge_applicability.LANES`, whether it applies, the
+matched paths and a reason. An event with no provable range (a manual dispatch, a created or forced ref, a push base
+that cannot be fetched) records `full` and applies every lane. If the diff cannot be computed it writes an error and
+exits 1, so nothing downstream can read "no paths changed" from a failure.
 
 `assess` (called by `aggregate.main`) turns that report, the caller jobs' results and the lanes' own reports into
 Required checks. A lane gates only when the merge contract gives its workflow job the decision `required_lane`;
@@ -67,11 +69,14 @@ def decision(lane, contract, lanes=None):
     return found.pop() if len(found) == 1 and None not in found else "unclassified"
 
 
-def changes_report(paths, revision, contract=None, lanes=None):
+def changes_report(paths, revision, contract=None, lanes=None, full=None):
+    """`full` (why no changed-path range is known) applies every lane: an unknown change is never "0 matched paths"."""
     contract = json.loads(merge_applicability.CONTRACT.read_text()) if contract is None else contract
     lanes = merge_applicability.LANES if lanes is None else lanes
     applies = merge_applicability.proposed(paths, lanes, contract)
-    return {"schema": SCHEMA, "revision": revision, "paths": sorted(paths),
+    if full:
+        applies = {lane: {"applies": True, "matched": [], "reason": f"applies: full validation ({full})"} for lane in applies}
+    return {"schema": SCHEMA, "revision": revision, "paths": sorted(paths), **({"full": full} if full else {}),
             "lanes": {lane: {**item, "decision": decision(lane, contract, lanes), "caller": CALLERS.get(lane)}
                       for lane, item in applies.items()}}
 
@@ -95,8 +100,11 @@ def _changes_problem(changes, revision, contract, lanes):
     recorded = changes.get("lanes")
     if not isinstance(recorded, dict) or set(recorded) & set(BASE_LANES) or not isinstance(changes.get("paths"), list):
         return "changes_invalid"
+    full = changes.get("full")
+    if full is not None and not (isinstance(full, str) and full.strip()):
+        return "changes_invalid"
     # Required recomputes the decision from the recorded paths, so an edited or hand-written report cannot drop a lane.
-    expected = changes_report(changes["paths"], revision, contract, lanes)["lanes"]
+    expected = changes_report(changes["paths"], revision, contract, lanes, full)["lanes"]
     if {lane: item.get("applies") for lane, item in recorded.items() if isinstance(item, dict)} != \
             {lane: item["applies"] for lane, item in expected.items()}:
         return "changes_invalid"
@@ -221,11 +229,11 @@ def load(results, lanes=None):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="action", required=True)
-    write = sub.add_parser("changes", help="write changes.json for the tested commit (HEAD^1..HEAD)")
+    write = sub.add_parser("changes", help="write changes.json for the tested event's range (or --base and --head)")
     write.add_argument("--out", type=Path, required=True)
     write.add_argument("--revision", default=os.environ.get("GITHUB_SHA"))
-    write.add_argument("--base", default="HEAD^1")
-    write.add_argument("--head", default="HEAD")
+    write.add_argument("--base", help="with --head: diff these two commits instead of the tested event's range")
+    write.add_argument("--head")
     write.add_argument("--github-output", type=Path, default=os.environ.get("GITHUB_OUTPUT"))
     leaf = sub.add_parser("report", help="write a leaf lane's lane-<lane>.json from vitest reports and command exits")
     leaf.add_argument("--lane", required=True, choices=sorted(merge_applicability.LANES))
@@ -243,15 +251,26 @@ def main(argv=None):
         args.out.write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps({"lane": args.lane, "status": report["status"]}))
         return 0 if report["status"] == "passed" else 1
-    import containers  # deferred: only the `changes` job needs git
+    import change_range  # deferred: only the `changes` job needs git
+    import containers
+    if bool(args.base) != bool(args.head):
+        parser.error("--base and --head are given together")
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    tested, full, root = None, None, containers.REPOSITORY
     try:
-        paths = containers.changed_paths(args.base, args.head)
+        tested = change_range.Range(args.base, args.head, "explicit") if args.base else change_range.resolve(root=root)
+    except change_range.Unknown as error:
+        full = str(error)  # fail closed: every lane applies, rather than a last-commit diff that under-selects
+    try:
+        paths = containers.changed_paths(tested.base, tested.head, root) if tested else []
     except containers.MapError as error:
         args.out.write_text(json.dumps({"schema": SCHEMA, "revision": args.revision, "error": str(error)}, indent=2) + "\n")
         print(f"changes: {error}", file=sys.stderr)
         return 1
-    report = changes_report(paths, args.revision)
+    report = changes_report(paths, args.revision, full=full)
+    if tested:
+        report["range"] = tested._asdict()
+        print(f"range: {tested}")
     args.out.write_text(json.dumps(report, indent=2) + "\n")
     if args.github_output:
         with open(args.github_output, "a") as stream:

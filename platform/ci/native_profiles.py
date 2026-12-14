@@ -1,5 +1,6 @@
 """Check the same-run native evidence required by the genuine and release tiers."""
 
+import ast
 import json
 import re
 
@@ -14,15 +15,50 @@ ARTIFACTS = {
     "native_job": "durable-native",
     "native_distribution": "service-distribution",
 }
-PACKAGE_REQUIRED_TESTS = {
-    "test_changed_normal_binary", "test_crates_missing_license_text_ship_the_recovered_upstream_text",
-    "test_exact_built_normal_service_and_worker_integrity", "test_first_party_components_do_not_adopt_recovered_third_party_text",
-    "test_mismatched_build_identity", "test_missing_recovered_notice_in_archive_and_inventory",
-    "test_missing_required_notice", "test_private_key_disguised_as_notice", "test_prohibited_dataset_fixture_even_when_declared",
-    "test_prohibited_model_checkpoint_fixture", "test_recovered_notice_must_match_pinned_crate_commit_and_text",
-    "test_required_release_gate_fails_unresolved_real_distribution", "test_restricted_input_inclusion",
-    "test_unknown_packaged_file", "test_unlisted_locked_component", "test_witness_inclusion",
-}
+REQUIREMENT = "Requires a successful job and complete same-candidate evidence."
+# Expected case IDs are read from the candidate's own suites. A second list kept here drifted: it required 16 of
+# test_package.py's 19 cases, so a transcript without the scanner-binding class still counted as complete.
+DISTRIBUTION = RUNNER_ROOT / "services/zk-verifier/distribution"
+ADMITTED_CONSUMER = RUNNER_ROOT / "services/zk-verifier/artifact-conformance/consume.mts"
+
+
+class Rejected(ValueError):
+    """Evidence that contradicts itself or its candidate. The message names the refused fact and is the check's reason."""
+
+
+def declared(path, pattern=None):
+    """Case IDs a suite declares: unittest methods of its classes, or the first group of `pattern` in its source."""
+    source = path.read_text(encoding="utf-8")
+    try:
+        names = re.findall(pattern, source, re.MULTILINE) if pattern else [
+            item.name for node in ast.parse(source).body if isinstance(node, ast.ClassDef)
+            for item in node.body if isinstance(item, ast.FunctionDef) and item.name.startswith("test_")]
+    except SyntaxError:
+        names = []
+    if not names or len(set(names)) != len(names):
+        raise Rejected(f"case_inventory_unreadable:{path.name}")
+    return set(names)
+
+
+def package_inventory():
+    """(Python tamper cases, Node stale-candidate cases) the distribution inspection runs on this candidate."""
+    return (declared(DISTRIBUTION / "test_package.py"),
+            declared(DISTRIBUTION / "candidate.test.mts", r"^test\(['\"`](.+?)['\"`]\s*,"))
+
+
+def admitted_inventory():
+    """(cases that reach native verification, cases rejected before any dispatch) of the admitted-artifact consumer."""
+    return (declared(ADMITTED_CONSUMER, r"cases\.push\(\{name:'(\w+)',stage:'native_verification'"),
+            declared(ADMITTED_CONSUMER, r"\brejected\('(\w+)'"))
+
+
+def require_cases(label, observed, expected):
+    """Hold a record to exactly the declared cases, naming what is repeated, missing or unknown."""
+    if len(set(observed)) != len(observed):
+        raise Rejected(f"{label}_cases_repeated")
+    for kind, names in (("missing", expected - set(observed)), ("unknown", set(observed) - expected)):
+        if names:
+            raise Rejected(f"{label}_cases_{kind}:" + ",".join(sorted(names)))
 
 
 def read_report(path):
@@ -87,9 +123,35 @@ def postgres_cases(path, revision, receipt, lane):
     if lane == "native_artifact":
         if observed < 8 or report["artifactSha256"] != sha(path / "public-proof.bin"):
             return None
+        admitted_consumption(report)
     elif observed < 9 or len(report["executions"]) != 5 or receipt["artifacts"]["report.json"] != sha(report_path):
         return None
     return observed
+
+
+def admitted_consumption(report):
+    """Bind an admitted-artifact report to the consumer's own cases and to the verifier calls it made.
+
+    Eight unique names and a matching proof digest were enough before, so placeholder names with no verifier call
+    counted. Each case that reaches native verification dispatches once; every other case rejects before a dispatch.
+    """
+    verified, refused = admitted_inventory()
+    require_cases("native_artifact", [case["name"] for case in report["cases"]], verified | refused)
+    began = {case["name"] for case in report["cases"] if case.get("nativeVerificationBegan") is True}
+    dispatches = report["verificationDispatches"]
+    if type(dispatches) is not int or dispatches <= 0 or dispatches != len(verified) or began != verified:
+        raise Rejected("native_artifact_verification_dispatches_mismatch")
+
+
+def node_cases(transcript):
+    """Passed top-level tests of one `node --test` run, as TAP (piped, Node 22) or spec (Node 24) output."""
+    # \u2139 and \u2714 are the spec reporter's summary and pass marks; TAP writes "# " and "ok N - ".
+    totals = re.findall(r"^(?:# |\u2139 )(tests|pass|fail|cancelled|skipped|todo) (\d+)$", transcript, re.MULTILINE)
+    passed = re.findall(r"^(?:ok \d+ - |\u2714 )(.+?)(?: \(\d+(?:\.\d+)?ms\))?$", transcript, re.MULTILINE)
+    clean = {"tests": str(len(passed)), "pass": str(len(passed)), "fail": "0", "cancelled": "0", "skipped": "0", "todo": "0"}
+    if len(totals) != len(clean) or dict(totals) != clean:
+        raise Rejected("package_node_transcript_inconsistent")
+    return passed
 
 
 def package_checks(path, revision):
@@ -105,12 +167,18 @@ def package_checks(path, revision):
             or type(candidate["bytes"]) is not int or candidate["bytes"] <= 0
             or candidate["bytes"] != build["artifactBytes"]):
         return None
-    transcript = (path / "package-tests.txt").read_text()
+    transcript = (path / "package-tests.txt").read_text(encoding="utf-8")
     methods = re.findall(r"^(test_[\w]+) \([^\r\n]+\) \.\.\. ", transcript, re.MULTILINE)
     totals = re.findall(r"^Ran (\d+) tests? in ", transcript, re.MULTILINE)
-    if totals != [str(len(methods))] or len(set(methods)) != len(methods) or not PACKAGE_REQUIRED_TESTS <= set(methods):
-        return None
-    return owner_gate_counts(transcript, len(methods))
+    if totals != [str(len(methods))]:
+        raise Rejected("package_python_transcript_inconsistent")
+    python, stale = package_inventory()
+    require_cases("package_python", methods, python)
+    # The stale-candidate refusals run under Node in the same job and are retained beside the Python transcript.
+    node = node_cases((path / "candidate-tests.txt").read_text(encoding="utf-8"))
+    require_cases("package_node", node, stale)
+    observed = owner_gate_counts(transcript, len(methods))
+    return observed and {**observed, "collected": observed["collected"] + len(node), "passed": observed["passed"] + len(node)}
 
 
 def measured_counts(path, revision, lane):
@@ -137,12 +205,15 @@ def assess_native(root, jobs, revision, tier):
         if lane == "native_distribution" and tier != "release":
             continue
         job = jobs.get(lane)
-        observed = None
+        observed, refusal = None, "job_not_successful"
         if isinstance(job, dict) and job.get("result") == "success":
             try:
-                observed = measured_counts(root / f"{artifact}-{revision}", revision, lane)
-            except (OSError, ValueError, KeyError, TypeError):
-                pass
-        checks.append({"name": lane, "status": "passed" if valid_counts(observed) else "failed", "counts": observed,
-                       "reason": "Requires a successful job and complete same-candidate evidence."})
+                observed, refusal = measured_counts(root / f"{artifact}-{revision}", revision, lane), REQUIREMENT
+            except Rejected as error:
+                refusal = str(error)
+            except (OSError, ValueError, KeyError, TypeError) as error:
+                refusal = f"evidence_unreadable:{type(error).__name__}"
+        passed = valid_counts(observed)
+        checks.append({"name": lane, "status": "passed" if passed else "failed", "counts": observed,
+                       "reason": REQUIREMENT if passed else refusal})
     return checks
