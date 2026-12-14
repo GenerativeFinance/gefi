@@ -2,7 +2,8 @@
 
 Apache-2.0 stays limited to the components the owner approved. ``legacy/`` keeps its existing declarations
 and is not checked here, nor is vendored third-party source under a ``vendor/`` directory, which keeps its
-own licence. A new first-party manifest must declare the proprietary identifier, and Apache-2.0
+own licence. Synthetic test inputs under ``platform/ci/fixtures/`` (for example the container inventory's build
+contexts) are not components and are not checked either. A new first-party manifest must declare the proprietary identifier, and Apache-2.0
 cannot spread to another component without the owner's written approval (a change to ``APACHE``).
 """
 from __future__ import annotations
@@ -35,8 +36,12 @@ def vendored(path: str) -> bool:
     return "/vendor/" in path or "/node_modules/" in path
 
 
+FIXTURES = "platform/ci/fixtures/"
+
+
 def manifests() -> list[str]:
-    return sorted(path for path in listed() if not path.startswith("legacy/") and not vendored(path))
+    return sorted(path for path in listed()
+                  if not path.startswith("legacy/") and not path.startswith(FIXTURES) and not vendored(path))
 
 
 def declared(path: str) -> str | None:
