@@ -1,7 +1,8 @@
 """Dependency update and advisory schedules stay as agreed (#970 scopes 4-5).
 
 `.github/dependabot.yml` must hold exactly one update entry: `github-actions`, weekly, one group matching every
-action, with `exclude-paths` equal to the four native workflows that `action_pins.EXEMPT` exempts. Both
+action, with `exclude-paths` equal to the four native workflows in NATIVE_TRACK. Their references are now
+pinned too (action_pins.EXEMPT is empty), but their updates stay with the native track, so the exclusion is kept. Both
 dependency-security workflows must keep their pull_request, push and dispatch triggers and `contents: read`. Each
 must add one weekly `schedule:` cron and a concurrency group that keeps a scheduled run apart from push runs on
 the same ref.
@@ -16,10 +17,11 @@ from pathlib import Path
 import re
 import sys
 
-from action_pins import EXEMPT
 
 REPOSITORY = Path(__file__).resolve().parents[2]
 WORKFLOWS = ("dependency-security.yml", "platform-dependency-security.yml")
+NATIVE_TRACK = ("admitted-native-artifact.yml", "durable-native-job.yml", "native-resource-limits.yml",
+                "native-service-distribution.yml")
 _WEEKLY = re.compile(r"^(?P<minute>[0-5]?\d) (?P<hour>[01]?\d|2[0-3]) \* \* (?P<day>[0-6])$")
 
 
@@ -59,7 +61,7 @@ def dependabot_problems(text, workflows_dir):
     if len(groups) < 1 or patterns != ["*"]:
         problems.append("dependabot.yml: updates must be grouped by one group with patterns ['*']")
     excluded = _items(text, "exclude-paths", 4)
-    expected = sorted(f".github/workflows/{name}" for name in EXEMPT)
+    expected = sorted(f".github/workflows/{name}" for name in NATIVE_TRACK)
     if sorted(excluded or []) != expected:
         problems.append(f"dependabot.yml: exclude-paths {sorted(excluded or [])} must equal the native workflows {expected}")
     for path in excluded or []:

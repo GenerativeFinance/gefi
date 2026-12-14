@@ -78,6 +78,36 @@ try {
     }
     observations.push({ width, check: "preflight picker", flow: "v3 → v2 → v1 by ArrowUp + Enter; focus back on picker each time" });
 
+    // 2b. A participant link also changes the selected version. It must land on the participant details it
+    // targets, never on the preflight picker, even straight after the picker was used or re-submitted unchanged.
+    const roster = page.getByTestId("federation-readiness").locator("tbody th a");
+    const selectedHeading = async (label) => {
+      await page.waitForFunction(() => document.activeElement?.id === "fed-selected-participant", null, { timeout: 5000 })
+        .catch(() => {});
+      const a = await active(page);
+      assert.deepEqual([a.tag, a.text, a.inDetails], ["H3", "Selected participant", false], `${label}: focus on Selected participant`);
+    };
+    // Re-submit the current version unchanged, so the picker's request is still pending.
+    await tabUntil(page, (a) => a.text === "Open dataset version", "open button before roster", 3);
+    await page.keyboard.press("Enter");
+    for (const [index, key, how] of [[1, "DS-0108@5", "Enter"], [2, "DS-0111@2", "click"], [3, "DS-0115@1", "Enter"], [0, "DS-0102@3", "click"]]) {
+      const link = roster.nth(index);
+      if (how === "Enter") { await link.focus(); await page.keyboard.press("Enter"); } else await link.click();
+      await page.waitForURL((url) => url.searchParams.get("dataset") === key);
+      await page.getByRole("region", { name: "Connected dataset and evidence demo" })
+        .getByText(new RegExp(`Metadata-only demo.*${key.replace("@", " v")}`)).first().waitFor({ state: "attached" });
+      await selectedHeading(`participant ${key} by ${how}`);
+    }
+    // The picker still returns focus to itself after participant navigation.
+    await picker.focus();
+    await page.keyboard.press("ArrowUp");
+    await tabUntil(page, (a) => a.text === "Open dataset version", "open button after roster", 3);
+    await page.keyboard.press("Enter");
+    await page.waitForURL((url) => url.searchParams.get("dataset") === "DS-0102@2");
+    await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "dataset");
+    assert.equal((await active(page)).value, "DS-0102@2", "picker focus still restored after roster navigation");
+    observations.push({ width, check: "roster links", flow: "DS-0108@5, DS-0111@2, DS-0115@1, DS-0102@3 by Enter/click; focus on Selected participant; picker still restores" });
+
     // 3. Reload and arrival from /data do not move focus into the preflight.
     await page.reload();
     await page.getByRole("heading", { level: 1, name: "Federation readiness" }).waitFor();

@@ -252,6 +252,7 @@ export default async function OwnerReference({
             <h2 id="h-compare" tabIndex={-1}>Compare with another study</h2>
             <Form key={study.profile + "/" + (compare ?? "")} className="row" action={route + "#h-compare"}>
               <input type="hidden" name="profile" value={study.profile} />
+              {selected && <input type="hidden" name="observation" value={selected.id} />}
               <label className="col">
                 Other study
                 <select
@@ -282,10 +283,19 @@ export default async function OwnerReference({
                 Choose a different study to compare.
               </StatePanel>
             )}
+            {other && other.profile !== study.profile && (
+              <nav className="row" aria-label="Compared study sources">
+                <Link className="btn" href={{ pathname: route, query: { profile: study.profile, observation: selected?.id }, hash: "case-result" }}>
+                  Open source · {profileLabels[study.profile] ?? study.profile}
+                </Link>
+                <Link className="btn" href={{ pathname: route, query: { profile: other.profile }, hash: "case-result" }}>
+                  Open source · {profileLabels[other.profile] ?? other.profile}
+                </Link>
+              </nav>
+            )}
             {comparison?.kind === "compatible" && other && (
               <StatePanel title="Studies are comparable" tone="info">
-                Both measure the same criteria in the same units over the same
-                period basis.
+                The recorded criteria, units, reference baseline, period basis and information cutoffs match.
               </StatePanel>
             )}
             {comparison?.kind === "incompatible" && other && (
@@ -295,9 +305,8 @@ export default async function OwnerReference({
                   tone="warning"
                 >
                   {profileLabels[study.profile] ?? study.profile} and{" "}
-                  {profileLabels[other.profile] ?? other.profile} measure
-                  different things, so their match counts are not placed side by
-                  side.
+                  {profileLabels[other.profile] ?? other.profile} differ in the
+                  fields below. Inspect each source for its own match counts.
                 </StatePanel>
                 <div
                   className="tw"
