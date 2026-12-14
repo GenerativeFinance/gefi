@@ -1,0 +1,168 @@
+{
+  "id": "GF-M57-SYN-SELECT1",
+  "version": "v1",
+  "issue": 169,
+  "scope": "public_authored_synthetic_selection_diagnostic",
+  "fullModelExperimentStatus": "not_run",
+  "dataRights": "Locally generated public synthetic inputs; no customer or market observations.",
+  "seeds": [
+    16901,
+    16902,
+    16903,
+    16904,
+    16905
+  ],
+  "developmentTestSeed": 17099,
+  "bars": 244,
+  "pairs": {
+    "stable": 6,
+    "unrelated": 6,
+    "break": 2,
+    "delist": 2
+  },
+  "generator": {
+    "rng": "CPython random.Random MT19937 / gauss; independently seeded per panel and pair",
+    "marketLogReturn": "Gaussian(0.0002,0.006)",
+    "pairCommonLogReturn": "marketLogReturn + Gaussian(0,0.002)",
+    "stableSpread": "s[t]=0.5*s[t-1]+Gaussian(0,0.012); x=exp(common-s/2), y=exp(common+s/2)",
+    "unrelatedSpread": "two independent cumulative Gaussian(0,0.008) deviations around pair common log price",
+    "breakAtBar": 160,
+    "breakPolicy": "same stationary spread before160, then random-walk spread with drift0.003 and innovation sd0.012",
+    "delistAtBar": 180,
+    "delistPolicy": "right-leg null suffix from180, declared settlement return -0.45, no future-survivor filter",
+    "borrowUnavailable": "stable-0 left leg at bars165..170 inclusive",
+    "priceSerialization": "positive decimal strings with10 decimal places"
+  },
+  "splits": [
+    {
+      "train": [
+        4,
+        100
+      ],
+      "test": [
+        102,
+        146
+      ]
+    },
+    {
+      "train": [
+        4,
+        148
+      ],
+      "test": [
+        150,
+        194
+      ]
+    },
+    {
+      "train": [
+        4,
+        196
+      ],
+      "test": [
+        198,
+        242
+      ]
+    }
+  ],
+  "inner": {
+    "validationBars": 32,
+    "embargoBars": 2,
+    "rule": "fit/screen at trainEnd-34; score thresholds on [trainEnd-32,trainEnd); refit/screen only on complete outer training afterwards"
+  },
+  "screenMethods": [
+    "all",
+    "correlation_top4",
+    "raw_alpha",
+    "bonferroni",
+    "bh",
+    "by"
+  ],
+  "alpha": "0.10",
+  "correlationBaseline": "top4 training simple-return correlations, deterministic pair-id ties; not a cointegration claim",
+  "diagnostic": {
+    "fit": "log(y)=intercept+beta*log(x) on formation prefix only",
+    "statistic": "t for coefficient on lagged frozen-fit residual in no-intercept delta-residual regression; no lag augmentation",
+    "null": "999 independent Gaussian random-walk pairs per formation length, refit hedge/intercept for each null draw",
+    "nullSeed": 9916900,
+    "pvalue": "(1+count(nullStatistic<=observedStatistic+1e-12))/1000, never zero",
+    "family": "all eligible declared pairs in each formation; not a global family across folds, seeds, thresholds or methods",
+    "controls": "raw p<=alpha; Bonferroni p<=alpha/m; BH step-up alpha*k/m; BY step-up alpha*k/(m*H_m)",
+    "limitation": "Synthetic Gaussian unit-root-null calibration only, not a generally calibrated Engle-Granger test or verified market FDR guarantee. Shared Monte Carlo draws induce dependence; BH assumptions unverified, BY/Bonferroni still require valid marginal p-values."
+  },
+  "thresholdCandidates": [
+    0.0,
+    0.75,
+    1.5
+  ],
+  "thresholdSelection": "maximum inner validation net additive PnL at base costs; smaller threshold breaks ties; no holdout selection of method or parameter",
+  "baselines": [
+    "no_position",
+    "all_fixed_0.75",
+    "all_nested",
+    "correlation_top4_nested"
+  ],
+  "ledger": {
+    "producer": "stat-arb-causal-1.0.0",
+    "module": "gefi_quant.stat_arb_causal.simulate_causal",
+    "sha256": "9418e10416921aaa12977bf314b627c9cc2ee2735f3f1a556fb9ece5b057e397",
+    "policy": "selected pairs admit their two names to unchanged cross-sectional residual-reversal ledger; NOT pair-hedge execution",
+    "signalBars": 3,
+    "fillDelayBars": 1,
+    "costPerTurnover": 0.0005,
+    "costSensitivity": [
+      0.0,
+      0.001
+    ],
+    "borrowPerBar": 5e-05,
+    "fundingPerBar": 2e-05,
+    "maxAbsWeight": 0.6,
+    "maxAbsBetaExposure": 1.0,
+    "annualizationPeriods": 252,
+    "units": "PnL/costs/exposures are fractions of fixed initial gross capital; no compounding; all execution simulated",
+    "sourcePins": {
+      "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+      "stat_arb_causal.py": "9418e10416921aaa12977bf314b627c9cc2ee2735f3f1a556fb9ece5b057e397",
+      "stat_arb.py": "0eaaf02e42082d89998cf80d22c10d345487b8e36455912c96b137013ab2f8cf",
+      "strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
+      "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+      "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    }
+  },
+  "metrics": [
+    "all eligible/excluded candidate identities, reasons, p-values and training fit digests at both nesting levels",
+    "hypothesis and threshold-trial counts including unsuccessful screens",
+    "selected unrelated pairs, false-discovery proportion and any-false-selection family indicator",
+    "selected structural-break and delisting pairs, with lifecycle coverage separate from statistical false discoveries",
+    "held-out frozen-hedge spread AR1 coefficient, training/held-out std ratio and training3sigma exceedance fraction, including truncated coverage",
+    "gross/net additive PnL, turnover, transaction/borrow/funding costs, IID volatility/Sharpe diagnostics, drawdown and exposure drift",
+    "cost sensitivity at fixed selected candidates, thresholds, fits and fills",
+    "per-seed/fold values and per-seed aggregate mean/range; no iid-bar significance claim"
+  ],
+  "mechanicalAcceptance": {
+    "trainingFreezeMismatches": 0,
+    "independentCandidateCountMismatches": 0,
+    "independentControlMembershipMismatches": 0,
+    "timingOrLedgerIdentityViolations": 0,
+    "numericAbsoluteTolerance": 1e-10,
+    "nullPValues": "strictly positive; discrete Monte Carlo counts retained",
+    "noSelectionUsesTruthOrHoldout": true
+  },
+  "performanceAcceptance": "No predictive or profitability threshold: all method results, including failures and abstentions, are descriptive. No tuning/retry on this population.",
+  "computeBounds": {
+    "wallSeconds": 180,
+    "network": "none",
+    "gpuCount": 0,
+    "maxPairs": 16,
+    "maxSeeds": 5,
+    "maxBars": 244,
+    "maxNullDrawsPerLength": 999
+  },
+  "retention": "Commit protocol, generator and evaluation source before scoring; append new attempt directories, refuse overwrite and dirty source; retain full panels, candidate diagnostics and causal ledgers with source/protocol/environment/byte hashes.",
+  "remainingGates": [
+    "permitted point-in-time investable histories and corporate actions",
+    "reviewed/calibrated statistical null and execution assumptions",
+    "authorized version activation and durable shared result admission",
+    "genuine shared UI acceptance"
+  ]
+}
