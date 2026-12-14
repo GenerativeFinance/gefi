@@ -133,6 +133,29 @@ and take a backup before an administrator baselines it; blindly marking the init
 migration applied is unsupported. The automated supported prior schema has its
 initial migration recorded and valid parent/ownership/uniqueness relationships.
 
+## Database roles and row-level security (#1274)
+
+Migration `0035_row_level_security` enables and **forces** row-level security on every table with `organization_id` (56 tables). Each table gets the policy `gefi_tenant_isolation`, whose `USING` and `WITH CHECK` clauses are `organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid`.
+
+- The repository already sets the tenant per transaction with `set_config(..., true)`.
+- On a pooled connection the setting reads `''` once the transaction ends. `nullif` turns that into `NULL`, so a role without `BYPASSRLS` then sees no rows, can write none, and raises no cast error.
+
+`platform/packages/db/scripts/setup-database-roles.sql` creates three roles. Run it as a superuser after the migrations. It is idempotent and sets no password: the operator provides credentials outside the repository.
+
+| Role | Attributes | Grants |
+|---|---|---|
+| `gefi_app` (API runtime) | no superuser, no `BYPASSRLS`, owns nothing | `SELECT, INSERT, UPDATE, DELETE` on `public` tables, sequence use, `SELECT` on the migration journal; defaults for new tables |
+| `gefi_migrator` (migrations) | `BYPASSRLS`, owns every schema object | schema `CREATE`. `FORCE` binds owners, so `BYPASSRLS` lets a later data migration read every organisation's rows |
+| `gefi_operator` (provisioning, `pg_dump`, `pg_restore`) | `BYPASSRLS`, member of `gefi_migrator` | `SELECT` on tables and sequences; restores with `pg_restore --role=gefi_migrator` |
+
+The API must connect as `gefi_app`. The append-only and write-scope triggers still apply under every role.
+
+**Exceptions.** Fifteen tables have no `organization_id`: `organizations`, `users`, and the thirteen legacy model and federation tables. They are temporary exceptions in `src/row-level-security.ts`, and #1274 PR 2 gives them policies. The list may only shrink.
+
+**Enumeration test.** `tests/row-level-security.test.ts` (`TEST_RLS_DATABASE_URL`, superuser on an empty disposable database) fails when any other table lacks forced row-level security and the policy, so every later tenant table must add its own policy in its migration. The same test checks reads and writes as `gefi_app` across organisations and with no tenant setting, both live and on a `pg_dump`/`pg_restore` copy made by `gefi_operator`. It is listed in `ci/postgres-unregistered.json` until its fixture registration lands (#1216, #971).
+
+**Not yet covered.** In PR 1, the route matrix and restore suites still connect as the fixture superuser, which bypasses row-level security. Running them as `gefi_app` is #1274 PR 2.
+
 ## Backup and restore
 
 Use a consistent PostgreSQL dump of **all** application tables plus the `drizzle`
