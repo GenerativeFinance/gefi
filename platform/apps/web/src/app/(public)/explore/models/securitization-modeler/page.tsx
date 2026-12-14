@@ -152,7 +152,7 @@ export default function SecuritizationModelerPage() {
               A securitisation is a linked collateral-and-liability system. The pool generates interest, scheduled principal, prepayments, defaults and recoveries. Transaction documents determine how those collections pay expenses, note interest, principal, reserves and residual interests. Triggers can change that priority during the life of the deal.
             </p>
             <p style={{ marginTop: 10 }}>
-              The model's core purpose is to make that sequence explicit and reconcile every unit of cash. It should help a structurer or investor identify which tranche absorbs a loss, which test caused a diversion, how much principal remains outstanding and how the projected repayment path changes under a declared stress.
+              The model&apos;s core purpose is to make that sequence explicit and reconcile every unit of cash. It should help a structurer or investor identify which tranche absorbs a loss, which test caused a diversion, how much principal remains outstanding and how the projected repayment path changes under a declared stress.
             </p>
             <p className="sm mu" style={{ marginTop: 12 }}>
               This is a cash-flow and structural-risk model specification, not a credit-rating model, a legal interpretation engine or a regulatory-capital calculator.
@@ -199,7 +199,7 @@ export default function SecuritizationModelerPage() {
                 The caller supplies dated interest, scheduled principal, prepayment, default and recovery amounts. Dates must advance by 1–366 days. Scheduled principal, prepayment and defaults cannot exceed the opening pool balance. Interest on a zero pool is rejected.
               </p>
               <p className="sm mu" style={{ marginTop: 8 }}>
-                Recoveries must refer to an earlier default period. Cumulative recoveries cannot exceed that period's default amount. Recoveries arriving after the projection horizon are not booked as current-period cash.
+                Recoveries must refer to an earlier default period. Cumulative recoveries cannot exceed that period&apos;s default amount. Recoveries arriving after the projection horizon are not booked as current-period cash.
               </p>
             </div>
             <div className="b card" style={{ padding: 22 }}>
@@ -344,7 +344,7 @@ export default function SecuritizationModelerPage() {
         <div className="wrap">
           <h2 id="regulation" className="h3">Regulatory research and design implications</h2>
           <p style={{ marginTop: 8, maxWidth: 820 }}>
-            The following sources inform the model's design requirements and the information institutional investors need to inspect. The current producer does not automate legal interpretation, regulatory filing or compliance certification.
+            The following sources inform the model&apos;s design requirements and the information institutional investors need to inspect. The current producer does not automate legal interpretation, regulatory filing or compliance certification.
           </p>
           <div className="stack" style={{ marginTop: 18, gap: 12 }}>
             {sources.map((source) => (
@@ -374,7 +374,7 @@ export default function SecuritizationModelerPage() {
               A production securitisation model needs documented purpose and permitted use, data lineage, versioned assumptions, independent challenge, implementation verification, outcomes analysis, monitoring and clear communication of limitations. Validation should test both the calculation mechanics and the relevance of the pool assumptions to the intended asset class and portfolio.
             </p>
             <p className="sm mu" style={{ marginTop: 10 }}>
-              The Federal Reserve's 2026 interagency model-risk guidance is a useful US supervisory reference for conceptual soundness, validation, monitoring, governance and vendor models.
+              The Federal Reserve&apos;s 2026 interagency model-risk guidance is a useful US supervisory reference for conceptual soundness, validation, monitoring, governance and vendor models.
             </p>
           </div>
           <div className="b card" style={{ padding: 20 }}>
