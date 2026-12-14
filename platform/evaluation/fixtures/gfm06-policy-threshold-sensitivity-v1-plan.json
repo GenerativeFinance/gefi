@@ -1,0 +1,54 @@
+{
+  "studyId": "GF-M06-POLICY-SENSITIVITY",
+  "version": "v1",
+  "issue": 119,
+  "registeredDate": "2026-12-08",
+  "attemptId": "final-attempt-1",
+  "question": "How do simulated approve-candidate and manual-review rates change when one PD cutoff moves and the supplied score and non-score review condition stay fixed?",
+  "modelReference": {
+    "id": "GF-M06",
+    "version": "credit-oracle-1.0.0",
+    "scoreSource": "synthetic-fixed-pd-v1",
+    "role": "The accepted producer supplies the comparison inequalities. The population contains hand-authored scores. No scorecard, fit, coefficient, feature extraction or archived holdout is executed by this study."
+  },
+  "population": {
+    "file": "gfm06-policy-threshold-sensitivity-v1.csv",
+    "sha256": "1183f934d0b664b4228515c13ce600f8c8b793f18a5a663e5725d5af1b65138b",
+    "rights": "Independently authored public synthetic GeFi fixtures with no borrower, lender, protected attribute or vendor records.",
+    "design": "One invented decision per ID. The same complete population enters every policy, including missing scores and thin files. There is no training or validation split. The four named groups are hypothetical intake channels.",
+    "decisionDateStart": "2026-09-01",
+    "decisionDateEndInclusive": "2026-09-28",
+    "scoreHorizonMonths": 12,
+    "informationCutoff": "Each fixture contains only its decision-date score and thin-file state. Outcome labels and later information are absent.",
+    "maximumRecords": 136,
+    "segmentCounts": {"direct": 64, "assisted": 64, "partner": 8, "other": 0}
+  },
+  "thresholdUnit": "integer parts per million of PD, where 10000 ppm is 1%",
+  "baselinePolicyId": "baseline",
+  "policies": [
+    {"id": "baseline", "approveBelowPpm": 50000, "declineAtOrAbovePpm": 150000},
+    {"id": "lower-approval", "approveBelowPpm": 30000, "declineAtOrAbovePpm": 150000},
+    {"id": "higher-approval", "approveBelowPpm": 80000, "declineAtOrAbovePpm": 150000},
+    {"id": "lower-decline", "approveBelowPpm": 50000, "declineAtOrAbovePpm": 100000},
+    {"id": "higher-decline", "approveBelowPpm": 50000, "declineAtOrAbovePpm": 200000}
+  ],
+  "decisionRules": {
+    "overrides": "Missing score or thin file always goes to manual review, even when the other field is present.",
+    "scored": "Approve candidate below the approval cutoff. Decline candidate at or above the decline cutoff. Review the remaining grey band.",
+    "meaning": "All outputs are simulated queue assignments. A human remains responsible for any actual decision."
+  },
+  "measurement": {
+    "metrics": "For each policy, count approve candidates, manual-review candidates and decline candidates. Divide each count by all records in that fixed population. Compute signed paired rate changes in percentage points versus baseline. Count transitions to or from manual review on the same decision IDs.",
+    "minimumGroupCount": 50,
+    "minimumGroupCountRationale": "For this descriptive table one record then contributes at most two percentage points. This is a display rule, with no power or representativeness claim.",
+    "unavailableGroups": "Below 50 report only population size and unavailable status. An empty group receives a separate no-records reason. No values are imputed.",
+    "uncertainty": "Unavailable for this authored finite population. No sampling, confidence interval, significance claim or generalisation.",
+    "unmeasured": "Default rates, calibration, approval quality, fairness, actual reviewer outcomes, and suitability of a live threshold."
+  },
+  "criteria": {
+    "populationReconciliationViolations": {"operator": "eq", "threshold": 0},
+    "forcedReviewViolations": {"operator": "eq", "threshold": 0},
+    "unexpectedPolicyTransitionViolations": {"operator": "eq", "threshold": 0},
+    "segmentAvailabilityViolations": {"operator": "eq", "threshold": 0}
+  }
+}
