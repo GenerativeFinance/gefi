@@ -7,7 +7,9 @@ workflows retain their own triggers and checks.
 ## Stable checks
 
 - Platform / TypeScript: counted schemas, DB, API, calc, tools, web fixtures and
-  real PostgreSQL checks, plus typecheck, lint and build.
+  real PostgreSQL checks, plus typecheck, lint and build. A PostgreSQL report
+  listed in `POSTGRES_LIVE_CASES` (`run.py`) must name its database case as
+  passed; the input check beside it does not count for it.
 - Platform / Python: counted CI-runner, wire-contract, simulation-boundary,
   secure-aggregation transport (isolated and Packet strict mTLS), verifier
   wire-measurement and evaluation suites. The privacy accountant and its
@@ -15,6 +17,8 @@ workflows retain their own triggers and checks.
   named by `CI_ACCOUNTANT_PYTHON` and `CI_MECHANISM_PYTHON`; without them
   those two suites are blocked and the lane fails.
 - Platform / Rust: locked SecAgg, verifier and service-contract tests plus clippy.
+  Each test target in `rust_targets.py` must report a passing case of its own; a
+  crate total does not cover a target that ran nothing.
 - Platform / Live contracts: builds/starts the real Rust verifier on an ephemeral
   local port, waits for readiness, runs the existing TypeScript HTTP integration,
   and terminates only the process it started. Simulation is not a genuine proof.
@@ -43,6 +47,18 @@ Reports in ignored ci-results/ contain source/runtime identity and actual counts
 only named normalized JSON summaries are uploaded for seven days. Raw test output,
 private records/witnesses, credentials and application stores are not artifacts.
 No shared cache, paid API or infrastructure is introduced.
+
+## Test inventory difference (informational)
+
+A lane report holds counts, so a deleted test lowers `collected` and `passed`
+together and stays green. `python ci/suite_inventory.py diff <base> <head>`
+lists, per measured group, the test files a change removes, renames or stops
+collecting and the declared tests it removes; each side is a git revision, a
+checkout directory or a saved inventory. It reads test declarations and each
+revision's own `ci/run.py` statically, runs nothing, always exits 0 and is not
+read by `Platform / Required`. There is no checked-in list of test names to
+keep in step. Data-driven cases that only exist at run time are not seen; the
+module docstring states the limits.
 
 ## Optional GF-M66 host benchmark (#178)
 
@@ -110,6 +126,22 @@ a failed native run or any field that differs from the reference fails the job,
 and the report names each differing field with its expected and observed value.
 The result is uploaded as `aggregate-fixture-<sha>`. It is not a network,
 separated-process, privacy or production result.
+
+The evidence readers (`ci/native_profiles.py`, `ci/recovery_profile.py` and
+`ci/aggregate_fixture_gate.py`) refuse a record that contradicts itself and put
+the refused fact in the check's `reason`, for example
+`phase_step_mismatch:2-rollout-and-recovery`, `binary_sha256_mismatch` or
+`package_python_cases_missing:<case>`. Expected case IDs are read from the
+candidate's own suites: `services/zk-verifier/distribution/test_package.py`
+and `candidate.test.mts` for the distribution inspection, the admitted-artifact
+consumer for its own cases, and the drill suite for the four procedure
+receipts. A case added to a suite is therefore required of the next record
+without a second list to update. The recovery reader rechecks the saved
+revisions, restored-state digests, access outcomes, controlled fault status and
+audit continuity. The aggregate gate hashes the binary and the native report
+itself. The admitted-artifact reader requires one verifier dispatch per case
+that reaches native verification. The distribution inspection still has to
+record blocked software rights to be counted.
 
 A local dependency validation against Session 04's exact PR216 candidate 8d95acb
 built a Linux wheel, passed its actual notice checker, 11 native adapter tests and
