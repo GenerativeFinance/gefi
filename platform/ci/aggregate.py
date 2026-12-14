@@ -23,7 +23,8 @@ MEASURED = {
                "python-relative-value-model-tests", "python-project-finance-adapter-tests", "python-quant-engine-tests", "python-fl-mechanism-tests", "python-contribution-evaluation-tests",
                 "python-secure-aggregation-transport-tests", "python-secure-aggregation-packet-tests",
                 "python-zk-verifier-conformance-tests", "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
-                "python-valuation-model-tests", "python-study-execution-declaration-tests"},
+                "python-valuation-model-tests", "python-study-execution-declaration-tests",
+                "python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),
@@ -45,6 +46,11 @@ def required_lanes(tier):
     return (*BASE_LANES, *TIER_LANES.get(tier, ()))
 
 
+def missing_financial_exit(lane, check):
+    """Every required financial row carries the producing command's exit code, including shared commands."""
+    return lane == "financial" and check["name"] in (MEASURED[lane] | COMMANDS[lane]) and "exit_code" not in check
+
+
 def report_passed(report, lane, revision, source):
     if not isinstance(report, dict) or not (
         report.get("lane") == lane and report.get("revision") == revision and report.get("status") == "passed"
@@ -56,6 +62,8 @@ def report_passed(report, lane, revision, source):
     by_name = {}
     for check in report["checks"]:
         if not isinstance(check, dict) or not isinstance(check.get("name"), str) or not check["name"] or check["name"] in by_name:
+            return False
+        if missing_financial_exit(lane, check):
             return False
         if check.get("status") != "passed" or ("exit_code" in check and (type(check["exit_code"]) is not int or check["exit_code"] != 0)):
             return False
@@ -110,7 +118,9 @@ def classify(lane, report, result, revision, source):
             if reason == "counts_invalid":
                 return f"counts_invalid:{name}"
             return f"check_failed:{name}"
-        if "exit_code" in check and check["exit_code"] != 0:
+        if missing_financial_exit(lane, check):
+            return f"evidence_absent:{name}"
+        if "exit_code" in check and (type(check["exit_code"]) is not int or check["exit_code"] != 0):
             return f"check_failed:{name}"
         if check.get("counts") is not None and not valid_counts(check["counts"]):
             return f"counts_invalid:{name}"

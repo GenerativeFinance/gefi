@@ -190,7 +190,8 @@ jobs:
           set +e
           EVIDENCE="$RUNNER_TEMP/candidate-evidence"
           python3 ../../platform/ci/cloudflare_release.py candidate-check --ref "$GITHUB_REF" --sha "$GITHUB_SHA" \
-            --environment "$CANDIDATE_ENV" --run-id "$GITHUB_RUN_ID" --compare "$EVIDENCE/compare.json" \
+            --environment "$CANDIDATE_ENV" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
+            --workers workers --compare "$EVIDENCE/compare.json" \
             --required "$EVIDENCE/required.json" --jobs "$EVIDENCE/jobs.json" --artifact "$RUNNER_TEMP/candidate-bundles" \
             --output "$EVIDENCE/decision.json"
           echo "exit=$?" >> "$GITHUB_OUTPUT"
@@ -274,6 +275,9 @@ jobs:
       - name: Deploy gefi-api (edge)
         run: pnpm --filter @gefi/worker-api exec wrangler deploy --env "$DEPLOY_ENV"
 
+      # platform/ci/cloudflare_health.py (stdlib only, so the runner's python3 runs it) replaces a `curl | tee` loop
+      # that, without pipefail, stopped retrying after the first failed curl and then grepped for the text "ok":true.
+      # Same host per environment and the same budget; healthy means HTTP 2xx and a JSON object whose `ok` is true.
       - name: Smoke test /health
         run: |
           if [ "$DEPLOY_ENV" = "prod" ]; then
@@ -281,12 +285,6 @@ jobs:
           else
             HOST="staging-api.gefi.io"
           fi
-          # Allow up to 30 s for the deploy to propagate to the edge.
-          for i in $(seq 1 6); do
-            if curl -fsS "https://$HOST/health" | tee /tmp/health.json; then
-              echo
-              break
-            fi
-            sleep 5
-          done
-          grep -q '"ok":true' /tmp/health.json
+          # Allow up to 30 s for the deploy to propagate to the edge: 6 attempts, 5 s apart.
+          python3 ../../platform/ci/cloudflare_health.py --url "https://$HOST/health" --attempts 6 --delay 5 \
+            --body /tmp/health.json

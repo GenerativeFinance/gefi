@@ -1,0 +1,12 @@
+{
+ "scope":"independent_synthetic_readback_arithmetic_not_signal_replay",
+ "reference":"Readback-only rational expectations from archived raw prices: a 2:1 split divides the pre-exDate close by2, not the post-exDate close. The same result must retain its original configuration and split snapshot; missing metadata cannot be replaced by another origin's assumptions.",
+ "checks":[
+  {"record":"attempt-2:p3","security":"SPLIT","expected":{"rawStart":"200","rawEnd":"116","startFactor":"2/1","endFactor":"1/1","adjustedStart":"100/1","adjustedEnd":"116/1","return":"4/25","effectiveDate":"2026-08-15"}},
+  {"record":"attempt-2:p4","security":"SPLIT","expected":{"rawStart":"200","rawEnd":"118","startFactor":"2/1","endFactor":"1/1","adjustedStart":"100/1","adjustedEnd":"118/1","return":"9/50","effectiveDate":"2026-08-15"}},
+  {"record":"attempt-2:p5","security":"SPLIT","expected":{"rawStart":"100","rawEnd":"120","startFactor":"1/1","endFactor":"1/1","adjustedStart":"100/1","adjustedEnd":"120/1","return":"1/5","effectiveDate":"2026-08-15"}},
+  {"record":"attempt-2:p4","security":"DELIST","expected":{"effectiveDate":"2026-10-05","ranked":true,"terminalEntry":"100","terminalExit":"20","terminalReturn":"-4/5"}},
+  {"record":"attempt-2:p5","security":"DELIST","expected":{"effectiveDate":"2026-10-05","ranked":false,"exclusion":"delisted_by_as_of"}},
+  {"record":"reference:missing-split-adjustment","security":"C","expected":{"rawStart":"200","rawEnd":"110","recordedReturn":"-9/20","economicAdjustmentQualification":"unavailable_known_missing_split"}}
+ ]
+}
