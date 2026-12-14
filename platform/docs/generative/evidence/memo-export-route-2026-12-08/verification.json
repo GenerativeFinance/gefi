@@ -1,0 +1,222 @@
+{
+  "scope": "synthetic_memo_export_route_and_loopback_proxy_conformance",
+  "sourceRevision": "3f44d1a7f39bb021f980d7a170bd1d0f7085efad",
+  "baseRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+  "baselineRevision": "9cad2dfea6e004ccb3bb95a2868103d3d9134ce6",
+  "checks": {
+    "api": {
+      "exitCode": 0,
+      "collected": 163,
+      "passed": 162,
+      "failed": 0,
+      "skipped": 1,
+      "existingSkippedTest": "TypeScript talks to the actual Rust HTTP service"
+    },
+    "memoExport": {
+      "collected": 14,
+      "passed": 14,
+      "skipped": 0
+    },
+    "web": {
+      "exitCode": 0,
+      "collected": 318,
+      "passed": 318,
+      "failed": 0,
+      "skipped": 0,
+      "newProxyTests": 3
+    },
+    "apiTypecheck": {
+      "exitCode": 0
+    },
+    "webTypecheck": {
+      "exitCode": 0
+    },
+    "focusedProxyLint": {
+      "exitCode": 0
+    }
+  },
+  "retainedBaseline": {
+    "collected": 11,
+    "passed": 7,
+    "failed": 4,
+    "meaning": "missing scope/lineage metadata and recipient-denial503 classification; corrected fixtures, before implementation"
+  },
+  "retainedEnvironmentFailure": {
+    "stage": "uncommitted development before sourceRevision",
+    "collected": 162,
+    "passed": 156,
+    "failed": 5,
+    "skipped": 1,
+    "meaning": "existing HTTP listener tests blocked by sandbox; normal suite succeeded with listener permission; no test weakened"
+  },
+  "downloadResponses": {
+    "captured": 20,
+    "success": 9,
+    "forbidden": 7,
+    "conflict": 3,
+    "unconfiguredBackend": 1,
+    "composedHttpProxySha256": "d1e1cf62739f5fac85ae1f18a2e053fa932aebc78b7cb369bb93b8add3a6ef33"
+  },
+  "environment": {
+    "node": "24.22.3",
+    "pnpmActual": "11.25.0 fallback with automatic install disabled for reused dependencies",
+    "pnpmDeclared": "10.33.3",
+    "vitest": "4.1.12",
+    "typescript": "5.9.3",
+    "os": "macOS-26.5.2-arm64-arm-64bit"
+  },
+  "commands": [
+    "GEFI_MEMO_EXPORT_EVIDENCE=<fresh-directory> pnpm --config.verify-deps-before-run=false --dir platform/apps/api run test --reporter=json --outputFile=<api-tests.json>",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run test",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/api run typecheck",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run typecheck",
+    "pnpm --config.verify-deps-before-run=false --dir platform/apps/web run lint src/lib/control-proxy.ts src/lib/m8/memo-export-proxy.test.mjs"
+  ],
+  "sourceFiles": {
+    "platform/apps/api/src/generative/memo-export-route.test.ts": "5923de5c663e2a7477bf18d2192f38a642d25ac847557f2a6c955e0ae15ddae4",
+    "platform/apps/api/src/generative/routes.ts": "a8dfe8d337f64ac0b43c4a41a4bbc4b4141d7962d066f0a1cd0245e61d9fa02b",
+    "platform/apps/api/src/generative/service.ts": "2e6b2dcd726eeb42ec13ed45367a0339da240e4b5e764795bbbda652356cb7f9",
+    "platform/apps/web/src/lib/control-proxy.ts": "127697d498d2ec3c22ebc36454e4946345054f91bd8bd887a66979ac9632e163",
+    "platform/apps/web/src/lib/m8/memo-export-proxy.test.mjs": "8e10bfb5bf218f23f95558ab788c8c32837e7f03e427ffca13845e5f028a249c",
+    "platform/docs/generative/memo-export-route.md": "5d8f41e59df067ecc3ac548056d53cf9b1dc685fb4acb2cddd3eac7bfd0b7260"
+  },
+  "artifacts": {
+    "api-tests.json": {
+      "sha256": "c487d7e24f0c1b030162fd82d0447169bfeee99952eb57532d770127deefda52",
+      "bytes": 57701
+    },
+    "api-tests.txt": {
+      "sha256": "0fbe74fc40eb189360bd456ab52e9fbe624f3c5e3abec612d43e6067492c3661",
+      "bytes": 149
+    },
+    "api-typecheck.txt": {
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+      "bytes": 15
+    },
+    "baseline-tests.json": {
+      "sha256": "4566ddb8562620049396646ff0936b509dbda45c71222dcc7e456a452ef74467",
+      "bytes": 6814
+    },
+    "baseline-tests.txt": {
+      "sha256": "66e139ff08e1b3b00da93c051f2959f08c060a102d6017631431159d3d13c127",
+      "bytes": 240
+    },
+    "downloads/downloads.json": {
+      "sha256": "d6b9fe12cdee541a953cdde08fd67599cfc62622a4a90c814d0c2fc50f0629ed",
+      "bytes": 10479
+    },
+    "downloads/export-01-200.json": {
+      "sha256": "97ccf8028f077160b92d90a749ee7e2a51017dad377350626bf634eede086372",
+      "bytes": 5746
+    },
+    "downloads/export-02-200.json": {
+      "sha256": "c3b2cdced0d9e9074d44cb0039717c92e1989f013ec917f3b5b12fea9d73c647",
+      "bytes": 5746
+    },
+    "downloads/export-03-409.json": {
+      "sha256": "6aef6e2852c2b1b57cc45bff2700de3ad46743465b4acab9696fd7a81f37477b",
+      "bytes": 38
+    },
+    "downloads/export-04-200.json": {
+      "sha256": "dcf78cf082f302f65bed18fbe5b662879cae1d6e5dbcf6733f7d73849c40241b",
+      "bytes": 5779
+    },
+    "downloads/export-05-200.json": {
+      "sha256": "437fca24b679197509943bb6a5fd712d634e78a805bb6b1eb813e6f7f5d73fc1",
+      "bytes": 6035
+    },
+    "downloads/export-06-409.json": {
+      "sha256": "6aef6e2852c2b1b57cc45bff2700de3ad46743465b4acab9696fd7a81f37477b",
+      "bytes": 38
+    },
+    "downloads/export-07-409.json": {
+      "sha256": "49e816a42ea98a637db8ed70574a0a808f343397bd2d1815eb5fd7c921063082",
+      "bytes": 33
+    },
+    "downloads/export-08-200.json": {
+      "sha256": "090f08158e551263b8ddde5cf911caf5e5673ba9f01260a8b5899f35d8d1f1b5",
+      "bytes": 6359
+    },
+    "downloads/export-09-403.json": {
+      "sha256": "2bf4a7c8eb21d31dd9d5018ffef6335b1143806523bd181494e75553e9d20ef8",
+      "bytes": 37
+    },
+    "downloads/export-10-403.json": {
+      "sha256": "ba0e70b05e70feb189ae3f8ded972fff77a1e3992cddeafee51bfe3875b29bc0",
+      "bytes": 31
+    },
+    "downloads/export-11-403.json": {
+      "sha256": "b50879a7d8144b615c7f6a527daec4ab7cd8497dee0068d24fd4c6b58ad4d6f1",
+      "bytes": 33
+    },
+    "downloads/export-12-403.json": {
+      "sha256": "97e1bf3b60bde7db29b151548d88745661a4eab0b487587c1217ae920b39b1a8",
+      "bytes": 32
+    },
+    "downloads/export-13-403.json": {
+      "sha256": "2bf4a7c8eb21d31dd9d5018ffef6335b1143806523bd181494e75553e9d20ef8",
+      "bytes": 37
+    },
+    "downloads/export-14-403.json": {
+      "sha256": "89b9b525ba87db531d7661d65e542fbdedb7ab3284294994643b2b61f58d783f",
+      "bytes": 29
+    },
+    "downloads/export-15-200.json": {
+      "sha256": "23a1db75c05d5589b41973d837108ea6f3fef146987f70e1790e67227b2df672",
+      "bytes": 5746
+    },
+    "downloads/export-16-403.json": {
+      "sha256": "7bf9ad882135c2e576aee6c68de5e55665a7841af40f7e748527b85956d47607",
+      "bytes": 39
+    },
+    "downloads/export-17-503.json": {
+      "sha256": "af027b7e5a737c3db584db8a8de0870ef1665b13420713d27b1e943573d36be2",
+      "bytes": 41
+    },
+    "downloads/export-18-200.json": {
+      "sha256": "67ca5ab2a75347961fdc3088678e8352b9e6c28403a9d4f2463a1b52c3dddf8e",
+      "bytes": 5746
+    },
+    "downloads/export-19-200.json": {
+      "sha256": "0f49d9bff15765d6d42928e11cdebf16a8ff06ad08fd7cc92748a74e4f6db745",
+      "bytes": 5746
+    },
+    "downloads/http-proxy-download-200.json": {
+      "sha256": "d1e1cf62739f5fac85ae1f18a2e053fa932aebc78b7cb369bb93b8add3a6ef33",
+      "bytes": 5746
+    },
+    "proxy-lint.txt": {
+      "sha256": "cb75a9c984595bc4b90d689d59147395fbb24ad7c18a36584f86288feb989152",
+      "bytes": 72
+    },
+    "sandbox-http-failure.json": {
+      "sha256": "43970411bc2ff9feb054dfeebfbb6fbc28d0f1ad45c271f0fb65bcdef7b66a36",
+      "bytes": 65449
+    },
+    "sandbox-http-failure.txt": {
+      "sha256": "0d9a1561a6d268eba3cade521e9abb5ec35c7369114d67a807c93be5f5efc983",
+      "bytes": 199
+    },
+    "web-tests.txt": {
+      "sha256": "5e66d320b2de1830ba3356f06dafb97a57fba7c0f60dfb5e186c1f216ee51ad0",
+      "bytes": 66650
+    },
+    "web-typecheck.txt": {
+      "sha256": "8366207267355d3e3d5bf3bf6e8c94c5f93f6078c34f08973fa2b38cdda6cc92",
+      "bytes": 15
+    }
+  },
+  "notEstablished": [
+    "real GitHub identity verification",
+    "PostgreSQL or production durability",
+    "approved provider and corpus",
+    "professional reviewer/quality metrics",
+    "complete browser workspace journey",
+    "DOCX/PDF rendering",
+    "continuing control after recipient downloads bytes"
+  ],
+  "priorWork": {
+    "833": "5f7f3f5e2e937481014aa98071cc674dea6e7995 open evaluation, unchanged",
+    "702": "9ae9f0eabd57372fc567bdcbe033761934974dd6 merged project binding, reused"
+  }
+}
