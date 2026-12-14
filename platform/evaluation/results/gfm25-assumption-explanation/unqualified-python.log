@@ -1,0 +1,17 @@
+======================================================================
+ERROR: test_separation_declarations (unittest.loader._FailedTest.test_separation_declarations)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_separation_declarations
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+             ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s08-138-assumption-explanation/platform/evaluation/tests/test_separation_declarations.py", line 8, in <module>
+    from jsonschema import Draft202012Validator, FormatChecker, ValidationError
+ModuleNotFoundError: No module named 'jsonschema'
+
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.002s
+
+FAILED (errors=1)

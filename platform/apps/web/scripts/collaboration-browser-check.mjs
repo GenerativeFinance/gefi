@@ -100,7 +100,8 @@ try {
     await email.fill("next@example.com");
     await discussion.fill("Unsaved follow-up on RUN-2292.");
     await taskForm.getByRole("link", { name: "Inspect RUN-2292 packet" }).click();
-    await page.waitForURL("**/reviews?run=RUN-2292");
+    await page.waitForURL((url) => url.pathname === "/reviews" && url.searchParams.get("run") === "RUN-2292");
+    assert.equal(new URL(page.url()).searchParams.get("model"), "MDL-0007", "review link keeps the model");
     await page.goBack();
     await page.waitForURL("**/collaboration");
     await email.waitFor();

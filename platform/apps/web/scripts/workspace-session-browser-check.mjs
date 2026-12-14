@@ -181,6 +181,7 @@ async function verifyBrowser(ingress, width) {
     providerMode = "revoked";
     await expectAccess(retry, 401, /Sign in through your organization/, 1);
     providerMode = "valid";
+    // The retained project URL may reopen only after the fresh owner check.
     await expectAccess(retry, 200, /Active project browser-handoff-project/, 2);
     assert.equal(await choice.inputValue(), project);
 

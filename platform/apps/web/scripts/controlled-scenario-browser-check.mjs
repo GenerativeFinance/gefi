@@ -40,7 +40,7 @@ try {
     });
     const panel = page.locator("#controlled-stress-comparison");
     const chart = panel.getByRole("region", { name: "Controlled synthetic closing-cash quantile chart" });
-    const detail = panel.locator("details");
+    const detail = panel.locator("details").filter({ has: page.locator("summary", { hasText: "Matched inputs, output identities and execution provenance" }) });
     const monthly = panel.getByRole("region", { name: "Monthly matched-condition closing cash" });
     const cumulative = panel.getByRole("region", { name: "Controlled stress comparison quantiles" });
     const exactPaths = panel.getByRole("region", { name: "Exact paired synthetic cash paths" });
