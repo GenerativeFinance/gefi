@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import aggregate
+import change_range
 import containers
 import run
 from aggregate import assess, containers_decision, required_lanes
@@ -102,7 +103,8 @@ class ContextMapTests(unittest.TestCase):
             self.assertFalse(containers.assess(["README.md"], platform=platform)["affected"])
             (platform / containers.COMPOSE).write_text("services:\n  web:\n    build:\n      context: .\n      dockerfile: infra/docker/Dockerfile.web\n")
             self.assertTrue(containers.assess(["README.md"], platform=platform)["affected"])
-        with patch.object(containers, "changed_paths", side_effect=containers.MapError("cannot diff HEAD^1..HEAD")):
+        with patch.object(containers, "changed_paths", side_effect=containers.MapError("cannot diff HEAD^1..HEAD")), \
+                patch.object(change_range, "resolve", return_value=change_range.Range("HEAD^1", "HEAD", "test")):
             unknown = containers.assess()
         self.assertTrue(unknown["affected"])
         self.assertEqual(sorted(unknown["images"]), ALL)

@@ -11,6 +11,7 @@ import unittest
 from unittest.mock import patch
 
 import aggregate
+import change_range
 import containers
 import lane_gate
 import merge_applicability
@@ -200,8 +201,11 @@ class LeafReportTests(unittest.TestCase):
 
     def vitest(self, name, total, passed, failed=0, success=True):
         path = Path(self.directory.name) / f"{name}.json"
+        states = ["passed"] * passed + ["failed"] * failed + ["skipped"] * (total - passed - failed)
+        rows = [{"fullName": f"case {i}", "status": status} for i, status in enumerate(states)]
         path.write_text(json.dumps({"numTotalTests": total, "numPassedTests": passed, "numFailedTests": failed,
-                                    "numPendingTests": total - passed - failed, "success": success}))
+                                    "numPendingTests": total - passed - failed, "success": success,
+                                    "testResults": [{"name": f"/{name}.test.ts", "assertionResults": rows}]}))
         return str(path)
 
     def judge(self, vitest=(), commands=()):
@@ -264,7 +268,9 @@ class UngatedLaneTests(unittest.TestCase):
 class ChangesCommandTests(unittest.TestCase):
     def run_cli(self, directory, side_effect):
         out, outputs = Path(directory) / "changes.json", Path(directory) / "outputs"
+        # The range is fixed here, so the runner's own event (a pull request or push in CI) cannot decide these cases.
         with patch.object(containers, "changed_paths", side_effect=side_effect), \
+                patch.object(change_range, "resolve", return_value=change_range.Range("HEAD^1", "HEAD", "test")), \
                 redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
             code = lane_gate.main(["changes", "--out", str(out), "--revision", SHA, "--github-output", str(outputs)])
         return code, json.loads(out.read_text()), outputs.read_text() if outputs.exists() else ""
