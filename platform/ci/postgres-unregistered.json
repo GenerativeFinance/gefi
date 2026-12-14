@@ -20,6 +20,11 @@
     "pending": "#935",
     "reason": "Added by open pull request #935 without a fixture script, so its gated case would join this list the day it merges. Listed ahead so that pull request is not failed by this ratchet."
   },
+  "tests/fund-cash-runs.test.ts": {
+    "variable": "TEST_FUND_DATABASE_URL",
+    "script": null,
+    "reason": "No fixture script starts its database. The gated case needs TEST_FUND_PYTHON for the fund cash producer, and reads its examples from TEST_FUND_EXAMPLES_DIR when that is set."
+  },
   "tests/liquidity-project-execution.test.ts": {
     "variable": "TEST_LIQUIDITY_PROJECT_EXECUTION_URL",
     "script": null,
