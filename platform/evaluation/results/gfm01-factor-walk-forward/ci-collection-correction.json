@@ -1,0 +1,44 @@
+{
+  "scope": "unchanged_numerical_suite_collection_correction",
+  "sourceRevision": "ad6bca7f603819055bf9822b970f6a05b98447b4",
+  "priorSourceRevision": "bcdb4f10c1865df6b0ea0b2c2762e43107eef7a5",
+  "mainBaselineRevision": "e34931884c7d1affbc4619310b8a392de67c0b05",
+  "numericalClassAstSha256Before": "6a06f66f7d4b8a4ce0b4d14b623b8891be9691472ae97c0a42ac30d1ce392b78",
+  "numericalClassAstSha256After": "6a06f66f7d4b8a4ce0b4d14b623b8891be9691472ae97c0a42ac30d1ce392b78",
+  "canonicalNumericalCounts": {
+    "canonicalHelper": "ci/run.py:run_python_suite",
+    "pattern": "test_gfm01_factor_bridge_numerics.py",
+    "exitCode": 0,
+    "counts": {
+      "collected": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "barePython": "3.12.14_without_site_numpy",
+  "baseline": [
+    "FAIL: test_receipts_passed_and_replay_unchanged (test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged) (profile='fund-pme-2026-12-04')",
+    "FAIL: test_independent_versioned_reference_outputs (test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs)",
+    "Ran 1400 tests in 21.672s",
+    "FAILED (failures=2)"
+  ],
+  "candidate": [
+    "FAIL: test_receipts_passed_and_replay_unchanged (test_session04_followup_receipts.Session04FollowUpReceiptTests.test_receipts_passed_and_replay_unchanged) (profile='fund-pme-2026-12-04')",
+    "FAIL: test_independent_versioned_reference_outputs (test_stat_arb.StatArbTests.test_independent_versioned_reference_outputs)",
+    "Ran 1400 tests in 21.655s",
+    "FAILED (failures=2)"
+  ],
+  "sharedWorkflowsChanged": false,
+  "testsSkipped": 0,
+  "sourceOrProtocolChanged": false,
+  "registeredAttemptsRepeated": false,
+  "originalFailureRetained": "qualification.json",
+  "hostedCorrectedHead": "pending",
+  "artifactSha256": {
+    "relocated-numerical-tests.txt": "a289a7d2ec3069b2e1643454524a5ea360607bafbd90762d1c14e8212a789c38",
+    "bare-baseline-tests.txt": "1e23cf2e1d1261ec61832e5d51c7ec8328344a0306467aefdc92bce3ba504c8a",
+    "bare-candidate-tests.txt": "007387b41662da77bf4158eef6ebdb7a4c5fd5e7a0662533d1961f08c926fcdc",
+    "canonical-numerical-counts.json": "f28dae7239ac80705ddc34bf035acb2d0eb78f3deddfede50aae5f7591067dd9"
+  }
+}

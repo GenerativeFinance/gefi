@@ -1,0 +1,135 @@
+{
+  "firstHeldOutBar": 120,
+  "heldOutDelisting": {
+    "candidateScores": [
+      {
+        "innerValidationNetReturn": -0.015063308877972926,
+        "threshold": 0.5
+      },
+      {
+        "innerValidationNetReturn": -0.02240994479203182,
+        "threshold": 1.0
+      },
+      {
+        "innerValidationNetReturn": -0.0015249995646117688,
+        "threshold": 1.5
+      }
+    ],
+    "fits": {
+      "a1": {
+        "alpha": 0.00010562391016959272,
+        "beta": 0.6858670174948901,
+        "lag1Autocorrelation": -0.6313503359117519,
+        "observations": 115,
+        "pValueMeanReversion": 6.4178662384506424e-12,
+        "residualStd": 0.0037482496266060686
+      },
+      "a2": {
+        "alpha": -2.981717826888679e-05,
+        "beta": 0.9031641128224703,
+        "lag1Autocorrelation": -0.6069525405317123,
+        "observations": 115,
+        "pValueMeanReversion": 3.7866487723192677e-11,
+        "residualStd": 0.003985259266889348
+      },
+      "a3": {
+        "alpha": 0.0005060415713617422,
+        "beta": 1.1544136698694558,
+        "lag1Autocorrelation": 0.12618118985864815,
+        "observations": 115,
+        "pValueMeanReversion": 0.9119949466652143,
+        "residualStd": 0.0026307573383455084
+      },
+      "a4": {
+        "alpha": -5.107380511539257e-05,
+        "beta": 1.3357100559014912,
+        "lag1Autocorrelation": 0.05975611083041763,
+        "observations": 115,
+        "pValueMeanReversion": 0.7391778739259082,
+        "residualStd": 0.003274130976236554
+      },
+      "a5": {
+        "alpha": -8.148043537288782e-06,
+        "beta": 1.451776472025446,
+        "lag1Autocorrelation": 0.09769866131715581,
+        "observations": 115,
+        "pValueMeanReversion": 0.8526119037851656,
+        "residualStd": 0.0026740407104668736
+      }
+    },
+    "fittedNames": 5,
+    "listedNames": 5,
+    "selectedThreshold": 1.5
+  },
+  "original": {
+    "candidateScores": [
+      {
+        "innerValidationNetReturn": -0.001598494784907185,
+        "threshold": 0.5
+      },
+      {
+        "innerValidationNetReturn": -0.013045766825833745,
+        "threshold": 1.0
+      },
+      {
+        "innerValidationNetReturn": 0.005462885049669046,
+        "threshold": 1.5
+      }
+    ],
+    "fits": {
+      "a0": {
+        "alpha": -0.00031034897522330874,
+        "beta": 0.42747415911047465,
+        "lag1Autocorrelation": -0.6297774859402988,
+        "observations": 115,
+        "pValueMeanReversion": 7.210509966881773e-12,
+        "residualStd": 0.0037855392586304813
+      },
+      "a1": {
+        "alpha": 0.00010562391016959272,
+        "beta": 0.6858670174948901,
+        "lag1Autocorrelation": -0.6313503359117519,
+        "observations": 115,
+        "pValueMeanReversion": 6.4178662384506424e-12,
+        "residualStd": 0.0037482496266060686
+      },
+      "a2": {
+        "alpha": -2.981717826888679e-05,
+        "beta": 0.9031641128224703,
+        "lag1Autocorrelation": -0.6069525405317123,
+        "observations": 115,
+        "pValueMeanReversion": 3.7866487723192677e-11,
+        "residualStd": 0.003985259266889348
+      },
+      "a3": {
+        "alpha": 0.0005060415713617422,
+        "beta": 1.1544136698694558,
+        "lag1Autocorrelation": 0.12618118985864815,
+        "observations": 115,
+        "pValueMeanReversion": 0.9119949466652143,
+        "residualStd": 0.0026307573383455084
+      },
+      "a4": {
+        "alpha": -5.107380511539257e-05,
+        "beta": 1.3357100559014912,
+        "lag1Autocorrelation": 0.05975611083041763,
+        "observations": 115,
+        "pValueMeanReversion": 0.7391778739259082,
+        "residualStd": 0.003274130976236554
+      },
+      "a5": {
+        "alpha": -8.148043537288782e-06,
+        "beta": 1.451776472025446,
+        "lag1Autocorrelation": 0.09769866131715581,
+        "observations": 115,
+        "pValueMeanReversion": 0.8526119037851656,
+        "residualStd": 0.0026740407104668736
+      }
+    },
+    "fittedNames": 6,
+    "listedNames": 6,
+    "selectedThreshold": 1.5
+  },
+  "scope": "synthetic causality regression, not GF-M57 empirical execution",
+  "trainingPricesEqual": true
+}

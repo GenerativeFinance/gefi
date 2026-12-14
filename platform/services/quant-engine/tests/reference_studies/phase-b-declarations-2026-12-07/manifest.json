@@ -1,0 +1,41 @@
+{
+  "baseSha": "107a0d675680c71e65c52bb08959121fcd8fb2a4",
+  "command": "/private/tmp/s03-phaseb-python/bin/python platform/services/quant-engine/tests/record_phase_b_remaining_declarations.py",
+  "fileSha256": {
+    "all-focused-suites.log": "6b97867f2cbe4f01c1da624ca357141db2ff3d565cfe5128bd18ca84490b86c1",
+    "convertible-arb-owner-replay.json": "307b43dc567bd3610294ad2681ce56558a042da507c5c96870e30ffe3bb7daee",
+    "declaration-tests.log": "2b005e87df83b36fa29ac84c617b7867cd9dfba206430aad4c5920b2234d6f21",
+    "fixed-income-arb-owner-replay.json": "80f0507c7e7feca07ebd4155b09b457aab9b107bc7eabd95706f2f459172d5db",
+    "fixed-income-decimal-reference.json": "05eaae4bde764c4055c60e9339b846e008df61e5935ae3aedd6a299501195967",
+    "market-making-owner-replay.json": "f4d43a609cc38a13e4cfa6734b20b075ddbf12d9032d02882e81934c5febc2e8",
+    "merger-arbitrage-owner-replay.json": "87cb9944033922a07940856627a083c0af7050eb1cbc64683447ae4919ee94a7",
+    "worked-reference-observations.json": "22ac7fc813ceae43dc43fbc73d1f756311be74884d229c48ecba774d205d96d6"
+  },
+  "ownerCases": 22,
+  "ownerChecks": 66,
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "python": "3.11.16 (main, Sep  1 2026, 14:08:22) [Clang 22.1.3 ]",
+  "recordedAtUtc": "2026-12-07T17:21:47.528204+00:00",
+  "scope": "source-preserved research contracts, numerical conformance; no API activation or new registered empirical experiment",
+  "sourceAndHistoricalPins": {
+    "evaluation/fixed_income_declaration_reference.py": "cb8c4a7cbe7c65ebe69928dd4dfe7717e8661535f1808c71f184484bf528bf19",
+    "services/quant-engine/gefi_quant/__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "services/quant-engine/gefi_quant/convertible_arb.py": "e4fd5f48e64968136f5f3b30b8de927ed6f56846fb75d7c73f2fb2d04791be53",
+    "services/quant-engine/gefi_quant/fixed_income_arb.py": "be96cc8151ebf5951fb79c577fcbaa2d5cc1973e2d56fb809138e3c39e479f03",
+    "services/quant-engine/gefi_quant/market_making.py": "a22e489e1b8b76232d9cc239a8cb2c8510e523d9703b4e037e689dac7983e77d",
+    "services/quant-engine/gefi_quant/merger_arbitrage.py": "a96cb754061c74bc4c28a9cd22bb14271a2b27e35de4ea4e84a4ef66d8891b34",
+    "services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "services/quant-engine/gefi_quant/strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
+    "services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-inputs.json": "087dd73aaf4e12254ff53623700078eef05fefb85fb69d2105b9c9c63949e5f6",
+    "services/quant-engine/tests/reference_studies/convertible-arb-2026-12-04-observed.json": "597a6174a640956fee522031904844deaed486f614a4920afe89eb0fe11897ba",
+    "services/quant-engine/tests/reference_studies/fixed-income-arb-2026-12-04-inputs.json": "1df66f4cfe1aeb5dd60f16bc21f04fea8ff6b4ba434a1e83a95e16661b316bec",
+    "services/quant-engine/tests/reference_studies/fixed-income-arb-2026-12-04-observed.json": "e4a5228b05799e97f0628be63012d404093b2770ede127e9336bce29ae7e4b2a",
+    "services/quant-engine/tests/reference_studies/market-making-2026-12-04-inputs.json": "2a375375f0cb10d9fabc309b6b92f8d82a18fa9e6238d75b86561a77a9f46706",
+    "services/quant-engine/tests/reference_studies/market-making-2026-12-04-observed.json": "b1f981b92b977e1959c0b4c63184728d56c41625a00112af2fba759869788cdf",
+    "services/quant-engine/tests/reference_studies/merger-arbitrage-2026-12-04-inputs.json": "d5254dc6ccc8c8782218816b17eea21bdf6fd731d023262665a98578c741b7f1",
+    "services/quant-engine/tests/reference_studies/merger-arbitrage-2026-12-04-observed.json": "2b7fad0715008be9f06f1b3111aae1c6107cf07e2cb7f98ef0c6a45248d6fb30"
+  },
+  "workedCases": 4,
+  "workedChecks": 24
+}

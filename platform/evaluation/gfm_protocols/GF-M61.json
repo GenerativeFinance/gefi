@@ -1,0 +1,344 @@
+{
+  "version": "v1",
+  "registeredAt": "2026-12-09",
+  "registeredBy": "Session 04 (Claude)",
+  "declaredBeforeExecution": true,
+  "dataSplit": {
+    "train": [],
+    "validation": [],
+    "test": "every case of the frozen reference study plus the declared perturbation grid",
+    "rationale": "Deterministic spread arithmetic over supplied public deal terms, quotes, events and failure scenarios: nothing is fitted, calibrated or tuned, so there is no training or validation data and no holdout reuse."
+  },
+  "informationCutoff": "Frozen reference-study inputs dated 2026-12-04, identified by inputSha256; no data observed after registration enters the population.",
+  "dataRights": "public synthetic hand-constructed deal terms, quotes, events and outcome labels; no licensed market, filing, customer or personal data",
+  "proofStatus": "unsupported_complete_workload",
+  "thresholdPolicy": "Only invariants are thresholded: zero mismatches against an independent exact-rational recomputation from the inputs (consideration, regime and acquirer exposure; spread and simple ACT/365F annualisation; failure-scenario downside, upside/downside ratio and breakeven completion level), zero point-in-time visibility violations, zero suspension-reason mismatches, zero collar-shape and discount-monotonicity violations, zero cutoff-invariance and price-homogeneity mismatches, zero controlled-refusal mismatches, zero re-execution mismatches and the study's registered reference-check count. Spread levels, breakeven levels and the count of breakevens outside [0, 1] are descriptive. Deal completion rates, realised spread returns and any calibrated completion probability have no permitted data and are registered unavailable.",
+  "statusRule": "failed if any criterion fails; inconclusive if any criterion metric is missing; otherwise passed. A retry appends a new attempt and never replaces a previous outcome.",
+  "computeBounds": {
+    "wallSeconds": 120,
+    "cpuSeconds": 120,
+    "memoryBytes": 1073741824,
+    "gpuCount": 0,
+    "network": "none"
+  },
+  "experimentId": "GF-M61",
+  "issue": 173,
+  "modelDefinitionId": "model-merger-arbitrage-tracker",
+  "engine": "gefi_quant.merger_arbitrage",
+  "population": {
+    "study": "merger-arbitrage-2026-12-04",
+    "inputSha256": "d5254dc6ccc8c8782218816b17eea21bdf6fd731d023262665a98578c741b7f1",
+    "caseIds": [
+      "mixed-fixed-ratio",
+      "all-cash",
+      "collar-inside",
+      "collar-below",
+      "repriced-visible",
+      "repricing-after-cutoff-excluded",
+      "stale-quote-suspends",
+      "missing-announcement-suspends",
+      "future-label-evaluation-only",
+      "known-label-suspends",
+      "future-event-excluded",
+      "quote-after-cutoff-rejected"
+    ],
+    "perturbationGrid": {
+      "base": "mixed-fixed-ratio",
+      "collarBase": "collar-inside",
+      "cashBase": "all-cash",
+      "collarAcquirerPrices": [
+        "40",
+        "45",
+        "49.99",
+        "50",
+        "55",
+        "60",
+        "65",
+        "70",
+        "70.01",
+        "75",
+        "80"
+      ],
+      "failurePrices": [
+        "0",
+        "30",
+        "38",
+        "47",
+        "48",
+        "50",
+        "52"
+      ],
+      "discountFactors": [
+        "0.9",
+        "0.95",
+        "0.99",
+        "1"
+      ],
+      "priceScales": [
+        "0.5",
+        "2",
+        "3.5"
+      ],
+      "cutoffInvariance": [
+        {
+          "id": "future-terms-version",
+          "mutation": "append terms v-late (effective and published 2027-03-02, cash 30, fixed ratio 0.6)"
+        },
+        {
+          "id": "future-completion-event",
+          "mutation": "append event late-close (2027-03-05, completion)"
+        },
+        {
+          "id": "future-withdrawal-event",
+          "mutation": "append event late-withdrawal (2027-03-05, withdrawal)"
+        },
+        {
+          "id": "future-outcome-label",
+          "mutation": "outcome completed with labelDate 2027-06-30"
+        },
+        {
+          "id": "all-future-information",
+          "mutation": "all four mutations together"
+        }
+      ],
+      "suspensions": [
+        {
+          "id": "terms-stale",
+          "mutation": "maxTermsAgeDays 1"
+        },
+        {
+          "id": "market-source-missing",
+          "mutation": "market.sourceId null"
+        },
+        {
+          "id": "acquirer-price-missing",
+          "mutation": "market.acquirerPrice null"
+        },
+        {
+          "id": "resolved-by-cutoff",
+          "mutation": "append event early-close (2027-02-28, completion)"
+        },
+        {
+          "id": "no-public-terms",
+          "mutation": "terms v1 effective and published 2027-03-02"
+        },
+        {
+          "id": "stale-and-missing-source",
+          "mutation": "market.quoteDate 2027-02-20 and market.sourceId null"
+        }
+      ],
+      "refusals": [
+        {
+          "id": "quote-after-cutoff",
+          "mutation": "market.quoteDate 2027-03-02",
+          "expectedErrorCode": "QUOTE_AFTER_CUTOFF"
+        },
+        {
+          "id": "close-after-outside",
+          "mutation": "expectedCloseDate 2028-01-01",
+          "expectedErrorCode": "CLOSE_DATE_ORDER"
+        },
+        {
+          "id": "discount-zero",
+          "mutation": "discountFactorToClose 0",
+          "expectedErrorCode": "DISCOUNT_DOMAIN"
+        },
+        {
+          "id": "discount-above-one",
+          "mutation": "discountFactorToClose 1.01",
+          "expectedErrorCode": "DISCOUNT_DOMAIN"
+        },
+        {
+          "id": "collar-bounds-inverted",
+          "mutation": "collar lower 70 upper 50 (on collarBase)",
+          "expectedErrorCode": "COLLAR_BOUNDS"
+        },
+        {
+          "id": "ambiguous-terms-version",
+          "mutation": "append terms v2 with v1's effectiveDate",
+          "expectedErrorCode": "AMBIGUOUS_TERMS_VERSION"
+        },
+        {
+          "id": "published-before-effective",
+          "mutation": "terms v1 publishedDate 2027-01-09",
+          "expectedErrorCode": "PUBLICATION_BEFORE_EFFECTIVE"
+        },
+        {
+          "id": "pending-with-label-date",
+          "mutation": "outcome pending with labelDate 2027-05-01",
+          "expectedErrorCode": "OUTCOME_LABEL_DATE"
+        },
+        {
+          "id": "unsupported-consideration",
+          "mutation": "stockConsideration type contingent_value_right",
+          "expectedErrorCode": "UNSUPPORTED_CONSIDERATION"
+        },
+        {
+          "id": "unknown-event-kind",
+          "mutation": "event hsr kind rumour",
+          "expectedErrorCode": "EVENT_KIND"
+        },
+        {
+          "id": "duplicate-scenario-id",
+          "mutation": "failureScenarios repeated",
+          "expectedErrorCode": "DUPLICATE_ID"
+        },
+        {
+          "id": "negative-target-price",
+          "mutation": "market.targetPrice -48",
+          "expectedErrorCode": "NEGATIVE_DOMAIN"
+        },
+        {
+          "id": "proof-required",
+          "mutation": "requestedAssurance proof_required",
+          "expectedErrorCode": "UNSUPPORTED_CAPABILITY"
+        }
+      ],
+      "appliesTo": "executions derived from the bases: acquirer price set to each collarAcquirerPrices value on collarBase and on base; a single failure scenario at each failurePrices value on base; discountFactorToClose set to each discountFactors value on base and on collarBase; every price-denominated input (target, acquirer, cash, collar stock value and bounds, failure prices) multiplied by each priceScales value on base, collarBase and cashBase; each cutoffInvariance and suspensions mutation applied to base; each refusal mutation applied alone to base (collar-bounds-inverted to collarBase); proof-required must return computationStatus blocked with code UNSUPPORTED_CAPABILITY."
+    }
+  },
+  "baseline": {
+    "kind": "independent exact-rational recomputation from the inputs",
+    "source": "recomputation in gfm_measures/gf_m61.py from the declared conventions of merger-arbitrage-spread-1.0.0: terms visible when published on or before the information cutoff, active = latest effective date among visible; consideration = cash + shares x acquirer price with shares = exchange ratio (fixed ratio) or stockValue / clamp(acquirer price, lower, upper) (fixed-value collar), sensitivity = shares outside the collar and 0 inside; spread = consideration - target; spread percent = spread / target; annualised = spread percent x 365 / days to expected close (and outside date); per failure price F: downside F - target, downside percent, upside/downside = spread / (target - F) when target > F, breakeven = (target / discount - F) / (consideration - F) unless consideration = F; events and labels dated after the cutoff excluded; suspension reasons from missing sources, stale quote or terms, missing acquirer price for stock consideration, resolution or known label by the cutoff; the reference study's own hand-derived checks"
+  },
+  "criteria": [
+    {
+      "id": "reference-check-agreement",
+      "metricId": "reference-check-agreement",
+      "unit": "checks",
+      "operator": "eq",
+      "threshold": 36,
+      "description": "Every hand-derived check of the frozen merger-arbitrage-2026-12-04 reference study matches (count registered when the study was frozen)"
+    },
+    {
+      "id": "consideration-mismatch-count",
+      "metricId": "consideration-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed execution: considerationRegime, considerationPerShare, cashPerShare, stockValuePerShare, acquirerSharesPerTargetShare, considerationSensitivityPerAcquirerPriceUnit and acquirerPriceUsed differing from the exact recomputation (exact ratio, or float not equal to the float of the exact ratio)"
+    },
+    {
+      "id": "spread-mismatch-count",
+      "metricId": "spread-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per computed execution: targetPrice, spreadPerShare, spreadPercent, daysToExpectedClose, daysToOutsideDate and both simple ACT/365F annualised spreads differing from the exact recomputation"
+    },
+    {
+      "id": "scenario-mismatch-count",
+      "metricId": "scenario-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per failure scenario of each computed execution: id order, targetFailurePrice, downsidePerShare, downsidePercent, upsideToDownsideRatio (null unless target > failure), breakevenCompletionLevel (null when consideration = failure) and breakevenInsideUnitInterval differing from the exact recomputation"
+    },
+    {
+      "id": "point-in-time-violation-count",
+      "metricId": "point-in-time-violation-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per execution: activeTermsId not the latest-effective terms published by the cutoff, futureTermsExcluded not exactly the terms published after it, a timeline event dated after the cutoff or out of (date, id) order, eventsAfterCutoffExcluded not exactly the later events, outcome visibility wrong, or usedInSignal not false"
+    },
+    {
+      "id": "suspension-mismatch-count",
+      "metricId": "suspension-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose signalStatus or sorted suspensionReasons differ from the independently derived reasons, or that are suspended with a non-null spread, exposure or non-empty scenarios"
+    },
+    {
+      "id": "collar-shape-violation-count",
+      "metricId": "collar-shape-violation-count",
+      "unit": "grid steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over the collarAcquirerPrices sweep: consideration decreasing between adjacent prices, a regime not matching below / inside / above the collar, non-zero sensitivity inside the collar, or consideration at either bound not equal to cash + stock value"
+    },
+    {
+      "id": "discount-monotonicity-violation-count",
+      "metricId": "discount-monotonicity-violation-count",
+      "unit": "grid steps",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Over the discountFactors sweep on both bases: a breakeven completion level that increases with the discount factor while consideration exceeds the failure price, or any spread field that changes with the discount factor"
+    },
+    {
+      "id": "cutoff-invariance-mismatch-count",
+      "metricId": "cutoff-invariance-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "cutoffInvariance mutations whose spread, acquirer exposure, scenarios, activeTermsId or signalStatus differ from the unmutated base"
+    },
+    {
+      "id": "price-homogeneity-mismatch-count",
+      "metricId": "price-homogeneity-mismatch-count",
+      "unit": "fields",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Per priceScales execution: per-share values not exactly k times the unscaled values, or spreadPercent, annualised spreads, acquirer shares, breakeven levels or the regime not exactly unchanged"
+    },
+    {
+      "id": "controlled-refusal-mismatch-count",
+      "metricId": "controlled-refusal-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Refusal mutations that do not return their registered error code (proof-required: computationStatus blocked with code UNSUPPORTED_CAPABILITY)"
+    },
+    {
+      "id": "reexecution-mismatch-count",
+      "metricId": "reexecution-mismatch-count",
+      "unit": "executions",
+      "operator": "eq",
+      "threshold": 0,
+      "description": "Executions whose canonical output differs on re-execution, or whose input was mutated"
+    }
+  ],
+  "descriptiveMetrics": [
+    {
+      "metricId": "reference-spread-percent",
+      "unit": "fraction",
+      "method": "spread.spreadPercent of mixed-fixed-ratio, as a float of the exact rational"
+    },
+    {
+      "metricId": "reference-annualised-spread",
+      "unit": "fraction per year",
+      "method": "spread.annualisedSpreadToExpectedClose of mixed-fixed-ratio"
+    },
+    {
+      "metricId": "reference-breakeven-completion-level",
+      "unit": "fraction",
+      "method": "breakevenCompletionLevel of the undisturbed scenario of mixed-fixed-ratio; conditional on supplied failure value and discount, not a probability"
+    },
+    {
+      "metricId": "failure-grid-breakevens-outside-unit-interval",
+      "unit": "scenarios",
+      "method": "failurePrices executions whose breakeven is null or outside [0, 1]"
+    },
+    {
+      "metricId": "suspended-executions",
+      "unit": "executions",
+      "method": "executions of the study and grid returning signalStatus suspended"
+    },
+    {
+      "metricId": "market-deal-completion-rate",
+      "unit": "ratio",
+      "availability": "unavailable: no permitted, timestamped population of announced deals and outcomes exists (#85); the study is hand-built synthetic terms"
+    },
+    {
+      "metricId": "realised-spread-return",
+      "unit": "fraction",
+      "availability": "unavailable: no permitted target and acquirer price histories or executions; no authorized run path (#82)"
+    },
+    {
+      "metricId": "calibrated-completion-probability",
+      "unit": "probability",
+      "availability": "unavailable: the producer computes a breakeven level conditional on supplied inputs and never calibrates a completion probability; no labelled outcome data are permitted"
+    }
+  ]
+}

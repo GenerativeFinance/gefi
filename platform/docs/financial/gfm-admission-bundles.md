@@ -25,7 +25,8 @@ It does not make a model available anywhere. A project uses it as follows:
 
 ## Retrieve and verify
 
-The hosted financial tier runs on manual dispatch (`tier: financial`). Its
+The hosted financial tier runs on every pull request and push to main, and on
+manual dispatch (`tier: financial`). Its
 `financial-conformance-summary` artifact holds `summary.json` (index
 `gfmAdmissions[]` with each bundle's sha256), `experiment-coverage.json`, the
 `gfm-experiment-*.json` reports and `gfm-admissions/*.json`. Artifacts are

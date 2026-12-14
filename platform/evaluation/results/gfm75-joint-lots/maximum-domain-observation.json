@@ -1,0 +1,362 @@
+{
+  "scope": "public_numerical_resource_observation_not_registered_experiment",
+  "experimentStatus": "not_run",
+  "sourceRevision": "8d2d520bdc176d4f421b44222105408f787f47e5",
+  "sourceSha256": {
+    "services/quant-engine/gefi_quant/strategy_joint_lots.py": "0b62741056429ad7bc7e6e0e110754bc5b96a585eba3197670b98c9316b10329",
+    "services/quant-engine/gefi_quant/__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "services/quant-engine/gefi_quant/portfolio_math.py": "c4e6a30f885ef5b8a05f5504730c5af1666bee880b0ca8c6ad8dfd0555fc51fc",
+    "services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "services/quant-engine/gefi_quant/strategy_construction.py": "44cc482db23082de5290df61bbfa84f1336bf8f63fbe093420542780e1227b16",
+    "services/quant-engine/gefi_quant/strategy_nonlinear_costs.py": "8377de2812ff2bec9769719930d3caf97d0b347a8088598b38770632a1a2003c",
+    "services/quant-engine/gefi_quant/strategy_outcomes.py": "71d8ab995cde84839c4f6611baf0c524e045005e560516daaeeee0db233e6b4a",
+    "services/quant-engine/tests/test_strategy_joint_lots.py": "ab3acc9b1574c774d376983fc18edbc3f6f73e8b8e8aff62a72137ac8a1306e9"
+  },
+  "toolSha256": "12662fe070ebfd67a279c15b8bc781c2f46663a269f765ba7f767787c3b015fd",
+  "input": {
+    "construction": {
+      "decisionDate": "2040-01-02",
+      "signalPolicy": {
+        "horizonDays": 20,
+        "maxSignalAgeDays": 5
+      },
+      "signals": [
+        {
+          "assetId": "A",
+          "score": "1",
+          "asOf": "2040-01-01",
+          "horizonDays": 20
+        }
+      ],
+      "portfolio": {
+        "currency": "USD",
+        "navMinor": "1000000",
+        "positions": [
+          {
+            "assetId": "A",
+            "priceMinor": "100",
+            "lotSize": 1,
+            "currentShares": "0"
+          }
+        ]
+      },
+      "riskModel": {
+        "modelId": "synthetic-diagonal",
+        "version": "1",
+        "annualisedVol": {
+          "A": "0.2"
+        }
+      },
+      "targetGross": "1",
+      "constraints": {
+        "lower": {
+          "A": "-0.9999"
+        },
+        "upper": {
+          "A": "1"
+        },
+        "maxGross": "1",
+        "minNet": "-1",
+        "maxNet": "1"
+      },
+      "costModel": {
+        "modelId": "adv-only",
+        "version": "1",
+        "proportionalRate": "0",
+        "impactCoefficient": "0",
+        "advShares": {
+          "A": "1000"
+        }
+      },
+      "objective": {
+        "alphaScale": "0.1",
+        "riskAversion": "1"
+      },
+      "requestedAssurance": "none"
+    },
+    "convexCostModel": {
+      "modelId": "synthetic-convex",
+      "version": "1",
+      "tiers": [
+        {
+          "upToParticipation": null,
+          "marginalRate": "0.04"
+        }
+      ],
+      "impactCoefficient": "0",
+      "impactExponent": "2"
+    },
+    "covarianceModel": {
+      "modelId": "synthetic-full",
+      "version": "1",
+      "asOf": "2040-01-01",
+      "assetIds": [
+        "A"
+      ],
+      "covariance": [
+        [
+          "0.04"
+        ]
+      ]
+    },
+    "jointPolicy": {
+      "maxJointCandidates": 20000,
+      "maxOneWayTurnover": "1",
+      "maxTradeShares": {
+        "A": "10000"
+      },
+      "minPostCostCashMinor": "0"
+    },
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "model": "GF-M75",
+    "modelVersion": "strategy-joint-lots-1.0.0",
+    "configurationSha256": "4055f4b57da7e5d3d5ea4b6b5fb945b43db4cd2d344e0c92f4616ded9cc57e3d",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "currency": "USD",
+    "navMinor": {
+      "numerator": "1000000",
+      "denominator": "1"
+    },
+    "executionStatus": "proposal_only_no_orders",
+    "stageVersions": {
+      "signalValidation": "joint-signal-eligibility-1.0.0",
+      "search": "exact-joint-hold-or-lot-grid-1.0.0",
+      "constraints": "joint-covariance-cash-limits-1.0.0",
+      "costs": "exact-tier-quadratic-costs-1.0.0"
+    },
+    "profile": "one_to_three_assets_exact_tier_quadratic_full_covariance_hold_or_lot_grid",
+    "certificateScope": "declared_finite_grid_only_not_continuous_or_larger_universe",
+    "signalEligibility": [
+      {
+        "assetId": "A",
+        "status": "eligible",
+        "excludedPositionPolicy": null
+      }
+    ],
+    "grossBudget": {
+      "numerator": "1",
+      "denominator": "1"
+    },
+    "tieBreak": "highest_net_objective_then_lowest_turnover_then_lexicographic_shares_in_sorted_asset_order",
+    "riskModel": {
+      "modelId": "synthetic-full",
+      "version": "1",
+      "scope": "riskAversion_times_annualised_full_covariance_variance_all_positions"
+    },
+    "limitations": [
+      "Supplied scores, risk, costs and source rights are not authenticated or calibrated.",
+      "Excluded positions are frozen and still consume risk, cash and exposure limits.",
+      "TargetGross is a hard ceiling together with maxGross; no full-investment requirement is inferred.",
+      "Post-cost cash reserves exactly one fee charge; no execution, financing or future outcomes simulated.",
+      "Complete-workload proof unsupported; shared experiment and authorized service acceptance not established."
+    ],
+    "computationStatus": "computed",
+    "reason": null,
+    "search": {
+      "version": "exact-joint-hold-or-lot-grid-1.0.0",
+      "candidateCount": "20000",
+      "maxJointCandidates": 20000,
+      "enumeratedCandidates": 20000,
+      "feasibleCandidates": 19615,
+      "domainByAsset": [
+        {
+          "assetId": "A",
+          "firstLot": "-9999",
+          "lastLot": "10000",
+          "includeHeld": false,
+          "count": "20000"
+        }
+      ],
+      "costChargedMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "rejections": {
+        "gross": 0,
+        "net": 0,
+        "turnover": 0,
+        "post_cost_cash": 385
+      },
+      "rejectionCountRule": "exclusive_first_failed_constraint_in_declared_order"
+    },
+    "targets": [
+      {
+        "assetId": "A",
+        "currentShares": 0,
+        "targetShares": 7500,
+        "tradeShares": 7500,
+        "finalWeight": {
+          "numerator": "3",
+          "denominator": "4"
+        },
+        "targetExposureMinor": {
+          "numerator": "750000",
+          "denominator": "1"
+        },
+        "deltaFromCurrentWeight": {
+          "numerator": "3",
+          "denominator": "4"
+        }
+      }
+    ],
+    "objective": {
+      "expectedAlpha": {
+        "numerator": "3",
+        "denominator": "40"
+      },
+      "annualisedVariance": {
+        "numerator": "9",
+        "denominator": "400"
+      },
+      "riskTerm": {
+        "numerator": "9",
+        "denominator": "400"
+      },
+      "costTerm": {
+        "numerator": "3",
+        "denominator": "100"
+      },
+      "net": {
+        "numerator": "9",
+        "denominator": "400"
+      },
+      "oneWayTurnover": {
+        "numerator": "3",
+        "denominator": "8"
+      },
+      "preCostCashMinor": {
+        "numerator": "250000",
+        "denominator": "1"
+      },
+      "postCostCashMinor": {
+        "numerator": "220000",
+        "denominator": "1"
+      },
+      "certificate": "maximum_declared_objective_over_all_feasible_grid_points"
+    },
+    "constraints": {
+      "version": "joint-covariance-cash-limits-1.0.0",
+      "certificate": "all_declared_limits_checked",
+      "costChargedMinor": {
+        "numerator": "0",
+        "denominator": "1"
+      },
+      "residuals": {
+        "grossSlack": {
+          "numerator": "1",
+          "denominator": "4"
+        },
+        "netLowerSlack": {
+          "numerator": "7",
+          "denominator": "4"
+        },
+        "netUpperSlack": {
+          "numerator": "1",
+          "denominator": "4"
+        },
+        "turnoverSlack": {
+          "numerator": "5",
+          "denominator": "8"
+        },
+        "postCostCashSlackMinor": {
+          "numerator": "220000",
+          "denominator": "1"
+        },
+        "budgetIdentityResidualMinor": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "byAsset": [
+          {
+            "assetId": "A",
+            "lowerSlack": {
+              "numerator": "17499",
+              "denominator": "10000"
+            },
+            "upperSlack": {
+              "numerator": "1",
+              "denominator": "4"
+            },
+            "liquiditySlackShares": 2500
+          }
+        ]
+      }
+    },
+    "costs": {
+      "version": "exact-tier-quadratic-costs-1.0.0",
+      "status": "computed",
+      "costChargedMinor": {
+        "numerator": "30000",
+        "denominator": "1"
+      },
+      "assets": [
+        {
+          "assetId": "A",
+          "currentShares": 0,
+          "targetShares": 7500,
+          "tradeShares": 7500,
+          "participation": {
+            "numerator": "15",
+            "denominator": "2"
+          },
+          "tradeNotionalMinor": {
+            "numerator": "750000",
+            "denominator": "1"
+          },
+          "tierCostMinor": {
+            "numerator": "30000",
+            "denominator": "1"
+          },
+          "impactCostMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "impactEnclosureMinor": [
+            {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          ],
+          "impactExactness": "exact_rational",
+          "costMinor": {
+            "numerator": "30000",
+            "denominator": "1"
+          }
+        }
+      ]
+    }
+  },
+  "independentReference": {
+    "source": "positive_side_derivative_.1-.04-2*.04*w=0_and_negative_side_bound",
+    "targetShares": 7500,
+    "netObjective": "0.0225",
+    "postCostCashMinor": "220000"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "pythonExecutableSha256": "746f3c20e5d05c32d55e36234b2c3213a757eabcbebeed9248a112ba4e9f18dd"
+  },
+  "resources": {
+    "wallSecondsObserved": 0.46379150002030656,
+    "userCpuSecondsObserved": 0.449789,
+    "systemCpuSecondsObserved": 0.010481,
+    "peakWholeProcessRSS": 93945856,
+    "rssUnits": "bytes",
+    "cpuOrMemoryEnforcement": "not_established",
+    "searchWorkCeiling": 20000
+  },
+  "proof": "not_run",
+  "proofScope": "unsupported_complete_workload",
+  "privacy": "not_run",
+  "sharedAdmission": "not_executed_numerical_observation_only"
+}

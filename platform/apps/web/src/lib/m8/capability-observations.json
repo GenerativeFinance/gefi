@@ -54,5 +54,149 @@
     "command": "WEB_TEST_URL=<next start at e9268c8> node scripts/reflow-browser-check.mjs",
     "result": "passed",
     "summary": "33 routes at 1440/1024/720/390/320 px; 0 failures; unnamed regions remain only in files open PRs are changing."
+  },
+  {
+    "capability": "workspace-access",
+    "revision": "513a50c5",
+    "date": "2026-12-09",
+    "command": "node scripts/workspace-access-browser-check.mjs",
+    "result": "passed",
+    "summary": "Production web proxy with a synthetic upstream: entry recovery at 1440, 1024 and 390 px; grant and navigation at 1440, 768 and 390 px; native 200% zoom."
+  },
+  {
+    "capability": "cash-artifact",
+    "revision": "513a50c5",
+    "date": "2026-12-09",
+    "command": "node scripts/cash-transport-browser-check.mjs",
+    "result": "passed",
+    "summary": "Production Next route with a local HTTP fixture: 401, 403, then 200 with the expected artifact digest; upstream cancellation and safe retry."
+  },
+  {
+    "capability": "cash-receipt",
+    "revision": "513a50c5",
+    "date": "2026-12-09",
+    "command": "WEB_TEST_URL=<next start at 513a50c5> node scripts/cash-receipt-browser-check.mjs",
+    "result": "passed",
+    "summary": "1440, 1024 and 390 px with a synthetic receipt."
+  },
+  {
+    "capability": "project-model-registry",
+    "revision": "513a50c5",
+    "date": "2026-12-09",
+    "command": "node scripts/project-model-registry-browser-check.mjs",
+    "result": "passed",
+    "summary": "Production web proxy with a synthetic owner API at 1440, 1024 and 390 px: signed out, reload, ungranted project, missing version, slow stale answer, unavailable and malformed with retry, expired session, keyboard path; no writes."
+  },
+  {
+    "capability": "governance-record",
+    "revision": "513a50c5",
+    "date": "2026-12-09",
+    "command": "GEFI_GOVERNANCE_API_WORKTREE=<worktree at 513a50c5> pnpm --dir api exec tsx ../web/scripts/governance-review-browser-check.mjs",
+    "result": "passed",
+    "summary": "Owner governance routes on an in-memory repository behind the production web proxy; reader verified at 1440, 1024 and 390 px."
+  },
+  {
+    "capability": "governance-actions",
+    "revision": "513a50c5",
+    "date": "2026-12-09",
+    "command": "GEFI_GOVERNANCE_API_WORKTREE=<worktree at 513a50c5> pnpm --dir api exec tsx ../web/scripts/governance-actions-browser-check.mjs",
+    "result": "passed",
+    "summary": "Review actions against the real governance routes (in-memory repository) at 1440, 1024 and 390 px; 33 POSTs."
+  },
+  {
+    "capability": "dataset-versions",
+    "revision": "513a50c5",
+    "date": "2026-12-09",
+    "command": "WEB_TEST_URL=<next start at 513a50c5> node scripts/dataset-versions-browser-check.mjs",
+    "result": "passed",
+    "summary": "3 of 3 consecutive runs passed (22 checks each), including Back restoring the earlier version; the 5 December run passed 1 of 3."
+  },
+  {
+    "capability": "job-history",
+    "revision": "513a50c5",
+    "date": "2026-12-09",
+    "command": "WEB_TEST_URL=<next start at 513a50c5> node scripts/job-history-browser-check.mjs",
+    "result": "failed",
+    "summary": "The check waits for an 'Open job history preview' link on /deployments that no longer exists (now 'Inspect recovered job sample', a different example); /deployments/jobs itself answers 200. The check is stale, not the page shown failing."
+  },
+  {
+    "capability": "experiment-receipt",
+    "revision": "513a50c5",
+    "date": "2026-12-09",
+    "command": "WEB_TEST_URL=<next start at 513a50c5> node scripts/experiment-receipt-browser-check.mjs",
+    "result": "passed",
+    "summary": "Receipt evidence at 1440, 1024 and 390 px."
+  },
+  {
+    "capability": "shared-reflow",
+    "revision": "513a50c5",
+    "date": "2026-12-09",
+    "command": "WEB_TEST_URL=<next start at 513a50c5> node scripts/reflow-browser-check.mjs",
+    "result": "passed",
+    "summary": "33 routes at 1440/1024/720/390/320 px (165 combinations), 0 failures; 2 deferred unreachable table regions on /evaluation and /reviews (#434)."
+  },
+  {
+    "capability": "job-history",
+    "revision": "b4fc33bb",
+    "date": "2026-12-09",
+    "command": "WEB_TEST_URL=<next start at main b4fc33bb + #1033> node scripts/job-history-browser-check.mjs",
+    "result": "passed",
+    "summary": "After updating the check's entry link to 'Inspect recovered job sample' (it opens the same retry-running example): snapshot, history, measurements, keyboard order, missing-example recovery at 1440, 1024, 768, 390 and 320 px; no page errors."
+  },
+  {
+    "capability": "authorized-cash-review",
+    "revision": "b4fc33bb",
+    "date": "2026-12-09",
+    "command": "GEFI_CASH_DATABASE_URL=<empty local PostgreSQL 16 database> GEFI_CASH_PYTHON=/usr/bin/python3 GEFI_CASH_API_PORT=4401 WEB_TEST_URL=<next start at main b4fc33bb + #1033> pnpm --dir api exec tsx ../web/scripts/authorized-cash-browser-check.mjs",
+    "result": "passed",
+    "summary": "Real owner API on PostgreSQL with fixture bearer identities at 1440 and 390 px: pending download refused, two fixture reviewers approve, approved bytes match review and receipt digests, revoked grant clears values, restored grant downloads the same bytes; 0 page errors. The check's input-use assertion was updated to the policy-terms wording from 3cd28b79 (#101)."
+  },
+  {
+    "capability": "job-history",
+    "revision": "db556188",
+    "date": "2026-12-09",
+    "command": "WEB_TEST_URL=<next start at db556188, main 7a6ce559 + #1033> node scripts/job-history-browser-check.mjs",
+    "result": "passed",
+    "summary": "Recovered job sample: snapshot, history, measurements, keyboard order and missing-example recovery at 1440, 1024, 768, 390 and 320 px; no page errors."
+  },
+  {
+    "capability": "authorized-cash-review",
+    "revision": "db556188",
+    "date": "2026-12-09",
+    "command": "GEFI_CASH_DATABASE_URL=<empty local PostgreSQL 16 database> GEFI_CASH_PYTHON=/usr/bin/python3 GEFI_CASH_API_PORT=4401 WEB_TEST_URL=<next start at db556188, main 7a6ce559 + #1033, API_INTERNAL_URL to the fixture API> pnpm --dir api exec tsx ../web/scripts/authorized-cash-browser-check.mjs",
+    "result": "passed",
+    "summary": "Real owner API on local PostgreSQL 16 with fixture bearer identities at 1440 and 390 px: pending download refused, two fixture reviewers approve, approved bytes match review and receipt digests, revoked grant clears values, restored grant downloads the same bytes; 0 page errors. Not a hosted or signed-in run."
+  },
+  {
+    "capability": "job-history",
+    "revision": "f3b10932",
+    "date": "2026-12-10",
+    "command": "env -i PATH=… HOME=<empty dir> WEB_TEST_URL=<next start at f3b10932, main 7a6ce559 + #1033, same environment> node scripts/job-history-browser-check.mjs",
+    "result": "passed",
+    "summary": "Re-run with no inherited environment (no hosted or GitHub credentials): recovered job sample, history, keyboard order and missing-example recovery at 1440, 1024, 768, 390 and 320 px; the entry link 'Inspect recovered job sample' is the one on main (deployment-preview.tsx)."
+  },
+  {
+    "capability": "authorized-cash-review",
+    "revision": "f3b10932",
+    "date": "2026-12-10",
+    "command": "env -i PATH=… HOME=<empty dir> GEFI_CASH_DATABASE_URL=<fresh local PostgreSQL 16 database> GEFI_CASH_PYTHON=/usr/bin/python3 GEFI_CASH_API_PORT=4401 WEB_TEST_URL=<next start at f3b10932 with only API_INTERNAL_URL and GEFI_MODE=demo> apps/api/node_modules/.bin/tsx ../web/scripts/authorized-cash-browser-check.mjs",
+    "result": "passed",
+    "summary": "Re-run with no inherited environment: real owner API on a fresh local PostgreSQL 16 database with fixture bearer identities at 1440 and 390 px, 0 page errors. The input-use assertion matches main's policy-terms wording (cash-policy-terms.tsx). Not hosted or signed in."
+  },
+  {
+    "capability": "grounded-documents",
+    "revision": "7a6ce559",
+    "date": "2026-12-10",
+    "command": "WEB_TEST_URL=<next start of main 7a6ce559 + #1033 register edits; the /reports/documents code is main's> node scripts/memo-revision-browser-check.mjs",
+    "result": "passed",
+    "summary": "Synthetic owner captures from the #833 fixture, replayed by route interception: earlier and selected revisions, source digests and the missing-page state at each width the check runs. No provisioned generative owner API or sign-in."
+  },
+  {
+    "capability": "scenario-narratives",
+    "revision": "7a6ce559",
+    "date": "2026-12-10",
+    "command": "WEB_TEST_URL=<next start of main 7a6ce559 + #1033 register edits> apps/api/node_modules/.bin/tsx ../web/scripts/scenario-narrative-scope-browser-check.mjs",
+    "result": "passed",
+    "summary": "The API's in-process scenario-lifecycle fixture behind the built workspace reader: board and specialist views with their comparison manifest and warning artifact digests at each width the check runs. Not a provisioned owner API."
   }
 ]

@@ -1,0 +1,36 @@
+test_borrow_refusal_and_delayed_fill_use_actual_fill_bar (test_stat_arb_causal.CausalStatArbTests.test_borrow_refusal_and_delayed_fill_use_actual_fill_bar) ... ok
+test_delisting_settles_once_and_later_missing_price_refuses_the_basket (test_stat_arb_causal.CausalStatArbTests.test_delisting_settles_once_and_later_missing_price_refuses_the_basket) ... ok
+test_exposure_limits_abstain_without_fabricating_a_neutrality_plug (test_stat_arb_causal.CausalStatArbTests.test_exposure_limits_abstain_without_fabricating_a_neutrality_plug) ... ok
+test_first_heldout_delisting_cannot_change_training_or_threshold_scores (test_stat_arb_causal.CausalStatArbTests.test_first_heldout_delisting_cannot_change_training_or_threshold_scores) ... ok
+test_full_replay_exposure_and_pnl_identities_and_input_immutability (test_stat_arb_causal.CausalStatArbTests.test_full_replay_exposure_and_pnl_identities_and_input_immutability) ... ok
+test_future_prices_cannot_change_an_earlier_signal_fill_or_pnl (test_stat_arb_causal.CausalStatArbTests.test_future_prices_cannot_change_an_earlier_signal_fill_or_pnl) ... ok
+test_independent_rational_notional_cost_and_terminal_unwind_reference (test_stat_arb_causal.CausalStatArbTests.test_independent_rational_notional_cost_and_terminal_unwind_reference) ... ok
+test_inner_formation_does_not_select_on_validation_survival (test_stat_arb_causal.CausalStatArbTests.test_inner_formation_does_not_select_on_validation_survival) ... ok
+test_invalid_missing_negative_bool_overlap_and_work_bounds (test_stat_arb_causal.CausalStatArbTests.test_invalid_missing_negative_bool_overlap_and_work_bounds) ... ok
+test_zero_unavailable_metrics_and_proof_required_remain_explicit (test_stat_arb_causal.CausalStatArbTests.test_zero_unavailable_metrics_and_proof_required_remain_explicit) ... ok
+test_closed_nested_fields_and_missing_zero_null_are_distinct (test_stat_arb_causal_declaration.StatArbCausalDeclarationTests.test_closed_nested_fields_and_missing_zero_null_are_distinct) ... ok
+test_exact_source_import_closure_and_catalogue_identity (test_stat_arb_causal_declaration.StatArbCausalDeclarationTests.test_exact_source_import_closure_and_catalogue_identity) ... ok
+test_output_rejects_an_unmeasured_crowding_score_and_unbound_success (test_stat_arb_causal_declaration.StatArbCausalDeclarationTests.test_output_rejects_an_unmeasured_crowding_score_and_unbound_success) ... ok
+test_shapes_observed_example_and_blocked_capability (test_stat_arb_causal_declaration.StatArbCausalDeclarationTests.test_shapes_observed_example_and_blocked_capability) ... ok
+test_rejects_out_of_budget_values_and_changed_decisions (test_portable_reference_replay.PortableReferenceReplayTests.test_rejects_out_of_budget_values_and_changed_decisions) ... ok
+test_reported_cross_runtime_values_remain_visible (test_portable_reference_replay.PortableReferenceReplayTests.test_reported_cross_runtime_values_remain_visible) ... ok
+test_runs_both_producers_against_the_frozen_inputs (test_portable_reference_replay.PortableReferenceReplayTests.test_runs_both_producers_against_the_frozen_inputs) ... ERROR
+
+======================================================================
+ERROR: test_runs_both_producers_against_the_frozen_inputs (test_portable_reference_replay.PortableReferenceReplayTests.test_runs_both_producers_against_the_frozen_inputs)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-phase-b-statarb/platform/evaluation/tests/test_portable_reference_replay.py", line 19, in test_runs_both_producers_against_the_frozen_inputs
+    result = run_profile(profile)
+             ^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-phase-b-statarb/platform/evaluation/portable_reference_replay.py", line 90, in run_profile
+    exact, comparisons = compare_observations(profile, retained["cases"], fresh)
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s03-phase-b-statarb/platform/evaluation/portable_reference_replay.py", line 77, in compare_observations
+    raise ValueError("portable replay changed an observation outside the declared paths")
+ValueError: portable replay changed an observation outside the declared paths
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.243s
+
+FAILED (errors=1)

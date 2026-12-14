@@ -1,0 +1,600 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "convertedSecurities": [
+          {
+            "id": "common",
+            "postSplitCommonShares": "60"
+          },
+          {
+            "id": "preferred",
+            "postSplitCommonShares": "40"
+          }
+        ],
+        "postOfferingCommonShares": "123",
+        "preOfferingCommonShares": "100",
+        "priceSensitivity": [
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "209",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "209",
+            "issuerUnderwritingMinor": "16",
+            "priceMinorPerShare": "10",
+            "primaryGrossMinor": "230",
+            "secondaryGrossMinor": "120",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "110",
+            "sellerUnderwritingMinor": "8"
+          },
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "423",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "423",
+            "issuerUnderwritingMinor": "32",
+            "priceMinorPerShare": "20",
+            "primaryGrossMinor": "460",
+            "secondaryGrossMinor": "240",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "221",
+            "sellerUnderwritingMinor": "17"
+          }
+        ],
+        "publicOfferedShares": "35",
+        "retainedExistingShares": "88"
+      },
+      "id": "mixed-conversion-endpoints",
+      "input": {
+        "currency": "USD",
+        "extraPrimaryShares": "3",
+        "extraSecondaryShares": "2",
+        "issuerFixedFeesMinor": "5",
+        "issuerOpeningCashMinor": "0",
+        "lockupExpiryDate": "2026-07-01",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "10",
+          "20"
+        ],
+        "primaryShares": "20",
+        "secondaryShares": "10",
+        "securities": [
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 1,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "common",
+            "units": "60"
+          },
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 2,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "preferred",
+            "units": "20"
+          }
+        ],
+        "sellerFixedFeesMinor": "2",
+        "splitDenominator": 1,
+        "splitNumerator": 1,
+        "underwritingFeePpm": 70000
+      },
+      "reference": "60 common plus 20 preferred at 2:1 =100. Primary23 creates123 shares; secondary12 transfers existing, leaving88. Separate 7% half-even fees and fixed5/2 give issuer209/423 and seller110/221, all USD minor."
+    },
+    {
+      "expected": {
+        "convertedSecurities": [
+          {
+            "id": "common",
+            "postSplitCommonShares": "120"
+          },
+          {
+            "id": "preferred",
+            "postSplitCommonShares": "80"
+          }
+        ],
+        "postOfferingCommonShares": "246",
+        "preOfferingCommonShares": "200",
+        "priceSensitivity": [
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "209",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "209",
+            "issuerUnderwritingMinor": "16",
+            "priceMinorPerShare": "5",
+            "primaryGrossMinor": "230",
+            "secondaryGrossMinor": "120",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "110",
+            "sellerUnderwritingMinor": "8"
+          },
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "423",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "423",
+            "issuerUnderwritingMinor": "32",
+            "priceMinorPerShare": "10",
+            "primaryGrossMinor": "460",
+            "secondaryGrossMinor": "240",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "221",
+            "sellerUnderwritingMinor": "17"
+          }
+        ],
+        "publicOfferedShares": "70",
+        "retainedExistingShares": "176"
+      },
+      "id": "two-for-one-price-adjustment",
+      "input": {
+        "currency": "USD",
+        "extraPrimaryShares": "6",
+        "extraSecondaryShares": "4",
+        "issuerFixedFeesMinor": "5",
+        "issuerOpeningCashMinor": "0",
+        "lockupExpiryDate": "2026-07-01",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "5",
+          "10"
+        ],
+        "primaryShares": "40",
+        "secondaryShares": "20",
+        "securities": [
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 1,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "common",
+            "units": "60"
+          },
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 2,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "preferred",
+            "units": "20"
+          }
+        ],
+        "sellerFixedFeesMinor": "2",
+        "splitDenominator": 1,
+        "splitNumerator": 2,
+        "underwritingFeePpm": 70000
+      },
+      "reference": "Double every share/offer quantity and halve both prices; all proceeds and ownership remain unchanged. Each security conversion is identified, not just summed."
+    },
+    {
+      "expected": {
+        "convertedSecurities": [
+          {
+            "id": "common",
+            "postSplitCommonShares": "90"
+          },
+          {
+            "id": "preferred",
+            "postSplitCommonShares": "45"
+          }
+        ],
+        "postOfferingCommonShares": "147",
+        "preOfferingCommonShares": "135",
+        "priceSensitivity": [
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "1549",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "1449",
+            "issuerUnderwritingMinor": "38",
+            "priceMinorPerShare": "125",
+            "primaryGrossMinor": "1500",
+            "secondaryGrossMinor": "750",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "724",
+            "sellerUnderwritingMinor": "19"
+          },
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "3012",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "2912",
+            "issuerUnderwritingMinor": "75",
+            "priceMinorPerShare": "250",
+            "primaryGrossMinor": "3000",
+            "secondaryGrossMinor": "1500",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "1455",
+            "sellerUnderwritingMinor": "38"
+          }
+        ],
+        "publicOfferedShares": "18",
+        "retainedExistingShares": "129"
+      },
+      "id": "conversion-and-three-for-two-split",
+      "input": {
+        "currency": "USD",
+        "extraPrimaryShares": "2",
+        "extraSecondaryShares": "1",
+        "issuerFixedFeesMinor": "13",
+        "issuerOpeningCashMinor": "100",
+        "lockupExpiryDate": "2026-07-01",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "125",
+          "250"
+        ],
+        "primaryShares": "10",
+        "secondaryShares": "5",
+        "securities": [
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 1,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "common",
+            "units": "60"
+          },
+          {
+            "commonDenominator": 2,
+            "commonNumerator": 3,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "preferred",
+            "units": "20"
+          }
+        ],
+        "sellerFixedFeesMinor": "7",
+        "splitDenominator": 2,
+        "splitNumerator": 3,
+        "underwritingFeePpm": 25000
+      },
+      "reference": "60*3/2=90 common;20*3/2*3/2=45 preferred. New primary12, secondary6. Low issuer underwriting37.5 rounds38; seller18.75 rounds19. High seller37.5 rounds38. Prices are USD minor per post-split share."
+    },
+    {
+      "expected": {
+        "convertedSecurities": [
+          {
+            "id": "common",
+            "postSplitCommonShares": "60"
+          },
+          {
+            "id": "preferred",
+            "postSplitCommonShares": "40"
+          }
+        ],
+        "postOfferingCommonShares": "103",
+        "preOfferingCommonShares": "100",
+        "priceSensitivity": [
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "8",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "1",
+            "issuerUnderwritingMinor": "2",
+            "priceMinorPerShare": "1",
+            "primaryGrossMinor": "3",
+            "secondaryGrossMinor": "1",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "1",
+            "sellerUnderwritingMinor": "0"
+          },
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "12",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "5",
+            "issuerUnderwritingMinor": "4",
+            "priceMinorPerShare": "3",
+            "primaryGrossMinor": "9",
+            "secondaryGrossMinor": "3",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "1",
+            "sellerUnderwritingMinor": "2"
+          }
+        ],
+        "publicOfferedShares": "4",
+        "retainedExistingShares": "99"
+      },
+      "id": "separate-half-even-fee-ties",
+      "input": {
+        "currency": "USD",
+        "extraPrimaryShares": "0",
+        "extraSecondaryShares": "0",
+        "issuerFixedFeesMinor": "0",
+        "issuerOpeningCashMinor": "7",
+        "lockupExpiryDate": "2026-07-01",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "1",
+          "3"
+        ],
+        "primaryShares": "3",
+        "secondaryShares": "1",
+        "securities": [
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 1,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "common",
+            "units": "60"
+          },
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 2,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "preferred",
+            "units": "20"
+          }
+        ],
+        "sellerFixedFeesMinor": "0",
+        "splitDenominator": 1,
+        "splitNumerator": 1,
+        "underwritingFeePpm": 500000
+      },
+      "reference": "Fee ties independently post: issuer1.5->2 and4.5->4; seller0.5->0 and1.5->2. Rounding the combined gross instead is not this contract."
+    },
+    {
+      "expected": {
+        "convertedSecurities": [
+          {
+            "id": "common",
+            "postSplitCommonShares": "60"
+          },
+          {
+            "id": "preferred",
+            "postSplitCommonShares": "40"
+          }
+        ],
+        "postOfferingCommonShares": "123",
+        "preOfferingCommonShares": "100",
+        "priceSensitivity": [
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "234",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "209",
+            "issuerUnderwritingMinor": "16",
+            "priceMinorPerShare": "10",
+            "primaryGrossMinor": "230",
+            "secondaryGrossMinor": "0",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "0",
+            "sellerUnderwritingMinor": "0"
+          },
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "448",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "423",
+            "issuerUnderwritingMinor": "32",
+            "priceMinorPerShare": "20",
+            "primaryGrossMinor": "460",
+            "secondaryGrossMinor": "0",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "0",
+            "sellerUnderwritingMinor": "0"
+          }
+        ],
+        "publicOfferedShares": "23",
+        "retainedExistingShares": "100"
+      },
+      "id": "primary-only",
+      "input": {
+        "currency": "USD",
+        "extraPrimaryShares": "3",
+        "extraSecondaryShares": "0",
+        "issuerFixedFeesMinor": "5",
+        "issuerOpeningCashMinor": "25",
+        "lockupExpiryDate": "2026-07-01",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "10",
+          "20"
+        ],
+        "primaryShares": "20",
+        "secondaryShares": "0",
+        "securities": [
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 1,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "common",
+            "units": "60"
+          },
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 2,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "preferred",
+            "units": "20"
+          }
+        ],
+        "sellerFixedFeesMinor": "0",
+        "splitDenominator": 1,
+        "splitNumerator": 1,
+        "underwritingFeePpm": 70000
+      },
+      "reference": "Only primary23 creates shares and issuer funding. Seller cash0. Issuer opening25 adds only issuer net209/423."
+    },
+    {
+      "expected": {
+        "convertedSecurities": [
+          {
+            "id": "common",
+            "postSplitCommonShares": "60"
+          },
+          {
+            "id": "preferred",
+            "postSplitCommonShares": "40"
+          }
+        ],
+        "postOfferingCommonShares": "100",
+        "preOfferingCommonShares": "100",
+        "priceSensitivity": [
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "5",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "-5",
+            "issuerUnderwritingMinor": "0",
+            "priceMinorPerShare": "10",
+            "primaryGrossMinor": "0",
+            "secondaryGrossMinor": "120",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "110",
+            "sellerUnderwritingMinor": "8"
+          },
+          {
+            "computationStatus": "computed",
+            "issuerClosingCashMinor": "5",
+            "issuerFundingGapMinor": "0",
+            "issuerNetProceedsMinor": "-5",
+            "issuerUnderwritingMinor": "0",
+            "priceMinorPerShare": "20",
+            "primaryGrossMinor": "0",
+            "secondaryGrossMinor": "240",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "221",
+            "sellerUnderwritingMinor": "17"
+          }
+        ],
+        "publicOfferedShares": "12",
+        "retainedExistingShares": "88"
+      },
+      "id": "secondary-only",
+      "input": {
+        "currency": "USD",
+        "extraPrimaryShares": "0",
+        "extraSecondaryShares": "2",
+        "issuerFixedFeesMinor": "5",
+        "issuerOpeningCashMinor": "10",
+        "lockupExpiryDate": "2026-07-01",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "10",
+          "20"
+        ],
+        "primaryShares": "0",
+        "secondaryShares": "10",
+        "securities": [
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 1,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "common",
+            "units": "60"
+          },
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 2,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "preferred",
+            "units": "20"
+          }
+        ],
+        "sellerFixedFeesMinor": "2",
+        "splitDenominator": 1,
+        "splitNumerator": 1,
+        "underwritingFeePpm": 70000
+      },
+      "reference": "Secondary12 creates no shares and no issuer revenue. Issuer fixed fee5 reduces opening10 to5 at BOTH prices; seller110/221 never enters issuer cash."
+    },
+    {
+      "expected": {
+        "convertedSecurities": [
+          {
+            "id": "common",
+            "postSplitCommonShares": "60"
+          },
+          {
+            "id": "preferred",
+            "postSplitCommonShares": "40"
+          }
+        ],
+        "postOfferingCommonShares": "100",
+        "preOfferingCommonShares": "100",
+        "priceSensitivity": [
+          {
+            "computationStatus": "blocked_fee_funding",
+            "issuerClosingCashMinor": "-5",
+            "issuerFundingGapMinor": "5",
+            "issuerNetProceedsMinor": "-5",
+            "issuerUnderwritingMinor": "0",
+            "priceMinorPerShare": "10",
+            "primaryGrossMinor": "0",
+            "secondaryGrossMinor": "120",
+            "sellerFeeGapMinor": "88",
+            "sellerNetProceedsMinor": "-88",
+            "sellerUnderwritingMinor": "8"
+          },
+          {
+            "computationStatus": "blocked_fee_funding",
+            "issuerClosingCashMinor": "-5",
+            "issuerFundingGapMinor": "5",
+            "issuerNetProceedsMinor": "-5",
+            "issuerUnderwritingMinor": "0",
+            "priceMinorPerShare": "20",
+            "primaryGrossMinor": "0",
+            "secondaryGrossMinor": "240",
+            "sellerFeeGapMinor": "0",
+            "sellerNetProceedsMinor": "23",
+            "sellerUnderwritingMinor": "17"
+          }
+        ],
+        "publicOfferedShares": "12",
+        "retainedExistingShares": "88"
+      },
+      "id": "separate-issuer-and-seller-fee-gaps",
+      "input": {
+        "currency": "USD",
+        "extraPrimaryShares": "0",
+        "extraSecondaryShares": "2",
+        "issuerFixedFeesMinor": "5",
+        "issuerOpeningCashMinor": "0",
+        "lockupExpiryDate": "2026-07-01",
+        "minorDigits": 2,
+        "offeringDate": "2026-01-01",
+        "overAllotmentPolicy": "explicit_exercised_new_primary_and_existing_secondary_no_borrowed_shares",
+        "pricePointsMinor": [
+          "10",
+          "20"
+        ],
+        "primaryShares": "0",
+        "secondaryShares": "10",
+        "securities": [
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 1,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "common",
+            "units": "60"
+          },
+          {
+            "commonDenominator": 1,
+            "commonNumerator": 2,
+            "conversionStatus": "supplied_approved_conversion",
+            "id": "preferred",
+            "units": "20"
+          }
+        ],
+        "sellerFixedFeesMinor": "200",
+        "splitDenominator": 1,
+        "splitNumerator": 1,
+        "underwritingFeePpm": 70000
+      },
+      "reference": "Issuer cash-5 means funding gap5 at both endpoints. Seller120-8-200=-88 at low gives seller gap88; high240-17-200=23. Seller surplus cannot cure issuer funding automatically."
+    }
+  ],
+  "scope": "public_synthetic_deterministic_conformance"
+}

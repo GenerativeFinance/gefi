@@ -159,6 +159,13 @@ authoritative registration time is the commit time of aebc3faf, `2026-12-07T13:0
 attempts were committed at 13:07:51Z and 13:08:18Z. The field is left unchanged: editing it would change the
 registered protocol and its sha256, which the stored attempts record.
 
+**Erratum (pre-registration disclosure).** The protocol's `declaredStructure` says that before registration no
+realised execution, savings or error was computed. That is inaccurate. Before committing the registration, a smoke
+run of the whole runner on seed 999 (4 days, 5 payments a day) checked that it executes, and it computed those
+quantities. Only the invariant metric names, plant and replay counts and error lists were displayed. The savings and
+error values were not looked at, and nothing was changed afterwards. Seed 999 is used by neither stage. The protocol
+is left unchanged so that its sha256 still matches the stored attempts.
+
 Files:
 - protocol: `protocols/gfm14-payment-routing-v1.json`, registered in commit aebc3faf;
 - attempts: `results/gfm14-payment-routing/`;

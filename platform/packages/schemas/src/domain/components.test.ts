@@ -21,6 +21,39 @@ it("checks exact file/notice bytes and a separately approved component decision"
   expect((await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).status).toBe("metadata_and_permissions_accepted");
   await expect(assessDistribution(inventory, { scan: async () => scan }, rights, now, { ...publisher, tenantId: "tenant-b" })).rejects.toThrow("not_found");
 });
+it.each(["   ", " NOASSERTION ", "\tUNKNOWN\n", " NONE "])(
+  "blocks an unresolved software license expression %j even when the separate rights decision is approved",
+  async (expression) => {
+    const { inventory, scan, rights, now } = await fixture();
+    inventory.components[0].softwareLicenseExpression = expression;
+    const decision = await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher);
+    expect(decision).toMatchObject({ status: "blocked", failures: [
+      { componentId: "code-1", reason: "software_license_unresolved" },
+    ] });
+  },
+);
+it.each(["license", "notice", "attribution"])("refuses an exact but empty required %s file", async (role) => {
+  const { inventory, scan, rights, now } = await fixture();
+  const path = role === "license" ? "LICENSE" : role.toUpperCase();
+  const empty = { path, sha256: await bytesDigest(new Uint8Array()), bytes: 0 };
+  inventory.files = [...inventory.files.filter((file) => file.path !== path), { ...empty, componentIds: ["code-1"] }];
+  scan.files = [...scan.files.filter((file) => file.path !== path), empty];
+  const texts = inventory.components[0].requiredTexts.filter((text) => text.path !== path);
+  inventory.components[0].requiredTexts = [...texts, { path, sha256: empty.sha256, role }];
+  const decision = await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher);
+  expect(decision).toMatchObject({ status: "blocked", failures: [
+    { componentId: "code-1", reason: "required_license_notice_or_attribution_missing" },
+  ] });
+});
+it("reports a component's required notice missing when the inventory still claims it is present", async () => {
+  const { inventory, scan, rights, now } = await fixture();
+  scan.files = scan.files.filter((file) => file.path !== "LICENSE");
+  const result = await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher);
+  expect(result).toMatchObject({ status: "blocked", failures: [
+    { componentId: null, reason: "declared_file_absent_from_artifact" },
+    { componentId: "code-1", reason: "required_license_notice_or_attribution_missing" },
+  ] });
+});
 for (const mode of ["missing_notice", "changed_candidate", "extra_private_file", "unknown_license", "missing_rights", "wrong_artifact_rights", "invalid_expiry"])
   it(`blocks ${mode}`, async () => {
     const { inventory, scan, decision, rights, now } = await fixture();
@@ -33,6 +66,13 @@ for (const mode of ["missing_notice", "changed_candidate", "extra_private_file",
     if (mode === "invalid_expiry") decision.expiresAt = "not-a-timestamp";
     expect((await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).status).toBe("blocked");
   });
+it("blocks an exact redistribution decision with unresolved status after the fixture notice passes", async () => {
+  const { inventory, scan, decision, rights, now } = await fixture();
+  rights.decision = () => ({ ...decision, status: "unresolved" });
+  expect(await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).toMatchObject({
+    status: "blocked", failures: [{ componentId: "code-1", reason: "exact_component_rights_unresolved_or_prohibited" }],
+  });
+});
 it("never derives data or model-distribution permission from Apache code metadata", async () => {
   const { inventory, scan, rights, now } = await fixture();
   for (const kind of ["dataset", "model_weights", "private_manuscript", "witness"] as const) {
@@ -47,3 +87,21 @@ it("blocks stale or participant-local dataset rights even with an explicit code 
   rights.datasetPolicy = () => ({ policy, dataset: { schemaVersion: DOMAIN_VERSION, id: "dataset-1", scope, providerId: "provider-1", name: "synthetic", storageBoundary: "participant_local", fields: [{ name: "value", type: "number", unit: "USD" }] }, sourceContentDigest: component.source.artifactDigest });
   expect((await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).status).toBe("blocked");
 });
+// #92 criterion 2: an approved software (Apache-2.0) decision is not a model or content permission. Each case declares
+// the kind's own distribution use, so the only finding left is the rights decision; the matching category is the control.
+for (const [kind, use, category] of [["generated_artifact", "publish_evidence", "content"], ["public_evidence", "publish_evidence", "content"],
+  ["model_weights", "redistribute_model", "model"]] as const)
+  it(`does not let an approved Apache-2.0 software decision authorize ${kind}`, async () => {
+    const { inventory, scan, decision, rights, now } = await fixture();
+    const component = inventory.components[0];
+    component.kind = kind as any; component.intendedUses = [use] as any;
+    rights.decision = () => ({ ...decision, uses: [use] });
+    expect(await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).toMatchObject({
+      status: "blocked", failures: [{ componentId: "code-1", reason: "exact_component_rights_unresolved_or_prohibited" }],
+    });
+    rights.decision = () => ({ ...decision, uses: [use], category });
+    expect((await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).status).toBe("metadata_and_permissions_accepted");
+    rights.decision = () => ({ ...decision, uses: ["redistribute_code"], category });
+    expect((await assessDistribution(inventory, { scan: async () => scan }, rights, now, publisher)).failures).toEqual([
+      { componentId: "code-1", reason: "exact_component_rights_unresolved_or_prohibited" }]);
+  });

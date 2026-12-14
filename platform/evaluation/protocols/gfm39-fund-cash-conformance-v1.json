@@ -1,0 +1,61 @@
+{
+  "id": "gfm39-fund-cash-conformance",
+  "experimentId": "GF-M39",
+  "version": "v1",
+  "issue": 151,
+  "modelDefinitionId": "model-fund-cash-flow-modeler",
+  "registeredAt": "2026-12-07T15:21:19Z",
+  "registeredBy": "Session 05",
+  "dataRights": "Public repository synthetic financial reference cases. No real fund, LP or market records.",
+  "split": "All named cases below are deterministic conformance fixtures. No fitting, training, or blinded holdout.",
+  "informationCutoff": "Frozen December 4 study inputs and their declared period dates. No external information or later observations enter the calculation.",
+  "baseline": "The frozen independent hand checks, complete archived observations, and exact conservation and population identities below.",
+  "ceilings": { "wallSeconds": 30, "cpuSeconds": 30, "memoryBytes": 268435456, "gpuCount": 0, "network": "none" },
+  "populations": [
+    {
+      "role": "stress",
+      "study": "fund-cash-stress-2026-12-04",
+      "producerVersion": "fund-cash-stress-1.0.0",
+      "inputSha256": "727b10115c1c8811edef1d968ccfb83d9b47b41a8128d590d75d6587b604ff2e",
+      "observedSha256": "715a7cd6a9891604bbaa85bf58d477befe3d42853d50cadb04b4754c3f4500d7",
+      "caseIds": ["defaulting-participant-half", "accelerated-deployment-one-period", "accelerated-deployment-two-periods-infeasible", "delayed-exits-one-and-two", "recycling-limit-override", "combined-acceleration-and-full-default", "invalid-unknown-lp-override", "proof-required-blocked"]
+    },
+    {
+      "role": "scenarios",
+      "study": "fund-cash-scenarios-2026-12-04",
+      "producerVersion": "fund-cash-scenarios-1.0.0",
+      "inputSha256": "8c39a834e9a9a377ad523e32924b78662b25cf08b9168d78f0865b85179eac50",
+      "observedSha256": "c4b613fa810a7de1d5edc345a6cd39b3675b52dfabf7762df8a03eb23e40140b",
+      "caseIds": ["deterministic-mode", "seeded-two-point-seed1", "infeasible-investment-window", "all-items-beyond-term", "weights-not-summing", "proof-required-blocked"]
+    },
+    {
+      "role": "dispersion",
+      "study": "fund-cash-dispersion-2026-12-04",
+      "producerVersion": "fund-cash-dispersion-1.0.0",
+      "inputSha256": "72704c1b0c45f7adb6b115941041ee2973abc81298e4b8fc2d944d299050194a",
+      "observedSha256": "0ca6f56c5935390b681a0a6c466623dddb10de1e030be4ca51ca07065ae6896f",
+      "caseIds": ["seed1-call-date-distribution", "seed1-period-dispersion", "seed1-first-gap-date", "two-lp-partial-fulfilment", "beyond-term-call", "partially-infeasible", "all-infeasible-unavailable", "invalid-weights"]
+    }
+  ],
+  "criteria": [
+    { "id": "hand-reference", "metricId": "hand-reference-mismatches", "unit": "checks", "operator": "eq", "threshold": 0,
+      "description": "Check every registered independent expectation in every frozen case." },
+    { "id": "archive-replay", "metricId": "archive-replay-mismatches", "unit": "cases", "operator": "eq", "threshold": 0,
+      "description": "Compare every full output, including declared errors and proof refusals, to the pinned archived observation. A computed output must carry its registered version." },
+    { "id": "stress-reconciliation", "metricId": "stress-reconciliation-violations", "unit": "checks", "operator": "eq", "threshold": 0,
+      "description": "Each baseline and feasible stress must expose the nine named zero-residual checks for calls, distributions, contributions, fulfilment, cash, unpaid balances, commitments, recall capacity and recycling. Expose missing checks as failures." },
+    { "id": "stress-gap-scope", "metricId": "stress-gap-scope-violations", "unit": "evaluated cases", "operator": "eq", "threshold": 0,
+      "description": "Recompute the maximum funding gap and the identities that attain it from baseline and computed stresses. Keep infeasible stresses out of the maximum and list them separately." },
+    { "id": "call-date-population", "metricId": "call-date-population-violations", "unit": "call bundles", "operator": "eq", "threshold": 0,
+      "description": "Recount call-date outcomes and exact frequencies from all scenario rows, count feasibility per outcome and verify nearest-rank dates, with beyond-term last." },
+    { "id": "gap-population", "metricId": "gap-population-violations", "unit": "evaluated cases", "operator": "eq", "threshold": 0,
+      "description": "Recount the first funding-gap outcomes from feasible rows only and verify reported feasible and infeasible counts. Cash dispersion uses the feasible denominator. No feasible scenario yields tagged unavailable results." },
+    { "id": "repeatability", "metricId": "repeatability-mismatches", "unit": "cases", "operator": "eq", "threshold": 0,
+      "description": "Re-execute all frozen cases and compare canonical outputs with the first execution. Inputs must remain unchanged." }
+  ],
+  "unavailableMetrics": {
+    "forecast-error": "No permitted realized fund or LP cash-flow observations matched to these synthetic plans."
+  },
+  "statusRule": "Fail on any failed criterion, report inconclusive when any required denominator is empty, otherwise pass. Retain each result separately.",
+  "proofStatus": "unsupported_complete_workload"
+}
