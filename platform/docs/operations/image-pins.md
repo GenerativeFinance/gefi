@@ -49,3 +49,39 @@ Workflow service containers are test-only database containers, which #1286 puts 
 - `postgres:17.12` in `durable-native-job.yml` and `admitted-native-artifact.yml`.
 
 Pinning them changes workflows, which goes through S02 and #970.
+
+## SBOM and scan policy (prepared, not wired)
+
+### SBOM
+
+`platform/ci/image_sbom.py` converts the #92 inventory of a built image into a CycloneDX 1.6 JSON SBOM. The
+inventory is `inventory.json` plus `image-binding.json`, from `container_inventory.py` on the image's OCI layout.
+
+- **Why a converter.** #1286 allows a converter or a generator. A converter reuses the inventory's digest binding of every blob, and needs no second, unpinned generator.
+- **What the SBOM is bound to.** The root component's version is the image manifest digest. Properties carry the config digest, the rootfs digest and the source revision.
+- **Packages.** They get Debian, PyPI and npm purls. No licence is stated, because that is a licence decision (#92).
+- **Schema.** It is validated against the CycloneDX 1.6.1 schema, which is vendored under `platform/ci/schemas/cyclonedx/` and pinned by SHA-256 (Apache-2.0, CycloneDX/specification tag `1.6.1`).
+
+### Scan policy
+
+`platform/ci/image_scan_policy.py` evaluates one `gefi.image-scan/v1` report against
+`platform/security/dispositions.json`. It applies #1286's default until #1281 records another rule:
+
+| Condition | Result |
+|---|---|
+| High or critical finding | fails, whether or not it has a disposition |
+| Expired or incomplete disposition | fails |
+| Severity unknown | fails |
+| Report for another image digest or commit, or a scanner not pinned by digest | fails |
+| Scanner unavailable or did not complete | `blocked`, never passed |
+| Medium, low or negligible finding | reported; it does not fail the build, as in the JavaScript gate |
+
+### Not done yet
+
+These steps need `platform-docker.yml`, which the #971 order holds (#1159, then #970, then #1286):
+
+- running the OCI export, inventory, SBOM and a pinned scanner for each built image in the workflow;
+- uploading the results named with the commit and the image digest.
+
+The choice of scanner and its pinned checksum go with that change. No SBOM of a real built image and no real
+scan exist yet. Each image row stays `not_run`.
