@@ -448,6 +448,7 @@ WEB_CONTEXT = {
     "evaluation/protocols/gfm67-ranking-walk-forward-v1.json": FILLER,
     "evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json": FILLER,
     "apps/web/package.json": dict((n, v) for n, _, v in WEB_APP)["app/apps/web/package.json"],
+    "apps/api/src/model-results/project-finance-schedule-readback.ts": FILLER,
 }
 QUANT_CONTEXT = {
     "services/quant-engine/requirements.txt": dict((n, v) for n, _, v in QUANT_APP)["app/requirements.txt"],
