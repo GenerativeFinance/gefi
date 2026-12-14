@@ -35,16 +35,19 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/checkout@v4.2.2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: FZKML/fzkml
           ref: 1a8192fb1552ae4e124ef305841e81f540079d43
           path: _upstream
-      - uses: dtolnay/rust-toolchain@1.91.1
-      - uses: actions/setup-node@v4.4.0
+      # Was the moving branch @1.91.1: the reviewed commit pin plus toolchain 1.91.1, as in platform/rust-toolchain.toml.
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: "1.91.1"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24.22.3
       - name: Candidate assessment dependencies
@@ -81,7 +84,7 @@ jobs:
             -p test_package.py -v 2>&1 | tee "$RUNNER_TEMP/service-distribution/package-tests.txt"
       - name: Retain inspection observations, not the blocked binary package
         if: always()
-        uses: actions/upload-artifact@v4.6.2
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: service-distribution-${{ github.event.pull_request.head.sha || github.sha }}
           path: |

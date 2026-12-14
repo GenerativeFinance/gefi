@@ -1,0 +1,1685 @@
+{
+  "cases": [
+    {
+      "id": "long-exits-first",
+      "input": {
+        "currency": "USD",
+        "exits": [
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "currency": "USD",
+            "id": "y-close",
+            "leg": "y",
+            "price": "103",
+            "quantity": "-1"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "currency": "USD",
+            "id": "x-close",
+            "leg": "x",
+            "price": "46",
+            "quantity": "2"
+          }
+        ],
+        "feesBps": "10",
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "x": "50",
+            "y": "100"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "x": "49",
+            "y": "101"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "x": "48",
+            "y": "103"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "x": "47",
+            "y": "104"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "x": "46",
+            "y": "102"
+          }
+        ],
+        "minorDigits": 2,
+        "observedReceipt": {
+          "bookNetPnl": "9.9793",
+          "borrowCostByLeg": {
+            "x": "0.388",
+            "y": "0"
+          },
+          "cashBalance": "1009.9793",
+          "cashMinor": "100998",
+          "fundingCostByLeg": {
+            "x": "0",
+            "y": "0.0402"
+          },
+          "grossPnl": "11",
+          "netAssetValue": "1009.9793",
+          "openPositionValue": "0",
+          "realizedGrossPnl": "11",
+          "remainingQuantities": {
+            "x": "0",
+            "y": "0"
+          },
+          "slippageCost": "0.1975",
+          "transactionCost": "0.395",
+          "unrealizedGrossPnl": "0",
+          "unwindComplete": true
+        },
+        "parent": {
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "direction": "long_spread",
+          "entryOn": "2028-01-01T21:00:00Z",
+          "hedgeRatio": "2",
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137"
+        },
+        "receiptId": "SYN-GFM58-long-exits-first",
+        "slippageBps": "5",
+        "terms": {
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        }
+      },
+      "metrics": [
+        {
+          "denominator": 1,
+          "id": "receipt-reconciled",
+          "interval": null,
+          "unit": "indicator",
+          "value": 1
+        },
+        {
+          "denominator": 1,
+          "id": "unwind-complete",
+          "interval": null,
+          "unit": "indicator",
+          "value": 1
+        },
+        {
+          "denominator": 1,
+          "id": "open-leg-count",
+          "interval": null,
+          "unit": "legs",
+          "value": 0
+        }
+      ],
+      "output": {
+        "asOf": "2028-01-05T21:00:00Z",
+        "bookNetPnl": "99793/10000",
+        "bookNetPnlMinor": "998",
+        "cashBalance": "10099793/10000",
+        "cashBridgeResidual": "0",
+        "cashMinor": "100998",
+        "cashShortfallObserved": false,
+        "checkStatus": "validated",
+        "checkerVersion": "gfm58-unwind-receipt-check-1.0.0",
+        "configurationSha256": "e6d1dc559dd6a6e73aeb7d17caac70158b07ed3e01fd7f2567e5fcf76ea7a64c",
+        "currency": "USD",
+        "equityBridgeResidual": "0",
+        "executionStatus": "paper_receipt_only",
+        "format": "gfm58-unwind-receipt-v1",
+        "grossPnl": "11",
+        "legs": {
+          "x": {
+            "accrualThrough": "2028-01-05T21:00:00Z",
+            "borrowCost": "97/250",
+            "closedAt": "2028-01-05T21:00:00Z",
+            "fundingCost": "0",
+            "initialQuantity": "-2",
+            "lastExitAt": "2028-01-05T21:00:00Z",
+            "markValue": "0",
+            "remainingQuantity": "0"
+          },
+          "y": {
+            "accrualThrough": "2028-01-03T21:00:00Z",
+            "borrowCost": "0",
+            "closedAt": "2028-01-03T21:00:00Z",
+            "fundingCost": "201/5000",
+            "initialQuantity": "1",
+            "lastExitAt": "2028-01-03T21:00:00Z",
+            "markValue": "0",
+            "remainingQuantity": "0"
+          }
+        },
+        "minorDigits": 2,
+        "missingFields": [],
+        "netAssetValue": "10099793/10000",
+        "openPositionValue": "0",
+        "pnlSplitResidual": "0",
+        "primaryExperimentStatus": "not_run",
+        "primaryModelVersion": "pairs-financing-ledger-1.0.0",
+        "primaryProducerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+        "realizedGrossPnl": "11",
+        "receiptId": "SYN-GFM58-long-exits-first",
+        "rows": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "cashBalance": "9997/10",
+            "cashChange": "-3/10",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "9997/10",
+            "openPositionValue": "0",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "1"
+            },
+            "slippageCost": "1/10",
+            "transactionCost": "1/5"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "1/10",
+              "y": "0"
+            },
+            "cashBalance": "49979/50",
+            "cashChange": "-3/25",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "1/50"
+            },
+            "netAssetValue": "50129/50",
+            "openPositionValue": "3",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "1"
+            },
+            "slippageCost": "0",
+            "transactionCost": "0"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "49/500",
+              "y": "0"
+            },
+            "cashBalance": "11023073/10000",
+            "cashChange": "1027273/10000",
+            "fillCashFlow": "103",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "101/5000"
+            },
+            "netAssetValue": "10063073/10000",
+            "openPositionValue": "-96",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "0"
+            },
+            "slippageCost": "103/2000",
+            "transactionCost": "103/1000"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "12/125",
+              "y": "0"
+            },
+            "cashBalance": "11022113/10000",
+            "cashChange": "-12/125",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "10082113/10000",
+            "openPositionValue": "-94",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "0"
+            },
+            "slippageCost": "0",
+            "transactionCost": "0"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "47/500",
+              "y": "0"
+            },
+            "cashBalance": "10099793/10000",
+            "cashChange": "-11529/125",
+            "fillCashFlow": "-92",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "10099793/10000",
+            "openPositionValue": "0",
+            "remainingQuantities": {
+              "x": "0",
+              "y": "0"
+            },
+            "slippageCost": "23/500",
+            "transactionCost": "23/250"
+          }
+        ],
+        "scope": "synthetic_receipt_validation_not_strategy_or_live_execution",
+        "slippageCost": "79/400",
+        "transactionCost": "79/200",
+        "units": {
+          "cash": "USD_major",
+          "positions": "signed_asset_units",
+          "posting": "half_even_final_cash_and_book_net_once",
+          "rates": "fraction_per_supplied_bar_opening_mark"
+        },
+        "unrealizedGrossPnl": "0",
+        "unwindComplete": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "short-exits-first",
+      "input": {
+        "currency": "USD",
+        "exits": [
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "currency": "USD",
+            "id": "x-close",
+            "leg": "x",
+            "price": "48",
+            "quantity": "2"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "currency": "USD",
+            "id": "y-close",
+            "leg": "y",
+            "price": "102",
+            "quantity": "-1"
+          }
+        ],
+        "feesBps": "10",
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "x": "50",
+            "y": "100"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "x": "49",
+            "y": "101"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "x": "48",
+            "y": "103"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "x": "47",
+            "y": "104"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "x": "46",
+            "y": "102"
+          }
+        ],
+        "minorDigits": 2,
+        "observedReceipt": {
+          "bookNetPnl": "5.1234",
+          "borrowCostByLeg": {
+            "x": "0.198",
+            "y": "0"
+          },
+          "cashBalance": "1005.1234",
+          "cashMinor": "100512",
+          "fundingCostByLeg": {
+            "x": "0",
+            "y": "0.0816"
+          },
+          "grossPnl": "6",
+          "netAssetValue": "1005.1234",
+          "openPositionValue": "0",
+          "realizedGrossPnl": "6",
+          "remainingQuantities": {
+            "x": "0",
+            "y": "0"
+          },
+          "slippageCost": "0.199",
+          "transactionCost": "0.398",
+          "unrealizedGrossPnl": "0",
+          "unwindComplete": true
+        },
+        "parent": {
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "direction": "long_spread",
+          "entryOn": "2028-01-01T21:00:00Z",
+          "hedgeRatio": "2",
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137"
+        },
+        "receiptId": "SYN-GFM58-short-exits-first",
+        "slippageBps": "5",
+        "terms": {
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        }
+      },
+      "metrics": [
+        {
+          "denominator": 1,
+          "id": "receipt-reconciled",
+          "interval": null,
+          "unit": "indicator",
+          "value": 1
+        },
+        {
+          "denominator": 1,
+          "id": "unwind-complete",
+          "interval": null,
+          "unit": "indicator",
+          "value": 1
+        },
+        {
+          "denominator": 1,
+          "id": "open-leg-count",
+          "interval": null,
+          "unit": "legs",
+          "value": 0
+        }
+      ],
+      "output": {
+        "asOf": "2028-01-05T21:00:00Z",
+        "bookNetPnl": "25617/5000",
+        "bookNetPnlMinor": "512",
+        "cashBalance": "5025617/5000",
+        "cashBridgeResidual": "0",
+        "cashMinor": "100512",
+        "cashShortfallObserved": false,
+        "checkStatus": "validated",
+        "checkerVersion": "gfm58-unwind-receipt-check-1.0.0",
+        "configurationSha256": "e5b4bd6b747731c266a2c6f79698abaafba3652a4565e44cde40cb12b9cc8cc5",
+        "currency": "USD",
+        "equityBridgeResidual": "0",
+        "executionStatus": "paper_receipt_only",
+        "format": "gfm58-unwind-receipt-v1",
+        "grossPnl": "6",
+        "legs": {
+          "x": {
+            "accrualThrough": "2028-01-03T21:00:00Z",
+            "borrowCost": "99/500",
+            "closedAt": "2028-01-03T21:00:00Z",
+            "fundingCost": "0",
+            "initialQuantity": "-2",
+            "lastExitAt": "2028-01-03T21:00:00Z",
+            "markValue": "0",
+            "remainingQuantity": "0"
+          },
+          "y": {
+            "accrualThrough": "2028-01-05T21:00:00Z",
+            "borrowCost": "0",
+            "closedAt": "2028-01-05T21:00:00Z",
+            "fundingCost": "51/625",
+            "initialQuantity": "1",
+            "lastExitAt": "2028-01-05T21:00:00Z",
+            "markValue": "0",
+            "remainingQuantity": "0"
+          }
+        },
+        "minorDigits": 2,
+        "missingFields": [],
+        "netAssetValue": "5025617/5000",
+        "openPositionValue": "0",
+        "pnlSplitResidual": "0",
+        "primaryExperimentStatus": "not_run",
+        "primaryModelVersion": "pairs-financing-ledger-1.0.0",
+        "primaryProducerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+        "realizedGrossPnl": "6",
+        "receiptId": "SYN-GFM58-short-exits-first",
+        "rows": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "cashBalance": "9997/10",
+            "cashChange": "-3/10",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "9997/10",
+            "openPositionValue": "0",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "1"
+            },
+            "slippageCost": "1/10",
+            "transactionCost": "1/5"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "1/10",
+              "y": "0"
+            },
+            "cashBalance": "49979/50",
+            "cashChange": "-3/25",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "1/50"
+            },
+            "netAssetValue": "50129/50",
+            "openPositionValue": "3",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "1"
+            },
+            "slippageCost": "0",
+            "transactionCost": "0"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "49/500",
+              "y": "0"
+            },
+            "cashBalance": "4516589/5000",
+            "cashChange": "-481311/5000",
+            "fillCashFlow": "-96",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "101/5000"
+            },
+            "netAssetValue": "5031589/5000",
+            "openPositionValue": "103",
+            "remainingQuantities": {
+              "x": "0",
+              "y": "1"
+            },
+            "slippageCost": "6/125",
+            "transactionCost": "12/125"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "cashBalance": "2258243/2500",
+            "cashChange": "-103/5000",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "103/5000"
+            },
+            "netAssetValue": "2518243/2500",
+            "openPositionValue": "104",
+            "remainingQuantities": {
+              "x": "0",
+              "y": "1"
+            },
+            "slippageCost": "0",
+            "transactionCost": "0"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "cashBalance": "5025617/5000",
+            "cashChange": "509131/5000",
+            "fillCashFlow": "102",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "13/625"
+            },
+            "netAssetValue": "5025617/5000",
+            "openPositionValue": "0",
+            "remainingQuantities": {
+              "x": "0",
+              "y": "0"
+            },
+            "slippageCost": "51/1000",
+            "transactionCost": "51/500"
+          }
+        ],
+        "scope": "synthetic_receipt_validation_not_strategy_or_live_execution",
+        "slippageCost": "199/1000",
+        "transactionCost": "199/500",
+        "units": {
+          "cash": "USD_major",
+          "positions": "signed_asset_units",
+          "posting": "half_even_final_cash_and_book_net_once",
+          "rates": "fraction_per_supplied_bar_opening_mark"
+        },
+        "unrealizedGrossPnl": "0",
+        "unwindComplete": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "residual-short",
+      "input": {
+        "currency": "USD",
+        "exits": [
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "currency": "USD",
+            "id": "y-close",
+            "leg": "y",
+            "price": "103",
+            "quantity": "-1"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "currency": "USD",
+            "id": "x-partial",
+            "leg": "x",
+            "price": "47",
+            "quantity": "1"
+          }
+        ],
+        "feesBps": "10",
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "x": "50",
+            "y": "100"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "x": "49",
+            "y": "101"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "x": "48",
+            "y": "103"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "x": "47",
+            "y": "104"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "x": "46",
+            "y": "102"
+          }
+        ],
+        "minorDigits": 2,
+        "observedReceipt": {
+          "bookNetPnl": "9.0938",
+          "borrowCostByLeg": {
+            "x": "0.341",
+            "y": "0"
+          },
+          "cashBalance": "1055.0938",
+          "cashMinor": "105509",
+          "fundingCostByLeg": {
+            "x": "0",
+            "y": "0.0402"
+          },
+          "grossPnl": "10",
+          "netAssetValue": "1009.0938",
+          "openPositionValue": "-46",
+          "realizedGrossPnl": "6",
+          "remainingQuantities": {
+            "x": "-1",
+            "y": "0"
+          },
+          "slippageCost": "0.175",
+          "transactionCost": "0.35",
+          "unrealizedGrossPnl": "4",
+          "unwindComplete": false
+        },
+        "parent": {
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "direction": "long_spread",
+          "entryOn": "2028-01-01T21:00:00Z",
+          "hedgeRatio": "2",
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137"
+        },
+        "receiptId": "SYN-GFM58-residual-short",
+        "slippageBps": "5",
+        "terms": {
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        }
+      },
+      "metrics": [
+        {
+          "denominator": 1,
+          "id": "receipt-reconciled",
+          "interval": null,
+          "unit": "indicator",
+          "value": 1
+        },
+        {
+          "denominator": 1,
+          "id": "unwind-complete",
+          "interval": null,
+          "unit": "indicator",
+          "value": 0
+        },
+        {
+          "denominator": 1,
+          "id": "open-leg-count",
+          "interval": null,
+          "unit": "legs",
+          "value": 1
+        }
+      ],
+      "output": {
+        "asOf": "2028-01-05T21:00:00Z",
+        "bookNetPnl": "45469/5000",
+        "bookNetPnlMinor": "909",
+        "cashBalance": "5275469/5000",
+        "cashBridgeResidual": "0",
+        "cashMinor": "105509",
+        "cashShortfallObserved": false,
+        "checkStatus": "validated",
+        "checkerVersion": "gfm58-unwind-receipt-check-1.0.0",
+        "configurationSha256": "82df40f902e9e9ae0c590da9afb67de775b392d1f3c4a8f53b61717ba3f48a05",
+        "currency": "USD",
+        "equityBridgeResidual": "0",
+        "executionStatus": "paper_receipt_only",
+        "format": "gfm58-unwind-receipt-v1",
+        "grossPnl": "10",
+        "legs": {
+          "x": {
+            "accrualThrough": "2028-01-05T21:00:00Z",
+            "borrowCost": "341/1000",
+            "closedAt": null,
+            "fundingCost": "0",
+            "initialQuantity": "-2",
+            "lastExitAt": "2028-01-04T21:00:00Z",
+            "markValue": "-46",
+            "remainingQuantity": "-1"
+          },
+          "y": {
+            "accrualThrough": "2028-01-03T21:00:00Z",
+            "borrowCost": "0",
+            "closedAt": "2028-01-03T21:00:00Z",
+            "fundingCost": "201/5000",
+            "initialQuantity": "1",
+            "lastExitAt": "2028-01-03T21:00:00Z",
+            "markValue": "0",
+            "remainingQuantity": "0"
+          }
+        },
+        "minorDigits": 2,
+        "missingFields": [],
+        "netAssetValue": "5045469/5000",
+        "openPositionValue": "-46",
+        "pnlSplitResidual": "0",
+        "primaryExperimentStatus": "not_run",
+        "primaryModelVersion": "pairs-financing-ledger-1.0.0",
+        "primaryProducerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+        "realizedGrossPnl": "6",
+        "receiptId": "SYN-GFM58-residual-short",
+        "rows": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "cashBalance": "9997/10",
+            "cashChange": "-3/10",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "9997/10",
+            "openPositionValue": "0",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "1"
+            },
+            "slippageCost": "1/10",
+            "transactionCost": "1/5"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "1/10",
+              "y": "0"
+            },
+            "cashBalance": "49979/50",
+            "cashChange": "-3/25",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "1/50"
+            },
+            "netAssetValue": "50129/50",
+            "openPositionValue": "3",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "1"
+            },
+            "slippageCost": "0",
+            "transactionCost": "0"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "49/500",
+              "y": "0"
+            },
+            "cashBalance": "11023073/10000",
+            "cashChange": "1027273/10000",
+            "fillCashFlow": "103",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "101/5000"
+            },
+            "netAssetValue": "10063073/10000",
+            "openPositionValue": "-96",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "0"
+            },
+            "slippageCost": "103/2000",
+            "transactionCost": "103/1000"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "12/125",
+              "y": "0"
+            },
+            "cashBalance": "659463/625",
+            "cashChange": "-94333/2000",
+            "fillCashFlow": "-47",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "630088/625",
+            "openPositionValue": "-47",
+            "remainingQuantities": {
+              "x": "-1",
+              "y": "0"
+            },
+            "slippageCost": "47/2000",
+            "transactionCost": "47/1000"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "47/1000",
+              "y": "0"
+            },
+            "cashBalance": "5275469/5000",
+            "cashChange": "-47/1000",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "5045469/5000",
+            "openPositionValue": "-46",
+            "remainingQuantities": {
+              "x": "-1",
+              "y": "0"
+            },
+            "slippageCost": "0",
+            "transactionCost": "0"
+          }
+        ],
+        "scope": "synthetic_receipt_validation_not_strategy_or_live_execution",
+        "slippageCost": "7/40",
+        "transactionCost": "7/20",
+        "units": {
+          "cash": "USD_major",
+          "positions": "signed_asset_units",
+          "posting": "half_even_final_cash_and_book_net_once",
+          "rates": "fraction_per_supplied_bar_opening_mark"
+        },
+        "unrealizedGrossPnl": "4",
+        "unwindComplete": false
+      },
+      "status": "passed"
+    },
+    {
+      "id": "both-short-negative-hedge",
+      "input": {
+        "currency": "USD",
+        "exits": [
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "currency": "USD",
+            "id": "y-close",
+            "leg": "y",
+            "price": "103",
+            "quantity": "1"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "currency": "USD",
+            "id": "x-close",
+            "leg": "x",
+            "price": "46",
+            "quantity": "2"
+          }
+        ],
+        "feesBps": "10",
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "x": "50",
+            "y": "100"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "x": "49",
+            "y": "101"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "x": "48",
+            "y": "103"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "x": "47",
+            "y": "104"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "x": "46",
+            "y": "102"
+          }
+        ],
+        "minorDigits": 2,
+        "observedReceipt": {
+          "bookNetPnl": "3.8185",
+          "borrowCostByLeg": {
+            "x": "0.388",
+            "y": "0.201"
+          },
+          "cashBalance": "1003.8185",
+          "cashMinor": "100382",
+          "fundingCostByLeg": {
+            "x": "0",
+            "y": "0"
+          },
+          "grossPnl": "5",
+          "netAssetValue": "1003.8185",
+          "openPositionValue": "0",
+          "realizedGrossPnl": "5",
+          "remainingQuantities": {
+            "x": "0",
+            "y": "0"
+          },
+          "slippageCost": "0.1975",
+          "transactionCost": "0.395",
+          "unrealizedGrossPnl": "0",
+          "unwindComplete": true
+        },
+        "parent": {
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "direction": "short_spread",
+          "entryOn": "2028-01-01T21:00:00Z",
+          "hedgeRatio": "-2",
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137"
+        },
+        "receiptId": "SYN-GFM58-both-short-negative-hedge",
+        "slippageBps": "5",
+        "terms": {
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        }
+      },
+      "metrics": [
+        {
+          "denominator": 1,
+          "id": "receipt-reconciled",
+          "interval": null,
+          "unit": "indicator",
+          "value": 1
+        },
+        {
+          "denominator": 1,
+          "id": "unwind-complete",
+          "interval": null,
+          "unit": "indicator",
+          "value": 1
+        },
+        {
+          "denominator": 1,
+          "id": "open-leg-count",
+          "interval": null,
+          "unit": "legs",
+          "value": 0
+        }
+      ],
+      "output": {
+        "asOf": "2028-01-05T21:00:00Z",
+        "bookNetPnl": "7637/2000",
+        "bookNetPnlMinor": "382",
+        "cashBalance": "2007637/2000",
+        "cashBridgeResidual": "0",
+        "cashMinor": "100382",
+        "cashShortfallObserved": false,
+        "checkStatus": "validated",
+        "checkerVersion": "gfm58-unwind-receipt-check-1.0.0",
+        "configurationSha256": "f9578a4df4260f6929aa22a7f59653113806c03803064d9329c7f88ab6b10ab8",
+        "currency": "USD",
+        "equityBridgeResidual": "0",
+        "executionStatus": "paper_receipt_only",
+        "format": "gfm58-unwind-receipt-v1",
+        "grossPnl": "5",
+        "legs": {
+          "x": {
+            "accrualThrough": "2028-01-05T21:00:00Z",
+            "borrowCost": "97/250",
+            "closedAt": "2028-01-05T21:00:00Z",
+            "fundingCost": "0",
+            "initialQuantity": "-2",
+            "lastExitAt": "2028-01-05T21:00:00Z",
+            "markValue": "0",
+            "remainingQuantity": "0"
+          },
+          "y": {
+            "accrualThrough": "2028-01-03T21:00:00Z",
+            "borrowCost": "201/1000",
+            "closedAt": "2028-01-03T21:00:00Z",
+            "fundingCost": "0",
+            "initialQuantity": "-1",
+            "lastExitAt": "2028-01-03T21:00:00Z",
+            "markValue": "0",
+            "remainingQuantity": "0"
+          }
+        },
+        "minorDigits": 2,
+        "missingFields": [],
+        "netAssetValue": "2007637/2000",
+        "openPositionValue": "0",
+        "pnlSplitResidual": "0",
+        "primaryExperimentStatus": "not_run",
+        "primaryModelVersion": "pairs-financing-ledger-1.0.0",
+        "primaryProducerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+        "realizedGrossPnl": "5",
+        "receiptId": "SYN-GFM58-both-short-negative-hedge",
+        "rows": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "cashBalance": "11997/10",
+            "cashChange": "1997/10",
+            "fillCashFlow": "200",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "9997/10",
+            "openPositionValue": "-200",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "-1"
+            },
+            "slippageCost": "1/10",
+            "transactionCost": "1/5"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "1/10",
+              "y": "1/10"
+            },
+            "cashBalance": "2399/2",
+            "cashChange": "-1/5",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "2001/2",
+            "openPositionValue": "-199",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "-1"
+            },
+            "slippageCost": "0",
+            "transactionCost": "0"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "49/500",
+              "y": "101/1000"
+            },
+            "cashBalance": "2192293/2000",
+            "cashChange": "-206707/2000",
+            "fillCashFlow": "-103",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "2000293/2000",
+            "openPositionValue": "-96",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "0"
+            },
+            "slippageCost": "103/2000",
+            "transactionCost": "103/1000"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "12/125",
+              "y": "0"
+            },
+            "cashBalance": "2192101/2000",
+            "cashChange": "-12/125",
+            "fillCashFlow": "0",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "2004101/2000",
+            "openPositionValue": "-94",
+            "remainingQuantities": {
+              "x": "-2",
+              "y": "0"
+            },
+            "slippageCost": "0",
+            "transactionCost": "0"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "borrowCostByLeg": {
+              "x": "47/500",
+              "y": "0"
+            },
+            "cashBalance": "2007637/2000",
+            "cashChange": "-11529/125",
+            "fillCashFlow": "-92",
+            "fundingCostByLeg": {
+              "x": "0",
+              "y": "0"
+            },
+            "netAssetValue": "2007637/2000",
+            "openPositionValue": "0",
+            "remainingQuantities": {
+              "x": "0",
+              "y": "0"
+            },
+            "slippageCost": "23/500",
+            "transactionCost": "23/250"
+          }
+        ],
+        "scope": "synthetic_receipt_validation_not_strategy_or_live_execution",
+        "slippageCost": "79/400",
+        "transactionCost": "79/200",
+        "units": {
+          "cash": "USD_major",
+          "positions": "signed_asset_units",
+          "posting": "half_even_final_cash_and_book_net_once",
+          "rates": "fraction_per_supplied_bar_opening_mark"
+        },
+        "unrealizedGrossPnl": "0",
+        "unwindComplete": true
+      },
+      "status": "passed"
+    },
+    {
+      "id": "missing-active-borrow",
+      "input": {
+        "currency": "USD",
+        "exits": [
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "currency": "USD",
+            "id": "y-close",
+            "leg": "y",
+            "price": "103",
+            "quantity": "-1"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "currency": "USD",
+            "id": "x-partial",
+            "leg": "x",
+            "price": "47",
+            "quantity": "1"
+          }
+        ],
+        "feesBps": "10",
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "x": "50",
+            "y": "100"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "x": "49",
+            "y": "101"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "x": "48",
+            "y": "103"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "x": "47",
+            "y": "104"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "x": "46",
+            "y": "102"
+          }
+        ],
+        "minorDigits": 2,
+        "observedReceipt": {
+          "bookNetPnl": "9.0938",
+          "borrowCostByLeg": {
+            "x": "0.341",
+            "y": "0"
+          },
+          "cashBalance": "1055.0938",
+          "cashMinor": "105509",
+          "fundingCostByLeg": {
+            "x": "0",
+            "y": "0.0402"
+          },
+          "grossPnl": "10",
+          "netAssetValue": "1009.0938",
+          "openPositionValue": "-46",
+          "realizedGrossPnl": "6",
+          "remainingQuantities": {
+            "x": "-1",
+            "y": "0"
+          },
+          "slippageCost": "0.175",
+          "transactionCost": "0.35",
+          "unrealizedGrossPnl": "4",
+          "unwindComplete": false
+        },
+        "parent": {
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "direction": "long_spread",
+          "entryOn": "2028-01-01T21:00:00Z",
+          "hedgeRatio": "2",
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137"
+        },
+        "receiptId": "SYN-GFM58-missing-active-borrow",
+        "slippageBps": "5",
+        "terms": {
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              null
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        }
+      },
+      "metrics": [
+        {
+          "denominator": 1,
+          "id": "receipt-reconciled",
+          "interval": null,
+          "unit": "indicator",
+          "value": null
+        },
+        {
+          "denominator": 1,
+          "id": "unwind-complete",
+          "interval": null,
+          "unit": "indicator",
+          "value": 0
+        },
+        {
+          "denominator": 1,
+          "id": "open-leg-count",
+          "interval": null,
+          "unit": "legs",
+          "value": 1
+        }
+      ],
+      "output": {
+        "asOf": "2028-01-05T21:00:00Z",
+        "bookNetPnl": null,
+        "bookNetPnlMinor": null,
+        "cashBalance": null,
+        "cashBridgeResidual": null,
+        "cashMinor": null,
+        "cashShortfallObserved": null,
+        "checkStatus": "unavailable_missing_input",
+        "checkerVersion": "gfm58-unwind-receipt-check-1.0.0",
+        "configurationSha256": "c798354ffb7110893660cc79e89aedd18a4e84a4afe744e48cdfb7170688780a",
+        "currency": "USD",
+        "equityBridgeResidual": null,
+        "executionStatus": "paper_receipt_only",
+        "format": "gfm58-unwind-receipt-v1",
+        "grossPnl": null,
+        "legs": {
+          "x": {
+            "accrualThrough": "2028-01-05T21:00:00Z",
+            "borrowCost": null,
+            "closedAt": null,
+            "fundingCost": null,
+            "initialQuantity": "-2",
+            "lastExitAt": "2028-01-04T21:00:00Z",
+            "markValue": "-46",
+            "remainingQuantity": "-1"
+          },
+          "y": {
+            "accrualThrough": "2028-01-03T21:00:00Z",
+            "borrowCost": null,
+            "closedAt": "2028-01-03T21:00:00Z",
+            "fundingCost": null,
+            "initialQuantity": "1",
+            "lastExitAt": "2028-01-03T21:00:00Z",
+            "markValue": "0",
+            "remainingQuantity": "0"
+          }
+        },
+        "minorDigits": 2,
+        "missingFields": [
+          "terms.x.borrowPerBar[3]"
+        ],
+        "netAssetValue": null,
+        "openPositionValue": "-46",
+        "pnlSplitResidual": null,
+        "primaryExperimentStatus": "not_run",
+        "primaryModelVersion": "pairs-financing-ledger-1.0.0",
+        "primaryProducerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+        "realizedGrossPnl": null,
+        "receiptId": "SYN-GFM58-missing-active-borrow",
+        "rows": [],
+        "scope": "synthetic_receipt_validation_not_strategy_or_live_execution",
+        "slippageCost": null,
+        "transactionCost": null,
+        "units": {
+          "cash": "USD_major",
+          "positions": "signed_asset_units",
+          "posting": "half_even_final_cash_and_book_net_once",
+          "rates": "fraction_per_supplied_bar_opening_mark"
+        },
+        "unrealizedGrossPnl": null,
+        "unwindComplete": false
+      },
+      "status": "inconclusive"
+    },
+    {
+      "id": "missing-open-mark",
+      "input": {
+        "currency": "USD",
+        "exits": [
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "currency": "USD",
+            "id": "y-close",
+            "leg": "y",
+            "price": "103",
+            "quantity": "-1"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "currency": "USD",
+            "id": "x-partial",
+            "leg": "x",
+            "price": "47",
+            "quantity": "1"
+          }
+        ],
+        "feesBps": "10",
+        "initialCash": "1000",
+        "marks": [
+          {
+            "at": "2028-01-01T21:00:00Z",
+            "x": "50",
+            "y": "100"
+          },
+          {
+            "at": "2028-01-02T21:00:00Z",
+            "x": "49",
+            "y": "101"
+          },
+          {
+            "at": "2028-01-03T21:00:00Z",
+            "x": "48",
+            "y": "103"
+          },
+          {
+            "at": "2028-01-04T21:00:00Z",
+            "x": "47",
+            "y": "104"
+          },
+          {
+            "at": "2028-01-05T21:00:00Z",
+            "x": null,
+            "y": "102"
+          }
+        ],
+        "minorDigits": 2,
+        "observedReceipt": {
+          "bookNetPnl": "9.0938",
+          "borrowCostByLeg": {
+            "x": "0.341",
+            "y": "0"
+          },
+          "cashBalance": "1055.0938",
+          "cashMinor": "105509",
+          "fundingCostByLeg": {
+            "x": "0",
+            "y": "0.0402"
+          },
+          "grossPnl": "10",
+          "netAssetValue": "1009.0938",
+          "openPositionValue": "-46",
+          "realizedGrossPnl": "6",
+          "remainingQuantities": {
+            "x": "-1",
+            "y": "0"
+          },
+          "slippageCost": "0.175",
+          "transactionCost": "0.35",
+          "unrealizedGrossPnl": "4",
+          "unwindComplete": false
+        },
+        "parent": {
+          "decisionOn": "2027-12-31T21:00:00Z",
+          "direction": "long_spread",
+          "entryOn": "2028-01-01T21:00:00Z",
+          "hedgeRatio": "2",
+          "modelVersion": "pairs-financing-ledger-1.0.0",
+          "producerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137"
+        },
+        "receiptId": "SYN-GFM58-missing-open-mark",
+        "slippageBps": "5",
+        "terms": {
+          "x": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          },
+          "y": {
+            "borrowPerBar": [
+              "0.001",
+              "0.001",
+              "0.001",
+              "0.001"
+            ],
+            "fundingPerBar": [
+              "0.0002",
+              "0.0002",
+              "0.0002",
+              "0.0002"
+            ]
+          }
+        }
+      },
+      "metrics": [
+        {
+          "denominator": 1,
+          "id": "receipt-reconciled",
+          "interval": null,
+          "unit": "indicator",
+          "value": null
+        },
+        {
+          "denominator": 1,
+          "id": "unwind-complete",
+          "interval": null,
+          "unit": "indicator",
+          "value": 0
+        },
+        {
+          "denominator": 1,
+          "id": "open-leg-count",
+          "interval": null,
+          "unit": "legs",
+          "value": 1
+        }
+      ],
+      "output": {
+        "asOf": "2028-01-05T21:00:00Z",
+        "bookNetPnl": null,
+        "bookNetPnlMinor": null,
+        "cashBalance": null,
+        "cashBridgeResidual": null,
+        "cashMinor": null,
+        "cashShortfallObserved": null,
+        "checkStatus": "unavailable_missing_input",
+        "checkerVersion": "gfm58-unwind-receipt-check-1.0.0",
+        "configurationSha256": "f854d9a685cb9c7e877fd52236aa7c263b8e8bb8a88e6c60d82103a9ffdb7977",
+        "currency": "USD",
+        "equityBridgeResidual": null,
+        "executionStatus": "paper_receipt_only",
+        "format": "gfm58-unwind-receipt-v1",
+        "grossPnl": null,
+        "legs": {
+          "x": {
+            "accrualThrough": "2028-01-05T21:00:00Z",
+            "borrowCost": null,
+            "closedAt": null,
+            "fundingCost": null,
+            "initialQuantity": "-2",
+            "lastExitAt": "2028-01-04T21:00:00Z",
+            "markValue": null,
+            "remainingQuantity": "-1"
+          },
+          "y": {
+            "accrualThrough": "2028-01-03T21:00:00Z",
+            "borrowCost": null,
+            "closedAt": "2028-01-03T21:00:00Z",
+            "fundingCost": null,
+            "initialQuantity": "1",
+            "lastExitAt": "2028-01-03T21:00:00Z",
+            "markValue": "0",
+            "remainingQuantity": "0"
+          }
+        },
+        "minorDigits": 2,
+        "missingFields": [
+          "marks[4].x"
+        ],
+        "netAssetValue": null,
+        "openPositionValue": null,
+        "pnlSplitResidual": null,
+        "primaryExperimentStatus": "not_run",
+        "primaryModelVersion": "pairs-financing-ledger-1.0.0",
+        "primaryProducerSha256": "5a19d45ed5ae863e80bcb8caee70db77a4de81eef7d0c94c747859786a18d137",
+        "realizedGrossPnl": null,
+        "receiptId": "SYN-GFM58-missing-open-mark",
+        "rows": [],
+        "scope": "synthetic_receipt_validation_not_strategy_or_live_execution",
+        "slippageCost": null,
+        "transactionCost": null,
+        "units": {
+          "cash": "USD_major",
+          "positions": "signed_asset_units",
+          "posting": "half_even_final_cash_and_book_net_once",
+          "rates": "fraction_per_supplied_bar_opening_mark"
+        },
+        "unrealizedGrossPnl": null,
+        "unwindComplete": false
+      },
+      "status": "inconclusive"
+    }
+  ],
+  "execution": {
+    "completedAt": "2026-12-08T14:51:58.290803Z",
+    "fixtureSha256": "aad80c4355630d0fba68c2713535aa544139f0146ace58d11ab384b72f408864",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.12.16 (main, Oct 26 2026, 13:59:40) [Clang 23.1.3 ]",
+    "sourceDirty": false,
+    "sourceRevision": "8bf5fa2cc3963c72943bcdbd4b27577566f09610",
+    "startedAt": "2026-12-08T14:51:58.286009Z"
+  }
+}
