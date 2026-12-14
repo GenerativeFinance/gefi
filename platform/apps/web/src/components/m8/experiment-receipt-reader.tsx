@@ -7,10 +7,10 @@ import {
   comparisonIssue,
   experimentFileLimit,
   type ExperimentReceipt,
-} from "@/lib/m8/experiment-receipt";
+} from "../../lib/m8/experiment-receipt";
 import { RecordedMetric } from "./recorded-metric";
 import styles from "./experiment-receipt.module.css";
-import { irrbbReceiptView } from "@/lib/m8/irrbb-receipt";
+import { irrbbReceiptView } from "../../lib/m8/irrbb-receipt";
 
 function pretty(value: string) {
   return value.replaceAll("_", " ");
@@ -22,7 +22,7 @@ async function read(file: File) {
   return checkExperimentReceipt(JSON.parse(await file.text()));
 }
 
-function ReceiptSummary({
+export function ReceiptSummary({
   receipt,
   label,
 }: {
