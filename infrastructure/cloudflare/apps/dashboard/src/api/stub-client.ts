@@ -1,8 +1,7 @@
 /**
  * Deterministic stub API client.
  *
- * All data is seeded so tests are reproducible. Production wires the
- * live client; the stub is used in dev (VITE_API_STUB=true) and tests.
+ * Reference dashboard data for demonstration and tests.
  *
  * Stub latency: 120 ms to simulate network without slowing tests.
  */
@@ -112,7 +111,6 @@ export const stubClient: ApiClient = {
       participantCount: 3 + (i % 8),
       completedAt: i > 2 ? new Date(Date.now() - i * 86_400_000).toISOString() : null,
       accuracy: i > 2 ? 0.82 + i * 0.004 : undefined,
-      privacyBudgetUsed: 0.1 + i * 0.05,
     }));
   },
 
@@ -134,9 +132,9 @@ export const stubClient: ApiClient = {
   async getDatasets(): Promise<Dataset[]> {
     await delay(DELAY);
     return [
-      { id: "ds-001", name: "EU Equity Price Feed", schema: '{"price":float,"volume":int,"timestamp":datetime}', rowCount: 4_200_000, privacyBudgetUsed: 0.8, privacyBudgetMax: 10.0, registeredAt: "2026-01-15T00:00:00Z", jurisdiction: "eu" },
-      { id: "ds-002", name: "US Options Chain", schema: '{"strike":float,"expiry":date,"iv":float}', rowCount: 12_800_000, privacyBudgetUsed: 2.1, privacyBudgetMax: 10.0, registeredAt: "2026-02-01T00:00:00Z", jurisdiction: "us" },
-      { id: "ds-003", name: "UK Credit Reference", schema: '{"score":int,"utilisation":float,"delinquency":bool}', rowCount: 890_000, privacyBudgetUsed: 4.5, privacyBudgetMax: 8.0, registeredAt: "2026-03-10T00:00:00Z", jurisdiction: "uk" },
+      { id: "ds-001", name: "EU Equity Price Feed", schema: '{"price":float,"volume":int,"timestamp":datetime}', rowCount: 4_200_000, registeredAt: "2026-01-15T00:00:00Z", jurisdiction: "eu" },
+      { id: "ds-002", name: "US Options Chain", schema: '{"strike":float,"expiry":date,"iv":float}', rowCount: 12_800_000, registeredAt: "2026-02-01T00:00:00Z", jurisdiction: "us" },
+      { id: "ds-003", name: "UK Credit Reference", schema: '{"score":int,"utilisation":float,"delinquency":bool}', rowCount: 890_000, registeredAt: "2026-03-10T00:00:00Z", jurisdiction: "uk" },
     ];
   },
 

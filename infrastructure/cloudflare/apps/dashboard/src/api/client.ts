@@ -2,8 +2,8 @@
  * GeFi API client interface.
  *
  * The live client calls `api.gefi.io`. The stub client returns
- * deterministic fixture data. Tests always use the stub; production
- * uses the live client.
+ * deterministic fixture data. The data-provider and federation screens
+ * currently use the stub for their lists.
  */
 
 export interface PortfolioSummary {
@@ -58,7 +58,6 @@ export interface FederationRound {
   participantCount: number;
   completedAt: string | null;
   accuracy?: number;
-  privacyBudgetUsed?: number;
 }
 
 export interface ContributionScore {
@@ -73,8 +72,6 @@ export interface Dataset {
   name: string;
   schema: string;
   rowCount: number;
-  privacyBudgetUsed: number;
-  privacyBudgetMax: number;
   registeredAt: string;
   jurisdiction: string;
 }

@@ -47,7 +47,7 @@ async function verifySupportDetail(width) {
   const openActions = ["Check the requester's effective access", "Ask the project owner to decide"];
 
   await page.goto(base + "/admin?case=SUP-9999");
-  await root.getByRole("heading", { name: "Support case unavailable" }).waitFor();
+  await root.getByRole("heading", { name: "Case unavailable" }).waitFor();
   await focused("ac-title");
   assert.equal(await detail.count(), 0);
   await page.keyboard.press("Tab");

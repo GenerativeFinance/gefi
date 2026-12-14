@@ -8,13 +8,35 @@ import { ScenarioControlledComparison } from "./scenario-controlled-comparison";
 
 type Loaded = { kind: "loading" } | { kind: "failed"; message: string } | { kind: "ready"; record: ScenarioReference; comparison: StudyScenarioComparison };
 const producer = "cashflow-generator-1.3.1";
+const draftScope = "ENG-28/configuration-request";
 const fieldOrder: (keyof ScenarioDraft)[] = ["task", "data", "horizon", "paths", "seed", "condition", "assurance"];
+const sameDraft = (left: ScenarioDraft, right: ScenarioDraft) => fieldOrder.every(field => left[field] === right[field]);
+const conditionLabel = (condition: string) => condition === "stress" ? "Stress in every month" : "No stress";
+const focusEditor = () => document.getElementById("scenario-task")?.focus();
+
+function restoreConfiguration(payload: Record<string, string>): ScenarioDraft | null {
+  if (payload.producer !== producer || payload.sourceReference !== manifest.source.sha256) return null;
+  try {
+    const parsed = JSON.parse(payload.configuration);
+    if (!parsed || fieldOrder.some(key => typeof parsed[key] !== "string")) return null;
+    const configuration = Object.fromEntries(fieldOrder.map(key => [key, parsed[key]])) as ScenarioDraft;
+    return Object.keys(scenarioDraftErrors(configuration)).length ? null : configuration;
+  } catch {
+    return null;
+  }
+}
+
 export function ScenarioStudioReference() {
   const { moduleDrafts, keepModuleDraft } = useWorkspace();
   const [draft, setDraft] = useState<ScenarioDraft>({ ...DEFAULT_SCENARIO_DRAFT });
+  const [checkpoint, setCheckpoint] = useState<ScenarioDraft>({ ...DEFAULT_SCENARIO_DRAFT });
   const [errors, setErrors] = useState<ReturnType<typeof scenarioDraftErrors>>({});
   const [reviewed, setReviewed] = useState<ScenarioDraft | null>(null);
   const [status, setStatus] = useState("");
+  const saved = moduleDrafts.filter(item => item.kind === "scenario" && item.scope === draftScope)
+    .map(item => ({ id: item.id, configuration: restoreConfiguration(item.payload) }));
+  const active = saved.find(item => item.configuration && sameDraft(item.configuration, checkpoint));
+  const hasEdits = !sameDraft(draft, checkpoint);
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (reviewed) reviewHeading.current?.focus(); }, [reviewed]);
   const fields = (field: keyof ScenarioDraft) => ({ id: `scenario-${field}`, "aria-invalid": !!errors[field], "aria-describedby": `scenario-${field}-help`, value: draft[field], onChange: (event: { target: { value: string } }) => { setDraft(d => ({ ...d, [field]: event.target.value })); setReviewed(null); setErrors(e => ({ ...e, [field]: undefined })); setStatus("Configuration changed. Review again; no reference output was recalculated."); } });
@@ -22,31 +44,72 @@ export function ScenarioStudioReference() {
   function review(event: FormEvent) {
     event.preventDefault(); const next = scenarioDraftErrors(draft); setErrors(next); setReviewed(null);
     const first = fieldOrder.find(field => next[field]);
-    if (first) { document.getElementById(`scenario-${first}`)?.focus(); return; }
+    if (first) {
+      setStatus("Configuration review failed. Correct the highlighted fields before saving.");
+      document.getElementById(`scenario-${first}`)?.focus();
+      return;
+    }
     setReviewed(Object.freeze({ ...draft })); setStatus("");
   }
-  function reopen(serialized: string, id: string) {
-    try {
-      const parsed = JSON.parse(serialized);
-      if (!parsed || fieldOrder.some(key => typeof parsed[key] !== "string")) throw new Error();
-      setDraft(Object.fromEntries(fieldOrder.map(key => [key, parsed[key]])) as ScenarioDraft); setReviewed(null); setErrors({}); setStatus(`Reopened ${id}. Review again; no job or output was created.`);
-      document.getElementById("scenario-task")?.focus();
-    } catch { setStatus("That local configuration cannot be reopened. The recorded reference is unchanged."); }
+  function resetEditor(configuration: ScenarioDraft, message: string) {
+    setDraft({ ...configuration });
+    setErrors({});
+    setReviewed(null);
+    setStatus(message);
+    focusEditor();
+  }
+  function restore(configuration: ScenarioDraft | null, id: string) {
+    if (!configuration) {
+      setStatus("That saved variant cannot be restored with the current producer and source. The editor is unchanged.");
+      return;
+    }
+    setCheckpoint(configuration);
+    resetEditor(configuration, `Restored ${id} from this session.`);
+  }
+  function save(configuration: ScenarioDraft) {
+    keepModuleDraft({ kind: "scenario", scope: draftScope, payload: {
+      configuration: JSON.stringify(configuration), producer, sourceReference: manifest.source.sha256,
+      state: "Unsubmitted request; no execution or new output",
+    } });
+    setCheckpoint(configuration);
+    resetEditor(configuration, "Kept an unsubmitted configuration request in this browser session. No model ran. Reload clears these drafts.");
   }
   return <section className="col" id="scenario-generation" aria-labelledby="scenario-generation-title">
     <section className="card col"><h2 className="b" id="scenario-generation-title">Conditional generation · configuration request</h2>
       <p className="sm">Review a monthly operating cash-flow request separately from the recorded synthetic output below. New generation is unavailable here. Keeping a draft reviews a request; it creates no job, output or model activation.</p>
       <form className="col" noValidate onSubmit={review}>
+        <p className="sm" aria-live="polite" aria-label="Configuration state">{hasEdits
+          ? `Unsaved edits · ${active ? `based on ${active.id}` : "based on the reference settings"}`
+          : active ? `Saved variant ${active.id} · session only` : "Reference settings · no saved variant selected"}</p>
         <div className="g2"><div className="col"><label htmlFor="scenario-task">Task</label><select className="btn" {...fields("task")}><option value="monthly_operating_cash">Monthly operating cash flow · request draft</option><option value="synthetic_ledger">Synthetic ledger · unsupported task example</option></select>{help("task", `Requested producer ${producer}; recorded reference uses 1.3.0. Registry activation and a complete request must be checked by an owner service.`)}</div>
         <div className="col"><label htmlFor="scenario-data">Input data and compatibility</label><select className="btn" {...fields("data")}><option value="eng28_summary">ENG-28 public synthetic study · summary only</option><option value="none">Example · no eligible data</option><option value="incompatible">Example · incompatible currency/frequency</option><option value="no_access">Example · no current data access</option><option value="stale">Example · stale source version</option></select>{help("data", "USD, two minor digits, monthly history through June 2025; July 2025 origin. The displayed record omits its 78-month history. Full history, current permission and provenance are required before any new execution.")}</div></div>
         <div className="g3"><div className="col"><label htmlFor="scenario-horizon">Horizon (monthly periods)</label><input className="btn" inputMode="numeric" {...fields("horizon")} />{help("horizon", "1–24 monthly periods. Registered display reference: July–December 2025, six periods.")}</div><div className="col"><label htmlFor="scenario-paths">Sample paths</label><input className="btn" inputMode="numeric" {...fields("paths")} />{help("paths", "1–5000 in the producer contract. The display reference has three paths; the registered study used 500. Those populations are separate.")}</div><div className="col"><label htmlFor="scenario-seed">Exact decimal seed</label><input className="btn" inputMode="numeric" {...fields("seed")} />{help("seed", "0–9223372036854775807. Kept as decimal text so large integer seeds are never rounded by JavaScript.")}</div></div>
         <div className="g2"><div className="col"><label htmlFor="scenario-condition">Illustrative condition preset</label><select className="btn" {...fields("condition")}><option value="stress">Stress in every requested month</option><option value="no_stress">No stress in the requested months</option></select>{help("condition", "A user-defined stress flag, not a prediction of future events. Changing it does not modify the frozen reference.")}</div><div className="col"><label htmlFor="scenario-assurance">Requested assurance</label><select className="btn" {...fields("assurance")}><option value="none">None · no complete-workload proof</option><option value="proof_required">Proof required · unsupported example</option></select>{help("assurance", "The recorded generator output states unsupported_complete_workload and caller_declared_not_registry_verified. No privacy or hardware assurance is added.")}</div></div>
         <p className="sm">Fixed producer policy: receipts/payments are integer minor units; generated flows are non-negative; closing cash equals opening plus receipts minus payments. Equity and debt financing are excluded. At least 24 observed history months are requested here; an owner must validate consecutive history and the information cutoff. Runtime, cost and output permission have not been established for a new request.</p>
-        <div className="acts"><button className="btn p" type="submit">Review configuration request</button><button className="btn" type="button" onClick={() => { setDraft({ ...DEFAULT_SCENARIO_DRAFT }); setErrors({}); setReviewed(null); setStatus("Editor reset to the reference parameters. Kept request drafts remain in this session; nothing ran."); document.getElementById("scenario-task")?.focus(); }}>Reset configuration editor</button><button className="btn" type="button" disabled>Run new generation · unavailable</button></div>
+        <div className="acts">
+          <button className="btn p" type="submit">Review configuration request</button>
+          <button className="btn" type="button" disabled={!hasEdits} onClick={() => resetEditor(checkpoint,
+            active ? `Canceled unsaved edits. Restored ${active.id}.` : "Canceled unsaved edits. Restored the reference settings.")}>Cancel unsaved edits</button>
+          <button className="btn" type="button" onClick={() => {
+            setCheckpoint(DEFAULT_SCENARIO_DRAFT);
+            resetEditor(DEFAULT_SCENARIO_DRAFT, "Editor reset to the reference parameters. Kept request drafts remain in this session; nothing ran.");
+          }}>Reset configuration editor</button>
+          <button className="btn" type="button" disabled>Run new generation · unavailable</button>
+        </div>
       </form>
-      {reviewed && <section className="col" aria-labelledby="scenario-request-review"><h3 ref={reviewHeading} tabIndex={-1} id="scenario-request-review" className="b">Review request · no execution</h3><dl className="kvs sm"><dt>Task / producer</dt><dd>Monthly operating cash flow / {producer}</dd><dt>Data scope</dt><dd>ENG-28 public synthetic history summary; complete history not attached. No production data authorization is established.</dd><dt>Horizon / frequency</dt><dd>{reviewed.horizon} monthly periods from July 2025</dd><dt>Paths / seed</dt><dd className="any">{reviewed.paths} / {reviewed.seed}</dd><dt>Condition</dt><dd>{reviewed.condition === "stress" ? "Stress in every month" : "No stress"}</dd><dt>Constraints</dt><dd>No financing; exact cash identity; no negative generated flows</dd><dt>Status</dt><dd>Fields reviewed only. No job, model experiment or output was created; a full-input digest is unavailable until complete inputs exist.</dd></dl><button className="btn" type="button" onClick={() => { keepModuleDraft({ kind: "scenario", scope: "ENG-28/configuration-request", payload: { configuration: JSON.stringify(reviewed), producer, sourceReference: manifest.source.sha256, state: "Unsubmitted request; no execution or new output" } }); setReviewed(null); setStatus("Kept an unsubmitted configuration request in this browser session. No model ran. Reload clears these drafts."); }}>Keep configuration request · session only</button></section>}
+      {reviewed && <section className="col" aria-labelledby="scenario-request-review"><h3 ref={reviewHeading} tabIndex={-1} id="scenario-request-review" className="b">Review request · no execution</h3><dl className="kvs sm"><dt>Task / producer</dt><dd>Monthly operating cash flow / {producer}</dd><dt>Data scope</dt><dd>ENG-28 public synthetic history summary · USD, two minor digits. Complete history not attached. No production data authorization is established.</dd><dt>Horizon / frequency</dt><dd>{reviewed.horizon} monthly periods from July 2025</dd><dt>Paths / seed</dt><dd className="any">{reviewed.paths} / {reviewed.seed}</dd><dt>Condition</dt><dd>{conditionLabel(reviewed.condition)}</dd><dt>Constraints</dt><dd>No financing; exact cash identity; no negative generated flows</dd><dt>Status</dt><dd>Fields reviewed only. No job, model experiment or output was created; a full-input digest is unavailable until complete inputs exist.</dd></dl><button className="btn" type="button" onClick={() => save(reviewed)}>Keep configuration request · session only</button></section>}
       {status && <p role="status" className="sm">{status}</p>}
-      <details><summary>Kept configuration requests · session only</summary><p className="xs mu">These use the existing local draft list. They survive workspace navigation and reset on reload; they are not saved jobs or accepted model activations.</p>{moduleDrafts.filter(d => d.kind === "scenario").map(d => <div className="row" key={d.id}><span className="sm">{d.id} · {d.payload.state}</span><button className="btn" type="button" onClick={() => reopen(d.payload.configuration, d.id)}>Reopen {d.id} configuration</button></div>)}</details>
+      <details>
+        <summary>Saved configuration variants · session only ({saved.length})</summary>
+        <p className="xs mu">Unsubmitted requests. Saved variants survive workspace navigation and clear on reload. Restoring a variant replaces the current editor values.</p>
+        {saved.length > 0 && <p className="xs mu">Source for these variants: ENG-28 public synthetic history summary · USD, two minor digits.</p>}
+        <ul className="col">{saved.map(({ id, configuration }) => <li className="col" key={id}>
+          {configuration
+            ? <p className="sm any"><b>{id}</b>{active?.id === id && " · Selected"} · {configuration.horizon} monthly periods · {configuration.paths} paths · seed {configuration.seed} · {conditionLabel(configuration.condition)}</p>
+            : <p className="sm">{id} · Saved configuration unavailable</p>}
+          <div><button className="btn" type="button" onClick={() => restore(configuration, id)}>Restore {id}</button></div>
+        </li>)}</ul>
+      </details>
       <details><summary>Execution and recovery states</summary><p className="sm">Queued, running, canceled and failed jobs cannot be observed without a supported job interface; no progress or completion receipt is simulated. Unsupported task, no eligible data, stale source, access-denied and proof-required selections above are labelled examples that block configuration review. The recorded reference loader below refuses missing, incomplete, altered or non-reconciling data and offers a retry. New private-data export remains unavailable.</p></details>
     </section>
     <RecordedScenarioReference />
@@ -115,7 +178,7 @@ function ReferenceOutput({ record, pathIndex, setPathIndex }: { record: Scenario
       These values describe the retained synthetic sample. Closing cash also includes opening cash.</p>
     <p className="sm">Synthetic-process realised comparison: cumulative operating net {scenarioMoney(String(record.realised.cumulativeNetMinor))}; zero-cash crossing {record.realised.zeroCashCrossing ? "yes" : "no"}. This is a held-out synthetic truth, not real customer history or an observed future financial outcome.</p>
     <label className="col sm">Recorded path to inspect<select className="btn" value={pathIndex} onChange={e => setPathIndex(Number(e.target.value))}>{output.paths.map((_, i) => <option key={i} value={i}>Path {i + 1} · retained synthetic output</option>)}</select></label>
-    {trajectory ? <div id="recorded-scenario-table" className="tw" role="region" aria-label="Exact recorded scenario path" tabIndex={0}><table className="tbl sm"><caption>Path {pathIndex + 1} of {distribution.pathCount} · {distribution.scope} · exact USD values. Closing cash = previous closing cash + receipts − payments.</caption><thead><tr><th scope="col" style={{ position: "sticky", left: 0, background: "var(--s1)", zIndex: 1 }}>Month</th><th scope="col">Receipts USD</th><th scope="col">Payments USD</th><th scope="col">Net USD</th><th scope="col">Closing USD</th></tr></thead><tbody>{output.horizonMonths.map((m, i) => <tr key={m}><th scope="row" style={{ position: "sticky", left: 0, background: "var(--s1)" }}>{m}</th><td>{scenarioMoney(trajectory.receiptsMinor[i])}</td><td>{scenarioMoney(trajectory.paymentsMinor[i])}</td><td>{scenarioMoney(BigInt(trajectory.receiptsMinor[i]) - BigInt(trajectory.paymentsMinor[i]))}</td><td>{scenarioMoney(trajectory.closingCashMinor[i])}</td></tr>)}</tbody></table></div> : <p role="alert">Selected reference path unavailable. Choose a retained path.</p>}
+    {trajectory ? <div id="recorded-scenario-table" className="tw" role="region" aria-label="Exact recorded scenario path" tabIndex={0}><table className="tbl sm"><caption>Path {pathIndex + 1} of {distribution.pathCount} · {distribution.scope} · exact USD values. Closing cash = previous closing cash + receipts − payments.</caption><thead><tr><th scope="col" style={{ position: "sticky", left: 0, background: "var(--s1)", zIndex: 1 }}>Month</th><th scope="col" className="r">Receipts USD</th><th scope="col" className="r">Payments USD</th><th scope="col" className="r">Net USD</th><th scope="col" className="r">Closing USD</th></tr></thead><tbody>{output.horizonMonths.map((m, i) => <tr key={m}><th scope="row" style={{ position: "sticky", left: 0, background: "var(--s1)" }}>{m}</th><td className="num r">{scenarioMoney(trajectory.receiptsMinor[i])}</td><td className="num r">{scenarioMoney(trajectory.paymentsMinor[i])}</td><td className="num r">{scenarioMoney(BigInt(trajectory.receiptsMinor[i]) - BigInt(trajectory.paymentsMinor[i]))}</td><td className="num r">{scenarioMoney(trajectory.closingCashMinor[i])}</td></tr>)}</tbody></table></div> : <p role="alert">Selected reference path unavailable. Choose a retained path.</p>}
   </>;
 }
 
@@ -127,7 +190,7 @@ function RecordedStudyComparison({ comparison }: { comparison: StudyScenarioComp
     <p className="sm">Same synthetic unit {comparison.unit}, USD cumulative operating net, July–December 2025; generator {comparison.modelVersion}. These are registered study observations, separate from the three display paths below and from a new request. Both methods use the same history, opening cash and horizon; the seasonal-naive baseline ignores stress by design. Changing method and method-derived seed is not a causal test of one assumption.</p>
     <p className="sm">The bar spans the recorded p5 to p95 ranks of cumulative operating net. The dot marks p50. The table gives the exact values in USD. The study reports those ranks and leaves the outcomes beyond them unshown.</p>
     <div className="tw" role="region" aria-label="Recorded study quantile chart" tabIndex={0}><svg viewBox="0 0 640 150" width="100%" style={{ minWidth: 640, display: "block" }} role="img" aria-label="Recorded 500-path model and baseline cumulative net p5 to p95, with p50 markers. Exact USD values are in the table.">{rows.map((row,i)=><g key={row.method}><text x="60" y={20+i*65} fill="var(--mu)" fontSize="12">{i===0 ? "Seasonal AR model" : "Seasonal naive baseline"}</text><line x1={x(row.q05Minor)} x2={x(row.q95Minor)} y1={40+i*65} y2={40+i*65} stroke={i===0?"var(--prit)":"var(--wa)"} strokeWidth="4" /><circle cx={x(row.q50Minor)} cy={40+i*65} r="5" fill={i===0?"var(--prit)":"var(--wa)"}/></g>)}<text x="60" y="140" fill="var(--mu)" fontSize="12">Cumulative net · USD · common axis, not closing cash</text></svg></div>
-    <div className="tw" role="region" aria-label="Recorded model and baseline quantiles" tabIndex={0}><table className="tbl sm"><caption>{comparison.unit} · 500 paths per method · p5, p50 and p95 cumulative operating net in USD</caption><thead><tr><th scope="col">Method</th><th scope="col">p5 USD</th><th scope="col">p50 USD</th><th scope="col">p95 USD</th></tr></thead><tbody>{rows.map(row=><tr key={row.method}><th scope="row" style={{ position: "sticky", left: 0, background: "var(--s1)", maxWidth: 180, whiteSpace: "normal" }}>{row.method}</th><td>{scenarioMoney(row.q05Minor)}</td><td>{scenarioMoney(row.q50Minor)}</td><td>{scenarioMoney(row.q95Minor)}</td></tr>)}</tbody></table></div>
+    <div className="tw" role="region" aria-label="Recorded model and baseline quantiles" tabIndex={0}><table className="tbl sm"><caption>{comparison.unit} · 500 paths per method · p5, p50 and p95 cumulative operating net in USD</caption><thead><tr><th scope="col">Method</th><th scope="col" className="r">p5 USD</th><th scope="col" className="r">p50 USD</th><th scope="col" className="r">p95 USD</th></tr></thead><tbody>{rows.map(row=><tr key={row.method}><th scope="row" style={{ position: "sticky", left: 0, background: "var(--s1)", maxWidth: 180, whiteSpace: "normal" }}>{row.method}</th><td className="num r">{scenarioMoney(row.q05Minor)}</td><td className="num r">{scenarioMoney(row.q50Minor)}</td><td className="num r">{scenarioMoney(row.q95Minor)}</td></tr>)}</tbody></table></div>
     <p className="sm">Median difference, model minus baseline: {scenarioMoney(BigInt(comparison.model.q50Minor)-BigInt(comparison.baseline.q50Minor))}. Subtracted in integer minor units before display. Synthetic realised net: {scenarioMoney(comparison.actualMinor)}. A single held-out unit does not establish population coverage or real-world forecast accuracy.</p>
     <details><summary>Registered comparison provenance</summary><dl className="kvs sm"><dt>Registered seed</dt><dd>{comparison.registeredSeed}; unit seeds are method-derived by the study runner. This comparison record does not embed each derived seed.</dd><dt>Final result / SHA-256</dt><dd className="any"><a href={`https://github.com/GenerativeFinance/gefi/blob/${manifest.source.revision}/${comparison.sourceFinal.path}`}>{comparison.sourceFinal.path}</a><br/><code>{comparison.sourceFinal.sha256}</code></dd><dt>Protocol / SHA-256</dt><dd className="any"><a href={`https://github.com/GenerativeFinance/gefi/blob/${manifest.source.revision}/${comparison.sourceProtocol.path}`}>{comparison.sourceProtocol.path}</a><br/><code>{comparison.sourceProtocol.sha256}</code></dd></dl></details>
   </section>;

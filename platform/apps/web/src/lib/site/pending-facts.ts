@@ -100,13 +100,13 @@ export const PENDING_FACTS = {
     page: "/legal",
   },
   "pro-price": {
-    item: "Pro plan price and included usage",
+    item: "Pro plan price and included features",
     owner: "commercial",
-    meanwhile: "Request access for a written quote. No payment is taken on the site.",
+    meanwhile: "Use the access form to ask about a written quote. No payment is taken on the site.",
     page: "/pricing",
   },
   "usage-terms": {
-    item: "Overage rate, spend-cap behaviour and usage alerts",
+    item: "Included API usage, overage rates, spend caps and usage alerts",
     owner: "commercial",
     meanwhile: "Nothing is metered or billed today.",
     page: "/pricing",
@@ -114,7 +114,19 @@ export const PENDING_FACTS = {
   "yearly-billing": {
     item: "Yearly billing and any discount",
     owner: "commercial",
-    meanwhile: "Prices are shown per month only.",
+    meanwhile: "No paid billing schedule is published.",
+    page: "/pricing",
+  },
+  "enterprise-terms": {
+    item: "Enterprise pricing, contract duration and included services",
+    owner: "commercial",
+    meanwhile: "Use the contact form to ask about Enterprise terms.",
+    page: "/pricing",
+  },
+  "pro-trial": {
+    item: "Pro trial eligibility, duration and billing terms",
+    owner: "commercial",
+    meanwhile: "A public Pro trial is unavailable. The public runway calculator works without an account or payment.",
     page: "/pricing",
   },
   "payment-methods": {
