@@ -15,6 +15,72 @@
       "path": "usr/local/bin/pnpm"
     }
   ],
+  "firstPartyContext": {
+    "copies": [
+      {
+        "destination": "app",
+        "intoDirectory": true,
+        "sources": [
+          "package.json",
+          "pnpm-lock.yaml",
+          "pnpm-workspace.yaml",
+          "tsconfig.base.json"
+        ]
+      },
+      {
+        "destination": "app/packages",
+        "intoDirectory": false,
+        "sources": [
+          "packages"
+        ]
+      },
+      {
+        "destination": "app/contracts",
+        "intoDirectory": false,
+        "sources": [
+          "contracts"
+        ]
+      },
+      {
+        "destination": "app/domain/examples",
+        "intoDirectory": false,
+        "sources": [
+          "domain/examples"
+        ]
+      },
+      {
+        "destination": "app/services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+        "intoDirectory": false,
+        "sources": [
+          "services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json"
+        ]
+      },
+      {
+        "destination": "app/evaluation/fixtures/carve-out-allocation-policies-v1.json",
+        "intoDirectory": false,
+        "sources": [
+          "evaluation/fixtures/carve-out-allocation-policies-v1.json"
+        ]
+      },
+      {
+        "destination": "app/services/quant-engine/tests/reference_studies",
+        "intoDirectory": true,
+        "sources": [
+          "services/quant-engine/tests/reference_studies/purchase-allocation-2026-12-04-observed.json",
+          "services/quant-engine/tests/reference_studies/purchase-allocation-stepup-2026-12-04-observed.json",
+          "services/quant-engine/tests/reference_studies/purchase-journals-2026-12-04-observed.json"
+        ]
+      },
+      {
+        "destination": "app/apps/web",
+        "intoDirectory": false,
+        "sources": [
+          "apps/web"
+        ]
+      }
+    ],
+    "path": "platform/ci/fixtures/container-inventory/web/context"
+  },
   "image": "web-fixture",
   "layers": [
     {

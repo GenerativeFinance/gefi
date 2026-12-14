@@ -143,6 +143,20 @@
         "node_package_not_in_lockfile"
       ],
       "version": "10.33.3"
+    },
+    {
+      "componentId": "first-party-api-fixture",
+      "context": "platform/ci/fixtures/container-inventory/api/context",
+      "contextRoot": ".",
+      "files": 7,
+      "licenseBasis": "owner decision #92",
+      "licenseExpression": "LicenseRef-GeFi-Proprietary",
+      "name": "api-fixture-first-party",
+      "noticeStatus": null,
+      "requiredTexts": [],
+      "unresolvedInterpretation": [
+        "first_party_license_text_not_shipped"
+      ]
     }
   ],
   "findings": [
@@ -197,6 +211,10 @@
     {
       "component": "npm-ed252065d05615c6",
       "reason": "node_package_not_in_lockfile"
+    },
+    {
+      "component": "first-party-api-fixture",
+      "reason": "first_party_license_text_not_shipped"
     }
   ]
 }

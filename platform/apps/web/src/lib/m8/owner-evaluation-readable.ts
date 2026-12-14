@@ -85,11 +85,16 @@ export type Comparison =
   | { kind: "compatible" }
   | { kind: "incompatible"; differences: { field: string; base: string; other: string }[] };
 
-// Two studies are comparable only when they measure the same criteria in the same units over the same period basis.
+// Compare the recorded method boundaries before treating match counts as comparable.
 export function compareStudies(base: Study, other: Study, labels: Labels): Comparison {
   if (base.profile === other.profile) return { kind: "same" };
   const differences: { field: string; base: string; other: string }[] = [];
   if (base.horizon !== other.horizon) differences.push({ field: "Period basis", base: base.horizon, other: other.horizon });
+  if (base.baseline_id !== other.baseline_id) differences.push({ field: "Reference baseline", base: base.baseline_id, other: other.baseline_id });
+  const cutoffs = (study: Study) => [...new Set(study.observations.map((observation) => observation.information_cutoff))].sort().join(", ");
+  const baseCutoffs = cutoffs(base);
+  const otherCutoffs = cutoffs(other);
+  if (baseCutoffs !== otherCutoffs) differences.push({ field: "Information cutoffs (UTC)", base: baseCutoffs, other: otherCutoffs });
   const ids = [...new Set([...Object.keys(base.metrics), ...Object.keys(other.metrics)])];
   for (const id of ids) {
     const a = base.metrics[id];

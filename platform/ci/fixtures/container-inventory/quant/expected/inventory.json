@@ -20,8 +20,6 @@
       ],
       "name": "quant-fixture",
       "payloadPaths": [
-        "app/main.py",
-        "app/requirements.txt",
         "usr/local/bin/python3.12",
         "var/lib/dpkg/info/libfixture1:amd64.list",
         "var/lib/dpkg/status"
@@ -153,13 +151,45 @@
         "revision": null
       },
       "version": "1.4.0"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-quant-fixture",
+      "id": "first-party-quant-fixture",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "code",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "quant-fixture-first-party",
+      "payloadPaths": [
+        "app/main.py",
+        "app/requirements.txt"
+      ],
+      "requiredTexts": [],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": "LicenseRef-GeFi-Proprietary",
+      "source": {
+        "artifactDigest": "dfe67267e58310b6434a836bf5aeb03883795541991a07cc079060370c61fa44",
+        "path": "platform/ci/fixtures/container-inventory/quant/context",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "version": "ffffffffffffffffffffffffffffffffffffffff"
     }
   ],
   "files": [
     {
       "bytes": 32,
       "componentIds": [
-        "image-quant-fixture"
+        "first-party-quant-fixture"
       ],
       "path": "app/main.py",
       "sha256": "b0e45d9e1086e2d80588143e186cc33d0b2477db6359d38df4b2434627f7f0c5"
@@ -167,7 +197,7 @@
     {
       "bytes": 43,
       "componentIds": [
-        "image-quant-fixture"
+        "first-party-quant-fixture"
       ],
       "path": "app/requirements.txt",
       "sha256": "eebd5aafc6fa1c352c499f1f06a971386cc3f85a6a4b3e1761da367a0a973cb2"

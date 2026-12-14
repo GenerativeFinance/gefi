@@ -9,6 +9,7 @@ import { CommodityFlowCoverage } from "@/components/site/commodity-flow-coverage
 import { AVAILABILITY_LABEL, INVENTORY, JOBS, findEntry } from "@/lib/site/inventory";
 import definitions from "@/lib/m8/catalogue-definitions.json" with { type: "json" };
 import leads from "@/lib/site/model-leads.json" with { type: "json" };
+import researchLinks from "@/lib/site/model-research-links.json" with { type: "json" };
 
 /**
  * Generic page for every catalogue entry that has no hand-built page.
@@ -35,6 +36,7 @@ export default async function ModelEntryPage({ params }: Props) {
   if (e.slug !== slug) permanentRedirect(`/explore/models/${e.slug}`);
   const def = definitions.find((d) => d.slug === e.sourceSlug);
   const lead = (leads as Record<string, string>)[e.sourceSlug];
+  const researchHref = (researchLinks as Record<string, string>)[e.sourceSlug];
   const job = JOBS.find((j) => j.id === e.job);
   const sample = e.availability === "sample";
   const creditOracle = e.sourceSlug === "credit-oracle";
@@ -133,6 +135,12 @@ export default async function ModelEntryPage({ params }: Props) {
                   {" "}— quantitative methods, producer scope, evidence, risks and validation roadmap.
                 </div>
               )}
+              {researchHref && (
+                <p style={{ marginTop: 16 }}>
+                  <a href={researchHref} target="_blank" rel="noopener noreferrer">Read the detailed research, methodology and validation plan</a>
+                  <span className="xs mu" style={{ display: "block", marginTop: 6 }}>Evidence requirements and research citations, not a validated model result.</span>
+                </p>
+              )}
             </div>
             {workingCapital && <WorkingCapitalResearch />}
             {sample && !creditOracle && (
@@ -186,6 +194,8 @@ export default async function ModelEntryPage({ params }: Props) {
                     ? "The reference engine is available in the repository. This page has no public runner."
                     : commodityFlow
                       ? "Public nowcasts are unavailable. Provider-approved discharge inputs and authorized run binding remain required."
+                    : e.sourceSlug === "vendor-risk-aiops"
+                      ? "Research-only numerical components exist, but no authorized, evaluated vendor-scoring service is available."
                     : workingCapital
                       ? "Public runs are unavailable for this research specification."
                       : "Run is disabled because this model isn’t built yet."}
@@ -214,6 +224,65 @@ export default async function ModelEntryPage({ params }: Props) {
       </section>
       {hasWaterfallResearch && <WaterfallResearch />}
       {commodityFlow && <CommodityFlowCoverage />}
+      {e.sourceSlug === "vendor-risk-aiops" && (
+        <section className="sec" aria-labelledby="gf-m09-method">
+          <div className="wrap stack" style={{ gap: 20 }}>
+            <div>
+              <p className="sm mu">GF-M09 · Research updated 7 December 2026</p>
+              <h2 id="gf-m09-method" className="h3" style={{ marginTop: 8 }}>Evidence-first third-party risk</h2>
+              <p style={{ marginTop: 12, maxWidth: 850 }}>
+                The proposed model separates the risk of a vendor from the institution’s reliance on it.
+                An apparently healthy supplier can still be a critical single point of failure; multiple
+                suppliers may share an unseen cloud or sub-processor dependency.
+              </p>
+            </div>
+            <div className="row" style={{ alignItems: "stretch", flexWrap: "wrap", gap: 14 }}>
+              <div className="card" style={{ flex: "1 1 230px" }}>
+                <h3 className="b" style={{ fontSize: 17 }}>Evidence and freshness</h3>
+                <p className="sm" style={{ marginTop: 8 }}>
+                  Financial condition, incidents, cyber controls and contract terms require dated,
+                  sourced evidence. Missing or expired assurance stays unknown, not low risk.
+                </p>
+              </div>
+              <div className="card" style={{ flex: "1 1 230px" }}>
+                <h3 className="b" style={{ fontSize: 17 }}>Exposure and dependencies</h3>
+                <p className="sm" style={{ marginTop: 8 }}>
+                  Spend concentration, important business services, fourth-party connections,
+                  substitutability and modeled single-provider failures are separate dimensions.
+                </p>
+              </div>
+              <div className="card" style={{ flex: "1 1 230px" }}>
+                <h3 className="b" style={{ fontSize: 17 }}>Review and resilience</h3>
+                <p className="sm" style={{ marginTop: 8 }}>
+                  Versioned scores, traceable alerts, deterministic outage scenarios and
+                  human-approved remediation or exit plans are the intended decisions.
+                </p>
+              </div>
+            </div>
+            <div className="prov inf" style={{ maxWidth: 900 }}>
+              <SiteIcon name="info" size={16} />
+              <span>
+                No validated probability of vendor failure, alert-precision figure, live monitoring,
+                legal-compliance determination or automated contract decision is available today.
+                Existing Python components are research-only rule and graph references.
+              </span>
+            </div>
+            <p className="sm">
+              <Link href="https://github.com/GenerativeFinance/gefi/blob/main/platform/docs/financial/gf-m09-vendor-risk-aiops-research.md">
+                Read the full research, mathematical methods, validation protocol and source bibliography
+              </Link>
+            </p>
+            <p className="xs mu" style={{ maxWidth: 940 }}>
+              Regulatory and technical references:{" "}
+              <Link href="https://www.bis.org/publications/202512-guidelines-principles-sound-management-third-party-risk">BCBS third-party risk principles (2025)</Link>,{" "}
+              <Link href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554">EU DORA</Link>,{" "}
+              <Link href="https://www.federalreserve.gov/frrs/guidance/interagency-guidance-on-third-party-relationships.htm">US interagency guidance</Link>,{" "}
+              <Link href="https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final">NIST supply-chain guidance</Link>.
+              References are research context, not a claim that the model meets those requirements.
+            </p>
+          </div>
+        </section>
+      )}
     </>
   );
 }

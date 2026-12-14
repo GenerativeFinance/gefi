@@ -1,0 +1,41 @@
+test_all_frozen_references_and_retained_numeric_records_match (test_gfm52_exposure_check.ReversionExposureCheckTests.test_all_frozen_references_and_retained_numeric_records_match) ... ok
+test_borrow_exclusion_can_increase_concentration_and_leave_style_risk (test_gfm52_exposure_check.ReversionExposureCheckTests.test_borrow_exclusion_can_increase_concentration_and_leave_style_risk) ... ok
+test_hand_cap_weights_residuals_and_concentration (test_gfm52_exposure_check.ReversionExposureCheckTests.test_hand_cap_weights_residuals_and_concentration) ... ok
+test_input_immutability_and_constraint_policy_refusals (test_gfm52_exposure_check.ReversionExposureCheckTests.test_input_immutability_and_constraint_policy_refusals) ... ok
+test_mismatched_model_config_weights_dates_factors_and_missing_flags_refuse (test_gfm52_exposure_check.ReversionExposureCheckTests.test_mismatched_model_config_weights_dates_factors_and_missing_flags_refuse) ... ok
+test_missing_loadings_are_null_even_when_all_style_fields_are_omitted (test_gfm52_exposure_check.ReversionExposureCheckTests.test_missing_loadings_are_null_even_when_all_style_fields_are_omitted) ... ok
+test_no_short_side_and_zero_portfolio_are_not_active_neutral_claims (test_gfm52_exposure_check.ReversionExposureCheckTests.test_no_short_side_and_zero_portfolio_are_not_active_neutral_claims) ... ok
+test_sub_display_residual_is_not_promoted_to_zero (test_gfm52_exposure_check.ReversionExposureCheckTests.test_sub_display_residual_is_not_promoted_to_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.083s
+
+OK
+test_gfm52_exposure_check.py {'collected': 8, 'passed': 8, 'failed': 0, 'skipped': 0}
+test_delisting_and_unavailable_history (test_cross_sectional_reversion.CrossSectionalReversionTests.test_delisting_and_unavailable_history) ... ok
+test_group_and_dollar_neutral_every_rebalance (test_cross_sectional_reversion.CrossSectionalReversionTests.test_group_and_dollar_neutral_every_rebalance) ... ok
+test_half_life_estimated_only_when_stationarity_supported (test_cross_sectional_reversion.CrossSectionalReversionTests.test_half_life_estimated_only_when_stationarity_supported) ... ok
+test_hand_cases (test_cross_sectional_reversion.CrossSectionalReversionTests.test_hand_cases) ... ok
+test_nested_walk_forward_does_not_see_test_period (test_cross_sectional_reversion.CrossSectionalReversionTests.test_nested_walk_forward_does_not_see_test_period) ... ok
+test_policies_and_assurance (test_cross_sectional_reversion.CrossSectionalReversionTests.test_policies_and_assurance) ... ok
+test_signal_to_trade_lag_and_no_post_formation_information (test_cross_sectional_reversion.CrossSectionalReversionTests.test_signal_to_trade_lag_and_no_post_formation_information) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.533s
+
+OK
+test_cross_sectional_reversion.py {'collected': 7, 'passed': 7, 'failed': 0, 'skipped': 0}
+test_as_of_truncation_and_invalid_grids (test_directional_sensitivity.BreakoutSensitivityTests.test_as_of_truncation_and_invalid_grids) ... ok
+test_every_cell_retained_and_cost_is_linear (test_directional_sensitivity.BreakoutSensitivityTests.test_every_cell_retained_and_cost_is_linear) ... ok
+test_hand_grid_baseline_and_break_even (test_directional_sensitivity.BreakoutSensitivityTests.test_hand_grid_baseline_and_break_even) ... ok
+test_break_even_brackets_and_borrow_fee_is_monotone (test_directional_sensitivity.ReversionSensitivityTests.test_break_even_brackets_and_borrow_fee_is_monotone) ... ok
+test_hand_grid_and_break_even (test_directional_sensitivity.ReversionSensitivityTests.test_hand_grid_and_break_even) ... ok
+test_break_even_brackets_the_sign_change_and_grid_is_monotone (test_directional_sensitivity.TrendSensitivityTests.test_break_even_brackets_the_sign_change_and_grid_is_monotone) ... ok
+test_hand_break_even (test_directional_sensitivity.TrendSensitivityTests.test_hand_break_even) ... ok
+test_overlapping_folds_are_not_compounded_and_grids_validated (test_directional_sensitivity.TrendSensitivityTests.test_overlapping_folds_are_not_compounded_and_grids_validated) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.059s
+
+OK
+test_directional_sensitivity.py {'collected': 8, 'passed': 8, 'failed': 0, 'skipped': 0}
