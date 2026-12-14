@@ -59,6 +59,11 @@ Bounded fix, for the #919 writer or S13 only. This session does not edit the sha
 - Re-run the API vitest and web test/typecheck. Then check whether the `contracts`, `Audit platform` and
   `Dependency compatibility` failures on that head also occur on `main` before treating them as #919 regressions.
 
+Update (re-read 2026-12-14): the #919 writer has since pushed head `62c668e9` ("Resolve the receipt reader imports
+relatively so API reader tests load it"), which makes this relative-import change in `experiment-receipt-reader.tsx` and
+`convertible-terms-summary.tsx`. Its hosted checks were queued or pending when re-read, so no hosted result is recorded for
+that head here. The remaining step for its writer is the re-run and the `main` comparison above.
+
 The PR also edits `experiment-receipt-reader.tsx` and `evidence/experiment/page.tsx`, so its merge needs S13 coordination
 and the repository owner's merge.
 

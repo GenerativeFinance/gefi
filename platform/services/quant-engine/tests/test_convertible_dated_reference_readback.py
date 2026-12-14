@@ -178,7 +178,7 @@ class ConversionBasisTests(unittest.TestCase):
                     self.assertAlmostEqual(delta, 0.0, places=12)
                 else:
                     # hedgeRatioShares is a normalised fraction of the conversion ratio, not a share count.
-                    self.assertAlmostEqual(r['hedgeRatioShares'], delta / cr, places=12)
+                    self.assertAlmostEqual(r['hedgeRatioShares'], delta / cr, places=15)
                     self.assertAlmostEqual(r['hedgeRatioShares'] * cr, delta, places=12)
                 # The scenario stock hedge is short treeDelta shares per bond.
                 self.assertAlmostEqual(r['scenarios'][0]['stockHedgePnl'], -delta * (s0 * 1.1 - s0), places=12)
