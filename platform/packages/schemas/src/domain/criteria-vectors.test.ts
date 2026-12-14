@@ -1,11 +1,13 @@
 // #1239: the shared criteria rule against hand-written, versioned vectors (criteria-vectors.v1.json), not against
 // another implementation. The Python copies are held to the same file in evaluation/tests/test_criteria_vectors.py.
-import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { Criterion, evaluate, type ExperimentPlan, type ExperimentResult } from "./evidence";
 
 type Vector = { id: string; criterion: { operator: "gte" | "lte" | "lt" | "gt" | "eq"; threshold: number };
   metric: { value: number | null; interval: [number, number] | null; unit?: string } | null; expected: "passed" | "failed" | "inconclusive" };
+// The raw bytes go through JSON.parse: a bundler JSON import re-serialises the file and loses -0. @gefi/schemas is
+// typechecked without Node types, so node:fs is loaded with its one used signature declared here.
+const { readFileSync } = await import(/* @vite-ignore */ "node:fs" as string) as { readFileSync(path: URL, encoding: "utf8"): string };
 const file = JSON.parse(readFileSync(new URL("./criteria-vectors.v1.json", import.meta.url), "utf8")) as
   { version: string; defaults: { metricId: string; unit: string }; vectors: Vector[] };
 
