@@ -35,7 +35,7 @@ Mean energy score (bp, over the three scored tenors):
 Definitions, all recomputed in the test:
 
 - **Point RMSE**: `sqrt(mean((median - actual)^2))`. The median is the nearest-rank quantile `sorted[ceil(0.5 n) - 1]` of the 48 retained draws at that tenor. A baseline has a single point.
-- **80% band**: nearest-rank 0.1 and 0.9 quantiles. **Coverage** counts origins whose realised value lies inside the closed band. A single-point baseline is "covered" only when the realised change at that tenor was exactly zero.
+- **80% band**: nearest-rank 0.1 and 0.9 quantiles. **Coverage** counts origins whose realised value lies inside the closed band. A single-point baseline is "covered" only when the realised value equals its point exactly: for `unchanged`, a realised change of exactly zero at that tenor.
 - **Width**: the mean band width.
 - **CRPS**: the pairwise form `E|X - y| - E|X - X'| / 2`.
 
