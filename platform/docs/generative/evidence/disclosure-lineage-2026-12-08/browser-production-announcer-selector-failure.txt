@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.waitFor: Error: strict mode violation: getByRole('alert') resolved to 2 elements:
+    1) <p role="alert">…</p> aka getByText('Unknown or repeated selection')
+    2) <div role="alert" aria-live="assertive" id="__next-route-announcer__"></div> aka locator('[id="__next-route-announcer__"]')
+
+Call log:
+[2m  - waiting for getByRole('alert') to be visible[22m
+
+    at /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s14-192-disclosure-artifact-lineage-20261208/platform/apps/web/scripts/disclosure-lineage-browser-check.mjs:28:98 {
+  log: [ "  - waiting for getByRole('alert') to be visible" ]
+}
+
+Node.js v24.22.3

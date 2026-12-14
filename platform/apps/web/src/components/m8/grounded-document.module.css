@@ -1,0 +1,24 @@
+.workflow { min-width:0; gap:24px; }
+.workflow input:global(.btn),.workflow select:global(.btn),.workflow textarea:global(.btn) { width:100%; text-align:left; background:var(--bg); border-color:var(--control-border); }
+.workflow textarea { padding:12px; min-height:112px; resize:vertical; }
+.workflow input[type='checkbox'] { width:auto; accent-color:var(--pri); }
+.workflow :is(p,li,dd,th,td,summary) { overflow-wrap:anywhere; }
+.workflow p { max-width:75ch; }
+.workflow h2 { font-size:20px; }
+.workflow h3 { font-size:16px; }
+.workflow h4 { font-size:14px; }
+.workflow summary { cursor:pointer; padding-block:8px; }
+.workflow ul { padding-left:20px; }
+.workflow li+li { margin-top:8px; }
+.workflow caption { text-align:left; padding:12px 0; font-weight:600; }
+.workflow th { text-align:left; }
+.workflow blockquote { margin:8px 0; padding:12px; background:var(--s2); border:1px solid var(--ln); border-radius:8px; }
+.workflow footer { margin-top:8px; }
+.openForm { display:grid; grid-template-columns:minmax(180px,1fr) minmax(280px,2fr) auto; gap:12px; align-items:end; }
+.redline,.source { padding-block:14px; border-block-start:1px solid var(--ln); }
+.value { font-variant-numeric:tabular-nums; min-width:150px; }
+.definition { display:contents; }
+.attempt { padding-block:12px; }
+.request { font-family:var(--font-jbm),ui-monospace,monospace; min-height:220px!important; }
+@media(max-width:900px) { .openForm { grid-template-columns:1fr; } }
+@media(max-width:700px) { .workflow { gap:20px; } .workflow h2 { font-size:18px; } .value { min-width:130px; } }

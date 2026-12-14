@@ -12,7 +12,7 @@ The versioned policy is `ci/main-ruleset.json`. `ci/main_protection.py check` va
 | Deletion, non-fast-forward | blocked | `main` history cannot be removed or rewritten. |
 | Bypass | Repository admin role, `pull_request` mode only | This is the emergency path. See below. |
 
-The other workflows are path-filtered: TypeScript/Python/Rust lanes inside platform CI, dependency security, containers, contracts, native profiles, Pages and Cloudflare. Requiring any of them would leave a docs-only or playground-only PR waiting forever on a check that never starts. The static check fails if a required context is produced by:
+The other workflows are path-filtered: dependency security, the standalone container workflow, contracts, native profiles, Pages and Cloudflare. Container builds reach the gate instead through the `Platform / Containers` lane of platform CI (#963), which runs on every pull request and states a reason when a change is not affected (see below). Requiring any of them would leave a docs-only or playground-only PR waiting forever on a check that never starts. The static check fails if a required context is produced by:
 - a filtered or absent `pull_request` trigger;
 - more than one workflow;
 - a job without `if: always()`.
@@ -25,6 +25,8 @@ The other workflows are path-filtered: TypeScript/Python/Rust lanes inside platf
 |---|---|
 | A lane fails, is cancelled or is skipped | The aggregate check fails, and `main` rejects the merge. `ci/tests/test_runner.py` covers this aggregate behaviour. |
 | A report is missing, comes from another revision or source, has a dirty checkout, or collects zero tests | The aggregate check fails. |
+| `Platform / Containers`: the change reaches a Docker context (`ci/containers.py`) and the clean build or smoke fails, or the smoke is missing | The aggregate check fails. |
+| `Platform / Containers`: the change reaches no Docker context | The lane passes without building, and `required.json` and the step summary carry its reason, `not affected: 0 of N changed paths in any Docker context`. A not-affected decision without that reason fails. |
 | The whole workflow is cancelled (superseded push, `cancel-in-progress`) | The check is cancelled. A cancelled check is not success, so the merge is blocked until the new head's run passes. |
 | No run exists for the head SHA | The required check is missing, and the merge stays blocked. A workflow-file syntax error causes this; fix the workflow in the PR. |
 
