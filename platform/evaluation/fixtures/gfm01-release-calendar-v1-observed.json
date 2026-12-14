@@ -1,0 +1,433 @@
+{
+  "fixtureSha256": "ed614dc8b614550b06d1805e6cb370bd22df01cb6039d86d7de9b40bf49e477c",
+  "output": {
+    "evaluation": {
+      "assurance": "unsupported_complete_workload",
+      "byGeography": {
+        "SYN": {
+          "baseline": {
+            "bias": "4.000000000000",
+            "count": 4,
+            "mae": "4.000000000000",
+            "mse": "17.000000000000",
+            "rmse": "4.123105625618"
+          },
+          "intervalCoverage": "0.000000000000",
+          "meanAbsoluteRevision": "1.000000000000",
+          "model": {
+            "bias": "6.750000000000",
+            "count": 4,
+            "mae": "6.750000000000",
+            "mse": "46.750000000000",
+            "rmse": "6.837397165589"
+          },
+          "relativeMae": "1.687500000000"
+        }
+      },
+      "byHorizon": {
+        "exact-late-release": {
+          "baseline": {
+            "bias": "3.000000000000",
+            "count": 1,
+            "mae": "3.000000000000",
+            "mse": "9.000000000000",
+            "rmse": "3.000000000000"
+          },
+          "intervalCoverage": "0.000000000000",
+          "meanAbsoluteRevision": null,
+          "model": {
+            "bias": "5.000000000000",
+            "count": 1,
+            "mae": "5.000000000000",
+            "mse": "25.000000000000",
+            "rmse": "5.000000000000"
+          },
+          "relativeMae": "1.666666666667"
+        },
+        "irregular-monthly": {
+          "baseline": {
+            "bias": "5.000000000000",
+            "count": 1,
+            "mae": "5.000000000000",
+            "mse": "25.000000000000",
+            "rmse": "5.000000000000"
+          },
+          "intervalCoverage": "0.000000000000",
+          "meanAbsoluteRevision": "1.000000000000",
+          "model": {
+            "bias": "8.000000000000",
+            "count": 1,
+            "mae": "8.000000000000",
+            "mse": "64.000000000000",
+            "rmse": "8.000000000000"
+          },
+          "relativeMae": "1.600000000000"
+        },
+        "revised-indicator": {
+          "baseline": {
+            "bias": "3.000000000000",
+            "count": 1,
+            "mae": "3.000000000000",
+            "mse": "9.000000000000",
+            "rmse": "3.000000000000"
+          },
+          "intervalCoverage": "0.000000000000",
+          "meanAbsoluteRevision": "2.000000000000",
+          "model": {
+            "bias": "7.000000000000",
+            "count": 1,
+            "mae": "7.000000000000",
+            "mse": "49.000000000000",
+            "rmse": "7.000000000000"
+          },
+          "relativeMae": "2.333333333333"
+        },
+        "revised-last-release": {
+          "baseline": {
+            "bias": "5.000000000000",
+            "count": 1,
+            "mae": "5.000000000000",
+            "mse": "25.000000000000",
+            "rmse": "5.000000000000"
+          },
+          "intervalCoverage": "0.000000000000",
+          "meanAbsoluteRevision": "0.000000000000",
+          "model": {
+            "bias": "7.000000000000",
+            "count": 1,
+            "mae": "7.000000000000",
+            "mse": "49.000000000000",
+            "rmse": "7.000000000000"
+          },
+          "relativeMae": "1.400000000000"
+        }
+      },
+      "criteria": {
+        "maxRelativeMae": "1.000000000000",
+        "met": false
+      },
+      "evaluationVersion": "macro-nowcast-evaluation-1.0.0",
+      "evidenceStatus": "caller_supplied_rows_not_registered_dataset",
+      "experimentStatus": "not_run",
+      "model": "GF-M01",
+      "overall": {
+        "baseline": {
+          "bias": "4.000000000000",
+          "count": 4,
+          "mae": "4.000000000000",
+          "mse": "17.000000000000",
+          "rmse": "4.123105625618"
+        },
+        "intervalCoverage": "0.000000000000",
+        "meanAbsoluteRevision": "1.000000000000",
+        "model": {
+          "bias": "6.750000000000",
+          "count": 4,
+          "mae": "6.750000000000",
+          "mse": "46.750000000000",
+          "rmse": "6.837397165589"
+        },
+        "relativeMae": "1.687500000000"
+      },
+      "registrationId": "synthetic-calendar-reference"
+    },
+    "predictions": {
+      "before-late-release": {
+        "assurance": "unsupported_complete_workload",
+        "benchmark": {
+          "id": "last_release",
+          "value": "13.000000000000"
+        },
+        "coefficients": {
+          "activity": "2.000000000000",
+          "intercept": "1.000000000000"
+        },
+        "computationStatus": "unavailable",
+        "configurationSha256": "02bc83d5add5fb518529bac9317e00acf35bccd370c7cd5b1e8a10cb39fa1633",
+        "estimate": null,
+        "experimentStatus": "not_run",
+        "horizon": {
+          "indicatorMonthsAvailable": {
+            "activity": 0
+          }
+        },
+        "informationSet": {
+          "laterPublicationsIgnored": 6,
+          "observationsUsed": 23,
+          "trainingPeriodsExcluded": [
+            "2022Q2"
+          ],
+          "trainingRows": 5
+        },
+        "interval": null,
+        "limitations": [
+          "bridge regression on frozen vintages only",
+          "no dynamic-factor model",
+          "not investment advice or a policy forecast"
+        ],
+        "model": "GF-M01",
+        "modelVersion": "macro-nowcast-1.0.0",
+        "news": null,
+        "origin": "2022-08-02T00:00:00Z",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "target": {
+          "geography": "SYN",
+          "id": "gdp",
+          "kind": "gdp_growth",
+          "period": "2022Q3",
+          "transform": "qoq_saar",
+          "unit": "percent"
+        },
+        "targetAlreadyReleasedAtOrigin": false,
+        "unavailableReason": "NO_TARGET_QUARTER_INDICATOR_DATA"
+      },
+      "exact-late-release": {
+        "assurance": "unsupported_complete_workload",
+        "benchmark": {
+          "id": "last_release",
+          "value": "13.000000000000"
+        },
+        "coefficients": {
+          "activity": "2.000000000000",
+          "intercept": "1.000000000000"
+        },
+        "computationStatus": "completed",
+        "configurationSha256": "962e7a28b03da8a9bcdd9c4bcf431915cf43714b7b307442e6f0d85dc937d39d",
+        "estimate": "15.000000000000",
+        "experimentStatus": "not_run",
+        "horizon": {
+          "indicatorMonthsAvailable": {
+            "activity": 1
+          }
+        },
+        "informationSet": {
+          "laterPublicationsIgnored": 5,
+          "observationsUsed": 24,
+          "trainingPeriodsExcluded": [
+            "2022Q2"
+          ],
+          "trainingRows": 5
+        },
+        "interval": {
+          "level": "0.800000000000",
+          "lower": "15.000000000000",
+          "method": "in-sample absolute-residual order statistic; not a coverage guarantee",
+          "upper": "15.000000000000"
+        },
+        "limitations": [
+          "bridge regression on frozen vintages only",
+          "no dynamic-factor model",
+          "not investment advice or a policy forecast"
+        ],
+        "model": "GF-M01",
+        "modelVersion": "macro-nowcast-1.0.0",
+        "news": {
+          "previousEstimate": null,
+          "revision": null,
+          "unavailableReason": "INDICATOR_DATA_MISSING_AT_AN_ORIGIN"
+        },
+        "origin": "2022-08-03T00:00:00Z",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "target": {
+          "geography": "SYN",
+          "id": "gdp",
+          "kind": "gdp_growth",
+          "period": "2022Q3",
+          "transform": "qoq_saar",
+          "unit": "percent"
+        },
+        "targetAlreadyReleasedAtOrigin": false,
+        "unavailableReason": null
+      },
+      "irregular-monthly": {
+        "assurance": "unsupported_complete_workload",
+        "benchmark": {
+          "id": "last_release",
+          "value": "15.000000000000"
+        },
+        "coefficients": {
+          "activity": "2.000000000000",
+          "intercept": "1.000000000000"
+        },
+        "computationStatus": "completed",
+        "configurationSha256": "e8dcec96d54873aa0fc007652c7779b5fee2ad5b59c4a459eb1a17f9c6b5c8f8",
+        "estimate": "18.000000000000",
+        "experimentStatus": "not_run",
+        "horizon": {
+          "indicatorMonthsAvailable": {
+            "activity": 2
+          }
+        },
+        "informationSet": {
+          "laterPublicationsIgnored": 2,
+          "observationsUsed": 25,
+          "trainingPeriodsExcluded": [
+            "2022Q2"
+          ],
+          "trainingRows": 5
+        },
+        "interval": {
+          "level": "0.800000000000",
+          "lower": "18.000000000000",
+          "method": "in-sample absolute-residual order statistic; not a coverage guarantee",
+          "upper": "18.000000000000"
+        },
+        "limitations": [
+          "bridge regression on frozen vintages only",
+          "no dynamic-factor model",
+          "not investment advice or a policy forecast"
+        ],
+        "model": "GF-M01",
+        "modelVersion": "macro-nowcast-1.0.0",
+        "news": {
+          "indicatorContributions": {
+            "activity": "1.000000000000"
+          },
+          "method": "new coefficients x change in quarter-average indicator; remainder is re-estimation",
+          "previousEstimate": "17.000000000000",
+          "reestimationEffect": "0.000000000000",
+          "revision": "1.000000000000"
+        },
+        "origin": "2022-10-02T00:00:00Z",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "target": {
+          "geography": "SYN",
+          "id": "gdp",
+          "kind": "gdp_growth",
+          "period": "2022Q3",
+          "transform": "qoq_saar",
+          "unit": "percent"
+        },
+        "targetAlreadyReleasedAtOrigin": false,
+        "unavailableReason": null
+      },
+      "revised-indicator": {
+        "assurance": "unsupported_complete_workload",
+        "benchmark": {
+          "id": "last_release",
+          "value": "13.000000000000"
+        },
+        "coefficients": {
+          "activity": "2.000000000000",
+          "intercept": "1.000000000000"
+        },
+        "computationStatus": "completed",
+        "configurationSha256": "a33276e410e44f7517d6ea9350f099b83cb0618f5d5ce2f21ef204bccd25f67d",
+        "estimate": "17.000000000000",
+        "experimentStatus": "not_run",
+        "horizon": {
+          "indicatorMonthsAvailable": {
+            "activity": 1
+          }
+        },
+        "informationSet": {
+          "laterPublicationsIgnored": 4,
+          "observationsUsed": 24,
+          "trainingPeriodsExcluded": [
+            "2022Q2"
+          ],
+          "trainingRows": 5
+        },
+        "interval": {
+          "level": "0.800000000000",
+          "lower": "17.000000000000",
+          "method": "in-sample absolute-residual order statistic; not a coverage guarantee",
+          "upper": "17.000000000000"
+        },
+        "limitations": [
+          "bridge regression on frozen vintages only",
+          "no dynamic-factor model",
+          "not investment advice or a policy forecast"
+        ],
+        "model": "GF-M01",
+        "modelVersion": "macro-nowcast-1.0.0",
+        "news": {
+          "indicatorContributions": {
+            "activity": "2.000000000000"
+          },
+          "method": "new coefficients x change in quarter-average indicator; remainder is re-estimation",
+          "previousEstimate": "15.000000000000",
+          "reestimationEffect": "0.000000000000",
+          "revision": "2.000000000000"
+        },
+        "origin": "2022-09-05T00:00:00Z",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "target": {
+          "geography": "SYN",
+          "id": "gdp",
+          "kind": "gdp_growth",
+          "period": "2022Q3",
+          "transform": "qoq_saar",
+          "unit": "percent"
+        },
+        "targetAlreadyReleasedAtOrigin": false,
+        "unavailableReason": null
+      },
+      "revised-last-release": {
+        "assurance": "unsupported_complete_workload",
+        "benchmark": {
+          "id": "last_release",
+          "value": "15.000000000000"
+        },
+        "coefficients": {
+          "activity": "2.000000000000",
+          "intercept": "1.000000000000"
+        },
+        "computationStatus": "completed",
+        "configurationSha256": "2e06199787fe2092add72edaf9b3029b0bebcbe42f3f8e2036bb24cff7d73988",
+        "estimate": "17.000000000000",
+        "experimentStatus": "not_run",
+        "horizon": {
+          "indicatorMonthsAvailable": {
+            "activity": 1
+          }
+        },
+        "informationSet": {
+          "laterPublicationsIgnored": 3,
+          "observationsUsed": 24,
+          "trainingPeriodsExcluded": [
+            "2022Q2"
+          ],
+          "trainingRows": 5
+        },
+        "interval": {
+          "level": "0.800000000000",
+          "lower": "17.000000000000",
+          "method": "in-sample absolute-residual order statistic; not a coverage guarantee",
+          "upper": "17.000000000000"
+        },
+        "limitations": [
+          "bridge regression on frozen vintages only",
+          "no dynamic-factor model",
+          "not investment advice or a policy forecast"
+        ],
+        "model": "GF-M01",
+        "modelVersion": "macro-nowcast-1.0.0",
+        "news": {
+          "indicatorContributions": {
+            "activity": "0.000000000000"
+          },
+          "method": "new coefficients x change in quarter-average indicator; remainder is re-estimation",
+          "previousEstimate": "17.000000000000",
+          "reestimationEffect": "0.000000000000",
+          "revision": "0.000000000000"
+        },
+        "origin": "2022-09-11T00:00:00Z",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "target": {
+          "geography": "SYN",
+          "id": "gdp",
+          "kind": "gdp_growth",
+          "period": "2022Q3",
+          "transform": "qoq_saar",
+          "unit": "percent"
+        },
+        "targetAlreadyReleasedAtOrigin": false,
+        "unavailableReason": null
+      }
+    }
+  },
+  "python": "3.12.14",
+  "scope": "hand-worked single-quarter structural-break scenario",
+  "sourceRevision": "0f07e643b6be92e9927f22c9fc28745c72f0b7d6"
+}

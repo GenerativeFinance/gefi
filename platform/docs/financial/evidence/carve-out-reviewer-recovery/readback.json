@@ -1,0 +1,554 @@
+{
+  "status": "passed",
+  "scope": "synthetic_retained_reviewer_readback_not_expired_evidence_policy_or_authorized_execution",
+  "sourceRevision": "4aab31750d2ee0b8c56322eede458eb1c7de802d",
+  "node": "v24.22.3",
+  "checked": 18,
+  "checks": [
+    {
+      "label": "unmapped-line-blocks/context-state",
+      "expected": "ready",
+      "observed": "ready",
+      "passed": true
+    },
+    {
+      "label": "unmapped-line-blocks/selection-binding",
+      "expected": "c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe",
+      "observed": "c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe",
+      "passed": true
+    },
+    {
+      "label": "unmapped-line-blocks/comparison-preserved",
+      "expected": "independent-ledger",
+      "observed": "independent-ledger",
+      "passed": true
+    },
+    {
+      "label": "unmapped-line-blocks/evidence-validity-not-invented",
+      "expected": "unavailable_no_dated_validity_metadata",
+      "observed": "unavailable_no_dated_validity_metadata",
+      "passed": true
+    },
+    {
+      "label": "unmapped-line-blocks/reopened-identity",
+      "expected": {
+        "caseId": "unmapped-line-blocks",
+        "modelVersion": "carve-out-1.0.0",
+        "inputSha256": "c11493b07a9e1cdf18fd92dd76f445da4853f81e82cf4750baf4693ef8118eeb",
+        "outputSha256": "f75e78bc0fb800e844930a73aa87c5ce0526e41a6a3a0c70b80e9a98596b7aa3",
+        "selectionSha256": "c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe"
+      },
+      "observed": {
+        "caseId": "unmapped-line-blocks",
+        "modelVersion": "carve-out-1.0.0",
+        "inputSha256": "c11493b07a9e1cdf18fd92dd76f445da4853f81e82cf4750baf4693ef8118eeb",
+        "outputSha256": "f75e78bc0fb800e844930a73aa87c5ce0526e41a6a3a0c70b80e9a98596b7aa3",
+        "selectionSha256": "c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe"
+      },
+      "passed": true
+    },
+    {
+      "label": "unmapped-line-blocks/reopened-result",
+      "expected": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [
+          "unknown"
+        ],
+        "unresolvedDependencyIds": [
+          "erp"
+        ],
+        "unresolvedDiligenceCount": 2,
+        "computationStatus": "blocked_unmapped_ledger",
+        "columns": null,
+        "separation": null
+      },
+      "observed": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [
+          "unknown"
+        ],
+        "unresolvedDependencyIds": [
+          "erp"
+        ],
+        "unresolvedDiligenceCount": 2,
+        "computationStatus": "blocked_unmapped_ledger",
+        "columns": null,
+        "separation": null
+      },
+      "passed": true
+    },
+    {
+      "label": "unmapped/source-line",
+      "expected": {
+        "id": "unknown",
+        "kind": "cost",
+        "perimeter": "unmapped",
+        "poolId": null,
+        "amountMinor": "5"
+      },
+      "observed": {
+        "id": "unknown",
+        "kind": "cost",
+        "perimeter": "unmapped",
+        "poolId": null,
+        "amountMinor": "5"
+      },
+      "passed": true
+    },
+    {
+      "label": "unmapped/financial-columns",
+      "expected": null,
+      "observed": null,
+      "passed": true
+    },
+    {
+      "label": "unmapped/ERP-still-unresolved",
+      "expected": [
+        "erp"
+      ],
+      "observed": [
+        "erp"
+      ],
+      "passed": true
+    },
+    {
+      "label": "expired-transition/context-state",
+      "expected": "ready",
+      "observed": "ready",
+      "passed": true
+    },
+    {
+      "label": "expired-transition/selection-binding",
+      "expected": "8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba",
+      "observed": "8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba",
+      "passed": true
+    },
+    {
+      "label": "expired-transition/comparison-preserved",
+      "expected": "independent-ledger",
+      "observed": "independent-ledger",
+      "passed": true
+    },
+    {
+      "label": "expired-transition/evidence-validity-not-invented",
+      "expected": "unavailable_no_dated_validity_metadata",
+      "observed": "unavailable_no_dated_validity_metadata",
+      "passed": true
+    },
+    {
+      "label": "expired-transition/reopened-identity",
+      "expected": {
+        "caseId": "expired-transition",
+        "modelVersion": "carve-out-1.0.0",
+        "inputSha256": "8d517d3a3da3d162b25da368764bef853a7064da6ba3d6d49948ee34a61b63db",
+        "outputSha256": "fc17dec8085a26e402290c87362724e2151332ae8423c47e6ee995ff41151316",
+        "selectionSha256": "8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba"
+      },
+      "observed": {
+        "caseId": "expired-transition",
+        "modelVersion": "carve-out-1.0.0",
+        "inputSha256": "8d517d3a3da3d162b25da368764bef853a7064da6ba3d6d49948ee34a61b63db",
+        "outputSha256": "fc17dec8085a26e402290c87362724e2151332ae8423c47e6ee995ff41151316",
+        "selectionSha256": "8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba"
+      },
+      "passed": true
+    },
+    {
+      "label": "expired-transition/reopened-result",
+      "expected": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [],
+        "unresolvedDependencyIds": [
+          "erp"
+        ],
+        "unresolvedDiligenceCount": 1,
+        "computationStatus": "computed_with_diligence_gaps",
+        "ledgerResidualMinor": "0",
+        "columns": {
+          "reportedHistory": {
+            "revenueMinor": "400",
+            "directCostMinor": "200",
+            "directContributionMinor": "200"
+          },
+          "allocatedHistory": {
+            "allocatedSharedCostMinor": "40",
+            "allocatedContributionMinor": "160"
+          },
+          "standaloneForecast": [
+            {
+              "endExclusive": "2027-01-01",
+              "operatingCashMinor": "135",
+              "closingCashMinor": "135",
+              "transitionFeeMinor": "0"
+            }
+          ]
+        },
+        "separation": {
+          "model": "GF-M25",
+          "modelVersion": "spin-off-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalAllocations": [
+            {
+              "id": "it",
+              "basis": "revenue",
+              "parentAllocatedMinor": "60",
+              "spinAllocatedMinor": "40"
+            }
+          ],
+          "historicalResidualMinor": "0",
+          "periods": [
+            {
+              "endExclusive": "2027-01-01",
+              "parentOperatingCashMinor": "225",
+              "spinOperatingCashMinor": "135",
+              "unseparatedOperatingCashMinor": "400",
+              "documentedSeparationAdjustmentMinor": "-40",
+              "combinedResidualMinor": "0",
+              "parentStrandedCostMinor": "10",
+              "transitionFeeMinor": "0",
+              "parentClosingCashMinor": "225",
+              "spinClosingCashMinor": "135",
+              "parentFundingGapMinor": "0",
+              "spinFundingGapMinor": "0"
+            }
+          ],
+          "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+          "computationStatus": "computed"
+        }
+      },
+      "observed": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [],
+        "unresolvedDependencyIds": [
+          "erp"
+        ],
+        "unresolvedDiligenceCount": 1,
+        "computationStatus": "computed_with_diligence_gaps",
+        "ledgerResidualMinor": "0",
+        "columns": {
+          "reportedHistory": {
+            "revenueMinor": "400",
+            "directCostMinor": "200",
+            "directContributionMinor": "200"
+          },
+          "allocatedHistory": {
+            "allocatedSharedCostMinor": "40",
+            "allocatedContributionMinor": "160"
+          },
+          "standaloneForecast": [
+            {
+              "endExclusive": "2027-01-01",
+              "operatingCashMinor": "135",
+              "closingCashMinor": "135",
+              "transitionFeeMinor": "0"
+            }
+          ]
+        },
+        "separation": {
+          "model": "GF-M25",
+          "modelVersion": "spin-off-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalAllocations": [
+            {
+              "id": "it",
+              "basis": "revenue",
+              "parentAllocatedMinor": "60",
+              "spinAllocatedMinor": "40"
+            }
+          ],
+          "historicalResidualMinor": "0",
+          "periods": [
+            {
+              "endExclusive": "2027-01-01",
+              "parentOperatingCashMinor": "225",
+              "spinOperatingCashMinor": "135",
+              "unseparatedOperatingCashMinor": "400",
+              "documentedSeparationAdjustmentMinor": "-40",
+              "combinedResidualMinor": "0",
+              "parentStrandedCostMinor": "10",
+              "transitionFeeMinor": "0",
+              "parentClosingCashMinor": "225",
+              "spinClosingCashMinor": "135",
+              "parentFundingGapMinor": "0",
+              "spinFundingGapMinor": "0"
+            }
+          ],
+          "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+          "computationStatus": "computed"
+        }
+      },
+      "passed": true
+    },
+    {
+      "label": "expiry/contract-term-expired",
+      "expected": true,
+      "observed": true,
+      "passed": true
+    },
+    {
+      "label": "expiry/fee-minor",
+      "expected": "0",
+      "observed": "0",
+      "passed": true
+    },
+    {
+      "label": "expiry/cash-minor",
+      "expected": "135",
+      "observed": "135",
+      "passed": true
+    }
+  ],
+  "observations": [
+    {
+      "caseId": "unmapped-line-blocks",
+      "identity": {
+        "caseId": "unmapped-line-blocks",
+        "modelVersion": "carve-out-1.0.0",
+        "inputSha256": "c11493b07a9e1cdf18fd92dd76f445da4853f81e82cf4750baf4693ef8118eeb",
+        "outputSha256": "f75e78bc0fb800e844930a73aa87c5ce0526e41a6a3a0c70b80e9a98596b7aa3",
+        "selectionSha256": "c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe"
+      },
+      "sourceContextHref": "/evaluation/owner-reference?profile=carve-out-reference&observation=unmapped-line-blocks&carveReceipt=c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe&comparison=independent-ledger&carveContext=source&carveLine=unknown#carve-source-context",
+      "returnHref": "/evaluation/owner-reference?profile=carve-out-reference&observation=unmapped-line-blocks&carveReceipt=c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe&comparison=independent-ledger#case-result",
+      "context": {
+        "state": "ready",
+        "identity": {
+          "caseId": "unmapped-line-blocks",
+          "modelVersion": "carve-out-1.0.0",
+          "inputSha256": "c11493b07a9e1cdf18fd92dd76f445da4853f81e82cf4750baf4693ef8118eeb",
+          "outputSha256": "f75e78bc0fb800e844930a73aa87c5ce0526e41a6a3a0c70b80e9a98596b7aa3",
+          "selectionSha256": "c8268fe173b6b1cc71038fab7cc282d7c4b4a732e78674fb0c3cfc8db2579dfe"
+        },
+        "lines": [
+          {
+            "id": "unknown",
+            "kind": "cost",
+            "perimeter": "unmapped",
+            "poolId": null,
+            "amountMinor": "5"
+          }
+        ],
+        "unmappedLines": [
+          {
+            "id": "unknown",
+            "kind": "cost",
+            "perimeter": "unmapped",
+            "poolId": null,
+            "amountMinor": "5"
+          }
+        ],
+        "dependencies": [
+          {
+            "id": "erp",
+            "kind": "system",
+            "status": "unresolved"
+          }
+        ],
+        "evidenceValidity": "unavailable_no_dated_validity_metadata",
+        "expiredTransition": false,
+        "transitionStart": "2026-01-01",
+        "transitionEndExclusive": "2027-01-01",
+        "originalSource": {
+          "href": "https://github.com/GenerativeFinance/gefi/blob/2e538e0d0af9a87951ffed444c9d149575a1bedf/platform/services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+          "inputPointer": "/cases/4/input",
+          "outputPointer": "/cases/4/observed"
+        },
+        "workedSource": null
+      },
+      "result": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [
+          "unknown"
+        ],
+        "unresolvedDependencyIds": [
+          "erp"
+        ],
+        "unresolvedDiligenceCount": 2,
+        "computationStatus": "blocked_unmapped_ledger",
+        "columns": null,
+        "separation": null
+      }
+    },
+    {
+      "caseId": "expired-transition",
+      "identity": {
+        "caseId": "expired-transition",
+        "modelVersion": "carve-out-1.0.0",
+        "inputSha256": "8d517d3a3da3d162b25da368764bef853a7064da6ba3d6d49948ee34a61b63db",
+        "outputSha256": "fc17dec8085a26e402290c87362724e2151332ae8423c47e6ee995ff41151316",
+        "selectionSha256": "8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba"
+      },
+      "sourceContextHref": "/evaluation/owner-reference?profile=carve-out-reference&observation=expired-transition&carveReceipt=8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba&comparison=independent-ledger&carveContext=source#carve-source-context",
+      "returnHref": "/evaluation/owner-reference?profile=carve-out-reference&observation=expired-transition&carveReceipt=8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba&comparison=independent-ledger#case-result",
+      "context": {
+        "state": "ready",
+        "identity": {
+          "caseId": "expired-transition",
+          "modelVersion": "carve-out-1.0.0",
+          "inputSha256": "8d517d3a3da3d162b25da368764bef853a7064da6ba3d6d49948ee34a61b63db",
+          "outputSha256": "fc17dec8085a26e402290c87362724e2151332ae8423c47e6ee995ff41151316",
+          "selectionSha256": "8147df98512c27ca92e9244e643758316114d3108fe8cd29401c68ee959b9bba"
+        },
+        "lines": [
+          {
+            "id": "pr",
+            "kind": "revenue",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "600"
+          },
+          {
+            "id": "sr",
+            "kind": "revenue",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "400"
+          },
+          {
+            "id": "pc",
+            "kind": "cost",
+            "perimeter": "parent",
+            "poolId": null,
+            "amountMinor": "300"
+          },
+          {
+            "id": "sc",
+            "kind": "cost",
+            "perimeter": "spin",
+            "poolId": null,
+            "amountMinor": "200"
+          },
+          {
+            "id": "it",
+            "kind": "cost",
+            "perimeter": "shared",
+            "poolId": "it",
+            "amountMinor": "100"
+          }
+        ],
+        "unmappedLines": [],
+        "dependencies": [
+          {
+            "id": "erp",
+            "kind": "system",
+            "status": "unresolved"
+          }
+        ],
+        "evidenceValidity": "unavailable_no_dated_validity_metadata",
+        "expiredTransition": true,
+        "transitionStart": "2026-01-01",
+        "transitionEndExclusive": "2026-01-01",
+        "originalSource": {
+          "href": "https://github.com/GenerativeFinance/gefi/blob/2e538e0d0af9a87951ffed444c9d149575a1bedf/platform/services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed.json",
+          "inputPointer": "/cases/0/input",
+          "outputPointer": "/cases/0/observed"
+        },
+        "workedSource": {
+          "revision": "c8360ce354641c89e46a1a028e3ddbd9149aa44d",
+          "definition": "platform/apps/web/src/lib/m8/carve-out-expiry-case.json",
+          "observation": "platform/apps/web/src/lib/m8/carve-out-expiry-observed.json"
+        }
+      },
+      "result": {
+        "model": "GF-M26",
+        "modelVersion": "carve-out-1.0.0",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "currency": "USD",
+        "minorDigits": 2,
+        "unmappedLedgerIds": [],
+        "unresolvedDependencyIds": [
+          "erp"
+        ],
+        "unresolvedDiligenceCount": 1,
+        "computationStatus": "computed_with_diligence_gaps",
+        "ledgerResidualMinor": "0",
+        "columns": {
+          "reportedHistory": {
+            "revenueMinor": "400",
+            "directCostMinor": "200",
+            "directContributionMinor": "200"
+          },
+          "allocatedHistory": {
+            "allocatedSharedCostMinor": "40",
+            "allocatedContributionMinor": "160"
+          },
+          "standaloneForecast": [
+            {
+              "endExclusive": "2027-01-01",
+              "operatingCashMinor": "135",
+              "closingCashMinor": "135",
+              "transitionFeeMinor": "0"
+            }
+          ]
+        },
+        "separation": {
+          "model": "GF-M25",
+          "modelVersion": "spin-off-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "historicalAllocations": [
+            {
+              "id": "it",
+              "basis": "revenue",
+              "parentAllocatedMinor": "60",
+              "spinAllocatedMinor": "40"
+            }
+          ],
+          "historicalResidualMinor": "0",
+          "periods": [
+            {
+              "endExclusive": "2027-01-01",
+              "parentOperatingCashMinor": "225",
+              "spinOperatingCashMinor": "135",
+              "unseparatedOperatingCashMinor": "400",
+              "documentedSeparationAdjustmentMinor": "-40",
+              "combinedResidualMinor": "0",
+              "parentStrandedCostMinor": "10",
+              "transitionFeeMinor": "0",
+              "parentClosingCashMinor": "225",
+              "spinClosingCashMinor": "135",
+              "parentFundingGapMinor": "0",
+              "spinFundingGapMinor": "0"
+            }
+          ],
+          "forecastStatus": "explicit_standalone_assumptions_not_historical_allocations",
+          "computationStatus": "computed"
+        }
+      }
+    }
+  ]
+}

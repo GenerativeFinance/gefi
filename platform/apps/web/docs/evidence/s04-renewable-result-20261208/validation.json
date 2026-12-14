@@ -1,0 +1,142 @@
+{
+  "artifactManifestSha256": "1cb58955a6b8b72128930f1bdd18cb0b87463de7006de0030231bdd971b0af3b",
+  "baseRevision": "b113e112f9c5d9035c8d3ecccd53e76db790dbc1",
+  "checks": {
+    "browser": "28 observations: 24 case/layout combinations, three complete journeys and one grouped refusal/recovery journey; nine screenshots; zero page errors",
+    "fullWebEslint": "zero errors; one pre-existing unused dashes warning at scripts/state-contrast-browser-check.mjs:109",
+    "manualDesignDetector": [],
+    "newFilesEslint": "passed with zero warnings",
+    "productionBuild": "passed; includes type validation",
+    "typecheck": "passed"
+  },
+  "commands": [
+    "cd platform/apps/web && npm test",
+    "cd platform/apps/web && npm run typecheck",
+    "cd platform/apps/web && npm run lint",
+    "cd platform/apps/web && GEFI_MODE=demo npm run build",
+    "PYTHONPATH=platform/evaluation/tests:platform/services/quant-engine:platform/services/quant-engine/tests python -m unittest -v test_renewable_result_view test_m44_renewable_acceptance",
+    "cd platform/apps/web && GEFI_MODE=demo npm run start -- --hostname 127.0.0.1 --port 33156",
+    "cd platform/apps/web && WEB_TEST_URL=http://127.0.0.1:33156 WEB_TEST_EVIDENCE=docs/evidence/s04-renewable-result-20261208 node scripts/renewable-result-browser-check.mjs"
+  ],
+  "counts": {
+    "python": {
+      "collected": 5,
+      "completeDisplayOutputsReplayed": 8,
+      "failed": 0,
+      "passed": 5,
+      "skipped": 0
+    },
+    "web": {
+      "collected": 324,
+      "failed": 0,
+      "newResultContractMethods": 13,
+      "passed": 324,
+      "skipped": 0
+    }
+  },
+  "environment": {
+    "next": "15.5.29",
+    "node": "24.22.3",
+    "passingBrowser": "Chromium headless shell 159.0.8154.6, pinned build1255",
+    "platform": "macOS arm64",
+    "playwright": "1.63.0",
+    "python": "3.12.14"
+  },
+  "files": {
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/blocked-interest-1024.jpg": {
+      "bytes": 218014,
+      "sha256": "6a7c10b5be3ffc206fe75ae70cb9b1e74fb61268b5fa64fdb45cf625a6b78160"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/blocked-interest-1440.jpg": {
+      "bytes": 242709,
+      "sha256": "b348ba6ff8aa43aa86b0a9fad29f5e51f56ae0e61a6070c6d62f2c3b5597f050"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/blocked-interest-390.jpg": {
+      "bytes": 178598,
+      "sha256": "6ff66116b12a9dfbb6647fbc339586b4eec02d28fc63562b1fa50fc8c3e6ae22"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/browser-results.json": {
+      "bytes": 7431,
+      "sha256": "4bb5223621291aae6e1b47daf024c2f8a3cb4acc934472e42d9a7b47226e0558"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/logs/producer-replay-tests.txt": {
+      "bytes": 1128,
+      "sha256": "3a1ead6000f711ad78f30329508a24bf35a94545b44b211214cbad87bf8aea7a"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/logs/production-build.json": {
+      "bytes": 6537,
+      "sha256": "bb308729892e16617693e532d6e57d60e057ab2f6e41d3a830f214e9d11f5f57"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/logs/web-tests.txt": {
+      "bytes": 66288,
+      "sha256": "dfcd603eb06ade768cb7ec80c2be7a0f75ff5da6b70ad3cfa78ef5cf890a51a9"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/native-select-host-probe.json": {
+      "bytes": 741,
+      "sha256": "735c071e1cedf9a65eb30ee4d00b14f519c28531cf6f8af70ae5918755f06ea1"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/negative-price-1024.jpg": {
+      "bytes": 210656,
+      "sha256": "b65f46fdc366d166c7a43fda23866fe1aa69968b19f8972ff763bc5066aa6947"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/negative-price-1440.jpg": {
+      "bytes": 230302,
+      "sha256": "0c7bbcfcd4be4a9ffe0a3738076532fa0105012d2596ffc0b431b74d4a7a1e9b"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/negative-price-390.jpg": {
+      "bytes": 172271,
+      "sha256": "a0c74f14f848852676cf66b60df0d1ba908e89c4692a425f91d449bb176aeae3"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/ppa-cash-1024.jpg": {
+      "bytes": 272232,
+      "sha256": "4df9c9913a8d566f5a033dd9f4fd7ecb583d4c569da77163e4c70a34764bae36"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/ppa-cash-1440.jpg": {
+      "bytes": 292125,
+      "sha256": "2bd8e9365125e95a5b85b101a920366cd592a64d1dc087f1772b8fb9572d3710"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/ppa-cash-390.jpg": {
+      "bytes": 244553,
+      "sha256": "577d25108ac47ec8f1eca6bb4dfae6eae493edebccca69ae5265699f49a59a57"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/same-case-initial-failure.jpg": {
+      "bytes": 98394,
+      "sha256": "e434dd2a0d4263e47d89c7b0968c08b734988f574121cd5a22d973c5b428d446"
+    },
+    "platform/apps/web/docs/evidence/s04-renewable-result-20261208/same-case-initial-failure.json": {
+      "bytes": 161,
+      "sha256": "9e0db9ab7b9aaafbc76da1e7d5c4df55021b137cecf47f6f2c6cf750258a2d15"
+    },
+    "platform/apps/web/src/lib/m8/renewable-result-manifest.json": {
+      "bytes": 6171,
+      "sha256": "1cb58955a6b8b72128930f1bdd18cb0b87463de7006de0030231bdd971b0af3b"
+    }
+  },
+  "logEncodingNote": "Production build output is JSON-escaped UTF-8 to preserve original CR/progress whitespace without adding whitespace defects to the patch.",
+  "remaining": [
+    "Native select-popup keyboard validation in an interactive supported browser",
+    "Authorized tenant/project/version/dataset/attempt/result receipt path",
+    "Configured reviewed default/contract terms and live resource/price inputs",
+    "Calibrated resource/weather-price and probabilistic validation",
+    "Hosted exact-revision preview and CI readback"
+  ],
+  "retainedFailures": [
+    {
+      "failure": "same-case reselection stalled at loading; reproduced and fixed at 2dc65702",
+      "record": "same-case-initial-failure.json",
+      "source": "37c79e4f"
+    },
+    {
+      "failure": "External and pinned headless browsers did not commit option changes on native ArrowDown; bare HTML control reproduces it",
+      "record": "native-select-host-probe.json",
+      "status": "native popup keyboard remains unverified; actual Previous/Next case buttons passed Enter activation"
+    },
+    {
+      "failure": "First sandboxed production build could not resolve fonts.googleapis.com",
+      "recovery": "Unchanged font setup built successfully with authorized network access"
+    }
+  ],
+  "route": "/models/renewable-project-modeler/results",
+  "scope": "Local production build, demo shell, source-pinned public synthetic fixtures only. No authorized renewable execution, API activation or live data.",
+  "testedRevision": "3fc9eeb0fd021be223a5f233bdd0586db1df9102"
+}

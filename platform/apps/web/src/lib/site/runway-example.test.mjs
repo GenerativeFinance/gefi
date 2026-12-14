@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { initialRuns } from "../m8/model-workspace.ts";
 import { CHECKS, RUNS, checkResults, checkSummary, monthlyRows, runFor, runwayText } from "./runway-example.ts";
 
 // #328: the landing result and the published consistency-check count come from the example's
@@ -17,6 +18,20 @@ test("the three sample runs give the published results", () => {
   assert.equal(Math.round(runFor("baseline").closing.cash), 1_196_313);
   assert.equal(Math.round(runFor("downside").firstNegative.cash), -258_662);
   assert.equal(runFor("upside").low.label, "May 2028");
+});
+
+test("the public use-case comparison changes only monthly growth and matches the versioned fixture", () => {
+  const [baselineFixture, downsideFixture] = initialRuns();
+  const baseline = runFor("baseline");
+  const downside = runFor("downside");
+  assert.deepEqual([baselineFixture, downsideFixture].map(({ id, modelVersion, origin }) => [id, modelVersion, origin]),
+    [["RUN-2291", "1.3", "demo_fixture"], ["RUN-2292", "1.3", "demo_fixture"]]);
+  assert.deepEqual(Object.keys(baseline.inputs).filter(id => baseline.inputs[id] !== downside.inputs[id]), ["A-03"]);
+  assert.deepEqual([baseline.inputs["A-03"], downside.inputs["A-03"]], [0.06, 0.02]);
+  assert.deepEqual(baseline.periods, baselineFixture.periods);
+  assert.deepEqual(downside.periods, downsideFixture.periods);
+  assert.deepEqual([baseline, downside].map(run => [run.closing.label, Math.round(run.closing.cash)]),
+    [["Dec 2028", 1_196_313], ["Dec 2028", -1_446_713]]);
 });
 
 test("each check is evaluated and fails on a broken run", () => {

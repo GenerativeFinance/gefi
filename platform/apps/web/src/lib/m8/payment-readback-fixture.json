@@ -1,0 +1,36 @@
+{
+  "paymentId": "TR-D000-P03",
+  "sourceCurrency": "USD",
+  "destinationCurrency": "EUR",
+  "requestedAt": "2027-01-04T10:26:00Z",
+  "source": {
+    "revision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+    "protocol": "gfm14-payment-routing-v1",
+    "router": "payment-router-1.0.0",
+    "generator": "synthetic-payment-corridor-dgp-1.0.0",
+    "developmentSeed": 14001
+  },
+  "quote": {
+    "fees": [
+      {
+        "currency": "EUR",
+        "minor": "578",
+        "minorDigits": 2
+      },
+      {
+        "currency": "USD",
+        "minor": "1736",
+        "minorDigits": 2
+      }
+    ],
+    "expiresAt": "2027-01-04T14:25:00Z",
+    "estimatedArrival": "2027-01-04T18:49:00Z",
+    "quotedLandedMinor": "185591",
+    "destinationMinorDigits": 2
+  },
+  "settlement": {
+    "arrivedAt": "2027-01-04T18:05:00Z",
+    "landedMinor": "184603",
+    "hiddenDeductions": 1
+  }
+}

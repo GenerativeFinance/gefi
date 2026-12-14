@@ -18,6 +18,17 @@ const rb = page.getByTestId("report-builder");
 const exportState = () => rb.getByTestId("rb-export").getAttribute("data-state");
 const download = rb.getByRole("button", { name: "Download preview (JSON)" });
 const active = () => page.evaluate(() => document.activeElement?.closest("[data-testid]")?.dataset.testid ?? document.activeElement?.tagName);
+const previewFields = () => rb.getByTestId("rb-preview").locator("dl dt").evaluateAll((terms) =>
+  Object.fromEntries(terms.map((term) => [
+    term.textContent, term.nextElementSibling.textContent,
+  ])),
+);
+async function savedReport(name) {
+  const [file] = await Promise.all([page.waitForEvent("download"), download.click()]);
+  const saved = `${output}/${name}.json`;
+  await file.saveAs(saved);
+  return JSON.parse(readFileSync(saved, "utf8"));
+}
 const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 try {
@@ -55,15 +66,25 @@ try {
     assert.match(preview, /Named recipients: Tomás Weber · not sent/);
     assert.match(preview, /MDL-0012 · Model · v0\.5 · sha256:7d1a…3c/);
     assert.match(preview, /EVAL-0440 · Evaluation · run 1 · evaluates MDL-0012 v0\.5/);
-    assert.match(preview, /Demo fixture data · simulated compute · not reviewed · no proof/);
-    const [file] = await Promise.all([page.waitForEvent("download"), download.click()]);
-    const saved = `${output}/model-evidence-${width}.json`;
-    await file.saveAs(saved);
-    const json = JSON.parse(readFileSync(saved, "utf8"));
+    assert.match(preview, /demo fixture data · simulated compute · not reviewed · no proof/i);
+    const json = await savedReport(`model-evidence-${width}`);
+    const displayed = await previewFields();
+    assert.equal(json.period, displayed.Period);
+    assert.equal(json.methodology, displayed.Methodology);
+    assert.equal(json.purpose, displayed.Purpose);
+    for (const source of json.sources) assert.ok(displayed.Sources.includes(`${source.id} · ${source.kind} · ${source.version}`));
+    assert.equal(json.sourceStatus, "as_recorded");
+    assert.deepEqual(json.sourceWarnings, []);
     assert.equal(json.format, "gefi.local-report-draft.v1");
     assert.deepEqual(json.audience, { visibility: "named", recipients: ["Tomás Weber"], delivered: false });
     assert.deepEqual(json.sources.map((s) => s.id), ["MDL-0012", "EVAL-0440", "REV-0058"]);
     await rb.screenshot({ path: `${output}/model-ready-${width}.png` });
+    await rb.getByRole("radio", { name: /Public link/ }).check();
+    assert.equal(await exportState(), "blocked", "switching a ready report to denied delivery withdraws the file");
+    assert.equal(await download.count(), 0);
+    assert.equal(await rb.getByTestId("rb-preview").count(), 0);
+    await rb.getByRole("radio", { name: /Named recipients/ }).check();
+    assert.equal(await exportState(), "ready");
 
     // Staleness after change: the download is withdrawn until regenerated.
     await rb.getByRole("button", { name: "Simulate a source change" }).click();
@@ -72,9 +93,15 @@ try {
     assert.match(await rb.getByTestId("rb-stale").innerText(), /MDL-0012 v0\.6-draft was registered/);
     assert.match(await rb.locator("#rb-preview-h").innerText(), /· superseded$/);
     assert.equal(await active(), "rb-note");
-    await rb.getByRole("button", { name: "Generate preview again" }).click();
+    await rb.getByRole("button", { name: "Generate historical preview" }).click();
     assert.equal(await exportState(), "ready");
     assert.equal(await rb.getByTestId("rb-stale").count(), 0);
+    assert.match(await rb.locator("#rb-preview-h").innerText(), /· historical sources$/);
+    const historical = await savedReport(`model-historical-${width}`);
+    assert.deepEqual(historical.sources, json.sources);
+    assert.equal(historical.sourceStatus, "historical");
+    assert.match(historical.sourceWarnings[0], /v0\.6-draft was registered.*v0\.5 only/);
+    assert.match(await rb.getByTestId("rb-preview").innerText(), /v0\.6-draft was registered.*v0\.5 only/s);
 
     // An edit after generation means no file exists until generated again.
     await rb.getByLabel("Title").fill("MDL-0012 v0.5 evidence summary, revised");
@@ -97,6 +124,23 @@ try {
     assert.equal(await exportState(), "ready");
     const tables = await rb.getByTestId("rb-preview").locator("table").evaluateAll((ts) => ts.map((t) => [t.dataset.basis, t.querySelectorAll("tbody tr").length, /total/i.test(t.querySelector("tbody").textContent)]));
     assert.deepEqual(tables, [["1-day, 95%", 3, false], ["10-day, 99%", 1, false]]);
+    assert.deepEqual(await rb.getByTestId("rb-preview").locator("tbody td").allTextContents(), ["1,742", "905", "611", "7,615"]);
+    const portfolio = await savedReport(`portfolio-${width}`);
+    const portfolioView = await previewFields();
+    assert.equal(portfolio.period, portfolioView.Period);
+    assert.equal(portfolio.methodology, portfolioView.Methodology);
+    assert.doesNotMatch(portfolio.methodology, /rebalance/i, "the excluded proposal cannot appear in the methodology");
+    assert.deepEqual(portfolio.sources.map((source) => source.id), ["PF-01"]);
+    assert.deepEqual(portfolio.riskFigures.map(({ horizonDays, confidence, figures, total }) =>
+      [horizonDays, confidence, figures.map(({ valueUsd }) => valueUsd), total]), [
+      [1, 0.95, [1742, 905, 611], null],
+      [10, 0.99, [7615], null],
+    ]);
+    await rb.locator('[data-figure="VAR-10D-99"]').uncheck();
+    await rb.getByRole("button", { name: "Add a total of the selected figures" }).click();
+    assert.match(await rb.getByTestId("rb-note").innerText(), /already covers its positions.*double count/);
+    assert.equal(await download.count(), 0, "edited figures require a new preview");
+    await rb.locator('[data-figure="VAR-10D-99"]').check();
     const o = await overflow();
     assert.ok(o <= 0, `page overflow ${o}px at ${width}`);
     const inner = await rb.evaluate((s) => s.scrollWidth - s.clientWidth);

@@ -1,0 +1,1552 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-purchase-price-allocation",
+  "experimentId": "GF-M28",
+  "issue": 141,
+  "producer": {
+    "version": "purchase-policy-journals-1.0.0",
+    "modelVersionId": "purchase-policy-journals-1_0_0",
+    "module": "gefi_quant.purchase_journals",
+    "entry": "gefi_quant.purchase_journals.purchase_accounting_journals",
+    "path": "services/quant-engine/gefi_quant/purchase_journals.py",
+    "sha256": "e6e10e007e24970b325582045fb3520bedd159813728e1a3df69e4293086b00e",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cap_table.py",
+        "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/debt.py",
+        "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/discounting.py",
+        "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/purchase_allocation.py",
+        "sha256": "0bcbb992862ad878b629ab28a93ffa6768e7384d94f0177724028fea3f75263b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/purchase_allocation_stepup.py",
+        "sha256": "7ae94cf3f338370fe6e9ce03dd26946d08df05082d91e8a93f07b42fcde76ae4"
+      }
+    ]
+  },
+  "evidence": {
+    "referenceStudy": {
+      "profile": "purchase-journals-2026-12-04",
+      "algorithmVersion": "purchase-policy-journals-1.0.0",
+      "producer": "gefi_quant.purchase_journals.purchase_accounting_journals",
+      "inputs": {
+        "path": "services/quant-engine/tests/reference_studies/purchase-journals-2026-12-04-inputs.json",
+        "sha256": "d730592b8a93ac398713b2db8c91442051584da930b7faaaed2d41ac239800cb"
+      },
+      "observations": {
+        "path": "services/quant-engine/tests/reference_studies/purchase-journals-2026-12-04-observed.json",
+        "sha256": "fde0a6559c06847e709dc123f2929f006cb4273d888ec3b2b947fc6287874a29"
+      },
+      "testLog": {
+        "path": "services/quant-engine/tests/reference_studies/purchase-journals-2026-12-04-tests.txt",
+        "sha256": "fa9c74539f85d351ebce0c84930ce9b9317d23f0dbbf6fddf343cc0cfdeb5aa0"
+      },
+      "observedModuleSha256": "e6e10e007e24970b325582045fb3520bedd159813728e1a3df69e4293086b00e",
+      "observedStatus": "passed",
+      "cases": 8,
+      "meaning": "Frozen owner reference study of this module (8 cases: 4 computed, 2 blocked, 2 refusals) with hand-derived expectations in the inputs file; recorded status passed at the measured bytes."
+    },
+    "registeredGfM28": {
+      "protocol": {
+        "path": "evaluation/gfm_protocols/GF-M28.json",
+        "sha256": "5957510ca3297aa9ba5de284d0940a9f5e80fdf4ccf831a8fcc40f19ff4f8496"
+      },
+      "allocationDeclaration": {
+        "path": "services/quant-engine/declarations/purchase-allocation-1.0.0.json",
+        "sha256": "db4bb350afb1df5de172c4e4952775237e7f777fe8adbef169c1f2d39254b5d5"
+      },
+      "meaning": "The registered GF-M28 v1 result measured gefi_quant.purchase_allocation only. It does not cover this producer; this declaration relies on the owner reference study above, not on GF-M28 v1."
+    },
+    "revised": {
+      "experimentStatus": "not_run",
+      "workedCases": [
+        "reference-opening-fees-and-amortization (purchase-journals-2026-12-04 inputs; declarations/purchase-policy-journals-1.0.0-example.json)"
+      ],
+      "tests": [
+        "evaluation/tests/test_purchase_stepup_journals_declarations.py"
+      ]
+    }
+  },
+  "capability": "deterministic",
+  "units": {
+    "money": "As purchase-allocation-stepup-1.0.0. Journal lines carry nonnegative debit and credit minor units.",
+    "durations": "Monthly journals follow the step-up month-end grid.",
+    "rates": "None. Deferred tax is the supplied opening difference only."
+  },
+  "horizon": "One opening adjustment and two expense journals dated at the valuation date, and one incremental amortization journal per step-up month.",
+  "rounding": "No new rounding: journal amounts are the supplied values and the step-up kernel's integer charges. Each journal's debits equal its credits exactly (residualMinor 0) or the call is refused (PURCHASE_JOURNAL_RECONCILIATION); monthly totals must equal the step-up incremental charge (JOURNAL_STEPUP_CHARGE_CONTEXT).",
+  "missingValues": "Every key is required. policy null, financingFeesMinor null, evidence null or incomplete, stale evidence context digests, evidence dated after the valuation date (or not at it for fair_value, liability_value and carrying_values), a policy effective after the valuation date, noncontrolling or previous-interest fair value, or a blocked step-up each return a named blocked_* status with detail and all journals null. Nothing is posted or approved.",
+  "permittedUse": [
+    "Propose balanced opening purchase-accounting, expense and incremental amortization journals from supplied values under one declared policy basis, with supplied evidence bound by content and input-context digests, for authorized accounting review on synthetic or permitted research data."
+  ],
+  "limitations": [
+    "Arithmetic on supplied numbers only. The producer neither measures nor certifies fair values, carrying values, useful lives, tax bases, deferred tax or an accounting standard; those need qualified accounting, valuation and tax review.",
+    "JSON Schema validates structure; the producer also enforces signed 64-bit sums, calendar validity, id membership against the allocation perimeter and every purchase-allocation-1.0.0 check, which runs first.",
+    "This declaration activates no registry version, catalogue availability, project grant, dataset binding or authorized execution. The registered GF-M28 v1 result does not cover this producer.",
+    "Only the declared basis is supported: 100% book-equity elimination, all transaction and financing fees expensed, supplied opening deferred tax. Extended ownership (noncontrolling or previous interest) is blocked, not modelled.",
+    "Digest verification binds supplied documents to inputs; it does not certify a valuation, tax opinion, accounting standard, reviewer identity or permission to post. Journals are proposals requiring authorized review."
+  ],
+  "proof": "unsupported_complete_workload",
+  "errors": {
+    "representation": "Raised NumericalError(code, field); the authorized execution layer maps it to the shared failure envelope, not a computed result.",
+    "modelCodes": [
+      "EVIDENCE_CONTENT_DIGEST_MISMATCH",
+      "EVIDENCE_DIGEST_FORMAT",
+      "JOURNAL_STEPUP_CHARGE_CONTEXT",
+      "PURCHASE_EVIDENCE_BYTE_LIMIT",
+      "PURCHASE_EVIDENCE_CONTENT",
+      "PURCHASE_EVIDENCE_ID_OR_SUBJECT",
+      "PURCHASE_EVIDENCE_LIMIT",
+      "PURCHASE_JOURNAL_POLICY",
+      "PURCHASE_JOURNAL_RECONCILIATION"
+    ],
+    "innerProducerCodes": [
+      "BOOK_AMORTIZATION_POLICY",
+      "BOOK_ASSET_ID",
+      "BOOK_LIABILITY_ID",
+      "BOOK_PERIMETER_REQUIRED",
+      "STEPUP_POLICY",
+      "TARGET_BOOK_EQUITY_RECONCILIATION",
+      "DUPLICATE_ALLOCATION_ITEM",
+      "PPA_ITEM_LIMIT",
+      "PPA_POLICY_DATE",
+      "UNRESOLVED_USEFUL_LIFE_POLICY"
+    ],
+    "sharedCodes": [
+      "AMOUNT_RANGE",
+      "DATE_RANGE",
+      "INPUT_FIELDS",
+      "INVALID_AMOUNT",
+      "INVALID_CURRENCY",
+      "INVALID_DATE",
+      "INVALID_INTEGER",
+      "LEDGER_ID",
+      "NEGATIVE_DOMAIN"
+    ]
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "stepup",
+      "policy",
+      "evidence"
+    ],
+    "properties": {
+      "stepup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "allocation",
+          "bookAssets",
+          "bookLiabilities",
+          "bookDeferredTaxLiabilityMinor",
+          "bookEquityMinor",
+          "comparisonPolicy"
+        ],
+        "properties": {
+          "allocation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "currency",
+              "minorDigits",
+              "valuationDate",
+              "amortizationStartDate",
+              "horizonMonths",
+              "measurementPolicy",
+              "cashConsiderationMinor",
+              "stockFairValueMinor",
+              "contingentFairValueMinor",
+              "noncontrollingFairValueMinor",
+              "previousInterestFairValueMinor",
+              "transactionExpenseMinor",
+              "deferredTaxLiabilityMinor",
+              "assets",
+              "liabilities"
+            ],
+            "properties": {
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "minorDigits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "valuationDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "amortizationStartDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-01$"
+              },
+              "horizonMonths": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 600
+              },
+              "measurementPolicy": {
+                "const": "supplied_fair_values_and_deferred_tax_no_jurisdiction_inference"
+              },
+              "cashConsiderationMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "stockFairValueMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "contingentFairValueMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "noncontrollingFairValueMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "previousInterestFairValueMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "transactionExpenseMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "deferredTaxLiabilityMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "assets": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "fairValueMinor",
+                    "taxBaseMinor",
+                    "amortizationPolicy",
+                    "usefulLifeMonths"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "fairValueMinor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]{0,18})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "taxBaseMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "amortizationPolicy": {},
+                    "usefulLifeMonths": {}
+                  },
+                  "if": {
+                    "properties": {
+                      "fairValueMinor": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "then": {
+                    "oneOf": [
+                      {
+                        "properties": {
+                          "amortizationPolicy": {
+                            "const": "none"
+                          },
+                          "usefulLifeMonths": {
+                            "type": "null"
+                          }
+                        }
+                      },
+                      {
+                        "properties": {
+                          "amortizationPolicy": {
+                            "const": "straight_line_month_end"
+                          },
+                          "usefulLifeMonths": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 600
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              "liabilities": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "fairValueMinor"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "fairValueMinor": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]{0,18})$"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "bookAssets": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "bookValueMinor",
+                "remainingLifeMonths",
+                "amortizationPolicy"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "bookValueMinor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "remainingLifeMonths": {},
+                "amortizationPolicy": {
+                  "enum": [
+                    "none",
+                    "straight_line_month_end"
+                  ]
+                }
+              },
+              "oneOf": [
+                {
+                  "properties": {
+                    "amortizationPolicy": {
+                      "const": "none"
+                    },
+                    "remainingLifeMonths": {
+                      "type": "null"
+                    }
+                  }
+                },
+                {
+                  "properties": {
+                    "amortizationPolicy": {
+                      "const": "straight_line_month_end"
+                    },
+                    "remainingLifeMonths": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 600
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "bookLiabilities": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "bookValueMinor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "bookValueMinor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "bookDeferredTaxLiabilityMinor": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,18})$"
+          },
+          "bookEquityMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "comparisonPolicy": {
+            "const": "supplied_remaining_book_schedule_vs_fair_value_schedule"
+          }
+        }
+      },
+      "policy": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "basis",
+              "effectiveDate",
+              "financingFeesMinor"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+              },
+              "basis": {
+                "const": "100pct_book_equity_elimination_all_fees_expensed_supplied_deferred_tax"
+              },
+              "effectiveDate": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "financingFeesMinor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "evidence": {
+        "anyOf": [
+          {
+            "type": "array",
+            "maxItems": 304,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "kind",
+                "subjectId",
+                "asOfDate",
+                "contextSha256",
+                "contentSha256",
+                "content"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "kind": {
+                  "enum": [
+                    "accounting_policy",
+                    "carrying_values",
+                    "consideration",
+                    "fair_value",
+                    "liability_value",
+                    "tax_policy",
+                    "useful_life"
+                  ]
+                },
+                "subjectId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "asOfDate": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "contextSha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "contentSha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$"
+                },
+                "content": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "model",
+      "modelVersion",
+      "experimentStatus",
+      "assurance",
+      "currency",
+      "minorDigits",
+      "purchaseAccountingStepup",
+      "reviewStatus",
+      "taxJournalPolicy",
+      "computationStatus",
+      "openingAdjustmentJournal",
+      "closingExpenseJournals",
+      "incrementalAmortizationJournals"
+    ],
+    "properties": {
+      "model": {
+        "const": "GF-M28"
+      },
+      "modelVersion": {
+        "const": "purchase-policy-journals-1.0.0"
+      },
+      "experimentStatus": {
+        "const": "not_run"
+      },
+      "assurance": {
+        "const": "unsupported_complete_workload"
+      },
+      "currency": {
+        "type": "string",
+        "pattern": "^[A-Z]{3}$"
+      },
+      "minorDigits": {
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 6
+      },
+      "purchaseAccountingStepup": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "model",
+          "modelVersion",
+          "experimentStatus",
+          "assurance",
+          "currency",
+          "minorDigits",
+          "purchaseAllocation",
+          "unresolvedBookIds",
+          "taxTreatment",
+          "computationStatus",
+          "months",
+          "goodwillBridgeResidualMinor"
+        ],
+        "properties": {
+          "model": {
+            "const": "GF-M28"
+          },
+          "modelVersion": {
+            "const": "purchase-allocation-stepup-1.0.0"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "minorDigits": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "purchaseAllocation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "model",
+              "modelVersion",
+              "experimentStatus",
+              "assurance",
+              "currency",
+              "minorDigits",
+              "considerationMinor",
+              "measurementTotalMinor",
+              "netIdentifiableAssetsMinor",
+              "signedResidualMinor",
+              "goodwillMinor",
+              "bargainAmountRequiringReviewMinor",
+              "allocationResidualMinor",
+              "assets",
+              "amortizationByMonthMinor",
+              "transactionExpenseExcludedFromConsiderationMinor",
+              "unresolvedValuationIds",
+              "computationStatus",
+              "journalStatus"
+            ],
+            "properties": {
+              "model": {
+                "const": "GF-M28"
+              },
+              "modelVersion": {
+                "const": "purchase-allocation-1.0.0"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              },
+              "minorDigits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 6
+              },
+              "considerationMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "measurementTotalMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "netIdentifiableAssetsMinor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "signedResidualMinor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "goodwillMinor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "bargainAmountRequiringReviewMinor": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "allocationResidualMinor": {
+                "anyOf": [
+                  {
+                    "const": "0"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "assets": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "fairValueMinor",
+                    "schedule",
+                    "amortizationResidualMinor"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "fairValueMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "schedule": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 600,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "date",
+                          "chargeMinor",
+                          "closingBookMinor"
+                        ],
+                        "properties": {
+                          "date": {
+                            "type": "string",
+                            "format": "date",
+                            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                          },
+                          "chargeMinor": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]{0,18})$"
+                          },
+                          "closingBookMinor": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]{0,18})$"
+                          }
+                        }
+                      }
+                    },
+                    "amortizationResidualMinor": {
+                      "const": "0"
+                    }
+                  }
+                }
+              },
+              "amortizationByMonthMinor": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 600,
+                "items": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                }
+              },
+              "transactionExpenseExcludedFromConsiderationMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "unresolvedValuationIds": {
+                "type": "array",
+                "uniqueItems": true,
+                "maxItems": 200,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                }
+              },
+              "computationStatus": {
+                "enum": [
+                  "computed_provisional",
+                  "bargain_review_required",
+                  "blocked_unresolved_valuations"
+                ]
+              },
+              "journalStatus": {
+                "const": "not_generated_requires_reviewed_policy_and_carrying_values"
+              }
+            },
+            "if": {
+              "properties": {
+                "computationStatus": {
+                  "const": "blocked_unresolved_valuations"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "netIdentifiableAssetsMinor": {
+                  "type": "null"
+                },
+                "signedResidualMinor": {
+                  "type": "null"
+                },
+                "goodwillMinor": {
+                  "type": "null"
+                },
+                "bargainAmountRequiringReviewMinor": {
+                  "type": "null"
+                },
+                "allocationResidualMinor": {
+                  "type": "null"
+                },
+                "unresolvedValuationIds": {
+                  "minItems": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "netIdentifiableAssetsMinor": {
+                  "type": "string"
+                },
+                "signedResidualMinor": {
+                  "type": "string"
+                },
+                "goodwillMinor": {
+                  "type": "string"
+                },
+                "bargainAmountRequiringReviewMinor": {
+                  "type": "string"
+                },
+                "allocationResidualMinor": {
+                  "type": "string"
+                },
+                "unresolvedValuationIds": {
+                  "maxItems": 0
+                }
+              }
+            }
+          },
+          "unresolvedBookIds": {
+            "type": "array",
+            "maxItems": 200,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            }
+          },
+          "taxTreatment": {
+            "const": "pre_tax_incremental_charges_no_tax_shield_inferred"
+          },
+          "computationStatus": {
+            "enum": [
+              "computed_provisional",
+              "blocked_book_or_purchase_review"
+            ]
+          },
+          "months": {
+            "anyOf": [
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 600,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "date",
+                    "fairValueChargeMinor",
+                    "standaloneBookChargeMinor",
+                    "incrementalChargeMinor",
+                    "cumulativeIncrementalChargeMinor"
+                  ],
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "format": "date",
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                    },
+                    "fairValueChargeMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "standaloneBookChargeMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "incrementalChargeMinor": {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                    },
+                    "cumulativeIncrementalChargeMinor": {
+                      "type": "string",
+                      "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "goodwillBridgeResidualMinor": {
+            "anyOf": [
+              {
+                "const": "0"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bookNetIdentifiableMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "fairValueNetAdjustmentMinor": {
+            "type": "string",
+            "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+          },
+          "assetBookSchedules": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "schedule"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+                },
+                "schedule": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 600,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "date",
+                      "chargeMinor",
+                      "closingBookMinor"
+                    ],
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "format": "date",
+                        "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                      },
+                      "chargeMinor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "closingBookMinor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "chargeBridgeResidualMinor": {
+            "const": "0"
+          }
+        },
+        "if": {
+          "properties": {
+            "computationStatus": {
+              "const": "computed_provisional"
+            }
+          }
+        },
+        "then": {
+          "required": [
+            "bookNetIdentifiableMinor",
+            "fairValueNetAdjustmentMinor",
+            "assetBookSchedules",
+            "chargeBridgeResidualMinor"
+          ],
+          "properties": {
+            "months": {
+              "type": "array"
+            },
+            "goodwillBridgeResidualMinor": {
+              "const": "0"
+            },
+            "unresolvedBookIds": {
+              "maxItems": 0
+            },
+            "purchaseAllocation": {
+              "properties": {
+                "computationStatus": {
+                  "const": "computed_provisional"
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "months": {
+              "type": "null"
+            },
+            "goodwillBridgeResidualMinor": {
+              "type": "null"
+            },
+            "bookNetIdentifiableMinor": false,
+            "fairValueNetAdjustmentMinor": false,
+            "assetBookSchedules": false,
+            "chargeBridgeResidualMinor": false
+          }
+        }
+      },
+      "reviewStatus": {
+        "const": "requires_authorized_accounting_review"
+      },
+      "taxJournalPolicy": {
+        "const": "supplied_opening_deferred_tax_only_no_tax_rate_or_reversal_inferred"
+      },
+      "computationStatus": {
+        "enum": [
+          "computed_provisional",
+          "blocked_purchase_or_book_review",
+          "blocked_extended_ownership_policy_required",
+          "blocked_accounting_policy_required",
+          "blocked_policy_date_context",
+          "blocked_financing_fee_input_required",
+          "blocked_missing_accounting_evidence",
+          "blocked_stale_evidence_context",
+          "blocked_evidence_valuation_date_context"
+        ]
+      },
+      "detail": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "openingAdjustmentJournal": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "date",
+              "lines",
+              "debitTotalMinor",
+              "creditTotalMinor",
+              "residualMinor",
+              "journalStatus"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z_0-9]{1,64}$"
+              },
+              "date": {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "lines": {
+                "type": "array",
+                "maxItems": 512,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "account",
+                    "debitMinor",
+                    "creditMinor"
+                  ],
+                  "properties": {
+                    "account": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "debitMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    },
+                    "creditMinor": {
+                      "type": "string",
+                      "pattern": "^(0|[1-9][0-9]{0,18})$"
+                    }
+                  }
+                }
+              },
+              "debitTotalMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "creditTotalMinor": {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              "residualMinor": {
+                "const": "0"
+              },
+              "journalStatus": {
+                "enum": [
+                  "proposed_requires_authorized_review",
+                  "no_adjustment_zero"
+                ]
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "closingExpenseJournals": {
+        "anyOf": [
+          {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "lines",
+                "debitTotalMinor",
+                "creditTotalMinor",
+                "residualMinor",
+                "journalStatus"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z_0-9]{1,64}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "lines": {
+                  "type": "array",
+                  "maxItems": 512,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "account",
+                      "debitMinor",
+                      "creditMinor"
+                    ],
+                    "properties": {
+                      "account": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "debitMinor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "creditMinor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      }
+                    }
+                  }
+                },
+                "debitTotalMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "creditTotalMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "residualMinor": {
+                  "const": "0"
+                },
+                "journalStatus": {
+                  "enum": [
+                    "proposed_requires_authorized_review",
+                    "no_adjustment_zero"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "incrementalAmortizationJournals": {
+        "anyOf": [
+          {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 600,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "date",
+                "lines",
+                "debitTotalMinor",
+                "creditTotalMinor",
+                "residualMinor",
+                "journalStatus",
+                "incrementalChargeMinor"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z_0-9]{1,64}$"
+                },
+                "date": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "lines": {
+                  "type": "array",
+                  "maxItems": 512,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "account",
+                      "debitMinor",
+                      "creditMinor"
+                    ],
+                    "properties": {
+                      "account": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "debitMinor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      },
+                      "creditMinor": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]{0,18})$"
+                      }
+                    }
+                  }
+                },
+                "debitTotalMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "creditTotalMinor": {
+                  "type": "string",
+                  "pattern": "^(0|[1-9][0-9]{0,18})$"
+                },
+                "residualMinor": {
+                  "const": "0"
+                },
+                "journalStatus": {
+                  "enum": [
+                    "proposed_requires_authorized_review",
+                    "no_adjustment_zero"
+                  ]
+                },
+                "incrementalChargeMinor": {
+                  "type": "string",
+                  "pattern": "^(0|-?[1-9][0-9]{0,18})$"
+                }
+              }
+            }
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "policy": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "basis",
+          "effectiveDate",
+          "financingFeesMinor"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "basis": {
+            "const": "100pct_book_equity_elimination_all_fees_expensed_supplied_deferred_tax"
+          },
+          "effectiveDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "financingFeesMinor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]{0,18})$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "evidenceBindings": {
+        "type": "array",
+        "maxItems": 304,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "kind",
+            "subjectId",
+            "asOfDate",
+            "contextSha256",
+            "contentSha256"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "kind": {
+              "enum": [
+                "accounting_policy",
+                "carrying_values",
+                "consideration",
+                "fair_value",
+                "liability_value",
+                "tax_policy",
+                "useful_life"
+              ]
+            },
+            "subjectId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+            },
+            "asOfDate": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "contextSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "contentSha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      },
+      "evidenceStatus": {
+        "const": "supplied_content_and_input_context_digests_verified_not_professional_approval"
+      },
+      "journalBasis": {
+        "const": "adjustments_to_supplied_target_books_not_a_second_full_amortization_charge"
+      }
+    },
+    "if": {
+      "properties": {
+        "computationStatus": {
+          "const": "computed_provisional"
+        }
+      }
+    },
+    "then": {
+      "required": [
+        "policy",
+        "evidenceBindings",
+        "evidenceStatus",
+        "journalBasis"
+      ],
+      "properties": {
+        "detail": false,
+        "openingAdjustmentJournal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "date",
+            "lines",
+            "debitTotalMinor",
+            "creditTotalMinor",
+            "residualMinor",
+            "journalStatus"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[a-z_0-9]{1,64}$"
+            },
+            "date": {
+              "type": "string",
+              "format": "date",
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+            },
+            "lines": {
+              "type": "array",
+              "maxItems": 512,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "account",
+                  "debitMinor",
+                  "creditMinor"
+                ],
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 128
+                  },
+                  "debitMinor": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  },
+                  "creditMinor": {
+                    "type": "string",
+                    "pattern": "^(0|[1-9][0-9]{0,18})$"
+                  }
+                }
+              }
+            },
+            "debitTotalMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "creditTotalMinor": {
+              "type": "string",
+              "pattern": "^(0|[1-9][0-9]{0,18})$"
+            },
+            "residualMinor": {
+              "const": "0"
+            },
+            "journalStatus": {
+              "enum": [
+                "proposed_requires_authorized_review",
+                "no_adjustment_zero"
+              ]
+            }
+          }
+        },
+        "closingExpenseJournals": {
+          "type": "array"
+        },
+        "incrementalAmortizationJournals": {
+          "type": "array"
+        },
+        "purchaseAccountingStepup": {
+          "properties": {
+            "computationStatus": {
+              "const": "computed_provisional"
+            }
+          }
+        }
+      }
+    },
+    "else": {
+      "required": [
+        "detail"
+      ],
+      "properties": {
+        "openingAdjustmentJournal": {
+          "type": "null"
+        },
+        "closingExpenseJournals": {
+          "type": "null"
+        },
+        "incrementalAmortizationJournals": {
+          "type": "null"
+        },
+        "policy": false,
+        "evidenceBindings": false,
+        "evidenceStatus": false,
+        "journalBasis": false
+      }
+    }
+  }
+}

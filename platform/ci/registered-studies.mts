@@ -71,8 +71,10 @@ const embeddedContract = (report: Record<string, unknown>) => {
 function recordedStatus(report: Record<string, unknown>): string | null {
   const decision = report.decision as Record<string, unknown> | undefined;
   const computation = embeddedContract(report)?.states?.computation;
+  // A synthetic paper study (GF-M58, #835) records its registered rule's outcome as `syntheticOutcome`.
+  const synthetic = ["passed", "failed", "inconclusive"].includes(report.syntheticOutcome as string) ? report.syntheticOutcome as string : null;
   return typeof report.status === "string" ? report.status : typeof decision?.status === "string" ? decision.status
-    : typeof computation === "string" ? computation : null;
+    : typeof computation === "string" ? computation : synthetic;
 }
 
 const STRICT: Record<string, "lt" | "gt"> = { interval_below_zero: "lt", interval_above_zero: "gt" };

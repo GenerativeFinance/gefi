@@ -1,0 +1,136 @@
+{
+  "baseSha": "2e860350740cd1a9fd609b506ff1ca7e51d1eaa7",
+  "branch": "codex/s03/196-basel-input-controls",
+  "commands": [
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/services/quant-engine/tests -p 'test_basel_rwa*.py' -v",
+      "result": "22 passed"
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/evaluation/tests -p 'test_basel_controls_declaration.py' -v",
+      "result": "5 passed"
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests /private/tmp/s03-phaseb-python/bin/python platform/services/quant-engine/tests/record_basel_controls_reference.py --verify",
+      "result": "64 cases,832 exact comparisons,7 refusals; original retained bytes verified"
+    },
+    {
+      "command": "S03_PYTHON=/private/tmp/s03-phaseb-python/bin/python node --import <existing tsx4.23.15 loader> platform/evaluation/results/basel-controls-2026-12-07/verify-consumer.mts",
+      "result": "1664 assertions; complete source closure; separate_producer"
+    },
+    {
+      "command": "node --import <existing tsx4.23.15 loader> --test platform/ci/tests/model-declarations.test.mts",
+      "result": "4 passed"
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/services/quant-engine/tests -p 'test_*.py' -v",
+      "result": {
+        "collected": 1457,
+        "failed": 5,
+        "failures": [
+          "fixed_income_arb",
+          "pairs_trading",
+          "reversal_detector",
+          "session04_followup_receipts (fund-pme)",
+          "stat_arb"
+        ],
+        "passed": 1452,
+        "status": "known macOS archive failures retained; no tolerances changed"
+      }
+    }
+  ],
+  "environment": {
+    "executable": "/private/tmp/s03-phaseb-python/bin/python",
+    "jsonschema": "4.26.0",
+    "node": "v26.8.1",
+    "numpy": "2.4.1",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.11.16 (main, Sep  1 2026, 14:08:22) [Clang 22.1.3 ]",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "files": [
+    {
+      "path": "platform/evaluation/results/basel-controls-2026-12-07/full-quant-current-main.log",
+      "sha256": "6b74f9e0e81049fecf6cef81eaef75018b66ecb4b05734ed026dd36ba9c8c857"
+    },
+    {
+      "path": "platform/evaluation/results/basel-controls-2026-12-07/full-quant.log",
+      "sha256": "dd2d6bf48f30140fcb136cd0186a08131c6960875f1487b8530f91dbdfc16250"
+    },
+    {
+      "path": "platform/evaluation/results/basel-controls-2026-12-07/python-tests.log",
+      "sha256": "3b7ce1de02b41acb32939db28ed83f4c80b80e3f5afbd77407fd9059491bb5ff"
+    },
+    {
+      "path": "platform/evaluation/results/basel-controls-2026-12-07/references.json",
+      "sha256": "2960f948988b617bf68f035353ee0b02c2ccb9ac042077a4458eec76813a4f9e"
+    },
+    {
+      "path": "platform/evaluation/results/basel-controls-2026-12-07/shared-checker-tests.log",
+      "sha256": "e88420e1a573163d90eafe5f9e79b3174785b46e5d257973d28104f464800ebb"
+    },
+    {
+      "path": "platform/evaluation/results/basel-controls-2026-12-07/typescript-consumer.json",
+      "sha256": "2ef6b4106ee67e984c95daad76fb415dad3311584c13dfe609c1e86cc3a955d3"
+    },
+    {
+      "path": "platform/evaluation/results/basel-controls-2026-12-07/verify-consumer.mts",
+      "sha256": "79df518753d72f5b494afc34b31f02305fb678743ebcd05897b727e4464f12bb"
+    }
+  ],
+  "initialRecordingCorrection": "Recorder input text changed 2.0 to2 before publication and readonly verification refused the input/configuration digest change. Restored authored input text2.0 without changing recorded observations or expected values; subsequent verification passed.",
+  "initialValidationBase": "92d0b39a649c5454e9eff0caf3895acf1e5e36d3",
+  "newSupplementExperiment": "not_run",
+  "originalRegisteredGF84": {
+    "cases": 8,
+    "executions": 26,
+    "status": "passed"
+  },
+  "scope": "Synthetic exact numerical/reference and JSON integration checks only. No empirical credit performance, authoritative regulatory policy, authorized execution or FZKML work.",
+  "sourceCommit": "ed00aa46fdd5212dee461f252cd5ff8fa8f7c490",
+  "sourceFiles": [
+    {
+      "path": "platform/evaluation/results/basel-controls-2026-12-07/references.json",
+      "sha256": "2960f948988b617bf68f035353ee0b02c2ccb9ac042077a4458eec76813a4f9e"
+    },
+    {
+      "path": "platform/evaluation/tests/test_basel_controls_declaration.py",
+      "sha256": "7d218b5ee95190c7f6262dec8385f23b22bfab3e183c9c2d44d6dec6c9b853e0"
+    },
+    {
+      "path": "platform/services/quant-engine/BASEL-INPUT-CONTROLS-HANDOFF.md",
+      "sha256": "c0a8bb56e5f0c637355ec419981a1d731079c69f1b3402865fe3ae07fd03190a"
+    },
+    {
+      "path": "platform/services/quant-engine/declarations/basel-rwa-controls-1.0.0-example.json",
+      "sha256": "ed759516e5bbba6831f21c9329291b5b124e97f3e26e94c9d91e2a01d02f5b91"
+    },
+    {
+      "path": "platform/services/quant-engine/declarations/basel-rwa-controls-1.0.0.json",
+      "sha256": "ca14e327171341ca4c48cdaf5f63c7a12b20a4bffdca85826fe8af96783371e6"
+    },
+    {
+      "path": "platform/services/quant-engine/gefi_quant/basel_rwa_controls.py",
+      "sha256": "4d6181125922d2e1a5c4e2f480c4300d69208a005294ac81f4531bc8fe25e2dd"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/build_basel_controls_declaration.py",
+      "sha256": "b7cd5eff9e7fd509430b29b40067b907266f7c0a58a47da3978d6573aabbede4"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/record_basel_controls_reference.py",
+      "sha256": "90187a3dcf3c781d961b99c6b490f605607ed127d8917b8dd47bccf1d7a48c77"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/test_basel_rwa_controls.py",
+      "sha256": "89882f4b885094efd7546f6a546e36832dc03fdfe9e64c13bac826b98455ea8c"
+    }
+  ],
+  "sourcePinScope": "Current files at the evidence commit; sourceCommit identifies the unchanged implementation/declaration source. The handoff adds current-base results in the evidence commit.",
+  "tolerances": {
+    "legacyIRBReplay": "abs1e-12",
+    "legacyPublishedIRB": "4decimal printed references",
+    "newExactChecks": "0"
+  }
+}
