@@ -1,0 +1,491 @@
+{
+  "fixture": "gfm13-independent-review-v1",
+  "rights": "Invented by the evaluation author for this repository. No real entities, records, images, or third-party text.",
+  "pageIdentity": "SHA-256 of fixture id + ':' + case id + ':page:' + page id. Artifact identities use ':document:' + document id. These are stand-in fingerprints, with no source image bytes.",
+  "configuration": {
+    "informationCutoff": "2026-08-20",
+    "minConfidence": "0.90",
+    "normalization": {
+      "currencyMinorDigits": {
+        "EUR": 2
+      },
+      "quantityUnits": {
+        "KG": "1",
+        "MT": "1000"
+      },
+      "partySuffixes": [],
+      "requiredDocuments": {
+        "ruleId": "PACK-REQUIRED",
+        "documentTypes": [
+          "commercial_invoice",
+          "bill_of_lading",
+          "letter_of_credit",
+          "inspection_certificate"
+        ]
+      },
+      "ruleSet": {
+        "ruleSetId": "lantern-ledger",
+        "version": "1",
+        "checks": [
+          {
+            "ruleId": "MATCH-VALUE",
+            "type": "equal",
+            "left": {
+              "documentType": "commercial_invoice",
+              "field": "amount"
+            },
+            "right": {
+              "documentType": "letter_of_credit",
+              "field": "amount"
+            },
+            "tolerance": null
+          },
+          {
+            "ruleId": "MATCH-TRANSPORT-MASS",
+            "type": "equal",
+            "left": {
+              "documentType": "commercial_invoice",
+              "field": "quantity"
+            },
+            "right": {
+              "documentType": "bill_of_lading",
+              "field": "quantity"
+            },
+            "tolerance": null
+          },
+          {
+            "ruleId": "MATCH-INSPECTION-MASS",
+            "type": "equal",
+            "left": {
+              "documentType": "inspection_certificate",
+              "field": "quantity"
+            },
+            "right": {
+              "documentType": "bill_of_lading",
+              "field": "quantity"
+            },
+            "tolerance": null
+          },
+          {
+            "ruleId": "LOAD-BY",
+            "type": "not_after",
+            "left": {
+              "documentType": "bill_of_lading",
+              "field": "shipmentDate"
+            },
+            "right": {
+              "documentType": "letter_of_credit",
+              "field": "latestShipmentDate"
+            },
+            "tolerance": {
+              "days": 0
+            }
+          }
+        ]
+      }
+    },
+    "integrity": {
+      "transliterationTable": {
+        "tableId": "fixture-merchant-aliases",
+        "version": "1",
+        "entries": [
+          {
+            "entryId": "serebra-test-payee",
+            "source": "Серебра Лантерн Кооператив",
+            "latin": "Serebra Lantern Cooperative"
+          }
+        ]
+      },
+      "screeningRegistry": {
+        "registryId": "unused-fixture-screening-registry",
+        "version": "1",
+        "sources": []
+      },
+      "screeningReferences": [],
+      "partyChecks": [
+        {
+          "ruleId": "MATCH-PAYEE",
+          "left": {
+            "documentId": "lantern-invoice",
+            "field": "beneficiary"
+          },
+          "right": {
+            "documentId": "lantern-credit",
+            "field": "beneficiary"
+          }
+        }
+      ]
+    },
+    "presentation": {
+      "calendar": {
+        "calendarId": "fixture-calendar",
+        "version": "1",
+        "weekendDays": [
+          6,
+          7
+        ],
+        "holidays": [],
+        "coverageStart": "2026-08-01",
+        "coverageEnd": "2026-09-30"
+      },
+      "credit": {
+        "amountTolerance": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "quantityTolerance": {
+          "lower": "0",
+          "upper": "0"
+        },
+        "quantitySource": "commercial_invoice",
+        "partialShipments": "prohibited",
+        "presentationType": "final",
+        "presentationPeriod": {
+          "days": 21,
+          "basis": "calendar"
+        },
+        "nonBusinessDayExtension": {
+          "latestShipmentDate": false,
+          "presentationPeriodEnd": false,
+          "expiryDate": false
+        }
+      },
+      "ruleSet": {
+        "ruleSetId": "lantern-presentation",
+        "version": "1",
+        "ruleIds": {
+          "aggregateAmount": "P-VALUE",
+          "aggregateQuantity": "P-MASS",
+          "partialShipments": "P-PARTIAL",
+          "latestShipment": "P-LOAD",
+          "presentationPeriod": "P-PRESENT",
+          "expiry": "P-EXPIRY",
+          "requiredDocuments": "P-PACK"
+        }
+      },
+      "requiredPerShipment": [
+        "commercial_invoice",
+        "bill_of_lading",
+        "inspection_certificate"
+      ]
+    }
+  },
+  "documents": [
+    {
+      "id": "lantern-invoice",
+      "type": "commercial_invoice",
+      "receivedDate": "2026-08-11",
+      "labels": {
+        "NET VALUE": "amount",
+        "CARGO MASS": "quantity",
+        "PAYEE NAME": "beneficiary"
+      },
+      "pages": [
+        {
+          "id": "inv-front",
+          "lines": [
+            {
+              "line": "NET VALUE: EUR 2,480.75",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.17",
+                "0.11",
+                "0.72",
+                "0.16"
+              ]
+            },
+            {
+              "line": "PAYEE NAME: Serebra Lantern Cooperative",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.24",
+                "0.29",
+                "0.91",
+                "0.35"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "inv-mass",
+          "lines": [
+            {
+              "line": "CARGO MASS: 2.50 MT",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.16",
+                "0.47",
+                "0.63",
+                "0.52"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lantern-bill",
+      "type": "bill_of_lading",
+      "receivedDate": "2026-08-12",
+      "labels": {
+        "LOAD DAY": "shipmentDate",
+        "BOOKING PARTY": "shipper",
+        "MANIFEST MASS": "quantity"
+      },
+      "pages": [
+        {
+          "id": "bl-dates",
+          "lines": [
+            {
+              "line": "LOAD DAY: 2026-08-10",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.35",
+                "0.22",
+                "0.89",
+                "0.27"
+              ]
+            },
+            {
+              "line": "BOOKING PARTY: Serebra Lantern Cooperative",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.22",
+                "0.54",
+                "0.77",
+                "0.58"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "bl-mass",
+          "lines": [
+            {
+              "line": "MANIFEST MASS: 2,500 KG",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.39",
+                "0.67",
+                "0.78",
+                "0.73"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lantern-credit",
+      "type": "letter_of_credit",
+      "receivedDate": "2026-08-03",
+      "labels": {
+        "CREDIT VALUE": "amount",
+        "CREDIT MASS": "quantity",
+        "NAMED PAYEE": "beneficiary",
+        "LOAD BY": "latestShipmentDate",
+        "VALID THROUGH": "expiryDate"
+      },
+      "pages": [
+        {
+          "id": "lc-front",
+          "lines": [
+            {
+              "line": "CREDIT VALUE: EUR 2480.75",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.17",
+                "0.11",
+                "0.72",
+                "0.16"
+              ]
+            },
+            {
+              "line": "CREDIT MASS: 2500 KG",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.24",
+                "0.29",
+                "0.91",
+                "0.35"
+              ]
+            },
+            {
+              "line": "NAMED PAYEE: Serebra Lantern Cooperative",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.16",
+                "0.47",
+                "0.63",
+                "0.52"
+              ]
+            },
+            {
+              "line": "LOAD BY: 2026-08-15",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.22",
+                "0.54",
+                "0.77",
+                "0.58"
+              ]
+            },
+            {
+              "line": "VALID THROUGH: 2026-09-05",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.39",
+                "0.67",
+                "0.78",
+                "0.73"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lantern-inspection",
+      "type": "inspection_certificate",
+      "receivedDate": "2026-08-12",
+      "labels": {
+        "WEIGHED MASS": "quantity",
+        "CHECK DAY": "inspectionDate"
+      },
+      "pages": [
+        {
+          "id": "ins-mass",
+          "lines": [
+            {
+              "line": "WEIGHED MASS: 2500 KG",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.27",
+                "0.18",
+                "0.64",
+                "0.23"
+              ]
+            },
+            {
+              "line": "CHECK DAY: 2026-08-09",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.13",
+                "0.36",
+                "0.56",
+                "0.43"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "ins-annex",
+          "lines": [
+            {
+              "line": "FIXTURE NOTE: Ceramic lantern cartons",
+              "confidence": "0.96",
+              "valueBox": [
+                "0.41",
+                "0.42",
+                "0.88",
+                "0.46"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "equivalent-units"
+    },
+    {
+      "id": "swapped-bill-pages",
+      "receivedPages": {
+        "lantern-bill": [
+          "bl-mass",
+          "bl-dates"
+        ]
+      }
+    },
+    {
+      "id": "transliterated-payee",
+      "lineChanges": [
+        {
+          "page": "inv-front",
+          "label": "PAYEE NAME",
+          "observation": {
+            "line": "PAYEE NAME: Серебра Лантерн Кооператив",
+            "confidence": "0.96",
+            "valueBox": [
+              "0.24",
+              "0.29",
+              "0.91",
+              "0.35"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "quantity-conflict",
+      "lineChanges": [
+        {
+          "page": "bl-mass",
+          "label": "MANIFEST MASS",
+          "observation": {
+            "line": "MANIFEST MASS: 2,485 KG",
+            "confidence": "0.96",
+            "valueBox": [
+              "0.39",
+              "0.67",
+              "0.78",
+              "0.73"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "simulated-degraded-extraction",
+      "lineChanges": [
+        {
+          "page": "inv-front",
+          "label": "NET VALUE",
+          "observation": {
+            "line": "NET VALUE: EUR 2,840.75",
+            "confidence": "0.42",
+            "valueBox": [
+              "0.17",
+              "0.11",
+              "0.72",
+              "0.16"
+            ]
+          }
+        },
+        {
+          "page": "bl-mass",
+          "label": "MANIFEST MASS",
+          "observation": {
+            "line": "MANIFEST MASS: 2,500 KG",
+            "confidence": "0.98"
+          }
+        }
+      ]
+    },
+    {
+      "id": "foreign-annex-exchange",
+      "receivedPages": {
+        "lantern-invoice": [
+          "inv-front",
+          "ins-annex"
+        ],
+        "lantern-inspection": [
+          "ins-mass",
+          "inv-mass"
+        ]
+      }
+    }
+  ]
+}

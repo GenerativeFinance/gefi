@@ -125,5 +125,72 @@ class MacroEvaluationTests(unittest.TestCase):
             self.assertEqual(e.exception.code, code)
 
 
+class NowcastBoundaryTests(unittest.TestCase):
+    def test_training_and_indicator_revisions_arrive_together(self):
+        before = "2024-03-01T09:29:59Z"
+        at = "2024-03-01T09:30:00Z"
+        after = "2024-03-01T09:30:01Z"
+        c = config()
+        # The training target 9 -> 11 and February indicator 6 -> 7 change at the same instant.
+        for row in c["releases"]:
+            if row["vintage"] == 2:
+                row["publishedAt"] = at
+        c["releases"].append(rel("ism", "2024-02", 13, after, 3))
+        # Direct regression lines from x=1..4 and y=(3,5,8,9) or (3,5,8,11)
+        # are y=1+2.1x and y=2.7x. The available indicator averages are 5.5, 6 and 9.
+        cases = [
+            (before, "12.550000000000", "9.000000000000", 4),
+            (at, "16.200000000000", "11.000000000000", 2),
+            (after, "24.300000000000", "11.000000000000", 1),
+        ]
+        for tape in (c["releases"], c["releases"][::-1]):
+            for origin, estimate, baseline, ignored in cases:
+                with self.subTest(origin=origin, first=tape[0]["period"]):
+                    r = nowcast(dict(c, releases=tape, origin=origin, previousOrigin=None))
+                    self.assertEqual(r["estimate"], estimate)
+                    self.assertEqual(r["benchmark"]["value"], baseline)
+                    self.assertEqual(r["informationSet"]["laterPublicationsIgnored"], ignored)
+            # Isolate the revision of the input from the simultaneous refit using the new slope.
+            news = nowcast(dict(c, releases=tape, origin=at, previousOrigin=before))["news"]
+            self.assertEqual(news["previousEstimate"], "12.550000000000")
+            self.assertEqual(news["revision"], "3.650000000000")
+            self.assertEqual(news["indicatorContributions"], {"ism": "1.350000000000"})
+            self.assertEqual(news["reestimationEffect"], "2.300000000000")
+
+    def test_two_vintages_of_the_same_observation_require_distinct_times(self):
+        c = config()
+        c["releases"].append(rel("ism", "2024-02", 13, "2024-03-10T00:00:00Z", 3))
+        with self.assertRaises(NumericalError) as caught:
+            nowcast(c)
+        self.assertEqual(caught.exception.code, "VINTAGE_ORDER")
+
+    def test_cutoff_origin_and_registration_must_strictly_precede_eligible_data(self):
+        c = evaluation()
+        c["rows"][0]["forecastOrigin"] = "2024-01-31T00:00:01Z"
+        c["registration"]["registeredAt"] = "2024-04-29T23:59:59Z"
+        self.assertEqual(evaluate_nowcasts(c)["overall"]["model"]["count"], 2)
+        c = evaluation()
+        c["rows"][1]["forecastOrigin"] = c["registration"]["informationCutoff"]
+        with self.assertRaises(NumericalError) as cutoff:
+            evaluate_nowcasts(c)
+        self.assertEqual(cutoff.exception.code, "HOLDOUT_BEFORE_CUTOFF")
+        c = evaluation()
+        c["registration"]["registeredAt"] = c["rows"][1]["actualPublishedAt"]
+        with self.assertRaises(NumericalError) as registration:
+            evaluate_nowcasts(c)
+        self.assertEqual(registration.exception.code, "THRESHOLD_AFTER_OUTCOME")
+
+    def test_exact_relative_error_controls_the_threshold(self):
+        c = evaluation()
+        c["rows"] = c["rows"][:1]
+        # Equal one-unit errors meet the limit. The next forecast still displays a ratio of 1.
+        self.assertTrue(evaluate_nowcasts(c)["criteria"]["met"])
+        c["rows"][0]["forecast"] = "2.000000000000000001"
+        result = evaluate_nowcasts(c)
+        self.assertEqual(result["overall"]["relativeMae"], "1.000000000000")
+        self.assertFalse(result["criteria"]["met"])
+
+
+
 if __name__ == '__main__':
     unittest.main()

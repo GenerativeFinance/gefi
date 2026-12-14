@@ -1188,10 +1188,10 @@
     dot.className = "fedp-live";
     dot.setAttribute("aria-hidden", "true");
     h.appendChild(dot);
-    h.appendChild(document.createTextNode("Node agent — connected"));
+    h.appendChild(document.createTextNode("Node agent — sample status"));
     node.appendChild(h);
     node.appendChild(fedpKv([
-      ["Last heartbeat", "42s ago"],
+      ["Last heartbeat", "42s ago (sample)"],
       ["Agent version", "node-agent 1.14.2"],
       ["Region", "EU — on-prem Zurich"],
       ["Next round eligibility", "Round #149, quorum 4 of 5"]
@@ -1204,7 +1204,7 @@
     att.appendChild(h2);
     var badge = document.createElement("span");
     badge.className = "fedp-attest fedp-attest--ok";
-    badge.textContent = "AWS Nitro — attested";
+    badge.textContent = "AWS Nitro — sample, not attested";
     att.appendChild(badge);
     att.appendChild(fedpKv([
       ["Enclave measurement", "PCR0 9f31…c2ae"],
