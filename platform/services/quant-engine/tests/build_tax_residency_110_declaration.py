@@ -72,7 +72,7 @@ def declaration():
         'historical': {'version': PARENT, 'declaration': pin(DECLARATIONS / f'{PARENT}.json'),
                        'meaning': f'{PARENT} is the unchanged parent module. Its registered result is about {PARENT} '
                                   'and is not evidence for this version.'},
-        'revised': {'experimentStatus': 'not_run', 'tests': [pin(QUANT / 'tests/test_tax_residency_110.py')],
+        'revised': {'experimentStatus': 'not_run', 'tests': [pin(QUANT / 'declaration-tests/test_tax_residency_110.py')],
                     'scope': 'Every 1.0.0 output on the declared example and the 36-case boundary matrix is unchanged '
                              'apart from modelVersion, rules and the added field, which lists in-period stays in '
                              'jurisdictions the selected rule set does not declare.',

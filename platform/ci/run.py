@@ -599,6 +599,9 @@ def python_tests():
          "test_fund_cash_dispersion_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         ("python-lp-treasury-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_lp_treasury_declaration.py", (ROOT / "services/quant-engine",)),
+        # GF-M16 tax-residency-1.1.0: the undeclared-jurisdiction field, the unchanged 1.0.0 results and its declaration. It needs the CI jsonschema environment and imports its builder from tests/.
+        ("python-tax-residency-110-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_tax_residency_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # Verifier HTTP byte meters and runtime-identity scoping (#80). Standard library only; no verifier binary.
         ("python-zk-verifier-conformance-tests", ROOT / "services/zk-verifier/conformance-tests", "test_*.py",
          (ROOT / "services/zk-verifier/conformance-tests",)),
