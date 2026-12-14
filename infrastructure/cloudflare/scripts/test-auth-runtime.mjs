@@ -21,6 +21,12 @@ const apiWorker = (name, bindings, services, region = "us") => ({
   serviceBindings: { AUTH: `auth-${bindings.ENVIRONMENT}`, ...services },
   d1Databases: { DB: `auth-runtime-${region}` }, r2Buckets: ["ARTIFACTS"],
 });
+const READINESS_KEY = "fixture-readiness-key";
+const readyWorker = (name, auth) => ({
+  ...apiWorker(name, { ENVIRONMENT: "staging", API_PUBLIC_URL: "https://staging-api.gefi.io", READINESS_KEY },
+    { AUTH: auth, COMPLIANCE: "compliance-stub", VECTORS: "vectors-stub" }),
+  d1Databases: { DB: `readiness-${name}` }, kvNamespaces: ["CACHE"],
+});
 let providerStatus = 200;
 let providerCalls = 0;
 const authWorker = environment => ({
@@ -41,6 +47,14 @@ const mf = new Miniflare(convertV4MiniflareOptions({ workers: [
   apiWorker("eu", { ENVIRONMENT: "prod", API_PUBLIC_URL: "https://eu.api.gefi.io", INTERNAL_SIGNING_KEY: signingKey }, {}, "eu"),
   authWorker("dev"),
   authWorker("prod"),
+  // #1219 readiness: a staging API Worker with every binding it requires (Vectorize is a wrapped
+  // an RPC stub because workerd has no local index), and one whose auth service is bound but unconfigured.
+  readyWorker("ready-staging", "auth-staging"),
+  readyWorker("ready-auth-unconfigured", "auth-unconfigured"),
+  authWorker("staging"),
+  { name: "auth-unconfigured", modules: true, script: authScript, compatibilityDate: "2026-12-01", bindings: { AUTH_USER_AUDIENCE: "gefi-api:user:staging" } },
+  { name: "compliance-stub", modules: true, script: "export default { fetch(r) { return new URL(r.url).pathname === '/health' ? Response.json({ ok: true }) : new Response(null, { status: 404 }); } };" },
+  { name: "vectors-stub", modules: true, compatibilityDate: "2026-04-01", script: "import { WorkerEntrypoint } from 'cloudflare:workers'; export default class extends WorkerEntrypoint { async describe() { return { dimensions: 0 }; } }" },
   // Two empty D1 databases for #1218: one built from the whole journal, one upgraded from 0005 with rows in place.
   { name: "d1-clean", modules: true, script: "export default { fetch() { return new Response(null, { status: 204 }); } };", d1Databases: { DB: "d1-clean" } },
   { name: "d1-upgrade", modules: true, script: "export default { fetch() { return new Response(null, { status: 204 }); } };", d1Databases: { DB: "d1-upgrade" } },
@@ -191,7 +205,39 @@ async function checkRegionalAuth() {
   checks++;
 }
 
+// #1219: the private readiness route over real workerd service bindings, called twice as the issue asks.
+async function checkReadiness() {
+  const configured = await mf.getWorker("ready-staging");
+  const unconfigured = await mf.getWorker("ready-auth-unconfigured");
+  const url = "https://staging-api.gefi.io/_ready";
+  const ready = await configured.fetch(url, { headers: { "X-Gefi-Readiness-Key": READINESS_KEY } });
+  const readyBody = await ready.text();
+  assert.equal(ready.status, 200, `readiness with every binding: ${readyBody}`);
+  assert.deepEqual(JSON.parse(readyBody), { ok: true, worker: "gefi-api", role: "staging", checks: {
+    d1: "ready", kv: "ready", r2: "ready", vectorize: "ready", auth: "ready", auth_audience: "ready", compliance: "ready" } });
+  checks++;
+
+  const notReady = await unconfigured.fetch(url, { headers: { "X-Gefi-Readiness-Key": READINESS_KEY } });
+  const notReadyBody = await notReady.json();
+  assert.equal(notReady.status, 503, "readiness with the auth service unconfigured");
+  assert.equal(notReadyBody.ok, false);
+  assert.equal(notReadyBody.checks.auth, "failed");
+  assert.deepEqual(Object.entries(notReadyBody.checks).filter(([, state]) => state !== "ready").map(([name]) => name), ["auth"]);
+  checks++;
+
+  // Public liveness on the same unconfigured Worker still says 200: the gap readiness closes.
+  assert.equal((await unconfigured.fetch("https://staging-api.gefi.io/health")).status, 200);
+  for (const headers of [{}, { "X-Gefi-Readiness-Key": "wrong" }, { Authorization: "Bearer gho_valid" }]) {
+    const hidden = await configured.fetch(url, { headers });
+    const text = await hidden.text();
+    assert.equal(hidden.status, 404, `anonymous readiness: ${text}`);
+    assert.deepEqual(JSON.parse(text), { ok: false, error: "not_found", path: "/_ready" }, "the anonymous 404 names no binding");
+  }
+  checks += 2;
+}
+
 try {
+  await checkReadiness();
   const db = await mf.getD1Database("DB", "api");
   await migrate(db);
   await checkJournal(db);
