@@ -208,7 +208,7 @@ export default async function ModelEntryPage({ params }: Props) {
               <p className="sm mu">GF-M09 · Research updated 7 December 2026</p>
               <h2 id="gf-m09-method" className="h3" style={{ marginTop: 8 }}>Evidence-first third-party risk</h2>
               <p style={{ marginTop: 12, maxWidth: 850 }}>
-                The proposed model separates the risk of a vendor from the institution's reliance on it.
+                The proposed model separates the risk of a vendor from the institution’s reliance on it.
                 An apparently healthy supplier can still be a critical single point of failure; multiple
                 suppliers may share an unseen cloud or sub-processor dependency.
               </p>
