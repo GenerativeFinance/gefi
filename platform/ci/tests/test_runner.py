@@ -285,6 +285,64 @@ class RunnerTests(unittest.TestCase):
         checks = assess(passing_reports(BASE_LANES), jobs, "candidate", "same-source", "pr")
         self.assertEqual([c["name"] for c in checks if c["status"] == "failed"], ["financial", "containers"])
 
+    def test_release_tier_lanes_stay_off_until_the_release_owner_decides(self):
+        # #1220: prepared, not enabled. Every tier's lane set is exactly as before while the switch is off.
+        import aggregate
+        self.assertFalse(aggregate.RELEASE_TIER_ENABLED)
+        self.assertEqual(required_lanes("release"), BASE_LANES)
+        with patch.object(aggregate, "RELEASE_TIER_ENABLED", True):
+            self.assertEqual(required_lanes("release"), (*BASE_LANES, "financial", "containers"))
+            self.assertEqual(required_lanes("pr"), (*BASE_LANES, "financial", "containers"))
+            self.assertEqual(required_lanes("financial"), (*BASE_LANES, "financial"))
+            self.assertEqual(required_lanes("research"), (*BASE_LANES, "research"))
+            self.assertEqual(required_lanes("genuine"), BASE_LANES)
+            self.assertEqual(required_lanes("recovery"), BASE_LANES)
+
+    def test_release_tier_requires_current_financial_evidence_and_a_full_container_smoke(self):
+        import aggregate
+        lanes = (*BASE_LANES, "financial", "containers")
+        jobs = {lane: {"result": "success"} for lane in lanes}
+        smoked = {"affected": True, "images": {}, "changed_paths": 0,
+                  "reason": "affected: workflow_dispatch event; running the full smoke"}
+
+        def healthy():
+            data = passing_reports(lanes)
+            for check in data["containers"]["checks"]:
+                if check["name"] == "container-applicability":
+                    check.update(smoked)
+            data["containers"]["checks"].append({"name": "container-smoke", "status": "passed", "counts": None, "exit_code": 0})
+            return data
+
+        def failed(data, job_results=jobs):
+            return {c["name"]: c["reason"] for c in assess(data, job_results, "candidate", "same-source", "release")
+                    if c["status"] == "failed"}
+
+        with patch.object(aggregate, "RELEASE_TIER_ENABLED", True):
+            self.assertEqual(failed(healthy()), {})
+            absent = healthy()
+            del absent["financial"]
+            self.assertEqual(failed(absent, dict(jobs, financial={"result": "failure"})), {"financial": "job_failed"})
+            self.assertEqual(failed(absent), {"financial": "report_missing"})
+            self.assertEqual(failed(healthy(), dict(jobs, financial={"result": "skipped"})), {"financial": "job_failed"})
+            broken = healthy()
+            broken["financial"]["checks"][0].update(status="failed", reason="exit 1")
+            name = broken["financial"]["checks"][0]["name"]
+            self.assertEqual(failed(broken), {"financial": f"check_failed:{name}"})
+            other = healthy()
+            other["financial"]["revision"] = "another-commit"
+            self.assertEqual(failed(other), {"financial": "report_stale"})
+            # A "not affected" decision is right for a merge and wrong for a release.
+            skipped_build = passing_reports(lanes)
+            self.assertEqual(failed(skipped_build), {"containers": "evidence_absent:container-smoke"})
+            no_smoke = healthy()
+            no_smoke["containers"]["checks"].pop()
+            self.assertEqual(failed(no_smoke), {"containers": "evidence_absent:container-smoke"})
+            bad_smoke = healthy()
+            bad_smoke["containers"]["checks"][-1].update(exit_code=1)
+            self.assertIn("containers", failed(bad_smoke))
+        # The pr tier still accepts a stated "not affected" container decision.
+        self.assertTrue(all(c["status"] == "passed" for c in assess(passing_reports(PR_LANES), jobs, "candidate", "same-source", "pr")))
+
     def test_only_selected_profile_requires_a_successful_counted_receipt(self):
         for tier in ("financial", "research"):
             lanes = (*BASE_LANES, tier)

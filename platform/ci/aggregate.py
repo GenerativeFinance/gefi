@@ -15,6 +15,12 @@ BASE_LANES = ("typescript", "python", "rust", "contracts")
 # The container lane (#963) runs there too: it smoke-tests the stack when a change reaches a Docker context and
 # otherwise passes with a stated "not affected" reason, so it never leaves Required pending.
 TIER_LANES = {"pr": ("financial", "containers"), "financial": ("financial",), "research": ("research",)}
+# #1220 (prepared, not enabled): a release candidate would need financial conformance and a full container smoke
+# from the run that assesses it. Making the release tier stricter is the release owner's decision (#1220 owner
+# decision 1), so the lanes are listed here and stay off until that decision flips RELEASE_TIER_ENABLED. When on,
+# a "not affected" container decision fails Required at release tier: a release must build and smoke every image.
+RELEASE_TIER_LANES = ("financial", "containers")
+RELEASE_TIER_ENABLED = False
 MEASURED = {
     "typescript": {"typescript-schemas", "typescript-db", "typescript-api", "typescript-calc", "typescript-ai-tools",
                    "web-tests", "postgres-financial-replay-consumer", "contribution-review-tests",
@@ -43,6 +49,8 @@ COMMANDS = {
 
 
 def required_lanes(tier):
+    if tier == "release" and RELEASE_TIER_ENABLED:
+        return (*BASE_LANES, *RELEASE_TIER_LANES)
     return (*BASE_LANES, *TIER_LANES.get(tier, ()))
 
 
@@ -150,14 +158,18 @@ def assess(reports, jobs, revision, source, tier="pr"):
         report = reports.get(lane)
         okay = result == "success" and report_passed(report, lane, revision, source)
         detail = None
+        release_smoke_missing = False
         if lane == "containers":
             decided, detail = containers_decision(report)
             okay = okay and decided
+            if okay and tier == "release" and detail.startswith("not affected:"):
+                okay, release_smoke_missing = False, True
         entry = {"name": lane, "status": "passed" if okay else "failed", "counts": None, "job_result": result}
         if okay:
             entry["reason"] = detail if lane == "containers" else "passed"
         else:
-            entry["reason"] = classify(lane, report, result, revision, source)
+            entry["reason"] = ("evidence_absent:container-smoke" if release_smoke_missing
+                               else classify(lane, report, result, revision, source))
             reported = report.get("checks") if isinstance(report, dict) and isinstance(report.get("checks"), list) else []
             reasons = list(dict.fromkeys(str(c.get("reason")) for c in reported
                                          if isinstance(c, dict) and c.get("status") != "passed" and c.get("reason")))
