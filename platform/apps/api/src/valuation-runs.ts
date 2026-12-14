@@ -12,6 +12,7 @@ import { bindFinancialSnapshotInput } from "./dataset-rights.js";
 import { createDomainAccess, scopedDomainId } from "./domain-access.js";
 import { versionActivations } from "./model-activations.js";
 import { resolveProjectGrants } from "./project-admission.js";
+import { fundCashObservations } from "./fund-cash-contract.js";
 import { supportsValuationVersion, valuationArtifactBytes, type ValuationProducers } from "./valuation-producer.js";
 
 export const valuationExecution = "catalogue_valuation_v1";
@@ -46,8 +47,9 @@ const startupIdentity = moneyContext.extend({
 
 function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
   const runway = versionId === "runway-1_0_0";
+  const fund = versionId === "fund-cash-model-1_0_0";
   const expected = moneyContext.parse(
-    runway ? input.cash : versionId === "carve-out-1_0_0" ? input.separation : input,
+    runway ? input.cash : fund ? input.plan : versionId === "carve-out-1_0_0" ? input.separation : input,
   );
   if (versionId === "startup-1_0_0") {
     const startup = startupIdentity.parse(output);
@@ -255,6 +257,7 @@ export async function executeValuation(repository: Repository, principal: Princi
   let exitCode: number | null = null;
   let content = "";
   let receipt: OutputReceipt | null = null;
+  let financialMetrics: ExperimentResult["metrics"] = [];
   if (!request.proofRequired) {
     status = "failed";
     reason = "valuation_producer_or_artifact_validation_failed";
@@ -264,6 +267,9 @@ export async function executeValuation(repository: Repository, principal: Princi
       if ("reason" in outcome) reason = outcome.reason;
       else {
         const computationStatus = checkedOutput(versionId, producer.tag, request.input, outcome.output);
+        if (producer.definitionId === "model-fund-cash-flow-modeler") {
+          financialMetrics = fundCashObservations(request.input, outcome.output);
+        }
         content = canonical({ runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId, output: outcome.output });
         const bytes = Buffer.from(content);
         if (bytes.length > valuationArtifactBytes) throw new Error("valuation_artifact_limit");
@@ -279,7 +285,11 @@ export async function executeValuation(repository: Repository, principal: Princi
   const plan = ExperimentPlan.parse({
     schemaVersion: "gefi.domain.v1", id: runId, version: "valuation-v1", scope, manifestId: manifest.manifestId,
     criteria: [{ id: "valuation_artifact", metricId: "artifact_valid", unit: "boolean", operator: "eq", threshold: 1,
-      description: "The pinned producer returned a bounded artifact with matching model and money context." }],
+      description: "The pinned producer returned a bounded artifact with matching model and money context." },
+      ...(producer.definitionId === "model-fund-cash-flow-modeler" ? ["fund_cash_bridge_violations", "fund_lp_bridge_violations", "fund_recycling_bridge_violations", "fund_nav_bridge_violations"].map(id => ({
+        id, metricId: id, unit: "violations", operator: "eq", threshold: 0,
+        description: "Exact BigInt conservation readback against supplied assumptions, zero-opening fund and LP commitments; no empirical performance criterion.",
+      })) : [])],
     requiredArtifactRoles: ["valuation_result"], requiredSuite: false,
   });
   const configurationDigest = await digest("configuration", manifest.body.parameters);
@@ -296,6 +306,7 @@ export async function executeValuation(repository: Repository, principal: Princi
       reason = "valuation_request_cancelled";
       receipt = null;
       content = "";
+      financialMetrics = [];
     }
     const result = ExperimentResult.parse({
       schemaVersion: "gefi.domain.v1", id: randomUUID(), experimentId: plan.id, experimentVersion: plan.version, scope,
@@ -304,7 +315,7 @@ export async function executeValuation(repository: Repository, principal: Princi
       environmentDigest: producer.environmentDigest, dataVersions: binding.datasets.map(dataset => dataset.snapshotId),
       configurationDigest, criteriaDigest,
       metrics: status === "blocked" ? [] : [{ id: "artifact_valid", value: status === "passed" ? 1 : 0,
-        unit: "boolean", denominator: null, interval: null }],
+        unit: "boolean", denominator: null, interval: null }, ...financialMetrics],
       artifacts: receipt ? [{ role: status === "passed" ? "valuation_result" : "valuation_diagnostic", receiptId: receipt.id }] : [],
       suite: null, processExitCode: exitCode,
       startedAt: attempt.createdAt, completedAt: new Date().toISOString(),
