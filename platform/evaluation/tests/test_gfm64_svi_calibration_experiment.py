@@ -1,14 +1,40 @@
 """Collected mechanics gates; no pre-registration holdout scoring or fitting."""
 import copy
+from fractions import Fraction
 import json
 import math
 from pathlib import Path
+import re
 import sys
 import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import gfm64_svi_calibration_experiment as study
+
+
+DECIMAL = re.compile(r"-?[0-9]+\.[0-9]{12}")
+
+
+def inputs_last_digit_differences(case, got, want, path="$"):
+    """Exact structural equality, except a 12-decimal string may differ from the archive by at most 1e-12."""
+    found = []
+    if isinstance(want, dict):
+        case.assertIsInstance(got, dict, path)
+        case.assertEqual(sorted(got), sorted(want), path)
+        for k in want:
+            found += inputs_last_digit_differences(case, got[k], want[k], f"{path}.{k}")
+    elif isinstance(want, list):
+        case.assertIsInstance(got, list, path)
+        case.assertEqual(len(got), len(want), path)
+        for i, (g, w) in enumerate(zip(got, want)):
+            found += inputs_last_digit_differences(case, g, w, f"{path}[{i}]")
+    elif isinstance(want, str) and isinstance(got, str) and got != want and DECIMAL.fullmatch(want) and DECIMAL.fullmatch(got):
+        case.assertLessEqual(abs(Fraction(got) - Fraction(want)), Fraction(1, 10**12), f"{path}: {got} vs {want}")
+        found.append({"path": path, "archived": want, "regenerated": got})
+    else:
+        case.assertEqual(got, want, path)
+    return found
 
 
 class SyntheticCalibrationStudyTests(unittest.TestCase):
@@ -122,7 +148,12 @@ class SyntheticCalibrationStudyTests(unittest.TestCase):
         self.assertEqual(report["contract"]["states"]["computation"],
                          study.contract_status(report["contract"]["criteria"], report["contract"]["metrics"]))
         self.assertEqual(len(report["contract"]["metrics"]), 14)
-        self.assertEqual(study.encoded(self.data), study.INPUTS.read_bytes())
+        # The archive stays as committed. A regenerated 12-decimal value may differ from it in the last digit, because a
+        # raw float within an ulp or two of a rounding boundary formats differently between platform math libraries
+        # (one bid, 6.431921270344 archived vs 6.431921270345). Repo-owner decision, 10 Dec: accept at most 1e-12 and
+        # record every such difference.
+        last_digit = inputs_last_digit_differences(self, self.data, json.loads(study.INPUTS.read_bytes()))
+        self.assertLessEqual(len(last_digit), 1, last_digit)
 
     def test_archived_stale_exclusion_fit_roles_and_signal_cost_recalculation(self):
         report = json.loads((study.RESULTS / "final-attempt-1.json").read_bytes())
