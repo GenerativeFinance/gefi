@@ -441,9 +441,12 @@ WEB_CONTEXT = {
     "domain/examples/README.md": FILLER,
     f"{STUDIES}/carve-out-2026-12-04-observed.json": FILLER,
     "evaluation/fixtures/carve-out-allocation-policies-v1.json": FILLER,
+    "evaluation/results/gfm09-reviewer-case/attempt-1.json": FILLER,
     f"{STUDIES}/purchase-allocation-2026-12-04-observed.json": FILLER,
     f"{STUDIES}/purchase-allocation-stepup-2026-12-04-observed.json": FILLER,
     f"{STUDIES}/purchase-journals-2026-12-04-observed.json": FILLER,
+    "evaluation/protocols/gfm67-ranking-walk-forward-v1.json": FILLER,
+    "evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json": FILLER,
     "apps/web/package.json": dict((n, v) for n, _, v in WEB_APP)["app/apps/web/package.json"],
 }
 QUANT_CONTEXT = {
