@@ -683,6 +683,10 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
     })]));
     const attempt = await unconfigured.request(`${base}/attempts/${receipt.attemptId}`, { headers });
     expect(await attempt.json()).toMatchObject({ receipts: [receipt] });
+    // #82: the reopened run names the model it was pinned to; this run had no scenario.
+    const reopened = await (await unconfigured.request(`${base}/runs/${receipt.runId}`, { headers })).json();
+    expect(reopened).toMatchObject({ runId: receipt.runId, manifestId: receipt.manifestId,
+      pin: { status: "pinned", modelId: model, scenarioId: null } });
     const artifact = await unconfigured.request(`${base}/receipts/${receipt.id}/artifact`, { headers });
     expect(artifact.status).toBe(200);
     expect(digest(Buffer.from(await artifact.arrayBuffer()))).toBe(receipt.artifact.sha256);
@@ -694,8 +698,12 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       { scenarioId: scenario.id, revision: { status: "current", used: { modelVersion: 3 } } },
       { scenarioId: scenario.id, revision: { status: "stale", used: { modelVersion: 2 } } },
     ]);
-    const scenarioRuns: { attemptId: string; manifestId: string }[] = comparison.runs;
+    const scenarioRuns: { runId: string; attemptId: string; manifestId: string; revision: { used: { modelVersion: number; snapshotDigest: string } } }[] = comparison.runs;
     for (const [index, entry] of scenarioRuns.entries()) {
+      // #82: each reopened run reads back the same model revision and scenario the history list reports for it.
+      const reopenedRun = await (await unconfigured.request(`${base}/runs/${entry.runId}`, { headers })).json();
+      expect(reopenedRun).toMatchObject({ runId: entry.runId, manifestId: entry.manifestId, pin: { status: "pinned", modelId: model,
+        modelVersion: entry.revision.used.modelVersion, modelSnapshotDigest: entry.revision.used.snapshotDigest, scenarioId: scenario.id } });
       const savedAttempt = await (await unconfigured.request(`${base}/attempts/${entry.attemptId}`, { headers })).json();
       const saved = OutputReceipt.parse(savedAttempt.receipts[0]);
       expect(saved.manifestId).toBe(entry.manifestId);

@@ -135,6 +135,23 @@ if (!database) {
         expect((await post(0, path, scenarioBody)).status).toBe(201);
         expect((await post(1, path, scenarioBody)).status).toBe(201);
         expect(await counts()).toEqual({ models: 3, scenarios: 4, budgets: 3 });
+        // #82: a model commits, its scenario request fails, and the client retries both with the same keys. The retry
+        // returns the committed model and creates the scenario once; the failed request reserved nothing.
+        const stepModel = await post(0, "/v1/models", { ...modelBody, name: "Two-step plan" }, "two-step-plan");
+        expect(stepModel.status).toBe(201);
+        const stepModelId = (await stepModel.json()).id;
+        const stepPath = `/v1/models/${stepModelId}/scenarios`;
+        expect((await post(1, stepPath, { description: "No name" }, "two-step-base")).status).toBe(400);
+        expect(await counts()).toEqual({ models: 4, scenarios: 4, budgets: 4 });
+        const retriedModel = await post(1, "/v1/models", { ...modelBody, name: "Two-step plan" }, "two-step-plan");
+        expect(retriedModel.status).toBe(200);
+        expect((await retriedModel.json()).id).toBe(stepModelId);
+        const stepScenario = await post(0, stepPath, scenarioBody, "two-step-base");
+        expect(stepScenario.status).toBe(201);
+        const retriedScenario = await post(1, stepPath, scenarioBody, "two-step-base");
+        expect(retriedScenario.status).toBe(200);
+        expect((await retriedScenario.json()).id).toBe((await stepScenario.json()).id);
+        expect(await counts()).toEqual({ models: 4, scenarios: 5, budgets: 4 });
         // A legacy model takes keyed scenarios like any other.
         const legacyScenario = await post(1, `/v1/models/${legacy.model}/scenarios`, scenarioBody, "legacy-base");
         expect(legacyScenario.status).toBe(201);
