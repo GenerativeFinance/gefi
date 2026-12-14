@@ -44,7 +44,8 @@ const adapter = {
   inspect: (_state, subject) => structuredClone(observations.get(subject.modelId)),
   async deploy(request) {
     deployed.push(request);
-    return { state: "completed", executionId: request.executionId, action: request.action, environment: request.environment, artifactDigest: request.artifactDigest, deploymentRef: "fixture/research/history", detailCode: "deployed" };
+    // The report echoes the whole request identity and confirms monitoring, as deploymentReportSchema requires.
+    return { ...request, state: "completed", deploymentRef: "fixture/research/history", monitoring: { state: request.action === "retire" ? "retired" : "active", evidenceRef: "fixture/monitoring/history" }, detailCode: "deployed" };
   },
 };
 const api = createApp(

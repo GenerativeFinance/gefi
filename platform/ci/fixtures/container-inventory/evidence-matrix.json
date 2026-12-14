@@ -27,10 +27,12 @@
       "excluded": 1,
       "components": {
         "deb": 1,
+        "first": 1,
         "image": 1,
         "py": 2
       },
       "findings": {
+        "first_party_license_text_not_shipped": 1,
         "python_record_file_absent": 1,
         "required_notice_unavailable": 1,
         "software_license_not_declared": 4
@@ -45,10 +47,13 @@
       "excluded": 3,
       "components": {
         "deb": 1,
+        "first": 1,
         "image": 1,
         "npm": 6
       },
       "findings": {
+        "first_party_copy_not_verbatim": 1,
+        "first_party_license_text_not_shipped": 1,
         "node_lockfile_package_absent": 1,
         "node_package_not_in_lockfile": 2,
         "required_notice_unavailable": 1,
@@ -64,10 +69,12 @@
       "excluded": 3,
       "components": {
         "deb": 3,
+        "first": 1,
         "image": 1,
         "npm": 4
       },
       "findings": {
+        "first_party_license_text_not_shipped": 1,
         "node_package_not_in_lockfile": 1,
         "required_notice_unavailable": 4,
         "software_license_not_declared": 8
@@ -99,12 +106,14 @@
       "digestPinnedBases": false,
       "contents": [
         "dpkg",
+        "first_party_source",
         "node",
         "node_runtime"
       ],
       "fixture": "api",
       "covered": [
         "dpkg",
+        "first_party_source",
         "node"
       ],
       "uncovered": [
@@ -124,12 +133,14 @@
       "digestPinnedBases": false,
       "contents": [
         "dpkg",
+        "first_party_source",
         "python",
         "python_runtime"
       ],
       "fixture": "quant",
       "covered": [
         "dpkg",
+        "first_party_source",
         "python"
       ],
       "uncovered": [
@@ -173,12 +184,14 @@
       "digestPinnedBases": false,
       "contents": [
         "dpkg",
+        "first_party_source",
         "node",
         "node_runtime"
       ],
       "fixture": "web",
       "covered": [
         "dpkg",
+        "first_party_source",
         "node"
       ],
       "uncovered": [

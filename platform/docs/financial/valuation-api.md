@@ -1,12 +1,14 @@
 # Project valuation execution
 
-The canonical API executes the reviewed liquidation, real-options, and VC method valuation producers for one project. A project registry activation provides model approval and the execution status also checks the configured engine and declaration.
+The canonical API executes the reviewed liquidation, real-options, VC method valuation, spin-off and carve-out producers for one project. A project registry activation provides model approval and the execution status also checks the configured engine and declaration.
 
 | Model | Registry version | Configuration declaration |
 | --- | --- | --- |
 | GF-M19 Liquidation valuation | `liquidation-1_0_0` | `liquidation-1.0.0.json` |
 | GF-M20 Real options valuation | `real-options-1_0_0` | `real-options-1.0.0.json` |
 | GF-M32 VC method valuation | `vc-valuation-1_0_0` | `vc-valuation-1.0.0.json` |
+| GF-M25 Spin-off | `spin-off-1_0_0` | `spin-off-1.0.0.json` |
+| GF-M26 Carve-out | `carve-out-1_0_0` | `carve-out-1.0.0.json` |
 
 ## Operator setup
 
@@ -23,8 +25,12 @@ Send the tested request body to `POST /v1/projects/:projectId/model-registry/:ve
 - GF-M19 [request](examples/valuation-api/GF-M19-request.json) and [tested response](examples/valuation-api/GF-M19-response.json)
 - GF-M20 [request](examples/valuation-api/GF-M20-request.json) and [tested response](examples/valuation-api/GF-M20-response.json)
 - GF-M32 worked dilution [request](examples/valuation-api/GF-M32-request.json) and [tested response](examples/valuation-api/GF-M32-response.json)
+- GF-M25 [request](examples/valuation-api/GF-M25-request.json), [tested response](examples/valuation-api/GF-M25-response.json) and [hand-reconciled output](examples/spin-off-worked-example.json)
+- GF-M26 [resolved-diligence request](examples/valuation-api/GF-M26-request.json), [tested response](examples/valuation-api/GF-M26-response.json) and [hand-reconciled unresolved-diligence example](examples/carve-out-worked-example.json)
 
-A new recorded attempt returns 201. An identical authorized idempotent request returns the original records with 200. Changed input under the same key returns 409. Read `result.wire.status` to distinguish a computed result, a producer failure and a blocked attempt. Proof-required attempts return `blocked` and `UNSUPPORTED_CAPABILITY`, with no artifact. An unresolved liquidation priority returns `blocked_unresolved_priorities` and a diagnostic receipt. Missing activation or changed configuration/revision returns 409. An unavailable runtime returns 503.
+A new recorded attempt returns 201. An identical authorized idempotent request returns the original records with 200. Changed input under the same key returns 409. Read `result.wire.status` to distinguish a computed result, a producer failure and a blocked attempt. Proof-required attempts return `blocked` and `UNSUPPORTED_CAPABILITY`, with no artifact. An unresolved liquidation priority returns `blocked_unresolved_priorities` and a diagnostic receipt. A spin-off funding deficit returns `blocked_funding` with a diagnostic receipt that preserves the deficit. Missing activation or changed configuration/revision returns 409. An unavailable runtime returns 503.
+
+GF-M26 currency and exponent come from `input.separation`. Preserve its reported history, allocated history and standalone forecast as three views. Unresolved diligence returns `blocked` / `computed_with_diligence_gaps` and a diagnostic with the computed columns and unresolved dependency IDs. Unmapped ledger lines return `blocked` / `blocked_unmapped_ledger` with the offending IDs and null columns. A complete priced transaction or full accrual statement requires additional inputs and evaluation.
 
 For GF-M32, `passed` reports a computed result with a feasible required ownership. The `reference-two-round-dilution` case returns pre-money `500`, investment `100`, and post-money `600` in USD minor units. Dilution retention is `3/5`, implied current ownership is `1/6`, and exit ownership is `1/10`.
 
@@ -78,11 +84,13 @@ PostgreSQL restart and restore.
 
 ## Fixture evidence
 
-The original GF-M19 and GF-M20 examples use synthetic cases, a fixture bearer, and PostgreSQL 17.12 against API revision `93865df2dab7449cbb02caa02bafca338c57e48c`. The execution interpreter was CPython 3.11.14. The two separately verified admission bundles came from a local financial-tier run at `4d1323194543bc6242dc289cf9625fb0d6ef18fa`. The fixture verifies original declaration identity, activation, concurrent idempotency, authorization, proof blocking, producer errors, an unresolved-ranking diagnostic and matching artifact bytes after PostgreSQL restart and restore.
+The GF-M19 and GF-M20 examples use synthetic cases, a fixture bearer, and PostgreSQL 17.12 against API revision `93865df2dab7449cbb02caa02bafca338c57e48c`. The execution interpreter was CPython 3.11.14. The two separately verified admission bundles came from a local financial-tier run at `4d1323194543bc6242dc289cf9625fb0d6ef18fa`. The fixture verifies original declaration identity, activation, concurrent idempotency, authorization, proof blocking, producer errors, an unresolved-ranking diagnostic and matching artifact bytes after PostgreSQL restart and restore.
+
+The GF-M26 fixture at `29210a35` used PostgreSQL 17.12 and CPython 3.11.14. The resolved case retains 200 reported contribution, 160 allocated contribution and 115 standalone cash in USD minor units. The test also retained both diagnostic paths and restored all eight artifacts from the four-model test population with exact receipt digests.
 
 The GF-M32 example uses the original synthetic declaration and study from [#697](https://github.com/GenerativeFinance/gefi/pull/697) and [#407](https://github.com/GenerativeFinance/gefi/pull/407). The live fixture used Node 24.22.3, CPython 3.12.14, and PostgreSQL 17.12. It adopted the GF-M32 bundle from the financial-tier run at `4d1323194543bc6242dc289cf9625fb0d6ef18fa` with bundle SHA-256 `ce2ef989abb72df297150055b5f2bf668486a9cafb63219a2a313a452f9ee502`. Its concurrent retry retained one attempt, a denied writer created no attempt, and a fresh API with execution unconfigured reopened the same version, attempt, receipt, and 1,290 artifact bytes after restart and restore. SHA-256 `503c3f2639b763e9e9374bc3b6c8a306b069eaec83aee8f77cd0f8aaba7b825b`. The restore check reads four VC receipts independently: feasible, undefined from full dilution, undefined from zero exit equity, and computed but infeasible. A zero-exit-equity retry returns the original diagnostic attempt and receipt.
 
-To repeat the API test from `platform/`, provision a disposable database and point the fixture at the tier's verified bundle directory containing GF-M19, GF-M20, and GF-M32.
+To repeat the API test from `platform/`, provision a disposable database and point the fixture at the tier's verified bundle directory containing GF-M19, GF-M20, GF-M25, GF-M26, and GF-M32.
 
 ```bash
 TEST_VALUATION_DATABASE_URL=postgres://.../valuation_test \

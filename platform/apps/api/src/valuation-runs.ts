@@ -23,7 +23,9 @@ export const ValuationRequest = z.object({
 const moneyContext = z.object({ currency: z.string(), minorDigits: z.number() });
 const outputIdentity = moneyContext.extend({ modelVersion: z.string(),
   // Recapitalization reports an unfunded refinancing or debt schedule as a blocked outcome, not an error.
-  computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_insufficient_refinancing", "blocked_debt_funding"]) });
+  // Spin-off and carve-out report funding, unmapped-ledger and open-diligence outcomes the same way.
+  computationStatus: z.enum(["computed", "blocked_unresolved_priorities", "blocked_insufficient_refinancing", "blocked_debt_funding",
+    "blocked_funding", "blocked_unmapped_ledger", "computed_with_diligence_gaps"]) });
 const runwayIdentity = z.object({
   model: z.literal("GF-M38"),
   modelVersion: z.string(),
@@ -69,7 +71,7 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
     }
     return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
-  const expected = moneyContext.parse(input);
+  const expected = moneyContext.parse(versionId === "carve-out-1_0_0" ? input.separation : input);
   if (versionId === "startup-1_0_0") {
     const startup = startupIdentity.parse(output);
     if (startup.modelVersion !== tag || startup.currency !== expected.currency || startup.minorDigits !== expected.minorDigits

@@ -57,6 +57,8 @@ const cases = [
   // GF-M32 runs against model version 1, so it precedes GF-M20, whose scenario checks save later model versions.
   { experiment: "GF-M32", version: "vc-valuation-1_0_0", example: "vc-valuation-2026-12-04-observed.json" },
   { experiment: "GF-M20", version: "real-options-1_0_0", example: "gfm20-worked-example.json" },
+  { experiment: "GF-M25", version: "spin-off-1_0_0", example: "spin-off-worked-example.json" },
+  { experiment: "GF-M26", version: "carve-out-1_0_0", example: "carve-out-worked-example.json" },
 ] as const;
 
 const loadVentureStudy = (example: string) => JSON.parse(readFileSync(join(root, "services/quant-engine/tests/reference_studies", example), "utf8")).cases;
@@ -184,8 +186,19 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       const ventureCase = ventureStudy?.find((sample: { id: string }) => sample.id === "reference-two-round-dilution");
       const example = ventureCase ? { input: ventureCase.input, output: ventureCase.observed } :
         JSON.parse(readFileSync(join(root, "docs/financial/examples", item.example), "utf8"));
-      const { input, output } = example.cases?.[0] ?? example;
-      const request = { modelId: model, modelVersion: 1, input, proofRequired: false };
+      const worked = example.cases?.[0] ?? example;
+      const carveOut = item.experiment === "GF-M26";
+      const input = carveOut
+        ? { ...worked.input, dependencies: worked.input.dependencies.map((dependency: { status: string }) =>
+            ({ ...dependency, status: "resolved" })) }
+        : worked.input;
+      const output = carveOut
+        ? { ...worked.expected, computationStatus: "computed", unresolvedDependencyIds: [], unresolvedDiligenceCount: 0 }
+        : worked.output ?? worked.expected;
+      // The real-options case before these leaves the shared workspace model at its third reviewed revision.
+      const modelVersion = carveOut || item.experiment === "GF-M25" ? 3 : 1;
+      // GF-M32 runs before the real-options case revises the workspace model, so it still uses revision 1.
+      const request = { modelId: model, modelVersion: ventureCase ? 1 : modelVersion, input, proofRequired: false };
       const run = (key: string, value: z.infer<typeof ValuationRequest> = request, target = app, useHeaders = headers) => target.request(`${base}/runs`, {
         method: "POST", headers: { ...useHeaders, "Idempotency-Key": key }, body: JSON.stringify(value),
       });
@@ -212,6 +225,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       const content = await artifact.text();
       expect(digest(content)).toBe(first.receipt.artifact.sha256);
       expect(JSON.parse(content)).toMatchObject({ runId: first.runId, output });
+      if (carveOut || item.experiment === "GF-M25") expect(JSON.parse(content).output).toEqual(output);
       expect((await second.request(`/v1/artifacts/${first.artifact.id}`, { headers: asReader })).status).toBe(404);
       expect((await run(item.experiment, { ...request, proofRequired: true })).status).toBe(409);
       expect((await run("unknown-model", { ...request, modelId: randomUUID() })).status).toBe(404);
@@ -435,6 +449,40 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           requiredCurrentOwnership: null, exitEquityValueExactMinor: { numerator: "0", denominator: "1" },
           retention: { numerator: "3", denominator: "5" },
         });
+      }
+      if (item.experiment === "GF-M25") {
+        const periods = input.periods.map((period: Record<string, unknown>, index: number) =>
+          index === 0 ? { ...period, spinOneTimeCostMinor: "500" } : period);
+        const reply = await run("spin-underfunded", { ...request, input: { ...input, periods } });
+        expect(reply.status).toBe(201);
+        const underfunded = await reply.json();
+        expect(underfunded.result).toMatchObject({ wire: { status: "blocked", reason: "blocked_funding" },
+          artifacts: [{ role: "valuation_diagnostic", receiptId: underfunded.receipt.id }] });
+        const diagnostic = await second.request(underfunded.artifact.uri, { headers: asReader });
+        expect(diagnostic.status).toBe(200);
+        const body = await diagnostic.text();
+        expect(digest(body)).toBe(underfunded.receipt.artifact.sha256);
+        expect(JSON.parse(body).output.periods[0]).toMatchObject({ spinFundingGapMinor: "370", combinedResidualMinor: "0" });
+      }
+      if (carveOut) {
+        const unmapped = { id: "unmapped-1", kind: "cost", perimeter: "unmapped", poolId: null, amountMinor: "1" };
+        const diagnostics = [
+          { reason: "computed_with_diligence_gaps", input: worked.input, expected: worked.expected },
+          { reason: "blocked_unmapped_ledger", input: { ...input, ledgerLines: [...input.ledgerLines, unmapped] },
+            expected: { columns: null, separation: null, unmappedLedgerIds: [unmapped.id], unresolvedDiligenceCount: 1 } },
+        ];
+        for (const diagnostic of diagnostics) {
+          const response = await run(diagnostic.reason, { ...request, input: diagnostic.input });
+          expect(response.status).toBe(201);
+          const recorded = await response.json();
+          expect(recorded.result).toMatchObject({ wire: { status: "blocked", reason: diagnostic.reason },
+            artifacts: [{ role: "valuation_diagnostic", receiptId: recorded.receipt.id }] });
+          const readback = await second.request(recorded.artifact.uri, { headers: asReader });
+          expect(readback.status).toBe(200);
+          const body = await readback.text();
+          expect(digest(body)).toBe(recorded.receipt.artifact.sha256);
+          expect(JSON.parse(body).output).toMatchObject({ ...diagnostic.expected, computationStatus: diagnostic.reason });
+        }
       }
       const examples = process.env.TEST_VALUATION_EXAMPLES_DIR;
       if (examples) {
@@ -667,7 +715,9 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
       from domain_run_outputs o join domain_run_manifests m
       on m.id=o.manifest_id and m.organization_id=o.organization_id
       where m.manifest->'body'->'parameters'->>'execution'='catalogue_valuation_v1' order by o.receipt->>'modelVersionId'`;
-    expect(rows).toHaveLength(12);
+    // Eight liquidation and real-options receipts, four VC receipts, the spin-off output and funding
+    // diagnostic, and the carve-out output with its two diagnostics.
+    expect(rows).toHaveLength(17);
     const ventureOutcomes: string[] = [];
     for (const { receipt, snapshot } of rows) {
       const base = `/v1/projects/${project}`;

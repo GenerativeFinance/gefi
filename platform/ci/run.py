@@ -18,6 +18,7 @@ import time
 import urllib.request
 
 import failures
+import rust_targets
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "ci-results"
@@ -76,6 +77,14 @@ POSTGRES_FIXTURES = {
         "postgres-deposit-readback-restart": "tests/deposit-readback-restart.test.ts",
         "postgres-deposit-readback-restored": "tests/deposit-readback-restart.test.ts",
     },
+    # GF-M27 recapitalization and GF-M31 startup financing: writer, PostgreSQL restart, reader. Their scripts ran only by
+    # hand, and the default db run collected just the one pin each file keeps for a missing database.
+    "test-recap-runs.sh": {
+        "postgres-recap": "tests/recap-runs.test.ts",
+    },
+    "test-startup-runs.sh": {
+        "postgres-startup": "tests/startup-runs.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -83,11 +92,23 @@ POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-irrbb", "postgres-run-lineage",
+    "postgres-recap", "postgres-startup",
 }
 # #64: phases a script runs between seeding and restore, each reported to "<check>-<phase>.json". Every phase reports
 # the same test inventory, so a phase that was skipped, or never wrote its report, leaves the check unpassed.
 POSTGRES_EXTRA_PHASES = {
     "postgres-privacy": ("restart",),
+}
+# #195: cases a report must name as passed, by report. These suites register their database case only when the
+# script hands them the database (and, for the readback, the writer's handoff), next to an input check that needs
+# neither. With the variable lost the report held the input check alone and counted as 1 of 1 passed.
+_DEPOSIT_READBACK = ("GF-M83 deposit readback after a database restart returns the selected retained version, "
+                     "cohort and receipt and refuses stale or mismatched reads")
+POSTGRES_LIVE_CASES = {
+    "postgres-deposit-evidence": ("GF-M83 retained deposit evidence serves the exact retained cohort, version and "
+                                  "receipt after restart and stops at revocation",),
+    "postgres-deposit-readback-restart": (_DEPOSIT_READBACK,),
+    "postgres-deposit-readback-restored": (_DEPOSIT_READBACK,),
 }
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
@@ -172,7 +193,7 @@ def node_test_counts(output, suite_path):
     # Node reports an empty test file itself as one passing test. Require a
     # declared test as well, so an accidentally emptied fixture cannot go green.
     declared = re.findall(r"^# Subtest: (.+)$", output, re.MULTILINE)
-    if not any(Path(name).name != Path(suite_path).name for name in declared):
+    if suite_path is not None and not any(Path(name).name != Path(suite_path).name for name in declared):
         return counts(0, 0)
     values = {}
     for key in ("tests", "pass", "fail", "cancelled", "skipped", "todo"):
@@ -181,6 +202,60 @@ def node_test_counts(output, suite_path):
             return counts(0, 0)
         values[key] = int(matches[0])
     return counts(values["tests"], values["pass"], values["fail"] + values["cancelled"], values["skipped"] + values["todo"])
+
+
+def web_report(path, files, tap):
+    """Require a nonempty clean summary per entry file and a matching final total."""
+    if len(set(files)) != len(files):
+        return {}, "web_duplicate_input"
+    per_file = {}
+    total = None
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            row = json.loads(line)
+            file, values = row["file"], row["counts"]
+            keys = ("tests", "passed", "failed", "cancelled", "skipped", "todo")
+            if total is not None or any(type(values[k]) is not int or values[k] < 0 for k in keys):
+                return {}, "web_summary_invalid"
+            value = counts(values["tests"], values["passed"], values["failed"] + values["cancelled"],
+                           values["skipped"] + values["todo"])
+            if row["success"] is not True or not valid_counts(value):
+                return {}, f"web_summary_not_clean:{file or 'total'}"
+            if file is None:
+                total = value
+            elif file not in files or file in per_file:
+                return {}, "web_unexpected_or_repeated_file"
+            else:
+                per_file[file] = value["passed"]
+    except (OSError, TypeError, KeyError, ValueError):
+        return {}, "web_summary_unreadable"
+    for file in files:
+        if file not in per_file:
+            return {}, f"web_missing_file_summary:{file}"
+    if total is None or total != tap or total["passed"] != sum(per_file.values()):
+        return {}, "web_summary_total_mismatch"
+    return dict(sorted(per_file.items())), None
+
+
+def web_check(web=None):
+    """Run TAP and structured per-file counts together, preserving the package's import hook."""
+    web = web or ROOT / "apps/web"
+    command, files = web_test_command(web)
+    with tempfile.TemporaryDirectory(prefix="gefi-web-") as directory:
+        path = Path(directory).resolve() / "summary.jsonl"
+        reporter = Path(__file__).resolve().with_name("web-counts.mjs").as_uri()
+        at = command.index("--test-reporter=tap") + 1
+        command[at:at] = ["--test-reporter-destination=stdout", f"--test-reporter={reporter}",
+                          f"--test-reporter-destination={path}"]
+        code, output = execute(command, web)
+        value = node_test_counts(output, None)
+        per_file, reason = web_report(path, files, value)
+    check = {"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value,
+             "files": len(files), "passed_by_file": per_file,
+             "scope": "the web package's own test script (UI libraries and fixtures); not financial model experiment evidence"}
+    if reason and check["status"] == "passed":
+        check.update(status="failed", reason=failures.clip(reason), counts=counts(0, 0))
+    return explain(check, failures.from_output(output, web))
 
 
 def identity():
@@ -257,14 +332,62 @@ def command_check(name, command, cwd=ROOT):
     return explain(check, failures.from_output(output, cwd if cwd != ROOT else None), prefix="command_failed")
 
 
+def _vitest_counts(raw):
+    """Reconcile per-file assertion evidence before the temporary reports are discarded."""
+    fields = ("numTotalTests", "numPassedTests", "numFailedTests", "numPendingTests", "numTodoTests")
+    totals = [raw[k] for k in fields[:-1]] + [raw.get("numTodoTests", 0)]
+    if any(type(n) is not int or n < 0 for n in totals):
+        raise ValueError("invalid Vitest totals")
+    if not isinstance(raw.get("testResults"), list):
+        raise ValueError("missing Vitest files")
+    observed = {"passed": 0, "failed": 0, "skipped": 0, "pending": 0, "todo": 0}
+    files = set()
+    failed_file = False
+    for result in raw["testResults"]:
+        name = result["name"]
+        if not isinstance(name, str) or not name.strip() or name in files:
+            raise ValueError("ambiguous Vitest file")
+        files.add(name)
+        if result.get("status", "passed") not in ("passed", "failed"):
+            raise ValueError("invalid Vitest file status")
+        failed_file |= result.get("status") == "failed"
+        rows = result["assertionResults"]
+        if not isinstance(rows, list) or (not rows and result.get("status") != "failed"):
+            raise ValueError("missing Vitest assertions")
+        names = set()
+        for row in rows:
+            full_name = row["fullName"]
+            # Parameterized rows must have unique expanded names within their file. Vitest itself accepts a repeated
+            # title (it.each without a placeholder), so the refusal names the file and the title to change.
+            if not isinstance(full_name, str) or not full_name.strip() or full_name in names:
+                raise ValueError(f"ambiguous Vitest assertion: {failures.repo_path(name) or Path(name).name} "
+                                 f"has a blank or repeated test name {full_name!r}")
+            names.add(full_name)
+            observed[row["status"]] += 1
+    if totals != [sum(observed.values()), observed["passed"], observed["failed"],
+                  observed["skipped"] + observed["pending"], observed["todo"]]:
+        raise ValueError("Vitest assertion totals disagree")
+    # Keep an actual failed report available for first-failure diagnostics.
+    if not observed["failed"] and (failed_file or raw.get("success", True) is not True
+                                   or raw.get("numFailedTestSuites", 0) != 0):
+        return counts(0, 0)
+    return counts(*totals[:3], totals[3] + totals[4])
+
+
 def vitest_report(path):
     try:
         raw = json.loads(path.read_text())
-        value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"],
-                       raw["numPendingTests"] + raw.get("numTodoTests", 0))
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError):
         return {}, counts(0, 0)
-    return raw, value
+    try:
+        return raw, _vitest_counts(raw)
+    except (ValueError, KeyError, TypeError, AttributeError) as error:
+        # Distinguish a present but invalid record from a command with no evidence. The refusal travels as a
+        # file-level message (failures.vitest_failure reads it), so the check says what was refused instead of
+        # ending as a bare counts_invalid with zero collected tests.
+        detail = str(error) if isinstance(error, ValueError) else f"malformed Vitest report ({type(error).__name__})"
+        return {"testResults": [{"name": "", "status": "failed", "assertionResults": [],
+                                 "message": f"vitest_report_rejected: {detail}"}]}, counts(0, 0)
 
 
 def postgres_phase(path, suite):
@@ -307,6 +430,8 @@ def postgres_checks():
         env.setdefault("TEST_RUNWAY_PYTHON", sys.executable)
         env.setdefault("TEST_IRRBB_PYTHON", sys.executable)
         env.setdefault("TEST_DEPOSIT_PYTHON", sys.executable)
+        env.setdefault("TEST_RECAP_PYTHON", sys.executable)
+        env.setdefault("TEST_STARTUP_PYTHON", sys.executable)
         checks = []
         for script, suites in POSTGRES_FIXTURES.items():
             code, output = execute(["bash", f"scripts/{script}"], env=env, timeout=600)
@@ -320,8 +445,12 @@ def postgres_checks():
                 paths += [Path(directory) / f"{name}-{phase}.json" for phase in POSTGRES_EXTRA_PHASES.get(name, ())]
                 if name in POSTGRES_WITH_RESTORE:
                     paths.append(Path(directory) / f"{name}-restore.json")
-                value = postgres_counts([postgres_phase(path, suite) for path in paths])
-                check = {"name": name, "status": test_status(code, value), "exit_code": code, "counts": value, "script": script}
+                phases = [postgres_phase(path, suite) for path in paths]
+                value = postgres_counts(phases)
+                absent = [case for path, phase in zip(paths, phases)
+                          for case in POSTGRES_LIVE_CASES.get(path.stem, ()) if (phase or {}).get(case) != "passed"]
+                check = {"name": name, "status": "failed" if absent else test_status(code, value), "exit_code": code,
+                         "counts": value, "script": script}
                 if check["status"] != "passed":
                     own = failures.first(*(failures.vitest_failure(vitest_report(path)[0]) for path in paths))
                     if own:
@@ -332,6 +461,9 @@ def postgres_checks():
                     elif code != 0:
                         explain(check, shared or failures.failure(message=f"{script} exited {code}"))
                         check["reason"] = f"not_run_after:{script}"
+                    elif absent and valid_counts(value):
+                        # Everything the report names passed; the case that reads the database is not among them.
+                        check["reason"] = failures.clip(f"not_run:live case absent from the report: {absent[0]}")
                     else:
                         explain(check)
                 checks.append(check)
@@ -339,7 +471,9 @@ def postgres_checks():
 
 
 def typescript():
-    checks = []
+    # The web package's tests run first: they need only the frozen install, take seconds, and hold the capability-register
+    # assertion that was the first failure of most failed TypeScript jobs. Every later check still runs and is counted.
+    checks = [web_check()]
     # Do not invoke workspace placeholder test scripts. Each suite must collect.
     for package in ("schemas", "db", "api", "calc", "ai-tools"):
         with tempfile.TemporaryDirectory(prefix="gefi-vitest-") as directory:
@@ -357,12 +491,6 @@ def typescript():
                 for name, gate in json.loads((ROOT / "ci/gates.json").read_text()).items():
                     if gate["status"] == "implemented" and gate["suite"].startswith(f"{'apps' if package == 'api' else 'packages'}/{package}/"):
                         checks.append({"name": name, "status": "passed" if named_gate_passed(raw, gate["suite"]) else "failed", "counts": None})
-    command, files = web_test_command()
-    code, output = execute(command, ROOT / "apps/web")
-    value = node_test_counts(output, files[0])
-    checks.append(explain({"name": "web-tests", "status": test_status(code, value), "exit_code": code, "counts": value, "files": len(files),
-                   "scope": "the web package's own test script (UI libraries and fixtures); not financial model experiment evidence"},
-                          failures.from_output(output, ROOT / "apps/web")))
     checks.extend(postgres_checks())
     replay_suite = "financial-replay-consumer.test.mts"
     code, output = execute(["pnpm", "--filter", "@gefi/api", "exec", "tsx", "--test", "--test-reporter=tap",
@@ -434,7 +562,9 @@ def python_tests():
         ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
-        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
+        # quant-engine is an import root here: evaluation references call the gefi_quant producers they check, and a
+        # module whose bytes are pinned by retained evidence cannot add the path itself.
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",)),
         # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
         # stay in their own native tier because they need those artifacts. The privacy-accountant suites follow below.
         ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
@@ -463,6 +593,12 @@ def python_tests():
         # The failed GF-M49-FA outcome is asserted as failed; arithmetic checks only.
         ("python-study-execution-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_study_execution_declarations.py", (ROOT / "services/quant-engine",)),
+        # GF-M39 and GF-M90 declaration tests need the CI jsonschema environment.
+        # GF-M39 additionally imports tests/reference_study.py to replay the archived inputs.
+        ("python-fund-cash-dispersion-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_fund_cash_dispersion_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        ("python-lp-treasury-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_lp_treasury_declaration.py", (ROOT / "services/quant-engine",)),
         # Verifier HTTP byte meters and runtime-identity scoping (#80). Standard library only; no verifier binary.
         ("python-zk-verifier-conformance-tests", ROOT / "services/zk-verifier/conformance-tests", "test_*.py",
          (ROOT / "services/zk-verifier/conformance-tests",)),
@@ -499,7 +635,7 @@ def python_tests():
 
 def rust():
     checks = []
-    for service, manifest in [("secure-aggregation", "services/secure-aggregation/Cargo.toml"), ("zk-verifier", "services/zk-verifier/Cargo.toml"), ("service-contracts", "packages/service-contracts/Cargo.toml")]:
+    for service, manifest in ((service, crate["manifest"]) for service, crate in rust_targets.CRATES.items()):
         checks.append(command_check(f"{service}-format", ["cargo", "fmt", "--manifest-path", manifest, "--", "--check"]))
         checks += [command_check(f"{service}-clippy", ["cargo", "clippy", "--locked", "--manifest-path", manifest, "--all-targets", "--", "-D", "warnings"])]
         code, output = execute(["cargo", "test", "--locked", "--manifest-path", manifest, "--", "--format", "terse"])
@@ -507,8 +643,14 @@ def rust():
         passed, failed, skipped = (sum(int(m[i]) for m in matches) for i in range(3))
         value = counts(passed + failed + skipped, passed, failed, skipped)
         failed_test = re.search(r"^---- (\S+) stdout ----$", output, re.M)
-        checks.append(explain({"name": f"{service}-tests", "status": "blocked" if code == 127 else test_status(code, value), "exit_code": code, "counts": value},
-                              failures.failure(test_id=failed_test.group(1), message="cargo test reported FAILED") if failed_test else None))
+        targets = rust_targets.passed_by_target(service, output)
+        check = {"name": f"{service}-tests", "status": "blocked" if code == 127 else test_status(code, value), "exit_code": code, "counts": value,
+                 "targets": targets}
+        # The crate total stays positive when one target ran nothing; each mandatory target needs its own passing case.
+        idle = [target for target, passed in targets.items() if not passed]
+        if check["status"] == "passed" and idle:
+            check.update(status="failed", reason=f"not_run:cargo test target ran no passing case: {idle[0]}")
+        checks.append(explain(check, failures.failure(test_id=failed_test.group(1), message="cargo test reported FAILED") if failed_test else None))
     return write_report("rust", checks)
 
 
@@ -543,9 +685,9 @@ def contracts():
                 finally:
                     if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
                     else: os.environ["TEST_ZK_VERIFIER_URL"] = old
-                raw = json.loads(output.read_text())
-                value = counts(raw["numTotalTests"], raw["numPassedTests"], raw["numFailedTests"], raw["numPendingTests"] + raw.get("numTodoTests", 0))
-                checks.append({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"})
+                raw, value = vitest_report(output)
+                checks.append(explain({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"},
+                                      failures.vitest_failure(raw)))
         except (OSError, ValueError, RuntimeError) as error:
             checks.append({"name": "live-typescript-rust", "status": "failed", "counts": counts(0, 0), "reason": type(error).__name__})
         finally:

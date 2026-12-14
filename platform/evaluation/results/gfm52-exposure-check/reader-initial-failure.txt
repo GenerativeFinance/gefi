@@ -1,0 +1,137 @@
+
+> @gefi/api@0.1.0 test
+> vitest run src/model-results/reversion-exposure-reader.test.mjs
+
+
+ RUN  v4.1.12 /Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi-s13-164-exposure-output-check/platform/apps/api
+
+ ❯ src/model-results/reversion-exposure-reader.test.mjs (8 tests | 8 failed) 269ms
+   × all ten exact output states round-trip through the existing reader and actual summary 26ms
+   × caps display signed residuals and concentration on remaining gross 18ms
+   × formation borrow balancing does not masquerade as full factor neutrality 16ms
+   × one retained side exposes unattainable positive-gross neutrality 15ms
+   × empty portfolio stays blocked and undefined concentration stays unavailable 13ms
+   × partial and wholly omitted factor evidence stay distinct from measured zero 16ms
+   × sub-display exact residual survives and cannot be promoted to a neutral pass 14ms
+   × identity mismatches refuse and retain reusable upload bundles when requested 16ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/model-results/reversion-exposure-reader.test.mjs > all ten exact output states round-trip through the existing reader and actual summary
+Error: artifact_digest_or_size_mismatch
+ ❯ ManifestRepository.recordOutput ../../packages/schemas/src/domain/manifests.ts:77:79
+     75|       || receipt.modelVersionId !== manifest.body.modelVersionId || Da…
+     76|     if (permittedBytes.byteLength > manifest.body.ceilings.artifactByt…
+     77|       || await bytesDigest(permittedBytes) !== receipt.artifact.sha256…
+       |                                                                               ^
+     78|     if (this.outputs.has(tenantKey(receipt.scope.tenantId, receipt.id)…
+     79|     this.outputs.set(tenantKey(receipt.scope.tenantId, receipt.id), im…
+ ❯ bundle src/model-results/reversion-exposure-reader.test.mjs:53:30
+ ❯ src/model-results/reversion-exposure-reader.test.mjs:80:52
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  src/model-results/reversion-exposure-reader.test.mjs > caps display signed residuals and concentration on remaining gross
+Error: artifact_digest_or_size_mismatch
+ ❯ ManifestRepository.recordOutput ../../packages/schemas/src/domain/manifests.ts:77:79
+     75|       || receipt.modelVersionId !== manifest.body.modelVersionId || Da…
+     76|     if (permittedBytes.byteLength > manifest.body.ceilings.artifactByt…
+     77|       || await bytesDigest(permittedBytes) !== receipt.artifact.sha256…
+       |                                                                               ^
+     78|     if (this.outputs.has(tenantKey(receipt.scope.tenantId, receipt.id)…
+     79|     this.outputs.set(tenantKey(receipt.scope.tenantId, receipt.id), im…
+ ❯ bundle src/model-results/reversion-exposure-reader.test.mjs:53:30
+ ❯ src/model-results/reversion-exposure-reader.test.mjs:89:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  src/model-results/reversion-exposure-reader.test.mjs > formation borrow balancing does not masquerade as full factor neutrality
+Error: artifact_digest_or_size_mismatch
+ ❯ ManifestRepository.recordOutput ../../packages/schemas/src/domain/manifests.ts:77:79
+     75|       || receipt.modelVersionId !== manifest.body.modelVersionId || Da…
+     76|     if (permittedBytes.byteLength > manifest.body.ceilings.artifactByt…
+     77|       || await bytesDigest(permittedBytes) !== receipt.artifact.sha256…
+       |                                                                               ^
+     78|     if (this.outputs.has(tenantKey(receipt.scope.tenantId, receipt.id)…
+     79|     this.outputs.set(tenantKey(receipt.scope.tenantId, receipt.id), im…
+ ❯ bundle src/model-results/reversion-exposure-reader.test.mjs:53:30
+ ❯ src/model-results/reversion-exposure-reader.test.mjs:101:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  src/model-results/reversion-exposure-reader.test.mjs > one retained side exposes unattainable positive-gross neutrality
+Error: artifact_digest_or_size_mismatch
+ ❯ ManifestRepository.recordOutput ../../packages/schemas/src/domain/manifests.ts:77:79
+     75|       || receipt.modelVersionId !== manifest.body.modelVersionId || Da…
+     76|     if (permittedBytes.byteLength > manifest.body.ceilings.artifactByt…
+     77|       || await bytesDigest(permittedBytes) !== receipt.artifact.sha256…
+       |                                                                               ^
+     78|     if (this.outputs.has(tenantKey(receipt.scope.tenantId, receipt.id)…
+     79|     this.outputs.set(tenantKey(receipt.scope.tenantId, receipt.id), im…
+ ❯ bundle src/model-results/reversion-exposure-reader.test.mjs:53:30
+ ❯ src/model-results/reversion-exposure-reader.test.mjs:109:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  src/model-results/reversion-exposure-reader.test.mjs > empty portfolio stays blocked and undefined concentration stays unavailable
+Error: artifact_digest_or_size_mismatch
+ ❯ ManifestRepository.recordOutput ../../packages/schemas/src/domain/manifests.ts:77:79
+     75|       || receipt.modelVersionId !== manifest.body.modelVersionId || Da…
+     76|     if (permittedBytes.byteLength > manifest.body.ceilings.artifactByt…
+     77|       || await bytesDigest(permittedBytes) !== receipt.artifact.sha256…
+       |                                                                               ^
+     78|     if (this.outputs.has(tenantKey(receipt.scope.tenantId, receipt.id)…
+     79|     this.outputs.set(tenantKey(receipt.scope.tenantId, receipt.id), im…
+ ❯ bundle src/model-results/reversion-exposure-reader.test.mjs:53:30
+ ❯ src/model-results/reversion-exposure-reader.test.mjs:115:45
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  src/model-results/reversion-exposure-reader.test.mjs > partial and wholly omitted factor evidence stay distinct from measured zero
+Error: artifact_digest_or_size_mismatch
+ ❯ ManifestRepository.recordOutput ../../packages/schemas/src/domain/manifests.ts:77:79
+     75|       || receipt.modelVersionId !== manifest.body.modelVersionId || Da…
+     76|     if (permittedBytes.byteLength > manifest.body.ceilings.artifactByt…
+     77|       || await bytesDigest(permittedBytes) !== receipt.artifact.sha256…
+       |                                                                               ^
+     78|     if (this.outputs.has(tenantKey(receipt.scope.tenantId, receipt.id)…
+     79|     this.outputs.set(tenantKey(receipt.scope.tenantId, receipt.id), im…
+ ❯ bundle src/model-results/reversion-exposure-reader.test.mjs:53:30
+ ❯ src/model-results/reversion-exposure-reader.test.mjs:124:47
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  src/model-results/reversion-exposure-reader.test.mjs > sub-display exact residual survives and cannot be promoted to a neutral pass
+Error: artifact_digest_or_size_mismatch
+ ❯ ManifestRepository.recordOutput ../../packages/schemas/src/domain/manifests.ts:77:79
+     75|       || receipt.modelVersionId !== manifest.body.modelVersionId || Da…
+     76|     if (permittedBytes.byteLength > manifest.body.ceilings.artifactByt…
+     77|       || await bytesDigest(permittedBytes) !== receipt.artifact.sha256…
+       |                                                                               ^
+     78|     if (this.outputs.has(tenantKey(receipt.scope.tenantId, receipt.id)…
+     79|     this.outputs.set(tenantKey(receipt.scope.tenantId, receipt.id), im…
+ ❯ bundle src/model-results/reversion-exposure-reader.test.mjs:53:30
+ ❯ src/model-results/reversion-exposure-reader.test.mjs:132:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  src/model-results/reversion-exposure-reader.test.mjs > identity mismatches refuse and retain reusable upload bundles when requested
+Error: artifact_digest_or_size_mismatch
+ ❯ ManifestRepository.recordOutput ../../packages/schemas/src/domain/manifests.ts:77:79
+     75|       || receipt.modelVersionId !== manifest.body.modelVersionId || Da…
+     76|     if (permittedBytes.byteLength > manifest.body.ceilings.artifactByt…
+     77|       || await bytesDigest(permittedBytes) !== receipt.artifact.sha256…
+       |                                                                               ^
+     78|     if (this.outputs.has(tenantKey(receipt.scope.tenantId, receipt.id)…
+     79|     this.outputs.set(tenantKey(receipt.scope.tenantId, receipt.id), im…
+ ❯ bundle src/model-results/reversion-exposure-reader.test.mjs:53:30
+ ❯ src/model-results/reversion-exposure-reader.test.mjs:143:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  8 failed (8)
+   Start at  14:04:06
+   Duration  1.07s (transform 619ms, setup 0ms, import 692ms, tests 269ms, environment 0ms)
+
