@@ -24,7 +24,7 @@ let providerStatus = 200;
 let providerCalls = 0;
 const authWorker = environment => ({
   name: `auth-${environment}`, modules: true, script: authScript, compatibilityDate: "2026-12-01",
-  bindings: { GITHUB_OAUTH_CLIENT_ID: `fixture-app-${environment}`, GITHUB_OAUTH_CLIENT_SECRET: "test-secret", AUTH_USER_AUDIENCE: `gefi-api:user:${environment}` },
+  bindings: { GITHUB_OAUTH_CLIENT_ID: `fixture-app-${environment}`, GITHUB_OAUTH_CLIENT_SECRET: "test-secret", AUTH_USER_AUDIENCE: `gefi-api:user:${environment}`, AUTH_ENVIRONMENT: environment },
   outboundService: async req => {
     assert.equal(req.url, `https://api.github.com/applications/fixture-app-${environment}/token`);
     assert.equal(req.method, "POST");
