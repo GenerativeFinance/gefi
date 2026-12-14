@@ -1,0 +1,149 @@
+{
+  "schema": "gfm16-boundary-matrix-receipt-1",
+  "status": "passed",
+  "sourceCommit": "c6130e3021361f7b62b2570cb297a6f23c6c1f2c",
+  "protocolCommit": "825bc6c14708e6456e4046b4689110f190aca885",
+  "sourceTreeCleanAtStart": true,
+  "sourceFilesSha256": {
+    "platform/evaluation/tax_residency_boundary_matrix.py": "672643e69edfe95b2e2b49ac2fc961ffe1e96f521186318917b3f6e82f30e7d8",
+    "platform/evaluation/record_tax_residency_boundary_matrix.py": "908f67ac775e8261e0fa5daee7923be2fd6f63d554207ac23bc0b035eed97ce5",
+    "platform/evaluation/tests/test_tax_residency_boundary_matrix.py": "eb280d20ba8cdbca541b09d68f90bc12f50f56558b05fe8740c6a2835e81a2b1",
+    "platform/evaluation/protocols/gfm16-boundary-matrix-v1.json": "ce468ac969af61f562aa5844dbeb4ba06cf53a046faab097b3089e6fad41d681",
+    "platform/evaluation/fixtures/gfm16-boundary-matrix-v1.json": "12870e9ffafd0036990ff5836198fdf601e1a9b9b97b4d549c3e664bd2da2e0b",
+    "platform/services/quant-engine/gefi_quant/tax_residency.py": "44550018daa9d7d4c8187643031d35412f535f5fbb065d37545b1a180f571e10",
+    "platform/services/quant-engine/gefi_quant/tax_residency_tests.py": "13e3f8d5e9a19a0ba54085448faa871357a6f3ef86620a38f726899262e3958c",
+    "platform/services/quant-engine/gefi_quant/tax_rule_coverage.py": "a8171924c101f08944c22b317925ce8dddb0fe2cf78ef51b1bb1b33ca90a0562",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/tests/test_tax_residency.py": "06419260e6677ce0cc9e202d913ee176ca62fb8da23c6250f3e4a2e0100057a7",
+    "platform/services/quant-engine/tests/test_tax_residency_tests.py": "64855c87f86b908e56a7ad7be12ecc3a2a140d043f1525e58ab8bf38b1477755",
+    "platform/services/quant-engine/tests/test_tax_rule_coverage.py": "db2f7d238ab0f324391c70f49cfda85d27a1a69b584d245a391c2d4d56ce1683",
+    "platform/ci/run.py": "b7d633df2c02ea299106c457d1ed8142ce3fa54aab3549fa750e5a9f1b494636"
+  },
+  "startedAt": "2026-12-08T01:19:57.861441+00:00",
+  "finishedAt": "2026-12-08T01:19:58.878021+00:00",
+  "runtime": {
+    "python": "3.12.14 (main, Sep 29 2026, 14:50:19) [Clang 22.1.3 ]",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "wallSecondsObserved": 1.0289494160097092,
+    "peakProcessRssBytes": null,
+    "cost": null,
+    "resourceEnforcement": "not_measured"
+  },
+  "reportability": "not_assessed",
+  "modelExperimentStatus": "not_run",
+  "reportCanonicalSha256": "a793c8c741c521412ddc0e704c7a914ac9b67671e71896ba4e46277540ac82fa",
+  "negativeControlsCanonicalSha256": "ba9fb848794b1ac3237fd38d23be0b4fab7a2a1837872e3d0b5f633a54a2451d",
+  "readbackError": null,
+  "suites": [
+    {
+      "folder": "evaluation/tests",
+      "pattern": "test_tax_residency_boundary_matrix.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import json,sys; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'evaluation/tests','test_tax_residency_boundary_matrix.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('TAX_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 14,
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_conflicting_and_ordered_declarations_remain_distinct (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_conflicting_and_ordered_declarations_remain_distinct) ... ok\ntest_corrupt_results_rejected_including_scope_and_source_substitution (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_corrupt_results_rejected_including_scope_and_source_substitution) ... ok\ntest_cutoff_never_cites_withheld_fact_as_observed (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_cutoff_never_cites_withheld_fact_as_observed) ... ok\ntest_diagnostic_baseline_exposes_missing_evidence_and_treaty_gap (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_diagnostic_baseline_exposes_missing_evidence_and_treaty_gap) ... ok\ntest_endpoint_policy_and_period_clipping (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_endpoint_policy_and_period_clipping) ... ok\ntest_frozen_population_and_all_readbacks (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_frozen_population_and_all_readbacks) ... ok\ntest_independent_calendar_counts_at_threshold (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_independent_calendar_counts_at_threshold) ... ok\ntest_invalid_dates_are_errors_not_observed_zero_or_legal_abstention (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_invalid_dates_are_errors_not_observed_zero_or_legal_abstention) ... ok\ntest_leap_year_and_gregorian_century_exception (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_leap_year_and_gregorian_century_exception) ... ok\ntest_missing_decisive_facts_abstain_with_named_reason_and_dates (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_missing_decisive_facts_abstain_with_named_reason_and_dates) ... ok\ntest_producers_do_not_mutate_frozen_inputs_and_keep_unassessed_scope (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_producers_do_not_mutate_frozen_inputs_and_keep_unassessed_scope) ... ok\ntest_replay_cli_preserves_existing_attempt (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_replay_cli_preserves_existing_attempt) ... ok\ntest_retained_coverage_and_input_identity_are_not_trusted_flags (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_retained_coverage_and_input_identity_are_not_trusted_flags) ... ok\ntest_unknown_and_ineffective_versions_never_fall_back (test_tax_residency_boundary_matrix.TaxBoundaryMatrixTests.test_unknown_and_ineffective_versions_never_fall_back) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.325s\n\nOK\nTAX_COUNTS:{\"exitCode\": 0, \"collected\": 14, \"passed\": 14, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "folder": "services/quant-engine/tests",
+      "pattern": "test_tax_residency.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import json,sys; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_tax_residency.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('TAX_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_day_count_boundary_hand_computed (test_tax_residency.TaxResidencyTests.test_day_count_boundary_hand_computed) ... ok\ntest_evaluation_agreement_and_insufficient_rates (test_tax_residency.TaxResidencyTests.test_evaluation_agreement_and_insufficient_rates) ... ok\ntest_facts_recorded_after_as_of_are_withheld (test_tax_residency.TaxResidencyTests.test_facts_recorded_after_as_of_are_withheld) ... ok\ntest_inputs_not_mutated_and_order_independent (test_tax_residency.TaxResidencyTests.test_inputs_not_mutated_and_order_independent) ... ok\ntest_invalid_inputs_raise_specific_codes (test_tax_residency.TaxResidencyTests.test_invalid_inputs_raise_specific_codes) ... ok\ntest_leap_year_day_arithmetic (test_tax_residency.TaxResidencyTests.test_leap_year_day_arithmetic) ... ok\ntest_missing_tie_breaker_fact_blocks_conclusion (test_tax_residency.TaxResidencyTests.test_missing_tie_breaker_fact_blocks_conclusion) ... ok\ntest_partial_days_rule (test_tax_residency.TaxResidencyTests.test_partial_days_rule) ... ok\ntest_proof_required_blocked (test_tax_residency.TaxResidencyTests.test_proof_required_blocked) ... ok\ntest_rule_set_effective_dates_and_unknown_versions (test_tax_residency.TaxResidencyTests.test_rule_set_effective_dates_and_unknown_versions) ... ok\ntest_tie_breaker_order_and_decisive_rule (test_tax_residency.TaxResidencyTests.test_tie_breaker_order_and_decisive_rule) ... ok\ntest_unaccounted_days_insufficient_only_when_they_matter (test_tax_residency.TaxResidencyTests.test_unaccounted_days_insufficient_only_when_they_matter) ... ok\n\n----------------------------------------------------------------------\nRan 12 tests in 0.017s\n\nOK\nTAX_COUNTS:{\"exitCode\": 0, \"collected\": 12, \"passed\": 12, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "folder": "services/quant-engine/tests",
+      "pattern": "test_tax_residency_tests.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import json,sys; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_tax_residency_tests.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('TAX_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 10,
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_inputs_not_mutated_and_order_independent (test_tax_residency_tests.TaxResidencyDomesticTests.test_inputs_not_mutated_and_order_independent) ... ok\ntest_invalid_inputs_raise_specific_codes (test_tax_residency_tests.TaxResidencyDomesticTests.test_invalid_inputs_raise_specific_codes) ... ok\ntest_no_additional_tests_matches_slice_one (test_tax_residency_tests.TaxResidencyDomesticTests.test_no_additional_tests_matches_slice_one) ... ok\ntest_prior_window_date_arithmetic_and_leap_shift (test_tax_residency_tests.TaxResidencyDomesticTests.test_prior_window_date_arithmetic_and_leap_shift) ... ok\ntest_proof_required_blocked (test_tax_residency_tests.TaxResidencyDomesticTests.test_proof_required_blocked) ... ok\ntest_split_year_windows_before_tie_breakers (test_tax_residency_tests.TaxResidencyDomesticTests.test_split_year_windows_before_tie_breakers) ... ok\ntest_ties_test_counted_connecting_factors (test_tax_residency_tests.TaxResidencyDomesticTests.test_ties_test_counted_connecting_factors) ... ok\ntest_trace_completeness_hand_computed_with_baseline (test_tax_residency_tests.TaxResidencyDomesticTests.test_trace_completeness_hand_computed_with_baseline) ... ok\ntest_undetermined_split_window_blocks_dual_outcome (test_tax_residency_tests.TaxResidencyDomesticTests.test_undetermined_split_window_blocks_dual_outcome) ... ok\ntest_weighted_multi_year_day_count_hand_computed (test_tax_residency_tests.TaxResidencyDomesticTests.test_weighted_multi_year_day_count_hand_computed) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 0.050s\n\nOK\nTAX_COUNTS:{\"exitCode\": 0, \"collected\": 10, \"passed\": 10, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    },
+    {
+      "folder": "services/quant-engine/tests",
+      "pattern": "test_tax_rule_coverage.py",
+      "command": [
+        "/private/tmp/gefi-s04-model-validation/bin/python",
+        "-c",
+        "import json,sys; sys.path.insert(0,'platform/ci'); import run; code,counts=run.run_python_suite(run.ROOT/'services/quant-engine/tests','test_tax_rule_coverage.py',extra_paths=(run.ROOT/'services/quant-engine',)); print('TAX_COUNTS:'+json.dumps({'exitCode':code,**counts})); sys.exit(code)"
+      ],
+      "exitCode": 0,
+      "counts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "expectedCounts": {
+        "exitCode": 0,
+        "collected": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0
+      },
+      "passed": true,
+      "stdout": "test_boundary_evaluation_agreement_and_abstention_hand_computed (test_tax_rule_coverage.TaxRuleCoverageTests.test_boundary_evaluation_agreement_and_abstention_hand_computed) ... ok\ntest_coverage_counts_abstentions_and_stage_decisions (test_tax_rule_coverage.TaxRuleCoverageTests.test_coverage_counts_abstentions_and_stage_decisions) ... ok\ntest_errors (test_tax_rule_coverage.TaxRuleCoverageTests.test_errors) ... ok\ntest_generated_cases_reproduce_through_slice2_with_non_partial_day_rule (test_tax_rule_coverage.TaxRuleCoverageTests.test_generated_cases_reproduce_through_slice2_with_non_partial_day_rule) ... ok\ntest_inputs_not_mutated_and_order_independent (test_tax_rule_coverage.TaxRuleCoverageTests.test_inputs_not_mutated_and_order_independent) ... ok\ntest_leap_day_pair_flips_at_threshold (test_tax_rule_coverage.TaxRuleCoverageTests.test_leap_day_pair_flips_at_threshold) ... ok\ntest_proof_required_blocked (test_tax_rule_coverage.TaxRuleCoverageTests.test_proof_required_blocked) ... ok\ntest_rule_coverage_evaluated_decisive_and_never_exercised (test_tax_rule_coverage.TaxRuleCoverageTests.test_rule_coverage_evaluated_decisive_and_never_exercised) ... ok\ntest_threshold_family_hand_computed (test_tax_rule_coverage.TaxRuleCoverageTests.test_threshold_family_hand_computed) ... ok\ntest_unused_rule_set_listed_and_tie_breakers_not_applicable_without_treaty (test_tax_rule_coverage.TaxRuleCoverageTests.test_unused_rule_set_listed_and_tie_breakers_not_applicable_without_treaty) ... ok\ntest_year_boundary_counts_only_in_period_days (test_tax_rule_coverage.TaxRuleCoverageTests.test_year_boundary_counts_only_in_period_days) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.144s\n\nOK\nTAX_COUNTS:{\"exitCode\": 0, \"collected\": 11, \"passed\": 11, \"failed\": 0, \"skipped\": 0}\n",
+      "stderr": ""
+    }
+  ],
+  "limitation": "Synthetic author-labelled conformance. No qualified review, approved pack, legal accuracy, authorized service execution or product acceptance."
+}

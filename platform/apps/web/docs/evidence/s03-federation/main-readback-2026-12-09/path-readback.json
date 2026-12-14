@@ -1,0 +1,158 @@
+{
+  "base": "http://127.0.0.1:3235",
+  "readback": [
+    {
+      "width": 1440,
+      "steps": [
+        {
+          "step": "landing",
+          "url": "/",
+          "documentWidth": 1425,
+          "viewportWidth": 1440,
+          "tabs": 29,
+          "focusOutline": "solid"
+        },
+        {
+          "step": "home",
+          "url": "/home",
+          "documentWidth": 1425,
+          "viewportWidth": 1440,
+          "tabs": 27,
+          "focusOutline": "solid"
+        },
+        {
+          "step": "federations",
+          "url": "/federations",
+          "documentWidth": 1425,
+          "viewportWidth": 1440,
+          "blockers": [
+            {
+              "kind": "insufficient_quorum",
+              "whiteSpace": "normal",
+              "overflows": false
+            },
+            {
+              "kind": "missing_authorization",
+              "whiteSpace": "normal",
+              "overflows": false
+            },
+            {
+              "kind": "incompatible_metadata",
+              "whiteSpace": "normal",
+              "overflows": false
+            },
+            {
+              "kind": "service_not_integrated",
+              "whiteSpace": "normal",
+              "overflows": false
+            }
+          ],
+          "nowrapEscapingViewport": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 1024,
+      "steps": [
+        {
+          "step": "landing",
+          "url": "/",
+          "documentWidth": 1009,
+          "viewportWidth": 1024,
+          "tabs": 29,
+          "focusOutline": "solid"
+        },
+        {
+          "step": "home",
+          "url": "/home",
+          "documentWidth": 1009,
+          "viewportWidth": 1024,
+          "tabs": 28,
+          "focusOutline": "solid"
+        },
+        {
+          "step": "federations",
+          "url": "/federations",
+          "documentWidth": 1009,
+          "viewportWidth": 1024,
+          "blockers": [
+            {
+              "kind": "insufficient_quorum",
+              "whiteSpace": "normal",
+              "overflows": false
+            },
+            {
+              "kind": "missing_authorization",
+              "whiteSpace": "normal",
+              "overflows": false
+            },
+            {
+              "kind": "incompatible_metadata",
+              "whiteSpace": "normal",
+              "overflows": false
+            },
+            {
+              "kind": "service_not_integrated",
+              "whiteSpace": "normal",
+              "overflows": false
+            }
+          ],
+          "nowrapEscapingViewport": 0
+        }
+      ],
+      "errors": []
+    },
+    {
+      "width": 390,
+      "steps": [
+        {
+          "step": "landing",
+          "url": "/",
+          "documentWidth": 375,
+          "viewportWidth": 390,
+          "tabs": 23,
+          "focusOutline": "solid"
+        },
+        {
+          "step": "home",
+          "url": "/home",
+          "documentWidth": 375,
+          "viewportWidth": 390,
+          "tabs": 28,
+          "focusOutline": "solid"
+        },
+        {
+          "step": "federations",
+          "url": "/federations",
+          "documentWidth": 375,
+          "viewportWidth": 390,
+          "blockers": [
+            {
+              "kind": "insufficient_quorum",
+              "whiteSpace": "normal",
+              "overflows": false
+            },
+            {
+              "kind": "missing_authorization",
+              "whiteSpace": "normal",
+              "overflows": false
+            },
+            {
+              "kind": "incompatible_metadata",
+              "whiteSpace": "normal",
+              "overflows": false
+            },
+            {
+              "kind": "service_not_integrated",
+              "whiteSpace": "normal",
+              "overflows": false
+            }
+          ],
+          "nowrapEscapingViewport": 0
+        }
+      ],
+      "errors": []
+    }
+  ]
+}

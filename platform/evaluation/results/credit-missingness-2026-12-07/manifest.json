@@ -1,0 +1,128 @@
+{
+  "baseSha": "9b9d66dcf7e5165950596da69cd5ce54de6af5b5",
+  "branch": "codex/s03/119-scorecard-missingness",
+  "commands": [
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/services/quant-engine/tests -p 'test_credit_oracle*.py' -v",
+      "result": "14passed:7new+7old"
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/evaluation/tests -p 'test_credit_missing_declaration.py' -v",
+      "result": "4passed"
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/evaluation/tests -p 'test_credit_mortgage_retained_acceptance.py' -v",
+      "result": "8passed read-only fit/prediction/final run guarded"
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests /private/tmp/s03-phaseb-python/bin/python platform/services/quant-engine/tests/record_credit_missing_reference.py --verify",
+      "result": "36cases/108exact displayed numerical comparisons"
+    },
+    {
+      "command": "S03_PYTHON=/private/tmp/s03-phaseb-python/bin/python node --import <existing tsx4.23.15 loader> platform/evaluation/results/credit-missingness-2026-12-07/verify-consumer.mts",
+      "result": "432assertions,9verifiedfiles completeclosure,separate_producer"
+    },
+    {
+      "command": "node --import <existing tsx4.23.15 loader> --test platform/ci/tests/model-declarations.test.mts",
+      "result": "4passed"
+    },
+    {
+      "command": "PYTHONPATH=platform/services/quant-engine:platform/services/quant-engine/tests:platform/evaluation /private/tmp/s03-phaseb-python/bin/python -m unittest discover -s platform/services/quant-engine/tests -p 'test_*.py' -v",
+      "result": {
+        "collected": 1454,
+        "failed": 5,
+        "passed": 1449,
+        "scope": "Same old macOS archived-output failures fixed_income_arb,pairs,reversal,fund_pme,stat_arb; no archive/tolerance change."
+      }
+    }
+  ],
+  "environment": {
+    "executable": "/private/tmp/s03-phaseb-python/bin/python",
+    "jsonschema": "4.26.0",
+    "node": "v26.8.1",
+    "numpy": "2.4.1",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.11.16 (main, Sep  1 2026, 14:08:22) [Clang 22.1.3 ]",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "files": [
+    {
+      "path": "platform/evaluation/results/credit-missingness-2026-12-07/full-quant.log",
+      "sha256": "648a52aecd14f785e9b4a742f2d4d57ba0dc2e28d7b70bb1c24f080ba6f15a8a"
+    },
+    {
+      "path": "platform/evaluation/results/credit-missingness-2026-12-07/initial-schema-probe.log",
+      "sha256": "1889b1cb2e1b6f56c2782db12e444b413372c0c2de34c20d6b9c97e5206b64d6"
+    },
+    {
+      "path": "platform/evaluation/results/credit-missingness-2026-12-07/python-tests.log",
+      "sha256": "fd3a033f1ac6bdb765a5af3c224cb800380e118b3b2bfc10b05b759e1527639b"
+    },
+    {
+      "path": "platform/evaluation/results/credit-missingness-2026-12-07/references.json",
+      "sha256": "6d2a7144f89d5918d96910ea3b79ecab6e68405975aa4931845e413dbd278b7d"
+    },
+    {
+      "path": "platform/evaluation/results/credit-missingness-2026-12-07/retained-audit.log",
+      "sha256": "008e260151948b7882e62fde7f07f0d3e01741cce003b8a0951556d6238868c8"
+    },
+    {
+      "path": "platform/evaluation/results/credit-missingness-2026-12-07/shared-checker-tests.log",
+      "sha256": "e71deb2eb4a92afdf1c0eba825c9c7a331c721d56fde2c616354a1a018ea2929"
+    },
+    {
+      "path": "platform/evaluation/results/credit-missingness-2026-12-07/typescript-consumer.json",
+      "sha256": "f23ef38e3a01cf929840fa47cbf34a26e9ae34d699a5f08ba4a2499b56114b11"
+    },
+    {
+      "path": "platform/evaluation/results/credit-missingness-2026-12-07/verify-consumer.mts",
+      "sha256": "0005a7ae15c86e1541a376af64e31b98adfd9c910dff6b4ddbdf6204ff593ab5"
+    }
+  ],
+  "initialFailedProbe": "New test erroneously inferred a double-escaped-regex defect from rendered text. Direct character/regex probe confirmed old patterns valid. Removed false claim; replacement checks old omission-only vs new explicit whole-null domain. Initial log retained; old patterns/declaration unchanged.",
+  "newExperiment": "not_run",
+  "originalFinalCreditSha256": "ceab0b7fb1afd20da939054944e6eb0287ba44d39cf5bd957106c82a138dad59",
+  "originalFinalMortgageSha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24",
+  "scope": "Unregistered authored synthetic missingness/numerical supplement only; original final credit inconclusive/mortgage failed retained without fit,prediction or final execution. FZKML excluded.",
+  "sourceCommit": "39e1a83637a97dca2065c9e565335d084442eee0",
+  "sourceFiles": [
+    {
+      "path": "platform/evaluation/results/credit-missingness-2026-12-07/references.json",
+      "sha256": "6d2a7144f89d5918d96910ea3b79ecab6e68405975aa4931845e413dbd278b7d"
+    },
+    {
+      "path": "platform/evaluation/tests/test_credit_missing_declaration.py",
+      "sha256": "4ec11ad517aefd6bd795aee48c31d93ce5f58e82ad48c045dd04d3349d982f92"
+    },
+    {
+      "path": "platform/services/quant-engine/CREDIT-MISSINGNESS-HANDOFF.md",
+      "sha256": "fd0c60f8eaefc61bf85482e4d40a625c1fa57beb56981f3a36aafdc3e70599f5"
+    },
+    {
+      "path": "platform/services/quant-engine/declarations/credit-oracle-missing-1.0.0-example.json",
+      "sha256": "fccd4f9a02a11684be3fb999fd1b53461c9a9233643538b161cc162bc5fad2ae"
+    },
+    {
+      "path": "platform/services/quant-engine/declarations/credit-oracle-missing-1.0.0.json",
+      "sha256": "141624e25bc0a8e8620bbe0e111bc2f7157b350c30ab175cadedb610b2a08975"
+    },
+    {
+      "path": "platform/services/quant-engine/gefi_quant/credit_oracle_missing.py",
+      "sha256": "104b21a1ac105a39e750d3718782578583e8e78108e52199eeb043fc44144dca"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/build_credit_missing_declaration.py",
+      "sha256": "2e718ff4ffd96b716438d4320664ca71ecff9d1a48f6f6cb73a190b2629abdc1"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/record_credit_missing_reference.py",
+      "sha256": "70a065135dfd83e0dd0e058b976b4919c4dd317bda2f462eedaf4b0a0e846c8c"
+    },
+    {
+      "path": "platform/services/quant-engine/tests/test_credit_oracle_missing.py",
+      "sha256": "8a64daa7251e668ae525352215581fea209927f00f8fea569971315a07aca1f5"
+    }
+  ],
+  "tolerance": "0 displayed decimal/integer/state equality; independent70digit Decimal oracle vs accepted40digit logistic then12place presentation"
+}

@@ -62,6 +62,9 @@ struct Authority {
     revoke_on: AtomicUsize,
     expire_on: AtomicUsize,
     mode: AtomicUsize,
+    // Diagnostic only: when each counted broker call arrived, so a call-count
+    // mismatch shows whether the extra call was a lease renewal during native work.
+    arrivals: Mutex<Vec<std::time::Instant>>,
 }
 async fn broker(
     State(authority): State<Arc<Authority>>,
@@ -89,6 +92,11 @@ async fn broker(
         _ => {}
     }
     let call = authority.calls.fetch_add(1, Ordering::SeqCst) + 1;
+    authority
+        .arrivals
+        .lock()
+        .unwrap()
+        .push(std::time::Instant::now());
     let Some(mut record) = authority.records.lock().unwrap().get(&id).cloned() else {
         return StatusCode::NOT_FOUND.into_response();
     };
@@ -166,6 +174,7 @@ impl Fixture {
         self.authority.calls.store(0, Ordering::SeqCst);
         self.authority.revoke_on.store(0, Ordering::SeqCst);
         self.authority.expire_on.store(0, Ordering::SeqCst);
+        self.authority.arrivals.lock().unwrap().clear();
         self.authority.records.lock().unwrap().insert(
             request["expected"]["admissionContextId"]
                 .as_str()
@@ -178,6 +187,21 @@ impl Fixture {
                 active_key: Some(self.native.key()),
             },
         );
+    }
+    /// Broker calls since `authorize`, with arrival offsets from the first call.
+    /// `execute` admits before native work, renews every 100 ms while native
+    /// work runs, then admits again: two calls means no renewal tick fired.
+    fn broker_diagnostic(&self) -> String {
+        let arrivals = self.authority.arrivals.lock().unwrap();
+        let offsets: Vec<u128> = arrivals
+            .iter()
+            .map(|at| at.duration_since(arrivals[0]).as_millis())
+            .collect();
+        format!(
+            "broker_calls={} offsets_ms={offsets:?} native_calls={} renewal_interval_ms=100",
+            self.authority.calls.load(Ordering::SeqCst),
+            self.native.calls.load(Ordering::SeqCst)
+        )
     }
     async fn send(&self, request: &Value, credential: bool) -> (u16, Value) {
         let mut call = self
@@ -246,7 +270,13 @@ async fn native_proof_and_independent_broker_over_real_http() {
     assert!(validate("Result", &result));
     assert_eq!(result["applicationBinding"], "not_proven");
     assert_eq!(result["verificationScope"], "numeric_statement_only");
-    assert_eq!(fixture.authority.calls.load(Ordering::SeqCst), 2);
+    let diagnostic = fixture.broker_diagnostic();
+    println!("V2_DIAG real_numeric_positive {diagnostic}");
+    assert_eq!(
+        fixture.authority.calls.load(Ordering::SeqCst),
+        2,
+        "{diagnostic}"
+    );
     println!("V2_CASE real_numeric_positive status=200 verified=true");
     let (_, retry) = fixture.send(&request, true).await;
     assert_eq!(retry, result);

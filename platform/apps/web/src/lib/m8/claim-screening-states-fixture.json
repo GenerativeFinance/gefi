@@ -1,0 +1,1340 @@
+{
+  "dataKind": "synthetic_development",
+  "stage": "development_diagnostic_only",
+  "source": {
+    "revision": "7d2dc98c681b31125d9079956ab24f406149c47e",
+    "profile": "gfm12-development-trace-v1",
+    "result": "platform/evaluation/results/gfm12-development-trace/attempt-2/result.json",
+    "resultSha256": "d3d964a024618a992e629d1e4c76484796237bc5f66a9f57ebaeedfa5dcba965",
+    "resultCanonicalSha256": "feda263309053f91493ab21ea5bae79e100e669349e132dd4573c3813b43d707"
+  },
+  "rule": {
+    "threshold": 0,
+    "method": "exact_pHash_bits",
+    "action": "refer_for_human_review_not_fraud_finding",
+    "automatedDenial": "not_supported"
+  },
+  "abstentionCounts": {
+    "hash_missing": 6,
+    "capture_time_missing": 6,
+    "exif_absent": 6,
+    "modified_time_missing": 6,
+    "image_size_limit": 0,
+    "insufficient_peers": 0
+  },
+  "unavailableAuthoredAsReuse": {
+    "claims": 6,
+    "contentReuseImages": 6
+  },
+  "limitations": [
+    "Synthetic development images and authored labels only; no claim about actual claim fraud, real photographs or physical capture devices.",
+    "Perceptual hash equality is not file equality, identity or fraud evidence. Legitimate edits/sharing may trigger referral.",
+    "No localization, calibrated probabilities, PR-AUC, insurer federation or actual human review is measured."
+  ],
+  "claims": [
+    {
+      "claimId": "DV0.claim.authorized_device_reencode",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV0.authorized_device_reencode",
+          "fileName": "DV0.authorized_device_reencode.jpg",
+          "payloadSha256": "86d868326f4807f88e9b192b1913b16b0cc6476b787df69a949f9998932200da",
+          "byteSize": 1899,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV0.authorized_device_reencode",
+          "sourceImageId": "DV0.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV0.claim.crop_8pct",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV0.crop_8pct",
+          "fileName": "DV0.crop_8pct.jpg",
+          "payloadSha256": "51aee2f81ec8225add2d9a20579a866199d0cf6c42d1bf465116b4a3173700a3",
+          "byteSize": 4168,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV0.claim.exact_copy",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV0.exact_copy",
+          "fileName": "DV0.exact_copy.jpg",
+          "payloadSha256": "d4dfb40e332785e997966a825a58a74c210f90a760b3511747d8148e88b28ec1",
+          "byteSize": 5142,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV0.exact_copy",
+          "sourceImageId": "DV0.original",
+          "distance": 0,
+          "byteEqual": true
+        }
+      ]
+    },
+    {
+      "claimId": "DV0.claim.independent_device_recapture",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV0.independent_device_recapture",
+          "fileName": "DV0.independent_device_recapture.jpg",
+          "payloadSha256": "33ad439b2e3bc7f598f1891812a44697a2472b7ba4046b1c3db5d9bead5104a9",
+          "byteSize": 3340,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV0.claim.jpeg_q40",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV0.jpeg_q40",
+          "fileName": "DV0.jpeg_q40.jpg",
+          "payloadSha256": "7b4c4a2930fe92bca35b6e78e37a55bde9d4f4ef402bab0ba66b94f4d0a986aa",
+          "byteSize": 1734,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV0.jpeg_q40",
+          "sourceImageId": "DV0.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV0.claim.jpeg_q70",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV0.jpeg_q70",
+          "fileName": "DV0.jpeg_q70.jpg",
+          "payloadSha256": "0809e3bde64b259e08d3504e486c744724a3ce0411ecab3e1d1180ed41df2893",
+          "byteSize": 2552,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV0.jpeg_q70",
+          "sourceImageId": "DV0.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV0.claim.missing_hash_copy",
+      "state": "screening_unavailable",
+      "images": [
+        {
+          "imageId": "DV0.missing_hash_copy",
+          "fileName": "DV0.missing_hash_copy.jpg",
+          "payloadSha256": "d4dfb40e332785e997966a825a58a74c210f90a760b3511747d8148e88b28ec1",
+          "byteSize": 5142,
+          "hashSupplied": false,
+          "suppliedExifPresent": false,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV0.claim.original",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV0.legitimate_brightness_same_claim",
+          "fileName": "DV0.legitimate_brightness_same_claim.jpg",
+          "payloadSha256": "70a622b5fd21e25702cd25530e6381edae1353d1f2887920cf8905834769bd7a",
+          "byteSize": 5218,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        },
+        {
+          "imageId": "DV0.original",
+          "fileName": "DV0.original.jpg",
+          "payloadSha256": "d4dfb40e332785e997966a825a58a74c210f90a760b3511747d8148e88b28ec1",
+          "byteSize": 5142,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV0.authorized_device_reencode",
+          "sourceImageId": "DV0.original",
+          "distance": 0,
+          "byteEqual": false
+        },
+        {
+          "imageId": "DV0.exact_copy",
+          "sourceImageId": "DV0.original",
+          "distance": 0,
+          "byteEqual": true
+        },
+        {
+          "imageId": "DV0.jpeg_q40",
+          "sourceImageId": "DV0.original",
+          "distance": 0,
+          "byteEqual": false
+        },
+        {
+          "imageId": "DV0.jpeg_q70",
+          "sourceImageId": "DV0.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV0.claim.rotate_3deg",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV0.rotate_3deg",
+          "fileName": "DV0.rotate_3deg.jpg",
+          "payloadSha256": "27f59c150d83fd96097329702343df224e66d5f56969d5517935ebcd8ce78c95",
+          "byteSize": 5114,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV1.claim.authorized_device_reencode",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV1.authorized_device_reencode",
+          "fileName": "DV1.authorized_device_reencode.jpg",
+          "payloadSha256": "80a0322ae63a4778f34bb9a711b011240dd513d931c2d1b57374961cff8cf874",
+          "byteSize": 1863,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV1.authorized_device_reencode",
+          "sourceImageId": "DV1.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV1.claim.crop_8pct",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV1.crop_8pct",
+          "fileName": "DV1.crop_8pct.jpg",
+          "payloadSha256": "9aa44b1e406026c87d8f1d8f0a6030b8adc1e274d7beaebfd7d8b14d874f7105",
+          "byteSize": 4199,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV1.claim.exact_copy",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV1.exact_copy",
+          "fileName": "DV1.exact_copy.jpg",
+          "payloadSha256": "0de999d567a617208da49c5cd575c8965b91f4416356811910e89a0c4aeb8c74",
+          "byteSize": 5169,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV1.exact_copy",
+          "sourceImageId": "DV1.original",
+          "distance": 0,
+          "byteEqual": true
+        }
+      ]
+    },
+    {
+      "claimId": "DV1.claim.independent_device_recapture",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV1.independent_device_recapture",
+          "fileName": "DV1.independent_device_recapture.jpg",
+          "payloadSha256": "412ba40b9d01dd72005a206b1ebf52c0f40fdf53a600296c8137f3fd5d9fe908",
+          "byteSize": 3296,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV1.independent_device_recapture",
+          "sourceImageId": "DV1.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV1.claim.jpeg_q40",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV1.jpeg_q40",
+          "fileName": "DV1.jpeg_q40.jpg",
+          "payloadSha256": "b3c24b9c9c2114bff1f26c81f198261785873b7821f76273970c01ef2eead516",
+          "byteSize": 1747,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV1.jpeg_q40",
+          "sourceImageId": "DV1.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV1.claim.jpeg_q70",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV1.jpeg_q70",
+          "fileName": "DV1.jpeg_q70.jpg",
+          "payloadSha256": "c3a12e82cacdbc853b53ea9355b7fa451f5786b7a6ecc6d6cc3f46278e20257f",
+          "byteSize": 2548,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV1.jpeg_q70",
+          "sourceImageId": "DV1.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV1.claim.missing_hash_copy",
+      "state": "screening_unavailable",
+      "images": [
+        {
+          "imageId": "DV1.missing_hash_copy",
+          "fileName": "DV1.missing_hash_copy.jpg",
+          "payloadSha256": "0de999d567a617208da49c5cd575c8965b91f4416356811910e89a0c4aeb8c74",
+          "byteSize": 5169,
+          "hashSupplied": false,
+          "suppliedExifPresent": false,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV1.claim.original",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV1.legitimate_brightness_same_claim",
+          "fileName": "DV1.legitimate_brightness_same_claim.jpg",
+          "payloadSha256": "a2f219542166aa4a59c7ff3ec334d3f7f1ade5e3e4765cf28c89fed88ec94247",
+          "byteSize": 5252,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        },
+        {
+          "imageId": "DV1.original",
+          "fileName": "DV1.original.jpg",
+          "payloadSha256": "0de999d567a617208da49c5cd575c8965b91f4416356811910e89a0c4aeb8c74",
+          "byteSize": 5169,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV1.authorized_device_reencode",
+          "sourceImageId": "DV1.original",
+          "distance": 0,
+          "byteEqual": false
+        },
+        {
+          "imageId": "DV1.exact_copy",
+          "sourceImageId": "DV1.original",
+          "distance": 0,
+          "byteEqual": true
+        },
+        {
+          "imageId": "DV1.independent_device_recapture",
+          "sourceImageId": "DV1.original",
+          "distance": 0,
+          "byteEqual": false
+        },
+        {
+          "imageId": "DV1.jpeg_q40",
+          "sourceImageId": "DV1.original",
+          "distance": 0,
+          "byteEqual": false
+        },
+        {
+          "imageId": "DV1.jpeg_q70",
+          "sourceImageId": "DV1.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV1.claim.rotate_3deg",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV1.rotate_3deg",
+          "fileName": "DV1.rotate_3deg.jpg",
+          "payloadSha256": "206b4ff41acbd2d57068d9adda713a8e7313041ada80f41880e16d84b8fadbda",
+          "byteSize": 5123,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV2.claim.authorized_device_reencode",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV2.authorized_device_reencode",
+          "fileName": "DV2.authorized_device_reencode.jpg",
+          "payloadSha256": "d44b1b7bc4cd1d09d961e4e1ddd6df973cfbf2bb3649e11ab109233ba625227c",
+          "byteSize": 1747,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV2.authorized_device_reencode",
+          "sourceImageId": "DV2.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV2.claim.crop_8pct",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV2.crop_8pct",
+          "fileName": "DV2.crop_8pct.jpg",
+          "payloadSha256": "a789e7b013882d1dd26cc64bcaed22796d55ddbc4f129d48a09b057828581761",
+          "byteSize": 3873,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV2.claim.exact_copy",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV2.exact_copy",
+          "fileName": "DV2.exact_copy.jpg",
+          "payloadSha256": "90c04dade7df982f8b8d235723252e2ef5fc18e689a3e8de13d58479f0366468",
+          "byteSize": 4773,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV2.exact_copy",
+          "sourceImageId": "DV2.original",
+          "distance": 0,
+          "byteEqual": true
+        }
+      ]
+    },
+    {
+      "claimId": "DV2.claim.independent_device_recapture",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV2.independent_device_recapture",
+          "fileName": "DV2.independent_device_recapture.jpg",
+          "payloadSha256": "9384d7c141fba17017ff26775b3d9d394abb294f03232d67ebf94aad546e56ca",
+          "byteSize": 3106,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV2.claim.jpeg_q40",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV2.jpeg_q40",
+          "fileName": "DV2.jpeg_q40.jpg",
+          "payloadSha256": "498654730aab3a287254b643b1d4fd20b2f2da499f54a9ea1618593d1b36331d",
+          "byteSize": 1599,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV2.jpeg_q40",
+          "sourceImageId": "DV2.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV2.claim.jpeg_q70",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV2.jpeg_q70",
+          "fileName": "DV2.jpeg_q70.jpg",
+          "payloadSha256": "c675893664d5d00416b2991157d392551aea4d2fe2d8d4babe8132914650c7f8",
+          "byteSize": 2329,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV2.jpeg_q70",
+          "sourceImageId": "DV2.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV2.claim.missing_hash_copy",
+      "state": "screening_unavailable",
+      "images": [
+        {
+          "imageId": "DV2.missing_hash_copy",
+          "fileName": "DV2.missing_hash_copy.jpg",
+          "payloadSha256": "90c04dade7df982f8b8d235723252e2ef5fc18e689a3e8de13d58479f0366468",
+          "byteSize": 4773,
+          "hashSupplied": false,
+          "suppliedExifPresent": false,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV2.claim.original",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV2.legitimate_brightness_same_claim",
+          "fileName": "DV2.legitimate_brightness_same_claim.jpg",
+          "payloadSha256": "a4913181410a203406f8610e62e466ba978d2cc02875c76f05dc4053bb98dbeb",
+          "byteSize": 4857,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        },
+        {
+          "imageId": "DV2.original",
+          "fileName": "DV2.original.jpg",
+          "payloadSha256": "90c04dade7df982f8b8d235723252e2ef5fc18e689a3e8de13d58479f0366468",
+          "byteSize": 4773,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV2.authorized_device_reencode",
+          "sourceImageId": "DV2.original",
+          "distance": 0,
+          "byteEqual": false
+        },
+        {
+          "imageId": "DV2.exact_copy",
+          "sourceImageId": "DV2.original",
+          "distance": 0,
+          "byteEqual": true
+        },
+        {
+          "imageId": "DV2.jpeg_q40",
+          "sourceImageId": "DV2.original",
+          "distance": 0,
+          "byteEqual": false
+        },
+        {
+          "imageId": "DV2.jpeg_q70",
+          "sourceImageId": "DV2.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV2.claim.rotate_3deg",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV2.rotate_3deg",
+          "fileName": "DV2.rotate_3deg.jpg",
+          "payloadSha256": "7884378888ca8573fdb91db1137043cd33d34d479ee7b073a655cbbc7ef613d6",
+          "byteSize": 4741,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV3.claim.authorized_device_reencode",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV3.authorized_device_reencode",
+          "fileName": "DV3.authorized_device_reencode.jpg",
+          "payloadSha256": "8e2799ea5d0f2dd06ea26c5376ceaf5e052f2ba92298890a480242cada571c5f",
+          "byteSize": 1717,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV3.claim.crop_8pct",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV3.crop_8pct",
+          "fileName": "DV3.crop_8pct.jpg",
+          "payloadSha256": "42d0048cf47a125903a379940fb7e079344dc796a5ff64322315a2d4d47db60a",
+          "byteSize": 3852,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV3.claim.exact_copy",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV3.exact_copy",
+          "fileName": "DV3.exact_copy.jpg",
+          "payloadSha256": "e49b9c0159b0dbe3dd69cde7ad88aa8afbd5ab03b18b699a880a16df2bdac925",
+          "byteSize": 4769,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV3.exact_copy",
+          "sourceImageId": "DV3.original",
+          "distance": 0,
+          "byteEqual": true
+        }
+      ]
+    },
+    {
+      "claimId": "DV3.claim.independent_device_recapture",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV3.independent_device_recapture",
+          "fileName": "DV3.independent_device_recapture.jpg",
+          "payloadSha256": "cfce972fd293d917887dd2039f30be28fd52146871c1ba33c757befa11f8478c",
+          "byteSize": 3077,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV3.claim.jpeg_q40",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV3.jpeg_q40",
+          "fileName": "DV3.jpeg_q40.jpg",
+          "payloadSha256": "acc88b47eb7ecc42a2ef417ab8698a52cf6611791d289c032ef720b3a7022d18",
+          "byteSize": 1601,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV3.claim.jpeg_q70",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV3.jpeg_q70",
+          "fileName": "DV3.jpeg_q70.jpg",
+          "payloadSha256": "69e30361a5eb4e2846beaacd69e869207743ad079a8e1c7fd81a6ae8b12833cb",
+          "byteSize": 2328,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV3.claim.missing_hash_copy",
+      "state": "screening_unavailable",
+      "images": [
+        {
+          "imageId": "DV3.missing_hash_copy",
+          "fileName": "DV3.missing_hash_copy.jpg",
+          "payloadSha256": "e49b9c0159b0dbe3dd69cde7ad88aa8afbd5ab03b18b699a880a16df2bdac925",
+          "byteSize": 4769,
+          "hashSupplied": false,
+          "suppliedExifPresent": false,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV3.claim.original",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV3.legitimate_brightness_same_claim",
+          "fileName": "DV3.legitimate_brightness_same_claim.jpg",
+          "payloadSha256": "de4caf1fd3f4763846847a00ba5ce24e83312738f0992b755c91c96eb32f6ea2",
+          "byteSize": 4866,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        },
+        {
+          "imageId": "DV3.original",
+          "fileName": "DV3.original.jpg",
+          "payloadSha256": "e49b9c0159b0dbe3dd69cde7ad88aa8afbd5ab03b18b699a880a16df2bdac925",
+          "byteSize": 4769,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV3.exact_copy",
+          "sourceImageId": "DV3.original",
+          "distance": 0,
+          "byteEqual": true
+        }
+      ]
+    },
+    {
+      "claimId": "DV3.claim.rotate_3deg",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV3.rotate_3deg",
+          "fileName": "DV3.rotate_3deg.jpg",
+          "payloadSha256": "9a4dee84df29ced6697fd3f35735706175d1b6b905814e0386104e90aabf4267",
+          "byteSize": 4772,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV4.claim.authorized_device_reencode",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV4.authorized_device_reencode",
+          "fileName": "DV4.authorized_device_reencode.jpg",
+          "payloadSha256": "ee2d7fc4b7eb205abd926a201522fc106e262e037321b0c04f3c518ab05c68e1",
+          "byteSize": 1675,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV4.authorized_device_reencode",
+          "sourceImageId": "DV4.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV4.claim.crop_8pct",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV4.crop_8pct",
+          "fileName": "DV4.crop_8pct.jpg",
+          "payloadSha256": "5adb4fea1f75d6cdb8b9a3b948ff1bb7b552ec2faf333ddc41b79c29fce778b2",
+          "byteSize": 3815,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV4.claim.exact_copy",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV4.exact_copy",
+          "fileName": "DV4.exact_copy.jpg",
+          "payloadSha256": "2cd5d121791b5822a1547613250a747c3bcc3c1736f2a6c209cd54a542099bc2",
+          "byteSize": 4699,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV4.exact_copy",
+          "sourceImageId": "DV4.original",
+          "distance": 0,
+          "byteEqual": true
+        }
+      ]
+    },
+    {
+      "claimId": "DV4.claim.independent_device_recapture",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV4.independent_device_recapture",
+          "fileName": "DV4.independent_device_recapture.jpg",
+          "payloadSha256": "c562882916dc21385f5d71e27ebbfe1ad0e0f4af462c3bfb4e59995ffb8bb5a7",
+          "byteSize": 2933,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV4.claim.jpeg_q40",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV4.jpeg_q40",
+          "fileName": "DV4.jpeg_q40.jpg",
+          "payloadSha256": "4fc10332708a140d5724de15f8df7f4347e3a8a6d0c58013ac4b114519524fc0",
+          "byteSize": 1513,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV4.claim.jpeg_q70",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV4.jpeg_q70",
+          "fileName": "DV4.jpeg_q70.jpg",
+          "payloadSha256": "b2a935b3012307fb8c3f01b932f62e97b1c7068c4db451b1b2c6bdf320e4e83d",
+          "byteSize": 2227,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV4.jpeg_q70",
+          "sourceImageId": "DV4.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV4.claim.missing_hash_copy",
+      "state": "screening_unavailable",
+      "images": [
+        {
+          "imageId": "DV4.missing_hash_copy",
+          "fileName": "DV4.missing_hash_copy.jpg",
+          "payloadSha256": "2cd5d121791b5822a1547613250a747c3bcc3c1736f2a6c209cd54a542099bc2",
+          "byteSize": 4699,
+          "hashSupplied": false,
+          "suppliedExifPresent": false,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV4.claim.original",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV4.legitimate_brightness_same_claim",
+          "fileName": "DV4.legitimate_brightness_same_claim.jpg",
+          "payloadSha256": "d51ff287d495ad7d8111700a8c73e00e8d749775316e0276a5e9475461325e21",
+          "byteSize": 4791,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        },
+        {
+          "imageId": "DV4.original",
+          "fileName": "DV4.original.jpg",
+          "payloadSha256": "2cd5d121791b5822a1547613250a747c3bcc3c1736f2a6c209cd54a542099bc2",
+          "byteSize": 4699,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV4.authorized_device_reencode",
+          "sourceImageId": "DV4.original",
+          "distance": 0,
+          "byteEqual": false
+        },
+        {
+          "imageId": "DV4.exact_copy",
+          "sourceImageId": "DV4.original",
+          "distance": 0,
+          "byteEqual": true
+        },
+        {
+          "imageId": "DV4.jpeg_q70",
+          "sourceImageId": "DV4.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV4.claim.rotate_3deg",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV4.rotate_3deg",
+          "fileName": "DV4.rotate_3deg.jpg",
+          "payloadSha256": "9fac58553b1fa796ff6eaf6ee583d4177149c65bc29a853c6a98ad7781efaad7",
+          "byteSize": 4630,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV5.claim.authorized_device_reencode",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV5.authorized_device_reencode",
+          "fileName": "DV5.authorized_device_reencode.jpg",
+          "payloadSha256": "5cdeb4a0f5f6f0c8491c6880539d6501f526e3b71db9b39b965c2a9071ac8b35",
+          "byteSize": 1654,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV5.authorized_device_reencode",
+          "sourceImageId": "DV5.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV5.claim.crop_8pct",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV5.crop_8pct",
+          "fileName": "DV5.crop_8pct.jpg",
+          "payloadSha256": "8d79f7207c18be749bde356d9b0cfa1e3e51d36c4079c873d44e97c513019f0b",
+          "byteSize": 3724,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV5.claim.exact_copy",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV5.exact_copy",
+          "fileName": "DV5.exact_copy.jpg",
+          "payloadSha256": "c2bfe791926c6d2e0e119865502e29903685d28a5af00ea0d70afac130c60c9e",
+          "byteSize": 4619,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV5.exact_copy",
+          "sourceImageId": "DV5.original",
+          "distance": 0,
+          "byteEqual": true
+        }
+      ]
+    },
+    {
+      "claimId": "DV5.claim.independent_device_recapture",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV5.independent_device_recapture",
+          "fileName": "DV5.independent_device_recapture.jpg",
+          "payloadSha256": "083869eafc9f6c1c266fc8b9fddeb6e829a3a9374551aed721e8605ee21234db",
+          "byteSize": 2928,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV5.claim.jpeg_q40",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV5.jpeg_q40",
+          "fileName": "DV5.jpeg_q40.jpg",
+          "payloadSha256": "c5ab36abe6638d5441aca84e5c67654aa151859c245a0498df12f47cfa162198",
+          "byteSize": 1509,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV5.claim.jpeg_q70",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV5.jpeg_q70",
+          "fileName": "DV5.jpeg_q70.jpg",
+          "payloadSha256": "69889381afd3650f0d6a0958faf420759504d693223aeb00b07fb94679a13d18",
+          "byteSize": 2217,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV5.jpeg_q70",
+          "sourceImageId": "DV5.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV5.claim.missing_hash_copy",
+      "state": "screening_unavailable",
+      "images": [
+        {
+          "imageId": "DV5.missing_hash_copy",
+          "fileName": "DV5.missing_hash_copy.jpg",
+          "payloadSha256": "c2bfe791926c6d2e0e119865502e29903685d28a5af00ea0d70afac130c60c9e",
+          "byteSize": 4619,
+          "hashSupplied": false,
+          "suppliedExifPresent": false,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    },
+    {
+      "claimId": "DV5.claim.original",
+      "state": "referred",
+      "images": [
+        {
+          "imageId": "DV5.legitimate_brightness_same_claim",
+          "fileName": "DV5.legitimate_brightness_same_claim.jpg",
+          "payloadSha256": "f706a8e22580212b6087484fcd35488e1353993dadf45e63d8e8a11ee0be41ff",
+          "byteSize": 4719,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        },
+        {
+          "imageId": "DV5.original",
+          "fileName": "DV5.original.jpg",
+          "payloadSha256": "c2bfe791926c6d2e0e119865502e29903685d28a5af00ea0d70afac130c60c9e",
+          "byteSize": 4619,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": [
+        {
+          "imageId": "DV5.authorized_device_reencode",
+          "sourceImageId": "DV5.original",
+          "distance": 0,
+          "byteEqual": false
+        },
+        {
+          "imageId": "DV5.exact_copy",
+          "sourceImageId": "DV5.original",
+          "distance": 0,
+          "byteEqual": true
+        },
+        {
+          "imageId": "DV5.jpeg_q70",
+          "sourceImageId": "DV5.original",
+          "distance": 0,
+          "byteEqual": false
+        }
+      ]
+    },
+    {
+      "claimId": "DV5.claim.rotate_3deg",
+      "state": "no_rule_triggered",
+      "images": [
+        {
+          "imageId": "DV5.rotate_3deg",
+          "fileName": "DV5.rotate_3deg.jpg",
+          "payloadSha256": "a64b025114494b015f30d5216f504e98ef1c54b0b977a68bea4910513b507ea7",
+          "byteSize": 4601,
+          "hashSupplied": true,
+          "suppliedExifPresent": true,
+          "encodedExifPresent": false,
+          "metadataOrigin": "authored_sidecar_fixture_not_extracted",
+          "asOf": "2026-11-03T00:00:00Z"
+        }
+      ],
+      "detectedPairs": []
+    }
+  ]
+}

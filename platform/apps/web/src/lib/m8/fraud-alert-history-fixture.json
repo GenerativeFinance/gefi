@@ -1,0 +1,251 @@
+{
+  "dataKind": "synthetic_development",
+  "stage": "paired_development_diagnostic_only",
+  "source": {
+    "revision": "d1820673c207b4b050499e1a0a456c20ce104f07",
+    "profile": "gfm10-development-trace-v1",
+    "result": "platform/evaluation/results/gfm10-development-trace/attempt-1/result.json",
+    "resultSha256": "0ff742f08a8508fd7600bc3bb70c8b339515ad9776f10a6765783222077e80fb",
+    "resultCanonicalSha256": "981ef2097c7797b0480b621273705d653f04b48a4c2e682d52ab820c4024d8c3"
+  },
+  "currency": "EUR",
+  "minorDigits": 2,
+  "histories": [
+    {
+      "id": "bridge-before",
+      "label": "Bridge admitted one second before the decision",
+      "caseId": "identity-bridge-before",
+      "inputSha256": "cf546774ee90d64737cdc7f9af90b1c2f95a3f1f29afaff3ef5a6fbfd95b8ebd",
+      "transactionId": "T_H",
+      "payer": "account:H",
+      "splitAt": "2026-11-02T08:30:00Z",
+      "evaluationEnd": "2026-11-02T09:30:00Z",
+      "bridge": {
+        "edgeId": "TRAIN_BRIDGE",
+        "at": "2026-11-02T08:59:59Z",
+        "from": "account:TRAIN",
+        "to": "device:HD"
+      },
+      "decision": {
+        "at": "2026-11-02T09:00:00Z",
+        "rank": 1,
+        "ruleScore": 5,
+        "payerHistory": "established",
+        "amountMinor": "100",
+        "points": [
+          {
+            "rule": "rule:sharedDevice",
+            "points": 3,
+            "supportingEdgeIds": [
+              "H2_D",
+              "H3_D",
+              "H_D",
+              "TRAIN_BRIDGE"
+            ]
+          },
+          {
+            "rule": "rule:sharedAccount",
+            "points": 2,
+            "supportingEdgeIds": [
+              "H_H2"
+            ]
+          }
+        ],
+        "label": "legit",
+        "labelAvailable": true
+      },
+      "separationAtDecision": {
+        "cutoff": "2026-11-02T09:00:00Z",
+        "status": "holdout_connected_to_training",
+        "pathEntities": [
+          "account:TRAIN",
+          "device:HD",
+          "account:H"
+        ],
+        "pathEdgeIds": [
+          "TRAIN_BRIDGE",
+          "H_D"
+        ],
+        "withheldPathEdgeIds": null
+      },
+      "separationLater": {
+        "cutoff": "2026-11-02T09:30:00Z",
+        "status": "holdout_connected_to_training",
+        "pathEntities": [
+          "account:TRAIN",
+          "device:HD",
+          "account:H"
+        ],
+        "pathEdgeIds": [
+          "TRAIN_BRIDGE",
+          "H_D"
+        ],
+        "withheldPathEdgeIds": null
+      },
+      "lateLabel": null
+    },
+    {
+      "id": "bridge-at-decision",
+      "label": "Bridge recorded exactly at the decision time",
+      "caseId": "identity-bridge-equal",
+      "inputSha256": "4e146d2720f553033e30c03642fd55891291f3e0039a04003b6bbb806ff1975f",
+      "transactionId": "T_H",
+      "payer": "account:H",
+      "splitAt": "2026-11-02T08:30:00Z",
+      "evaluationEnd": "2026-11-02T09:30:00Z",
+      "bridge": {
+        "edgeId": "TRAIN_BRIDGE",
+        "at": "2026-11-02T09:00:00Z",
+        "from": "account:TRAIN",
+        "to": "device:HD"
+      },
+      "decision": {
+        "at": "2026-11-02T09:00:00Z",
+        "rank": 1,
+        "ruleScore": 5,
+        "payerHistory": "established",
+        "amountMinor": "100",
+        "points": [
+          {
+            "rule": "rule:sharedDevice",
+            "points": 3,
+            "supportingEdgeIds": [
+              "H2_D",
+              "H3_D",
+              "H_D"
+            ]
+          },
+          {
+            "rule": "rule:sharedAccount",
+            "points": 2,
+            "supportingEdgeIds": [
+              "H_H2"
+            ]
+          }
+        ],
+        "label": "legit",
+        "labelAvailable": true
+      },
+      "separationAtDecision": {
+        "cutoff": "2026-11-02T09:00:00Z",
+        "status": "disconnected_holdout_verified",
+        "pathEntities": null,
+        "pathEdgeIds": null,
+        "withheldPathEdgeIds": [
+          "TRAIN_BRIDGE",
+          "H_D"
+        ]
+      },
+      "separationLater": {
+        "cutoff": "2026-11-02T09:30:00Z",
+        "status": "holdout_connected_to_training",
+        "pathEntities": [
+          "account:TRAIN",
+          "device:HD",
+          "account:H"
+        ],
+        "pathEdgeIds": [
+          "TRAIN_BRIDGE",
+          "H_D"
+        ],
+        "withheldPathEdgeIds": null
+      },
+      "lateLabel": null
+    },
+    {
+      "id": "bridge-after",
+      "label": "Bridge recorded one second after the decision",
+      "caseId": "identity-bridge-after",
+      "inputSha256": "3acc747b26d3889246fb5783d7ec1f2b08a1af6270fa9ab1a14cc087742b0e43",
+      "transactionId": "T_H",
+      "payer": "account:H",
+      "splitAt": "2026-11-02T08:30:00Z",
+      "evaluationEnd": "2026-11-02T09:30:00Z",
+      "bridge": {
+        "edgeId": "TRAIN_BRIDGE",
+        "at": "2026-11-02T09:00:01Z",
+        "from": "account:TRAIN",
+        "to": "device:HD"
+      },
+      "decision": {
+        "at": "2026-11-02T09:00:00Z",
+        "rank": 1,
+        "ruleScore": 5,
+        "payerHistory": "established",
+        "amountMinor": "100",
+        "points": [
+          {
+            "rule": "rule:sharedDevice",
+            "points": 3,
+            "supportingEdgeIds": [
+              "H2_D",
+              "H3_D",
+              "H_D"
+            ]
+          },
+          {
+            "rule": "rule:sharedAccount",
+            "points": 2,
+            "supportingEdgeIds": [
+              "H_H2"
+            ]
+          }
+        ],
+        "label": "legit",
+        "labelAvailable": true
+      },
+      "separationAtDecision": {
+        "cutoff": "2026-11-02T09:00:00Z",
+        "status": "disconnected_holdout_verified",
+        "pathEntities": null,
+        "pathEdgeIds": null,
+        "withheldPathEdgeIds": [
+          "TRAIN_BRIDGE",
+          "H_D"
+        ]
+      },
+      "separationLater": {
+        "cutoff": "2026-11-02T09:30:00Z",
+        "status": "holdout_connected_to_training",
+        "pathEntities": [
+          "account:TRAIN",
+          "device:HD",
+          "account:H"
+        ],
+        "pathEdgeIds": [
+          "TRAIN_BRIDGE",
+          "H_D"
+        ],
+        "withheldPathEdgeIds": null
+      },
+      "lateLabel": null
+    },
+    {
+      "id": "late-label",
+      "label": "Adjudication admitted exactly at evaluation end",
+      "caseId": "late-label-at-evaluation-end",
+      "inputSha256": "995f77bb9ccf5093608231b22bc540f09acfbef0e7c5d2b9d9bb86f868343363",
+      "transactionId": "T_B",
+      "payer": "account:B",
+      "splitAt": "2026-11-02T08:30:00Z",
+      "evaluationEnd": "2026-11-02T09:30:00Z",
+      "bridge": null,
+      "decision": {
+        "at": "2026-11-02T09:00:00Z",
+        "rank": 3,
+        "ruleScore": 0,
+        "payerHistory": "new",
+        "amountMinor": "10000",
+        "points": [],
+        "label": null,
+        "labelAvailable": false
+      },
+      "separationAtDecision": null,
+      "separationLater": null,
+      "lateLabel": {
+        "label": "fraud",
+        "labelledAt": "2026-11-02T09:30:00Z"
+      }
+    }
+  ]
+}

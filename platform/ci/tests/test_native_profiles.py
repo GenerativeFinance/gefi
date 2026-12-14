@@ -3,12 +3,27 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from native_profiles import ARTIFACTS, PACKAGE_REQUIRED_TESTS, RUNNER_ROOT, assess_native, sha
+from native_profiles import ARTIFACTS, RUNNER_ROOT, admitted_inventory, assess_native, package_inventory, sha
 from run import counts
 
 
 def named_cases(count):
     return [{"name": f"case-{index}"} for index in range(count)]
+
+
+def admitted_cases():
+    """The consumer's own cases, as its report states them: only the verified ones reach the native verifier."""
+    verified, refused = admitted_inventory()
+    return ([{"name": name, "stage": "native_verification", "nativeVerificationBegan": True} for name in sorted(verified)]
+            + [{"name": name, "verificationDispatched": False, "nativeVerificationBegan": False, "outcome": "rejected"}
+               for name in sorted(refused)])
+
+
+def node_transcript(names):
+    """`node --test` spec output as the hosted Node 24 job writes it into candidate-tests.txt."""
+    return ("".join(f"\u2714 {name} (1.5ms)\n" for name in names)
+            + f"\u2139 tests {len(names)}\n\u2139 suites 0\n\u2139 pass {len(names)}\n\u2139 fail 0\n"
+              "\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 12.5\n")
 
 
 class NativeProfileTests(unittest.TestCase):
@@ -65,12 +80,13 @@ class NativeProfileTests(unittest.TestCase):
             "artifacts": {"native/report.json": sha(linux), "executable/report.json": sha(executable)}})
         admitted_proof = self.write("native_artifact", "public-proof.bin", "proof")
         self.write("native_artifact", "report.json", {
-            **detail, "cases": named_cases(8), "normalBinarySha256": "c" * 64, "artifactSha256": sha(admitted_proof)})
-        self.write("native_artifact", "receipt.json", {**receipt, "cases": 8})
+            **detail, "cases": admitted_cases(), "verificationDispatches": len(admitted_inventory()[0]), "normalBinarySha256": "c" * 64,
+            "artifactSha256": sha(admitted_proof)})
+        self.write("native_artifact", "receipt.json", {**receipt, "cases": len(admitted_cases())})
         worker = self.write("native_job", "report.json", {
             **detail, "cases": named_cases(9), "executions": ["attempt"] * 5, "normalBinarySha256": "d" * 64})
         self.write("native_job", "receipt.json", {**receipt, "cases": 9, "artifacts": {"report.json": sha(worker)}})
-        for lane, expected in (("native_resources", 49), ("native_artifact", 8), ("native_job", 9)):
+        for lane, expected in (("native_resources", 49), ("native_artifact", len(admitted_cases())), ("native_job", 9)):
             self.assertEqual(self.checks("genuine")[lane]["counts"], counts(expected, expected))
         linux_proof.unlink()
         admitted_proof.write_text("different proof")
@@ -87,18 +103,21 @@ class NativeProfileTests(unittest.TestCase):
         self.write("native_distribution", "inventory.json", {**detail, "candidate": {"sha256": digest, "bytes": 100}})
         assessment = {**detail, "candidateDigest": digest, "status": "blocked", "requiredGateSatisfied": False}
         self.write("native_distribution", "release-gate.json", assessment)
-        required = sorted(PACKAGE_REQUIRED_TESTS)
+        python, node = (sorted(names) for names in package_inventory())
+        required = python
         def transcript(methods):
             return "".join(f"{name} (test_package.ExactPackageTests) ... ok\n" for name in methods) + f"Ran {len(methods)} tests in 1.0s\n"
 
-        log = transcript([*required, "test_additional_package_check"])
+        log = transcript(required)
         self.write("native_distribution", "package-tests.txt", log)
-        total = len(required) + 1
-        self.assertEqual(self.checks("release")["native_distribution"]["counts"], counts(total, total))
+        self.write("native_distribution", "candidate-tests.txt", node_transcript(node))
+        total = len(required)
+        self.assertEqual(self.checks("release")["native_distribution"]["counts"], counts(total + len(node), total + len(node)))
         self.write("native_distribution", "release-gate.json", {**assessment, "candidateDigest": "d" * 64})
         self.assertEqual(self.checks("release")["native_distribution"]["status"], "failed")
         self.write("native_distribution", "release-gate.json", assessment)
         for rejected in (log.replace("... ok", "... skipped 'missing package'"), transcript(required[1:]),
+                         transcript([*required, "test_additional_package_check"]),
                          transcript([*required, required[0]]), log.replace(f"Ran {total}", "Ran 0")):
             self.write("native_distribution", "package-tests.txt", rejected)
             self.assertEqual(self.checks("release")["native_distribution"]["status"], "failed")

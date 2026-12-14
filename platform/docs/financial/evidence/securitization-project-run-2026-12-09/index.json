@@ -1,0 +1,270 @@
+{
+  "scope": "synthetic_project_boundary_conformance_not_activated_waterfall_execution",
+  "baseSha": "8ff9ab76ee1520882232de18c9179b89ba06f41b",
+  "testedSourceSha": "92348a16dbe51f0afd39117500e137fa8a667fd1",
+  "planCommit": "fdd4633186d7990b86737725ec4d3684b761fb94",
+  "artifacts": [
+    {
+      "path": "archive-tests.txt",
+      "bytes": 509,
+      "sha256": "f184055449612c923898723803be2869f34a81cc4723835dec9d0501805e00a6"
+    },
+    {
+      "path": "db-tests.txt",
+      "bytes": 501,
+      "sha256": "be2ef7004fa45d7544cbdbec55200133635838e89ea3812c2da53f0361494581"
+    },
+    {
+      "path": "db-typecheck.txt",
+      "bytes": 168,
+      "sha256": "f7495e08d570e74b07b8e62d99e18efae992742296b44644560c4ba298340555"
+    },
+    {
+      "path": "evaluation-tests.txt",
+      "bytes": 2610,
+      "sha256": "0c923231306c254cfac03a2fe91860119926ab6f2d2b699c9d9509b52ece32fd"
+    },
+    {
+      "path": "helper-tests.txt",
+      "bytes": 1121,
+      "sha256": "35bfb8b212dfad3a89bab9c7bf5a36dce0caa40c8c4821ac6185f89d3f313d89"
+    },
+    {
+      "path": "import-closure.json",
+      "bytes": 293,
+      "sha256": "b50667aee3927468e51ed1c8c4c10c5a4980f891cb6f77d510850f4b69dc32ec"
+    },
+    {
+      "path": "install-final.txt",
+      "bytes": 622,
+      "sha256": "1d4e2ed3b261f315fe6ca7d7480bf43e6ec092a85647fa174e0df0897b26fd3c"
+    },
+    {
+      "path": "install.txt",
+      "bytes": 628,
+      "sha256": "80fb2489566ae77cf09a9499329a114fc89ad7167f0e77eb690c5c3e1ba90981"
+    },
+    {
+      "path": "live-observed.json",
+      "bytes": 16971,
+      "sha256": "dc004c32876c498647b807e29cdd816885c49dbecee76d39524c8c766615d206"
+    },
+    {
+      "path": "live-tests.txt",
+      "bytes": 511,
+      "sha256": "b9f5a9dd3f7e5ddaae9b1a4c4e51d1ce1f55fda8f8450c0d30a9fc0dfee86a9a"
+    },
+    {
+      "path": "owner-declaration-tests.txt",
+      "bytes": 985,
+      "sha256": "1e42021154e6dee304bfdba3bf933cf64211bb7d9fe8e149eb1796bdc2c42aa3"
+    },
+    {
+      "path": "producer-tests.txt",
+      "bytes": 1569,
+      "sha256": "a4d4d97bc67e01d8babbb83a408d98e9925bf62716b8cb6d1aafcdd32ea47d9f"
+    },
+    {
+      "path": "test-typecheck.txt",
+      "bytes": 1,
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    }
+  ],
+  "sources": [
+    {
+      "path": "apps/api/src/project-admission.ts",
+      "bytes": 6110,
+      "sha256": "23648d1237cdc51f741d8a49f035d80b82e43fd8d7f698dc0916bf420fdb997c"
+    },
+    {
+      "path": "apps/api/src/project-model-routes.ts",
+      "bytes": 11545,
+      "sha256": "0da0df535cffbb37a681fe3f72164bad0c18bce1ebed1ca4f32dac6431f99eeb"
+    },
+    {
+      "path": "apps/api/src/registry-model-versions.ts",
+      "bytes": 8733,
+      "sha256": "6e1be175fcb59a7d8f9176ebd3b5ab9526d4a62308522c81e7fec650aa1088a4"
+    },
+    {
+      "path": "apps/api/src/valuation-producer.ts",
+      "bytes": 7199,
+      "sha256": "c333ae3062fddfcd167b9be223de131279968facdf7e884822f69f9f4667183c"
+    },
+    {
+      "path": "apps/api/src/valuation-runs.ts",
+      "bytes": 14138,
+      "sha256": "6a328b94e7aa711459407567ea00340336961345ea0e0b32eaac17ccba3e08fc"
+    },
+    {
+      "path": "ci/gfm-admission-bundle.mts",
+      "bytes": 11855,
+      "sha256": "ab78f5fd002c6764b669a0c097c63af6cea00bfc4ec6590bda0303d589953c74"
+    },
+    {
+      "path": "ci/registered-studies.mts",
+      "bytes": 16422,
+      "sha256": "a919914b5cb146f55240649c5d86a71b2f228566256ad3f2600b496a46e7b527"
+    },
+    {
+      "path": "docs/financial/securitization-project-run-plan.md",
+      "bytes": 2852,
+      "sha256": "afe0eafc18082c778f211c05acb95882a73bcd6199502f1d8ede21505fc96a17"
+    },
+    {
+      "path": "evaluation/protocols/gfm50-stress-conservation-v1.json",
+      "bytes": 8337,
+      "sha256": "869c0f97b490a35c752a0930db425328c672216a1be3ca8fc10fe6bff51a6230"
+    },
+    {
+      "path": "evaluation/protocols/gfm50-waterfall-v1.json",
+      "bytes": 4197,
+      "sha256": "e142f091c69cfc28f4d51fe13a1719e1237ddcd4f9e9d6aeff3249bda2358e2a"
+    },
+    {
+      "path": "evaluation/results/gfm50-stress-conservation/development-attempt-1.json",
+      "bytes": 11711,
+      "sha256": "216eb91be8ceb11b1ee9978805b3e5ca7ecf973d8ae92d5fd38e0c44113c57e2"
+    },
+    {
+      "path": "evaluation/results/gfm50-stress-conservation/development-attempt-2.json",
+      "bytes": 11999,
+      "sha256": "36b785594fa62316ae692a72feb347364495c6546366fd40af3f13e9e6b93c72"
+    },
+    {
+      "path": "evaluation/results/gfm50-stress-conservation/development-attempt-3.json",
+      "bytes": 6218,
+      "sha256": "31e7783550bdff0d359c16f5a91d68c1d89035ee375148f95daa9b5d5741ee19"
+    },
+    {
+      "path": "evaluation/results/gfm50-stress-conservation/development-attempt-4.json",
+      "bytes": 6217,
+      "sha256": "135c0384e8daa44267aebe1dd9db49e0013cc2e1fc98ae4e01bc90bab951bb97"
+    },
+    {
+      "path": "evaluation/results/gfm50-stress-conservation/development-attempt-5.json",
+      "bytes": 6258,
+      "sha256": "552d9f1b0337dc6636c9457073bf8ea7bf67acef9916ba86467b54918fd45cd7"
+    },
+    {
+      "path": "evaluation/results/gfm50-stress-conservation/final-attempt-1.json",
+      "bytes": 6408,
+      "sha256": "6910c26d84f28818923c69815ce4ecffaa463b0b6f37dec4bb604ab1378915f4"
+    },
+    {
+      "path": "evaluation/results/gfm50-waterfall/final-attempt-1.json",
+      "bytes": 96400,
+      "sha256": "c816ca2196be26040d928886bccf40c82c7b4c89dc78699edfb0ddbadc6f4b40"
+    },
+    {
+      "path": "packages/db/tests/securitization-run-binding.test.ts",
+      "bytes": 16643,
+      "sha256": "f791236a1fe1bf8dee0cdd875ccd75236771c11221ae20f7d5383a67cee2c0fe"
+    },
+    {
+      "path": "packages/schemas/src/domain/common.ts",
+      "bytes": 3571,
+      "sha256": "82e20343edc13e626ad510d972a0205871eecdbb20cc5aaa4c9317c660a1c291"
+    },
+    {
+      "path": "services/quant-engine/declarations/securitization-stress-1.1.0.json",
+      "bytes": 12562,
+      "sha256": "acbc11f3008bcbb3092def32723691c905db3dba82aa53f075f4bf379a6a1e62"
+    },
+    {
+      "path": "services/quant-engine/declarations/securitization-waterfall-1.1.0.json",
+      "bytes": 24735,
+      "sha256": "1e2d209e5993d061b204cee30d27906180bae7ff201fc35aeae59713a722020f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/__init__.py",
+      "bytes": 85,
+      "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cap_table.py",
+      "bytes": 12618,
+      "sha256": "13e8cc0364e68d18dcf2e99e56135548fc60ae88b05e61c05a21dd647ed8f985"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/cash.py",
+      "bytes": 8072,
+      "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/dated_returns.py",
+      "bytes": 2600,
+      "sha256": "ed4222f26d63663e59233d06acee2043d3f18e55de2c1f6f855a6830db85e661"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/debt.py",
+      "bytes": 17670,
+      "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/discounting.py",
+      "bytes": 4352,
+      "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/reference_common.py",
+      "bytes": 2098,
+      "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/securitization.py",
+      "bytes": 25401,
+      "sha256": "265d1678e8bcb87c011e7f2a30f3f4274aca3e43eedf6b8384cb3b3f3bea837e"
+    },
+    {
+      "path": "services/quant-engine/gefi_quant/waterfall.py",
+      "bytes": 8078,
+      "sha256": "011dae66a4615a70a6830d497373fe30ed780183840a68fc7450dd1f2fe48221"
+    },
+    {
+      "path": "services/quant-engine/tests/reference_studies/securitization-waterfall-2026-12-07-inputs.json",
+      "bytes": 35016,
+      "sha256": "0e239700ddb4b171061d19bf1efd43dd4d94efb356e53abbb8d6dbc7848630a1"
+    }
+  ],
+  "actualResults": {
+    "focusedLiveFile": {
+      "passed": 3,
+      "skipped": 0,
+      "ordinaryCases": 2,
+      "configuredPostgresqlCase": 1
+    },
+    "normalDb": {
+      "passed": 14,
+      "skipped": 327,
+      "meaning": "Existing environment-gated cases, not live passes"
+    },
+    "evaluation": {
+      "passed": 15,
+      "skipped": 0
+    },
+    "unchangedProducer": {
+      "passed": 10,
+      "skipped": 0
+    },
+    "ownerDeclarations": {
+      "passed": 5,
+      "skipped": 0
+    },
+    "typescriptDeclarationAndStudyHelpers": {
+      "passed": 9,
+      "skipped": 0
+    },
+    "dbTypecheck": "passed",
+    "strictFixtureTypecheck": "passed",
+    "staticDeclaredImportClosure": "complete_8_imports"
+  },
+  "retainedToolingFailure": "Offline locked install lacked playwright tarball; frozen network-enabled install succeeded without lock changes.",
+  "logHandling": "Trailing whitespace/final newline normalized; substantive diagnostics retained.",
+  "limitations": [
+    "No project attempt was admitted: input identity on an admitted project attempt remains blocked.",
+    "Retained model snapshot and shared request digest are not an executed result or source-rights approval.",
+    "Actual API requests reject at registry lookup before eligibility, financial validation or execution; direct eligibility function is separately recorded.",
+    "No production sign-in, deployed HTTP/browser, database restart/restore, new financial study or activation."
+  ]
+}
