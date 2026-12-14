@@ -10,6 +10,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { AuthProvider } from "./auth/AuthContext.js";
+import { stubClient } from "./api/stub-client.js";
 
 vi.mock("@gefi/ui/tokens.css", () => ({}));
 vi.mock("@gefi/ui/components.css", () => ({}));
@@ -120,10 +121,10 @@ describe("DataProviderPortal", () => {
     expect(screen.getByText("Data Provider Portal")).toBeTruthy();
   });
 
-  it("shows privacy budget gauge", async () => {
+  it("links to the current privacy accounting status", async () => {
     const { default: DataProviderPortal } = await import("./pages/DataProvider/Portal.js");
     await renderWithProviders(<DataProviderPortal />);
-    expect(screen.getByText("Privacy Budget")).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Privacy accounting/ })).toHaveAttribute("href", "/data-provider/budget");
   });
 });
 
@@ -216,19 +217,35 @@ describe("FederationStatus", () => {
   });
 });
 
-describe("Reference privacy counters", () => {
+describe("Reference privacy accounting", () => {
   it.each([
-    ["budget", () => import("./pages/DataProvider/Budget.js")],
-    ["portal", () => import("./pages/DataProvider/Portal.js")],
-    ["datasets", () => import("./pages/DataProvider/Datasets.js")],
-    ["rounds", () => import("./pages/DataProvider/Rounds.js")],
-    ["federation", () => import("./pages/FederationStatus/index.js")],
-  ] as const)("labels %s counters without claiming a mechanism or privacy reset", async (_name, load) => {
+    ["budget", () => import("./pages/DataProvider/Budget.js"), "Privacy accounting"],
+    ["portal", () => import("./pages/DataProvider/Portal.js"), "EU Equity Price Feed"],
+    ["datasets", () => import("./pages/DataProvider/Datasets.js"), "EU Equity Price Feed"],
+    ["rounds", () => import("./pages/DataProvider/Rounds.js"), "#20"],
+    ["federation", () => import("./pages/FederationStatus/index.js"), "#10"],
+  ] as const)("withholds numeric privacy expenditure on %s after fixture readback", async (_name, load, renderedText) => {
     const { default: Page } = await load();
     const { container } = await renderWithProviders(<Page />);
-    expect(await screen.findByText(/Differential privacy is unavailable/)).toBeTruthy();
-    expect(screen.getByText(/not measured privacy expenditure/)).toBeTruthy();
-    expect(container.textContent).not.toMatch(/stronger privacy guarantee|Each federated round adds Gaussian noise|next (privacy )?accounting period|increase ε limit/);
+    expect(await screen.findByText(renderedText, { exact: true })).toBeTruthy();
+    expect(screen.getByText(/Differential privacy is unavailable/)).toBeTruthy();
+    expect(container.textContent).not.toMatch(/ε|Privacy Budgets|increase.+limit|privacy guarantee|accounting period/i);
+    expect(container.querySelector(".gf-gauge, .gf-progress")).toBeNull();
+    expect(screen.queryByRole("meter")).toBeNull();
+  });
+
+  it("does not report zero expenditure for an empty reference history", async () => {
+    const getRounds = vi.spyOn(stubClient, "getFederationRounds").mockResolvedValueOnce([]);
+    try {
+      const { default: Rounds } = await import("./pages/DataProvider/Rounds.js");
+      await renderWithProviders(<Rounds />);
+      expect(await screen.findByText("No rounds in this reference history.")).toBeTruthy();
+      expect(screen.getByText(/Differential privacy is unavailable/)).toBeTruthy();
+      expect(screen.queryByRole("table")).toBeNull();
+      expect(screen.queryByRole("meter")).toBeNull();
+    } finally {
+      getRounds.mockRestore();
+    }
   });
 });
 
@@ -245,6 +262,8 @@ describe("ComponentShowcase", () => {
     expect(screen.getByText("Button")).toBeTruthy();
     expect(screen.getByText("MetricCard")).toBeTruthy();
     expect(screen.getByText("Gauge")).toBeTruthy();
+    expect(screen.getByText("Example quotas")).toBeTruthy();
+    expect(screen.queryByText(/privacy budget/i)).toBeNull();
     expect(screen.getByText("Design tokens")).toBeTruthy();
   });
 });

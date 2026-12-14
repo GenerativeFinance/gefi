@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { ACTION_RULES, INITIAL_CASES, SUPPORT_CASE_ID, act, availableActions, casesIn, lastFor, readSupportTab,
+import { ACTION_RULES, INITIAL_CASES, SECURITY_CASE_ID, SUPPORT_CASE_ID, act, caseSelection, availableActions, casesIn, lastFor, readSupportTab,
   saveSupportTab, startCasework, supportCaseSelection } from "./admin-casework.ts";
 
 const outcome = (s, id) => lastFor(s, id)?.outcome;
@@ -137,4 +137,46 @@ test("malformed storage and responses without demo support permission cannot man
     JSON.stringify({ actorId: "stranger", response: { actorId: "kenji", action: "delete_profile_data" } })]) {
     assert.deepEqual(readSupportTab(invalid), { actorId: "kenji", state: startCasework() });
   }
+});
+
+test("security route selects only SEC-0004 exactly and support selection is unchanged", () => {
+  assert.equal(caseSelection(SECURITY_CASE_ID), "security");
+  assert.equal(caseSelection(SUPPORT_CASE_ID), "support");
+  for (const value of ["sec-0004", "SEC-0005", " SEC-0004", [SECURITY_CASE_ID, SUPPORT_CASE_ID]]) {
+    assert.equal(caseSelection(value), "unavailable");
+  }
+  assert.equal(supportCaseSelection, caseSelection);
+});
+
+test("security steps survive a resource visit and reload only through permitted replay", () => {
+  const initial = startCasework();
+  const denied = act(initial, "kenji", SECURITY_CASE_ID, { type: "review_latest" });
+  assert.equal(denied.log.at(-1).outcome, "no_permission");
+  const conflict = act(initial, "sam", SECURITY_CASE_ID, { type: "contain" });
+  assert.equal(conflict.log.at(-1).outcome, "conflict");
+  const reviewed = act(conflict, "sam", SECURITY_CASE_ID, { type: "review_latest" });
+  const proposed = act(reviewed, "sam", SECURITY_CASE_ID, { type: "contain" });
+  const restored = readSupportTab(saveSupportTab(proposed, "sam"));
+  assert.deepEqual(restored.state.cases[SECURITY_CASE_ID], proposed.cases[SECURITY_CASE_ID]);
+  assert.deepEqual(restored.state.log.map((e) => [e.caseId, e.action, e.outcome]),
+    [[SECURITY_CASE_ID, "review_latest", "done"], [SECURITY_CASE_ID, "contain", "done"]]);
+  assert.deepEqual(availableActions(restored.state.cases[SECURITY_CASE_ID]), []);
+  // Refusals are not stored, so a conflict or denial is never replayed as progress.
+  assert.deepEqual(JSON.parse(saveSupportTab(denied, "kenji")).security, []);
+});
+
+test("forged security steps without permission, in a stale order or unknown are not replayed", () => {
+  const initial = startCasework();
+  const store = (security) => JSON.stringify({ actorId: "sam", response: null, security });
+  for (const forged of [
+    [{ actorId: "kenji", action: "review_latest" }],
+    [{ actorId: "viewer", action: "false_positive" }],
+    [{ actorId: "sam", action: "contain" }],
+    [{ actorId: "sam", action: "delete_profile_data" }],
+    "not-a-list",
+  ]) {
+    assert.deepEqual(readSupportTab(store(forged)).state.cases[SECURITY_CASE_ID], initial.cases[SECURITY_CASE_ID]);
+  }
+  const partial = readSupportTab(store([{ actorId: "sam", action: "review_latest" }, { actorId: "viewer", action: "contain" }]));
+  assert.deepEqual(partial.state.log.map((e) => e.action), ["review_latest"]);
 });

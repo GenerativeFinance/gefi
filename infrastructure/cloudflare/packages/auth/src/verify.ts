@@ -82,7 +82,9 @@ export function peekJurisdiction(token: string): Region | null {
 
 /** Pull a Bearer token off an Authorization header. Returns null if absent. */
 export function extractBearer(header: string | null | undefined): string | null {
-  if (!header) return null;
-  const m = /^Bearer\s+(.+)$/i.exec(header.trim());
-  return m && m[1] ? m[1].trim() : null;
+  if (!header || /[\r\n]/.test(header)) return null;
+  const value = header.trim();
+  if (!/^Bearer[ \t]/i.test(value)) return null;
+  const token = value.slice(7).trim();
+  return token && !/\s/.test(token) ? token : null;
 }
