@@ -65,6 +65,20 @@
         "software_license_not_declared"
       ],
       "version": "1.4.0"
+    },
+    {
+      "componentId": "first-party-quant-fixture",
+      "context": "platform/ci/fixtures/container-inventory/quant/context",
+      "contextRoot": ".",
+      "files": 2,
+      "licenseBasis": "owner decision #92",
+      "licenseExpression": "LicenseRef-GeFi-Proprietary",
+      "name": "quant-fixture-first-party",
+      "noticeStatus": null,
+      "requiredTexts": [],
+      "unresolvedInterpretation": [
+        "first_party_license_text_not_shipped"
+      ]
     }
   ],
   "findings": [
@@ -91,6 +105,10 @@
     {
       "component": "py-5442892c9b463ef0",
       "reason": "software_license_not_declared"
+    },
+    {
+      "component": "first-party-quant-fixture",
+      "reason": "first_party_license_text_not_shipped"
     }
   ]
 }

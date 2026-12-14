@@ -10,7 +10,7 @@ import { NUMERICAL_CONFORMANCE_ROLE, NUMERICAL_CONFORMANCE_SCOPE, numericalConfo
 import { admitOwnerReferenceStudies } from "./financial-owner-reference-admission.mts";
 import { experimentCoverage } from "./experiment-coverage.mts";
 import { checkWallClockDeclaration, replayGfmExperiments } from "./gfm-replay.mts";
-import { admitGfmExperiments, loadProtocols, producerIdentity } from "./gfm-experiment-admission.mts";
+import { GFM_REPORT_DETAIL_ENFORCED, admitGfmExperiments, loadProtocols, producerIdentity } from "./gfm-experiment-admission.mts";
 import { checkModelDeclarations } from "./model-declarations.mts";
 import { discoverRegisteredStudies } from "./registered-studies.mts";
 import { admissionBundle } from "./gfm-admission-bundle.mts";
@@ -371,6 +371,9 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
   }
   return { status: "passed", sourceRevision: before, sourceDigest, environmentDigest, runtime, experimentCoverage: coverage.totals,
     suites, components, modelReferenceStudies, gfmExperiments, gfmAdmissions,
+    // Per-criterion, study and count consistency of each admitted report; informational while `enforced` is false.
+    gfmReportDetail: { enforced: GFM_REPORT_DETAIL_ENFORCED, checked: gfmExperiments.length, inconsistent: Object.fromEntries(gfmExperiments
+      .filter(e => e.detailInconsistencies.length).map(e => [e.experimentId, e.detailInconsistencies])) },
     modelDeclarations: modelDeclarations.totals,
     registeredStudies: registeredStudies.totals,
     gfmReplays: gfmReplays.map(({ experimentId, classification, receipt }) => ({ experimentId, classification, mode: receipt.mode, status: receipt.status })),

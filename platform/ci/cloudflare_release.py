@@ -5,17 +5,21 @@ uploading bundles or calling wrangler belongs to the workflow that uses this mod
 
 - `manifest`: write `release-manifest.json` for bundles `verify` built: source SHA, run id and attempt, the
   environment, wrangler's version, and per component the Worker name and the SHA-256 of its bundle and resolved
-  configuration, plus the digest of each D1 database's migration list. `manifest_digest` covers all of it.
+  configuration, plus the digest of each D1 database's migration list. `manifest_digest` covers all of it. The
+  databases must be exactly the ones the environment's components own (`databases_invalid`), so none is left out.
 - `verify`: before any wrangler call, the manifest must be intact and every bundle and configuration on disk
-  must be the bytes it records (`manifest_digest_mismatch` otherwise); given an expected source SHA or run id,
-  the manifest must name them (`manifest_identity_mismatch`).
+  must be the bytes it records (`manifest_digest_mismatch` otherwise); given an expected source SHA, run id or
+  run attempt, the manifest must name them (`manifest_identity_mismatch`). It must list a migration digest for
+  every database its components own and no other (`databases_invalid`); given the checkout's Worker sources, each
+  list's `*.sql` must still be the names and bytes it records (`manifest_digest_mismatch`, `migrations_missing`).
 - `candidate`: only `refs/heads/main`, a SHA on main, `Platform / Required` and `verify` both a single
   completed success on that SHA; prod also needs a staging success with the same manifest digest.
 - `candidate-check`: the read-only gate a dispatched run applies before `deploy`. From saved API responses it decides
   main ancestry (`compare/main...<sha>` is `identical` or `behind` with the SHA as merge base), takes exact-head
   evidence (`Platform / Required` check runs on that SHA; this run's own `verify` job), verifies the downloaded
-  `verify` artifact (`artifact_missing`, `bundle_missing`, `manifest_digest_mismatch`, `manifest_identity_mismatch`)
-  and then applies `candidate`. It always writes its decision, refusals included.
+  `verify` artifact for this SHA, run and attempt, with the migrations re-read from this checkout (`artifact_missing`,
+  `bundle_missing`, `manifest_digest_mismatch`, `manifest_identity_mismatch`, `databases_invalid`,
+  `migrations_missing`) and then applies `candidate`. It always writes its decision, refusals included.
 - `readback`: each component's `/health` must say `ok: true` and name this manifest's source SHA and digest;
   `ok: true` from another version is `version_mismatch`.
 - `record`: a deploy's outcome (row 8) for `candidate-check --staged`: `success` only for verified downloaded bytes
@@ -41,6 +45,10 @@ MAIN = "refs/heads/main"
 ENVIRONMENTS = ("staging", "prod")
 # Deploy order is the workflow's: auth, compliance, regional api siblings (prod only), then the edge api.
 COMPONENTS = {"staging": ("auth", "compliance", "api"), "prod": ("auth", "compliance", "api-eu", "api-us", "api")}
+# Components with a D1 `DB` binding, and the Worker source directory whose `migrations/` that database takes (the
+# regional siblings are built from api's sources). auth has no database. A release that leaves one of these out, or
+# adds another, is refused instead of being described by whatever inventory its builder happened to pass.
+D1 = {"compliance": "compliance", "api-eu": "api", "api-us": "api", "api": "api"}
 _SHA = re.compile(r"^[0-9a-f]{40}$")
 _DIGEST = re.compile(r"^[0-9a-f]{64}$")
 
@@ -78,6 +86,11 @@ def migration_digest(directory):
     return sha256("".join(f"{path.name}\0{sha256(path.read_bytes())}\n" for path in files).encode())
 
 
+def database_sources(components):
+    """{database: Worker source directory} a component list must carry; release-bundles.sh names each `<worker>/DB`."""
+    return {f"{item['worker']}/DB": D1[item["component"]] for item in components if item["component"] in D1}
+
+
 def canonical(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
@@ -95,6 +108,8 @@ def build_manifest(*, source_sha, run_id, run_attempt, environment, wrangler, co
     names = [item["component"] for item in components]
     if tuple(names) != COMPONENTS[environment]:
         raise Refused("components_invalid", f"{environment} deploys {COMPONENTS[environment]}, got {tuple(names)}")
+    if set(databases) != set(database_sources(components)):
+        raise Refused("databases_invalid", f"{environment} carries D1 migrations for {sorted(database_sources(components))}, got {sorted(databases)}")
     manifest = {
         "schema": SCHEMA, "source_sha": source_sha, "run_id": str(run_id), "run_attempt": int(run_attempt),
         "environment": environment, "wrangler": wrangler,
@@ -106,16 +121,23 @@ def build_manifest(*, source_sha, run_id, run_attempt, environment, wrangler, co
     return manifest
 
 
-def verify(manifest, components, *, source_sha=None, run_id=None):
-    """The manifest is intact, names the expected source and run, and every component's bytes on disk are the ones it records."""
+def verify(manifest, components, *, source_sha=None, run_id=None, run_attempt=None, workers_root=None):
+    """The manifest is intact, names the expected source, run and attempt, lists every database its components own, and
+    every component's bytes on disk are the ones it records. `workers_root` is the checkout's Worker source directory
+    (infrastructure/cloudflare/workers): the bundles carry no SQL, so each migration list is re-read from there."""
     if not isinstance(manifest, dict) or manifest.get("schema") != SCHEMA:
         raise Refused("manifest_invalid", "not a release manifest")
     if not _DIGEST.match(str(manifest.get("manifest_digest"))) or body_digest(manifest) != manifest["manifest_digest"]:
         raise Refused("manifest_digest_mismatch", "the manifest was changed after it was written")
-    for field, expected in (("source_sha", source_sha), ("run_id", run_id)):
-        if expected is not None and manifest.get(field) != str(expected):
+    # A rerun keeps the run id, so the attempt is what separates this attempt's bundles from an earlier attempt's.
+    for field, expected in (("source_sha", source_sha), ("run_id", run_id), ("run_attempt", run_attempt)):
+        if expected is not None and str(manifest.get(field)) != str(expected):
             raise Refused("manifest_identity_mismatch", f"the manifest names {field} {manifest.get(field)!r}, expected {str(expected)!r}")
     recorded = {item["component"]: item for item in manifest["components"]}
+    listed, sources = manifest.get("d1_migrations"), database_sources(manifest["components"])
+    if not isinstance(listed, dict) or set(listed) != set(sources) or not all(_DIGEST.match(str(value)) for value in listed.values()):
+        raise Refused("databases_invalid", f"the manifest lists D1 migrations for {sorted(listed) if isinstance(listed, dict) else listed!r}, "
+                                           f"its components own {sorted(sources)}")
     if set(components) != set(recorded):
         raise Refused("manifest_digest_mismatch", f"components on disk {sorted(components)} differ from the manifest {sorted(recorded)}")
     for name, paths in components.items():
@@ -123,6 +145,10 @@ def verify(manifest, components, *, source_sha=None, run_id=None):
             raise Refused("manifest_digest_mismatch", f"{name} bundle bytes differ from the manifest")
         if sha256(Path(paths["config"]).read_bytes()) != recorded[name]["config_sha256"]:
             raise Refused("manifest_digest_mismatch", f"{name} configuration differs from the manifest")
+    if workers_root is not None:
+        for name, directory in sorted(sources.items()):
+            if migration_digest(Path(workers_root) / directory / "migrations") != listed[name]:
+                raise Refused("manifest_digest_mismatch", f"{name} migrations in {directory}/migrations differ from the manifest")
     return manifest["manifest_digest"]
 
 
@@ -175,10 +201,15 @@ def evidence(required_api, jobs_api, run_id):
     return found
 
 
-def verify_downloaded(root, environment, *, source_sha, run_id):
-    """Verify `verify`'s downloaded artifact for one environment: <root>/<env>/{release-manifest.json,bundles,configs}."""
+def verify_downloaded(root, environment, *, source_sha, run_id, run_attempt, workers_root):
+    """Verify `verify`'s downloaded artifact for one environment: <root>/<env>/{release-manifest.json,bundles,configs}.
+
+    The identity is the whole of it: this source SHA, this run and this attempt. The artifact holds no SQL, so the
+    migration lists are checked against `workers_root`, the caller's checkout of the same SHA."""
     if environment not in ENVIRONMENTS:
         raise Refused("environment_invalid", f"{environment!r} is not one of {ENVIRONMENTS}")
+    if run_attempt is None or workers_root is None:  # `verify` skips a check it is not given; the gate never skips one
+        raise ValueError("the gate needs this run's attempt and this checkout's Worker sources")
     base = Path(root) / environment
     path = base / "release-manifest.json"
     if not path.is_file():
@@ -198,14 +229,14 @@ def verify_downloaded(root, environment, *, source_sha, run_id):
         if not config.is_file():
             raise Refused("artifact_missing", f"no {name} configuration at {config}")
         components[name] = {"bundle": base / "bundles" / name, "config": config}
-    return verify(manifest, components, source_sha=source_sha, run_id=run_id)
+    return verify(manifest, components, source_sha=source_sha, run_id=run_id, run_attempt=run_attempt, workers_root=workers_root)
 
 
-def candidate_check(*, ref, sha, environment, run_id, compare, required_api, jobs_api, artifact_root, staged=()):
-    """The read-only deploy gate: ancestry, exact-head evidence, downloaded bytes, then `candidate`."""
+def candidate_check(*, ref, sha, environment, run_id, run_attempt, compare, required_api, jobs_api, artifact_root, workers_root, staged=()):
+    """The read-only deploy gate: ancestry, exact-head evidence, downloaded bytes and migrations, then `candidate`."""
     on_main, check_runs = on_main_from_compare(compare, sha), evidence(required_api, jobs_api, run_id)
     _gate(ref=ref, sha=sha, on_main=on_main, check_runs=check_runs, environment=environment)
-    digest = verify_downloaded(artifact_root, environment, source_sha=sha, run_id=run_id)
+    digest = verify_downloaded(artifact_root, environment, source_sha=sha, run_id=run_id, run_attempt=run_attempt, workers_root=workers_root)
     return candidate(ref=ref, sha=sha, on_main=on_main, check_runs=check_runs, environment=environment,
                      manifest_digest=digest, staged=staged)
 
@@ -337,9 +368,13 @@ def main(argv=None):
     check.add_argument("--component", action="append", default=[])
     check.add_argument("--source-sha", help="refuse unless the manifest names this source SHA")
     check.add_argument("--run-id", help="refuse unless the manifest names this run id")
+    check.add_argument("--run-attempt", type=int, help="refuse unless the manifest names this run attempt")
+    check.add_argument("--workers", help="Worker source directory; refuse unless each D1 migration list there is the one recorded")
     check_gate = commands.add_parser("candidate-check")
     for flag in ("--ref", "--sha", "--environment", "--run-id", "--compare", "--required", "--jobs", "--artifact", "--output"):
         check_gate.add_argument(flag, required=True)
+    check_gate.add_argument("--run-attempt", required=True, type=int, help="this run's attempt; a manifest from another attempt is refused")
+    check_gate.add_argument("--workers", required=True, help="this checkout's infrastructure/cloudflare/workers, for the migration lists")
     check_gate.add_argument("--staged", help="JSON list of staging deployment outcomes; none yet exist (#93 rows 8 and 10)")
     gate = commands.add_parser("candidate")
     gate.add_argument("--input", required=True, help="JSON: ref, sha, on_main, check_runs, environment, manifest_digest, staged")
@@ -369,21 +404,23 @@ def main(argv=None):
             print(json.dumps({"status": "written", "manifest_digest": manifest["manifest_digest"]}))
         elif args.command == "verify":
             digest = verify(json.loads(Path(args.manifest).read_text()), _components(args.component),
-                            source_sha=args.source_sha, run_id=args.run_id)
+                            source_sha=args.source_sha, run_id=args.run_id, run_attempt=args.run_attempt, workers_root=args.workers)
             print(json.dumps({"status": "verified", "manifest_digest": digest}))
         elif args.command == "candidate-check":
-            context = {"ref": args.ref, "sha": args.sha, "environment": args.environment, "run_id": str(args.run_id)}
+            context = {"ref": args.ref, "sha": args.sha, "environment": args.environment, "run_id": str(args.run_id),
+                       "run_attempt": args.run_attempt}
             # The downloaded bytes are always checked and recorded, even when an earlier check refuses the candidate.
             try:
                 context["artifact"] = {"status": "verified", "manifest_digest": verify_downloaded(
-                    args.artifact, args.environment, source_sha=args.sha, run_id=args.run_id)}
+                    args.artifact, args.environment, source_sha=args.sha, run_id=args.run_id, run_attempt=args.run_attempt,
+                    workers_root=args.workers)}
             except Refused as refusal:
                 context["artifact"] = {"status": "refused", "code": refusal.code, "detail": refusal.detail}
             try:
                 decision = {**context, **candidate_check(
-                    ref=args.ref, sha=args.sha, environment=args.environment, run_id=args.run_id,
+                    ref=args.ref, sha=args.sha, environment=args.environment, run_id=args.run_id, run_attempt=args.run_attempt,
                     compare=_load(args.compare), required_api=_load(args.required), jobs_api=_load(args.jobs),
-                    artifact_root=args.artifact, staged=_load(args.staged) if args.staged else ())}
+                    artifact_root=args.artifact, workers_root=args.workers, staged=_load(args.staged) if args.staged else ())}
             except Refused as refusal:
                 decision = {**context, "status": "refused", "code": refusal.code, "detail": refusal.detail}
             Path(args.output).write_text(json.dumps(decision, indent=2) + "\n")
