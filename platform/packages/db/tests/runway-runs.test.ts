@@ -40,7 +40,9 @@ const request = { modelId: model, modelVersion: 1, input: worked.input, proofReq
 const database = process.env.TEST_RUNWAY_DATABASE_URL;
 const reader = process.env.TEST_RUNWAY_PHASE === "read";
 
-it("qualifies exact dated runway inputs against two source versions without borrowing later information", async () => {
+// This case needs no database, so it runs once: in the write phase, not again when the fixture reopens the suite
+// with TEST_RUNWAY_PHASE=read. The Postgres gate counts a name that passes in two phases as a failure.
+it.skipIf(reader)("qualifies exact dated runway inputs against two source versions without borrowing later information", async () => {
   const { versions: [original, corrected] } = await buildAssumptionVersions(scope, worked.input);
   const selection = async (body: typeof original.body) => {
     const snapshotDigest = await digest("dataset-snapshot", body);
