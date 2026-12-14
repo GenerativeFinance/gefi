@@ -1,0 +1,1074 @@
+{
+  "profile": "gfm60-accrual-calendar-fixtures-v1",
+  "scope": "synthetic_regular_coupon_contract_validation_not_business_calendar_or_empirical_evaluation",
+  "modelVersion": "fixed-income-arb-1.0.0",
+  "supportedDayCounts": [
+    "30/360",
+    "ACT/ACT_ICMA"
+  ],
+  "sourcePins": {
+    "platform/services/quant-engine/gefi_quant/fixed_income_arb.py": "be96cc8151ebf5951fb79c577fcbaa2d5cc1973e2d56fb809138e3c39e479f03",
+    "platform/services/quant-engine/gefi_quant/__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/strategy_common.py": "10a575985ec3393779d213850008103f4824de5766ada7ff2978a72cc08504c4",
+    "platform/services/quant-engine/declarations/fixed-income-arb-1.0.0.json": "f825ae3f5d4a53dc0ab6f5e6ea9073db2123a0987277702b61c0067456b0e1a6",
+    "platform/services/quant-engine/declarations/fixed-income-arb-1.0.0-example.json": "9e047fad860b7cd8bb34bef3fb82814bdd6c9d70d83b0830bbb1bc71d130a3bc",
+    "platform/services/quant-engine/tests/reference_studies/fixed-income-arb-2026-12-04-inputs.json": "1df66f4cfe1aeb5dd60f16bc21f04fea8ff6b4ba434a1e83a95e16661b316bec",
+    "platform/services/quant-engine/tests/reference_studies/fixed-income-arb-2026-12-04-observed.json": "e4a5228b05799e97f0628be63012d404093b2770ede127e9336bce29ae7e4b2a",
+    "platform/evaluation/fixed_income_declaration_reference.py": "cb8c4a7cbe7c65ebe69928dd4dfe7717e8661535f1808c71f184484bf528bf19"
+  },
+  "referenceContext": {
+    "pr": 830,
+    "head": "26455f98384685f0b80adc497c8093305b86bc54",
+    "operation": "read_only_not_replayed",
+    "runtimeDependency": false,
+    "protocol": {
+      "path": "platform/evaluation/protocols/gfm60-fixed-income-paper-stress-v1.json",
+      "bytes": 5234,
+      "sha256": "836b53d34948d21993ff7e38af4155f006fc9a2e6358d48f110b2727c4239f02"
+    },
+    "report": {
+      "path": "platform/evaluation/results/gfm60-fixed-income-paper-stress-v1.json",
+      "bytes": 60935,
+      "sha256": "997ba0b7d50323fd0baa1e0e599cd39e535077305c599cd513369dec56342e6c"
+    }
+  },
+  "referencePolicy": [
+    "Literal dates/counts independently enumerated. Expected fractions and accrued amounts derive only from those declared counts and coupon rate/frequency, never model-produced expected values.",
+    "The #730 declaration deliberately pins days360 including February handling. Its labels do not establish another market day-count variant or full calendar qualification.",
+    "No issue/first-coupon/explicit schedule, ex-coupon/record date, calendar, holidays, business-day adjustment, trade-date lag or settlement-currency metadata is in the native contract. Unsupported assertions stay unavailable; no stub prorating or adjustment is invented.",
+    "Synthetic holiday exclusion is an authored control, not an exchange/market calendar. The native settlement remains the exact supplied literal date.",
+    "Face100000 on identical long/short bonds makes equal hedge face and coupon amounts independently known. Costs/funding are explicit zero controls, not estimated market absence; curve/funding studies remain with #830."
+  ],
+  "baseInput": {
+    "costs": {
+      "entryBpsOfPrice": "0",
+      "exitBpsOfPrice": "0"
+    },
+    "entry": {
+      "longFace": "100000",
+      "longHaircut": "0",
+      "longYield": "0.06",
+      "repoRate": "0",
+      "reverseRepoRate": "0",
+      "shortHaircut": "0",
+      "shortYield": "0.06",
+      "targetSpreadBps": "2"
+    },
+    "hedgeLotFace": "1000",
+    "long": {
+      "couponRate": "0.045",
+      "dayCount": "30/360",
+      "frequency": 2,
+      "id": "cheap_2036",
+      "maturity": "2036-02-15"
+    },
+    "paths": [
+      {
+        "id": "convergence",
+        "marks": [
+          {
+            "date": "2026-04-01",
+            "longHaircut": "0.02",
+            "longYield": "0.0455",
+            "repoRate": "0.04",
+            "reverseRepoRate": "0.038",
+            "shortHaircut": "0.02",
+            "shortYield": "0.0450"
+          },
+          {
+            "date": "2026-06-01",
+            "longHaircut": "0.02",
+            "longYield": "0.0451",
+            "repoRate": "0.04",
+            "reverseRepoRate": "0.038",
+            "shortHaircut": "0.02",
+            "shortYield": "0.0450"
+          }
+        ]
+      },
+      {
+        "id": "liquidity_widening",
+        "marks": [
+          {
+            "date": "2026-04-01",
+            "longHaircut": "0.05",
+            "longYield": "0.0470",
+            "repoRate": "0.04",
+            "reverseRepoRate": "0.038",
+            "shortHaircut": "0.02",
+            "shortYield": "0.0450"
+          },
+          {
+            "date": "2026-06-01",
+            "longHaircut": "0.08",
+            "longYield": "0.0490",
+            "repoRate": "0.04",
+            "reverseRepoRate": "0.038",
+            "shortHaircut": "0.02",
+            "shortYield": "0.0450"
+          }
+        ]
+      },
+      {
+        "id": "funding_disruption",
+        "marks": [
+          {
+            "date": "2026-04-01",
+            "longHaircut": "0.02",
+            "longYield": "0.046",
+            "repoRate": "0.09",
+            "reverseRepoRate": "0.038",
+            "shortHaircut": "0.02",
+            "shortYield": "0.045"
+          },
+          {
+            "date": "2026-06-01",
+            "longHaircut": "0.02",
+            "longYield": "0.046",
+            "repoRate": "0.09",
+            "reverseRepoRate": "0.038",
+            "shortHaircut": "0.02",
+            "shortYield": "0.045"
+          }
+        ]
+      },
+      {
+        "id": "parallel_rally",
+        "marks": [
+          {
+            "date": "2026-06-01",
+            "longHaircut": "0.02",
+            "longYield": "0.0410",
+            "repoRate": "0.04",
+            "reverseRepoRate": "0.038",
+            "shortHaircut": "0.02",
+            "shortYield": "0.0400"
+          }
+        ]
+      },
+      {
+        "id": "curve_twist",
+        "marks": [
+          {
+            "date": "2026-06-01",
+            "longHaircut": "0.02",
+            "longYield": "0.0480",
+            "repoRate": "0.04",
+            "reverseRepoRate": "0.038",
+            "shortHaircut": "0.02",
+            "shortYield": "0.0440"
+          }
+        ]
+      },
+      {
+        "id": "unchanged",
+        "marks": [
+          {
+            "date": "2026-06-01",
+            "longHaircut": "0.02",
+            "longYield": "0.046",
+            "repoRate": "0.04",
+            "reverseRepoRate": "0.038",
+            "shortHaircut": "0.02",
+            "shortYield": "0.045"
+          }
+        ]
+      }
+    ],
+    "requestedAssurance": "none",
+    "settlement": "2026-03-02",
+    "short": {
+      "couponRate": "0.0425",
+      "dayCount": "ACT/ACT_ICMA",
+      "frequency": 2,
+      "id": "rich_2035",
+      "maturity": "2035-11-15"
+    }
+  },
+  "cases": [
+    {
+      "id": "leap-semiannual-30-360",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "30/360"
+      },
+      "settlement": "2028-02-29",
+      "markDates": [
+        "2028-03-01"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2027-11-15",
+        "nextCoupon": "2028-05-15",
+        "elapsedCount": 104,
+        "periodCount": 180,
+        "accruedFraction": "26/45",
+        "couponPer100": "3",
+        "accruedPer100": "26/15",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "leap-semiannual-actual-icma",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "ACT/ACT_ICMA"
+      },
+      "settlement": "2028-02-29",
+      "markDates": [
+        "2028-03-01"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2027-11-15",
+        "nextCoupon": "2028-05-15",
+        "elapsedCount": 106,
+        "periodCount": 182,
+        "accruedFraction": "53/91",
+        "couponPer100": "3",
+        "accruedPer100": "159/91",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "february-eom-pinned-30-360",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-08-31",
+        "dayCount": "30/360"
+      },
+      "settlement": "2028-03-31",
+      "markDates": [
+        "2028-04-01"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-02-29",
+        "nextCoupon": "2028-08-31",
+        "elapsedCount": 32,
+        "periodCount": 182,
+        "accruedFraction": "16/91",
+        "couponPer100": "3",
+        "accruedPer100": "48/91",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "february-eom-pinned-actual-icma",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-08-31",
+        "dayCount": "ACT/ACT_ICMA"
+      },
+      "settlement": "2028-03-31",
+      "markDates": [
+        "2028-04-01"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-02-29",
+        "nextCoupon": "2028-08-31",
+        "elapsedCount": 31,
+        "periodCount": 184,
+        "accruedFraction": "31/184",
+        "couponPer100": "3",
+        "accruedPer100": "93/184",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "before-coupon-30-360",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "30/360"
+      },
+      "settlement": "2028-05-14",
+      "markDates": [
+        "2028-05-15",
+        "2028-05-16"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2027-11-15",
+        "nextCoupon": "2028-05-15",
+        "elapsedCount": 179,
+        "periodCount": 180,
+        "accruedFraction": "179/180",
+        "couponPer100": "3",
+        "accruedPer100": "179/60",
+        "couponFlows": [
+          {
+            "date": "2028-05-15",
+            "leg": "long",
+            "amount": "3000"
+          },
+          {
+            "date": "2028-05-15",
+            "leg": "short",
+            "amount": "-3000"
+          }
+        ],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "before-coupon-actual-icma",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "ACT/ACT_ICMA"
+      },
+      "settlement": "2028-05-14",
+      "markDates": [
+        "2028-05-15",
+        "2028-05-16"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2027-11-15",
+        "nextCoupon": "2028-05-15",
+        "elapsedCount": 181,
+        "periodCount": 182,
+        "accruedFraction": "181/182",
+        "couponPer100": "3",
+        "accruedPer100": "543/182",
+        "couponFlows": [
+          {
+            "date": "2028-05-15",
+            "leg": "long",
+            "amount": "3000"
+          },
+          {
+            "date": "2028-05-15",
+            "leg": "short",
+            "amount": "-3000"
+          }
+        ],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "on-coupon-30-360",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "30/360"
+      },
+      "settlement": "2028-05-15",
+      "markDates": [
+        "2028-05-16"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-05-15",
+        "nextCoupon": "2028-11-15",
+        "elapsedCount": 0,
+        "periodCount": 180,
+        "accruedFraction": "0",
+        "couponPer100": "3",
+        "accruedPer100": "0",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "on-coupon-actual-icma",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "ACT/ACT_ICMA"
+      },
+      "settlement": "2028-05-15",
+      "markDates": [
+        "2028-05-16"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-05-15",
+        "nextCoupon": "2028-11-15",
+        "elapsedCount": 0,
+        "periodCount": 184,
+        "accruedFraction": "0",
+        "couponPer100": "3",
+        "accruedPer100": "0",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "after-coupon-30-360",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "30/360"
+      },
+      "settlement": "2028-05-16",
+      "markDates": [
+        "2028-05-17"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-05-15",
+        "nextCoupon": "2028-11-15",
+        "elapsedCount": 1,
+        "periodCount": 180,
+        "accruedFraction": "1/180",
+        "couponPer100": "3",
+        "accruedPer100": "1/60",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "after-coupon-actual-icma",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "ACT/ACT_ICMA"
+      },
+      "settlement": "2028-05-16",
+      "markDates": [
+        "2028-05-17"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-05-15",
+        "nextCoupon": "2028-11-15",
+        "elapsedCount": 1,
+        "periodCount": 184,
+        "accruedFraction": "1/184",
+        "couponPer100": "3",
+        "accruedPer100": "3/184",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "weekend-coupon-unadjusted-30-360",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-09-30",
+        "dayCount": "30/360"
+      },
+      "settlement": "2028-09-29",
+      "markDates": [
+        "2028-09-30",
+        "2028-10-02"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-03-30",
+        "nextCoupon": "2028-09-30",
+        "elapsedCount": 179,
+        "periodCount": 180,
+        "accruedFraction": "179/180",
+        "couponPer100": "3",
+        "accruedPer100": "179/60",
+        "couponFlows": [
+          {
+            "date": "2028-09-30",
+            "leg": "long",
+            "amount": "3000"
+          },
+          {
+            "date": "2028-09-30",
+            "leg": "short",
+            "amount": "-3000"
+          }
+        ],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "weekend-coupon-unadjusted-actual-icma",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-09-30",
+        "dayCount": "ACT/ACT_ICMA"
+      },
+      "settlement": "2028-09-29",
+      "markDates": [
+        "2028-09-30",
+        "2028-10-02"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-03-30",
+        "nextCoupon": "2028-09-30",
+        "elapsedCount": 183,
+        "periodCount": 184,
+        "accruedFraction": "183/184",
+        "couponPer100": "3",
+        "accruedPer100": "549/184",
+        "couponFlows": [
+          {
+            "date": "2028-09-30",
+            "leg": "long",
+            "amount": "3000"
+          },
+          {
+            "date": "2028-09-30",
+            "leg": "short",
+            "amount": "-3000"
+          }
+        ],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "annual-leap-period-30-360",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 1,
+        "maturity": "2030-02-28",
+        "dayCount": "30/360"
+      },
+      "settlement": "2028-02-29",
+      "markDates": [
+        "2028-03-01"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-02-28",
+        "nextCoupon": "2029-02-28",
+        "elapsedCount": 1,
+        "periodCount": 360,
+        "accruedFraction": "1/360",
+        "couponPer100": "6",
+        "accruedPer100": "1/60",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "annual-leap-period-actual-icma",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 1,
+        "maturity": "2030-02-28",
+        "dayCount": "ACT/ACT_ICMA"
+      },
+      "settlement": "2028-02-29",
+      "markDates": [
+        "2028-03-01"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-02-28",
+        "nextCoupon": "2029-02-28",
+        "elapsedCount": 1,
+        "periodCount": 366,
+        "accruedFraction": "1/366",
+        "couponPer100": "6",
+        "accruedPer100": "1/61",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "quarterly-clamped-period-30-360",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 4,
+        "maturity": "2030-05-31",
+        "dayCount": "30/360"
+      },
+      "settlement": "2028-03-31",
+      "markDates": [
+        "2028-04-01"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-02-29",
+        "nextCoupon": "2028-05-31",
+        "elapsedCount": 32,
+        "periodCount": 92,
+        "accruedFraction": "8/23",
+        "couponPer100": "3/2",
+        "accruedPer100": "12/23",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "quarterly-clamped-period-actual-icma",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 4,
+        "maturity": "2030-05-31",
+        "dayCount": "ACT/ACT_ICMA"
+      },
+      "settlement": "2028-03-31",
+      "markDates": [
+        "2028-04-01"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-02-29",
+        "nextCoupon": "2028-05-31",
+        "elapsedCount": 31,
+        "periodCount": 92,
+        "accruedFraction": "31/92",
+        "couponPer100": "3/2",
+        "accruedPer100": "93/184",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "synthetic-holiday-settlement-literal-30-360",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "30/360"
+      },
+      "settlement": "2028-05-29",
+      "markDates": [
+        "2028-05-30"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": [
+          "2028-05-29"
+        ]
+      },
+      "expected": {
+        "previousCoupon": "2028-05-15",
+        "nextCoupon": "2028-11-15",
+        "elapsedCount": 14,
+        "periodCount": 180,
+        "accruedFraction": "7/90",
+        "couponPer100": "3",
+        "accruedPer100": "7/30",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "synthetic-holiday-settlement-literal-actual-icma",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0.06",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "ACT/ACT_ICMA"
+      },
+      "settlement": "2028-05-29",
+      "markDates": [
+        "2028-05-30"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": [
+          "2028-05-29"
+        ]
+      },
+      "expected": {
+        "previousCoupon": "2028-05-15",
+        "nextCoupon": "2028-11-15",
+        "elapsedCount": 14,
+        "periodCount": 184,
+        "accruedFraction": "7/92",
+        "couponPer100": "3",
+        "accruedPer100": "21/92",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "zero-coupon-30-360",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "30/360"
+      },
+      "settlement": "2028-05-16",
+      "markDates": [
+        "2028-05-17"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-05-15",
+        "nextCoupon": "2028-11-15",
+        "elapsedCount": 1,
+        "periodCount": 180,
+        "accruedFraction": "1/180",
+        "couponPer100": "0",
+        "accruedPer100": "0",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    },
+    {
+      "id": "zero-coupon-actual-icma",
+      "bond": {
+        "id": "SYN-GFM60-long",
+        "couponRate": "0",
+        "frequency": 2,
+        "maturity": "2030-05-15",
+        "dayCount": "ACT/ACT_ICMA"
+      },
+      "settlement": "2028-05-16",
+      "markDates": [
+        "2028-05-17"
+      ],
+      "calendarContext": {
+        "identity": null,
+        "businessDayRule": null,
+        "declaredScope": "caller_supplied_literal_dates_only",
+        "syntheticExcludedDates": []
+      },
+      "expected": {
+        "previousCoupon": "2028-05-15",
+        "nextCoupon": "2028-11-15",
+        "elapsedCount": 1,
+        "periodCount": 184,
+        "accruedFraction": "1/184",
+        "couponPer100": "0",
+        "accruedPer100": "0",
+        "couponFlows": [],
+        "calendarIdentityStatus": "unavailable_not_in_native_contract",
+        "weekendAdjusted": false
+      }
+    }
+  ],
+  "controls": [
+    {
+      "id": "missing-day-count",
+      "path": [
+        "long",
+        "dayCount"
+      ],
+      "operation": "remove",
+      "schemaRefused": true,
+      "runtimeCode": "INPUT_FIELDS"
+    },
+    {
+      "id": "null-day-count",
+      "path": [
+        "long",
+        "dayCount"
+      ],
+      "operation": "set",
+      "value": null,
+      "schemaRefused": true,
+      "runtimeCode": "DAY_COUNT"
+    },
+    {
+      "id": "missing-frequency",
+      "path": [
+        "long",
+        "frequency"
+      ],
+      "operation": "remove",
+      "schemaRefused": true,
+      "runtimeCode": "INPUT_FIELDS"
+    },
+    {
+      "id": "missing-maturity",
+      "path": [
+        "long",
+        "maturity"
+      ],
+      "operation": "remove",
+      "schemaRefused": true,
+      "runtimeCode": "INPUT_FIELDS"
+    },
+    {
+      "id": "missing-settlement",
+      "path": [
+        "settlement"
+      ],
+      "operation": "remove",
+      "schemaRefused": true,
+      "runtimeCode": "INPUT_FIELDS"
+    },
+    {
+      "id": "missing-coupon-rate",
+      "path": [
+        "long",
+        "couponRate"
+      ],
+      "operation": "remove",
+      "schemaRefused": true,
+      "runtimeCode": "INPUT_FIELDS"
+    },
+    {
+      "id": "null-coupon-rate",
+      "path": [
+        "long",
+        "couponRate"
+      ],
+      "operation": "set",
+      "value": null,
+      "schemaRefused": true,
+      "runtimeCode": "INVALID_DECIMAL"
+    },
+    {
+      "id": "negative-coupon-rate",
+      "path": [
+        "long",
+        "couponRate"
+      ],
+      "operation": "set",
+      "value": "-0.01",
+      "schemaRefused": false,
+      "runtimeCode": "COUPON_RANGE"
+    },
+    {
+      "id": "unsupported-day-count",
+      "path": [
+        "long",
+        "dayCount"
+      ],
+      "operation": "set",
+      "value": "ACT/365F",
+      "schemaRefused": true,
+      "runtimeCode": "DAY_COUNT"
+    },
+    {
+      "id": "irregular-first-stub",
+      "path": [
+        "long",
+        "firstCoupon"
+      ],
+      "operation": "set",
+      "value": "2028-05-15",
+      "schemaRefused": true,
+      "runtimeCode": "INPUT_FIELDS",
+      "stubContext": {
+        "issueDate": "2028-02-01",
+        "firstCoupon": "2028-05-15",
+        "expectedStubAccrual": null
+      }
+    },
+    {
+      "id": "irregular-coupon-schedule",
+      "path": [
+        "long",
+        "couponDates"
+      ],
+      "operation": "set",
+      "value": [
+        "2028-04-01",
+        "2028-11-15"
+      ],
+      "schemaRefused": true,
+      "runtimeCode": "INPUT_FIELDS"
+    },
+    {
+      "id": "settlement-calendar-not-supported",
+      "path": [
+        "settlementCalendar"
+      ],
+      "operation": "set",
+      "value": {
+        "id": "SYN-HOLIDAY-CALENDAR",
+        "excludedDates": [
+          "2028-05-29"
+        ]
+      },
+      "schemaRefused": true,
+      "runtimeCode": "INPUT_FIELDS"
+    },
+    {
+      "id": "business-day-rule-not-supported",
+      "path": [
+        "businessDayAdjustment"
+      ],
+      "operation": "set",
+      "value": "following",
+      "schemaRefused": true,
+      "runtimeCode": "INPUT_FIELDS"
+    },
+    {
+      "id": "trade-date-lag-not-supported",
+      "path": [
+        "settlementLagDays"
+      ],
+      "operation": "set",
+      "value": 2,
+      "schemaRefused": true,
+      "runtimeCode": "INPUT_FIELDS"
+    },
+    {
+      "id": "invalid-leap-date",
+      "path": [
+        "settlement"
+      ],
+      "operation": "set",
+      "value": "2028-02-30",
+      "schemaRefused": true,
+      "runtimeCode": "INVALID_DATE"
+    },
+    {
+      "id": "settlement-at-maturity",
+      "path": [
+        "settlement"
+      ],
+      "operation": "set",
+      "value": "2030-05-15",
+      "schemaRefused": false,
+      "runtimeCode": "SETTLEMENT_AFTER_MATURITY"
+    }
+  ],
+  "criteria": {
+    "caseCount": 20,
+    "controlCount": 16,
+    "exactRationalTolerance": "0",
+    "dateToleranceDays": 0,
+    "floatIdentityTolerancePer100": "0.0000000001",
+    "expectedMismatches": 0,
+    "calendarBinding": "unavailable",
+    "primaryExperiment": "not_run"
+  }
+}
