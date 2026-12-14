@@ -118,8 +118,9 @@ changed protocol byte (refused before reading).
 **Collars.** None of the seven timeline deals has a collar: their term rows carry only cash and a fixed exchange ratio,
 and the test pins that row shape. Collar and fixed-value-regime arithmetic (inside, below and above collar, collar-shape
 continuity and monotonicity, inverted-bounds refusal) is covered by the registered GF-M61 experiment over the frozen
-`merger-arbitrage-2026-12-04` reference study (`evaluation/gfm_measures/gf_m61.py`, `evaluation/tests/test_gf_m61.py`,
-cases `collar-inside` and `collar-below`), not by this timeline.
+`merger-arbitrage-2026-12-04` reference study (cases `collar-inside` and `collar-below` and the `collarBase` acquirer-price
+grid registered in `evaluation/gfm_protocols/GF-M61.json`, measured by `evaluation/gfm_measures/gf_m61.py` and run by
+`evaluation/tests/test_gf_m61.py`), not by this timeline.
 
 **Still unavailable.** Market deal completion rate, realised spread return and calibrated completion probability remain
 registered unavailable in GF-M61; empirical calibration, investable or hedged returns, and borrow, impact, financing and
