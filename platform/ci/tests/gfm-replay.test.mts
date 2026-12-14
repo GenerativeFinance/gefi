@@ -4,7 +4,7 @@ import test from "node:test";
 import { bytesDigest } from "../../packages/schemas/src/domain/common.ts";
 import { admission, createdAt, manifestBody } from "../../packages/schemas/src/domain/fixtures.ts";
 import { buildManifest, ManifestRepository } from "../../packages/schemas/src/domain/manifests.ts";
-import { checkWallClockDeclaration, replayGfmExperiments, WALL_CLOCK_METRICS } from "../gfm-replay.mts";
+import { checkWallClockDeclaration, GFM_REPLAY_WALL_CLOCK_ENFORCED, replayGfmExperiments, WALL_CLOCK_METRICS, wallClockFindings } from "../gfm-replay.mts";
 
 const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value, null, 2) + "\n");
 const report = (residual: number, runtime: number) =>
@@ -68,6 +68,77 @@ test("reruns a report with a declared wall-clock metric without claiming exact r
     [["GF-M88-attempt-1", "GF-M88", null], ["GF-M88-replay-1", "GF-M88-replay", null]]);
   // Any other changed value is still a failed reproduction.
   await assert.rejects(replay("GF-M88", report(0, 0.04), report(1, 0.04)), /gfm_replay_not_reproduced:GF-M88:outside_declared_wall_clock_metrics/);
+});
+
+// #1228: reports whose declared wall-clock entry is not one finite, non-negative number. Raw JSON text, so that
+// 1e400 reaches JSON.parse and becomes Infinity, and "no value key" is distinct from a null value.
+const raw = (entries: string) => new TextEncoder().encode(`{"experimentId":"x","metrics":[{"id":"residual","value":0}${entries}]}\n`);
+const INVALID: [string, Uint8Array, string][] = [
+  ["negative", raw(',{"id":"simulation-runtime","value":-1}'), "value_negative"],
+  ["null", raw(',{"id":"simulation-runtime","value":null}'), "value_not_a_number"],
+  ["string", raw(',{"id":"simulation-runtime","value":"fast"}'), "value_not_a_number"],
+  ["overflowing literal", raw(',{"id":"simulation-runtime","value":1e400}'), "value_not_finite"],
+  ["no value key", raw(',{"id":"simulation-runtime"}'), "value_missing"],
+  ["metric absent", raw(""), "metric_absent"],
+  ["metric duplicated", raw(',{"id":"simulation-runtime","value":0.04},{"id":"simulation-runtime","value":0.04}'), "metric_duplicated"],
+];
+
+test("an invalid declared wall-clock value is recorded with its experiment, metric, side and reason", async () => {
+  assert.equal(GFM_REPLAY_WALL_CLOCK_ENFORCED, false, "refusal needs the owner's approval after the hosted pilot (#1228)");
+  const valid = report(0, 0.05);
+  for (const [label, invalid, reason] of INVALID) {
+    const finding = (side: string) => ({ experimentId: "GF-M88", metricId: "simulation-runtime", side, reason });
+    if (reason.startsWith("metric_")) {
+      // An absent or duplicated entry changes the report's shape, so one side alone is already refused by the
+      // existing comparison. Both sides alike pass it, and only the findings report them.
+      await assert.rejects(replay("GF-M88", valid, invalid), /gfm_replay_not_reproduced:GF-M88:outside_declared_wall_clock_metrics$/, label);
+      const both = (await replay("GF-M88", invalid, invalid)).replays[0];
+      assert.equal(both.classification, "reproduced_except_wall_clock", label);
+      assert.deepEqual(both.wallClockFindings, [finding("stored"), finding("rerun")], label);
+    } else {
+      // Rerun side: the stored report is valid. Masking makes both sides compare equal, so the rerun is still
+      // classified reproduced_except_wall_clock today; the finding is what reports it.
+      const rerun = (await replay("GF-M88", valid, invalid)).replays[0];
+      assert.equal(rerun.classification, "reproduced_except_wall_clock", label);
+      assert.deepEqual(rerun.wallClockFindings, [finding("rerun")], label);
+      // Stored side: the admitted report itself carries the invalid value; the rerun is valid.
+      const stored = (await replay("GF-M88", invalid, valid)).replays[0];
+      assert.deepEqual(stored.wallClockFindings, [finding("stored")], label);
+    }
+    // Once approved, each is refused with a reason distinct from outside_declared_wall_clock_metrics.
+    await assert.rejects(replay("GF-M88", valid, invalid, { enforceWallClockValues: true }),
+      new RegExp(`gfm_replay_not_reproduced:GF-M88:invalid_wall_clock_value:simulation-runtime:rerun:${reason}$`), label);
+    await assert.rejects(replay("GF-M88", invalid, valid, { enforceWallClockValues: true }),
+      new RegExp(`gfm_replay_not_reproduced:GF-M88:invalid_wall_clock_value:simulation-runtime:stored:${reason}$`), label);
+  }
+});
+
+test("a different valid duration is still reproduced_except_wall_clock, with or without enforcement", async () => {
+  for (const enforceWallClockValues of [false, true]) {
+    const { replays } = await replay("GF-M88", report(0, 0.05), report(0, 0.04), { enforceWallClockValues });
+    assert.equal(replays[0].classification, "reproduced_except_wall_clock");
+    assert.deepEqual(replays[0].wallClockFindings, []);
+  }
+  // Zero is a valid measured duration; 1e300 is finite and non-negative, so no upper bound is applied (owner decision 2).
+  for (const value of [0, 1e300]) assert.deepEqual(wallClockFindings("GF-M88", report(0, value), "rerun", ["simulation-runtime"]), []);
+  // A deterministic report has no masked metric and therefore no finding, even with enforcement on.
+  const deterministic = await replay("GF-M38", raw(',{"id":"simulation-runtime","value":-1}'), raw(',{"id":"simulation-runtime","value":-1}'),
+    { enforceWallClockValues: true });
+  assert.deepEqual([deterministic.replays[0].classification, deterministic.replays[0].wallClockFindings], ["exact_reproduction", []]);
+});
+
+test("existing wall-clock refusals keep their reasons when enforcement is on", async () => {
+  const original = encode({ experimentId: "x", metrics: [{ id: "residual", value: 0 }, { id: "simulation-runtime", value: 0.04 }] });
+  for (const changed of [
+    encode({ experimentId: "x", metrics: [{ id: "residual", value: 1 }, { id: "simulation-runtime", value: 0.04 }] }),
+    encode({ experimentId: "x", metrics: [{ id: "residual", value: 0 }, { id: "simulation-runtime", value: 0.04, denominator: 2 }] }),
+    encode({ experimentId: "x", metrics: [{ id: "residual", value: 0 }, { id: "simulation-runtime", value: 0.04, unit: "seconds" }] }),
+  ]) {
+    await assert.rejects(replay("GF-M88", original, changed, { enforceWallClockValues: true }),
+      /gfm_replay_not_reproduced:GF-M88:outside_declared_wall_clock_metrics$/);
+  }
+  await assert.rejects(replay("GF-M38", report(0, 0.04), report(0, 0.05), { enforceWallClockValues: true }),
+    /gfm_replay_not_reproduced:GF-M38:output_digest_mismatch$/);
 });
 
 test("rejects unavailable or corrupt stored bytes, changed inputs, another engine and denied access", async () => {
