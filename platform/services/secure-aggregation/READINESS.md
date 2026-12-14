@@ -6,7 +6,7 @@ acceptance still needs. Nothing here changes transport, runtime or proof status.
 - **Source revision:** main `7a6ce559`. Every response below was captured offline from that revision
   on 10 December 2026, using public synthetic inputs on a loopback address or in process.
 - **Hosted fixture run:** [48424250114](https://github.com/GenerativeFinance/gefi/actions/runs/48424250114)
-  on `6d20b17e`, from draft #1069, which is not yet on main.
+  on `6d20b17e`, from #1069, which merged to main at `01161834` on 10 December 2026.
 
 ## Three kinds of result
 
@@ -73,8 +73,15 @@ aggregates with HTTP 200. The response:
 
 | Profile | Result | Scope |
 |---|---|---|
-| `research/run_fixture.py` (FZKML `1a8192fb`) | Model 9 = 36/4, three accepted clients, three recipients, threshold 2, `reference_match: true`. The hosted run above counted it 1 of 1 passed with no mismatches. | All roles in one native process; `transport: not exercised`; `productionAcceptance: unavailable`. Its refusal states are in #1069's `research/ACCEPTANCE-MATRIX.md`. |
+| `research/run_fixture.py` (FZKML `1a8192fb`) | Model 9 = 36/4, three accepted clients, three recipients, threshold 2, `reference_match: true`. The hosted run above counted it 1 of 1 passed with no mismatches. | All roles in one native process; `transport: not exercised`; `productionAcceptance: unavailable`. Its refusal states are in [`research/ACCEPTANCE-MATRIX.md`](research/ACCEPTANCE-MATRIX.md). |
 | Packet transport pilot (`packet-transport/`) | 19 native cases and seven release receipts at 36/4 = 9, as retained evidence | Separate Unix users and namespaces on one trusted host whose operator held the bootstrap keys. No CI lane collects it (`packet-transport/CI-HANDOFF.md:7`). |
+
+### Reading the counts
+
+Both research profiles release one scalar, model **9**. They have **three** client inputs, the updates `[10, 10, 6]`.
+**36** is the weighted sum `10·1 + 10·2 + 6·1` (weights `[1, 2, 1]` in `research/run_fixture.py`), and **4** is the
+denominator. So 36 is not a count of inputs or participants. The Packet pilot's "nine frames" are its 3 × 3
+client-to-recipient edges, not nine outputs. Neither profile ran on more than one host.
 
 ## Prerequisites for distributed acceptance
 
@@ -115,7 +122,7 @@ I checked the hosted run's figures above against the retained excerpt `genuine-s
 
 | Evidence | Status |
 |---|---|
-| Gate result and runner measurements | **Retained** as text in the excerpt (`sha256:49477eb4…`), on #1069's branch only, not on main. |
+| Gate result and runner measurements | **Retained** as text in the excerpt (`sha256:49477eb4…`), on main since #1069 merged (`01161834`), at [`research/evidence/ci-genuine-48424250114/`](research/evidence/ci-genuine-48424250114/). |
 | Uploaded artifact zip (`aggregate-fixture.json`) | **Not retained.** It was never downloaded because its host is outside this session's network policy. The zip digest above is the uploader's own log line, not a local check. It expires 2026-12-16T22:51:36Z; after that, the excerpt is the only copy. |
 | Full job log | **Not retained.** Only its SHA-256 (`bd00f20e…`) is recorded in #1069's evidence README. |
 | CI binary `66006ae9…` | **Not reproduced.** A local build of the same upstream revision gave `116020e5…`. The build is not claimed reproducible. |
@@ -123,8 +130,8 @@ I checked the hosted run's figures above against the retained excerpt `genuine-s
 | Timings (`prove` 1.29 s, wall 1.86 s, 23.5 MB peak RSS) | **One hosted measurement.** It is not a performance study. |
 | Distributed, separated-host or network run | **None exists.** See the prerequisites above. |
 
-The #1069 links point to a draft branch, not to main. If #1069 changes or is closed, they still resolve at that commit
-while the branch exists.
+The pinned links above use #1069's head `49d5f46f`. The same files are on main since #1069 merged at `01161834`;
+the excerpt on main still has SHA-256 `49477eb4…`.
 
 ## Unverified operational claims and owners
 

@@ -1,6 +1,10 @@
 """#965 task 13: the preview smoke (`infra/pages/smoke.mjs`) passes only when one deployment origin serves both the
 landing page and the dashboard, plus its JS and the live /ready handler. Runs the real script with `node` against a
-local synthetic server; its 5 s retry sleeps are replaced through a module hook, so no test waits."""
+local synthetic server; its 5 s retry sleeps are replaced through a module hook, so no test waits.
+
+The 13 Dec CI research served three broken sites that the earlier script accepted: a dashboard whose own script was
+missing, both dashboard routes redirected to one unavailable page, and a landing script of zero bytes. Each is a
+failing case below, next to the routes, markers and budgets that now reject them."""
 import http.server
 import json
 import shutil
@@ -11,6 +15,7 @@ import unittest
 from pathlib import Path
 
 SMOKE = Path(__file__).resolve().parents[2] / "infra" / "pages" / "smoke.mjs"
+SHELL = Path(__file__).resolve().parents[2] / "apps" / "web" / "src" / "components" / "m8" / "shell.tsx"
 NO_SLEEP = """
 import { register } from "node:module";
 register("data:text/javascript," + encodeURIComponent(`
@@ -21,18 +26,32 @@ export async function resolve(specifier, context, next) {
 """
 
 
-def page(title):
+MAIN = "/_next/static/chunks/main.js?v=1&x=2"
+# A route's own chunk, as Next.js names it; the landing page never references it.
+HOME = "/_next/static/chunks/app/(workspace)/home/page-1b31da968fa9c8a0.js"
+
+
+def page(title, more=""):
     return ("text/html; charset=utf-8",
-            f'<html><head><title>{title}</title><script src="/_next/static/chunks/main.js?v=1&amp;x=2"></script></head></html>')
+            f'<html><head><title>{title}</title><script src="/_next/static/chunks/main.js?v=1&amp;x=2"></script>{more}</head></html>')
+
+
+MARKED = '<main class="main" id="workspace-main" tabindex="-1"></main>'
+
+
+def workspace(main=MARKED, scripts=(HOME,)):
+    return page("Dashboard | GeFi", "".join(f'<script src="{src}" async=""></script>' for src in scripts) + main)
 
 
 GOOD = {
     "/": (200, *page("GeFi")),
-    "/home": (200, *page("Dashboard | GeFi")),
-    "/dashboard": (200, *page("Dashboard | GeFi")),
-    "/_next/static/chunks/main.js?v=1&x=2": (200, "application/javascript", "1"),
+    "/home": (200, *workspace()),
+    "/dashboard": (200, *workspace()),
+    MAIN: (200, "application/javascript", "1"),
+    HOME: (200, "application/javascript; charset=utf-8", "2"),
     "/ready": (200, "application/json", json.dumps({"service": "gefi-web", "ok": True})),
 }
+UNAVAILABLE = {"/unavailable": (200, *page("Service unavailable"))}
 
 
 class Server:
@@ -92,6 +111,21 @@ class PreviewSmokeTests(unittest.TestCase):
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertIn(f"passed at {server.url} (control API readiness HTTP 200)", done.stdout)
         self.assertEqual(server.hits.count("/"), 1)
+        self.assertIn("alias, 2 scripts and readiness", done.stdout)
+        # The dashboard's own chunk is fetched, and a script both screens share is fetched once.
+        self.assertEqual((server.hits.count(MAIN), server.hits.count(HOME)), (1, 1))
+
+    def test_every_script_of_a_screen_is_requested_however_many(self):
+        chunks = [f"/_next/static/chunks/{i}.js" for i in range(30)]
+        served = {"/home": (200, *workspace(scripts=chunks)), **{c: (200, "text/javascript", "3") for c in chunks}}
+        done, server = self.smoke(served)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("alias, 32 scripts and readiness", done.stdout)
+        self.assertEqual([server.hits.count(c) for c in chunks], [1] * 30)
+        # The last one a page names counts as much as the first.
+        done, _ = self.smoke({**served, chunks[-1]: (404, "text/plain", "missing")})
+        self.assertNotEqual(done.returncode, 0)
+        self.assertIn(f"Next.js asset status for {chunks[-1]}", done.stderr)
 
     def test_control_api_down_is_reported_not_failed(self):
         done, _ = self.smoke({"/ready": (503, "application/json", json.dumps({"service": "gefi-web", "ok": False}))})
@@ -99,8 +133,16 @@ class PreviewSmokeTests(unittest.TestCase):
         self.assertIn("readiness HTTP 503", done.stdout)
 
     def test_same_origin_redirect_is_followed(self):
-        done, _ = self.smoke({"/dashboard": (308, "text/plain", "/home")})
-        self.assertEqual(done.returncode, 0, done.stderr)
+        # The canonical app answers /dashboard with a 307 to /home (apps/web/next.config.ts).
+        for status in (307, 308):
+            done, _ = self.smoke({"/dashboard": (status, "text/plain", "/home")})
+            self.assertEqual(done.returncode, 0, done.stderr)
+
+    def test_workspace_marker_is_the_one_the_shell_renders(self):
+        """The smoke looks for the shell's skip-link target; renaming it there must fail here, not on a preview."""
+        marker = 'id="workspace-main"'
+        self.assertIn(f"<main className=\"main\" {marker}", SHELL.read_text())
+        self.assertIn(f"const WORKSPACE = /\\s{marker}/;", SMOKE.read_text())
 
     def test_failures_retry_six_times_then_fail(self):
         cases = {
@@ -108,7 +150,27 @@ class PreviewSmokeTests(unittest.TestCase):
             "Pages routed a request to another origin": {"/home": (302, "text/plain", "https://other.gefi-pr-previews.pages.dev/home")},
             "HTTP status for /": {"/": (404, "text/plain", "missing")},
             "/home must be served by the canonical Next.js app": {"/home": (200, "text/html", "<title>Dashboard</title>")},
-            "Next.js asset status": {"/_next/static/chunks/main.js?v=1&x=2": (404, "text/plain", "missing")},
+            "Next.js asset status": {MAIN: (404, "text/plain", "missing")},
+            # A dashboard-only script that is missing, empty, or answered by an HTML fallback page.
+            f"Next.js asset status for {HOME}": {HOME: (404, "text/plain", "missing")},
+            f"Next.js asset is empty: {HOME}": {HOME: (200, "application/javascript", "")},
+            f"Next.js asset has an unexpected content type: {HOME}": {HOME: (200, *page("Not found"))},
+            f"Next.js asset is empty: {MAIN}": {MAIN: (200, "application/javascript", "")},
+            "dashboard did not include a Next.js asset": {"/home": (200, "text/html", '<title>Dashboard | GeFi</title>'
+                                                                    f'<link href="/_next/static/css/a.css">{MARKED}')},
+            # Both dashboard routes, or either one, or the landing page, ending on some other page.
+            "/home ended at /unavailable": {**UNAVAILABLE, "/home": (302, "text/plain", "/unavailable"),
+                                            "/dashboard": (302, "text/plain", "/unavailable")},
+            "/dashboard ended at /sign-in": {"/dashboard": (307, "text/plain", "/sign-in?next=%2Fhome"),
+                                             "/sign-in?next=%2Fhome": (200, *workspace())},
+            "/ ended at /unavailable": {**UNAVAILABLE, "/": (302, "text/plain", "/unavailable")},
+            # The route and title of a dashboard without the workspace itself.
+            "/home did not render the workspace": {"/home": (200, *workspace(main="<main>Something went wrong</main>"))},
+            "/dashboard did not render the workspace": {"/dashboard": (200, *workspace(main=""))},
+            # Budgets for content a pull request controls.
+            "is larger than 8388608 bytes": {HOME: (200, "application/javascript", "/" * (8 * 1024 ** 2 + 1))},
+            "more than 100 scripts to check": {"/home": (200, *workspace(scripts=[
+                f"/_next/static/chunks/{i}.js" for i in range(100)]))},
             "expected the live Pages Function at /ready": {"/ready": (200, "application/json", json.dumps({"service": "other", "ok": True}))},
             "readiness status and payload disagree": {"/ready": (200, "application/json", json.dumps({"service": "gefi-web", "ok": False}))},
         }

@@ -5,8 +5,9 @@ The map is read from the Dockerfiles that docker-compose.yml builds: each image'
 when it is, or lies under, one of those sources. Shared roots (workspace manifests, shared packages, the Docker
 infrastructure, the smoke runner, this map and the workflows that run it) affect every image.
 
-Anything this module cannot read with certainty is treated as affecting every image: a diff that cannot be
-computed, a compose Dockerfile that is missing, an `ADD`, or a `COPY` it cannot parse.
+Anything this module cannot read with certainty is treated as affecting every image: a change whose commit range
+is unknown (`change_range`), a diff that cannot be computed, a compose Dockerfile that is missing, an `ADD`, or a
+`COPY` it cannot parse.
 
 Stdlib only, so it runs in every lane and in `Platform / Required`.
 """
@@ -16,13 +17,15 @@ import re
 import shlex
 import subprocess
 
+import change_range
+
 PLATFORM = Path(__file__).resolve().parents[1]
 REPOSITORY = PLATFORM.parent
 COMPOSE = "infra/docker/docker-compose.yml"
 # Paths relative to platform/ that change what every image is built from or how the stack is smoke-tested.
 SHARED_PLATFORM = ("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsconfig.base.json", "packages",
                    "contracts", ".dockerignore", ".node-version", "infra/docker", "scripts/docker-smoke.py",
-                   "ci/containers.py")
+                   "ci/containers.py", "ci/change_range.py")
 # Repository-relative paths outside platform/ that do the same.
 SHARED_REPOSITORY = (".github/workflows/platform-ci.yml", ".github/workflows/platform-docker.yml")
 
@@ -147,10 +150,12 @@ def changed_paths(base="HEAD^1", head="HEAD", root=REPOSITORY):
     return sorted(name.decode() for name in output.split(b"\0") if name)
 
 
-def assess(paths=None, platform=PLATFORM, force_reason=None):
+def assess(paths=None, platform=PLATFORM, force_reason=None, root=REPOSITORY):
     """The applicability decision for the containers lane, always with a reason.
 
-    `paths` None means "diff HEAD^1..HEAD". `force_reason` (for example a manual dispatch) marks every image.
+    `paths` None means "the range the tested event changed" (`change_range.resolve`: a pull request's merge
+    against its base, a push's before..after); the decision then records that range. A range that is unknown
+    marks every image, like `force_reason` (for example a manual dispatch).
     """
     try:
         mapping = context_map(platform)
@@ -160,15 +165,21 @@ def assess(paths=None, platform=PLATFORM, force_reason=None):
     if force_reason:
         return {"affected": True, "images": {image: [] for image in sorted(mapping)}, "changed_paths": None,
                 "reason": f"affected: {force_reason}; running the full smoke"}
+    tested = None
     try:
-        paths = changed_paths() if paths is None else sorted(paths)
-    except MapError as error:
+        if paths is None:
+            tested = change_range.resolve(root=root)
+            paths = changed_paths(tested.base, tested.head, root)
+        paths = sorted(paths)
+    except (MapError, change_range.Unknown) as error:
         return {"affected": True, "images": {image: [] for image in sorted(mapping)}, "changed_paths": None,
                 "reason": f"affected: changed paths could not be computed ({error}); running the full smoke"}
+    # A decision taken from an event names its range, so "not affected" can be checked against the commits it read.
+    over, recorded = (f" ({tested})", {"range": tested._asdict()}) if tested else ("", {})
     images = affected(paths, mapping)
     if not images:
-        return {"affected": False, "images": {}, "changed_paths": len(paths),
-                "reason": f"not affected: 0 of {len(paths)} changed paths in any Docker context"}
+        return {"affected": False, "images": {}, "changed_paths": len(paths), **recorded,
+                "reason": f"not affected: 0 of {len(paths)} changed paths in any Docker context{over}"}
     matched = sorted({path for found in images.values() for path in found})
-    return {"affected": True, "images": images, "changed_paths": len(paths),
-            "reason": f"affected: {len(matched)} of {len(paths)} changed paths reach {', '.join(images)}"}
+    return {"affected": True, "images": images, "changed_paths": len(paths), **recorded,
+            "reason": f"affected: {len(matched)} of {len(paths)} changed paths reach {', '.join(images)}{over}"}

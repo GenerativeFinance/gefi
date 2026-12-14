@@ -134,12 +134,16 @@ which `Platform / Required` counts on every pull request and push to `main`.
 `ci/containers.py` reads each Dockerfile that `docker-compose.yml` builds and
 maps an image to the paths its `COPY` lines take from `platform/`. Workspace
 manifests and lockfile, `packages/`, `contracts/`, `.dockerignore`,
-`.node-version`, `infra/docker/`, this smoke runner, the map itself and both
-container workflows mark every image. When a change (`HEAD^1..HEAD` of the
-merge commit) reaches any image, the lane runs the full smoke; otherwise it
-passes with the reason `not affected: 0 of N changed paths in any Docker
-context`. An unparseable Dockerfile (`ADD`, JSON-form or variable `COPY`), a
-missing Dockerfile or a diff that cannot be computed runs the full smoke.
+`.node-version`, `infra/docker/`, this smoke runner, the map itself, the
+range it reads (`ci/change_range.py`) and both container workflows mark every
+image. The change is the tested event's own range: a pull request's test merge
+against its base, and for a push the event's `before..after`, so every commit
+of a multi-commit push counts. When it reaches any image, the lane runs the
+full smoke; otherwise it passes with the reason `not affected: 0 of N changed
+paths in any Docker context (<range>)`. An unparseable Dockerfile (`ADD`,
+JSON-form or variable `COPY`), a missing Dockerfile, a diff that cannot be
+computed or a range that cannot be proved (a manual dispatch, a created or
+forced ref, a push base that cannot be fetched) runs the full smoke.
 Copy a new path into an image with a plain `COPY`, and
 `ci/tests/test_containers.py` checks the map against every Dockerfile.
 

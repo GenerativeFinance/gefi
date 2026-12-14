@@ -245,5 +245,142 @@
   "runs created before 2026-12-07T11:26:59Z",
   "runner queue contention (the model adds none)",
   "run durations after 076c8b3e: 4 concluded runs, too few to draw from"
- ]
+ ],
+ "allocated_input": {
+  "file": "platform-ci-push-allocated.json",
+  "sha256": "751f703530d26ac25fc05199bffd4ba8ecb56a726c2ac1f223ceeedd3ee7000c",
+  "job_min_basis": "allocated",
+  "why": "main's collector before #968's allocation correction counted jobs cancelled before a runner was allocated (runner_id 0/null, no steps) as job-min; Session 07 reported it (https://github.com/GenerativeFinance/gefi/issues/968#issuecomment-7590212596)",
+  "provenance": {
+   "runs": "the same 304 runs and first-parent span as platform-ci-push.json",
+   "jobs": "re-read 2026-12-10 ~19:30Z with GET /actions/runs/{id}/jobs?filter=latest, one call per run (304); names, conclusions and times equal the 2026-12-09 save for every run",
+   "jobs_sha256": "0e69359dbcbe7fc2ecf526ab6afa7758b572feadf9ba06ce3a2fa29c3575a12f"
+  },
+  "unallocated_wall_min_removed": {
+   "primary": 97.7,
+   "full": 519.3
+  },
+  "windows": {
+   "primary": {
+    "until": "2026-12-09T13:38:00Z",
+    "window": [
+     "2026-12-07T11:26:59Z",
+     "2026-12-09T13:32:42Z"
+    ],
+    "run_ids": [
+     47810201059,
+     48313468599
+    ],
+    "observed": {
+     "runs": 275,
+     "heads": 275,
+     "covered": 50,
+     "superseded_runs": 225,
+     "wait_p50": 13.22,
+     "wait_p95": 69.68,
+     "wait_n": 203,
+     "result_p50": 11.93,
+     "result_p95": 68.02,
+     "result_n": 253,
+     "time_unknown": {
+      "no_retained_run": 0,
+      "no_required_completion": 0
+     },
+     "trailing_uncovered": 22,
+     "job_min": 1368.6,
+     "cancelled_job_min": 418.1,
+     "missing_heads": 0
+    },
+    "simulated_median_seed": {
+     "cancel-in-progress": {
+      "covered": 55,
+      "job_min": 1404.52,
+      "result_p50": 11.67,
+      "result_p95": 26.68,
+      "uncovered_wait_p50": 12.47,
+      "uncovered_wait_p95": 27.18,
+      "heads": 275
+     },
+     "supersede-pending": {
+      "covered": 104,
+      "job_min": 1980.83,
+      "result_p50": 17.77,
+      "result_p95": 28.67,
+      "uncovered_wait_p50": 18.8,
+      "uncovered_wait_p95": 30.1,
+      "heads": 275
+     },
+     "run-all": {
+      "covered": 275,
+      "job_min": 5219.97,
+      "result_p50": 9.92,
+      "result_p95": 19.25,
+      "uncovered_wait_p50": null,
+      "uncovered_wait_p95": null,
+      "heads": 275
+     }
+    }
+   },
+   "full": {
+    "until": null,
+    "window": [
+     "2026-12-07T11:26:59Z",
+     "2026-12-09T20:42:32Z"
+    ],
+    "run_ids": [
+     47810201059,
+     48400751368
+    ],
+    "observed": {
+     "runs": 304,
+     "heads": 304,
+     "covered": 54,
+     "superseded_runs": 250,
+     "wait_p50": 16.82,
+     "wait_p95": 202.22,
+     "wait_n": 250,
+     "result_p50": 13.68,
+     "result_p95": 201.3,
+     "result_n": 304,
+     "time_unknown": {
+      "no_retained_run": 0,
+      "no_required_completion": 0
+     },
+     "trailing_uncovered": 0,
+     "job_min": 1492.1,
+     "cancelled_job_min": 436.9,
+     "missing_heads": 0
+    },
+    "simulated_median_seed": {
+     "cancel-in-progress": {
+      "covered": 59,
+      "job_min": 1567.55,
+      "result_p50": 12.27,
+      "result_p95": 27.22,
+      "uncovered_wait_p50": 13.38,
+      "uncovered_wait_p95": 28.07,
+      "heads": 304
+     },
+     "supersede-pending": {
+      "covered": 112,
+      "job_min": 2202.03,
+      "result_p50": 18.33,
+      "result_p95": 34.28,
+      "uncovered_wait_p50": 19.48,
+      "uncovered_wait_p95": 35.35,
+      "heads": 304
+     },
+     "run-all": {
+      "covered": 304,
+      "job_min": 5925.13,
+      "result_p50": 10.35,
+      "result_p95": 19.48,
+      "uncovered_wait_p50": null,
+      "uncovered_wait_p95": null,
+      "heads": 304
+     }
+    }
+   }
+  }
+ }
 }
