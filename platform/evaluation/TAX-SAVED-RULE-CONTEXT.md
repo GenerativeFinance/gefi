@@ -126,7 +126,7 @@ PYTHONPATH=platform/evaluation:platform/services/quant-engine \
 PYTHONPATH=platform/evaluation:platform/services/quant-engine \
  python3 -m unittest discover -s platform/services/quant-engine/tests -p 'test_tax*.py' -v
 PYTHONPATH=platform/evaluation:platform/services/quant-engine \
- python3 -m unittest discover -s platform/evaluation/tests -p test_tax_saved_rule_context.py -v
+ python3 -m unittest discover -s platform/evaluation/tests -p test_tax_saved_rule_context_study.py -v
 ```
 
 Actual counted worker invocation, once per folder/pattern (see logs for methods):
@@ -142,7 +142,7 @@ assert counts == {'collected':43, 'passed':43, 'failed':0, 'skipped':0}
 assert code == 0
 ```
 
-For the second call use evaluation/tests, pattern test_tax_saved_rule_context.py
+For the second call use evaluation/tests, pattern test_tax_saved_rule_context_study.py
 and counts2. No boundary generator is invoked to score a new matrix or derive
 expected labels; original collected regression methods remain intact.
 
@@ -168,3 +168,5 @@ A checksum alone does not establish permissions, authenticity or professional
 approval. Actual travel evidence, tie/treaty applicability, practitioner sign-off,
 competing-source adjudication and production reportability remain unassessed.
 #129 stays open. FZKML and live execution excluded.
+
+The evaluation test is now `test_tax_saved_rule_context_study.py` (bytes unchanged). It shared its file name with the quant-engine test, and whole-directory discovery of `evaluation/tests` refuses two modules of one name once the quant-engine tests are importable. The retained `validation.json` and `evaluation-tests.txt` keep the original name as recorded.
