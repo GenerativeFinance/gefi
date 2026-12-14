@@ -1,0 +1,1791 @@
+{
+  "protocol": "gfm13-independent-review-v1",
+  "protocolSha256": "a74b4cae57920e50a1c11f5b06301b762f07031bac56eacb9fa21e390efbf8bd",
+  "subject": {
+    "model": "GF-M13",
+    "version": "trade-document-review-1.0.0",
+    "dependencyHead": "ce6e695a82ad16848959902721834ce7b626830f",
+    "producerSha256": "2792f51d0ebe87097b58514c6f3731e51431178023bc1978543bcfe0c1e3c6f2",
+    "declarationSha256": "ffc226714e045cd335a5d7cf2565849aada436516c0f5edafa1859656c23ce0d"
+  },
+  "producerVersionObserved": "trade-document-review-1.0.0",
+  "population": {
+    "fixture": "fixtures/gfm13-independent-review-v1.json",
+    "fixtureSha256": "66fb1b2d60f6b782155c3ebb6a58bd1cc97eb2ffdc2d190290805cfe0ae7143b",
+    "labels": "fixtures/gfm13-independent-review-v1-labels.json",
+    "labelsSha256": "482976a5abbdcf633a5b24f0f932dfc6b08bc8c079019dff413a5fbfa4c8b31e",
+    "train": [],
+    "validation": [],
+    "test": [
+      "equivalent-units",
+      "swapped-bill-pages",
+      "transliterated-payee",
+      "quantity-conflict",
+      "simulated-degraded-extraction",
+      "foreign-annex-exchange"
+    ],
+    "informationCutoff": "2026-08-20",
+    "rights": "Public synthetic metadata authored independently from the composed engine. No images or previously measured corpus.",
+    "independence": "Case, input and expected label authorship is separate from #773. Variants share one synthetic shipment, so no statistical independence or generalization is assessed."
+  },
+  "status": "passed",
+  "scope": "Deterministic review of public synthetic OCR observations. The full GF-M13 experiment stays separate.",
+  "catalogueExperimentStatus": "not_run",
+  "criteria": {
+    "coordinatesExact": {
+      "observed": [
+        13,
+        13
+      ],
+      "required": [
+        13,
+        13
+      ],
+      "passed": true
+    },
+    "pageHandoffExact": {
+      "observed": [
+        6,
+        6
+      ],
+      "required": [
+        6,
+        6
+      ],
+      "passed": true
+    },
+    "reconciliationExact": {
+      "observed": [
+        24,
+        24
+      ],
+      "required": [
+        24,
+        24
+      ],
+      "passed": true
+    },
+    "quantityValuesExact": {
+      "observed": [
+        3,
+        3
+      ],
+      "required": [
+        3,
+        3
+      ],
+      "passed": true
+    },
+    "abstentionExact": {
+      "observed": [
+        8,
+        8
+      ],
+      "required": [
+        8,
+        8
+      ],
+      "passed": true
+    },
+    "reviewDraftExact": {
+      "observed": [
+        6,
+        6
+      ],
+      "required": [
+        6,
+        6
+      ],
+      "passed": true
+    },
+    "partyHandoffExact": {
+      "observed": [
+        2,
+        2
+      ],
+      "required": [
+        2,
+        2
+      ],
+      "passed": true
+    },
+    "ruleHandoffExact": {
+      "observed": [
+        4,
+        4
+      ],
+      "required": [
+        4,
+        4
+      ],
+      "passed": true
+    },
+    "trueDiscrepanciesDetected": {
+      "observed": [
+        2,
+        2
+      ],
+      "required": [
+        2,
+        2
+      ],
+      "passed": true
+    },
+    "falseDiscrepancies": {
+      "observed": [
+        0,
+        22
+      ],
+      "required": [
+        0,
+        22
+      ],
+      "passed": true
+    }
+  },
+  "baselines": {
+    "pageCountOnly": {
+      "tp": 0,
+      "fp": 0,
+      "fn": 2,
+      "tn": 4
+    },
+    "literalQuantity": {
+      "tp": 1,
+      "fp": 1,
+      "fn": 0,
+      "tn": 0
+    }
+  },
+  "observations": [
+    {
+      "caseId": "equivalent-units",
+      "inputSha256": "5535f03b27a6c9b385af1aed0296315dde5004f084216525d7af21938342ea43",
+      "draftSha256": "83f73882454425abad0ef7e3801e563c92c3b80aea2ea2db658cd61b67723414",
+      "comparisons": {
+        "coordinatesExact": [
+          {
+            "key": [
+              "lantern-invoice",
+              "quantity"
+            ],
+            "expected": {
+              "documentId": "lantern-invoice",
+              "field": "quantity",
+              "declaredArtifactSha256": "427854536bac00bd8bc42a73f4e11968eff770cd6e8b91db02f8666203db35a1",
+              "declaredPageSha256": "e9e000a55c02538283068b69d9049c931c3fadb8f8699c1738dba6b03e320994",
+              "receivedPage": 2,
+              "manifestPage": 2,
+              "bbox": [
+                "0.16000000",
+                "0.47000000",
+                "0.63000000",
+                "0.52000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-invoice",
+              "field": "quantity",
+              "declaredArtifactSha256": "427854536bac00bd8bc42a73f4e11968eff770cd6e8b91db02f8666203db35a1",
+              "declaredPageSha256": "e9e000a55c02538283068b69d9049c931c3fadb8f8699c1738dba6b03e320994",
+              "receivedPage": 2,
+              "manifestPage": 2,
+              "bbox": [
+                "0.16000000",
+                "0.47000000",
+                "0.63000000",
+                "0.52000000"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-bill",
+              "quantity"
+            ],
+            "expected": {
+              "documentId": "lantern-bill",
+              "field": "quantity",
+              "declaredArtifactSha256": "6fbd3b02c0e7353596707b95f1f1b9783f10bb72c66ab6d4d5394d2154dc3d0f",
+              "declaredPageSha256": "9e2d285cd12995000188896b00617e6670eafc2536744481906601fbf1fb1b60",
+              "receivedPage": 2,
+              "manifestPage": 2,
+              "bbox": [
+                "0.39000000",
+                "0.67000000",
+                "0.78000000",
+                "0.73000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-bill",
+              "field": "quantity",
+              "declaredArtifactSha256": "6fbd3b02c0e7353596707b95f1f1b9783f10bb72c66ab6d4d5394d2154dc3d0f",
+              "declaredPageSha256": "9e2d285cd12995000188896b00617e6670eafc2536744481906601fbf1fb1b60",
+              "receivedPage": 2,
+              "manifestPage": 2,
+              "bbox": [
+                "0.39000000",
+                "0.67000000",
+                "0.78000000",
+                "0.73000000"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-credit",
+              "amount"
+            ],
+            "expected": {
+              "documentId": "lantern-credit",
+              "field": "amount",
+              "declaredArtifactSha256": "8a93d88cde8b101556f8acb11ebcdac6108de0000e2c370bbb7fe86110b40536",
+              "declaredPageSha256": "9eee2a1ccce9cb80c839480fb8b775eb25c7eef9a449267666907fb1a2724f69",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.17000000",
+                "0.11000000",
+                "0.72000000",
+                "0.16000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-credit",
+              "field": "amount",
+              "declaredArtifactSha256": "8a93d88cde8b101556f8acb11ebcdac6108de0000e2c370bbb7fe86110b40536",
+              "declaredPageSha256": "9eee2a1ccce9cb80c839480fb8b775eb25c7eef9a449267666907fb1a2724f69",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.17000000",
+                "0.11000000",
+                "0.72000000",
+                "0.16000000"
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "pageHandoffExact": [
+          {
+            "key": "document page decisions",
+            "expected": {
+              "findings": [],
+              "swaps": []
+            },
+            "observed": {
+              "findings": [],
+              "swaps": []
+            },
+            "matches": true
+          }
+        ],
+        "reconciliationExact": [
+          {
+            "key": "MATCH-VALUE",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          },
+          {
+            "key": "MATCH-TRANSPORT-MASS",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          },
+          {
+            "key": "MATCH-INSPECTION-MASS",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          },
+          {
+            "key": "LOAD-BY",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          }
+        ],
+        "quantityValuesExact": [
+          {
+            "key": "MATCH-TRANSPORT-MASS",
+            "expected": [
+              "2500",
+              "2500"
+            ],
+            "observed": [
+              "2500",
+              "2500"
+            ],
+            "matches": true
+          }
+        ],
+        "reviewDraftExact": [
+          {
+            "key": "review handoff",
+            "expected": {
+              "documentStatus": "no_discrepancy_detected",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "9a76fb82fc487d90e4457d5f354d6c0e0552b2e40c253a2132277e1f471f2ab0"
+            },
+            "observed": {
+              "documentStatus": "no_discrepancy_detected",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "9a76fb82fc487d90e4457d5f354d6c0e0552b2e40c253a2132277e1f471f2ab0"
+            },
+            "matches": true
+          }
+        ],
+        "partyHandoffExact": [
+          {
+            "key": "MATCH-PAYEE",
+            "expected": {
+              "ruleId": "MATCH-PAYEE",
+              "left": {
+                "documentId": "lantern-invoice",
+                "field": "beneficiary"
+              },
+              "right": {
+                "documentId": "lantern-credit",
+                "field": "beneficiary"
+              },
+              "status": "accepted",
+              "outcome": "match",
+              "transliterationCitations": []
+            },
+            "observed": {
+              "ruleId": "MATCH-PAYEE",
+              "left": {
+                "documentId": "lantern-invoice",
+                "field": "beneficiary"
+              },
+              "right": {
+                "documentId": "lantern-credit",
+                "field": "beneficiary"
+              },
+              "status": "accepted",
+              "outcome": "match",
+              "transliterationCitations": []
+            },
+            "matches": true
+          }
+        ]
+      },
+      "reviewLoad": {
+        "commercial_invoice": {
+          "supplied": 3,
+          "accepted": 3,
+          "sentToReview": 0
+        },
+        "bill_of_lading": {
+          "supplied": 3,
+          "accepted": 3,
+          "sentToReview": 0
+        },
+        "letter_of_credit": {
+          "supplied": 5,
+          "accepted": 5,
+          "sentToReview": 0
+        },
+        "inspection_certificate": {
+          "supplied": 2,
+          "accepted": 2,
+          "sentToReview": 0
+        }
+      },
+      "baselines": {
+        "pageCountFlag": false,
+        "literalTransportQuantityFlag": true
+      }
+    },
+    {
+      "caseId": "swapped-bill-pages",
+      "inputSha256": "c122cf7f130979d03e2c3d32aec11e2df6cc06db018429d631ea2b04bf245bb1",
+      "draftSha256": "b025767a52861d36aee97c92d9fcb4f9a64611b8686b1de4b13428e934ec30a5",
+      "comparisons": {
+        "coordinatesExact": [
+          {
+            "key": [
+              "lantern-bill",
+              "quantity"
+            ],
+            "expected": {
+              "documentId": "lantern-bill",
+              "field": "quantity",
+              "declaredArtifactSha256": "3bcc142e8d98532d13fa4963c20cf2b0ad73aa84182c6c67be93c13d89cefffb",
+              "declaredPageSha256": "d8a2b1fb28a353786071993f6e79e44164c5e2ca9e89d6dd7db94e6d81691be5",
+              "receivedPage": 1,
+              "manifestPage": 2,
+              "bbox": [
+                "0.39000000",
+                "0.67000000",
+                "0.78000000",
+                "0.73000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-bill",
+              "field": "quantity",
+              "declaredArtifactSha256": "3bcc142e8d98532d13fa4963c20cf2b0ad73aa84182c6c67be93c13d89cefffb",
+              "declaredPageSha256": "d8a2b1fb28a353786071993f6e79e44164c5e2ca9e89d6dd7db94e6d81691be5",
+              "receivedPage": 1,
+              "manifestPage": 2,
+              "bbox": [
+                "0.39000000",
+                "0.67000000",
+                "0.78000000",
+                "0.73000000"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-bill",
+              "shipmentDate"
+            ],
+            "expected": {
+              "documentId": "lantern-bill",
+              "field": "shipmentDate",
+              "declaredArtifactSha256": "3bcc142e8d98532d13fa4963c20cf2b0ad73aa84182c6c67be93c13d89cefffb",
+              "declaredPageSha256": "7b1c26fd7ef57b3db9823f58de594da6dae1de341e8e7c7c0d9e4015f76dcfc2",
+              "receivedPage": 2,
+              "manifestPage": 1,
+              "bbox": [
+                "0.35000000",
+                "0.22000000",
+                "0.89000000",
+                "0.27000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-bill",
+              "field": "shipmentDate",
+              "declaredArtifactSha256": "3bcc142e8d98532d13fa4963c20cf2b0ad73aa84182c6c67be93c13d89cefffb",
+              "declaredPageSha256": "7b1c26fd7ef57b3db9823f58de594da6dae1de341e8e7c7c0d9e4015f76dcfc2",
+              "receivedPage": 2,
+              "manifestPage": 1,
+              "bbox": [
+                "0.35000000",
+                "0.22000000",
+                "0.89000000",
+                "0.27000000"
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "pageHandoffExact": [
+          {
+            "key": "document page decisions",
+            "expected": {
+              "findings": [
+                {
+                  "documentId": "lantern-bill",
+                  "kind": "swapped_pages",
+                  "manifestPages": [
+                    1,
+                    2
+                  ],
+                  "observedOrder": [
+                    2,
+                    1
+                  ]
+                }
+              ],
+              "swaps": []
+            },
+            "observed": {
+              "findings": [
+                {
+                  "documentId": "lantern-bill",
+                  "kind": "swapped_pages",
+                  "manifestPages": [
+                    1,
+                    2
+                  ],
+                  "observedOrder": [
+                    2,
+                    1
+                  ]
+                }
+              ],
+              "swaps": []
+            },
+            "matches": true
+          }
+        ],
+        "reconciliationExact": [
+          {
+            "key": "MATCH-VALUE",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          },
+          {
+            "key": "MATCH-TRANSPORT-MASS",
+            "expected": "review_required",
+            "observed": "review_required",
+            "matches": true
+          },
+          {
+            "key": "MATCH-INSPECTION-MASS",
+            "expected": "review_required",
+            "observed": "review_required",
+            "matches": true
+          },
+          {
+            "key": "LOAD-BY",
+            "expected": "review_required",
+            "observed": "review_required",
+            "matches": true
+          }
+        ],
+        "abstentionExact": [
+          {
+            "key": [
+              "lantern-bill",
+              "quantity"
+            ],
+            "expected": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "reasons": [
+                "document_page_integrity_requires_review"
+              ],
+              "financialStatus": null
+            },
+            "observed": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "financialStatus": null,
+              "reasons": [
+                "document_page_integrity_requires_review"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-bill",
+              "shipmentDate"
+            ],
+            "expected": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "reasons": [
+                "document_page_integrity_requires_review"
+              ],
+              "financialStatus": null
+            },
+            "observed": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "financialStatus": null,
+              "reasons": [
+                "document_page_integrity_requires_review"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-bill",
+              "shipper"
+            ],
+            "expected": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "reasons": [
+                "document_page_integrity_requires_review"
+              ],
+              "financialStatus": null
+            },
+            "observed": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "financialStatus": null,
+              "reasons": [
+                "document_page_integrity_requires_review"
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "reviewDraftExact": [
+          {
+            "key": "review handoff",
+            "expected": {
+              "documentStatus": "review_required",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "a70b51ec6209afe6862835ae32e7d2645699ceb431111391f7108119fcffbd2a"
+            },
+            "observed": {
+              "documentStatus": "review_required",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "a70b51ec6209afe6862835ae32e7d2645699ceb431111391f7108119fcffbd2a"
+            },
+            "matches": true
+          }
+        ]
+      },
+      "reviewLoad": {
+        "commercial_invoice": {
+          "supplied": 3,
+          "accepted": 3,
+          "sentToReview": 0
+        },
+        "bill_of_lading": {
+          "supplied": 3,
+          "accepted": 0,
+          "sentToReview": 3
+        },
+        "letter_of_credit": {
+          "supplied": 5,
+          "accepted": 5,
+          "sentToReview": 0
+        },
+        "inspection_certificate": {
+          "supplied": 2,
+          "accepted": 2,
+          "sentToReview": 0
+        }
+      },
+      "baselines": {
+        "pageCountFlag": false,
+        "literalTransportQuantityFlag": null
+      }
+    },
+    {
+      "caseId": "transliterated-payee",
+      "inputSha256": "536595075cd907c943dda870e6bb2798761faf0cae1c12e2eedaaba6d6fbbbea",
+      "draftSha256": "359edb28b9f7bdd67f2151e73293d1c6fe72619724638d94560c548bd585100d",
+      "comparisons": {
+        "coordinatesExact": [
+          {
+            "key": [
+              "lantern-invoice",
+              "beneficiary"
+            ],
+            "expected": {
+              "documentId": "lantern-invoice",
+              "field": "beneficiary",
+              "declaredArtifactSha256": "0e09e508e30d9dad08ba98f50461a6f0d3f0b4d3660e6c7bb46ba94d3f8b9a50",
+              "declaredPageSha256": "e8cb0286d7a01383ed893199b132665feea95d30bf83dc78abdef474541360ee",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.24000000",
+                "0.29000000",
+                "0.91000000",
+                "0.35000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-invoice",
+              "field": "beneficiary",
+              "declaredArtifactSha256": "0e09e508e30d9dad08ba98f50461a6f0d3f0b4d3660e6c7bb46ba94d3f8b9a50",
+              "declaredPageSha256": "e8cb0286d7a01383ed893199b132665feea95d30bf83dc78abdef474541360ee",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.24000000",
+                "0.29000000",
+                "0.91000000",
+                "0.35000000"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-credit",
+              "beneficiary"
+            ],
+            "expected": {
+              "documentId": "lantern-credit",
+              "field": "beneficiary",
+              "declaredArtifactSha256": "1a48463e4c273059ae22b8f29589cda7791936fc3ccc19edf3461f5d05627d9e",
+              "declaredPageSha256": "94ecaf85b310835a705f9c3e299196e28e40fb22df09bff905376f42b7ce3d8b",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.16000000",
+                "0.47000000",
+                "0.63000000",
+                "0.52000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-credit",
+              "field": "beneficiary",
+              "declaredArtifactSha256": "1a48463e4c273059ae22b8f29589cda7791936fc3ccc19edf3461f5d05627d9e",
+              "declaredPageSha256": "94ecaf85b310835a705f9c3e299196e28e40fb22df09bff905376f42b7ce3d8b",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.16000000",
+                "0.47000000",
+                "0.63000000",
+                "0.52000000"
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "pageHandoffExact": [
+          {
+            "key": "document page decisions",
+            "expected": {
+              "findings": [],
+              "swaps": []
+            },
+            "observed": {
+              "findings": [],
+              "swaps": []
+            },
+            "matches": true
+          }
+        ],
+        "reconciliationExact": [
+          {
+            "key": "MATCH-VALUE",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          },
+          {
+            "key": "MATCH-TRANSPORT-MASS",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          },
+          {
+            "key": "MATCH-INSPECTION-MASS",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          },
+          {
+            "key": "LOAD-BY",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          }
+        ],
+        "abstentionExact": [
+          {
+            "key": [
+              "lantern-invoice",
+              "beneficiary"
+            ],
+            "expected": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "reasons": [
+                "unsupported_characters"
+              ],
+              "financialStatus": "review"
+            },
+            "observed": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "financialStatus": "review",
+              "reasons": [
+                "unsupported_characters"
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "reviewDraftExact": [
+          {
+            "key": "review handoff",
+            "expected": {
+              "documentStatus": "review_required",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "8f170e2c8bd5402532351f26e54d4cfbf858f139c702c8887003bc90eab4249f"
+            },
+            "observed": {
+              "documentStatus": "review_required",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "8f170e2c8bd5402532351f26e54d4cfbf858f139c702c8887003bc90eab4249f"
+            },
+            "matches": true
+          }
+        ],
+        "partyHandoffExact": [
+          {
+            "key": "MATCH-PAYEE",
+            "expected": {
+              "ruleId": "MATCH-PAYEE",
+              "left": {
+                "documentId": "lantern-invoice",
+                "field": "beneficiary"
+              },
+              "right": {
+                "documentId": "lantern-credit",
+                "field": "beneficiary"
+              },
+              "status": "review_required",
+              "outcome": "transliteration_match",
+              "reasons": [
+                "transliteration_requires_review"
+              ],
+              "transliterationCitations": [
+                "fixture-merchant-aliases@1#serebra-test-payee"
+              ]
+            },
+            "observed": {
+              "ruleId": "MATCH-PAYEE",
+              "left": {
+                "documentId": "lantern-invoice",
+                "field": "beneficiary"
+              },
+              "right": {
+                "documentId": "lantern-credit",
+                "field": "beneficiary"
+              },
+              "status": "review_required",
+              "outcome": "transliteration_match",
+              "reasons": [
+                "transliteration_requires_review"
+              ],
+              "transliterationCitations": [
+                "fixture-merchant-aliases@1#serebra-test-payee"
+              ]
+            },
+            "matches": true
+          }
+        ]
+      },
+      "reviewLoad": {
+        "commercial_invoice": {
+          "supplied": 3,
+          "accepted": 2,
+          "sentToReview": 1
+        },
+        "bill_of_lading": {
+          "supplied": 3,
+          "accepted": 3,
+          "sentToReview": 0
+        },
+        "letter_of_credit": {
+          "supplied": 5,
+          "accepted": 5,
+          "sentToReview": 0
+        },
+        "inspection_certificate": {
+          "supplied": 2,
+          "accepted": 2,
+          "sentToReview": 0
+        }
+      },
+      "baselines": {
+        "pageCountFlag": false,
+        "literalTransportQuantityFlag": null
+      }
+    },
+    {
+      "caseId": "quantity-conflict",
+      "inputSha256": "0492d79aebcc67c4b0c6ccce65291637e43656434dcf66e414b3b2cdec100cb1",
+      "draftSha256": "97586b8b9300c8583a44a6e4f9313b6919466665cec2a3bc65122127b8f497ba",
+      "comparisons": {
+        "coordinatesExact": [
+          {
+            "key": [
+              "lantern-invoice",
+              "quantity"
+            ],
+            "expected": {
+              "documentId": "lantern-invoice",
+              "field": "quantity",
+              "declaredArtifactSha256": "7c8ebef43d4c24b1c6b1658697d43cb4ec0504d308936ff6ff576d80532ecd30",
+              "declaredPageSha256": "9de1fb82f5aa9038262d0c5febebd7a0f7ef59621f2735105e3a092aaeea002a",
+              "receivedPage": 2,
+              "manifestPage": 2,
+              "bbox": [
+                "0.16000000",
+                "0.47000000",
+                "0.63000000",
+                "0.52000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-invoice",
+              "field": "quantity",
+              "declaredArtifactSha256": "7c8ebef43d4c24b1c6b1658697d43cb4ec0504d308936ff6ff576d80532ecd30",
+              "declaredPageSha256": "9de1fb82f5aa9038262d0c5febebd7a0f7ef59621f2735105e3a092aaeea002a",
+              "receivedPage": 2,
+              "manifestPage": 2,
+              "bbox": [
+                "0.16000000",
+                "0.47000000",
+                "0.63000000",
+                "0.52000000"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-bill",
+              "quantity"
+            ],
+            "expected": {
+              "documentId": "lantern-bill",
+              "field": "quantity",
+              "declaredArtifactSha256": "c988a0228f759ce5ff3a802f761f003e7a9eba9a1ae2df3e6d38bca21aca72fb",
+              "declaredPageSha256": "2571ca7bb38ff95940a24f5f4ea6fe1b0ee418b60d3028ad33e19a33f318427f",
+              "receivedPage": 2,
+              "manifestPage": 2,
+              "bbox": [
+                "0.39000000",
+                "0.67000000",
+                "0.78000000",
+                "0.73000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-bill",
+              "field": "quantity",
+              "declaredArtifactSha256": "c988a0228f759ce5ff3a802f761f003e7a9eba9a1ae2df3e6d38bca21aca72fb",
+              "declaredPageSha256": "2571ca7bb38ff95940a24f5f4ea6fe1b0ee418b60d3028ad33e19a33f318427f",
+              "receivedPage": 2,
+              "manifestPage": 2,
+              "bbox": [
+                "0.39000000",
+                "0.67000000",
+                "0.78000000",
+                "0.73000000"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-inspection",
+              "quantity"
+            ],
+            "expected": {
+              "documentId": "lantern-inspection",
+              "field": "quantity",
+              "declaredArtifactSha256": "95e819834c90a2ed858e6f8317fd137b4a579810867377bc9484561f13fc9e69",
+              "declaredPageSha256": "ff10b2f21da7d5463d771da2d900715eda8a8df616fcda527e32221ee931fbbc",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.27000000",
+                "0.18000000",
+                "0.64000000",
+                "0.23000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-inspection",
+              "field": "quantity",
+              "declaredArtifactSha256": "95e819834c90a2ed858e6f8317fd137b4a579810867377bc9484561f13fc9e69",
+              "declaredPageSha256": "ff10b2f21da7d5463d771da2d900715eda8a8df616fcda527e32221ee931fbbc",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.27000000",
+                "0.18000000",
+                "0.64000000",
+                "0.23000000"
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "pageHandoffExact": [
+          {
+            "key": "document page decisions",
+            "expected": {
+              "findings": [],
+              "swaps": []
+            },
+            "observed": {
+              "findings": [],
+              "swaps": []
+            },
+            "matches": true
+          }
+        ],
+        "reconciliationExact": [
+          {
+            "key": "MATCH-VALUE",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          },
+          {
+            "key": "MATCH-TRANSPORT-MASS",
+            "expected": "discrepancy",
+            "observed": "discrepancy",
+            "matches": true
+          },
+          {
+            "key": "MATCH-INSPECTION-MASS",
+            "expected": "discrepancy",
+            "observed": "discrepancy",
+            "matches": true
+          },
+          {
+            "key": "LOAD-BY",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          }
+        ],
+        "quantityValuesExact": [
+          {
+            "key": "MATCH-TRANSPORT-MASS",
+            "expected": [
+              "2500",
+              "2485"
+            ],
+            "observed": [
+              "2500",
+              "2485"
+            ],
+            "matches": true
+          },
+          {
+            "key": "MATCH-INSPECTION-MASS",
+            "expected": [
+              "2500",
+              "2485"
+            ],
+            "observed": [
+              "2500",
+              "2485"
+            ],
+            "matches": true
+          }
+        ],
+        "reviewDraftExact": [
+          {
+            "key": "review handoff",
+            "expected": {
+              "documentStatus": "review_required",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "7812f495cf6585d8a85390ef4f499fe96acf05e37267c86f35671c491006063f"
+            },
+            "observed": {
+              "documentStatus": "review_required",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "7812f495cf6585d8a85390ef4f499fe96acf05e37267c86f35671c491006063f"
+            },
+            "matches": true
+          }
+        ],
+        "ruleHandoffExact": [
+          {
+            "key": "MATCH-TRANSPORT-MASS",
+            "expected": {
+              "status": "discrepancy",
+              "ruleCitation": "lantern-ledger@1#MATCH-TRANSPORT-MASS",
+              "reasons": [
+                "values_differ"
+              ],
+              "sources": [
+                [
+                  "lantern-invoice",
+                  "quantity"
+                ],
+                [
+                  "lantern-bill",
+                  "quantity"
+                ]
+              ],
+              "exactFieldCitations": true
+            },
+            "observed": {
+              "status": "discrepancy",
+              "ruleCitation": "lantern-ledger@1#MATCH-TRANSPORT-MASS",
+              "reasons": [
+                "values_differ"
+              ],
+              "sources": [
+                [
+                  "lantern-invoice",
+                  "quantity"
+                ],
+                [
+                  "lantern-bill",
+                  "quantity"
+                ]
+              ],
+              "exactFieldCitations": true
+            },
+            "matches": true
+          },
+          {
+            "key": "MATCH-INSPECTION-MASS",
+            "expected": {
+              "status": "discrepancy",
+              "ruleCitation": "lantern-ledger@1#MATCH-INSPECTION-MASS",
+              "reasons": [
+                "values_differ"
+              ],
+              "sources": [
+                [
+                  "lantern-inspection",
+                  "quantity"
+                ],
+                [
+                  "lantern-bill",
+                  "quantity"
+                ]
+              ],
+              "exactFieldCitations": true
+            },
+            "observed": {
+              "status": "discrepancy",
+              "ruleCitation": "lantern-ledger@1#MATCH-INSPECTION-MASS",
+              "reasons": [
+                "values_differ"
+              ],
+              "sources": [
+                [
+                  "lantern-inspection",
+                  "quantity"
+                ],
+                [
+                  "lantern-bill",
+                  "quantity"
+                ]
+              ],
+              "exactFieldCitations": true
+            },
+            "matches": true
+          }
+        ]
+      },
+      "reviewLoad": {
+        "commercial_invoice": {
+          "supplied": 3,
+          "accepted": 3,
+          "sentToReview": 0
+        },
+        "bill_of_lading": {
+          "supplied": 3,
+          "accepted": 3,
+          "sentToReview": 0
+        },
+        "letter_of_credit": {
+          "supplied": 5,
+          "accepted": 5,
+          "sentToReview": 0
+        },
+        "inspection_certificate": {
+          "supplied": 2,
+          "accepted": 2,
+          "sentToReview": 0
+        }
+      },
+      "baselines": {
+        "pageCountFlag": false,
+        "literalTransportQuantityFlag": true
+      }
+    },
+    {
+      "caseId": "simulated-degraded-extraction",
+      "inputSha256": "5f0a0e2f65b140b7b5da148bcecc5ac2fd10f3dda99d2cd73fd5e82972662942",
+      "draftSha256": "4da9fd271aebe214c2f53cf486df5b2913b902a4552e79768edb0d287b4cb0c0",
+      "comparisons": {
+        "coordinatesExact": [
+          {
+            "key": [
+              "lantern-invoice",
+              "amount"
+            ],
+            "expected": {
+              "documentId": "lantern-invoice",
+              "field": "amount",
+              "declaredArtifactSha256": "2fe164575944d5d5f588acb5bb8a7e32a526a92ccdbbdcc3cb4872b56e1e9c4c",
+              "declaredPageSha256": "0f22fd2822b6bcafa232a50c0ae5d32054865f610c8f136dc4fff6ed0d413dfe",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.17000000",
+                "0.11000000",
+                "0.72000000",
+                "0.16000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-invoice",
+              "field": "amount",
+              "declaredArtifactSha256": "2fe164575944d5d5f588acb5bb8a7e32a526a92ccdbbdcc3cb4872b56e1e9c4c",
+              "declaredPageSha256": "0f22fd2822b6bcafa232a50c0ae5d32054865f610c8f136dc4fff6ed0d413dfe",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.17000000",
+                "0.11000000",
+                "0.72000000",
+                "0.16000000"
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "pageHandoffExact": [
+          {
+            "key": "document page decisions",
+            "expected": {
+              "findings": [],
+              "swaps": []
+            },
+            "observed": {
+              "findings": [],
+              "swaps": []
+            },
+            "matches": true
+          }
+        ],
+        "reconciliationExact": [
+          {
+            "key": "MATCH-VALUE",
+            "expected": "review_required",
+            "observed": "review_required",
+            "matches": true
+          },
+          {
+            "key": "MATCH-TRANSPORT-MASS",
+            "expected": "review_required",
+            "observed": "review_required",
+            "matches": true
+          },
+          {
+            "key": "MATCH-INSPECTION-MASS",
+            "expected": "review_required",
+            "observed": "review_required",
+            "matches": true
+          },
+          {
+            "key": "LOAD-BY",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          }
+        ],
+        "abstentionExact": [
+          {
+            "key": [
+              "lantern-invoice",
+              "amount"
+            ],
+            "expected": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "reasons": [
+                "confidence_below_threshold",
+                "extraction_confidence_below_threshold"
+              ],
+              "financialStatus": null
+            },
+            "observed": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "financialStatus": null,
+              "reasons": [
+                "confidence_below_threshold",
+                "extraction_confidence_below_threshold"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-bill",
+              "quantity"
+            ],
+            "expected": {
+              "fieldStatus": null,
+              "normalized": null,
+              "financialStatus": null,
+              "unresolvedStatus": "review_required",
+              "resolution": "unresolved_field",
+              "locations": [
+                {
+                  "receivedPage": 2,
+                  "reason": "value_box_unavailable"
+                }
+              ]
+            },
+            "observed": {
+              "fieldStatus": null,
+              "normalized": null,
+              "financialStatus": null,
+              "unresolvedStatus": "review_required",
+              "resolution": "unresolved_field",
+              "locations": [
+                {
+                  "receivedPage": 2,
+                  "reason": "value_box_unavailable"
+                }
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "reviewDraftExact": [
+          {
+            "key": "review handoff",
+            "expected": {
+              "documentStatus": "review_required",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "53f7dbefad91b23e7ac97fc15e7b87e3fa4720e0cd26527ba57bc52f871c9b09"
+            },
+            "observed": {
+              "documentStatus": "review_required",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "53f7dbefad91b23e7ac97fc15e7b87e3fa4720e0cd26527ba57bc52f871c9b09"
+            },
+            "matches": true
+          }
+        ],
+        "ruleHandoffExact": [
+          {
+            "key": "MATCH-VALUE",
+            "expected": {
+              "status": "review_required",
+              "ruleCitation": "lantern-ledger@1#MATCH-VALUE",
+              "reasons": [
+                "missing_field:commercial_invoice.amount"
+              ],
+              "sources": [
+                [
+                  "lantern-credit",
+                  "amount"
+                ]
+              ],
+              "exactFieldCitations": true
+            },
+            "observed": {
+              "status": "review_required",
+              "ruleCitation": "lantern-ledger@1#MATCH-VALUE",
+              "reasons": [
+                "missing_field:commercial_invoice.amount"
+              ],
+              "sources": [
+                [
+                  "lantern-credit",
+                  "amount"
+                ]
+              ],
+              "exactFieldCitations": true
+            },
+            "matches": true
+          },
+          {
+            "key": "MATCH-TRANSPORT-MASS",
+            "expected": {
+              "status": "review_required",
+              "ruleCitation": "lantern-ledger@1#MATCH-TRANSPORT-MASS",
+              "reasons": [
+                "missing_field:bill_of_lading.quantity"
+              ],
+              "sources": [
+                [
+                  "lantern-invoice",
+                  "quantity"
+                ]
+              ],
+              "exactFieldCitations": true
+            },
+            "observed": {
+              "status": "review_required",
+              "ruleCitation": "lantern-ledger@1#MATCH-TRANSPORT-MASS",
+              "reasons": [
+                "missing_field:bill_of_lading.quantity"
+              ],
+              "sources": [
+                [
+                  "lantern-invoice",
+                  "quantity"
+                ]
+              ],
+              "exactFieldCitations": true
+            },
+            "matches": true
+          }
+        ]
+      },
+      "reviewLoad": {
+        "commercial_invoice": {
+          "supplied": 3,
+          "accepted": 2,
+          "sentToReview": 1
+        },
+        "bill_of_lading": {
+          "supplied": 3,
+          "accepted": 2,
+          "sentToReview": 1
+        },
+        "letter_of_credit": {
+          "supplied": 5,
+          "accepted": 5,
+          "sentToReview": 0
+        },
+        "inspection_certificate": {
+          "supplied": 2,
+          "accepted": 2,
+          "sentToReview": 0
+        }
+      },
+      "baselines": {
+        "pageCountFlag": false,
+        "literalTransportQuantityFlag": null
+      }
+    },
+    {
+      "caseId": "foreign-annex-exchange",
+      "inputSha256": "bec039a80f149ea80e3a00f9fbb4606fde29dd1cd84189d93632de7263460cb1",
+      "draftSha256": "b628efb0afd719958f72271744493da6a62b886f90e2b7a5282f12968e82cba8",
+      "comparisons": {
+        "coordinatesExact": [
+          {
+            "key": [
+              "lantern-invoice",
+              "amount"
+            ],
+            "expected": {
+              "documentId": "lantern-invoice",
+              "field": "amount",
+              "declaredArtifactSha256": "0f7ed4f9384ef0864db8c1709cecc9eb4d5f2cf364eb2b5b058c7e231fd276f3",
+              "declaredPageSha256": "302b636f603cd0613091b7aedd62b4959b7706b2169a2344a227bf874a93aae3",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.17000000",
+                "0.11000000",
+                "0.72000000",
+                "0.16000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-invoice",
+              "field": "amount",
+              "declaredArtifactSha256": "0f7ed4f9384ef0864db8c1709cecc9eb4d5f2cf364eb2b5b058c7e231fd276f3",
+              "declaredPageSha256": "302b636f603cd0613091b7aedd62b4959b7706b2169a2344a227bf874a93aae3",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.17000000",
+                "0.11000000",
+                "0.72000000",
+                "0.16000000"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-inspection",
+              "quantity"
+            ],
+            "expected": {
+              "documentId": "lantern-inspection",
+              "field": "quantity",
+              "declaredArtifactSha256": "472bd01c35b1fde7f39fb70512f79559f71a722a725a6ae1b07e7c80ae4d5c94",
+              "declaredPageSha256": "eb4014d2245987af027d987b12605422813f67aca0b0ceddee2a64c32f51d17d",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.27000000",
+                "0.18000000",
+                "0.64000000",
+                "0.23000000"
+              ]
+            },
+            "observed": {
+              "documentId": "lantern-inspection",
+              "field": "quantity",
+              "declaredArtifactSha256": "472bd01c35b1fde7f39fb70512f79559f71a722a725a6ae1b07e7c80ae4d5c94",
+              "declaredPageSha256": "eb4014d2245987af027d987b12605422813f67aca0b0ceddee2a64c32f51d17d",
+              "receivedPage": 1,
+              "manifestPage": 1,
+              "bbox": [
+                "0.27000000",
+                "0.18000000",
+                "0.64000000",
+                "0.23000000"
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "pageHandoffExact": [
+          {
+            "key": "document page decisions",
+            "expected": {
+              "findings": [
+                {
+                  "documentId": "lantern-invoice",
+                  "kind": "foreign_page",
+                  "receivedPosition": 2,
+                  "belongsTo": "lantern-inspection",
+                  "manifestPage": 2
+                },
+                {
+                  "documentId": "lantern-inspection",
+                  "kind": "foreign_page",
+                  "receivedPosition": 2,
+                  "belongsTo": "lantern-invoice",
+                  "manifestPage": 2
+                },
+                {
+                  "documentId": "lantern-inspection",
+                  "kind": "missing_page",
+                  "manifestPage": 2
+                },
+                {
+                  "documentId": "lantern-invoice",
+                  "kind": "missing_page",
+                  "manifestPage": 2
+                }
+              ],
+              "swaps": [
+                {
+                  "documentIds": [
+                    "lantern-inspection",
+                    "lantern-invoice"
+                  ]
+                }
+              ]
+            },
+            "observed": {
+              "findings": [
+                {
+                  "documentId": "lantern-invoice",
+                  "kind": "foreign_page",
+                  "receivedPosition": 2,
+                  "belongsTo": "lantern-inspection",
+                  "manifestPage": 2
+                },
+                {
+                  "documentId": "lantern-inspection",
+                  "kind": "foreign_page",
+                  "receivedPosition": 2,
+                  "belongsTo": "lantern-invoice",
+                  "manifestPage": 2
+                },
+                {
+                  "documentId": "lantern-inspection",
+                  "kind": "missing_page",
+                  "manifestPage": 2
+                },
+                {
+                  "documentId": "lantern-invoice",
+                  "kind": "missing_page",
+                  "manifestPage": 2
+                }
+              ],
+              "swaps": [
+                {
+                  "documentIds": [
+                    "lantern-inspection",
+                    "lantern-invoice"
+                  ]
+                }
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "reconciliationExact": [
+          {
+            "key": "MATCH-VALUE",
+            "expected": "review_required",
+            "observed": "review_required",
+            "matches": true
+          },
+          {
+            "key": "MATCH-TRANSPORT-MASS",
+            "expected": "review_required",
+            "observed": "review_required",
+            "matches": true
+          },
+          {
+            "key": "MATCH-INSPECTION-MASS",
+            "expected": "review_required",
+            "observed": "review_required",
+            "matches": true
+          },
+          {
+            "key": "LOAD-BY",
+            "expected": "consistent",
+            "observed": "consistent",
+            "matches": true
+          }
+        ],
+        "abstentionExact": [
+          {
+            "key": [
+              "lantern-invoice",
+              "amount"
+            ],
+            "expected": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "reasons": [
+                "document_page_integrity_requires_review"
+              ],
+              "financialStatus": null
+            },
+            "observed": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "financialStatus": null,
+              "reasons": [
+                "document_page_integrity_requires_review"
+              ]
+            },
+            "matches": true
+          },
+          {
+            "key": [
+              "lantern-inspection",
+              "quantity"
+            ],
+            "expected": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "reasons": [
+                "document_page_integrity_requires_review"
+              ],
+              "financialStatus": null
+            },
+            "observed": {
+              "fieldStatus": "review_required",
+              "normalized": null,
+              "financialStatus": null,
+              "reasons": [
+                "document_page_integrity_requires_review"
+              ]
+            },
+            "matches": true
+          }
+        ],
+        "reviewDraftExact": [
+          {
+            "key": "review handoff",
+            "expected": {
+              "documentStatus": "review_required",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "9f62225571e7a74b92331865fe745889b674b9b3980d245360c5da88a1af3f23"
+            },
+            "observed": {
+              "documentStatus": "review_required",
+              "reviewState": "draft",
+              "exportApproval": "not_recorded",
+              "ocrExecution": "not_run",
+              "experimentStatus": "not_run",
+              "sourceIdentity": "caller_declared_ocr_and_page_metadata",
+              "configurationSha256": "9f62225571e7a74b92331865fe745889b674b9b3980d245360c5da88a1af3f23"
+            },
+            "matches": true
+          }
+        ]
+      },
+      "reviewLoad": {
+        "commercial_invoice": {
+          "supplied": 3,
+          "accepted": 0,
+          "sentToReview": 3
+        },
+        "bill_of_lading": {
+          "supplied": 3,
+          "accepted": 3,
+          "sentToReview": 0
+        },
+        "letter_of_credit": {
+          "supplied": 5,
+          "accepted": 5,
+          "sentToReview": 0
+        },
+        "inspection_certificate": {
+          "supplied": 2,
+          "accepted": 0,
+          "sentToReview": 2
+        }
+      },
+      "baselines": {
+        "pageCountFlag": false,
+        "literalTransportQuantityFlag": null
+      }
+    }
+  ],
+  "runtime": {
+    "python": "3.12.14",
+    "os": "Darwin",
+    "arch": "arm64",
+    "compositionWallNanoseconds": [
+      3048791,
+      1395917,
+      1428666,
+      1349792,
+      1282625,
+      1146375
+    ],
+    "medianCompositionWallNanoseconds": 1372854
+  },
+  "unavailable": {
+    "ocrAccuracy": "not_measured",
+    "extractionLatency": "not_measured",
+    "qualifiedReviewerOutcomes": "not_measured",
+    "representativeDocumentPerformance": "not_measured"
+  }
+}

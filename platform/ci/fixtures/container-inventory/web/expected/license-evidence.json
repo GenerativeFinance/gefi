@@ -164,6 +164,20 @@
         "node_package_not_in_lockfile"
       ],
       "version": "10.33.3"
+    },
+    {
+      "componentId": "first-party-web-fixture",
+      "context": "platform/ci/fixtures/container-inventory/web/context",
+      "contextRoot": ".",
+      "files": 3,
+      "licenseBasis": "owner decision #92",
+      "licenseExpression": "LicenseRef-GeFi-Proprietary",
+      "name": "web-fixture-first-party",
+      "noticeStatus": null,
+      "requiredTexts": [],
+      "unresolvedInterpretation": [
+        "first_party_license_text_not_shipped"
+      ]
     }
   ],
   "findings": [
@@ -176,6 +190,14 @@
       "lockfile": "opt/tool/package-lock.json",
       "path": "opt/tool/node_modules/gone",
       "reason": "node_lockfile_package_absent"
+    },
+    {
+      "component": "image-web-fixture",
+      "paths": [
+        "app/apps/web/.next/BUILD_ID",
+        "app/apps/web/.next/server/app.js"
+      ],
+      "reason": "first_party_copy_not_verbatim"
     },
     {
       "component": "deb-76adea239754dc74",
@@ -216,6 +238,10 @@
     {
       "component": "npm-ed252065d05615c6",
       "reason": "node_package_not_in_lockfile"
+    },
+    {
+      "component": "first-party-web-fixture",
+      "reason": "first_party_license_text_not_shipped"
     }
   ]
 }

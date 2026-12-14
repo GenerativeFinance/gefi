@@ -48,9 +48,9 @@ function committed(directory = expected) {
 const assess = (inventory: unknown, scan: PackageScan) => assessDistribution(inventory, { scan: async () => scan }, unresolved, now, admission);
 const reasons = (failures: { componentId: string; reason: string }[]) => failures.map(({ componentId, reason }) => `${componentId}:${reason}`).sort();
 
-it.each([["Debian fixture", expected, 3], ["quant (Python) fixture", quant, 4], ["web (Node) fixture", web, 8], ["api (Debian and Node) fixture", api, 8],
-  ["verifier (Debian and release binary) fixture", verifier, 5]] as const)(
-  "binds the committed %s inventory to the exact rootfs bytes and blocks every component on owner decisions", async (_, directory, count) => {
+it.each([["Debian fixture", expected, 3, 0], ["quant (Python) fixture", quant, 5, 1], ["web (Node) fixture", web, 9, 1], ["api (Debian and Node) fixture", api, 9, 1],
+  ["verifier (Debian and release binary) fixture", verifier, 5, 0]] as const)(
+  "binds the committed %s inventory to the exact rootfs bytes and blocks every component on owner decisions", async (_, directory, count, firstParty) => {
   const { tar, inventory, scan } = committed(directory);
   expect(inventory.components).toHaveLength(count);
   expect(inventory.candidate).toMatchObject({ sha256: sha256(tar), bytes: tar.length });
@@ -62,6 +62,12 @@ it.each([["Debian fixture", expected, 3], ["quant (Python) fixture", quant, 4], 
   const ids = inventory.components.map(({ id }: { id: string }) => id);
   expect(reasons((decision as { failures: { componentId: string; reason: string }[] }).failures)).toEqual(
     ids.flatMap((id: string) => [`${id}:exact_component_rights_unresolved_or_prohibited`, `${id}:software_license_unresolved`]).sort());
+  // first-party code carries the owner's licence identifier yet stays blocked: no licence text ships and no rights decision exists
+  for (const component of inventory.components.filter(({ kind }: { kind: string }) => kind === "code")) {
+    expect(component.softwareLicenseExpression).toBe("LicenseRef-GeFi-Proprietary");
+    expect(ids).toContain(component.embeddedIn);
+  }
+  expect(inventory.components.filter(({ kind }: { kind: string }) => kind === "code")).toHaveLength(firstParty);
 });
 
 it("reports a required copyright notice that is absent from the packaged bytes", async () => {

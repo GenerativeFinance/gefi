@@ -301,3 +301,6 @@ export function supplementalStudy(protocol: Obj, final: Obj, attempts: Obj[], so
     source,
   };
 }
+
+// Model-specific retained selection evidence; no statistical recomputation.
+export { statArbSelection } from "./stat-arb-selection-readable";
