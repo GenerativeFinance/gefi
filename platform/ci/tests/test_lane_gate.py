@@ -127,7 +127,7 @@ class GatedLaneTests(unittest.TestCase):
         for result in ("failure", "cancelled", "skipped", None):
             with self.subTest(result=result):
                 entry, _ = self.judge(result)
-                self.assertEqual((entry["status"], entry["reason"]), ("failed", "job_failed"))
+                self.assertEqual((entry["status"], entry["reason"]), ("failed", "job_cancelled" if result == "cancelled" else "job_failed"))
                 self.assertEqual(entry["job_result"], result or "missing")
                 self.assertEqual(entry["first_failure"]["lane"], "playground")
                 self.assertIsNone(entry["first_failure"]["check"])
@@ -202,7 +202,8 @@ class LeafReportTests(unittest.TestCase):
     def vitest(self, name, total, passed, failed=0, success=True):
         path = Path(self.directory.name) / f"{name}.json"
         states = ["passed"] * passed + ["failed"] * failed + ["skipped"] * (total - passed - failed)
-        rows = [{"fullName": f"case {i}", "status": status} for i, status in enumerate(states)]
+        rows = [{"fullName": f"case {i}", "status": status, **({"failureMessages": [f"AssertionError: case {i} <file>\n  at x"]} if status == "failed" else {})}
+                for i, status in enumerate(states)]
         path.write_text(json.dumps({"numTotalTests": total, "numPassedTests": passed, "numFailedTests": failed,
                                     "numPendingTests": total - passed - failed, "success": success,
                                     "testResults": [{"name": f"/{name}.test.ts", "assertionResults": rows}]}))
@@ -222,9 +223,23 @@ class LeafReportTests(unittest.TestCase):
     def test_an_applicable_failed_result_is_a_failed_check(self):
         body, entry = self.judge([("playground-tests", self.vitest("bad", 12, 11, failed=1, success=False))])
         self.assertEqual((entry["status"], entry["reason"]), ("failed", "check_failed:playground-tests"))
-        self.assertEqual(entry["first_failure"]["message"], "test_failed")
+        # #967: the failed assertion is named, not only the reason.
+        self.assertEqual(entry["first_failure"]["message"], "AssertionError: case 11 <file>")
+        self.assertEqual(body["checks"][0]["reason"], "test_failed")
         _, entry = self.judge([("playground-tests", self.vitest("ok", 3, 3))], [("build", "1")])
         self.assertEqual(entry["reason"], "check_failed:build")
+
+    def test_a_refused_vitest_report_carries_its_rejection_message(self):
+        """#967: a leaf lane's refused report says why it was refused, as the central lanes already do."""
+        path = Path(self.directory.name) / "refused.json"
+        path.write_text(json.dumps({"numTotalTests": 2, "numPassedTests": 2, "numFailedTests": 0, "numPendingTests": 0, "success": True,
+                                    "testResults": [{"name": "/a.test.ts", "assertionResults": [{"fullName": "works", "status": "passed"},
+                                                                                                {"fullName": "works", "status": "passed"}]}]}))
+        body, entry = self.judge([("playground-tests", str(path))])
+        self.assertEqual((entry["status"], entry["reason"], body["checks"][0]["reason"]), ("failed", "counts_invalid:playground-tests", "counts_invalid"))
+        self.assertTrue(entry["first_failure"]["message"].startswith("vitest_report_rejected: ambiguous Vitest assertion"),
+                        entry["first_failure"]["message"])
+        self.assertEqual(entry["first_failure"]["source_sha"], SHA)
 
     def test_an_applicable_missing_result_is_absent_evidence_not_a_failure(self):
         missing = str(Path(self.directory.name) / "never-written.json")

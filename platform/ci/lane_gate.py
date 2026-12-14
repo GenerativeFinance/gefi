@@ -35,6 +35,7 @@ import os
 from pathlib import Path
 import sys
 
+import failures
 import merge_applicability
 from run import ABSENT_REASONS, counts as make_counts, valid_counts, vitest_report
 
@@ -154,7 +155,7 @@ def assess(changes, jobs, reports, revision, attempt, contract=None, lanes=None)
         elif not item["applies"]:
             reason = item["reason"]
         elif result != "success":
-            reason = "job_failed"
+            reason = "job_cancelled" if result == "cancelled" else "job_failed"  # #967
         else:
             reason, _ = _report_problem(lane, reports.get(lane), revision, attempt)
             reason = reason or item["reason"]
@@ -189,8 +190,13 @@ def lane_report(lane, revision, attempt, vitest=(), commands=()):
             continue
         broken = raw.get("success") is False or value["failed"] > 0
         passed = not broken and valid_counts(value)
-        checks.append({"name": name, "status": "passed" if passed else "failed", "counts": value,
-                       **({} if passed else {"reason": "test_failed" if broken else "counts_invalid"})})
+        check = {"name": name, "status": "passed" if passed else "failed", "counts": value,
+                 **({} if passed else {"reason": "test_failed" if broken else "counts_invalid"})}
+        # #967: a refused report (vitest_report_rejected) or a failed assertion is named, not reduced to its reason.
+        detail = None if passed else failures.vitest_failure(raw)
+        if detail:
+            check["failure"] = detail
+        checks.append(check)
     for name, code in commands:
         if str(code).strip() == "":
             checks.append({"name": name, "status": "blocked", "reason": "not_run", "counts": None})
@@ -200,8 +206,8 @@ def lane_report(lane, revision, attempt, vitest=(), commands=()):
               "status": "passed" if checks and all(c["status"] == "passed" for c in checks) else "failed"}
     failed = next((c for c in checks if c["status"] != "passed"), None)
     if failed:
-        report["first_failure"] = {"lane": lane, "check": failed["name"], "message": failed.get("reason") or f"exit {failed.get('exit_code')}",
-                                   "source_sha": revision}
+        message = (failed.get("failure") or {}).get("message") or failed.get("reason") or f"exit {failed.get('exit_code')}"
+        report["first_failure"] = {"lane": lane, "check": failed["name"], "message": message, "source_sha": revision}
     return report
 
 
