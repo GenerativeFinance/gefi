@@ -1,0 +1,23 @@
+{
+  "datasetId": "runway-assumptions",
+  "providerId": "synthetic-runway-planner",
+  "sourceRecordId": "synthetic-runway-plan",
+  "forecastInputCase": "collection-delay-15-days",
+  "sourceObservedOn": "2025-12-28",
+  "forecastStart": "2026-01-01",
+  "original": {
+    "id": "runway-assumptions-v1",
+    "availableAt": "2025-12-29T08:00:00Z",
+    "fundingDate": "2026-02-10",
+    "februaryClosingMinor": "46800",
+    "marchClosingMinor": "-7000"
+  },
+  "correction": {
+    "id": "runway-assumptions-v2",
+    "availableAt": "2025-12-31T08:00:00Z",
+    "fundingDate": "2026-03-10",
+    "februaryClosingMinor": "-3200",
+    "marchClosingMinor": "-7000",
+    "reason": "Synthetic correction of the funding settlement date"
+  }
+}
