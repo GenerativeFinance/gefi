@@ -2,8 +2,10 @@
 
 Refs #57, #1250. Generated 14 December 2026 (S01) from live GitHub state and `main` at
 `7ea8ec5531817c3022e870ff180d952d09533ff6`. It covers every issue and PR that the bodies of
-#57 and #1250 reference (269 numbers). It is a snapshot: re-generate it, do not edit it by
-hand. Day 1 of the plan is 15 December 2026, so on this date no phase of #1250 has started
+#57 and #1250 reference (269 numbers). It is a snapshot of open PRs taken at about 17:35 UTC. Between 17:39 and 18:07 UTC parallel
+sessions opened PRs #1299 to #1356, so a re-run of the script on the same commit moves 32
+issues into "PR in review" (for example #1277, #1281, #1288, #1289 and #1231). Re-generate it
+rather than editing it by hand. Day 1 of the plan is 15 December 2026, so on this date no phase of #1250 has started
 and no default has applied.
 
 ## Method
