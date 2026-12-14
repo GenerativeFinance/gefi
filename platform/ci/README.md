@@ -211,3 +211,11 @@ Both runs use the candidate's actual replay implementation and check the
 versioned owner receipt. Retained workbook comparisons carry their original
 LibreOffice and source identity. The extended job does not run LibreOffice.
 The published study's optional fresh workbook command remains separate.
+
+## CI mutation check (informational, #1235)
+
+`ci_mutation.py` applies each seed in `ci-mutation-seeds.json` to a scratch copy, runs only that seed's test
+command on a clean and a warm copy, and reports `killed`, `survived`, `not_run` and `error` separately; `not_run`
+and `error` never count as killed. The seed list is **proposed**, not agreed. It exits 0 unless `--strict` is
+given, and it is not part of `Platform / Required`. The proposed workflow job and the open retention and schedule
+decisions (#970, #971) are in `../docs/ci-mutation.md`.
