@@ -22,10 +22,7 @@
       "payloadPaths": [
         "app/apps/web/.next/BUILD_ID",
         "app/apps/web/.next/server/app.js",
-        "app/apps/web/package.json",
         "app/node_modules/.modules.yaml",
-        "app/package.json",
-        "app/pnpm-lock.yaml",
         "opt/tool/package-lock.json",
         "opt/tool/package.json",
         "usr/local/bin/node",
@@ -306,6 +303,39 @@
         "revision": null
       },
       "version": "10.33.3"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-web-fixture",
+      "id": "first-party-web-fixture",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "code",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "web-fixture-first-party",
+      "payloadPaths": [
+        "app/apps/web/package.json",
+        "app/package.json",
+        "app/pnpm-lock.yaml"
+      ],
+      "requiredTexts": [],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": "LicenseRef-GeFi-Proprietary",
+      "source": {
+        "artifactDigest": "86ab6cb16c3d8d353f5579265acd159e22cc3df95b3c64770da95e07d3b6329b",
+        "path": "platform/ci/fixtures/container-inventory/web/context",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "version": "ffffffffffffffffffffffffffffffffffffffff"
     }
   ],
   "files": [
@@ -328,7 +358,7 @@
     {
       "bytes": 66,
       "componentIds": [
-        "image-web-fixture"
+        "first-party-web-fixture"
       ],
       "path": "app/apps/web/package.json",
       "sha256": "bd1ebcc64e90ed1656433a3034dce9ba9ded474ac30afc521e6663721a9840d1"
@@ -416,7 +446,7 @@
     {
       "bytes": 70,
       "componentIds": [
-        "image-web-fixture"
+        "first-party-web-fixture"
       ],
       "path": "app/package.json",
       "sha256": "bfedecfb2ef8c0856964681dfd149b43d439f72fa425b1010129bafa708ca952"
@@ -424,7 +454,7 @@
     {
       "bytes": 438,
       "componentIds": [
-        "image-web-fixture"
+        "first-party-web-fixture"
       ],
       "path": "app/pnpm-lock.yaml",
       "sha256": "69f7b36eee2e6adce30b27e94dc72e6eb2bf94e86fceafa5c9c9da436f9bd25b"

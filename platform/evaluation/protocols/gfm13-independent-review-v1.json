@@ -1,0 +1,99 @@
+{
+  "protocol": "gfm13-independent-review-v1",
+  "registeredAt": "2026-12-08",
+  "subject": {
+    "model": "GF-M13",
+    "version": "trade-document-review-1.0.0",
+    "dependencyHead": "ce6e695a82ad16848959902721834ce7b626830f",
+    "producerSha256": "2792f51d0ebe87097b58514c6f3731e51431178023bc1978543bcfe0c1e3c6f2",
+    "declarationSha256": "ffc226714e045cd335a5d7cf2565849aada436516c0f5edafa1859656c23ce0d"
+  },
+  "population": {
+    "fixture": "fixtures/gfm13-independent-review-v1.json",
+    "fixtureSha256": "66fb1b2d60f6b782155c3ebb6a58bd1cc97eb2ffdc2d190290805cfe0ae7143b",
+    "labels": "fixtures/gfm13-independent-review-v1-labels.json",
+    "labelsSha256": "482976a5abbdcf633a5b24f0f932dfc6b08bc8c079019dff413a5fbfa4c8b31e",
+    "train": [],
+    "validation": [],
+    "test": [
+      "equivalent-units",
+      "swapped-bill-pages",
+      "transliterated-payee",
+      "quantity-conflict",
+      "simulated-degraded-extraction",
+      "foreign-annex-exchange"
+    ],
+    "informationCutoff": "2026-08-20",
+    "rights": "Public synthetic metadata authored independently from the composed engine. No images or previously measured corpus.",
+    "independence": "Case, input and expected label authorship is separate from #773. Variants share one synthetic shipment, so no statistical independence or generalization is assessed."
+  },
+  "baselines": {
+    "pageCountOnly": "Flag a bundle only when a document's received count differs from its manifest count. Score two positive bundles and four negative bundles.",
+    "literalQuantity": "Compare invoice 'CARGO MASS' and bill 'MANIFEST MASS' as text for equivalent-units and quantity-conflict only, ignoring unit normalization."
+  },
+  "scoring": {
+    "coordinatesExact": "Exact document/field, stand-in artifact and received page fingerprints, separately labeled received/manifest page numbers, and four declared coordinates at eight decimal places.",
+    "pageHandoffExact": "Exact page finding set, including owner and page positions, and cross-document swap pair for each bundle.",
+    "reconciliationExact": "Exact declared state for all four reconciliation rules in every case.",
+    "quantityValuesExact": "Exact pair of canonical base-unit values at each labeled rule.",
+    "abstentionExact": "Exact reasons and no accepted financial field. A metadata-withheld field must be absent from reconciliation and have null normalization. A normalization-review field may remain as a review-only row. A missing-box field must have only its unresolved location and no field evidence.",
+    "reviewDraftExact": "Exact labeled document decision and draft, unapproved, OCR not run, catalogue experiment not run states.",
+    "partyHandoffExact": "Exact labeled rule outcome and table citation, with field identities from the declared party check.",
+    "ruleHandoffExact": "Exact configured rule citation, reasons and ordered document/field links. Every source carries its original field citation.",
+    "trueDiscrepanciesDetected": "Observed discrepancy among labeled discrepancy rules.",
+    "falseDiscrepancies": "Observed discrepancy among all other labeled rules, including expected abstentions.",
+    "additionalObservations": "Record actual review load, per-case output digests, execution environment and composition-only latency. OCR extraction metrics and reviewer decisions are unavailable."
+  },
+  "thresholds": {
+    "format": "[required numerator, fixed denominator]. Every pair must match exactly; no thresholds are tuned.",
+    "values": {
+      "coordinatesExact": [
+        13,
+        13
+      ],
+      "pageHandoffExact": [
+        6,
+        6
+      ],
+      "reconciliationExact": [
+        24,
+        24
+      ],
+      "quantityValuesExact": [
+        3,
+        3
+      ],
+      "abstentionExact": [
+        8,
+        8
+      ],
+      "reviewDraftExact": [
+        6,
+        6
+      ],
+      "partyHandoffExact": [
+        2,
+        2
+      ],
+      "ruleHandoffExact": [
+        4,
+        4
+      ],
+      "trueDiscrepanciesDetected": [
+        2,
+        2
+      ],
+      "falseDiscrepancies": [
+        0,
+        22
+      ]
+    }
+  },
+  "limits": {
+    "network": "none",
+    "wallSeconds": 30,
+    "sampleCount": 6,
+    "randomSeed": null,
+    "evaluationStatusOnly": true
+  }
+}
