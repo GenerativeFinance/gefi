@@ -73,16 +73,18 @@ try {
   await trigger.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Export selected snapshot" });
-  const close = dialog.getByRole("button", { name: "Close preview" });
-  assert.ok(await close.evaluate((el) => el === document.activeElement));
+  // G02-S14: focus starts on the dialog heading; the scope choice is the first control.
+  const heading = dialog.getByRole("heading", { name: "Export selected snapshot" });
+  assert.ok(await heading.evaluate((el) => el === document.activeElement));
   await page.keyboard.press("Tab");
   assert.equal(
-    await page.evaluate(() => document.activeElement.textContent),
-    "Download selected demo report (JSON)",
+    await page.evaluate(() => document.activeElement.getAttribute("type")),
+    "radio",
   );
   await page.keyboard.press("Escape");
   assert.ok(await trigger.evaluate((el) => el === document.activeElement));
   await trigger.click();
+  await dialog.getByRole("radio", { name: "This run only" }).check();
   await page.evaluate(() => {
     const create = URL.createObjectURL.bind(URL);
     URL.createObjectURL = () => {
@@ -107,7 +109,7 @@ try {
     .getByLabel("Reason and remaining conditions")
     .fill("Do not apply to a different snapshot");
   await page.getByLabel("Selected immutable demo run").selectOption("RUN-2292");
-  await page.waitForURL("**/reviews?*run=RUN-2292");
+  await page.waitForURL(/\/reviews\?.*run=RUN-2292(&|$)/);
   assert.equal(
     await page.getByLabel("Reason and remaining conditions").inputValue(),
     "",

@@ -3,6 +3,9 @@ import { Catalogue } from "@/components/m8/catalogue";
 import { Registry } from "@/components/m8/registry";
 import { Shell } from "@/components/m8/shell";
 import { StatePanel } from "@/components/m8/state-panel";
+import { definitions } from "@/lib/m8/catalogue";
+import { persistedRunHref } from "@/lib/m8/model-results";
+import { MODELS } from "@/lib/m8/model-workspace";
 
 export const metadata = { title: "Model registry — GeFi" };
 
@@ -21,7 +24,26 @@ export default async function RegistryPage({ searchParams }: {
       <Link className="btn" href="/models?source=persisted" aria-current={source === "persisted" ? "page" : undefined}>Tenant workspace</Link>
     </nav>
     {source === "catalogue" ? <Catalogue query={value("q") ?? ""} family={value("family") ?? ""} />
-      : source === "demo" ? <Registry source="demo" query={{ q: value("q"), class: value("class"), project, sort: value("sort") }} />
-      : <StatePanel title="Persisted registry unavailable" tone="warning" action={{href:"/workspace/access",label:"Check authorized workspace access"}}>The authenticated model-version and capability service is unavailable.</StatePanel>}
+      : source === "demo" ? <>
+        <RegistrySummary />
+        <Registry source="demo" query={{ q: value("q"), class: value("class"), project, sort: value("sort") }} />
+      </>
+      : <div role="status"><StatePanel title="Persisted registry unavailable" tone="warning" action={{ href: persistedRunHref(), label: "Check saved runs" }}>Saved models, versions and capabilities from your workspace are not connected. The list is empty because nothing could be read, not because you have no models. No demo model is shown in its place.</StatePanel></div>}
   </Shell>;
+}
+
+/** What can be opened from each source; counts come from the catalogue and the demo model list. */
+function RegistrySummary() {
+  const calculable = MODELS.filter(model => model.capability === "local_fixture");
+  return <section className="card col" aria-labelledby="registry-summary">
+    <h2 id="registry-summary">What you can open</h2>
+    <dl className="kvs">
+      <dt>You can calculate with</dt>
+      <dd>{calculable.length ? calculable.map(model => `${model.id} v${model.version} ${model.name}`).join(", ") + " (demo, local calculation)" : "— No demo model can be calculated in this workspace"}</dd>
+      <dt>Research definitions</dt>
+      <dd>{definitions.length} repository definitions, the same as the public catalogue; choose Repository catalogue to browse them</dd>
+      <dt>Saved models</dt>
+      <dd>None shown. The persisted workspace is not connected; this is not a count of zero.</dd>
+    </dl>
+  </section>;
 }

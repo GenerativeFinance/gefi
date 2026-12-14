@@ -13,6 +13,7 @@ import { VcValuationResults } from "@/components/m8/vc-valuation-results";
 import { acceptedDefinitions, findDefinition } from "@/lib/m8/catalogue";
 import { VendorAlertReadback } from "@/components/m8/vendor-alert-readback";
 import { purchaseReviewHref } from "@/lib/m8/purchase-review";
+import { resultsHref, resultsLinkFor } from "@/lib/m8/model-results";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ settlement?: string | string[]; quote?: string | string[] }> };
 
@@ -42,6 +43,7 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
         <dt>Programme area</dt><dd>{model.wing}</dd>
       </dl>
       <a className="btn" href={`https://github.com/GenerativeFinance/gefi/blob/cc735f82daeb22eb16e7181bf07be351a0ebb198/_models/${model.slug}.md`}>Read the research specification</a>
+      <Link className="btn wrap" href={resultsHref(model.slug)}>Model results: {resultsLinkFor(model.slug).opens}</Link>
       {model.experimentId === "GF-M28" && <Link className="btn" href={purchaseReviewHref}>Review recorded purchase price allocation</Link>}
       {model.experimentId === "GF-M10" && <Link className="btn" href="/models/fraud-graph/alert-history">Inspect retained alert decision histories</Link>}
     </section>
