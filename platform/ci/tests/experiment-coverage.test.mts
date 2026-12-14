@@ -220,3 +220,165 @@ test("shows a registered study's recorded outcome beside the model it measures, 
   // Without discovery in this run, the view shows no studies rather than guessing.
   assert.deepEqual([experimentCoverage(input).totals.registeredStudies, experimentCoverage(input).studiesOutsideCatalogue.length], [0, 0]);
 });
+
+// #170: the model view shows GF-M58's retained inconclusive outcome exactly as shared discovery reads it, and keeps
+// missing evidence (no attempt) and an unknown outcome (attempt without a recognised status) distinct from it.
+test("shows GF-M58's recorded inconclusive outcome as discovered, apart from missing or unknown outcomes", async () => {
+  const { discoverRegisteredStudies } = await import("../registered-studies.mts");
+  const platform = new URL("../..", import.meta.url).pathname;
+  const discovered = discoverRegisteredStudies({ protocols: `${platform}evaluation/protocols`, results: `${platform}evaluation/results` });
+  const input = await fixture();
+  const coverage = experimentCoverage({ ...input, studies: discovered.studies });
+  const model = coverage.models.find(m => m.experimentId === "GF-M58")!;
+  const pairs = discovered.studies.find(s => s.studyId === "gfm58-frozen-pairs")!;
+  assert.equal(model.registeredStudies.length, 1);
+  const [view] = model.registeredStudies;
+  // Parity: the view carries the discovered outcome, attempt digest, binding, contract check and admission unchanged.
+  // The attempt's #73 contract (attempt-1.contract.json) recomputes the same inconclusive outcome under the shared rule.
+  assert.deepEqual(view.outcome, pairs.outcome);
+  assert.deepEqual(view.outcome, { attempt: "attempt-1.json", recordedStatus: "inconclusive", kind: "single" });
+  assert.deepEqual(view.attempts.map(a => [a.sha256, a.recordedStatus, a.protocolBinding, a.contractVerified]),
+    [["af0be139aa8e997c4c80ba432342dbd3ea12c02aeaf749dab9e7423615e8f3c9", "inconclusive", "bound", true]]);
+  assert.equal(view.admission, "not_admitted");
+  // A registered study is never an admitted experiment: GF-M58 has no admitted evidence of its own.
+  assert.equal(model.experiment, null);
+  assert.equal(model.evidenceState, "no_admitted_evidence");
+
+  const base = { ...pairs, protocolSha256: "c".repeat(64) };
+  const missing = { ...base, studyId: "gfm58-missing", experimentId: "GF-M58-MISSING", resultsFolder: null, attempts: [], outcome: null };
+  const unknown = { ...base, studyId: "gfm58-unknown", experimentId: "GF-M58-UNKNOWN",
+    attempts: [{ ...pairs.attempts[0], recordedStatus: null }], outcome: { ...pairs.outcome!, recordedStatus: null } };
+  const both = experimentCoverage({ ...input, studies: [pairs, missing, unknown] }).models.find(m => m.experimentId === "GF-M58")!;
+  assert.deepEqual(both.registeredStudies.map(s => [s.experimentId, s.outcome === null ? "no_outcome" : s.outcome.recordedStatus, s.attempts.length]),
+    [["GF-M58", "inconclusive", 1], ["GF-M58-MISSING", "no_outcome", 0], ["GF-M58-UNKNOWN", null, 1]]);
+  // Neither missing nor unknown evidence is shown as inconclusive, passed or failed, and none becomes admitted.
+  assert.ok(both.registeredStudies.every(s => s.admission === "not_admitted"));
+  assert.equal(both.evidenceState, "no_admitted_evidence");
+});
+
+/** One more admitted experiment with a single attempt, for another catalogue model, in a fixture's repositories. */
+async function admit(input: Awaited<ReturnType<typeof fixture>>, experimentId: string, status: "passed" | "failed") {
+  const model = catalogue.find((m: { experimentId: string }) => m.experimentId === experimentId);
+  const ids = await record(input.runs, input.evidence, input.context as never, {
+    body: { ...manifestBody, modelDefinitionId: model.id, modelVersionId: `${experimentId}-1_0_0`,
+      parameters: { scope: GFM_SCOPE, experimentId, protocolSha256: experimentId === "GF-M21" ? "2".repeat(64) : "e".repeat(64),
+        producer: PRODUCER, measurement: null } },
+    planId: experimentId, attempts: [{ id: `${experimentId}-attempt-1`, parent: null, status, value: status === "passed" ? 0 : 2 }],
+  });
+  return { ...input, experimentResultIds: [...input.experimentResultIds, ...ids],
+    protocols: { ...input.protocols, [experimentId]: { registeredBy: "Synthetic", registeredAt: "2026-12-04", issue: 0 } } };
+}
+
+/** A registered study of a catalogue experiment whose latest final attempt recorded `recordedStatus` (null: no status). */
+const registered = (studyId: string, catalogueExperimentId: string, recordedStatus: string | null, outcome = true) => ({
+  protocolFile: `${studyId}-v1.json`, protocolSha256: "c".repeat(64), studyId, experimentId: `${catalogueExperimentId}-${studyId.toUpperCase()}`,
+  catalogueExperimentId, registeredAt: "2026-12-01", resultsFolder: outcome ? studyId : null, admission: "not_admitted" as const,
+  attempts: outcome ? [{ file: "final-attempt-1.json", stage: "final" as const, ordinal: 1, sha256: "b".repeat(64), recordedStatus,
+    protocolBinding: "unrecorded" as const, protocolDigest: null, contract: null }] : [],
+  outcome: outcome ? { attempt: "final-attempt-1.json", recordedStatus, kind: "final" as const } : null,
+});
+
+// The 13 Dec CI research: `studyOutcomeDiffersFromExperiment` counts only "experiment passed, study did not", so a
+// model whose experiment failed while a separate registered study passed (GF-M64 on repository data) was not shown.
+test("names every experiment-versus-study disagreement in both directions, in an order discovery cannot change", async () => {
+  // GF-M21 failed and GF-M38 passed; results are listed GF-M38 first, the reverse of catalogue order.
+  const input = await admit(await fixture(), "GF-M21", "failed");
+  const studies = [
+    registered("stress", "GF-M38", "failed"), registered("agrees", "GF-M38", "passed"),
+    registered("zeta", "GF-M21", "passed"), registered("alpha", "GF-M21", "inconclusive"), registered("same", "GF-M21", "failed"),
+    registered("no-attempt", "GF-M21", null, false), registered("no-status", "GF-M21", null),
+    // A study of a model with no admitted experiment has nothing to disagree with.
+    registered("alone", "GF-M22", "failed"),
+  ];
+  const coverage = experimentCoverage({ ...input, studies });
+  const result = (experimentId: string) => coverage.models.find(m => m.experimentId === experimentId)!.experiment!.current.result.id;
+  assert.deepEqual(coverage.studyOutcomeDisagreements, [
+    { definitionId: merger.id, experimentId: "GF-M21",
+      experiment: { status: "failed", resultId: result("GF-M21"), protocolSha256: "2".repeat(64), replay: "not_replayed" },
+      studies: [
+        { studyId: "alpha", experimentId: "GF-M21-ALPHA", protocolSha256: "c".repeat(64), attempt: "final-attempt-1.json", kind: "final",
+          status: "inconclusive", direction: "experiment_failed_study_inconclusive" },
+        { studyId: "zeta", experimentId: "GF-M21-ZETA", protocolSha256: "c".repeat(64), attempt: "final-attempt-1.json", kind: "final",
+          status: "passed", direction: "experiment_failed_study_passed" },
+      ] },
+    { definitionId: runway.id, experimentId: "GF-M38",
+      experiment: { status: "passed", resultId: result("GF-M38"), protocolSha256: "e".repeat(64), replay: "not_replayed" },
+      studies: [{ studyId: "stress", experimentId: "GF-M38-STRESS", protocolSha256: "c".repeat(64), attempt: "final-attempt-1.json", kind: "final",
+        status: "failed", direction: "experiment_passed_study_failed" }] },
+  ]);
+  // One model in each direction; GF-M21's inconclusive study is a third pair that neither directional total counts.
+  const { studyOutcomeDiffersFromExperiment, experimentOutcomeDiffersFromStudy, studyOutcomeDisagreementModels, studyOutcomeDisagreementPairs } = coverage.totals;
+  assert.deepEqual([studyOutcomeDiffersFromExperiment, experimentOutcomeDiffersFromStudy, studyOutcomeDisagreementModels, studyOutcomeDisagreementPairs],
+    [1, 1, 2, 3]);
+  // Neither the order studies were discovered in nor the order results were admitted in changes the list.
+  const reordered = experimentCoverage({ ...input, studies: [...studies].reverse(), experimentResultIds: [...input.experimentResultIds].reverse() });
+  assert.deepEqual(reordered.studyOutcomeDisagreements, coverage.studyOutcomeDisagreements);
+  assert.deepEqual(reordered.totals, coverage.totals);
+  // Naming a disagreement changes neither outcome, and the model's own study list keeps the order it was given.
+  const failed = coverage.models.find(m => m.experimentId === "GF-M21")!;
+  assert.deepEqual([failed.evidenceState, failed.experiment!.status], ["experiment_failed", "failed"]);
+  assert.deepEqual(failed.registeredStudies.map(s => s.studyId), ["zeta", "alpha", "same", "no-attempt", "no-status"]);
+  assert.deepEqual(failed.admittedVersion, { status: "not_admitted", reason: "requires_registry_model_version_activation" });
+  assert.equal(coverage.totals.admittedVersions, 0);
+});
+
+test("counts the reverse direction apart from the earlier total, whose meaning is unchanged", async () => {
+  // Experiment failed, study passed: the earlier total stays 0 by design; the reverse total and the list show it.
+  const reverse = experimentCoverage({ ...await admit(await fixture(), "GF-M21", "failed"), studies: [registered("hedge", "GF-M21", "passed")] });
+  assert.deepEqual([reverse.totals.studyOutcomeDiffersFromExperiment, reverse.totals.experimentOutcomeDiffersFromStudy,
+    reverse.totals.studyOutcomeDisagreementModels, reverse.totals.studyOutcomeDisagreementPairs], [0, 1, 1, 1]);
+  assert.deepEqual(reverse.studyOutcomeDisagreements.map(row => [row.experimentId, row.experiment.status, row.studies.map(s => s.direction)]),
+    [["GF-M21", "failed", ["experiment_failed_study_passed"]]]);
+  // Agreement, a study with no attempt and a study of a model without an experiment are not disagreements.
+  const none = experimentCoverage({ ...await fixture(), studies: [registered("agrees", "GF-M38", "passed"),
+    registered("no-attempt", "GF-M38", null, false), registered("alone", "GF-M21", "failed")] });
+  assert.deepEqual(none.studyOutcomeDisagreements, []);
+  assert.deepEqual([none.totals.studyOutcomeDiffersFromExperiment, none.totals.experimentOutcomeDiffersFromStudy,
+    none.totals.studyOutcomeDisagreementModels, none.totals.studyOutcomeDisagreementPairs], [0, 0, 0, 0]);
+  // An attempt that recorded no status is unknown, not a named disagreement. The earlier total still counts it, as it
+  // did before the list existed: it counts every final outcome that is not `passed`.
+  const unknown = experimentCoverage({ ...await fixture(), studies: [registered("no-status", "GF-M38", null)] });
+  assert.deepEqual(unknown.studyOutcomeDisagreements, []);
+  assert.deepEqual([unknown.totals.studyOutcomeDiffersFromExperiment, unknown.totals.studyOutcomeDisagreementModels], [1, 0]);
+  // Statuses are compared as recorded: a final attempt that recorded another word is named with it, not dropped.
+  const other = experimentCoverage({ ...await fixture(), studies: [registered("partial", "GF-M38", "incomplete")] });
+  assert.deepEqual(other.studyOutcomeDisagreements.flatMap(row => row.studies.map(s => s.direction)), ["experiment_passed_study_incomplete"]);
+  assert.deepEqual([other.totals.studyOutcomeDiffersFromExperiment, other.totals.experimentOutcomeDiffersFromStudy], [1, 0]);
+  // Without discovery in this run the list is empty rather than guessed.
+  assert.deepEqual((await fixture().then(experimentCoverage)).studyOutcomeDisagreements, []);
+});
+
+// Repository data: the retained attempts of gfm49-forecast-accuracy and gfm92-truncation-intervals recorded `failed`
+// and gfm64-dated-paper-hedge recorded `passed`. With the outcomes the financial tier admits for those three models
+// (GF-M49 and GF-M92 passed, GF-M64 failed), all three are named; the earlier total counts the first two only.
+test("names GF-M49, GF-M64 and GF-M92 from the retained study outcomes as discovered", async () => {
+  const { discoverRegisteredStudies } = await import("../registered-studies.mts");
+  const platform = new URL("../..", import.meta.url).pathname;
+  const discovered = discoverRegisteredStudies({ protocols: `${platform}evaluation/protocols`, results: `${platform}evaluation/results` });
+  let input = await fixture();
+  for (const [experimentId, status] of [["GF-M92", "passed"], ["GF-M64", "failed"], ["GF-M49", "passed"]] as const) input = await admit(input, experimentId, status);
+  // Only these three retained studies are pinned. A study registered later for one of the admitted models is healthy
+  // input (an open pull request registers a second GF-M64 study that recorded `passed`) and must not fail this test,
+  // so the exact list and totals are asserted on the three studies alone, as discovered.
+  const pinned = ["gfm49-forecast-accuracy", "gfm64-dated-paper-hedge", "gfm92-truncation-intervals"];
+  const coverage = experimentCoverage({ ...input, studies: discovered.studies.filter(s => pinned.includes(s.studyId)) });
+  assert.deepEqual(coverage.studyOutcomeDisagreements.map(row => [row.experimentId, row.experiment.status,
+    row.studies.map(s => [s.studyId, s.experimentId, s.status, s.direction])]), [
+    ["GF-M49", "passed", [["gfm49-forecast-accuracy", "GF-M49-FA", "failed", "experiment_passed_study_failed"]]],
+    ["GF-M64", "failed", [["gfm64-dated-paper-hedge", "GF-M64-HEDGE", "passed", "experiment_failed_study_passed"]]],
+    ["GF-M92", "passed", [["gfm92-truncation-intervals", "GF-M92", "failed", "experiment_passed_study_failed"]]],
+  ]);
+  // Each named study carries the digest of its own registered protocol, so the pair is matched by id and protocol.
+  for (const row of coverage.studyOutcomeDisagreements) {
+    for (const s of row.studies) assert.equal(s.protocolSha256, discovered.studies.find(d => d.studyId === s.studyId)!.protocolSha256);
+  }
+  assert.deepEqual([coverage.totals.studyOutcomeDiffersFromExperiment, coverage.totals.experimentOutcomeDiffersFromStudy,
+    coverage.totals.studyOutcomeDisagreementModels, coverage.totals.studyOutcomeDisagreementPairs], [2, 1, 3, 3]);
+  // With every discovered study the same three pairs are still named, unchanged, whatever else is listed beside them.
+  const all = experimentCoverage({ ...input, studies: discovered.studies }).studyOutcomeDisagreements;
+  for (const row of coverage.studyOutcomeDisagreements) {
+    const beside = all.find(r => r.experimentId === row.experimentId)!;
+    assert.deepEqual(beside.experiment, row.experiment);
+    for (const s of row.studies) assert.deepEqual(beside.studies.find(b => b.studyId === s.studyId), s);
+  }
+});

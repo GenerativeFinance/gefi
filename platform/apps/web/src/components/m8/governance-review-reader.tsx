@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
 import {
   readReviewRecord,
   releaseLabel,
@@ -9,6 +9,8 @@ import {
   type ReviewRecord,
   type ReviewStatus,
 } from "@/lib/m8/governance-review";
+import { effectiveDecision, reviewHistory, scopeChanges, withdrawnReleases } from "@/lib/m8/governance-review-history";
+import { readReviewLocation, readSubmittedReviewArtifact, reviewRecordHref, type ReviewLocation } from "@/lib/m8/governance-review-finding";
 import { ActionNotice, GovernanceReviewActions, type ActionNoticeValue } from "./governance-review-actions";
 import { StatePanel } from "./state-panel";
 
@@ -27,12 +29,46 @@ type View =
   | { phase: "loaded"; record: ReviewRecord }
   | null;
 
-function Packet({ record }: { record: ReviewRecord }) {
+type Navigate = (event: MouseEvent<HTMLAnchorElement>, location: ReviewLocation) => void;
+const findingLinkId = (id: string) => `review-finding-artifact-${id}`;
+
+function FindingArtifact({ record, location, navigate }: { record: ReviewRecord; location: ReviewLocation; navigate: Navigate }) {
+  const { review, effectiveStatus } = record;
+  const [artifact, setArtifact] = useState<Awaited<ReturnType<typeof readSubmittedReviewArtifact>> | null>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { heading.current?.focus(); }, []);
+  useEffect(() => {
+    const request = new AbortController();
+    setArtifact(null);
+    readSubmittedReviewArtifact(review, request.signal)
+      .then(result => { if (!request.signal.aborted) setArtifact(result); })
+      .catch(() => { if (!request.signal.aborted) setArtifact({ status: "unavailable" }); });
+    return () => request.abort();
+  }, [review]);
+  const back = { ...location, artifact: false };
+  return <section className="card col" aria-label="Submitted artifact evidence">
+    <h5 ref={heading} tabIndex={-1}>Submitted artifact · Model v{review.scope.artifactModelVersion}</h5>
+    {effectiveStatus === "stale" && <p>This submitted revision was superseded or its review scope changed. The artifact below belongs to the original review.</p>}
+    <p>Artifact <code>{review.artifactId}</code> · recorded SHA-256 <code>{review.scope.artifactDigest}</code>.</p>
+    {!artifact ? <p role="status">Reading the submitted artifact…</p>
+      : artifact.status === "verified" ? <pre className="mono" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{artifact.text}</pre>
+      : <p role="status">{artifact.status === "mismatched" ? "The returned artifact does not match the submitted revision."
+        : artifact.status === "restricted" ? "The submitted artifact is unavailable under current access."
+        : "The submitted artifact could not be loaded."}</p>}
+    <div><a className="btn" href={reviewRecordHref(back)} onClick={event => navigate(event, back)}>Return to this finding</a></div>
+  </section>;
+}
+
+function Packet({ record, location, navigate }: { record: ReviewRecord; location: ReviewLocation; navigate: Navigate }) {
   const { review, decisions, effectiveStatus, findings, openFindings, releases } = record;
   const { scope } = review;
   const evidence = scope.observation;
   const current = record.observation;
   const currentApproval = effectiveStatus === "approved" && current !== null;
+  const decision = effectiveDecision(record);
+  const changes = scopeChanges(record);
+  const withdrawn = new Set(withdrawnReleases(record).map(release => release.id));
+  const history = reviewHistory(record);
   return (
     <section className="card col" aria-label="Authorized review record" style={{ overflowWrap: "anywhere" }}>
       <h2>{effectiveStatus === "approved" && !currentApproval
@@ -45,6 +81,10 @@ function Packet({ record }: { record: ReviewRecord }) {
         <dt>Current use</dt><dd>{currentApproval ? "Review approved for its submitted scope. Inspect the separate authorization and execution records below before using the result." : "This packet does not establish current release permission."}</dd>
         <dt>Who acts next</dt><dd>{reviewNextActor(record)}</dd>
       </dl>
+      <section className="card col" aria-labelledby="review-effective-decision">
+        <h3 id="review-effective-decision">Effective decision · {decision.heading}</h3>
+        <p>{decision.detail}</p>
+      </section>
       <h3>Current evidence and blockers</h3>
       <p>The status and current evidence reflect the last service response. Refresh to recheck rights; submitted evidence below remains historical.</p>
       {current ? <ul>
@@ -55,19 +95,38 @@ function Packet({ record }: { record: ReviewRecord }) {
         <li>Allowed environments: {current.allowedEnvironments.join(", ") || "none"}.</li>
         <li>Dataset permission detail and individual dataset versions: unavailable in this response. No missing permission is inferred from a digest.</li>
       </ul> : <p>Current evidence detail is unavailable. The submitted snapshot is not a current rights check.</p>}
+      {(effectiveStatus === "stale" || effectiveStatus === "blocked") && <>
+        <h4>What changed since submission</h4>
+        {changes === null ? <p>This response has no current evidence, so the change cannot be itemized.</p>
+          : changes.length ? <ul aria-label="Changes since submission">{changes.map(change => <li key={change.kind}>{change.label}</li>)}</ul>
+          : <p>No itemized evidence difference in this response.</p>}
+      </>}
       <h3>Findings · submitted artifact revision</h3>
       <p>Open blocking findings: {openFindings.length}.</p>
       <p>Findings and automated evidence cannot record a reviewer decision.</p>
-      {findings.map(finding => <article className="card col" key={finding.id}>
-        <h4>{finding.resolved ? "Resolved" : "Open"} {finding.severity} finding</h4>
-        <p>{finding.reason}</p>
-        <p>Assigned reviewer and finding owner: <code>{finding.actorId}</code> · finding <code>{finding.id}</code>.</p>
-        <p>{finding.resolved ? "Resolution recorded by the finding owner." : "The finding owner records resolution. The author can record remediation."} Source citation and proposed test are unavailable in this response.</p>
-      </article>)}
+      {location.findingId && !findings.some(finding => finding.id === location.findingId) &&
+        <p role="status">The selected finding is unavailable in this review.</p>}
+      {findings.map(finding => {
+        const selected = finding.id === location.findingId;
+        const target = { reviewId: review.id, findingId: finding.id, artifact: true };
+        return <article className="card col" key={finding.id}>
+          <h4>{finding.resolved ? "Resolved" : "Open"} {finding.severity} finding</h4>
+          <p>{finding.reason}</p>
+          <p>Assigned reviewer and finding owner: <code>{finding.actorId}</code> · finding <code>{finding.id}</code>.</p>
+          <p>{finding.resolved ? "Resolution recorded by the finding owner." : "The finding owner records resolution. The author can record remediation."} Source citation and proposed test are unavailable in this response.</p>
+          {selected && location.artifact
+            ? <FindingArtifact record={record} location={target} navigate={navigate} />
+            : <div><a className="btn" id={findingLinkId(finding.id)} href={reviewRecordHref(target)} onClick={event => navigate(event, target)}>
+              Open submitted artifact
+            </a></div>}
+        </article>;
+      })}
       <h3>Release authorization and execution</h3>
       {releases.length ? releases.map(release => <article className="card col" key={release.id}>
-        <h4>{releaseLabel(release)}</h4>
-        <p>{release.action} · {release.environment}. {release.currentlyEffective ? "Authorization is currently effective." : "This record is not a current release permission."}</p>
+        <h4>{withdrawn.has(release.id) ? "Executed, then withdrawn" : releaseLabel(release)}</h4>
+        <p>{release.action} · {release.environment}. {release.currentlyEffective ? "Authorization is currently effective."
+          : withdrawn.has(release.id) ? "Execution was reported completed under the submitted scope. It stays recorded and is not a current release permission."
+          : "This record is not a current release permission."}</p>
         <p>{release.reason}</p>
         <p>No execution is inferred from approval. Authorization <code>{release.id}</code>.</p>
       </article>) : <p>No release authorization was supplied. Review approval does not establish execution.</p>}
@@ -102,7 +161,15 @@ function Packet({ record }: { record: ReviewRecord }) {
         </dl></>}
         <p>Project and run identifiers, assumption values, formulas, source documents and individual dataset versions are unavailable in this response. The manifest and dataset digests identify submitted evidence.</p>
       </details>
-      <details className="card col"><summary>Inspect the audit history · {record.events.length} events</summary><ol className="col">{record.events.map(event => <li key={event.id}><b>{event.kind}</b> · {event.reason}<p><time dateTime={event.createdAt}>{event.createdAt}</time> UTC · actor <code>{event.actorId}</code> · event <code>{event.id}</code></p></li>)}</ol></details>
+      <section className="col" aria-labelledby="review-history-heading">
+        <h3 id="review-history-heading">Review history · {history.length} recorded entries</h3>
+        <p>Recorded entries are append-only. This reader does not edit, merge or remove them, and later reviews do not change them.</p>
+        <ol className="col" aria-label="Recorded review history">{history.map(entry => <li key={entry.source + entry.id} data-entry-id={entry.id}>
+          <b>{entry.label}</b> · {entry.detail}
+          <p><time dateTime={entry.at}>{entry.at}</time> UTC · actor <code>{entry.actorId}</code> · {entry.source === "release" ? "authorization" : "event"} <code>{entry.id}</code></p>
+        </li>)}</ol>
+        <p>Current assessment at this read: <b>{statuses[effectiveStatus]}</b>. This line is derived from the latest response and is not a recorded event.</p>
+      </section>
     </section>
   );
 }
@@ -120,6 +187,9 @@ function statusError(status: number) {
 export function GovernanceReviewReader() {
   const [view, setView] = useState<View>(null);
   const [notice, setNotice] = useState<ActionNoticeValue | null>(null);
+  const [location, setLocation] = useState<ReviewLocation>({});
+  const [reviewInput, setReviewInput] = useState("");
+  const loadedId = useRef<string | undefined>(undefined);
   const request = useRef<AbortController | null>(null);
   const outcome = useRef<HTMLDivElement>(null);
   const focusNext = useRef(true);
@@ -128,14 +198,18 @@ export function GovernanceReviewReader() {
   // re-read or announce into the record now selected, even when the same ID is selected again.
   const generation = useRef(0);
   const [selected, setSelected] = useState(0);
-  const select = () => {
+  const select = useCallback(() => {
     generation.current += 1;
     setSelected(generation.current);
-  };
+  }, []);
   useEffect(() => {
-    if ((view?.phase === "loaded" || view?.phase === "error") && focusNext.current) outcome.current?.focus();
-  }, [view]);
-  useEffect(() => () => request.current?.abort(), []);
+    const findingId = location.findingId;
+    if (view?.phase === "loaded" && focusNext.current && findingId && view.record.findings.some(finding => finding.id === findingId)) {
+      if (!location.artifact) document.getElementById(findingLinkId(findingId))?.focus();
+    } else if ((view?.phase === "loaded" || view?.phase === "error") && focusNext.current) {
+      outcome.current?.focus();
+    }
+  }, [view, location]);
 
   /** Bind a callback to the selection it was created for; later selections make it a no-op. */
   function guard<A extends unknown[]>(owner: number, callback: (...args: A) => unknown) {
@@ -158,14 +232,16 @@ export function GovernanceReviewReader() {
       });
       return;
     }
-    select();
-    setNotice(null);
-    setView({ phase: "loading" });
-    await load(id.data, true);
+    const next = location.reviewId === id.data ? location : { reviewId: id.data };
+    if (reviewRecordHref(next) !== window.location.pathname + window.location.search) {
+      window.history.pushState(null, "", reviewRecordHref(next));
+    }
+    setLocation(next);
+    openReview(id.data);
   }
 
   /** Read one record. After an action the reader re-reads quietly, so focus stays on the action outcome. */
-  async function load(id: string, announce: boolean) {
+  const load = useCallback(async (id: string, announce: boolean) => {
     request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
@@ -211,7 +287,45 @@ export function GovernanceReviewReader() {
     } finally {
       if (request.current === controller) request.current = null;
     }
-  }
+  }, []);
+
+  const openReview = useCallback((id?: string) => {
+    loadedId.current = id;
+    request.current?.abort();
+    select();
+    setReviewInput(id ?? "");
+    setNotice(null);
+    setView(id ? { phase: "loading" } : null);
+    if (id) void load(id, true);
+  }, [load, select]);
+
+  useEffect(() => {
+    const sync = () => {
+      const next = readReviewLocation(window.location.search);
+      focusNext.current = true;
+      setLocation(next);
+      if (next.reviewId !== loadedId.current) openReview(next.reviewId);
+    };
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => {
+      window.removeEventListener("popstate", sync);
+      request.current?.abort();
+      loadedId.current = undefined;
+    };
+  }, [openReview]);
+
+  const navigate: Navigate = (event, next) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    focusNext.current = true;
+    if (next.artifact) {
+      // Keep an addressable entry for this finding so Back returns to the link that opened it.
+      window.history.replaceState(null, "", reviewRecordHref({ ...next, artifact: false }));
+    }
+    window.history.pushState(null, "", reviewRecordHref(next));
+    setLocation(next);
+  };
 
   return (
     <div className="col">
@@ -228,8 +342,11 @@ export function GovernanceReviewReader() {
             autoComplete="off"
             required
             maxLength={36}
-            onChange={() => {
+            value={reviewInput}
+            onChange={event => {
               request.current?.abort();
+              loadedId.current = undefined;
+              setReviewInput(event.currentTarget.value);
               select();
               setNotice(null);
               setView(null);
@@ -252,7 +369,7 @@ export function GovernanceReviewReader() {
           </StatePanel>
         </div>
       )}
-      {view?.phase === "loaded" && <Packet record={view.record} />}
+        {view?.phase === "loaded" && <Packet record={view.record} location={location} navigate={navigate} />}
       </div>
       {view?.phase === "loaded" && (
         <GovernanceReviewActions

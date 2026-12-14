@@ -1,0 +1,374 @@
+{
+  "input": {
+    "currency": "GBP",
+    "minorDigits": 2,
+    "openingCashMinor": "50000",
+    "reserveCashMinor": "10000",
+    "sweepPpm": 250000,
+    "waterfall": "facility_priority_fees_interest_principal_then_sweep",
+    "facilities": [
+      {
+        "id": "term-a",
+        "kind": "term",
+        "priority": 0,
+        "commitmentMinor": "1000000",
+        "openingPrincipalMinor": "1000000",
+        "openingUnpaidInterestMinor": "0",
+        "openingUnpaidFeesMinor": "0",
+        "drawPolicy": "none",
+        "prepayAllowed": true,
+        "maturityDate": "2027-03-01",
+        "referenceFloorPpm": 0,
+        "spreadPpm": 20000,
+        "undrawnFeePpm": 0,
+        "dayCount": "ACT/365F",
+        "ratePath": [
+          {
+            "effectiveDate": "2026-01-01",
+            "referenceRatePpm": -5000
+          },
+          {
+            "effectiveDate": "2026-02-15",
+            "referenceRatePpm": 10000
+          }
+        ],
+        "prepaymentFeePolicy": "none",
+        "interestCapitalization": "none",
+        "arrearsPolicy": "stop_on_missed_mandatory"
+      },
+      {
+        "id": "rcf",
+        "kind": "revolver",
+        "priority": 1,
+        "commitmentMinor": "200000",
+        "openingPrincipalMinor": "180000",
+        "openingUnpaidInterestMinor": "0",
+        "openingUnpaidFeesMinor": "0",
+        "drawPolicy": "up_to_commitment",
+        "prepayAllowed": false,
+        "maturityDate": "2026-03-01",
+        "referenceFloorPpm": 0,
+        "spreadPpm": 30000,
+        "undrawnFeePpm": 5000,
+        "dayCount": "ACT/360",
+        "ratePath": [
+          {
+            "effectiveDate": "2025-12-01",
+            "referenceRatePpm": 20000
+          }
+        ],
+        "prepaymentFeePolicy": "none",
+        "interestCapitalization": "none",
+        "arrearsPolicy": "stop_on_missed_mandatory"
+      }
+    ],
+    "periods": [
+      {
+        "startDate": "2026-01-01",
+        "endExclusive": "2026-02-01",
+        "operatingCashFlowMinor": "10000",
+        "actions": [
+          {
+            "facilityId": "term-a",
+            "drawMinor": "0",
+            "scheduledPrincipalMinor": "0",
+            "fixedFeeMinor": "0"
+          },
+          {
+            "facilityId": "rcf",
+            "drawMinor": "50000",
+            "scheduledPrincipalMinor": "0",
+            "fixedFeeMinor": "0"
+          }
+        ]
+      },
+      {
+        "startDate": "2026-02-01",
+        "endExclusive": "2026-03-01",
+        "operatingCashFlowMinor": "150000",
+        "actions": [
+          {
+            "facilityId": "term-a",
+            "drawMinor": "0",
+            "scheduledPrincipalMinor": "0",
+            "fixedFeeMinor": "0"
+          },
+          {
+            "facilityId": "rcf",
+            "drawMinor": "0",
+            "scheduledPrincipalMinor": "0",
+            "fixedFeeMinor": "0"
+          }
+        ]
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M48",
+    "modelVersion": "debt-1.0.0",
+    "experimentStatus": "not_run",
+    "computationStatus": "computed",
+    "fundingStatus": "shortfall",
+    "covenantStatus": "not_evaluated_definitions_required",
+    "currency": "GBP",
+    "minorDigits": 2,
+    "periods": [
+      {
+        "startDate": "2026-01-01",
+        "endExclusive": "2026-02-01",
+        "openingCashMinor": "50000",
+        "operatingCashFlowMinor": "10000",
+        "drawsMinor": "20000",
+        "cashPaidMinor": "19420",
+        "closingCashMinor": "60580",
+        "fundingShortfallMinor": "0",
+        "unpaidMandatoryMinor": "0",
+        "cashResidualMinor": "0",
+        "facilities": [
+          {
+            "facilityId": "term-a",
+            "kind": "term",
+            "priority": 0,
+            "openingPrincipalMinor": "1000000",
+            "drawMinor": "0",
+            "deniedDrawMinor": "0",
+            "accruedInterestMinor": "1699",
+            "accruedFeesMinor": "0",
+            "interestDueMinor": "1699",
+            "feesDueMinor": "0",
+            "mandatoryPrincipalDueMinor": "0",
+            "principalBeforePaymentMinor": "1000000",
+            "maturityDate": "2027-03-01",
+            "segments": [
+              {
+                "startDate": "2026-01-01",
+                "endExclusive": "2026-02-01",
+                "referenceRatePpm": -5000,
+                "effectiveRatePpm": 20000,
+                "yearFractionNumerator": "31",
+                "yearFractionDenominator": "365"
+              }
+            ],
+            "annualizedAccrualCost": {
+              "status": "finite",
+              "numerator": "124027",
+              "denominator": "6200000",
+              "unit": "annual_ratio"
+            },
+            "feesPaidMinor": "0",
+            "interestPaidMinor": "1699",
+            "mandatoryPrincipalPaidMinor": "0",
+            "sweepPrincipalPaidMinor": "16860",
+            "closingPrincipalMinor": "983140",
+            "unpaidInterestMinor": "0",
+            "unpaidFeesMinor": "0",
+            "undrawnCapacityMinor": "16860",
+            "principalResidualMinor": "0"
+          },
+          {
+            "facilityId": "rcf",
+            "kind": "revolver",
+            "priority": 1,
+            "openingPrincipalMinor": "180000",
+            "drawMinor": "20000",
+            "deniedDrawMinor": "30000",
+            "accruedInterestMinor": "861",
+            "accruedFeesMinor": "0",
+            "interestDueMinor": "861",
+            "feesDueMinor": "0",
+            "mandatoryPrincipalDueMinor": "0",
+            "principalBeforePaymentMinor": "200000",
+            "maturityDate": "2026-03-01",
+            "segments": [
+              {
+                "startDate": "2026-01-01",
+                "endExclusive": "2026-02-01",
+                "referenceRatePpm": 20000,
+                "effectiveRatePpm": 50000,
+                "yearFractionNumerator": "31",
+                "yearFractionDenominator": "360"
+              }
+            ],
+            "annualizedAccrualCost": {
+              "status": "finite",
+              "numerator": "7749",
+              "denominator": "155000",
+              "unit": "annual_ratio"
+            },
+            "feesPaidMinor": "0",
+            "interestPaidMinor": "861",
+            "mandatoryPrincipalPaidMinor": "0",
+            "sweepPrincipalPaidMinor": "0",
+            "closingPrincipalMinor": "200000",
+            "unpaidInterestMinor": "0",
+            "unpaidFeesMinor": "0",
+            "undrawnCapacityMinor": "0",
+            "principalResidualMinor": "0"
+          }
+        ],
+        "remainingMaturityConcentrationMinor": {
+          "2026-03-01": "200000",
+          "2027-03-01": "983140"
+        },
+        "cashEvents": [
+          {
+            "id": "draw_term-a_0",
+            "date": "2026-01-01",
+            "amountMinor": "0",
+            "currency": "GBP"
+          },
+          {
+            "id": "draw_rcf_0",
+            "date": "2026-01-01",
+            "amountMinor": "20000",
+            "currency": "GBP"
+          },
+          {
+            "id": "service_term-a_0",
+            "date": "2026-02-01",
+            "amountMinor": "-18559",
+            "currency": "GBP"
+          },
+          {
+            "id": "service_rcf_0",
+            "date": "2026-02-01",
+            "amountMinor": "-861",
+            "currency": "GBP"
+          }
+        ]
+      },
+      {
+        "startDate": "2026-02-01",
+        "endExclusive": "2026-03-01",
+        "openingCashMinor": "60580",
+        "operatingCashFlowMinor": "150000",
+        "drawsMinor": "0",
+        "cashPaidMinor": "202663",
+        "closingCashMinor": "7917",
+        "fundingShortfallMinor": "2083",
+        "unpaidMandatoryMinor": "0",
+        "cashResidualMinor": "0",
+        "facilities": [
+          {
+            "facilityId": "term-a",
+            "kind": "term",
+            "priority": 0,
+            "openingPrincipalMinor": "983140",
+            "drawMinor": "0",
+            "deniedDrawMinor": "0",
+            "accruedInterestMinor": "1885",
+            "accruedFeesMinor": "0",
+            "interestDueMinor": "1885",
+            "feesDueMinor": "0",
+            "mandatoryPrincipalDueMinor": "0",
+            "principalBeforePaymentMinor": "983140",
+            "maturityDate": "2027-03-01",
+            "segments": [
+              {
+                "startDate": "2026-02-01",
+                "endExclusive": "2026-02-15",
+                "referenceRatePpm": -5000,
+                "effectiveRatePpm": 20000,
+                "yearFractionNumerator": "14",
+                "yearFractionDenominator": "365"
+              },
+              {
+                "startDate": "2026-02-15",
+                "endExclusive": "2026-03-01",
+                "referenceRatePpm": 10000,
+                "effectiveRatePpm": 30000,
+                "yearFractionNumerator": "14",
+                "yearFractionDenominator": "365"
+              }
+            ],
+            "annualizedAccrualCost": {
+              "status": "finite",
+              "numerator": "137605",
+              "denominator": "5505584",
+              "unit": "annual_ratio"
+            },
+            "feesPaidMinor": "0",
+            "interestPaidMinor": "1885",
+            "mandatoryPrincipalPaidMinor": "0",
+            "sweepPrincipalPaidMinor": "0",
+            "closingPrincipalMinor": "983140",
+            "unpaidInterestMinor": "0",
+            "unpaidFeesMinor": "0",
+            "undrawnCapacityMinor": "16860",
+            "principalResidualMinor": "0"
+          },
+          {
+            "facilityId": "rcf",
+            "kind": "revolver",
+            "priority": 1,
+            "openingPrincipalMinor": "200000",
+            "drawMinor": "0",
+            "deniedDrawMinor": "0",
+            "accruedInterestMinor": "778",
+            "accruedFeesMinor": "0",
+            "interestDueMinor": "778",
+            "feesDueMinor": "0",
+            "mandatoryPrincipalDueMinor": "200000",
+            "principalBeforePaymentMinor": "200000",
+            "maturityDate": "2026-03-01",
+            "segments": [
+              {
+                "startDate": "2026-02-01",
+                "endExclusive": "2026-03-01",
+                "referenceRatePpm": 20000,
+                "effectiveRatePpm": 50000,
+                "yearFractionNumerator": "7",
+                "yearFractionDenominator": "90"
+              }
+            ],
+            "annualizedAccrualCost": {
+              "status": "finite",
+              "numerator": "3501",
+              "denominator": "70000",
+              "unit": "annual_ratio"
+            },
+            "feesPaidMinor": "0",
+            "interestPaidMinor": "778",
+            "mandatoryPrincipalPaidMinor": "200000",
+            "sweepPrincipalPaidMinor": "0",
+            "closingPrincipalMinor": "0",
+            "unpaidInterestMinor": "0",
+            "unpaidFeesMinor": "0",
+            "undrawnCapacityMinor": "0",
+            "principalResidualMinor": "0"
+          }
+        ],
+        "remainingMaturityConcentrationMinor": {
+          "2026-03-01": "0",
+          "2027-03-01": "983140"
+        },
+        "cashEvents": [
+          {
+            "id": "draw_term-a_1",
+            "date": "2026-02-01",
+            "amountMinor": "0",
+            "currency": "GBP"
+          },
+          {
+            "id": "draw_rcf_1",
+            "date": "2026-02-01",
+            "amountMinor": "0",
+            "currency": "GBP"
+          },
+          {
+            "id": "service_term-a_1",
+            "date": "2026-03-01",
+            "amountMinor": "-1885",
+            "currency": "GBP"
+          },
+          {
+            "id": "service_rcf_1",
+            "date": "2026-03-01",
+            "amountMinor": "-200778",
+            "currency": "GBP"
+          }
+        ]
+      }
+    ]
+  }
+}

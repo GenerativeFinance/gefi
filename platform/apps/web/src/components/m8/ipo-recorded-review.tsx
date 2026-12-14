@@ -2,12 +2,16 @@ import Link from "next/link";
 import { StatePanel } from "@/components/m8/state-panel";
 import fixture from "@/lib/m8/ipo-review-fixture.json";
 import { formatMinor, ratioText } from "@/lib/m8/report-format";
+import { IpoIncompleteTerms } from "@/components/m8/ipo-incomplete-terms";
+import { incompleteIpoTerms, incompleteTermsScope, ipoReviewHref, ipoTermsView } from "@/lib/m8/ipo-incomplete-terms";
 
 const reader = "/evaluation/owner-reference";
 
-export function IpoRecordedReview({ scenarioId }: { scenarioId: string | string[] }) {
+export function IpoRecordedReview({ scenarioId, terms }: { scenarioId: string | string[]; terms?: string | string[] }) {
   const scenario = fixture.find(({ id }) => id === scenarioId);
   const dilution = scenario?.primaryDilutionFraction;
+  const context = incompleteIpoTerms(scenario);
+  const view = ipoTermsView(terms);
 
   return (
     <section className="card col" aria-labelledby="ipo-review-heading">
@@ -26,7 +30,14 @@ export function IpoRecordedReview({ scenarioId }: { scenarioId: string | string[
           <h2 id="ipo-scenario-result" tabIndex={-1}>{scenario.label}</h2>
           <p className="sm">Scenario <code>{scenario.id}</code>{scenario.modelVersion && <> · calculator <code>{scenario.modelVersion}</code></>}</p>
 
-          {scenario.endpoints ? (
+          {view !== "scenario" ? (
+            view === "security" && context ? <IpoIncompleteTerms evidence={context} /> : (
+              <StatePanel title="Conversion input context unavailable" tone="warning">
+                No bound conversion context is available for this selection. No other scenario is substituted.
+                <p><Link className="btn" href={ipoReviewHref(scenario.id)}>Return to the selected scenario</Link></p>
+              </StatePanel>
+            )
+          ) : scenario.endpoints ? (
             <>
               <p>Primary issuance supplies issuer proceeds. Secondary sales supply selling-holder proceeds and issue no new shares.</p>
               <div className="tw" tabIndex={0} role="region" aria-label="Indicative offering proceeds">
@@ -76,6 +87,11 @@ export function IpoRecordedReview({ scenarioId }: { scenarioId: string | string[
               The source rejected the unresolved conversion terms (<code>{scenario.errorCode}</code>).
               Indicative inputs: {scenario.pricePointsMinor.map((price) => formatMinor(price, scenario.minorDigits, scenario.currency)).join(" and ")} per share.
               This scenario has no calculated offering result.
+              {context && <>
+                <p>{incompleteTermsScope.unavailable}. The supplied prices are assumptions, not offering proceeds.</p>
+                <p>The preferred security produces fractional common shares. The offering-terms owner must resolve the conversion before analysis can continue.</p>
+                <Link className="btn" href={ipoReviewHref(scenario.id, true)}>Review the unresolved conversion input</Link>
+              </>}
             </StatePanel>
           )}
 

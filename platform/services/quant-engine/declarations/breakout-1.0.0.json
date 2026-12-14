@@ -1,0 +1,755 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "evidence": {
+    "finalAttempt": {
+      "path": "evaluation/results/gfm53-event-replay/attempt-1.json",
+      "sha256": "b6ee1acea3ad0644f056b5edc84564f04703b2e11c51da7efd0faa78d8af399e"
+    },
+    "finalOutcome": "passed_mechanical_criteria",
+    "fullModelExperimentStatus": "not_run",
+    "independentInputs": {
+      "path": "services/quant-engine/tests/breakout-fixtures.json",
+      "sha256": "322bcf8fb923b5919e4c9c28b9f96cbf5351a237ea3202dc816824023e94f02a"
+    },
+    "population": "synthetic",
+    "productAvailability": "planned",
+    "protocol": {
+      "path": "evaluation/protocols/gfm53-event-replay-v1.json",
+      "sha256": "943ab8414447d43d833a5013b854444e9c26ce04de42d69a31d6f6fe5c699eda"
+    },
+    "sharedAdmission": "not_admitted"
+  },
+  "experimentId": "GF-M53",
+  "horizon": {
+    "asOf": "asOfIndex truncates the bars before any detection, replaying exactly what was knowable at that close; null means the last bar.",
+    "bounds": "3..5000 strictly increasing calendar dates (YYYY-MM-DD); lookbackBars 2..500, confirmationBars 1..100, outcomeHorizonBars 1..500, <=8 volatility bounds. No network calls.",
+    "confirmation": "An event is confirmed when each of the next confirmationBars closes stays beyond the level, failed at the first close that does not, and pending otherwise; stateObservedAt is the bar where that became known.",
+    "levels": "Resistance and support are the high and low of the lookbackBars bars strictly before the event bar, frozen at the event.",
+    "outcome": "The outcome is reported only when outcomeHorizonBars bars have elapsed (availableAt); outcomeHorizonBars must be at least confirmationBars."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "asOfIndex": {
+        "oneOf": [
+          {
+            "maximum": 4999,
+            "minimum": 0,
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "bars": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "close": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "date": {
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+              "type": "string"
+            },
+            "high": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "low": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            },
+            "volume": {
+              "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "date",
+            "high",
+            "low",
+            "close",
+            "volume"
+          ],
+          "type": "object"
+        },
+        "maxItems": 5000,
+        "minItems": 3,
+        "type": "array"
+      },
+      "confirmationBars": {
+        "maximum": 100,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "costBpsRoundTrip": {
+        "maximum": 10000,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "duplicatePolicy": {
+        "const": "suppress_same_direction_while_unresolved"
+      },
+      "lookbackBars": {
+        "maximum": 500,
+        "minimum": 2,
+        "type": "integer"
+      },
+      "minimumVolumeRatio": {
+        "oneOf": [
+          {
+            "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "outcomeHorizonBars": {
+        "maximum": 500,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "priceAdjustmentPolicy": {
+        "const": "single_instrument_or_caller_adjusted"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      },
+      "volatilityRegimeUpperBounds": {
+        "items": {
+          "pattern": "^-?(0|[1-9][0-9]{0,17})(\\.[0-9]{1,12})?$",
+          "type": "string"
+        },
+        "maxItems": 8,
+        "minItems": 0,
+        "type": "array"
+      }
+    },
+    "required": [
+      "priceAdjustmentPolicy",
+      "bars",
+      "lookbackBars",
+      "confirmationBars",
+      "outcomeHorizonBars",
+      "duplicatePolicy",
+      "minimumVolumeRatio",
+      "costBpsRoundTrip",
+      "volatilityRegimeUpperBounds",
+      "asOfIndex",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 165,
+  "limitations": [
+    "Bars and adjustments are caller-declared; no point-in-time universe, corporate-action, session or venue provenance is verified.",
+    "One fixed event definition: precision and false-breakout rates are not calibrated probabilities, and no learned confirmation score exists (confirmationScore unavailable).",
+    "A single round-trip cost only: no slippage, gap risk, borrow or capacity.",
+    "The registered GF-M53 event-replay attempt 1 passes mechanical criteria on synthetic panels and is not admitted; the full GF-M53 experiment stays not_run. This declaration claims no performance.",
+    "breakout_sensitivity (breakout-sensitivity-1.0.0) is a separate entry with its own version and is not covered here.",
+    "No registry version, activation, API producer or UI availability is created."
+  ],
+  "missingValues": {
+    "bars": "Every bar needs date, high, low, close and volume with low <= close <= high, positive prices and nonnegative volume. Missing or invalid values are errors (NumericalError), never filled.",
+    "duplicates": "A same-direction crossing while that direction is unresolved is suppressed and only counted (suppressedDuplicateCrossings).",
+    "metrics": "precision, falseBreakoutRate, mean delay and mean return are null when their denominators are zero.",
+    "pending": "Unresolved events stay pending with null stateObservedAt; events without an elapsed horizon have a null outcome. Neither is counted as success or failure.",
+    "regime": "volatilityRegimeIndex is null when fewer than two returns exist; the index equal to the number of bounds means above every bound.",
+    "volume": "volumeRatio and volumeQualified are null when lookback volume is zero (or no ratio threshold is declared for volumeQualified); metrics.volumeQualified is null without a threshold."
+  },
+  "modelDefinitionId": "model-breakout-signal-engine",
+  "operationScope": "supplied_ohlcv_bars_prior_only_breakout_events_timed_confirmation_deferred_outcomes_no_orders",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M53"
+          },
+          "modelVersion": {
+            "const": "breakout-1.0.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "asOf": {
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "type": "string"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "computationStatus": {
+            "const": "computed"
+          },
+          "configurationSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          },
+          "confirmationScore": {
+            "additionalProperties": false,
+            "properties": {
+              "reason": {
+                "const": "NO_CALIBRATED_TARGET_OR_TRAINED_MODEL"
+              },
+              "status": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "status",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "duplicatePolicy": {
+            "const": "suppress_same_direction_while_unresolved"
+          },
+          "events": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "closePrice": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "direction": {
+                  "enum": [
+                    "up",
+                    "down"
+                  ]
+                },
+                "distance": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "eventDate": {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                "levelPrice": {
+                  "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                  "type": "string"
+                },
+                "outcome": {
+                  "oneOf": [
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "availableAt": {
+                          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                          "type": "string"
+                        },
+                        "costAdjustedReturn": {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        },
+                        "directionalReturn": {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "availableAt",
+                        "directionalReturn",
+                        "costAdjustedReturn"
+                      ],
+                      "type": "object"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "signalState": {
+                  "enum": [
+                    "pending",
+                    "failed",
+                    "confirmed"
+                  ]
+                },
+                "stateObservedAt": {
+                  "oneOf": [
+                    {
+                      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "volatilityRegimeIndex": {
+                  "oneOf": [
+                    {
+                      "maximum": 8,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "volumeQualified": {
+                  "oneOf": [
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "volumeRatio": {
+                  "oneOf": [
+                    {
+                      "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "eventDate",
+                "direction",
+                "levelPrice",
+                "closePrice",
+                "distance",
+                "volumeRatio",
+                "volumeQualified",
+                "signalState",
+                "stateObservedAt",
+                "volatilityRegimeIndex",
+                "outcome"
+              ],
+              "type": "object"
+            },
+            "maxItems": 10000,
+            "minItems": 0,
+            "type": "array"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "levelPolicy": {
+            "const": "prior_bars_only_frozen_at_event"
+          },
+          "limitations": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          },
+          "metrics": {
+            "additionalProperties": false,
+            "properties": {
+              "all": {
+                "additionalProperties": false,
+                "properties": {
+                  "events": {
+                    "maximum": 10000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "falseBreakoutRate": {
+                    "oneOf": [
+                      {
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "meanConfirmationDelayBars": {
+                    "oneOf": [
+                      {
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "meanCostAdjustedReturn": {
+                    "oneOf": [
+                      {
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "outcomesObserved": {
+                    "maximum": 10000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "pending": {
+                    "maximum": 10000,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "precision": {
+                    "oneOf": [
+                      {
+                        "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "resolved": {
+                    "maximum": 10000,
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "events",
+                  "resolved",
+                  "pending",
+                  "precision",
+                  "falseBreakoutRate",
+                  "meanConfirmationDelayBars",
+                  "outcomesObserved",
+                  "meanCostAdjustedReturn"
+                ],
+                "type": "object"
+              },
+              "byVolatilityRegime": {
+                "items": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "events": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "falseBreakoutRate": {
+                      "oneOf": [
+                        {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meanConfirmationDelayBars": {
+                      "oneOf": [
+                        {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "meanCostAdjustedReturn": {
+                      "oneOf": [
+                        {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "outcomesObserved": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "pending": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "precision": {
+                      "oneOf": [
+                        {
+                          "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "regimeIndex": {
+                      "oneOf": [
+                        {
+                          "maximum": 8,
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "resolved": {
+                      "maximum": 10000,
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "regimeIndex",
+                    "events",
+                    "resolved",
+                    "pending",
+                    "precision",
+                    "falseBreakoutRate",
+                    "meanConfirmationDelayBars",
+                    "outcomesObserved",
+                    "meanCostAdjustedReturn"
+                  ],
+                  "type": "object"
+                },
+                "maxItems": 10,
+                "minItems": 0,
+                "type": "array"
+              },
+              "volumeQualified": {
+                "oneOf": [
+                  {
+                    "additionalProperties": false,
+                    "properties": {
+                      "events": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "falseBreakoutRate": {
+                        "oneOf": [
+                          {
+                            "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "meanConfirmationDelayBars": {
+                        "oneOf": [
+                          {
+                            "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "meanCostAdjustedReturn": {
+                        "oneOf": [
+                          {
+                            "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "outcomesObserved": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "pending": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "precision": {
+                        "oneOf": [
+                          {
+                            "pattern": "^-?[0-9]+\\.[0-9]{12}$",
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "resolved": {
+                        "maximum": 10000,
+                        "minimum": 0,
+                        "type": "integer"
+                      }
+                    },
+                    "required": [
+                      "events",
+                      "resolved",
+                      "pending",
+                      "precision",
+                      "falseBreakoutRate",
+                      "meanConfirmationDelayBars",
+                      "outcomesObserved",
+                      "meanCostAdjustedReturn"
+                    ],
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "all",
+              "volumeQualified",
+              "byVolatilityRegime"
+            ],
+            "type": "object"
+          },
+          "model": {
+            "const": "GF-M53"
+          },
+          "modelVersion": {
+            "const": "breakout-1.0.0"
+          },
+          "output": {
+            "const": "research_event_replay_no_orders"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "suppressedDuplicateCrossings": {
+            "maximum": 10000,
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "output",
+          "asOf",
+          "levelPolicy",
+          "duplicatePolicy",
+          "events",
+          "suppressedDuplicateCrossings",
+          "metrics",
+          "confirmationScore",
+          "limitations"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Caller-authorized offline event research only. No order, routing, alert delivery, trading recommendation or market-data rights; outputs are labelled research_event_replay_no_orders."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/directional_common.py",
+        "sha256": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.breakout.breakout_signals",
+    "modelVersionId": "breakout-1_0_0",
+    "module": "gefi_quant.breakout",
+    "path": "services/quant-engine/gefi_quant/breakout.py",
+    "sha256": "a462cd09fab78f9b128fa0461e6ec95b4455bf9fb7875a77b5411730382c6202",
+    "version": "breakout-1.0.0"
+  },
+  "rounding": {
+    "display": "Every reported number is a decimal string rounded half-even to 12 places; regime assignment uses the exact variance.",
+    "exact": "Levels, distances, ratios, returns and rates are exact Fractions until reported."
+  },
+  "runtimeValidation": [
+    "Closed schemas define shapes. The unchanged producer enforces the price policy, bar ranges and order, integer ranges, horizon >= confirmation, the duplicate policy, increasing positive volatility bounds and the asOf index.",
+    "Decimal inputs are limited to 18 integer and 12 fractional digits and |value| <= 1,000,000 by the producer."
+  ],
+  "units": {
+    "costs": "costBpsRoundTrip is an integer basis-point round-trip cost subtracted once from each observed directional return.",
+    "prices": "high, low and close are caller-supplied prices of one instrument (or caller-adjusted series) in its price units; levelPrice and closePrice are reported in the same units.",
+    "rates": "precision and falseBreakoutRate are fractions of resolved events; meanConfirmationDelayBars is in bars.",
+    "returns": "distance is (close - level) / level, so it is negative for down breakouts. directionalReturn and costAdjustedReturn are dimensionless fractions signed by breakout direction (down events gain when price falls).",
+    "volatility": "volatilityRegimeUpperBounds are per-bar return standard deviations; an event is assigned to the first bound whose square is at least the sample variance of lookback-plus-event close returns.",
+    "volume": "volume is a caller-supplied nonnegative quantity in consistent units; volumeRatio is event-bar volume over the mean volume of the lookback bars (dimensionless)."
+  }
+}

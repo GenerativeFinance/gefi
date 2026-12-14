@@ -1,0 +1,4099 @@
+{
+ "payload": {
+  "schema": "gefi.web.fx-cash-bridge.v1",
+  "sourceRevision": "ca2ff6851c4a34675ed9725d593ea6338080dbf5",
+  "studyId": "GF-M62-FX-PAPER-REPLAY-V1",
+  "attemptId": "quote-stress-001",
+  "registrationCommit": "518dd945379890f936de678902eb60cf6bad36b1",
+  "sources": {
+   "protocol": {
+    "path": "platform/evaluation/protocols/gfm62-fx-paper-replay-v1.json",
+    "sha256": "dd4b01035a68b1a48fb35ce182d5a72e3adf9314a63572ce42d2671568984c64"
+   },
+   "report": {
+    "path": "platform/evaluation/results/gfm62-fx-paper-replay-v1.json",
+    "sha256": "b4a6d7e6fbbcb90802f5c171397a811c52f17cace949839c7b93c1f65ca63d4b"
+   }
+  },
+  "declarationSha256": "83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04",
+  "producer": {
+   "version": "fx-triangular-cycle-1.0.0",
+   "declarationPr": 721,
+   "declarationHead": "d343f7de8fc87b952a5a54f3b6d3edd70aac61e7",
+   "declarationSha256": "83246512c475a0922cc049a41948670c560abd489844c0f9e8430d4424da8a04",
+   "filesSha256": {
+    "fx_triangular.py": "26385de604564d02c7e6cec439b8e0f303212dee39d46ebaa1a35599a2883abf",
+    "__init__.py": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
+    "cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f",
+    "reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+   },
+   "legacyInputsSha256": "5fabb29cf2ad6b9cde1509ca7f6704bc924b702f7546f46b89226b518d26b9f8",
+   "legacyObservedSha256": "6d6dabbe626002b01f4e9148e9d749b6e19ac37dc13b8a51d22407f3f8be0ec2"
+  },
+  "dataClass": "public_synthetic_hand_constructed",
+  "empiricalStatus": "not_run",
+  "status": "passed",
+  "measured": {
+   "cases": 10,
+   "cyclesAudited": 18,
+   "arithmeticMismatches": 0,
+   "currencyLedgerMismatches": 0,
+   "quoteAssessmentMismatches": 0,
+   "consistentRoundTrip": 1,
+   "staleOpportunityLost": 1,
+   "spreadOpportunityLost": 1,
+   "askCapacityClip": 1,
+   "zeroCapacityOpportunityLost": 1,
+   "unsupportedInverseRefused": 1,
+   "partialBalancesRetained": 1
+  },
+  "unmeasured": [
+   "funding and settlement feasibility",
+   "simultaneous liquidity and calibrated fills",
+   "empirical profitability",
+   "residual market value"
+  ],
+  "records": [
+   {
+    "caseId": "fresh-control",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "opportunity",
+    "diagnosticOnly": false,
+    "nativeNetBps": {
+     "numerator": "240",
+     "denominator": "1"
+    },
+    "unavailableReason": null,
+    "id": "fresh-control:0:full",
+    "sourcePointer": "/cases/fresh-control/cycles/0/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "800",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "640",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "1024",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "1024",
+        "denominator": "1"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "1024",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "1024",
+        "denominator": "1"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "1024",
+      "denominator": "1"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "24",
+      "denominator": "1"
+     }
+    }
+   },
+   {
+    "caseId": "fresh-control",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-1875",
+     "denominator": "8"
+    },
+    "unavailableReason": null,
+    "id": "fresh-control:1:full",
+    "sourcePointer": "/cases/fresh-control/cycles/1/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "625",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "3125",
+        "denominator": "4"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "grossOutput": {
+        "numerator": "15625",
+        "denominator": "16"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "15625",
+        "denominator": "16"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "grossReceived": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "15625",
+        "denominator": "16"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "15625",
+        "denominator": "16"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "15625",
+      "denominator": "16"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-375",
+      "denominator": "16"
+     }
+    }
+   },
+   {
+    "caseId": "consistent-round-trip",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "unavailableReason": null,
+    "id": "consistent-round-trip:0:full",
+    "sourcePointer": "/cases/consistent-round-trip/cycles/0/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "800",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "625",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "1000",
+        "denominator": "1"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "1000",
+        "denominator": "1"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "1000",
+      "denominator": "1"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    }
+   },
+   {
+    "caseId": "consistent-round-trip",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "unavailableReason": null,
+    "id": "consistent-round-trip:1:full",
+    "sourcePointer": "/cases/consistent-round-trip/cycles/1/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "625",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "800",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "1000",
+        "denominator": "1"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "1000",
+        "denominator": "1"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "1000",
+      "denominator": "1"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    }
+   },
+   {
+    "caseId": "wide-spread",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-144",
+     "denominator": "1"
+    },
+    "unavailableReason": null,
+    "id": "wide-spread:0:full",
+    "sourcePointer": "/cases/wide-spread/cycles/0/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "800",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "616",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "616",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "616",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "4928",
+        "denominator": "5"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "4928",
+        "denominator": "5"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "616",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "616",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "4928",
+        "denominator": "5"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "4928",
+        "denominator": "5"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "4928",
+      "denominator": "5"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-72",
+      "denominator": "5"
+     }
+    }
+   },
+   {
+    "caseId": "wide-spread",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-48750",
+     "denominator": "83"
+    },
+    "unavailableReason": null,
+    "id": "wide-spread:1:full",
+    "sourcePointer": "/cases/wide-spread/cycles/1/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "625",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "62500",
+        "denominator": "83"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "62500",
+        "denominator": "83"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "62500",
+        "denominator": "83"
+       },
+       "grossOutput": {
+        "numerator": "78125",
+        "denominator": "83"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "78125",
+        "denominator": "83"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "62500",
+        "denominator": "83"
+       },
+       "grossReceived": {
+        "numerator": "62500",
+        "denominator": "83"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "78125",
+        "denominator": "83"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "78125",
+        "denominator": "83"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "78125",
+      "denominator": "83"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-4875",
+      "denominator": "83"
+     }
+    }
+   },
+   {
+    "caseId": "exact-age-limit",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "opportunity",
+    "diagnosticOnly": false,
+    "nativeNetBps": {
+     "numerator": "240",
+     "denominator": "1"
+    },
+    "unavailableReason": null,
+    "id": "exact-age-limit:0:full",
+    "sourcePointer": "/cases/exact-age-limit/cycles/0/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "800",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "640",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "1024",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "1024",
+        "denominator": "1"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "1024",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "1024",
+        "denominator": "1"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "1024",
+      "denominator": "1"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "24",
+      "denominator": "1"
+     }
+    }
+   },
+   {
+    "caseId": "exact-age-limit",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-1875",
+     "denominator": "8"
+    },
+    "unavailableReason": null,
+    "id": "exact-age-limit:1:full",
+    "sourcePointer": "/cases/exact-age-limit/cycles/1/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "625",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "3125",
+        "denominator": "4"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "grossOutput": {
+        "numerator": "15625",
+        "denominator": "16"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "15625",
+        "denominator": "16"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "grossReceived": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "15625",
+        "denominator": "16"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "15625",
+        "denominator": "16"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "15625",
+      "denominator": "16"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-375",
+      "denominator": "16"
+     }
+    }
+   },
+   {
+    "caseId": "stale-one-leg",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "rejected_stale_quote",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "240",
+     "denominator": "1"
+    },
+    "unavailableReason": null,
+    "id": "stale-one-leg:0:full",
+    "sourcePointer": "/cases/stale-one-leg/cycles/0/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "800",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "640",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "1024",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "1024",
+        "denominator": "1"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "640",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "1024",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "1024",
+        "denominator": "1"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "1024",
+      "denominator": "1"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "24",
+      "denominator": "1"
+     }
+    }
+   },
+   {
+    "caseId": "stale-one-leg",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "rejected_stale_quote",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-1875",
+     "denominator": "8"
+    },
+    "unavailableReason": null,
+    "id": "stale-one-leg:1:full",
+    "sourcePointer": "/cases/stale-one-leg/cycles/1/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "625",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "3125",
+        "denominator": "4"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "grossOutput": {
+        "numerator": "15625",
+        "denominator": "16"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "15625",
+        "denominator": "16"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "grossReceived": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "15625",
+        "denominator": "16"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "15625",
+        "denominator": "16"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "15625",
+      "denominator": "16"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-375",
+      "denominator": "16"
+     }
+    }
+   },
+   {
+    "caseId": "fee-control",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "opportunity",
+    "diagnosticOnly": false,
+    "nativeNetBps": {
+     "numerator": "1595996",
+     "denominator": "15625"
+    },
+    "unavailableReason": null,
+    "id": "fee-control:0:full",
+    "sourcePointer": "/cases/fee-control/cycles/0/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "8",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "792",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "792",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "3168",
+        "denominator": "5"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "198",
+        "denominator": "125"
+       },
+       "netCredit": {
+        "numerator": "79002",
+        "denominator": "125"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "79002",
+        "denominator": "125"
+       },
+       "grossOutput": {
+        "numerator": "632016",
+        "denominator": "625"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "79002",
+        "denominator": "78125"
+       },
+       "netCredit": {
+        "numerator": "78922998",
+        "denominator": "78125"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "792",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "8",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "79002",
+        "denominator": "125"
+       },
+       "grossReceived": {
+        "numerator": "3168",
+        "denominator": "5"
+       },
+       "feesPaid": {
+        "numerator": "198",
+        "denominator": "125"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "632016",
+        "denominator": "625"
+       },
+       "feesPaid": {
+        "numerator": "79002",
+        "denominator": "78125"
+       },
+       "closingBalance": {
+        "numerator": "78922998",
+        "denominator": "78125"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "78922998",
+      "denominator": "78125"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "797998",
+      "denominator": "78125"
+     }
+    }
+   },
+   {
+    "caseId": "fee-control",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-1498501",
+     "denominator": "4096"
+    },
+    "unavailableReason": null,
+    "id": "fee-control:1:full",
+    "sourcePointer": "/cases/fee-control/cycles/1/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "5",
+        "denominator": "8"
+       },
+       "netCredit": {
+        "numerator": "4995",
+        "denominator": "8"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "4995",
+        "denominator": "8"
+       },
+       "grossOutput": {
+        "numerator": "24975",
+        "denominator": "32"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "999",
+        "denominator": "512"
+       },
+       "netCredit": {
+        "numerator": "398601",
+        "denominator": "512"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "398601",
+        "denominator": "512"
+       },
+       "grossOutput": {
+        "numerator": "1993005",
+        "denominator": "2048"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "398601",
+        "denominator": "40960"
+       },
+       "netCredit": {
+        "numerator": "39461499",
+        "denominator": "40960"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "398601",
+        "denominator": "512"
+       },
+       "grossReceived": {
+        "numerator": "24975",
+        "denominator": "32"
+       },
+       "feesPaid": {
+        "numerator": "999",
+        "denominator": "512"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "4995",
+        "denominator": "8"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "5",
+        "denominator": "8"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "1993005",
+        "denominator": "2048"
+       },
+       "feesPaid": {
+        "numerator": "398601",
+        "denominator": "40960"
+       },
+       "closingBalance": {
+        "numerator": "39461499",
+        "denominator": "40960"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "39461499",
+      "denominator": "40960"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-1498501",
+      "denominator": "40960"
+     }
+    }
+   },
+   {
+    "caseId": "ask-size-cap",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "375",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "625",
+     "denominator": "1"
+    },
+    "quoteState": "opportunity",
+    "diagnosticOnly": false,
+    "nativeNetBps": {
+     "numerator": "1595996",
+     "denominator": "15625"
+    },
+    "unavailableReason": null,
+    "id": "ask-size-cap:0:full",
+    "sourcePointer": "/cases/ask-size-cap/cycles/0/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "375",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "300",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "297",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "297",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "1188",
+        "denominator": "5"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "297",
+        "denominator": "500"
+       },
+       "netCredit": {
+        "numerator": "118503",
+        "denominator": "500"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "118503",
+        "denominator": "500"
+       },
+       "grossOutput": {
+        "numerator": "237006",
+        "denominator": "625"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "118503",
+        "denominator": "312500"
+       },
+       "netCredit": {
+        "numerator": "118384497",
+        "denominator": "312500"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "297",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "300",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "118503",
+        "denominator": "500"
+       },
+       "grossReceived": {
+        "numerator": "1188",
+        "denominator": "5"
+       },
+       "feesPaid": {
+        "numerator": "297",
+        "denominator": "500"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "375",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "375",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "237006",
+        "denominator": "625"
+       },
+       "feesPaid": {
+        "numerator": "118503",
+        "denominator": "312500"
+       },
+       "closingBalance": {
+        "numerator": "118384497",
+        "denominator": "312500"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "118384497",
+      "denominator": "312500"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "1196997",
+      "denominator": "312500"
+     }
+    }
+   },
+   {
+    "caseId": "ask-size-cap",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-1498501",
+     "denominator": "4096"
+    },
+    "unavailableReason": null,
+    "id": "ask-size-cap:1:full",
+    "sourcePointer": "/cases/ask-size-cap/cycles/1/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "5",
+        "denominator": "8"
+       },
+       "netCredit": {
+        "numerator": "4995",
+        "denominator": "8"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "4995",
+        "denominator": "8"
+       },
+       "grossOutput": {
+        "numerator": "24975",
+        "denominator": "32"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "999",
+        "denominator": "512"
+       },
+       "netCredit": {
+        "numerator": "398601",
+        "denominator": "512"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "398601",
+        "denominator": "512"
+       },
+       "grossOutput": {
+        "numerator": "1993005",
+        "denominator": "2048"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "398601",
+        "denominator": "40960"
+       },
+       "netCredit": {
+        "numerator": "39461499",
+        "denominator": "40960"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "398601",
+        "denominator": "512"
+       },
+       "grossReceived": {
+        "numerator": "24975",
+        "denominator": "32"
+       },
+       "feesPaid": {
+        "numerator": "999",
+        "denominator": "512"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "4995",
+        "denominator": "8"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "5",
+        "denominator": "8"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "1993005",
+        "denominator": "2048"
+       },
+       "feesPaid": {
+        "numerator": "398601",
+        "denominator": "40960"
+       },
+       "closingBalance": {
+        "numerator": "39461499",
+        "denominator": "40960"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "39461499",
+      "denominator": "40960"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-1498501",
+      "denominator": "40960"
+     }
+    }
+   },
+   {
+    "caseId": "partial-residuals",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "375",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "625",
+     "denominator": "1"
+    },
+    "quoteState": "opportunity",
+    "diagnosticOnly": false,
+    "nativeNetBps": {
+     "numerator": "1595996",
+     "denominator": "15625"
+    },
+    "unavailableReason": null,
+    "id": "partial-residuals:0:full",
+    "sourcePointer": "/cases/partial-residuals/cycles/0/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "375",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "300",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "297",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "297",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "1188",
+        "denominator": "5"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "297",
+        "denominator": "500"
+       },
+       "netCredit": {
+        "numerator": "118503",
+        "denominator": "500"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "118503",
+        "denominator": "500"
+       },
+       "grossOutput": {
+        "numerator": "237006",
+        "denominator": "625"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "118503",
+        "denominator": "312500"
+       },
+       "netCredit": {
+        "numerator": "118384497",
+        "denominator": "312500"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "297",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "300",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "118503",
+        "denominator": "500"
+       },
+       "grossReceived": {
+        "numerator": "1188",
+        "denominator": "5"
+       },
+       "feesPaid": {
+        "numerator": "297",
+        "denominator": "500"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "375",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "375",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "237006",
+        "denominator": "625"
+       },
+       "feesPaid": {
+        "numerator": "118503",
+        "denominator": "312500"
+       },
+       "closingBalance": {
+        "numerator": "118384497",
+        "denominator": "312500"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "118384497",
+      "denominator": "312500"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "1196997",
+      "denominator": "312500"
+     }
+    }
+   },
+   {
+    "caseId": "partial-residuals",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "375",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "625",
+     "denominator": "1"
+    },
+    "quoteState": "opportunity",
+    "diagnosticOnly": false,
+    "nativeNetBps": {
+     "numerator": "1595996",
+     "denominator": "15625"
+    },
+    "unavailableReason": null,
+    "id": "partial-residuals:0:partial:0",
+    "sourcePointer": "/cases/partial-residuals/cycles/0/partialLedgers/0",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "300",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "240",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "12",
+        "denominator": "5"
+       },
+       "netCredit": {
+        "numerator": "1188",
+        "denominator": "5"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "594",
+        "denominator": "5"
+       },
+       "grossOutput": {
+        "numerator": "2376",
+        "denominator": "25"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "297",
+        "denominator": "1250"
+       },
+       "netCredit": {
+        "numerator": "118503",
+        "denominator": "1250"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "355509",
+        "denominator": "5000"
+       },
+       "grossOutput": {
+        "numerator": "355509",
+        "denominator": "3125"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "355509",
+        "denominator": "3125000"
+       },
+       "netCredit": {
+        "numerator": "355153491",
+        "denominator": "3125000"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "594",
+        "denominator": "5"
+       },
+       "grossReceived": {
+        "numerator": "240",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "12",
+        "denominator": "5"
+       },
+       "closingBalance": {
+        "numerator": "594",
+        "denominator": "5"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "355509",
+        "denominator": "5000"
+       },
+       "grossReceived": {
+        "numerator": "2376",
+        "denominator": "25"
+       },
+       "feesPaid": {
+        "numerator": "297",
+        "denominator": "1250"
+       },
+       "closingBalance": {
+        "numerator": "118503",
+        "denominator": "5000"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "375",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "300",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "355509",
+        "denominator": "3125"
+       },
+       "feesPaid": {
+        "numerator": "355509",
+        "denominator": "3125000"
+       },
+       "closingBalance": {
+        "numerator": "589528491",
+        "denominator": "3125000"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "355153491",
+      "denominator": "3125000"
+     },
+     "residualInventory": {
+      "EUR": {
+       "numerator": "594",
+       "denominator": "5"
+      },
+      "GBP": {
+       "numerator": "118503",
+       "denominator": "5000"
+      },
+      "USD": {
+       "numerator": "75",
+       "denominator": "1"
+      }
+     },
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-816721509",
+      "denominator": "3125000"
+     }
+    }
+   },
+   {
+    "caseId": "partial-residuals",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "375",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "625",
+     "denominator": "1"
+    },
+    "quoteState": "opportunity",
+    "diagnosticOnly": false,
+    "nativeNetBps": {
+     "numerator": "1595996",
+     "denominator": "15625"
+    },
+    "unavailableReason": null,
+    "id": "partial-residuals:0:partial:1",
+    "sourcePointer": "/cases/partial-residuals/cycles/0/partialLedgers/1",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "375",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "300",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "297",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "297",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "1188",
+        "denominator": "5"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "297",
+        "denominator": "500"
+       },
+       "netCredit": {
+        "numerator": "118503",
+        "denominator": "500"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "297",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "300",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "3",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "1188",
+        "denominator": "5"
+       },
+       "feesPaid": {
+        "numerator": "297",
+        "denominator": "500"
+       },
+       "closingBalance": {
+        "numerator": "118503",
+        "denominator": "500"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "375",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "375",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "0",
+      "denominator": "1"
+     },
+     "residualInventory": {
+      "GBP": {
+       "numerator": "118503",
+       "denominator": "500"
+      }
+     },
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-375",
+      "denominator": "1"
+     }
+    }
+   },
+   {
+    "caseId": "partial-residuals",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-1498501",
+     "denominator": "4096"
+    },
+    "unavailableReason": null,
+    "id": "partial-residuals:1:full",
+    "sourcePointer": "/cases/partial-residuals/cycles/1/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "5",
+        "denominator": "8"
+       },
+       "netCredit": {
+        "numerator": "4995",
+        "denominator": "8"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "4995",
+        "denominator": "8"
+       },
+       "grossOutput": {
+        "numerator": "24975",
+        "denominator": "32"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "999",
+        "denominator": "512"
+       },
+       "netCredit": {
+        "numerator": "398601",
+        "denominator": "512"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "398601",
+        "denominator": "512"
+       },
+       "grossOutput": {
+        "numerator": "1993005",
+        "denominator": "2048"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "398601",
+        "denominator": "40960"
+       },
+       "netCredit": {
+        "numerator": "39461499",
+        "denominator": "40960"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "398601",
+        "denominator": "512"
+       },
+       "grossReceived": {
+        "numerator": "24975",
+        "denominator": "32"
+       },
+       "feesPaid": {
+        "numerator": "999",
+        "denominator": "512"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "4995",
+        "denominator": "8"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "5",
+        "denominator": "8"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "1993005",
+        "denominator": "2048"
+       },
+       "feesPaid": {
+        "numerator": "398601",
+        "denominator": "40960"
+       },
+       "closingBalance": {
+        "numerator": "39461499",
+        "denominator": "40960"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "39461499",
+      "denominator": "40960"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-1498501",
+      "denominator": "40960"
+     }
+    }
+   },
+   {
+    "caseId": "partial-residuals",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-1498501",
+     "denominator": "4096"
+    },
+    "unavailableReason": null,
+    "id": "partial-residuals:1:partial:0",
+    "sourcePointer": "/cases/partial-residuals/cycles/1/partialLedgers/0",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "500",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "netCredit": {
+        "numerator": "999",
+        "denominator": "2"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "999",
+        "denominator": "4"
+       },
+       "grossOutput": {
+        "numerator": "4995",
+        "denominator": "16"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "999",
+        "denominator": "1280"
+       },
+       "netCredit": {
+        "numerator": "398601",
+        "denominator": "1280"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "1195803",
+        "denominator": "5120"
+       },
+       "grossOutput": {
+        "numerator": "1195803",
+        "denominator": "4096"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "1195803",
+        "denominator": "409600"
+       },
+       "netCredit": {
+        "numerator": "118384497",
+        "denominator": "409600"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1195803",
+        "denominator": "5120"
+       },
+       "grossReceived": {
+        "numerator": "4995",
+        "denominator": "16"
+       },
+       "feesPaid": {
+        "numerator": "999",
+        "denominator": "1280"
+       },
+       "closingBalance": {
+        "numerator": "398601",
+        "denominator": "5120"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "999",
+        "denominator": "4"
+       },
+       "grossReceived": {
+        "numerator": "500",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "1",
+        "denominator": "2"
+       },
+       "closingBalance": {
+        "numerator": "999",
+        "denominator": "4"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "800",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "1195803",
+        "denominator": "4096"
+       },
+       "feesPaid": {
+        "numerator": "1195803",
+        "denominator": "409600"
+       },
+       "closingBalance": {
+        "numerator": "200304497",
+        "denominator": "409600"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "118384497",
+      "denominator": "409600"
+     },
+     "residualInventory": {
+      "EUR": {
+       "numerator": "398601",
+       "denominator": "5120"
+      },
+      "GBP": {
+       "numerator": "999",
+       "denominator": "4"
+      },
+      "USD": {
+       "numerator": "200",
+       "denominator": "1"
+      }
+     },
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-291215503",
+      "denominator": "409600"
+     }
+    }
+   },
+   {
+    "caseId": "partial-residuals",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-1498501",
+     "denominator": "4096"
+    },
+    "unavailableReason": null,
+    "id": "partial-residuals:1:partial:1",
+    "sourcePointer": "/cases/partial-residuals/cycles/1/partialLedgers/1",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "5",
+        "denominator": "8"
+       },
+       "netCredit": {
+        "numerator": "4995",
+        "denominator": "8"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "4995",
+        "denominator": "8"
+       },
+       "grossOutput": {
+        "numerator": "24975",
+        "denominator": "32"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "999",
+        "denominator": "512"
+       },
+       "netCredit": {
+        "numerator": "398601",
+        "denominator": "512"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "24975",
+        "denominator": "32"
+       },
+       "feesPaid": {
+        "numerator": "999",
+        "denominator": "512"
+       },
+       "closingBalance": {
+        "numerator": "398601",
+        "denominator": "512"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "4995",
+        "denominator": "8"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "5",
+        "denominator": "8"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "0",
+      "denominator": "1"
+     },
+     "residualInventory": {
+      "EUR": {
+       "numerator": "398601",
+       "denominator": "512"
+      }
+     },
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-1000",
+      "denominator": "1"
+     }
+    }
+   },
+   {
+    "caseId": "zero-ask-size",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "EUR",
+     "GBP",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "240",
+     "denominator": "1"
+    },
+    "unavailableReason": null,
+    "id": "zero-ask-size:0:full",
+    "sourcePointer": "/cases/zero-ask-size/cycles/0/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "EUR",
+       "quoteId": "eurusd",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "GBP",
+       "quoteId": "eurgbp",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "USD",
+       "quoteId": "gbpusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "0",
+      "denominator": "1"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "0",
+      "denominator": "1"
+     }
+    }
+   },
+   {
+    "caseId": "zero-ask-size",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "path": [
+     "USD",
+     "GBP",
+     "EUR",
+     "USD"
+    ],
+    "allocated": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "unallocated": {
+     "numerator": "0",
+     "denominator": "1"
+    },
+    "quoteState": "no_opportunity",
+    "diagnosticOnly": true,
+    "nativeNetBps": {
+     "numerator": "-1875",
+     "denominator": "8"
+    },
+    "unavailableReason": null,
+    "id": "zero-ask-size:1:full",
+    "sourcePointer": "/cases/zero-ask-size/cycles/1/fullLedger",
+    "ledger": {
+     "legs": [
+      {
+       "from": "USD",
+       "to": "GBP",
+       "quoteId": "gbpusd",
+       "feeCurrency": "GBP",
+       "debit": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "625",
+        "denominator": "1"
+       }
+      },
+      {
+       "from": "GBP",
+       "to": "EUR",
+       "quoteId": "eurgbp",
+       "feeCurrency": "EUR",
+       "debit": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossOutput": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "3125",
+        "denominator": "4"
+       }
+      },
+      {
+       "from": "EUR",
+       "to": "USD",
+       "quoteId": "eurusd",
+       "feeCurrency": "USD",
+       "debit": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "grossOutput": {
+        "numerator": "15625",
+        "denominator": "16"
+       },
+       "feeInOutputCurrency": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "netCredit": {
+        "numerator": "15625",
+        "denominator": "16"
+       }
+      }
+     ],
+     "walletByCurrency": {
+      "EUR": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "grossReceived": {
+        "numerator": "3125",
+        "denominator": "4"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "GBP": {
+       "allocatedOpening": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "625",
+        "denominator": "1"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "0",
+        "denominator": "1"
+       }
+      },
+      "USD": {
+       "allocatedOpening": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "debited": {
+        "numerator": "1000",
+        "denominator": "1"
+       },
+       "grossReceived": {
+        "numerator": "15625",
+        "denominator": "16"
+       },
+       "feesPaid": {
+        "numerator": "0",
+        "denominator": "1"
+       },
+       "closingBalance": {
+        "numerator": "15625",
+        "denominator": "16"
+       }
+      }
+     },
+     "returnedStartCurrency": {
+      "numerator": "15625",
+      "denominator": "16"
+     },
+     "residualInventory": {},
+     "cashDifferenceExcludingResidual": {
+      "numerator": "-375",
+      "denominator": "16"
+     }
+    }
+   },
+   {
+    "caseId": "unsupported-inverse",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "retained_archive_synthetic",
+    "startCurrency": "USD",
+    "requested": {
+     "numerator": "1000",
+     "denominator": "1"
+    },
+    "grossBeforeFeesEnd": null,
+    "id": "unsupported-inverse:unavailable",
+    "sourcePointer": "/cases/unsupported-inverse",
+    "path": null,
+    "allocated": null,
+    "unallocated": null,
+    "quoteState": "refused",
+    "diagnosticOnly": true,
+    "nativeNetBps": null,
+    "ledger": null,
+    "unavailableReason": "NO_SUPPORTED_CYCLE; UNSUPPORTED_CONVERSION: GBP->EUR"
+   }
+  ]
+ },
+ "payloadSha256": "0cd8a30f35f8e57fcea0666afcc40f6341c93fcff26dd02735db3b149954dbd8"
+}

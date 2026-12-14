@@ -6,6 +6,11 @@ inventory, current approved policy, and rollback target. It composes #92 exact-f
 and separate-rights checks. Every required report must match that same candidate,
 configuration, build and environment; missing/stale/ambiguous, failed, skipped,
 zero-test, fixture-only or dependency-only evidence blocks review eligibility.
+The approved, immutable release policy must specify `maxEvidenceAgeSeconds`.
+Reports dated after assessment or older than this limit block the corresponding
+gate even when the build and digests match. Reports exactly at the limit are
+within the window. Older policies require a newly approved policy record and
+a plan pinned to its digest before they can pass review.
 
 Genuine evidence requires fzkml_groth16, actual candidate identity, approved expected
 context digest, statement/proof/key/parameter identities and an appropriate scope.

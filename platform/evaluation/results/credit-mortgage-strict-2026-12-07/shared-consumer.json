@@ -1,0 +1,194 @@
+{
+  "status": "passed",
+  "node": "v26.8.1",
+  "checks": 198,
+  "scope": "current_shared_schema_evaluation_of_retained_readback_not_admission",
+  "projectionVersion": "credit-mortgage-strict-projection-2",
+  "studies": [
+    {
+      "experimentId": "GF-M06",
+      "attempts": [
+        {
+          "attemptId": "GF-M06-development-attempt-1",
+          "registeredStatus": "development_passed",
+          "sourceReportSha256": "dbbaa1438f2e8c18034cb0fa4f06e2fc29c17fb2c3a94d5adae63bcd60c2df63",
+          "originalRecordedStart": null,
+          "legacyContractSha256": null,
+          "status": "inconclusive",
+          "criteriaDigest": "c8407f84dda95682bd00e3006985052e1ad9f02bc0f1a7696d717475a77cc6be",
+          "criteria": 16,
+          "metrics": 14
+        },
+        {
+          "attemptId": "GF-M06-final-attempt-1",
+          "registeredStatus": "inconclusive",
+          "sourceReportSha256": "ceab0b7fb1afd20da939054944e6eb0287ba44d39cf5bd957106c82a138dad59",
+          "originalRecordedStart": null,
+          "legacyContractSha256": "ddb3346397d835e1cd2eec46f193788b27345f5254926abdb70ed2f58c7c559e",
+          "status": "inconclusive",
+          "criteriaDigest": "c8407f84dda95682bd00e3006985052e1ad9f02bc0f1a7696d717475a77cc6be",
+          "criteria": 16,
+          "metrics": 14
+        }
+      ]
+    },
+    {
+      "experimentId": "GF-M08",
+      "attempts": [
+        {
+          "attemptId": "GF-M08-development-attempt-1",
+          "registeredStatus": "development_inconclusive",
+          "sourceReportSha256": "dd7196042dd5f8e62c8702afde2da6dbd99367437420fff7d0e7318cf2c2f6f1",
+          "originalRecordedStart": null,
+          "legacyContractSha256": null,
+          "status": "inconclusive",
+          "criteriaDigest": "0e12a85cc686729dafab9bfb91ea13ab5347001a8ee866465bd6fb423dda73bb",
+          "criteria": 16,
+          "metrics": 16
+        },
+        {
+          "attemptId": "GF-M08-final-attempt-1",
+          "registeredStatus": "failed",
+          "sourceReportSha256": "fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24",
+          "originalRecordedStart": null,
+          "legacyContractSha256": "89f5d4fc340e8f9ac0a2c310dbfc742fec9db20ed68b735b12ebcaf5b0f60ac0",
+          "status": "failed",
+          "criteriaDigest": "0e12a85cc686729dafab9bfb91ea13ab5347001a8ee866465bd6fb423dda73bb",
+          "criteria": 16,
+          "metrics": 16
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "id": "interval_below_zero-0",
+      "status": "passed",
+      "criteriaDigest": "20dda22a1611afdb7f45c562e64110ef498142141164cd12117812e3de7440c8",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_below_zero-1",
+      "status": "inconclusive",
+      "criteriaDigest": "20dda22a1611afdb7f45c562e64110ef498142141164cd12117812e3de7440c8",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_below_zero-2",
+      "status": "inconclusive",
+      "criteriaDigest": "20dda22a1611afdb7f45c562e64110ef498142141164cd12117812e3de7440c8",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_below_zero-3",
+      "status": "inconclusive",
+      "criteriaDigest": "20dda22a1611afdb7f45c562e64110ef498142141164cd12117812e3de7440c8",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_below_zero-4",
+      "status": "inconclusive",
+      "criteriaDigest": "20dda22a1611afdb7f45c562e64110ef498142141164cd12117812e3de7440c8",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_below_zero-5",
+      "status": "failed",
+      "criteriaDigest": "20dda22a1611afdb7f45c562e64110ef498142141164cd12117812e3de7440c8",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_below_zero-6",
+      "status": "inconclusive",
+      "criteriaDigest": "20dda22a1611afdb7f45c562e64110ef498142141164cd12117812e3de7440c8",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_below_zero-7",
+      "status": "inconclusive",
+      "criteriaDigest": "20dda22a1611afdb7f45c562e64110ef498142141164cd12117812e3de7440c8",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_above_zero-0",
+      "status": "failed",
+      "criteriaDigest": "d5113c2e191abbddaaff4ff44a8e1c9239f71b0808f3c1e0e13734cde2dc660c",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_above_zero-1",
+      "status": "inconclusive",
+      "criteriaDigest": "d5113c2e191abbddaaff4ff44a8e1c9239f71b0808f3c1e0e13734cde2dc660c",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_above_zero-2",
+      "status": "inconclusive",
+      "criteriaDigest": "d5113c2e191abbddaaff4ff44a8e1c9239f71b0808f3c1e0e13734cde2dc660c",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_above_zero-3",
+      "status": "inconclusive",
+      "criteriaDigest": "d5113c2e191abbddaaff4ff44a8e1c9239f71b0808f3c1e0e13734cde2dc660c",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_above_zero-4",
+      "status": "inconclusive",
+      "criteriaDigest": "d5113c2e191abbddaaff4ff44a8e1c9239f71b0808f3c1e0e13734cde2dc660c",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_above_zero-5",
+      "status": "passed",
+      "criteriaDigest": "d5113c2e191abbddaaff4ff44a8e1c9239f71b0808f3c1e0e13734cde2dc660c",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_above_zero-6",
+      "status": "inconclusive",
+      "criteriaDigest": "d5113c2e191abbddaaff4ff44a8e1c9239f71b0808f3c1e0e13734cde2dc660c",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "interval_above_zero-7",
+      "status": "inconclusive",
+      "criteriaDigest": "d5113c2e191abbddaaff4ff44a8e1c9239f71b0808f3c1e0e13734cde2dc660c",
+      "criteria": 1,
+      "metrics": 1
+    },
+    {
+      "id": "missing-required-interval",
+      "status": "inconclusive",
+      "criteriaDigest": "20dda22a1611afdb7f45c562e64110ef498142141164cd12117812e3de7440c8",
+      "criteria": 1,
+      "metrics": 1
+    }
+  ],
+  "sharedSources": [
+    {
+      "path": "packages/schemas/src/domain/evidence.ts",
+      "sha256": "72a1f88d31c58696ff5a6c2a8b2333fa4c92fb2e9898cc503556e287f9f4a50d"
+    },
+    {
+      "path": "ci/gfm-research-admission.mts",
+      "sha256": "287c2681b2d4e5d9feb6f0623d8441b749502e58c06fe60e794345c394c36fca"
+    }
+  ]
+}

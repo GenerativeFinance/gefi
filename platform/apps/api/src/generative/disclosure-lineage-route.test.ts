@@ -41,7 +41,9 @@ async function fixture({ planner = true, backend = true, missingRisk = false } =
     }
     let recipientAllowed = true, reviewerAllowed = true, financialId = 'financial-v1';
     const citation = () => ({ sourceId: financialId, factId: 'current-net_income', unit: 'currency_amount', currency: 'USD' });
-    const plan = () => ({ citations: [citation(), { ...citation(), factId: 'comparative-net_income' }], quotes: [] });
+    // A supplied risk source must be cited by a redline, or approval is blocked as an omitted risk section.
+    const riskCitation = { sourceId: 'risk', factId: 'risk', unit: 'risk_indicator', currency: null };
+    const plan = () => ({ citations: [citation(), { ...citation(), factId: 'comparative-net_income' }, ...(missingRisk ? [] : [riskCitation])], quotes: [] });
     const options: GroundedOptions = { sourceRevision: '6625746095e8f4ce96f0085d9c2d002ed41f4d4f',
         resolveAdmission: (_s, actor, p) => ({ subjectId: actor.userId, tenantId: tenant,
             projectIds: p === project && actor.userId !== 'outsider' && (actor.userId !== 'recipient' || recipientAllowed) ? [project] : [],
@@ -187,4 +189,41 @@ it('unreviewed draft export stays DRAFT and author cannot manufacture its review
     expect(r.status).toBe(403);
     const exported = await (await f.exportTo(d.draftId, false)).json();
     expect(exported).toMatchObject({ watermark: 'DRAFT', status: 'draft', distribution: 'not_performed' });
+});
+it('reads a draft waiting for risk evidence and refuses approval before recording a decision', async () => {
+    const f = await fixture({ missingRisk: true });
+    const { draftId, draftDigest } = await f.generate();
+    const read = await f.request(`drafts/${draftId}`);
+    expect(read.status).toBe(200);
+    const draft = await read.json();
+    expect(draft).toMatchObject({ id: draftId, digest: draftDigest, status: 'draft' });
+    expect(draftDigest).toBe(hash(f.snapshot(draftId).body));
+    const { missingInformation, approvalBlockedReasons } = draft.specific;
+    expect(missingInformation).toEqual([{ role: 'risk_evidence', status: 'missing_source' }]);
+    expect(approvalBlockedReasons).toEqual(['missing_risk_evidence']);
+
+    const attemptedReview = await f.approve(draftId);
+    expect(attemptedReview.status).toBe(409);
+    const refusal = await attemptedReview.json();
+    expect(refusal).toEqual({ error: 'unresolved_evidence_gaps' });
+    const recordedReviews = f.state.groundedRecords.filter(r => r.kind === 'review').length;
+    expect(recordedReviews).toBe(0);
+    expect(await (await f.request(`drafts/${draftId}`)).json()).toEqual(draft);
+
+    const capturePath = process.env.GEFI_DISCLOSURE_READINESS_FIXTURE;
+    if (capturePath) {
+        const capture = {
+            version: 'disclosure-draft-readiness-v1',
+            scope: 'public_synthetic_component',
+            draft: {
+                id: draft.id,
+                digest: draft.digest,
+                status: draft.status,
+                period: draft.context.period,
+                specific: { missingInformation, approvalBlockedReasons },
+            },
+            approvalAttempt: { status: attemptedReview.status, reason: refusal.error, recordedReviews },
+        };
+        writeFileSync(capturePath, JSON.stringify(capture, null, 2) + '\n', { flag: 'wx' });
+    }
 });
