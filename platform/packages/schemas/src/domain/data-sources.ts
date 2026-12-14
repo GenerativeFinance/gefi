@@ -119,3 +119,45 @@ export function policyExceedsSource(entry: DataSourceEntry, policy: Pick<DataPol
     && (policy.permittedUses.includes("marketplace_redistribution") || policy.permittedOutputs.includes("raw_records"));
   return uses.length || outputs.length || redistribution ? { uses, outputs, redistribution } : null;
 }
+
+/** Where and how a snapshot's bytes were obtained (#1252 step 3). Recorded beside the snapshot; SnapshotBody is unchanged. */
+export const SnapshotRetrieval = z.object({
+  retrievedAt: Timestamp,
+  /** Who or what retrieved the bytes: an operator role, a generator run or a tenant upload actor. No personal data. */
+  retrievedBy: z.string().min(1).max(256),
+  /** Where the bytes came from: URL, agreement delivery reference, repository path or handoff identity. */
+  locator: z.string().min(1).max(2048),
+  /** SHA-256 of the retrieved bytes. */
+  sha256: Digest,
+}).strict();
+export const SnapshotSourceBinding = z.object({ sourceId: Id, termsVersion: Id, retrieval: SnapshotRetrieval }).strict();
+export type SnapshotSourceBinding = z.infer<typeof SnapshotSourceBinding>;
+
+export const SOURCE_REFUSALS = ["dataset_source_unregistered", "dataset_retrieval_required", "dataset_source_withdrawn",
+  "dataset_policy_exceeds_source"] as const;
+
+/**
+ * Admit a snapshot's source binding against the register, in this order, each with its own code:
+ * no or unknown source entry (`dataset_source_unregistered`); no valid retrieval record, or one dated after `now`
+ * (`dataset_retrieval_required`); a withdrawn entry or a terms version other than the entry's current one
+ * (`dataset_source_withdrawn`); a current policy granting a use, output or redistribution the entry does not
+ * (`dataset_policy_exceeds_source`). Throws the code; returns the parsed binding.
+ */
+export function admitSnapshotSource(
+  register: ReadonlyMap<string, DataSourceEntry>, input: unknown,
+  policy: Pick<DataPolicy, "permittedUses" | "permittedOutputs">, now: Date,
+): SnapshotSourceBinding {
+  const candidate = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
+  const sourceId = Id.safeParse(candidate.sourceId);
+  const entry = sourceId.success ? register.get(sourceId.data) : undefined;
+  if (!entry) throw new Error("dataset_source_unregistered");
+  const retrieval = SnapshotRetrieval.safeParse(candidate.retrieval);
+  if (!retrieval.success || Date.parse(retrieval.data.retrievedAt) > now.getTime()) throw new Error("dataset_retrieval_required");
+  const binding = SnapshotSourceBinding.safeParse(input);
+  if (!binding.success) throw new Error("dataset_source_unregistered");
+  if ((entry.withdrawnAt !== null && Date.parse(entry.withdrawnAt) <= now.getTime()) || binding.data.termsVersion !== entry.terms.version) {
+    throw new Error("dataset_source_withdrawn");
+  }
+  if (policyExceedsSource(entry, policy)) throw new Error("dataset_policy_exceeds_source");
+  return binding.data;
+}

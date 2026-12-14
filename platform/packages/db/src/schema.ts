@@ -840,6 +840,26 @@ export const domainDatasetArtifactHandling = pgTable("domain_dataset_artifact_ha
     foreignColumns: [domainDatasetSnapshots.organizationId, domainDatasetSnapshots.projectId, domainDatasetSnapshots.datasetId, domainDatasetSnapshots.id] }),
 ]);
 
+/**
+ * #1252: the register entry, terms version and retrieval each new snapshot was admitted under. SnapshotBody and its
+ * digest are unchanged; snapshots admitted before this table read "source not recorded".
+ */
+export const domainDatasetSnapshotSources = pgTable("domain_dataset_snapshot_sources", {
+  ...datasetScope(),
+  datasetId: text("dataset_id").notNull(),
+  sourceId: text("source_id").notNull(),
+  termsVersion: text("terms_version").notNull(),
+  retrievedAt: timestamp("retrieved_at", { withTimezone: true }).notNull(),
+  retrievedBy: text("retrieved_by").notNull(),
+  locator: text("locator").notNull(),
+  retrievedSha256: text("retrieved_sha256").notNull(),
+  recordedBy: text("recorded_by").notNull(),
+}, table => [
+  primaryKey({ columns: [table.organizationId, table.id] }),
+  foreignKey({ name: "domain_dataset_snapshot_source_snapshot", columns: [table.organizationId, table.projectId, table.datasetId, table.id],
+    foreignColumns: [domainDatasetSnapshots.organizationId, domainDatasetSnapshots.projectId, domainDatasetSnapshots.datasetId, domainDatasetSnapshots.id] }),
+]);
+
 export const domainProjects = pgTable("domain_projects", {
   id: text("id").notNull(),
   organizationId: uuid("organization_id").notNull().references(() => organizations.id),

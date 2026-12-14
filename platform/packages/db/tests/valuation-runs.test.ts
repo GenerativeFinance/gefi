@@ -25,6 +25,7 @@ import { canonical, digest as domainDigest } from "../../schemas/src/domain/comm
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { ExperimentResult } from "../../schemas/src/domain/evidence.js";
 import { Attempt, OutputReceipt, verifyManifest } from "../../schemas/src/domain/manifests.js";
+import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
 const database = process.env.TEST_VALUATION_DATABASE_URL;
 const restored = process.env.TEST_VALUATION_RESTORED === "1";
@@ -217,7 +218,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         expect((await second.request(unresolved.artifact.uri, { headers })).status).toBe(200);
 
         // Select an actual provider-enrolled snapshot of the complete canonical input.
-        const datasets = createProvisionedDatasetRepository(repo, { organizationId: org, subject });
+        const datasets = createProvisionedDatasetRepository(repo, { organizationId: org, subject }, undefined, TEST_SOURCES);
         const dataset = { schemaVersion: "gefi.domain.v1", id: "valuation-input", scope, providerId: "valuation-provider",
           name: "Approved liquidation case", storageBoundary: "tenant",
           fields: [{ name: "valuation-input", type: "string", unit: "canonical JSON" }] };
@@ -234,7 +235,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           records: [{ id: "private-source-id", eventTime: "2024-02-02T00:00:00Z", availableAt: "2024-02-03T00:00:00Z", vintageId: "v1" }],
           parentSnapshotId: null, correctionReason: null,
           quality: [{ checkId: "worked-valuation", status: "passed", limitation: "Public synthetic worked input" }] };
-        const snapshot = await datasets.snapshot(original);
+        const snapshot = await datasets.snapshot(original, testSource());
         const datasetPath = `/v1/projects/${project}/datasets`;
         expect(await (await app.request(datasetPath, { headers })).json()).toMatchObject({ datasets: [{ id: dataset.id }] });
         const selected = await (await app.request(`${datasetPath}/${dataset.id}?snapshotId=${original.id}&use=derived_artifact&output=derived_artifact`,
@@ -258,9 +259,9 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         await datasets.register({ ...dataset, scope: secondScope });
         const secondPolicy = await datasets.policy({ ...policy, scope: secondScope });
         const otherBytes = digest(canonical({ ...input, openingCashMinor: "1" }));
-        const otherSnapshot = await datasets.snapshot({ ...original, scope: secondScope, policyDigest: secondPolicy, contentDigest: otherBytes });
+        const otherSnapshot = await datasets.snapshot({ ...original, scope: secondScope, policyDigest: secondPolicy, contentDigest: otherBytes }, testSource());
         expect(otherSnapshot.snapshotDigest).not.toBe(snapshot.snapshotDigest);
-        await datasets.snapshot({ ...otherSnapshot.body, id: "secondary-only" });
+        await datasets.snapshot({ ...otherSnapshot.body, id: "secondary-only" }, testSource());
         const otherMetadata = await second.request(`/v1/projects/${secondProject}/datasets/${dataset.id}?snapshotId=${original.id}&use=derived_artifact&output=derived_artifact`,
           { headers });
         expect(otherMetadata.status).toBe(200);
@@ -270,7 +271,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         });
         expect((await run("other-project-source", { ...committed, datasetSnapshotId: "secondary-only" })).status).toBe(404);
 
-        const later = await datasets.snapshot({ ...original, id: "after-valuation-day", asOf: "2026-01-02T00:00:00Z" });
+        const later = await datasets.snapshot({ ...original, id: "after-valuation-day", asOf: "2026-01-02T00:00:00Z" }, testSource());
         const lateRun = await run("late-source-cutoff", { ...committed, datasetSnapshotId: later.body.id });
         expect(lateRun.status).toBe(409);
         expect(await lateRun.json()).toEqual({ error: "dataset_after_valuation_date" });
@@ -279,7 +280,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         const participant = { ...dataset, id: "participant-input", storageBoundary: "participant_local" };
         await datasets.register(participant);
         const participantPolicy = await datasets.policy({ ...policy, id: "participant-policy", datasetId: participant.id });
-        await datasets.snapshot({ ...original, id: "participant-v1", datasetId: participant.id, policyDigest: participantPolicy });
+        await datasets.snapshot({ ...original, id: "participant-v1", datasetId: participant.id, policyDigest: participantPolicy }, testSource());
         expect((await run("participant-input", { ...committed, datasetSnapshotId: "participant-v1" })).status).toBe(403);
         expect(await scopedCounts()).toEqual(before);
 
@@ -349,7 +350,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         const correctedInput = { ...input, openingCashMinor: "1" };
         const corrected = await datasets.snapshot({ ...original, id: "liquidation-input-v2", asOf: "2026-01-01T23:59:59Z",
           parentSnapshotId: original.id, correctionReason: "Corrected opening estate cash", policyDigest,
-          contentDigest: digest(canonical(correctedInput)) });
+          contentDigest: digest(canonical(correctedInput)) }, testSource());
         expect(corrected.snapshotDigest).not.toBe(snapshot.snapshotDigest);
         expect((await run("snapshot-run", committed, second)).status).toBe(403);
         const updated = await run("corrected-snapshot-run", { ...request, datasetSnapshotId: corrected.body.id, input: correctedInput }, second);
@@ -510,7 +511,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           expect(replies[0]).toMatchObject({ applied: true, modelId: model, version: revision });
           return replies[0].artifact.sha256;
         };
-        const datasets = createProvisionedDatasetRepository(repo, { organizationId: org, subject });
+        const datasets = createProvisionedDatasetRepository(repo, { organizationId: org, subject }, undefined, TEST_SOURCES);
         const dataset = { schemaVersion: "gefi.domain.v1", id: "scenario-valuation-input", scope, providerId: "valuation-provider",
           name: "Reviewed real-options scenario inputs", storageBoundary: "tenant",
           fields: [{ name: "valuation-input", type: "string", unit: "canonical JSON" }] };
@@ -526,7 +527,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
           records: [{ id: "real-options-input", eventTime: "2024-02-02T00:00:00Z", availableAt: "2024-02-03T00:00:00Z", vintageId: "v2" }],
           parentSnapshotId: null, correctionReason: null,
           quality: [{ checkId: "worked-valuation", status: "passed", limitation: "Public synthetic worked input" }] };
-        await datasets.snapshot(originalSource);
+        await datasets.snapshot(originalSource, testSource());
         const originalValue = Number(input.assetValueMinor);
         const sha2 = await confirm(originalValue, 2);
         const original = await (await run("scenario-v2", { ...bound, modelVersion: 2, datasetSnapshotId: originalSource.id })).json();
@@ -550,7 +551,7 @@ if (database) describe("activated valuation runs in PostgreSQL", () => {
         const laterInput = { ...input, assetValueMinor: String(updatedValue) };
         const currentSource = await datasets.snapshot({ ...originalSource, id: "real-options-input-v3", contentDigest: digest(canonical(laterInput)),
           asOf: `${input.valuationDate}T13:00:00Z`, parentSnapshotId: originalSource.id, correctionReason: "Approved revised input",
-          records: originalSource.records.map(record => ({ ...record, vintageId: "v3" })) });
+          records: originalSource.records.map(record => ({ ...record, vintageId: "v3" })) }, testSource());
         const mismatchedSource = await run("revised-scenario-old-source", { ...bound, modelVersion: 3,
           input: laterInput, datasetSnapshotId: originalSource.id });
         expect(mismatchedSource.status).toBe(409);

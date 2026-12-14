@@ -242,3 +242,45 @@ A row records that the action is due. It does not show that bytes were quarantin
 - the restored database after a container restart and `pg_restore`, which returns the same rows and adds none.
 
 Valuation-run dataset binding (#736) and the client (#814) are separate.
+
+## Source-terms register and snapshot source binding (#1252)
+
+`platform/data-sources/` holds one register entry per source: kind, terms
+(URL or agreement reference, version, date, and the terms-text SHA-256 or why
+it is missing), permitted uses and outputs, redistribution flag, legal-review
+status and reference, the owner decision it cites, and a withdrawal time. See
+its README for the current entries. No entry records a legal review, and #1257
+is unanswered, so the committed ECB, USDA and NOAA records permit nothing.
+
+`snapshot(body, source)` takes the source binding with the body:
+`{ sourceId, termsVersion, retrieval: { retrievedAt, retrievedBy, locator, sha256 } }`.
+It is recorded in `domain_dataset_snapshot_sources` (migration `0033`,
+append-only), keyed to the snapshot. `SnapshotBody`, `DOMAIN_VERSION` and
+every snapshot digest are unchanged.
+
+Refusals, each before anything is written:
+
+| Code | When |
+|---|---|
+| `dataset_source_unregistered` | no binding, or a source id the register does not list |
+| `dataset_retrieval_required` | no valid retrieval record (time, actor, locator, byte SHA-256), or one dated after admission |
+| `dataset_source_withdrawn` | the entry has a `withdrawnAt` at or before now, or the binding names a terms version other than the entry's current one |
+| `dataset_policy_exceeds_source` | the dataset's current policy permits a use or output the entry does not, or redistribution (`marketplace_redistribution`, `raw_records`) the entry does not allow |
+
+`resolveSource(scope, snapshotId)` and the snapshot metadata in `describe`
+return the binding, or `{ status: "source_not_recorded" }` for snapshots
+admitted before this change. Existing snapshots are not rebound.
+
+**Lapsed terms.** Withdrawing an entry, or changing its terms version, refuses
+new snapshots from it. For existing ones, the operator lists the datasets and
+current policies bound to the source:
+
+```bash
+DATABASE_URL=... node --import tsx apps/api/scripts/data-source-lapse.mts <tenant-uuid> <source-id>
+```
+
+The listing is read-only. Revoking each listed policy (a new version with
+`revoked: true`) makes the next read of each affected cash run record that
+version's `existingArtifactAction` as due (#1050, above). Carrying out the
+action stays an operator step; #1253 carries out `delete`. #1050 does not
+record valuation runs, and this adds no second action.

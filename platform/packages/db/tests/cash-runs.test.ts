@@ -29,6 +29,7 @@ import { evaluateActivation } from "../../../apps/api/src/model-activations.js";
 import { scopedDomainId } from "../../../apps/api/src/domain-access.js";
 import { ModelDefinition, ModelVersion, validateRegistry } from "../../schemas/src/domain/models.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
+import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
 const url = process.env.TEST_CASH_DATABASE_URL;
 const restored = process.env.TEST_CASH_RESTORED === "1";
@@ -174,7 +175,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
         artifactUri: `/v1/artifacts/${artifactId}`, createdAt });
     });
     const scope = { tenantId: org, projectId: project };
-    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject });
+    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject }, undefined, TEST_SOURCES);
     const fields = [{ name: "provenance", type: "string", unit: "commitment" }];
     await datasets.register({ schemaVersion: "gefi.domain.v1", id: "fixture-data", scope, providerId: "fixture",
       name: "Dataset rights fixture", storageBoundary: "participant_local", fields });
@@ -186,7 +187,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       interval: { start: "2026-01-01T00:00:00Z", end: "2026-01-04T00:00:00Z" },
       records: [{ id: "commitment-1", eventTime: "2026-01-02T00:00:00Z", availableAt: "2026-01-03T00:00:00Z", vintageId: "v1" }],
       parentSnapshotId: null, correctionReason: null, quality: [{ checkId: "timestamps", status: "passed", limitation: "Fixture metadata only" }],
-    });
+    }, testSource());
     // Real bounded producer conformance, scoped separately from the full catalogue experiment.
     const modelVersionId = `${model}-v1`;
     const definitionId = "model-startup-runway-tracker";
@@ -264,7 +265,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect((await app.request("/v1/financial/cash-projects")).status).toBe(401);
     expect(await (await app.request("/v1/financial/cash-projects", { headers })).json()).toEqual({ projectIds: [project] });
     expect((await app.request("/v1/financial/cash-projects/limited/contexts", { headers })).status).toBe(403);
-    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject });
+    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject }, undefined, TEST_SOURCES);
     await expect(datasets.register({ schemaVersion: "gefi.domain.v1", id: "untrusted", scope: {tenantId: org, projectId: project},
       providerId: "different", name: "Unknown provider", storageBoundary: "participant_local",
       fields: [{ name: "value", type: "string", unit: "commitment" }] })).rejects.toThrow("dataset_provider_permission_required");
@@ -747,7 +748,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
 
   it.runIf(!restored)("records a lapsed dataset policy's existing-artifact action once per authorized cash read (#85)", async () => {
     const scope = { tenantId: org, projectId: project };
-    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject });
+    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject }, undefined, TEST_SOURCES);
     const fields = [{ name: "provenance", type: "string", unit: "commitment" }];
     const terms = { schemaVersion: "gefi.domain.v1", scope, providerId: "fixture", validFrom: "2000-01-01T00:00:00Z",
       expiresAt: "2099-01-01T00:00:00Z", retentionUntil: "2099-01-01T00:00:00Z", revoked: false,
@@ -763,7 +764,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
         contentDigest: "c".repeat(64), schemaDigest: await digest("data-schema", fields), policyDigest, asOf: "2026-01-05T00:00:00Z",
         interval: { start: "2026-01-01T00:00:00Z", end: "2026-01-04T00:00:00Z" },
         records: [{ id: "commitment-1", eventTime: "2026-01-02T00:00:00Z", availableAt: "2026-01-03T00:00:00Z", vintageId: "v1" }],
-        parentSnapshotId: null, correctionReason: null, quality: [{ checkId: "timestamps", status: "passed", limitation: "Fixture metadata only" }] });
+        parentSnapshotId: null, correctionReason: null, quality: [{ checkId: "timestamps", status: "passed", limitation: "Fixture metadata only" }] }, testSource());
       await sql`insert into scenarios(id,model_id,name) values (${lapse.scenario},${model},${`Lapsing ${name}`})`;
       await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
         values (${org},${project},${model},${lapse.scenario},1,'USD',2,ARRAY[${lapse.snapshot}])`;

@@ -142,6 +142,7 @@ export type MemoryStore = {
   datasetPolicies: DatasetPolicyRow[];
   datasetSnapshots: DatasetSnapshotRow[];
   datasetArtifactHandling: DatasetArtifactHandlingRow[];
+  datasetSnapshotSources: DatasetSnapshotSourceRow[];
   experimentPlans: ExperimentPlanRow[];
   experimentResults: ExperimentResultRow[];
   registryModelVersions: RegistryModelVersionRow[];
@@ -218,6 +219,7 @@ export function createMemoryStore(): MemoryStore {
   datasetPolicies: [],
   datasetSnapshots: [],
   datasetArtifactHandling: [],
+  datasetSnapshotSources: [],
   experimentPlans: [],
   experimentResults: [],
   registryModelVersions: [],
@@ -353,6 +355,12 @@ export type DatasetArtifactHandlingRow = {
   existingArtifactAction: "quarantine" | "delete" | "require_review";
   reason: "revoked" | "expired" | "retention_ended" | "not_yet_valid";
   recordedBy: string; createdAt: Date;
+};
+
+/** #1252: the source-terms register entry and retrieval a snapshot was admitted under. One per snapshot, append-only. */
+export type DatasetSnapshotSourceRow = DatasetScopeRow & {
+  datasetId: string; sourceId: string; termsVersion: string; retrievedAt: Date; retrievedBy: string; locator: string;
+  retrievedSha256: string; recordedBy: string;
 };
 
 export type CashReplayRow = {
