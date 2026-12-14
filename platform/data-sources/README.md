@@ -39,7 +39,9 @@ refuses nothing that runs now.
   `approved`, with its reference and date.
 - An unreviewed source carries no review reference or date.
 - Without redistribution, `marketplace_redistribution` and `raw_records` are
-  excluded. Redistribution itself needs an approved review.
+  excluded. Redistribution needs an approved review, except for
+  repository-authored fixture or generated records, which carry no
+  third-party terms.
 - A refused source permits nothing.
 - Ids are unique, the file name is the id, and no provider id belongs to two
   sources.

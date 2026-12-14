@@ -63,7 +63,8 @@ describe("source-terms register (#1252)", () => {
     ["a public source permitting a use without approved review", mutate("ecb-yield-curve-aaa-svensson", (e) => { e.permittedUses = ["evaluation"]; e.usesBasis = "legal_review"; })],
     ["an approval without its reference", mutate("ecb-yield-curve-aaa-svensson", (e) => { e.legalReview.status = "approved"; })],
     ["an unreviewed source carrying a review date", mutate("usda-fgis-grain-inspections", (e) => { e.legalReview.reviewedAt = "2026-12-14"; })],
-    ["redistribution without approval", mutate("operator-cash-fixture", (e) => { e.redistribution = true; })],
+    ["redistribution of a tenant source without approval", mutate("tenant-supplied", (e) => { e.redistribution = true; })],
+    ["redistribution of a public source without approval", mutate("noaa-marinecadastre-ais", (e) => { e.redistribution = true; })],
     ["raw_records output when redistribution is false", mutate("operator-cash-fixture", (e) => { e.permittedOutputs.push("raw_records"); })],
     ["marketplace_redistribution when redistribution is false", mutate("tenant-supplied", (e) => { e.permittedUses.push("marketplace_redistribution"); })],
     ["a fixture claiming legal review as its basis", mutate("operator-cash-fixture", (e) => { e.usesBasis = "legal_review"; })],
@@ -73,6 +74,11 @@ describe("source-terms register (#1252)", () => {
     ["an unknown data use", mutate("tenant-supplied", (e) => { e.permittedUses = ["resale"]; })],
   ])("refuses %s", (_name, entry) => {
     expect(DataSourceEntry.safeParse(entry).success).toBe(false);
+  });
+
+  it("lets a repository-owned fixture redistribute its own fictional records", () => {
+    const entry = mutate("operator-cash-fixture", (e) => { e.redistribution = true; e.permittedOutputs.push("raw_records"); });
+    expect(DataSourceEntry.safeParse(entry).success).toBe(true);
   });
 
   it("refuses duplicate ids and a provider claimed by two sources", () => {
