@@ -1,8 +1,11 @@
 import type { NextConfig } from "next";
 import path from "path";
 import { readWebConfig } from "./runtime-config.mjs";
+import { commitBuildId } from "./src/lib/site/build-id.mjs";
 
 const nextConfig: NextConfig = {
+  // The deployed page payload then names its source commit; null keeps Next.js's random ID.
+  generateBuildId: async () => commitBuildId(process.env),
   async redirects() {
     return [
       { source: "/dashboard", destination: "/home", permanent: false },

@@ -38,6 +38,22 @@ assessor reports ``software_license_unresolved``. No rights decision is supplied
 reports ``exact_component_rights_unresolved_or_prohibited``. A package without its copyright file is a
 producer finding, ``required_notice_unavailable``.
 
+First-party files are split out of the image component when the build context is given (``--context``, the
+directory the Dockerfile's ``COPY`` instructions read, e.g. ``platform``, checked out at the source revision).
+The final build stage's ``COPY`` instructions from the context (no ``--from``) are parsed, with ``WORKDIR``, into
+rules that map an image path back to a context path. A file no package owns is first-party only if a rule
+maps it, the context path is not excluded by the context's ``.dockerignore``, is not vendored third-party
+source (``vendor/`` or ``node_modules/``), stays inside the context, and holds exactly the image file's bytes.
+First-party files form ``code`` components embedded in the image. Under the owner's decisions (#92, #656) the
+two approved crates, ``packages/service-contracts`` and ``services/zk-verifier``, are ``Apache-2.0``, with their
+``LICENSE`` (and ``NOTICE`` when the context has one) as required texts; every other first-party file is
+``LicenseRef-GeFi-Proprietary``. A mapped file whose bytes differ, such as a build output, stays in the image
+component and is listed in one finding, ``first_party_copy_not_verbatim``. The image component keeps what the
+base image and ``RUN`` steps installed, which is third-party runtimes and build outputs, and keeps no licence.
+Real images must be given a context; only synthetic fixture images may omit it. Instructions the parser does
+not model (``ADD``, JSON form, globs, variables, heredocs, ``--parents`` or ``--exclude``) in the final stage
+refuse the run, ``dockerfile_unsupported``.
+
 Images ship the third-party notices they install (owner decision, #92). The command line therefore exits 3
 with ``status: blocked`` when any package's notice is absent or empty, after writing (or checking) the outputs
 so the evidence is kept. ``--allow-missing-notices`` records such findings without blocking, and is accepted
@@ -383,7 +399,131 @@ def copyright_licenses(text):
                    if line.startswith("License:") and line.split(":", 1)[1].strip()})
 
 
-def build(layout, source_revision, image_name, dockerfile, repository="https://github.com/GenerativeFinance/gefi"):
+REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
+FIRST_PARTY_LICENSE = "LicenseRef-GeFi-Proprietary"
+# Owner decisions (#92, #656): Apache-2.0 for these first-party crates only, keyed by context path.
+APACHE_FIRST_PARTY = {"packages/service-contracts": "service-contracts", "services/zk-verifier": "zk-verifier"}
+THIRD_PARTY_SOURCE = re.compile(r"(?:^|/)(?:vendor|node_modules)(?:/|$)")
+COPY_FLAGS = re.compile(r"--(?:chown|chmod)=\S+|--link(?:=true|=false)?")
+
+
+def dockerfile_lines(text):
+    """Logical instructions: comments and blank lines dropped, backslash continuations joined."""
+    lines, current = [], ""
+    for raw in text.splitlines():
+        stripped = raw.strip()
+        if not current and (not stripped or stripped.startswith("#")):
+            continue
+        if stripped.endswith("\\"):
+            current += stripped[:-1] + " "
+            continue
+        lines.append(current + stripped)
+        current = ""
+    return lines + ([current] if current.strip() else [])
+
+
+def dockerfile_copies(text):
+    """(sources, destination, into_directory) for each final-stage COPY from the build context, in order."""
+    copies, unsupported, workdir = [], [], None
+    for line in dockerfile_lines(text):
+        instruction, _, rest = line.partition(" ")
+        instruction, rest = instruction.upper(), rest.strip()
+        if instruction == "FROM":
+            copies, unsupported, workdir = [], [], None
+        elif instruction == "WORKDIR":
+            if "$" in rest or not rest:
+                unsupported.append(line)
+            # A relative WORKDIR before any absolute one depends on the base image, so it stays unknown.
+            workdir = posixpath.normpath(rest) if rest.startswith("/") else posixpath.normpath(posixpath.join(workdir, rest)) if workdir else None
+        elif instruction == "ADD":
+            unsupported.append(line)
+        elif instruction == "COPY":
+            words = rest.split()
+            flags = [w for w in words if w.startswith("--")]
+            args = [w for w in words if not w.startswith("--")]
+            if any(w.startswith("--from=") for w in flags):
+                continue  # a build stage's output, not the context
+            if (any(not COPY_FLAGS.fullmatch(w) for w in flags) or len(args) < 2 or rest.startswith("[") or "<<" in rest
+                    or any(c in rest for c in "$*?[")):
+                unsupported.append(line)
+                continue
+            *sources, destination = args
+            into = destination.endswith("/") or len(sources) > 1 or posixpath.normpath(destination) == "."
+            if not destination.startswith("/"):
+                if workdir is None:
+                    unsupported.append(line)
+                    continue
+                destination = posixpath.join(workdir, destination)
+            sources = [posixpath.normpath(s) for s in sources]
+            if any(s.startswith("../") or s == ".." or s.startswith("/") for s in sources):
+                unsupported.append(line)
+                continue
+            copies.append((sources, posixpath.normpath(destination).lstrip("/"), into))
+    if unsupported:
+        raise InventoryRefused("dockerfile_unsupported", unsupported[0])
+    return copies
+
+
+def dockerignore(context):
+    """The context's .dockerignore as one matcher; `!` exceptions are not modelled and refuse."""
+    path = Path(context)/".dockerignore"
+    patterns = [line.strip() for line in path.read_text().splitlines()] if path.is_file() else []
+    patterns = [p for p in patterns if p and not p.startswith("#")]
+    if any(p.startswith("!") for p in patterns):
+        raise InventoryRefused("dockerignore_unsupported", next(p for p in patterns if p.startswith("!")))
+    def translate(pattern):
+        pattern = posixpath.normpath(pattern.strip("/"))
+        out, i = "", 0
+        while i < len(pattern):
+            if pattern.startswith("**/", i):
+                out, i = out + "(?:.*/)?", i + 3
+            elif pattern.startswith("**", i):
+                out, i = out + ".*", i + 2
+            else:
+                c = pattern[i]
+                out, i = out + ("[^/]*" if c == "*" else "[^/]" if c == "?" else re.escape(c)), i + 1
+        return out + "(?:/.*)?"  # a pattern also excludes everything under a matched directory
+    matcher = re.compile("|".join(f"(?:{translate(p)})" for p in patterns)) if patterns else None
+    return lambda relative: bool(matcher and matcher.fullmatch(relative))
+
+
+def first_party_sources(copies, context, paths):
+    """Image path -> context path for each path a context COPY rule covers (the latest rule whose source has it)."""
+    context = Path(context)
+    rules = []
+    for sources, destination, into in copies:
+        for source in sources:
+            local = context if source == "." else context/source
+            if not local.exists():
+                raise InventoryRefused("dockerfile_source_absent_from_context", source)
+            if local.is_dir():
+                rules.append((destination, "" if source == "." else source, True))
+            else:
+                rules.append((posixpath.join(destination, posixpath.basename(source)) if into else destination, source, False))
+    mapped = {}
+    for path in paths:
+        covering = []
+        for target, source, directory in reversed(rules):
+            if directory and (target == "" or path.startswith(target + "/")):
+                relative = path[len(target) + 1:] if target else path
+                covering.append(posixpath.join(source, relative) if source else relative)
+            elif not directory and path == target:
+                covering.append(source)
+        if covering:
+            mapped[path] = next((c for c in covering if (context/c).is_file()), covering[0])
+    return mapped
+
+
+def apache_root(source):
+    return next((root for root in APACHE_FIRST_PARTY if source == root or source.startswith(root + "/")), None)
+
+
+def context_label(context):
+    resolved = Path(context).resolve()
+    return resolved.relative_to(REPOSITORY_ROOT).as_posix() if resolved.is_relative_to(REPOSITORY_ROOT) else resolved.name
+
+
+def build(layout, source_revision, image_name, dockerfile, repository="https://github.com/GenerativeFinance/gefi", context=None):
     if not re.fullmatch(r"[a-f0-9]{40}", source_revision or ""):
         raise InventoryRefused("source_revision_invalid", str(source_revision))
     if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", image_name):
@@ -399,12 +539,12 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
     owners = {path: [] for path in files}
     components, evidence, findings = [], [], []
 
-    def component(identity, name, kind, version, digest, path, payload, embedded, texts):
+    def component(identity, name, kind, version, digest, path, payload, embedded, texts, expression=None, roles=None):
         components.append({"id": identity, "name": name, "kind": kind, "version": version, "scope": SCOPE,
-                           "source": {"repository": repository, "revision": source_revision if kind == "native_package" else None,
+                           "source": {"repository": repository, "revision": source_revision if kind in ("native_package", "code") else None,
                                       "artifactDigest": digest, "path": path},
-                           "payloadPaths": payload, "embeddedIn": embedded, "softwareLicenseExpression": None,
-                           "requiredTexts": [{"path": p, "sha256": file_sha[p], "role": "license"} for p in texts],
+                           "payloadPaths": payload, "embeddedIn": embedded, "softwareLicenseExpression": expression,
+                           "requiredTexts": [{"path": p, "sha256": file_sha[p], "role": (roles or {}).get(p, "license")} for p in texts],
                            "intendedUses": ["execute", "redistribute_code"], "rightsDecisionId": None, "datasetPolicyDigest": None,
                            "limitations": [LIMITATION]})
         for path in set(payload) | set(texts):
@@ -469,6 +609,45 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
                                                      "lockfile": (package["lockEntry"] or {}).get("license")},
                          "lockfile": package["lockfile"], "lockEntry": package["lockEntry"], "noticeStatus": package["noticeStatus"],
                          "unresolvedInterpretation": unresolved})
+    copies, not_verbatim = [], []
+    if context is not None:
+        context = Path(context)
+        dockerfile_path = REPOSITORY_ROOT/dockerfile
+        if not dockerfile_path.is_file():
+            raise InventoryRefused("dockerfile_unreadable", dockerfile)
+        copies = dockerfile_copies(dockerfile_path.read_text())
+        ignored, root = dockerignore(context), context.resolve()
+        groups = {}
+        for path, source in sorted(first_party_sources(copies, context, set(files) - owned).items()):
+            local = context/source
+            if (THIRD_PARTY_SOURCE.search(source) or ignored(source) or not local.is_file()
+                    or not local.resolve().is_relative_to(root) or local.read_bytes() != files[path]):
+                not_verbatim.append(path)
+                continue
+            groups.setdefault(apache_root(source), []).append((path, source))
+        label = context_label(context)
+        for licence_root, members in sorted(groups.items(), key=lambda item: (item[0] is not None, item[0] or "")):
+            paths = [path for path, _ in members]
+            if licence_root is None:
+                identity, name, expression, texts, roles, wanted = f"first-party-{image_name}", f"{image_name}-first-party", FIRST_PARTY_LICENSE, [], {}, []
+            else:
+                slug = APACHE_FIRST_PARTY[licence_root]
+                identity, name, expression = f"first-party-{image_name}-{slug}", f"{image_name}-{slug}", "Apache-2.0"
+                wanted = [(f"{licence_root}/LICENSE", "license")] + ([(f"{licence_root}/NOTICE", "notice")] if (context/licence_root/"NOTICE").is_file() else [])
+                roles = {path: role for path, source in members for leaf, role in wanted if source == leaf and files[path]}
+                texts = sorted(roles)
+            payload = [p for p in paths if p not in roles] or texts
+            owned |= set(paths)
+            component(identity, name, "code", source_revision, sha(json.dumps({p: file_sha[p] for p in paths}, sort_keys=True).encode()),
+                      posixpath.join(label, licence_root) if licence_root else label, payload, image_id, texts, expression, roles)
+            unresolved = ((["first_party_license_text_not_shipped"]) if licence_root is None
+                          else [NOTICE_MISSING] if len(texts) < len(wanted) else [])
+            findings.extend({"component": identity, "reason": reason} for reason in unresolved)
+            evidence.append({"componentId": identity, "name": name, "context": label, "contextRoot": licence_root or ".",
+                             "licenseExpression": expression, "licenseBasis": "owner decision #92 and #656" if licence_root else "owner decision #92",
+                             "files": len(paths), "requiredTexts": [leaf for leaf, _ in wanted],
+                             "noticeStatus": None if licence_root is None else notice_status(wanted, texts) if len(texts) == len(wanted) else "absent",
+                             "unresolvedInterpretation": unresolved})
     overlapping = {path: ids for path, ids in owners.items() if len(ids) > 1}
     if overlapping:
         path = min(overlapping)
@@ -481,7 +660,8 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
               dockerfile, image_payload, None, [])
     components.insert(0, components.pop())  # the image first, then its packages
     findings[0:0] = [{"component": image_id, "reason": "software_license_not_declared"}] + [
-        {"component": image_id, "reason": "node_lockfile_package_absent", "path": entry["path"], "lockfile": entry["lockfile"]} for entry in lock_absent]
+        {"component": image_id, "reason": "node_lockfile_package_absent", "path": entry["path"], "lockfile": entry["lockfile"]} for entry in lock_absent] + (
+        [{"component": image_id, "reason": "first_party_copy_not_verbatim", "paths": not_verbatim}] if not_verbatim else [])
     evidence.insert(0, {"componentId": image_id, "name": image_name, "version": bound["manifestDigest"], "copyright": None,
                         "copyrightLicenseNames": [], "unresolvedInterpretation": ["software_license_not_declared"]})
     inventory = {"schemaVersion": DOMAIN_VERSION, "id": f"container-{image_name}", "sourceRevision": source_revision,
@@ -493,6 +673,9 @@ def build(layout, source_revision, image_name, dockerfile, repository="https://g
                "layers": [{"digest": l["digest"], "diffId": l["diffId"], "mediaType": l["mediaType"]} for l in bound["layers"]],
                "rootfsSha256": sha(archive), "rootfsBytes": len(archive), "regularFiles": len(files),
                "excluded": [{"path": p, "kind": k} for p, k in sorted(excluded.items())]}
+    if context is not None:
+        binding["firstPartyContext"] = {"path": context_label(context),
+                                        "copies": [{"sources": s, "destination": d, "intoDirectory": i} for s, d, i in copies]}
     return archive, inventory, binding, {"components": evidence, "findings": findings}
 
 
@@ -530,6 +713,8 @@ def main(argv=None):
     parser.add_argument("--dockerfile", required=True, help="repository path of the Dockerfile that built it")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--check", action="store_true", help="compare with a retained output instead of writing")
+    parser.add_argument("--context", type=Path, help="build context the Dockerfile's COPY reads (e.g. platform), at the source revision;"
+                        " required for real images, which split first-party files into their own components")
     parser.add_argument("--allow-missing-notices", action="store_true",
                         help="synthetic fixtures only (image name ending in 'fixture'): record missing notices without blocking")
     args = parser.parse_args(argv)
@@ -537,8 +722,12 @@ def main(argv=None):
         print(json.dumps({"status": "refused", "reason": "missing_notice_allowance_not_for_real_images",
                           "detail": f"{args.image!r} is not a synthetic fixture image; a real image must ship every notice (#92)"}))
         return 2
+    if args.context is None and not FIXTURE_IMAGE.search(args.image):
+        print(json.dumps({"status": "refused", "reason": "first_party_context_required",
+                          "detail": f"{args.image!r} is a real image; pass --context so first-party files are their own components (#92)"}))
+        return 2
     try:
-        outputs = render(*build(args.layout, args.source_revision, args.image, args.dockerfile))
+        outputs = render(*build(args.layout, args.source_revision, args.image, args.dockerfile, context=args.context))
         check(args.out, outputs) if args.check else write(args.out, outputs)
     except InventoryRefused as error:
         print(json.dumps({"status": "refused", "reason": error.reason, "detail": str(error)}))

@@ -1,0 +1,1538 @@
+{
+  "id": "GF-M52-EXPOSURE-CHECK-v1",
+  "scope": "authored synthetic output/consumer references; no rank or return study",
+  "factorIds": [
+    "market",
+    "style"
+  ],
+  "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+  "roundingTolerance": "1/2000000000000",
+  "concentration": "maxAbsWeight relative to initial capital; maxGrossShare and HHI normalized by remaining gross; null when gross=0",
+  "criteria": {
+    "exactExposureAndConcentrationMismatch": 0,
+    "residualClassification": "exact rational nonzero, never rounded to zero",
+    "missingFactor": "full exposure unavailable, known partial separate"
+  },
+  "producerVersion": "cross-sectional-reversion-1.0.0",
+  "producerPins": {
+    "platform/services/quant-engine/gefi_quant/cross_sectional_reversion.py": "1eb43874e475c20eb2959dff0471514139c3f384800a6a368ba0529b9ea299d0",
+    "platform/services/quant-engine/gefi_quant/directional_common.py": "6cda73bb843566f40f29add5039527a55062d51f3ba0d407b9d0be46a7916d1e",
+    "platform/services/quant-engine/gefi_quant/reference_common.py": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c",
+    "platform/services/quant-engine/gefi_quant/cash.py": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+  },
+  "walkForwardContext": {
+    "pr": 897,
+    "head": "5c33f55710a25234e9fbb78598ea77ec6b963fd7",
+    "scope": "unchanged nested rank/return study; not executed here"
+  },
+  "cases": [
+    {
+      "id": "balanced-and-clipped",
+      "config": {
+        "returnPolicy": "total_return_adjusted_simple_single_currency",
+        "lookbackDates": 1,
+        "holdingDates": 1,
+        "signalToTradeLagDates": 1,
+        "minimumGroupSize": 2,
+        "costBpsPerUnitTurnover": 0,
+        "borrowFeeBpsPerDate": 0,
+        "neutralisation": "group_demeaned_dollar_neutral_per_group",
+        "halfLife": null,
+        "walkForward": null,
+        "requestedAssurance": "none",
+        "panel": [
+          {
+            "date": "2027-04-05",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-06",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.375",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.125",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-07",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-08",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "nativeWeights": {
+        "A": "3/8",
+        "B": "1/8",
+        "C": "-1/4",
+        "D": "-1/4"
+      },
+      "stages": [
+        {
+          "id": "formation",
+          "cap": null,
+          "excludeBorrowShorts": [],
+          "expectedWeights": {
+            "A": "3/8",
+            "B": "1/8",
+            "C": "-1/4",
+            "D": "-1/4"
+          },
+          "expected": {
+            "gross": "1",
+            "net": "0",
+            "style": "0",
+            "maxAbsWeight": "3/8",
+            "maxGrossShare": "3/8",
+            "hhiGross": "9/32",
+            "missingStyle": []
+          }
+        },
+        {
+          "id": "capped",
+          "cap": "1/4",
+          "excludeBorrowShorts": [],
+          "expectedWeights": {
+            "A": "1/4",
+            "B": "1/8",
+            "C": "-1/4",
+            "D": "-1/4"
+          },
+          "expected": {
+            "gross": "7/8",
+            "net": "-1/8",
+            "style": "-1/8",
+            "maxAbsWeight": "1/4",
+            "maxGrossShare": "2/7",
+            "hhiGross": "13/49",
+            "missingStyle": []
+          }
+        },
+        {
+          "id": "capped-one-recall",
+          "cap": "1/4",
+          "excludeBorrowShorts": [
+            "C"
+          ],
+          "expectedWeights": {
+            "A": "1/4",
+            "B": "1/8",
+            "D": "-1/4"
+          },
+          "expected": {
+            "gross": "5/8",
+            "net": "1/8",
+            "style": "1/8",
+            "maxAbsWeight": "1/4",
+            "maxGrossShare": "2/5",
+            "hhiGross": "9/25",
+            "missingStyle": []
+          }
+        },
+        {
+          "id": "capped-all-shorts-recalled",
+          "cap": "1/4",
+          "excludeBorrowShorts": [
+            "C",
+            "D"
+          ],
+          "expectedWeights": {
+            "A": "1/4",
+            "B": "1/8"
+          },
+          "expected": {
+            "gross": "3/8",
+            "net": "3/8",
+            "style": "1/8",
+            "maxAbsWeight": "1/4",
+            "maxGrossShare": "2/3",
+            "hhiGross": "5/9",
+            "missingStyle": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "formation-borrow-exclusion",
+      "config": {
+        "returnPolicy": "total_return_adjusted_simple_single_currency",
+        "lookbackDates": 1,
+        "holdingDates": 1,
+        "signalToTradeLagDates": 1,
+        "minimumGroupSize": 2,
+        "costBpsPerUnitTurnover": 0,
+        "borrowFeeBpsPerDate": 0,
+        "neutralisation": "group_demeaned_dollar_neutral_per_group",
+        "halfLife": null,
+        "walkForward": null,
+        "requestedAssurance": "none",
+        "panel": [
+          {
+            "date": "2027-04-05",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-06",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.375",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.125",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-07",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-08",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "nativeWeights": {
+        "A": "3/8",
+        "B": "1/8",
+        "D": "-1/2"
+      },
+      "stages": [
+        {
+          "id": "formation",
+          "cap": null,
+          "excludeBorrowShorts": [],
+          "expectedWeights": {
+            "A": "3/8",
+            "B": "1/8",
+            "D": "-1/2"
+          },
+          "expected": {
+            "gross": "1",
+            "net": "0",
+            "style": "1/4",
+            "maxAbsWeight": "1/2",
+            "maxGrossShare": "1/2",
+            "hhiGross": "13/32",
+            "missingStyle": []
+          }
+        },
+        {
+          "id": "capped",
+          "cap": "1/4",
+          "excludeBorrowShorts": [],
+          "expectedWeights": {
+            "A": "1/4",
+            "B": "1/8",
+            "D": "-1/4"
+          },
+          "expected": {
+            "gross": "5/8",
+            "net": "1/8",
+            "style": "1/8",
+            "maxAbsWeight": "1/4",
+            "maxGrossShare": "2/5",
+            "hhiGross": "9/25",
+            "missingStyle": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-neutral-pair",
+      "config": {
+        "returnPolicy": "total_return_adjusted_simple_single_currency",
+        "lookbackDates": 1,
+        "holdingDates": 1,
+        "signalToTradeLagDates": 1,
+        "minimumGroupSize": 2,
+        "costBpsPerUnitTurnover": 0,
+        "borrowFeeBpsPerDate": 0,
+        "neutralisation": "group_demeaned_dollar_neutral_per_group",
+        "halfLife": null,
+        "walkForward": null,
+        "requestedAssurance": "none",
+        "panel": [
+          {
+            "date": "2027-04-05",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-06",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.375",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.125",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-07",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-08",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": false,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "nativeWeights": {},
+      "stages": [
+        {
+          "id": "formation",
+          "cap": null,
+          "excludeBorrowShorts": [],
+          "expectedWeights": {},
+          "expected": {
+            "gross": "0",
+            "net": "0",
+            "style": "0",
+            "maxAbsWeight": "0",
+            "maxGrossShare": null,
+            "hhiGross": null,
+            "missingStyle": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-one-style",
+      "config": {
+        "returnPolicy": "total_return_adjusted_simple_single_currency",
+        "lookbackDates": 1,
+        "holdingDates": 1,
+        "signalToTradeLagDates": 1,
+        "minimumGroupSize": 2,
+        "costBpsPerUnitTurnover": 0,
+        "borrowFeeBpsPerDate": 0,
+        "neutralisation": "group_demeaned_dollar_neutral_per_group",
+        "halfLife": null,
+        "walkForward": null,
+        "requestedAssurance": "none",
+        "panel": [
+          {
+            "date": "2027-04-05",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-06",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.375",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.125",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-07",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-08",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "nativeWeights": {
+        "A": "3/8",
+        "B": "1/8",
+        "C": "-1/4",
+        "D": "-1/4"
+      },
+      "stages": [
+        {
+          "id": "formation",
+          "cap": null,
+          "excludeBorrowShorts": [],
+          "expectedWeights": {
+            "A": "3/8",
+            "B": "1/8",
+            "C": "-1/4",
+            "D": "-1/4"
+          },
+          "expected": {
+            "gross": "1",
+            "net": "0",
+            "style": null,
+            "maxAbsWeight": "3/8",
+            "maxGrossShare": "3/8",
+            "hhiGross": "9/32",
+            "missingStyle": [
+              "C"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "style-not-supplied",
+      "config": {
+        "returnPolicy": "total_return_adjusted_simple_single_currency",
+        "lookbackDates": 1,
+        "holdingDates": 1,
+        "signalToTradeLagDates": 1,
+        "minimumGroupSize": 2,
+        "costBpsPerUnitTurnover": 0,
+        "borrowFeeBpsPerDate": 0,
+        "neutralisation": "group_demeaned_dollar_neutral_per_group",
+        "halfLife": null,
+        "walkForward": null,
+        "requestedAssurance": "none",
+        "panel": [
+          {
+            "date": "2027-04-05",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-06",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.375",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.125",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-07",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-08",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "nativeWeights": {
+        "A": "3/8",
+        "B": "1/8",
+        "C": "-1/4",
+        "D": "-1/4"
+      },
+      "stages": [
+        {
+          "id": "formation",
+          "cap": null,
+          "excludeBorrowShorts": [],
+          "expectedWeights": {
+            "A": "3/8",
+            "B": "1/8",
+            "C": "-1/4",
+            "D": "-1/4"
+          },
+          "expected": {
+            "gross": "1",
+            "net": "0",
+            "style": null,
+            "maxAbsWeight": "3/8",
+            "maxGrossShare": "3/8",
+            "hhiGross": "9/32",
+            "missingStyle": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sub-display-residual",
+      "config": {
+        "returnPolicy": "total_return_adjusted_simple_single_currency",
+        "lookbackDates": 1,
+        "holdingDates": 1,
+        "signalToTradeLagDates": 1,
+        "minimumGroupSize": 2,
+        "costBpsPerUnitTurnover": 0,
+        "borrowFeeBpsPerDate": 0,
+        "neutralisation": "group_demeaned_dollar_neutral_per_group",
+        "halfLife": null,
+        "walkForward": null,
+        "requestedAssurance": "none",
+        "panel": [
+          {
+            "date": "2027-04-05",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": null,
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0.000000000001"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-06",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.375",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "-0.125",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0.25",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0.000000000001"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-07",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0.000000000001"
+                }
+              }
+            ]
+          },
+          {
+            "date": "2027-04-08",
+            "assets": [
+              {
+                "id": "A",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "B",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "-1"
+                }
+              },
+              {
+                "id": "C",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "1"
+                }
+              },
+              {
+                "id": "D",
+                "group": "G",
+                "status": "active",
+                "returnSincePrior": "0",
+                "borrowable": true,
+                "factorLoadings": {
+                  "market": "1",
+                  "style": "0.000000000001"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "nativeWeights": {
+        "A": "3/8",
+        "B": "1/8",
+        "C": "-1/4",
+        "D": "-1/4"
+      },
+      "stages": [
+        {
+          "id": "formation",
+          "cap": null,
+          "excludeBorrowShorts": [],
+          "expectedWeights": {
+            "A": "3/8",
+            "B": "1/8",
+            "C": "-1/4",
+            "D": "-1/4"
+          },
+          "expected": {
+            "gross": "1",
+            "net": "0",
+            "style": "-1/4000000000000",
+            "maxAbsWeight": "3/8",
+            "maxGrossShare": "3/8",
+            "hhiGross": "9/32",
+            "missingStyle": []
+          }
+        }
+      ]
+    }
+  ]
+}

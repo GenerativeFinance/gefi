@@ -10,10 +10,12 @@ when the matrix and the workflows disagree in a way that could hide lost coverag
   (`aggregate.MEASURED`/`COMMANDS` for a `pr`-tier lane), asserts less (exit code only versus counted tests) or
   runs on a different runtime than the removed step did.
 
-A step whose `if:` is `github.event_name != 'pull_request'`, alone or as one operand of a top-level `&&` with no
-`||` (optionally inside `${{ }}`), is removed from pull requests only and still runs on main pushes and
-dispatches. It is held to the same rules as a removed step: allowed for a removable duplicate, a problem for a
-unique step. Every other condition (`always()`, `!cancelled()`, matrix filters) counts as present, as before.
+A command counts as running on pull requests only when it executes there: its workflow starts on `pull_request`,
+neither its job's `if:` (nor that of a job it `needs`) nor its step's `if:` rules a pull request out, and the shell
+runs it instead of printing it. workflow_execution.py reads the conditions and the shell lines; a condition the
+event does not decide (`always()`, `!cancelled()`, matrix filters) counts as running, as before. A command that
+is written but does not run on pull requests (`if: github.event_name == 'push'`, a push-only job, `echo <command>`)
+is held to the same rules as a removed step: allowed for a removable duplicate, a problem for a unique step.
 
 A row may name `requiredBy`: the `match` of another row in the same job that consumes its output (a built
 binary, for example). It is not removable while that row still runs, and removing it anyway is a problem.
@@ -27,24 +29,77 @@ import re
 import sys
 
 from workflow_bounds import WORKFLOWS, _indent, _meaningful
+from workflow_execution import executed, on_pull_request
 
 MATRIX = Path(__file__).resolve().with_name("workflow-parity.json")
 PLATFORM = Path(__file__).resolve().parents[1]
 STRENGTH = {"exit": 0, "counted": 1}
 BLOCK_SCALARS = {"|", "|-", "|+", ">", ">-", ">+"}
-PUSH_ONLY = re.compile(r"""^\(*\s*github\.event_name\s*!=\s*'pull_request'\s*\)*$""")
+STATUS_CHECK = re.compile(r"\b(?:always|failure|cancelled)\s*\(", re.I)
 
 
-def skips_pull_requests(condition):
-    """True when the condition can never hold on a pull_request event (see the module docstring)."""
-    if not condition:
+def _plain(value, quoted=True):
+    """A YAML scalar without its trailing comment or surrounding quotes. A value that is only a comment is empty."""
+    head, comment, _ = (" " + value).partition(" #")
+    if comment and head.count("'") % 2 == 0 and head.count('"') % 2 == 0:
+        value = head
+    value = value.strip()
+    return value[1:-1] if quoted and len(value) >= 2 and value[0] == value[-1] and value[0] in "'\"" else value
+
+
+def keyed(lines, key, column):
+    """The value of `key:` written at `column` (after any `- `), None when absent. A block scalar or a value
+    continued on deeper lines is folded to one line, so a multi-line `if:` is read whole: quotes belong to the
+    whole value, not to one of its lines. A list may also sit at its key's own column (`needs:` over `- job` lines)."""
+    for index, line in enumerate(lines):
+        match = re.match(rf"^(\s*(?:- )?){re.escape(key)}:\s*(.*)$", line)
+        if not match or len(match.group(1)) != column or not _meaningful(line):
+            continue
+        block = match.group(2).strip() in BLOCK_SCALARS
+        parts = [] if block else [match.group(2)]
+        listed = not _plain(match.group(2))
+        for more in lines[index + 1:]:
+            if more.strip() and _indent(more) <= column and not (listed and _indent(more) == column and more.lstrip().startswith("- ")):
+                break
+            parts.append(more if _meaningful(more) else "")
+        return _plain(" ".join(_plain(part, False) for part in parts if part.strip()), not block)
+    return None
+
+
+def triggers(text):
+    """The event names under the workflow's top-level `on:`."""
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        match = re.match(r"""^['"]?on['"]?:\s*(.*)$""", line)
+        if not match:
+            continue
+        if _plain(match.group(1)):
+            return set(re.findall(r"\w+", _plain(match.group(1))))
+        block = []
+        for more in lines[index + 1:]:
+            if _meaningful(more) and _indent(more) == 0:
+                break
+            if _meaningful(more):
+                block.append(more)
+        depth = min(map(_indent, block), default=0)
+        return {more.strip().removeprefix("- ").split(":")[0].strip("'\" ") for more in block if _indent(more) == depth}
+    return set()
+
+
+def job_runs(text, job, seen=()):
+    """Whether the job can run on a pull request: the workflow starts on one, the job's own `if:` does not rule
+    it out, and no job it `needs` is skipped there (a skipped need skips the job unless its `if:` calls a status
+    check such as always()). A workflow reached only through `workflow_call` is read as not starting on one."""
+    lines = job_blocks(text).get(job)
+    if lines is None or "pull_request" not in triggers(text):
         return False
-    text = condition.strip()
-    if text.startswith("${{") and text.endswith("}}"):
-        text = text[3:-2].strip()
-    if "||" in text:
+    condition = keyed(lines, "if", 4)
+    if on_pull_request(condition) is False:
         return False
-    return any(PUSH_ONLY.match(part.strip()) for part in text.split("&&"))
+    if condition and STATUS_CHECK.search(condition):
+        return True
+    needed = re.findall(r"\w[\w-]*", keyed(lines, "needs", 4) or "")
+    return all(job_runs(text, need, (*seen, job)) for need in needed if need not in seen)
 
 
 def job_blocks(text):
@@ -119,14 +174,9 @@ def conditioned_steps(lines):
     """(commands, skipped on pull requests) for each run step, read item by item so an `if:` stays with its step."""
     out = []
     for item in step_items(lines):
-        first = _indent(item[0]) + 2
-        condition = next((re.match(r"^\s*(?:- )?if:\s*(.*)$", line).group(1).strip() for line in item
-                          if re.match(r"^\s*(?:- )?if:", line) and (_indent(line) == first or line.lstrip().startswith("- if:"))),
-                         None)
-        if condition and len(condition) >= 2 and condition[0] == condition[-1] and condition[0] in "'\"":
-            condition = condition[1:-1]
+        skipped = on_pull_request(keyed(item, "if", _indent(item[0]) + 2)) is False
         for step in run_steps(item):
-            out.append((step, skips_pull_requests(condition)))
+            out.append((step, skipped))
     return out
 
 
@@ -173,6 +223,11 @@ def _matches(row, commands):
     return any(command == row["match"] if row.get("exact") else row["match"] in command for command in commands)
 
 
+def _runs(row, steps):
+    """The row's command is executed by one of the steps, not only written in it (an `exact` row is still the whole line)."""
+    return any(row["match"] in ran and (line == row["match"] or not row.get("exact")) for step in steps for line, ran in executed(step))
+
+
 def assess(workflows=WORKFLOWS, matrix=MATRIX, contract=None):
     spec = json.loads(Path(matrix).read_text())
     contract = canonical_contract() if contract is None else contract
@@ -191,27 +246,27 @@ def assess(workflows=WORKFLOWS, matrix=MATRIX, contract=None):
         for step in run_steps(lines):
             if not any(_matches(row, step) for row in mine):
                 problems.append(f"{scanned['workflow']}:{scanned['job']}: unclassified run step {step[0]!r}; add it to workflow-parity.json")
-    def runs_on_pull_requests(workflow, job, match):
-        lines = job_blocks(texts.get(workflow, "")).get(job) or []
-        commands = [command for step, skipped in conditioned_steps(lines) if not skipped for command in step]
-        return any(match in command for command in commands)
+    def pull_request_steps(workflow, job):
+        text = texts.get(workflow, "")
+        steps = conditioned_steps(job_blocks(text).get(job) or [])
+        return [step for step, skipped in steps if not skipped] if job_runs(text, job) else []
 
     for row in spec["rows"]:
         lines = job_blocks(texts.get(row["workflow"], "")).get(row["job"]) or []
-        steps = conditioned_steps(lines)
-        present = _matches(row, [command for step, _ in steps for command in step])
-        on_pull_requests = _matches(row, [command for step, skipped in steps if not skipped for command in step])
+        steps = [step for step, _ in conditioned_steps(lines)]
+        present = _runs(row, steps)
+        on_pull_requests = _runs(row, pull_request_steps(row["workflow"], row["job"]))
+        # Why a command that is not on pull requests is missing there: gone, only printed, or run on other events.
+        state = "skipped on pull requests" if present else "printed, not run" if _matches(row, [c for step in steps for c in step]) else "removed"
         where = f"{row['workflow']}:{row['job']}"
         entry = {"workflow": row["workflow"], "job": row["job"], "command": row["match"], "class": row["class"],
-                 "present": present, "pullRequests": on_pull_requests,
+                 "present": present, "pullRequests": on_pull_requests, "state": "runs" if on_pull_requests else state,
                  "canonical": [f"{lane}/{name}" for lane, name in row.get("canonical", [])],
                  "removable": None, "note": row.get("note")}
         if row["class"] == "unique":
             entry["removable"] = "no: no canonical equivalent"
-            if not present:
-                problems.append(f"{where}: unique command removed: {row['match']} (no canonical equivalent)")
-            elif not on_pull_requests:
-                problems.append(f"{where}: unique command skipped on pull requests: {row['match']} (no canonical equivalent)")
+            if not on_pull_requests:
+                problems.append(f"{where}: unique command {state}: {row['match']} (no canonical equivalent)")
         elif row["class"] == "duplicate":
             blockers = []
             for lane, name in row["canonical"]:
@@ -227,13 +282,12 @@ def assess(workflows=WORKFLOWS, matrix=MATRIX, contract=None):
                         if not covered(version, ours):
                             blockers.append(f"{runtime} {version} here, {'/'.join(ours) or 'none'} in {lane}")
             for consumer in row.get("requiredBy", []):
-                if runs_on_pull_requests(row["workflow"], row["job"], consumer):
+                if _runs({"match": consumer}, pull_request_steps(row["workflow"], row["job"])):
                     blockers.append(f"required by {consumer!r}, which still runs")
             blockers = list(dict.fromkeys(blockers))
             entry["removable"] = "yes" if not blockers else "blocked: " + "; ".join(blockers)
             if not on_pull_requests and blockers:
-                removed = "removed" if not present else "skipped on pull requests"
-                problems.append(f"{where}: duplicate command {removed} without an equal or stricter canonical equivalent: "
+                problems.append(f"{where}: duplicate command {state} without an equal or stricter canonical equivalent: "
                                 f"{row['match']} ({'; '.join(blockers)})")
         else:
             entry["removable"] = "setup"
@@ -242,9 +296,7 @@ def assess(workflows=WORKFLOWS, matrix=MATRIX, contract=None):
 
 
 def presence(row):
-    if not row["present"]:
-        return "no"
-    return "yes" if row["pullRequests"] else "push only"
+    return {"runs": "yes", "removed": "no", "skipped on pull requests": "not on pull requests"}.get(row["state"], row["state"])
 
 
 def render(rows):
