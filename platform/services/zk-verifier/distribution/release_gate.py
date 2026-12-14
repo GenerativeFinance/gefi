@@ -5,6 +5,12 @@ from pathlib import Path
 from package import repository_root, verify, scanner
 
 
+def blocking_reason(report, assessment):
+    """Name what actually blocks, from the producer findings and the owner assessment."""
+    reasons=sorted({f['reason'] for f in report['blockingFindings']}|{f['reason'] for f in assessment.get('failures',[])})
+    return 'Unresolved: '+', '.join(reasons)+'.' if reasons else 'Owner assessment status is '+assessment['status']+'.'
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--contracts',type=Path,default=None,help='candidate checkout holding the scanner; defaults to this repository')
@@ -20,7 +26,7 @@ def main():
     blocked=bool(report['blockingFindings']) or assessment['status']!='metadata_and_permissions_accepted'
     result={'status':'blocked' if blocked else 'passed','requiredGateSatisfied':not blocked,
             'sourceRevision':expected['sourceRevision'],'candidateDigest':inventory['candidate']['sha256'],
-            'reason':'Exact service software terms/notice selection and trusted candidate-bound rights remain unresolved.' if blocked else None}
+            'reason':blocking_reason(report,assessment) if blocked else None}
     (out/'release-gate.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps(result));return 2 if blocked else 0
 

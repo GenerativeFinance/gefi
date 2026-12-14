@@ -1,0 +1,313 @@
+{
+  "manifest": {
+    "manifestId": "a30ce1614f8b78cd8cd59c5fb33f12a08adf54ba1fee10f257108a5356b1efb2",
+    "body": {
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "project-a"
+      },
+      "modelDefinitionId": "model-cross-sectional-mean-reversion",
+      "modelVersionId": "reversion-exposure-fixture-v1",
+      "sourceRevision": "a095c142390356400d623fb5e160b98cf312681b",
+      "sourceDigest": "bf5e811ce1eed98a2de18cd6c1e6f0e7635153307561b00db30d72a9f1b371f7",
+      "environmentDigest": "c1faf73816c161bf805f83f21cbb249c217b28c50a893d29eda57911bff14656",
+      "engine": {
+        "id": "reversion-exposure-reference",
+        "sha256": "bf5e811ce1eed98a2de18cd6c1e6f0e7635153307561b00db30d72a9f1b371f7",
+        "mediaType": "application/json",
+        "bytes": 43129
+      },
+      "datasets": [],
+      "transforms": [],
+      "numericalSemanticsId": "reversion-exposure-check-v1",
+      "parameters": {
+        "scope": "authored synthetic output/consumer references; no rank or return study",
+        "case": "formation-borrow-exclusion",
+        "stage": "capped",
+        "exactProfile": {
+          "weights": {
+            "A": "1/4",
+            "B": "1/8",
+            "D": "-1/4"
+          },
+          "gross": "5/8",
+          "net": "1/8",
+          "groups": {
+            "G": "1/8"
+          },
+          "factors": {
+            "market": {
+              "contributions": {
+                "A": "1/4",
+                "B": "1/8",
+                "D": "-1/4"
+              },
+              "knownPartial": "1/8",
+              "full": "1/8",
+              "missing": []
+            },
+            "style": {
+              "contributions": {
+                "A": "1/4",
+                "B": "-1/8",
+                "D": "0"
+              },
+              "knownPartial": "1/8",
+              "full": "1/8",
+              "missing": []
+            }
+          },
+          "maxAbsWeight": "1/4",
+          "maxGrossShare": "2/5",
+          "hhiGross": "9/25",
+          "residualPresent": true,
+          "factorEvidenceComplete": true,
+          "state": "residual_exposure",
+          "positiveGrossNeutralityImpossibleWithRetainedSide": false
+        },
+        "policy": "clip absolute weights then remove specified shorts; cash retained, no redistribution or optimization; diagnostic hypothetical positions only",
+        "fixtureSha256": "bf5e811ce1eed98a2de18cd6c1e6f0e7635153307561b00db30d72a9f1b371f7",
+        "formationDate": "2027-04-06",
+        "tradeDate": "2027-04-07",
+        "constraintScope": "hypothetical trade-close constraint, no return rescore"
+      },
+      "policies": [
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "ceilings": {
+        "cpuSeconds": 1,
+        "memoryBytes": 1024,
+        "wallSeconds": 10,
+        "artifactBytes": 1048576,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none"
+    }
+  },
+  "plan": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "GF-M52-EXPOSURE-CHECK",
+    "version": "v1",
+    "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+    },
+    "manifestId": "a30ce1614f8b78cd8cd59c5fb33f12a08adf54ba1fee10f257108a5356b1efb2",
+    "criteria": [
+      {
+        "id": "no-residual",
+        "metricId": "residual-exposure-present",
+        "unit": "exact_policy_flag",
+        "operator": "eq",
+        "threshold": 0,
+        "description": "Exact net/group/supplied-factor residuals are zero."
+      },
+      {
+        "id": "active-portfolio",
+        "metricId": "active-portfolio",
+        "unit": "positive_gross_flag",
+        "operator": "eq",
+        "threshold": 1,
+        "description": "A nonempty positive-gross portfolio exists; an empty book is not an active neutral strategy."
+      },
+      {
+        "id": "full-evidence",
+        "metricId": "full-factor-evidence",
+        "unit": "evidence_flag",
+        "operator": "eq",
+        "threshold": 1,
+        "description": "All declared factor loadings are supplied."
+      }
+    ],
+    "requiredArtifactRoles": [
+      "exposure-reference"
+    ],
+    "requiredSuite": false
+  },
+  "result": {
+    "schemaVersion": "gefi.domain.v1",
+    "id": "exposure-result-formation-borrow-exclusion-capped",
+    "experimentId": "GF-M52-EXPOSURE-CHECK",
+    "experimentVersion": "v1",
+    "scope": {
+      "tenantId": "tenant-a",
+      "projectId": "project-a"
+    },
+    "manifestId": "a30ce1614f8b78cd8cd59c5fb33f12a08adf54ba1fee10f257108a5356b1efb2",
+    "attemptId": "exposure-attempt-formation-borrow-exclusion-capped",
+    "parentAttemptId": null,
+    "wire": {
+      "schemaVersion": "gefi.contracts.v1",
+      "runId": "exposure-run-formation-borrow-exclusion-capped",
+      "sourceRevision": "a095c142390356400d623fb5e160b98cf312681b",
+      "status": "failed",
+      "reason": "Residual exposure remains under the stated constraints. Net=1/8; market=1/8; style=1/8"
+    },
+    "environmentDigest": "c1faf73816c161bf805f83f21cbb249c217b28c50a893d29eda57911bff14656",
+    "dataVersions": [],
+    "configurationDigest": "f49f85500d138aa29d1faf517d80649d2661960a69ddcd777f0ba42f6da134ff",
+    "criteriaDigest": "348eabe9bbb7eea06239a024a8507f5e6119272333b5dd36edf18092aa26feb6",
+    "metrics": [
+      {
+        "id": "residual-exposure-present",
+        "value": 1,
+        "unit": "exact_policy_flag",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "active-portfolio",
+        "value": 1,
+        "unit": "positive_gross_flag",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "full-factor-evidence",
+        "value": 1,
+        "unit": "evidence_flag",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "gross-exposure",
+        "value": 0.625,
+        "unit": "fraction_initial_capital",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "net-residual-exposure",
+        "value": 0.125,
+        "unit": "signed_fraction_initial_capital",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "max-name-weight",
+        "value": 0.25,
+        "unit": "fraction_initial_capital",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "max-name-share-of-gross",
+        "value": 0.4,
+        "unit": "fraction_remaining_gross",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "name-concentration-HHI",
+        "value": 0.36,
+        "unit": "sum_squared_gross_shares",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "factor-residual-market",
+        "value": 0.125,
+        "unit": "signed_loading_weight",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "known-partial-market",
+        "value": 0.125,
+        "unit": "signed_loading_weight",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "factor-residual-style",
+        "value": 0.125,
+        "unit": "signed_loading_weight",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "known-partial-style",
+        "value": 0.125,
+        "unit": "signed_loading_weight",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "weight-A",
+        "value": 0.25,
+        "unit": "signed_fraction_initial_capital",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "weight-B",
+        "value": 0.125,
+        "unit": "signed_fraction_initial_capital",
+        "denominator": null,
+        "interval": null
+      },
+      {
+        "id": "weight-D",
+        "value": -0.25,
+        "unit": "signed_fraction_initial_capital",
+        "denominator": null,
+        "interval": null
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "exposure-reference",
+        "receiptId": "exposure-receipt-formation-borrow-exclusion-capped"
+      }
+    ],
+    "suite": null,
+    "processExitCode": 0,
+    "startedAt": "2026-12-08T11:09:29.986119Z",
+    "completedAt": "2026-12-08T11:09:29.990455Z",
+    "states": {
+      "computation": "failed",
+      "proof": "not_run",
+      "privacy": "not_run",
+      "review": "unreviewed"
+    },
+    "limitations": [
+      "Synthetic output-policy checks only; not the GF-M52 rank/return study, calibration or empirical validation.",
+      "Clipping and trade-time exclusions are hypothetical diagnostic positions, not a producer optimization or authorized portfolio.",
+      "Failed means a requested neutrality diagnostic is unmet, not that the accepted producer's group-balancing arithmetic failed.",
+      "Metrics use double projections of exact rational references; classifications and exact residual strings never use rounded metrics.",
+      "Synthetic in-memory transport only: no durable admission, source authorization, activation or executable portfolio.",
+      "Exact remaining-gross share=2/5; HHI=9/25",
+      "market: exact full=1/8; known partial=1/8; missing=none",
+      "style: exact full=1/8; known partial=1/8; missing=none"
+    ]
+  },
+  "attempt": {
+    "id": "exposure-attempt-formation-borrow-exclusion-capped",
+    "runId": "exposure-run-formation-borrow-exclusion-capped",
+    "manifestId": "a30ce1614f8b78cd8cd59c5fb33f12a08adf54ba1fee10f257108a5356b1efb2",
+    "parentAttemptId": null,
+    "createdAt": "2026-12-08T11:09:29.986119Z"
+  },
+  "receipts": [
+    {
+      "id": "exposure-receipt-formation-borrow-exclusion-capped",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "project-a"
+      },
+      "runId": "exposure-run-formation-borrow-exclusion-capped",
+      "attemptId": "exposure-attempt-formation-borrow-exclusion-capped",
+      "manifestId": "a30ce1614f8b78cd8cd59c5fb33f12a08adf54ba1fee10f257108a5356b1efb2",
+      "modelVersionId": "reversion-exposure-fixture-v1",
+      "artifact": {
+        "id": "exposure-artifact-formation-borrow-exclusion-capped",
+        "sha256": "2b74ddb346cc8dd4163d5e33ab5a44c7a9f0d34bc472ab42b612e20332ad4b99",
+        "mediaType": "application/json",
+        "bytes": 2834
+      },
+      "createdAt": "2026-12-08T11:09:29.990455Z"
+    }
+  ]
+}
