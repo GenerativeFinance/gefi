@@ -25,11 +25,16 @@ export const PERMISSION_LABEL: Record<Permission, string> = {
 export const SUPPORT_CASE_ID = "SUP-0118";
 export const SUPPORT_TAB_KEY = "gefi.admin.support-case.v1";
 
-export function supportCaseSelection(value: string | string[] | undefined) {
-  return value === undefined ? "queues" : value === SUPPORT_CASE_ID ? "support" : "unavailable";
-}
+export const SECURITY_CASE_ID = "SEC-0004";
 
-export type CaseSelection = ReturnType<typeof supportCaseSelection>;
+/** Exact case routes only: an unknown, repeated or differently cased ID never falls back to another case. */
+export function caseSelection(value: string | string[] | undefined): "queues" | "support" | "security" | "unavailable" {
+  return value === undefined ? "queues" : value === SUPPORT_CASE_ID ? "support" : value === SECURITY_CASE_ID ? "security" : "unavailable";
+}
+/** Kept for existing callers; routes the same exact IDs as caseSelection. */
+export const supportCaseSelection = caseSelection;
+
+export type CaseSelection = ReturnType<typeof caseSelection>;
 
 export type Resource = { id: string; label: string; href?: string };
 export type TimelineEntry = { at: string; text: string };
@@ -277,23 +282,42 @@ function isSupportResponse(action: unknown): action is "explain_access" | "escal
   return action === "explain_access" || action === "escalate_owner";
 }
 
-/** Store only a demo perspective and the completed response to this one case. */
+const SECURITY_STEPS = ["review_latest", "contain", "false_positive"] as const;
+function isSecurityStep(action: unknown): action is (typeof SECURITY_STEPS)[number] {
+  return SECURITY_STEPS.includes(action as (typeof SECURITY_STEPS)[number]);
+}
+
+/**
+ * Store only a demo perspective, the completed response to SUP-0118 and the completed SEC-0004 steps, so a
+ * related-resource visit and Back return to the same case. Steps are replayed through act() on read.
+ */
 export function saveSupportTab(state: CaseworkState, actorId: string): string {
   const done = state.log.find(entry => entry.caseId === SUPPORT_CASE_ID && entry.outcome === "done" && isSupportResponse(entry.action));
-  return JSON.stringify({ actorId, response: done ? { actorId: done.actorId, action: done.action } : null });
+  const security = state.log
+    .filter(entry => entry.caseId === SECURITY_CASE_ID && entry.outcome === "done" && isSecurityStep(entry.action))
+    .map(entry => ({ actorId: entry.actorId, action: entry.action }));
+  return JSON.stringify({ actorId, response: done ? { actorId: done.actorId, action: done.action } : null, security });
 }
 
 export function readSupportTab(raw: string | null) {
   const initial = startCasework();
-  let data: { actorId?: unknown; response?: { actorId?: unknown; action?: unknown } } | null;
+  let data: { actorId?: unknown; response?: { actorId?: unknown; action?: unknown }; security?: unknown } | null;
   try { data = raw ? JSON.parse(raw) : null; } catch { data = null; }
   const perspective = data?.actorId;
   const actorId = ACTORS.find(actor => actor.id === perspective)?.id ?? "kenji";
   const response = data?.response;
   const responder = ACTORS.find(actor => actor.id === response?.actorId && actor.permissions.includes("handle_support"));
-  const state = responder && isSupportResponse(response?.action)
+  let state = responder && isSupportResponse(response?.action)
     ? act(initial, responder.id, SUPPORT_CASE_ID, { type: response.action })
     : initial;
+  // Replay security steps in order; stop at the first one that is not a permitted, completed step.
+  for (const stepEntry of Array.isArray(data?.security) ? data.security.slice(0, SECURITY_STEPS.length) : []) {
+    const handler = ACTORS.find(a => a.id === stepEntry?.actorId && a.permissions.includes("handle_security"));
+    if (!handler || !isSecurityStep(stepEntry?.action)) break;
+    const next = act(state, handler.id, SECURITY_CASE_ID, { type: stepEntry.action });
+    if (next.log.at(-1)?.outcome !== "done") break;
+    state = next;
+  }
   return { state, actorId };
 }
 

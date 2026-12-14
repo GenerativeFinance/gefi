@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { DOMAIN_VERSION } from "../../packages/schemas/src/domain/common.ts";
 import type { ExperimentPlan } from "../../packages/schemas/src/domain/evidence.ts";
-import { GFM_ROLE, REGISTERED_EXPERIMENTS, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, loadProtocols,
-  measurementIdentity, producerIdentity, producerVersionId, unavailableLimitations, validateReport, type ReferencePlan } from "../gfm-experiment-admission.mts";
+import { GFM_ROLE, REGISTERED_EXPERIMENTS, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, loadProtocols,
+  measurementIdentity, producerIdentity, producerVersionId, reportDetailInconsistencies, unavailableLimitations, validateReport,
+  type ReferencePlan } from "../gfm-experiment-admission.mts";
 
 const folder = new URL("../../evaluation/gfm_protocols/", import.meta.url).pathname;
 const protocols = loadProtocols(folder);
@@ -19,23 +21,28 @@ function fixture(experimentId = "GF-M19") {
     scope: { tenantId: "t", projectId: "p" }, manifestId: "0".repeat(64), criteria: protocol.criteria,
     requiredArtifactRoles: [GFM_ROLE], requiredSuite: false } as ExperimentPlan;
   const metrics = [
-    ...protocol.criteria.map(c => ({ id: c.metricId, value: c.threshold, unit: c.unit, denominator: null, interval: null })),
+    // The runner's two defined denominators: every registered reference check, and every model execution.
+    ...protocol.criteria.map(c => ({ id: c.metricId, value: c.threshold, unit: c.unit, interval: null,
+      denominator: c.metricId === "reference-check-agreement" ? c.threshold
+        : c.metricId === "reexecution-mismatch-count" ? protocol.population.caseIds.length : null as number | null })),
     ...protocol.descriptiveMetrics.map(d => ({ id: d.metricId, value: d.availability ? null : 1, unit: d.unit, denominator: null, interval: null })),
   ];
   const report = { experimentId: protocol.experimentId, experimentVersion: protocol.version, modelDefinitionId: protocol.modelDefinitionId,
-    protocolSha256: sha, status: "passed", criteria: structuredClone(protocol.criteria), criterionOutcomes: {}, metrics,
-    population: { inputSha256: protocol.population.inputSha256, modelExecutions: protocol.population.caseIds.length },
+    protocolSha256: sha, status: "passed", criteria: structuredClone(protocol.criteria), computation: "passed",
+    criterionOutcomes: Object.fromEntries(protocol.criteria.map(c => [c.id, "passed"])) as Record<string, string>, metrics,
+    population: { study: protocol.population.study, referenceCases: protocol.population.caseIds.length,
+      inputSha256: protocol.population.inputSha256, modelExecutions: protocol.population.caseIds.length },
     proof: "not_run", privacy: "not_run", limitations: ["synthetic"], environment: { python: "3.12.14", implementation: "CPython" },
     unavailableMetrics: Object.fromEntries(protocol.descriptiveMetrics.filter(d => d.availability)
       .map(d => [d.metricId, { source: "protocol", reason: d.availability! }])) as Record<string, { source: string; reason: string }> };
   return { protocol, sha, plan, report };
 }
 
-test("loads exactly the registered Session 02 and Session 03 protocols, each from its own file, with test-only splits", () => {
-  const groups = [SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS];
-  // Every branch's additions are kept: 6 + 8 + 27, no id in two groups, and the folder holds exactly these.
-  assert.deepEqual(groups.map(g => g.length), [6, 8, 27]);
-  assert.equal(new Set(groups.flat()).size, 41);
+test("loads exactly the registered Session 02, 03 and 04 protocols, each from its own file, with test-only splits", () => {
+  const groups = [SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS];
+  // Every branch's additions are kept: 6 + 8 + 27 + 1, no id in two groups, and the folder holds exactly these.
+  assert.deepEqual(groups.map(g => g.length), [6, 8, 27, 6]);
+  assert.equal(new Set(groups.flat()).size, 47);
   assert.deepEqual(REGISTERED_EXPERIMENTS, groups.flat().sort());
   assert.deepEqual(protocols.map(p => p.protocol.experimentId), REGISTERED_EXPERIMENTS);
   const raw = (id: string) => JSON.parse(readFileSync(`${folder}${id}.json`, "utf8"));
@@ -59,7 +66,7 @@ test("loads exactly the registered Session 02 and Session 03 protocols, each fro
   // must name that file), and no two protocols share a criteria list for the same model and study.
   const criteriaKeys = protocols.map(({ protocol }) =>
     JSON.stringify([protocol.modelDefinitionId, protocol.population.inputSha256, protocol.criteria]));
-  assert.equal(new Set(criteriaKeys).size, 41);
+  assert.equal(new Set(criteriaKeys).size, 47);
 });
 
 test("recomputes the outcome from the plan instead of trusting the producer", () => {
@@ -96,7 +103,7 @@ function protocolCopy(edit: (dir: string) => void) {
 }
 
 test("fails when a required protocol is omitted or an unregistered one appears", () => {
-  assert.equal(loadProtocols(protocolCopy(() => {})).length, 41);
+  assert.equal(loadProtocols(protocolCopy(() => {})).length, 47);
   for (const id of ["GF-M19", "GF-M85", "GF-M38"]) {
     const removed = mkdtempSync(join(tmpdir(), "gfm-protocols-"));
     for (const name of readdirSync(folder)) if (name !== `${id}.json`) copyFileSync(join(folder, name), join(removed, name));
@@ -308,4 +315,120 @@ test("binds the measurement module and every evaluation file it imports, and ref
     await assert.rejects(measurementIdentity(bad as never, root, "GF-M99"), /gfm_measurement_unbound:GF-M99/);
   }
   await assert.rejects(measurementIdentity(undefined, root, "GF-M99"), /gfm_measurement_unbound:GF-M99/);
+});
+
+// Report detail (criterion outcomes, study, case count, computation label, defined denominators) is reported beside the
+// admission decision, not enforced: every edit below is still admitted with its unchanged status by validateReport.
+test("reports each detail inconsistency for every protocol while the admission decision stays unchanged", () => {
+  for (const id of REGISTERED_EXPERIMENTS) {
+    const { protocol, sha, plan, report } = fixture(id);
+    assert.deepEqual(reportDetailInconsistencies(report as never, protocol, plan, "passed"), [], id);
+    const flags = (edit: (r: typeof report) => void, code: string) => {
+      const copy = structuredClone(report);
+      edit(copy);
+      assert.equal(validateReport(copy as never, protocol, sha, plan), "passed", id);
+      assert.deepEqual(reportDetailInconsistencies(copy as never, protocol, plan, "passed"), [code], id);
+    };
+    const key = protocol.criteria[0].id;
+    flags(r => { r.criterionOutcomes[key] = "failed"; }, `criterion_outcome:${key}`);
+    flags(r => { delete r.criterionOutcomes[key]; }, `criterion_missing:${key}`);
+    flags(r => { r.criterionOutcomes.extra = "passed"; }, "criterion_unregistered:extra");
+    flags(r => { r.computation = "failed"; }, "computation");
+    flags(r => { r.population.study += "-other"; }, "population_study");
+    flags(r => { r.population.referenceCases += 1; }, "population_reference_cases");
+    for (const metric of ["reference-check-agreement", "reexecution-mismatch-count"]) {
+      flags(r => { r.metrics.find(m => m.id === metric)!.denominator = null; }, `count_evidence:${metric}`);
+      flags(r => { r.metrics.find(m => m.id === metric)!.denominator! += 1; }, `count_evidence:${metric}`);
+    }
+    // A fractional execution count is not a count; it also breaks the re-execution denominator it must equal.
+    const copy = structuredClone(report);
+    copy.population.modelExecutions += 0.5;
+    assert.deepEqual(reportDetailInconsistencies(copy as never, protocol, plan, "passed"),
+      ["population_model_executions", "count_evidence:reexecution-mismatch-count"], id);
+    // A count outside 0..denominator, or not whole, fails its `eq` criterion, so the edit is recorded as a consistent
+    // failure; only the count rule can see that the value itself is impossible.
+    for (const [metric, value] of [["reference-check-agreement", (n: number) => n + 1], ["reexecution-mismatch-count", () => -1],
+      ["reexecution-mismatch-count", () => 0.5]] as const) {
+      const copy = structuredClone(report);
+      const m = copy.metrics.find(x => x.id === metric)!;
+      m.value = value(m.denominator!);
+      copy.status = copy.computation = copy.criterionOutcomes[protocol.criteria.find(c => c.metricId === metric)!.id] = "failed";
+      assert.equal(validateReport(copy as never, protocol, sha, plan), "failed", id);
+      assert.deepEqual(reportDetailInconsistencies(copy as never, protocol, plan, "failed"), [`count_evidence:${metric}`], `${id} ${metric}`);
+    }
+  }
+});
+
+test("finds no inconsistency in a correctly recorded failure or an explained inconclusive count", () => {
+  const { protocol, sha, plan, report } = fixture("GF-M64");
+  const c = protocol.criteria.find(x => x.metricId === "controlled-refusal-mismatch-count")!;
+  report.metrics.find(m => m.id === c.metricId)!.value = 1;
+  report.status = report.computation = report.criterionOutcomes[c.id] = "failed";
+  const detail = () => reportDetailInconsistencies(report as never, protocol, plan, validateReport(report as never, protocol, sha, plan));
+  assert.deepEqual(detail(), []);
+  report.criterionOutcomes[c.id] = "passed";
+  assert.deepEqual(detail(), [`criterion_outcome:${c.id}`]);
+  report.criterionOutcomes[c.id] = "failed";
+  // An unmeasured reference agreement carries a reason and no denominator: it claims no count to check.
+  const ref = protocol.criteria.find(x => x.metricId === "reference-check-agreement")!;
+  Object.assign(report.metrics.find(m => m.id === ref.metricId)!, { value: null, denominator: null });
+  report.unavailableMetrics[ref.metricId] = { source: "execution", reason: "no reference result" };
+  report.criterionOutcomes[ref.id] = "inconclusive";
+  assert.deepEqual(detail(), []);
+  assert.equal(validateReport(report as never, protocol, sha, plan), "failed");
+});
+
+// The real producer's reports (evaluation/gfm_experiments.py, about 12 s for all 47). A real report's own inconsistency
+// is shown, like summary.json gfmReportDetail, never failed here: until an owner enforces the check, the lane must fail
+// only where it did before (conformance refuses an inadmissible report itself). Consistent reports are the base for
+// every single-field edit, which must be reported while validateReport still admits it with the same status.
+test("every single-field edit of a real experiment report is reported but still admitted", t => {
+  const reports = mkdtempSync(join(tmpdir(), "gfm-reports-"));
+  const runner = new URL("../../evaluation/gfm_experiments.py", import.meta.url).pathname;
+  execFileSync(process.env.GEFI_PYTHON ?? "python3", ["-B", runner, reports], { encoding: "utf8", timeout: 300_000 });
+  const reverse = (s: string) => s === "passed" ? "failed" : "passed";
+  const tried = { outcome: 0, inventory: 0, identity: 0, counts: 0 };
+  const expected = { ...tried };
+  const inconsistent: Record<string, string[]> = {};
+  const unpassed: string[] = [];
+  for (const id of REGISTERED_EXPERIMENTS) {
+    const { protocol, sha, plan } = fixture(id);
+    const report = JSON.parse(readFileSync(join(reports, `${id}.json`), "utf8"));
+    const status = validateReport(report, protocol, sha, plan);
+    assert.equal(status, report.status, id);
+    if (status !== "passed") unpassed.push(`${id} ${status}`);
+    const found = reportDetailInconsistencies(report, protocol, plan, status);
+    if (found.length) { inconsistent[id] = found; continue; }
+    Object.assign(expected, { outcome: expected.outcome + protocol.criteria.length, inventory: expected.inventory + 2,
+      identity: expected.identity + 3, counts: expected.counts + 3 });
+    const edited = (edit: (r: typeof report) => void) => {
+      const copy = structuredClone(report);
+      edit(copy);
+      assert.equal(validateReport(copy, protocol, sha, plan), status, id);
+      return reportDetailInconsistencies(copy, protocol, plan, status);
+    };
+    const flags = (kind: keyof typeof tried, edit: (r: typeof report) => void, code: string) => {
+      assert.ok(edited(edit).includes(code), `${id}: ${code}`);
+      tried[kind]++;
+    };
+    const metric = (r: typeof report, metricId: string) => r.metrics.find((m: { id: string }) => m.id === metricId);
+    for (const c of protocol.criteria) flags("outcome", r => { r.criterionOutcomes[c.id] = reverse(r.criterionOutcomes[c.id]); }, `criterion_outcome:${c.id}`);
+    flags("inventory", r => { delete r.criterionOutcomes[protocol.criteria[0].id]; }, `criterion_missing:${protocol.criteria[0].id}`);
+    flags("inventory", r => { r.criterionOutcomes.unregistered = "passed"; }, "criterion_unregistered:unregistered");
+    flags("identity", r => { r.population.study += "-other"; }, "population_study");
+    flags("identity", r => { r.population.referenceCases += 1; }, "population_reference_cases");
+    flags("identity", r => { r.computation = reverse(status); }, "computation");
+    flags("counts", r => { r.population.modelExecutions += 1; }, "count_evidence:reexecution-mismatch-count");
+    flags("counts", r => { metric(r, "reference-check-agreement").denominator += 1; }, "count_evidence:reference-check-agreement");
+    flags("counts", r => { metric(r, "reexecution-mismatch-count").denominator = null; }, "count_evidence:reexecution-mismatch-count");
+    // Controls: a reordered metric list is the same report. Lowering the executions and their denominator together is
+    // self-consistent, so neither check can see it without an independently recorded expected-case inventory.
+    assert.deepEqual(edited(r => { r.metrics.reverse(); }), [], id);
+    if (report.population.modelExecutions > protocol.population.caseIds.length) {
+      assert.deepEqual(edited(r => { r.population.modelExecutions -= 1; metric(r, "reexecution-mismatch-count").denominator -= 1; }), [], id);
+    }
+  }
+  assert.deepEqual(tried, expected);
+  t.diagnostic(`report detail: ${REGISTERED_EXPERIMENTS.length} real reports; not passed: ${unpassed.join(", ") || "none"}; `
+    + `inconsistent: ${JSON.stringify(inconsistent)}; edits reported: ${JSON.stringify(tried)}`);
 });

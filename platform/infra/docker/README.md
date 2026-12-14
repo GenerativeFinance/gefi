@@ -127,6 +127,30 @@ output, resolved Compose configuration and tested revision under
 on both success and failure. The `Platform container stack` CI job uploads
 that directory even when a check fails.
 
+### Merge gate: `Platform / Containers` (#963)
+
+Canonical platform CI runs the same smoke as the `Platform / Containers` lane,
+which `Platform / Required` counts on every pull request and push to `main`.
+`ci/containers.py` reads each Dockerfile that `docker-compose.yml` builds and
+maps an image to the paths its `COPY` lines take from `platform/`. Workspace
+manifests and lockfile, `packages/`, `contracts/`, `.dockerignore`,
+`.node-version`, `infra/docker/`, this smoke runner, the map itself, the
+range it reads (`ci/change_range.py`) and both container workflows mark every
+image. The change is the tested event's own range: a pull request's test merge
+against its base, and for a push the event's `before..after`, so every commit
+of a multi-commit push counts. When it reaches any image, the lane runs the
+full smoke; otherwise it passes with the reason `not affected: 0 of N changed
+paths in any Docker context (<range>)`. An unparseable Dockerfile (`ADD`,
+JSON-form or variable `COPY`), a missing Dockerfile, a diff that cannot be
+computed or a range that cannot be proved (a manual dispatch, a created or
+forced ref, a push base that cannot be fetched) runs the full smoke.
+Copy a new path into an image with a plain `COPY`, and
+`ci/tests/test_containers.py` checks the map against every Dockerfile.
+
+Raw smoke reports from that lane are uploaded as `containers-smoke-<sha>`; the
+normalized lane report is `platform-containers`. `platform-docker.yml` still
+runs on every push to `main`, because canonical CI cancels superseded main runs.
+
 Local Docker validation may be blocked where Docker is unavailable. Local
 unit/typecheck/build results and actual Linux Docker CI results are reported
 separately; a configured or proposed smoke runner is not evidence it passed.

@@ -5,7 +5,7 @@ import { Dataset, DataPolicy, SnapshotBody } from "@gefi/schemas/domain/datasets
 import { digest } from "@gefi/schemas/domain/common";
 import {
   VERSIONS, RESULTS, TASK, versionByKey, recordedDecision, permittedOutputs, currentAuthorization, inputStatus,
-  nextAction, comparisonFor, compareVersions, resultLineage, catalogueMetadata, draftReadiness,
+  nextAction, comparisonFor, compareVersions, resultLineage, catalogueMetadata, draftReadiness, revocationAt, resultsFor,
 } from "./dataset-versions.ts";
 import { createMetadataDraft } from "./data-workspace.ts";
 
@@ -108,4 +108,47 @@ test("selected-version comparison stays inside the readable dataset and does not
   assert.equal(comparisonFor(versionByKey("DS-0102@3"), "DS-0102@2").key, "DS-0102@2");
   assert.equal(comparisonFor(versionByKey("DS-0120@1"), selected.key), undefined);
   assert.match(currentAuthorization(versionByKey("DS-0120@1")).missing[2], /outside this demo project's readable scope/);
+});
+
+test("a later revoking policy blocks new calculations and quarantines a result that used the version while permitted", async () => {
+  const v = versionByKey("DS-0124@1");
+  const r = resultsFor("DS-0124")[0];
+  assert.equal(r.id, "FR-121");
+  // The revocation is a later version of the same policy, in the shared contract, with its own digest.
+  const later = DataPolicy.parse(v.revocation.policy);
+  assert.equal(later.id, v.recordedPolicy.id);
+  assert.equal(later.version, v.recordedPolicy.version + 1);
+  assert.equal(later.revoked, true);
+  assert.equal(v.revocation.policyDigest, await digest("data-policy", later));
+  assert.notEqual(v.revocation.policyDigest, v.recordedPolicyDigest);
+  assert.equal(v.snapshot.body.policyDigest, v.recordedPolicyDigest, "the snapshot keeps the policy it was created under");
+
+  // Before the notice: the recorded terms still allow it, and nothing is revoked.
+  const before = "2026-12-01T00:00:00Z";
+  assert.equal(revocationAt(v, before), null);
+  assert.deepEqual(inputStatus(v, before).blockers, []);
+  assert.equal(nextAction(v, before).kind, "proceed");
+
+  // From the notice: the recorded terms are unchanged, but a new calculation may not use the version.
+  assert.equal(recordedDecision(v, TODAY).status, "permitted");
+  const status = inputStatus(v, TODAY);
+  assert.equal(status.verdict, "No. A new calculation cannot use this version.");
+  assert.deepEqual(status.blockers, [
+    "Revoked: LIC-D-0124 v2 revokes the terms this snapshot was created under (recorded 2026-12-03). Cedar Merchant Services withdrew the evaluation and training permission for this snapshot.",
+  ]);
+  assert.equal(status.current, "not evaluated");
+  assert.equal(nextAction(v, TODAY).href, "/data?dataset=DS-0124%401#results-DS-0124");
+
+  // The completed result keeps its binding; its outputs take the revoking policy's action.
+  const lineage = resultLineage(r, TODAY);
+  assert.equal(lineage.bindingMatches, true);
+  assert.equal(lineage.atCompletion.status, "permitted");
+  assert.equal(lineage.existingArtifactAction, "quarantine");
+  assert.equal(lineage.revokedBy.policy.version, 2);
+  assert.equal(lineage.revokedAfterCompletion, true);
+  assert.equal(resultLineage(r, before).existingArtifactAction, null);
+
+  // Other versions are untouched.
+  assert.equal(resultLineage(resultsFor("DS-0108")[0], TODAY).revokedBy, null);
+  assert.equal(resultLineage(resultsFor("DS-0108")[0], TODAY).existingArtifactAction, "require_review");
 });

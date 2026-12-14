@@ -1,0 +1,214 @@
+{
+  "schema": "gefi.fx.reporting-reference.v1",
+  "scope": "Independent public synthetic bookkeeping control; not #820 admission, producer execution or empirical scoring.",
+  "record": {
+    "id": "fee-erased-reporting-control",
+    "caseId": "fee-erased-reporting-control",
+    "sourcePointer": "/record",
+    "producerVersion": "fx-triangular-cycle-1.0.0",
+    "origin": "reporting_fixture_not_admitted",
+    "path": [
+      "USD",
+      "EUR",
+      "GBP",
+      "USD"
+    ],
+    "startCurrency": "USD",
+    "requested": {
+      "numerator": "1000",
+      "denominator": "1"
+    },
+    "allocated": {
+      "numerator": "1000",
+      "denominator": "1"
+    },
+    "unallocated": {
+      "numerator": "0",
+      "denominator": "1"
+    },
+    "quoteState": "not_assessed",
+    "diagnosticOnly": true,
+    "nativeNetBps": null,
+    "grossBeforeFeesEnd": {
+      "numerator": "1024",
+      "denominator": "1"
+    },
+    "ledger": {
+      "legs": [
+        {
+          "from": "USD",
+          "to": "EUR",
+          "quoteId": "reporting-control-1",
+          "debit": {
+            "numerator": "1000",
+            "denominator": "1"
+          },
+          "grossOutput": {
+            "numerator": "800",
+            "denominator": "1"
+          },
+          "feeCurrency": "EUR",
+          "feeInOutputCurrency": {
+            "numerator": "8",
+            "denominator": "1"
+          },
+          "netCredit": {
+            "numerator": "792",
+            "denominator": "1"
+          }
+        },
+        {
+          "from": "EUR",
+          "to": "GBP",
+          "quoteId": "reporting-control-2",
+          "debit": {
+            "numerator": "792",
+            "denominator": "1"
+          },
+          "grossOutput": {
+            "numerator": "3168",
+            "denominator": "5"
+          },
+          "feeCurrency": "GBP",
+          "feeInOutputCurrency": {
+            "numerator": "198",
+            "denominator": "125"
+          },
+          "netCredit": {
+            "numerator": "79002",
+            "denominator": "125"
+          }
+        },
+        {
+          "from": "GBP",
+          "to": "USD",
+          "quoteId": "reporting-control-3",
+          "debit": {
+            "numerator": "79002",
+            "denominator": "125"
+          },
+          "grossOutput": {
+            "numerator": "632016",
+            "denominator": "625"
+          },
+          "feeCurrency": "USD",
+          "feeInOutputCurrency": {
+            "numerator": "316008",
+            "denominator": "15625"
+          },
+          "netCredit": {
+            "numerator": "15484392",
+            "denominator": "15625"
+          }
+        }
+      ],
+      "walletByCurrency": {
+        "USD": {
+          "allocatedOpening": {
+            "numerator": "1000",
+            "denominator": "1"
+          },
+          "debited": {
+            "numerator": "1000",
+            "denominator": "1"
+          },
+          "grossReceived": {
+            "numerator": "632016",
+            "denominator": "625"
+          },
+          "feesPaid": {
+            "numerator": "316008",
+            "denominator": "15625"
+          },
+          "closingBalance": {
+            "numerator": "15484392",
+            "denominator": "15625"
+          }
+        },
+        "EUR": {
+          "allocatedOpening": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "debited": {
+            "numerator": "792",
+            "denominator": "1"
+          },
+          "grossReceived": {
+            "numerator": "800",
+            "denominator": "1"
+          },
+          "feesPaid": {
+            "numerator": "8",
+            "denominator": "1"
+          },
+          "closingBalance": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        },
+        "GBP": {
+          "allocatedOpening": {
+            "numerator": "0",
+            "denominator": "1"
+          },
+          "debited": {
+            "numerator": "79002",
+            "denominator": "125"
+          },
+          "grossReceived": {
+            "numerator": "3168",
+            "denominator": "5"
+          },
+          "feesPaid": {
+            "numerator": "198",
+            "denominator": "125"
+          },
+          "closingBalance": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      },
+      "returnedStartCurrency": {
+        "numerator": "15484392",
+        "denominator": "15625"
+      },
+      "residualInventory": {},
+      "cashDifferenceExcludingResidual": {
+        "numerator": "-140608",
+        "denominator": "15625"
+      }
+    },
+    "unavailableReason": null
+  },
+  "expected": {
+    "grossMarginBeforeFees": "24",
+    "netCashDifference": "-8.998912",
+    "endingStartCurrencyCash": "991.001088",
+    "legSignedDebits": [
+      "-1000",
+      "-792",
+      "-632.016"
+    ],
+    "legSignedFees": [
+      "-8",
+      "-1.584",
+      "-20.224512"
+    ],
+    "legNetCredits": [
+      "792",
+      "632.016",
+      "991.001088"
+    ],
+    "feeErasesMargin": true,
+    "residualCurrencyCount": 0
+  },
+  "derivation": [
+    "Gross no-fee control:1000 USD /1.25 *0.8 *1.6 =1024 USD; supplied only as a reporting comparison, no scanner run.",
+    "Leg1:1000 USD debited;800 EUR gross less8 EUR fee =792 EUR.",
+    "Leg2:792 EUR debited;633.6 GBP gross less1.584 GBP fee =632.016 GBP.",
+    "Leg3:632.016 GBP debited;1011.2256 USD gross less20.224512 USD fee =991.001088 USD.",
+    "Ending cash991.001088 minus1000 opening =-8.998912 USD; all foreign balances zero; fees remain separate by currency."
+  ]
+}

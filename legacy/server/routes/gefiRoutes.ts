@@ -1,3 +1,4 @@
+import { apiLimit } from "../requestSecurity";
 import type { Express } from "express";
 import { storage } from "../storage";
 import { isAuthenticated } from "../multiAuth";
@@ -19,7 +20,7 @@ export function registerGeFiRoutes(app: Express) {
   // ===========================================
 
   // Get user wallets
-  app.get('/api/wallets', isAuthenticated, async (req: any, res) => {
+  app.get('/api/wallets', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -74,7 +75,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Get wallet statistics
-  app.get('/api/wallets/stats', isAuthenticated, async (req: any, res) => {
+  app.get('/api/wallets/stats', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const stats = {
         totalBalance: 1464.69,
@@ -90,7 +91,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Create new wallet
-  app.post('/api/wallets', isAuthenticated, async (req: any, res) => {
+  app.post('/api/wallets', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { name, type } = req.body;
@@ -129,7 +130,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Delete wallet
-  app.delete('/api/wallets/:walletId', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/wallets/:walletId', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const walletId = req.params.walletId;
       res.json({ message: "Wallet deleted successfully" });
@@ -144,7 +145,7 @@ export function registerGeFiRoutes(app: Express) {
   // ===========================================
 
   // Get user servers
-  app.get('/api/servers', isAuthenticated, async (req: any, res) => {
+  app.get('/api/servers', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -204,7 +205,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Create new server
-  app.post('/api/servers', isAuthenticated, async (req: any, res) => {
+  app.post('/api/servers', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { name, provider, region, instanceType, configuration } = req.body;
@@ -238,7 +239,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Server actions (start, stop, restart)
-  app.post('/api/servers/:serverId/actions', isAuthenticated, async (req: any, res) => {
+  app.post('/api/servers/:serverId/actions', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const serverId = req.params.serverId;
       const { action } = req.body;
@@ -255,7 +256,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Get server deployments
-  app.get('/api/server-deployments', isAuthenticated, async (req: any, res) => {
+  app.get('/api/server-deployments', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const deployments: any[] = [];
       res.json(deployments);
@@ -266,7 +267,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Get federated learning nodes
-  app.get('/api/federated-learning-nodes', isAuthenticated, async (req: any, res) => {
+  app.get('/api/federated-learning-nodes', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const nodes: any[] = [];
       res.json(nodes);
@@ -277,7 +278,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Get cloud providers
-  app.get('/api/cloud-providers', isAuthenticated, async (req: any, res) => {
+  app.get('/api/cloud-providers', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const providers = [
         { id: "aws", name: "Amazon Web Services", regions: ["us-east-1", "us-west-2", "eu-west-1"] },
@@ -292,7 +293,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+  app.get('/api/auth/user', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       console.log('🔍 Auth user request - Session user:', req.user);
       console.log('🔍 Session ID:', req.sessionID);
@@ -310,7 +311,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Data Provider routes with static data (no database dependency)
-  app.get('/api/data-provider', isAuthenticated, async (req: any, res) => {
+  app.get('/api/data-provider', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -339,7 +340,7 @@ export function registerGeFiRoutes(app: Express) {
     }
   });
 
-  app.get('/api/datasets', isAuthenticated, async (req: any, res) => {
+  app.get('/api/datasets', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       // Return static sample datasets for demonstration
       const sampleDatasets = [
@@ -475,7 +476,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Profile setup route
-  app.post('/api/profile/setup', isAuthenticated, async (req: any, res) => {
+  app.post('/api/profile/setup', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       console.log("Full req.user object:", req.user);
       
@@ -551,7 +552,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Profile skip route
-  app.post('/api/profile/skip', isAuthenticated, async (req: any, res) => {
+  app.post('/api/profile/skip', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       // Just return success for skipping profile setup
       res.json({ 
@@ -565,7 +566,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // User profile information
-  app.get('/api/profile', isAuthenticated, async (req: any, res) => {
+  app.get('/api/profile', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const profile = await storage.getUserProfile(userId);
@@ -581,7 +582,7 @@ export function registerGeFiRoutes(app: Express) {
   // ===========================================
 
   // Get user portfolio
-  app.get('/api/portfolio', isAuthenticated, async (req: any, res) => {
+  app.get('/api/portfolio', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const portfolio = await storage.getUserPortfolio(userId);
@@ -607,7 +608,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Get portfolio assets
-  app.get('/api/portfolio/assets', isAuthenticated, async (req: any, res) => {
+  app.get('/api/portfolio/assets', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       // First get the user's portfolio
@@ -632,7 +633,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Portfolio AI Models
-  app.get('/api/portfolio/ai-models', isAuthenticated, async (req: any, res) => {
+  app.get('/api/portfolio/ai-models', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const aiModels = await storage.getUserAiModels(userId);
@@ -644,7 +645,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Portfolio AI Models Subscriptions
-  app.get('/api/portfolio/ai-models/subscriptions', isAuthenticated, async (req: any, res) => {
+  app.get('/api/portfolio/ai-models/subscriptions', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -708,7 +709,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Portfolio AI Models Usage History
-  app.get('/api/portfolio/ai-models/usage-history', isAuthenticated, async (req: any, res) => {
+  app.get('/api/portfolio/ai-models/usage-history', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -764,7 +765,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Portfolio AI Models Recommendations
-  app.get('/api/portfolio/ai-models/recommendations', isAuthenticated, async (req: any, res) => {
+  app.get('/api/portfolio/ai-models/recommendations', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -828,7 +829,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Portfolio AI Models Management
-  app.post('/api/portfolio/ai-models/manage', isAuthenticated, async (req: any, res) => {
+  app.post('/api/portfolio/ai-models/manage', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { action, subscriptionId } = req.body;
@@ -855,7 +856,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Portfolio Rebalancing
-  app.post('/api/portfolio/rebalance', isAuthenticated, async (req: any, res) => {
+  app.post('/api/portfolio/rebalance', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const { targetAllocation, threshold, autoRebalance } = req.body;
@@ -922,7 +923,7 @@ export function registerGeFiRoutes(app: Express) {
   // ===========================================
 
   // Risk Assessment Endpoints
-  app.get('/api/risk-assessment/profile', isAuthenticated, async (req: any, res) => {
+  app.get('/api/risk-assessment/profile', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -949,7 +950,7 @@ export function registerGeFiRoutes(app: Express) {
     }
   });
 
-  app.get('/api/risk-assessment/metrics', isAuthenticated, async (req: any, res) => {
+  app.get('/api/risk-assessment/metrics', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -974,7 +975,7 @@ export function registerGeFiRoutes(app: Express) {
     }
   });
 
-  app.get('/api/risk-assessment/recommendations', isAuthenticated, async (req: any, res) => {
+  app.get('/api/risk-assessment/recommendations', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       
@@ -1013,7 +1014,7 @@ export function registerGeFiRoutes(app: Express) {
     }
   });
 
-  app.post('/api/risk-assessment', isAuthenticated, async (req: any, res) => {
+  app.post('/api/risk-assessment', apiLimit, isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.id;
       const riskData = insertRiskAlertSchema.parse(req.body);
@@ -1308,7 +1309,7 @@ export function registerGeFiRoutes(app: Express) {
   });
 
   // Onchain payment routes
-  app.post('/api/ai-models/:id/onchain-invoice', isAuthenticated, async (req, res) => {
+  app.post('/api/ai-models/:id/onchain-invoice', apiLimit, isAuthenticated, async (req, res) => {
     try {
       const modelId = parseInt(req.params.id);
       const userId = req.user?.claims?.sub;
@@ -1343,7 +1344,7 @@ export function registerGeFiRoutes(app: Express) {
     }
   });
 
-  app.post('/api/ai-models/:id/verify-onchain', isAuthenticated, async (req, res) => {
+  app.post('/api/ai-models/:id/verify-onchain', apiLimit, isAuthenticated, async (req, res) => {
     try {
       const modelId = parseInt(req.params.id);
       const userId = req.user?.claims?.sub;

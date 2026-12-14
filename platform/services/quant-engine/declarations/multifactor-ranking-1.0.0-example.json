@@ -1,0 +1,474 @@
+{
+  "input": {
+    "asOfDate": "2027-03-01",
+    "evaluation": null,
+    "factors": [
+      {
+        "direction": "higher_better",
+        "id": "value",
+        "weight": "0.5"
+      },
+      {
+        "direction": "lower_better",
+        "id": "momentum",
+        "weight": "0.5"
+      }
+    ],
+    "observations": [
+      {
+        "factor": "value",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "A",
+        "sourceId": "filing-A-value",
+        "value": "1"
+      },
+      {
+        "factor": "value",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "B",
+        "sourceId": "filing-B-value",
+        "value": "2"
+      },
+      {
+        "factor": "value",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "C",
+        "sourceId": "filing-C-value",
+        "value": "3"
+      },
+      {
+        "factor": "value",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "D",
+        "sourceId": "filing-D-value",
+        "value": "4"
+      },
+      {
+        "factor": "value",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "E",
+        "sourceId": "filing-E-value",
+        "value": "5"
+      },
+      {
+        "factor": "momentum",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "A",
+        "sourceId": "filing-A-momentum",
+        "value": "5"
+      },
+      {
+        "factor": "momentum",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "C",
+        "sourceId": "filing-C-momentum",
+        "value": "3"
+      },
+      {
+        "factor": "momentum",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "D",
+        "sourceId": "filing-D-momentum",
+        "value": "2"
+      },
+      {
+        "factor": "momentum",
+        "periodEnd": "2026-12-31",
+        "publishedDate": "2027-02-15",
+        "securityId": "E",
+        "sourceId": "filing-E-momentum",
+        "value": "1"
+      }
+    ],
+    "policy": {
+      "maxObservationAgeDays": 365,
+      "minimumFactorCoverage": 1,
+      "missingPolicy": "renormalize_available_weights",
+      "sectorNeutral": false,
+      "standardization": "population_zscore",
+      "winsorizeLowerQuantile": "0",
+      "winsorizeUpperQuantile": "1"
+    },
+    "requestedAssurance": "none",
+    "universe": [
+      {
+        "eligibleFrom": "2020-01-01",
+        "eligibleTo": null,
+        "id": "A",
+        "sector": "tech"
+      },
+      {
+        "eligibleFrom": "2020-01-01",
+        "eligibleTo": null,
+        "id": "B",
+        "sector": "tech"
+      },
+      {
+        "eligibleFrom": "2020-01-01",
+        "eligibleTo": null,
+        "id": "C",
+        "sector": "energy"
+      },
+      {
+        "eligibleFrom": "2020-01-01",
+        "eligibleTo": null,
+        "id": "D",
+        "sector": "energy"
+      },
+      {
+        "eligibleFrom": "2020-01-01",
+        "eligibleTo": null,
+        "id": "E",
+        "sector": "energy"
+      }
+    ],
+    "weightsApprovedBy": "research-committee-2027-02"
+  },
+  "output": {
+    "artifactType": "multifactor_ranking",
+    "artifactVersion": 1,
+    "asOfDate": "2027-03-01",
+    "assurance": "unsupported_complete_workload",
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "631a4569d29db443f94957c636915eea004f56b51d03c6e87a9e323c0a4b32d3",
+    "coverage": {
+      "lookAheadObservationsExcluded": 0,
+      "ranked": 5,
+      "staleObservationsExcluded": 0,
+      "universe": 5
+    },
+    "evaluation": null,
+    "excluded": [],
+    "experimentStatus": "not_run",
+    "input": {
+      "asOfDate": "2027-03-01",
+      "evaluation": null,
+      "factors": [
+        {
+          "direction": "higher_better",
+          "id": "value",
+          "weight": "0.5"
+        },
+        {
+          "direction": "lower_better",
+          "id": "momentum",
+          "weight": "0.5"
+        }
+      ],
+      "observations": [
+        {
+          "factor": "value",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "A",
+          "sourceId": "filing-A-value",
+          "value": "1"
+        },
+        {
+          "factor": "value",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "B",
+          "sourceId": "filing-B-value",
+          "value": "2"
+        },
+        {
+          "factor": "value",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "C",
+          "sourceId": "filing-C-value",
+          "value": "3"
+        },
+        {
+          "factor": "value",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "D",
+          "sourceId": "filing-D-value",
+          "value": "4"
+        },
+        {
+          "factor": "value",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "E",
+          "sourceId": "filing-E-value",
+          "value": "5"
+        },
+        {
+          "factor": "momentum",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "A",
+          "sourceId": "filing-A-momentum",
+          "value": "5"
+        },
+        {
+          "factor": "momentum",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "C",
+          "sourceId": "filing-C-momentum",
+          "value": "3"
+        },
+        {
+          "factor": "momentum",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "D",
+          "sourceId": "filing-D-momentum",
+          "value": "2"
+        },
+        {
+          "factor": "momentum",
+          "periodEnd": "2026-12-31",
+          "publishedDate": "2027-02-15",
+          "securityId": "E",
+          "sourceId": "filing-E-momentum",
+          "value": "1"
+        }
+      ],
+      "policy": {
+        "maxObservationAgeDays": 365,
+        "minimumFactorCoverage": 1,
+        "missingPolicy": "renormalize_available_weights",
+        "sectorNeutral": false,
+        "standardization": "population_zscore",
+        "winsorizeLowerQuantile": "0",
+        "winsorizeUpperQuantile": "1"
+      },
+      "requestedAssurance": "none",
+      "universe": [
+        {
+          "eligibleFrom": "2020-01-01",
+          "eligibleTo": null,
+          "id": "A",
+          "sector": "tech"
+        },
+        {
+          "eligibleFrom": "2020-01-01",
+          "eligibleTo": null,
+          "id": "B",
+          "sector": "tech"
+        },
+        {
+          "eligibleFrom": "2020-01-01",
+          "eligibleTo": null,
+          "id": "C",
+          "sector": "energy"
+        },
+        {
+          "eligibleFrom": "2020-01-01",
+          "eligibleTo": null,
+          "id": "D",
+          "sector": "energy"
+        },
+        {
+          "eligibleFrom": "2020-01-01",
+          "eligibleTo": null,
+          "id": "E",
+          "sector": "energy"
+        }
+      ],
+      "weightsApprovedBy": "research-committee-2027-02"
+    },
+    "limitations": [
+      "scores are relative to the supplied universe, normalisation policy and approved weights; they are not return probabilities",
+      "point-in-time correctness depends on caller-declared publication dates; their authenticity is not verified",
+      "evaluation metrics use supplied realised outcomes and are research diagnostics, not investment-utility evidence"
+    ],
+    "meanFactorContribution": {
+      "momentum": -5.551115123125783e-18,
+      "value": -0.07071067811865475
+    },
+    "model": "GF-M67",
+    "modelVersion": "multifactor-ranking-1.0.0",
+    "normalisation": [
+      {
+        "clippedCount": 0,
+        "count": 5,
+        "degenerate": false,
+        "factor": "value",
+        "group": "__all__",
+        "lowerClip": 1.0,
+        "mean": 3.0,
+        "standardDeviation": 1.4142135623730951,
+        "upperClip": 5.0
+      },
+      {
+        "clippedCount": 0,
+        "count": 4,
+        "degenerate": false,
+        "factor": "momentum",
+        "group": "__all__",
+        "lowerClip": 1.0,
+        "mean": 2.75,
+        "standardDeviation": 1.479019945774904,
+        "upperClip": 5.0
+      }
+    ],
+    "permittedUse": "research_screen_only",
+    "probabilityInterpretation": "none",
+    "rankUnit": "ordinal_1_is_highest_score_competition_ties",
+    "rankedOrder": [
+      "E",
+      "D",
+      "C",
+      "B",
+      "A"
+    ],
+    "ranking": [
+      {
+        "contributions": {
+          "momentum": 0.5916079783099616,
+          "value": 0.7071067811865475
+        },
+        "coverage": {
+          "available": 2,
+          "required": 2
+        },
+        "effectiveWeights": {
+          "momentum": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "value": {
+            "denominator": "2",
+            "numerator": "1"
+          }
+        },
+        "id": "E",
+        "rank": 1,
+        "score": 1.2987147594965092,
+        "sector": "energy",
+        "sources": {
+          "momentum": "filing-E-momentum",
+          "value": "filing-E-value"
+        }
+      },
+      {
+        "contributions": {
+          "momentum": 0.253546276418555,
+          "value": 0.35355339059327373
+        },
+        "coverage": {
+          "available": 2,
+          "required": 2
+        },
+        "effectiveWeights": {
+          "momentum": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "value": {
+            "denominator": "2",
+            "numerator": "1"
+          }
+        },
+        "id": "D",
+        "rank": 2,
+        "score": 0.6070996670118287,
+        "sector": "energy",
+        "sources": {
+          "momentum": "filing-D-momentum",
+          "value": "filing-D-value"
+        }
+      },
+      {
+        "contributions": {
+          "momentum": -0.08451542547285165,
+          "value": 0.0
+        },
+        "coverage": {
+          "available": 2,
+          "required": 2
+        },
+        "effectiveWeights": {
+          "momentum": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "value": {
+            "denominator": "2",
+            "numerator": "1"
+          }
+        },
+        "id": "C",
+        "rank": 3,
+        "score": -0.08451542547285165,
+        "sector": "energy",
+        "sources": {
+          "momentum": "filing-C-momentum",
+          "value": "filing-C-value"
+        }
+      },
+      {
+        "contributions": {
+          "value": -0.7071067811865475
+        },
+        "coverage": {
+          "available": 1,
+          "required": 2
+        },
+        "effectiveWeights": {
+          "value": {
+            "denominator": "1",
+            "numerator": "1"
+          }
+        },
+        "id": "B",
+        "rank": 4,
+        "score": -0.7071067811865475,
+        "sector": "tech",
+        "sources": {
+          "value": "filing-B-value"
+        }
+      },
+      {
+        "contributions": {
+          "momentum": -0.760638829255665,
+          "value": -0.7071067811865475
+        },
+        "coverage": {
+          "available": 2,
+          "required": 2
+        },
+        "effectiveWeights": {
+          "momentum": {
+            "denominator": "2",
+            "numerator": "1"
+          },
+          "value": {
+            "denominator": "2",
+            "numerator": "1"
+          }
+        },
+        "id": "A",
+        "rank": 5,
+        "score": -1.4677456104422124,
+        "sector": "tech",
+        "sources": {
+          "momentum": "filing-A-momentum",
+          "value": "filing-A-value"
+        }
+      }
+    ],
+    "scoreUnit": "dimensionless_weighted_zscore_sum",
+    "sectorMeanScore": {
+      "energy": 0.6070996670118287,
+      "tech": -1.08742619581438
+    },
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "tieGroups": []
+  },
+  "scope": "Observed public synthetic interface example from the frozen reference study, not an independent oracle, authorized run or investment signal."
+}
