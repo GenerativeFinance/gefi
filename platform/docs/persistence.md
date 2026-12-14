@@ -150,11 +150,22 @@ Migration `0035_row_level_security` enables and **forces** row-level security on
 
 The API must connect as `gefi_app`. The append-only and write-scope triggers still apply under every role.
 
-**Exceptions.** Fifteen tables have no `organization_id`: `organizations`, `users`, and the thirteen legacy model and federation tables. They are temporary exceptions in `src/row-level-security.ts`, and #1274 PR 2 gives them policies. The list may only shrink.
+**Tables without `organization_id`.** Migration `0036_row_level_security_legacy_tables` forces row-level security on the fifteen tables that have no `organization_id`. Each policy derives the tenant from the row the table hangs off. There are no exceptions: `RLS_TEMPORARY_EXCEPTIONS` in `src/row-level-security.ts` is empty, and adding a table to it needs its own review.
+
+| Tables | `gefi_tenant_isolation` (`USING` and `WITH CHECK`) |
+|---|---|
+| `organizations` | `id` equals the tenant setting |
+| `users` | a `memberships` row joins the user to the tenant. A user in two organisations is visible to both |
+| `model_versions`, `scenarios`, `assumptions`, `calculations`, `training_rounds`, `privacy_budgets`, `budget_reservations` | the `models` row named by `model_id` belongs to the tenant |
+| `round_manifests`, `round_roster`, `client_updates`, `update_commitments`, `aggregation_commitments`, `proof_artifacts` | the round's model (`training_rounds` → `models`) belongs to the tenant |
+
+`organizations` and `users` also carry restrictive `gefi_tenant_no_insert` and `gefi_tenant_no_delete` policies. `gefi_app` can therefore never create or delete an organisation or a user, even under a matching tenant setting. Those are provisioning actions for `gefi_operator`, or `gefi_migrator` in a migration; both bypass row-level security. The repository already refuses changes to `users` and `memberships` with `identity_administration_requires_dedicated_repository`. A user-creation path, such as #1276's admin flow, must run under the operator role.
 
 **Enumeration test.** `tests/row-level-security.test.ts` (`TEST_RLS_DATABASE_URL`, superuser on an empty disposable database) fails when any other table lacks forced row-level security and the policy, so every later tenant table must add its own policy in its migration. The same test checks reads and writes as `gefi_app` across organisations and with no tenant setting, both live and on a `pg_dump`/`pg_restore` copy made by `gefi_operator`. It is listed in `ci/postgres-unregistered.json` until its fixture registration lands (#1216, #971).
 
-**Not yet covered.** In PR 1, the route matrix and restore suites still connect as the fixture superuser, which bypasses row-level security. Running them as `gefi_app` is #1274 PR 2.
+**Route matrix as `gefi_app`.** Run `tests/route-authorization.test.ts` with `TEST_AUTH_APPLICATION_ROLE=1` and a superuser `TEST_AUTH_DATABASE_URL`. The suite seeds as the superuser, creates the roles, and then serves every route through `gefi_app`. Its last case checks in `pg_stat_activity` that the repository's connections belong to `gefi_app` without `BYPASSRLS`.
+
+The registered CI job still runs this suite as the fixture superuser. Switching the job is a `ci/run.py` change, owned by S02. The other database suites also still connect as the superuser.
 
 ## Backup and restore
 

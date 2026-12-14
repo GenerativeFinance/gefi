@@ -1,4 +1,5 @@
-// #1274 PR 1: forced row-level security, restricted roles and the catalogue enumeration test.
+// #1274: forced row-level security, restricted roles and the catalogue enumeration test.
+// PR 1 (migration 0035) covers the tables with organization_id; PR 2 (migration 0036) the fifteen without it.
 //
 //   TEST_RLS_DATABASE_URL=postgres://<superuser>@127.0.0.1:5432/<empty disposable database> pnpm --filter @gefi/db exec vitest run tests/row-level-security.test.ts
 //
@@ -12,13 +13,22 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
-import { DATABASE_ROLES, RLS_GLOBAL_TABLES, RLS_POLICY_NAME, RLS_TEMPORARY_EXCEPTIONS } from "../src/row-level-security";
+import {
+  DATABASE_ROLES, RLS_DERIVED_TENANT_TABLES, RLS_GLOBAL_TABLES, RLS_POLICY_NAME, RLS_PROVISIONING_ONLY_TABLES, RLS_TEMPORARY_EXCEPTIONS,
+} from "../src/row-level-security";
 
 const url = process.env.TEST_RLS_DATABASE_URL;
 const A = "12740000-0000-4000-8000-00000000000a";
 const B = "12740000-0000-4000-8000-00000000000b";
 const MODEL_A = "12740000-0000-4000-8000-0000000000a1";
 const MODEL_B = "12740000-0000-4000-8000-0000000000b1";
+const USER_A = "12740000-0000-4000-8000-0000000001a1";
+const USER_B = "12740000-0000-4000-8000-0000000001b1";
+const USER_SHARED = "12740000-0000-4000-8000-0000000001c1";
+const ROUND_A = "12740000-0000-4000-8000-0000000002a1";
+const ROUND_B = "12740000-0000-4000-8000-0000000002b1";
+const NEW_ORG = "12740000-0000-4000-8000-00000000000c";
+const HASH = "0".repeat(64);
 const rolesScript = readFileSync(fileURLToPath(new URL("../scripts/setup-database-roles.sql", import.meta.url)), "utf8");
 
 const withUser = (base: string, user: string, database?: string) => {
@@ -42,6 +52,53 @@ async function unprotectedTables(sql: postgres.Sql) {
   return rows.filter(row => !exempt.has(row.table) && !(row.rls && row.forced && row.policies.includes(RLS_POLICY_NAME)))
     .map(row => `${row.table}${row.hasOrg ? "" : " (no organization_id and not listed as global)"}`);
 }
+
+const errorCode = async (work: () => Promise<unknown>) => {
+  try { await work(); return ""; } catch (error) { return (error as { code?: string }).code ?? "error"; }
+};
+
+/**
+ * The same probe for the tables migration 0036 protects, which have no organization_id: organizations (own row),
+ * users (through a membership of the tenant), a model child (scenarios) and a round child (round_manifests).
+ */
+async function derivedTenantProbe(appUrl: string) {
+  const app = postgres(appUrl, { max: 1, onnotice: () => {} });
+  try {
+    const asTenant = <T>(tenant: string | null, work: (sql: postgres.TransactionSql) => Promise<T>) => app.begin(async sql => {
+      if (tenant) await sql`select set_config('gefi.organization_id', ${tenant}, true)`;
+      return work(sql);
+    });
+    const ids = (rows: { id: string }[]) => rows.map(row => row.id);
+    return {
+      organizations: ids(await asTenant(A, sql => sql`select id from organizations order by id`)),
+      users: ids(await asTenant(A, sql => sql`select id from users order by id`)),
+      scenarios: (await asTenant(A, sql => sql`select model_id from scenarios order by model_id`)).map(row => row.model_id),
+      trainingRounds: ids(await asTenant(A, sql => sql`select id from training_rounds order by id`)),
+      roundManifests: (await asTenant(A, sql => sql`select round_id from round_manifests order by round_id`)).map(row => row.round_id),
+      crossOrganizationUpdate: (await asTenant(A, sql => sql`update organizations set name = 'x' where id = ${B}`)).count,
+      ownOrganizationUpdate: (await asTenant(A, sql => sql`update organizations set name = 'Synthetic A renamed' where id = ${A}`)).count,
+      ownOrganizationDelete: (await asTenant(A, sql => sql`delete from organizations where id = ${A}`)).count,
+      // The tenant setting names the new organization, so the 0002 write-scope trigger passes and only the policy refuses.
+      organizationInsert: await errorCode(() => asTenant(NEW_ORG, sql => sql`insert into organizations(id, name, slug) values(${NEW_ORG}, 'New', 'rls-new')`)),
+      crossUserUpdate: (await asTenant(A, sql => sql`update users set display_name = 'x' where id = ${USER_B}`)).count,
+      memberUserDelete: (await asTenant(A, sql => sql`delete from users where id = ${USER_A}`)).count,
+      userInsert: await errorCode(() => asTenant(A, sql => sql`insert into users(email, display_name) values('new@example.test', 'New')`)),
+      crossScenarioUpdate: (await asTenant(A, sql => sql`update scenarios set name = 'x' where model_id = ${MODEL_B}`)).count,
+      crossScenarioInsert: await errorCode(() => asTenant(A, sql => sql`insert into scenarios(model_id, name) values(${MODEL_B}, 'cross')`)),
+      crossManifestInsert: await errorCode(() => asTenant(A, sql => sql`insert into round_manifests(round_id, manifest) values(${ROUND_B}, '{}')`)),
+      untenanted: (await asTenant(null, sql => sql`select
+        (select count(*) from organizations)::int + (select count(*) from users)::int + (select count(*) from scenarios)::int
+        + (select count(*) from training_rounds)::int + (select count(*) from round_manifests)::int as n`))[0]!.n,
+      untenantedScenarioInsert: await errorCode(() => asTenant(null, sql => sql`insert into scenarios(model_id, name) values(${MODEL_A}, 'none')`)),
+    };
+  } finally { await app.end(); }
+}
+
+const derivedExpectation = {
+  organizations: [A], users: [USER_A, USER_SHARED], scenarios: [MODEL_A], trainingRounds: [ROUND_A], roundManifests: [ROUND_A],
+  crossOrganizationUpdate: 0, ownOrganizationUpdate: 1, ownOrganizationDelete: 0, organizationInsert: "42501",
+  crossUserUpdate: 0, memberUserDelete: 0, userInsert: "42501", crossScenarioUpdate: 0, untenanted: 0, untenantedScenarioInsert: "42501",
+};
 
 /** Read, insert, update and delete as gefi_app against one database; returns what the role could see and change. */
 async function applicationRoleProbe(appUrl: string) {
@@ -86,6 +143,22 @@ describe.skipIf(!url)("forced row-level security through the restricted applicat
         await sql`insert into models(id, organization_id, name) values (${model}, ${org}, 'Synthetic model')`;
       });
     }
+    // Legacy rows without organization_id: one user per tenant, one shared by both, and a scenario, round and manifest each.
+    await admin`insert into users(id, email, display_name) values
+      (${USER_A}, 'a@example.test', 'Synthetic A user'), (${USER_B}, 'b@example.test', 'Synthetic B user'),
+      (${USER_SHARED}, 'shared@example.test', 'Synthetic shared user')`;
+    await admin`insert into memberships(organization_id, user_id, role) values
+      (${A}, ${USER_A}, 'admin'), (${B}, ${USER_B}, 'admin'), (${A}, ${USER_SHARED}, 'viewer'), (${B}, ${USER_SHARED}, 'viewer')`;
+    for (const [org, model, round] of [[A, MODEL_A, ROUND_A], [B, MODEL_B, ROUND_B]] as const) {
+      await admin.begin(async sql => {
+        await sql`select set_config('gefi.organization_id', ${org}, true)`;
+        await sql`insert into scenarios(model_id, name) values (${model}, 'Synthetic scenario')`;
+        await sql`insert into model_versions(model_id, version, content_hash) values (${model}, 1, ${HASH})`;
+        await sql`insert into training_rounds(id, model_id, model_version_hash, protocol_version, privacy)
+          values (${round}, ${model}, ${HASH}, 'synthetic', '{}')`;
+        await sql`insert into round_manifests(round_id, manifest) values (${round}, '{}')`;
+      });
+    }
     restoredName = `${databaseName(url!)}_restored`;
   }, 120_000);
   afterAll(async () => {
@@ -106,11 +179,11 @@ describe.skipIf(!url)("forced row-level security through the restricted applicat
     expect(unowned).toEqual([]);
   });
 
-  it("every table with organization_id has forced row-level security and the tenant policy", async () => {
+  it("every public table has forced row-level security and the tenant policy", async () => {
     expect(await unprotectedTables(admin)).toEqual([]);
     const counted = await admin`select count(*)::int as n from pg_class c join pg_namespace n on n.oid=c.relnamespace
       where n.nspname='public' and c.relforcerowsecurity`;
-    expect(counted[0]!.n).toBe(56);
+    expect(counted[0]!.n).toBe(71);
   });
 
   it("the catalogue test fails for a table added without a policy", async () => {
@@ -123,10 +196,21 @@ describe.skipIf(!url)("forced row-level security through the restricted applicat
     } finally { await admin`drop table rls_probe_unprotected, rls_probe_unlisted`; }
   });
 
-  it("the temporary exception list holds only the fifteen tables without organization_id", async () => {
-    expect(RLS_TEMPORARY_EXCEPTIONS).toHaveLength(15);
-    const withOrg = await admin`select table_name from information_schema.columns where table_schema='public' and column_name='organization_id' and table_name in ${admin([...RLS_TEMPORARY_EXCEPTIONS])}`;
+  it("no table is a temporary exception; the fifteen without organization_id derive their tenant", async () => {
+    expect(RLS_TEMPORARY_EXCEPTIONS).toEqual([]);
+    const derived = Object.keys(RLS_DERIVED_TENANT_TABLES);
+    expect(derived).toHaveLength(15);
+    const withOrg = await admin`select table_name from information_schema.columns where table_schema='public' and column_name='organization_id' and table_name in ${admin(derived)}`;
     expect(withOrg).toEqual([]);
+    const restrictive = await admin`select tablename, cmd from pg_policies where schemaname='public' and permissive='RESTRICTIVE' order by tablename, cmd`;
+    expect(restrictive).toEqual(RLS_PROVISIONING_ONLY_TABLES.flatMap(tablename => [{ tablename, cmd: "DELETE" }, { tablename, cmd: "INSERT" }]));
+  });
+
+  it("live: organizations, users and the legacy model and round tables are confined to the tenant", async () => {
+    const probe = await derivedTenantProbe(withUser(url!, DATABASE_ROLES.application));
+    expect(["23514", "42501"]).toContain(probe.crossScenarioInsert);
+    expect(["23514", "42501"]).toContain(probe.crossManifestInsert);
+    expect(probe).toEqual({ ...derivedExpectation, crossScenarioInsert: probe.crossScenarioInsert, crossManifestInsert: probe.crossManifestInsert });
   });
 
   it("live: cross-tenant reads are empty, cross-tenant writes are refused, and no tenant setting sees and writes nothing", async () => {
@@ -159,5 +243,9 @@ describe.skipIf(!url)("forced row-level security through the restricted applicat
     const probe = await applicationRoleProbe(withUser(url!, DATABASE_ROLES.application, restoredName));
     expect(["23514", "42501"]).toContain(probe.crossInsert);
     expect(probe).toMatchObject({ visible: [A], crossUpdate: 0, crossDelete: 0, untenanted: 0, untenantedInsert: "42501" });
+    const derived = await derivedTenantProbe(withUser(url!, DATABASE_ROLES.application, restoredName));
+    expect(["23514", "42501"]).toContain(derived.crossScenarioInsert);
+    expect(["23514", "42501"]).toContain(derived.crossManifestInsert);
+    expect(derived).toMatchObject(derivedExpectation);
   }, 120_000);
 });
