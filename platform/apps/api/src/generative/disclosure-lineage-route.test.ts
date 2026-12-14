@@ -169,9 +169,9 @@ it('blocks substituted old financial source while retaining its saved review his
 it('requires the current recipient and reviewer authority for reviewed export', async () => {
     const f = await fixture(), d = await f.generate();
     expect((await f.approve(d.draftId)).status).toBe(200);
-    expect((await f.exportTo(d.draftId, true, subjects.outsider)).status).toBe(503); // generic route mapping is retained, no package
+    expect((await f.exportTo(d.draftId, true, subjects.outsider)).status).toBe(403); // recipient scope denial is an explicit 403 (memo export binding), no package
     f.revokeRecipient();
-    expect((await f.exportTo(d.draftId)).status).toBe(503);
+    expect((await f.exportTo(d.draftId)).status).toBe(403);
     const g = await fixture(), gd = await g.generate();
     await g.approve(gd.draftId);
     g.revokeReviewer();

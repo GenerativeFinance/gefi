@@ -562,7 +562,9 @@ def python_tests():
         ("python-ci-tests", ROOT / "ci/tests", "test_*.py"),
         ("python-service-contract-tests", ROOT / "services/contracts/tests", "test_*.py"),
         ("python-simulation-boundary-tests", ROOT / "services/fl-coordinator", "test_simulation_boundary.py"),
-        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py"),
+        # quant-engine is an import root here: evaluation references call the gefi_quant producers they check, and a
+        # module whose bytes are pinned by retained evidence cannot add the path itself.
+        ("python-evaluation-tests", ROOT / "evaluation/tests", "test_*.py", (ROOT / "services/quant-engine",)),
         # Pure-Python federation and transport boundaries that no lane collected before (#67). The native fzkml suites
         # stay in their own native tier because they need those artifacts. The privacy-accountant suites follow below.
         ("python-fl-mechanism-tests", ROOT / "services/fl-coordinator", "test_mechanism_path.py"),
