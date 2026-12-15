@@ -40,7 +40,7 @@ This slice does not evaluate any copilot or language model. It does not judge wh
 
 ## Gates
 
-Integrated acceptance still needs:
+When written, integrated acceptance waited on the items below. All three closed on 6-7 December 2026 and #188 closed on 4 December 2026; these metrics have not been re-checked against the merged contracts, so the input shapes remain local proposals (Refs #1291).
 - #81: versioned model/numerical contracts. The input shapes here are local proposals.
 - #73: the shared result envelope and evidence ingestion.
 - #67: CI tiers. The existing `python-evaluation-tests` lane discovers `evaluation/tests/test_*.py`.

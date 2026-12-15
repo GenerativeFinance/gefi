@@ -22,11 +22,7 @@ trading, payments, external communications or production data migration.
 
 ## Open decisions
 
-| ID | Decision / accountable role | Gate and safe state |
-|---|---|---|
-| D-01 | Assign individual maintainers/CODEOWNERS — repository maintainer | Before accepting live module ownership; do not invent GitHub accounts/approvers |
-| D-02 | Web/API hosts, region, DNS window and rollback authority — Deployment | Before MIG-02/06 promotion; no DNS/redirect changes here |
-| D-03 | Canonical identity provider, subject linking and service audiences — Identity/Shared contracts (#58/#61/#62) | Canonical demo auth remains a blocker; no silent transitional-provider reuse or email-based account merging |
-| D-04 | Artifact backend/regions, access, retention and digest migration — Persistence/Deployment (#59/#68/#72/#93) | No assumed object existence or download authorization |
-| D-05 | Slug/ID collisions and intentionally retired features — Registry/Product UI (#81/MIG-07) | Before aliases; source generation remains part of identity |
-| D-06 | Participant administration, transport and non-collusion assumptions — Participants/Security (#79) | Before real-data pilot; multi-client demos are not independent institutions |
+Owner decisions D-01 to D-06 moved to the decision register,
+[`decisions.md`](decisions.md#migration-decisions-d-01-to-d-06-moved-from-migration-tasksmd-last-changed-1-dec-2026),
+with their status and the later questions that re-ask them (#1256, #1257). This file
+keeps no second decision table (Refs #1291).

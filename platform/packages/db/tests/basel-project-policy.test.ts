@@ -19,6 +19,7 @@ import { bytesDigest, canonical, digest, DOMAIN_VERSION } from "../../schemas/sr
 import type { DataPolicy, Dataset } from "../../schemas/src/domain/datasets.js";
 import { buildManifest, DatasetBinding, OutputReceipt } from "../../schemas/src/domain/manifests.js";
 import { postgresRepository } from "../src/repository.js";
+import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
 const platform = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(new URL(path, platform));
@@ -106,7 +107,7 @@ if (database) it("binds the computed model, permitted pack snapshot and currency
     await sql`insert into domain_dataset_provider_grants (organization_id,project_id,user_id,provider_id)
       values (${org},${scope.projectId},${operator},${dataset.providerId})`;
 
-    const datasets = createProvisionedDatasetRepository(writer, principal);
+    const datasets = createProvisionedDatasetRepository(writer, principal, undefined, TEST_SOURCES);
     await datasets.register(dataset);
     const policyDigest = await datasets.policy(policy);
     const rulePackSha256 = await bytesDigest(policySourceBytes);
@@ -116,7 +117,7 @@ if (database) it("binds the computed model, permitted pack snapshot and currency
       policyDigest, asOf: date, interval: { start: "2026-01-01T00:00:00Z", end: "2027-01-01T00:00:00Z" },
       records: [{ id: input.rulePack.id, eventTime: date, availableAt: date, vintageId: input.rulePack.version }],
       quality: [{ checkId: "synthetic-pack-identity", status: "passed", limitation: "Identity of the merged public synthetic fixture only" }],
-      parentSnapshotId: null, correctionReason: null });
+      parentSnapshotId: null, correctionReason: null }, testSource());
 
     const app = createApp(reader, org, security);
     const base = `/v1/projects/${scope.projectId}`;
@@ -208,7 +209,7 @@ if (database) it("binds the computed model, permitted pack snapshot and currency
     const newer = await datasets.snapshot({ ...snapshot.body, id: "research-2-pack", contentDigest: newerPackSha256,
       asOf: new Date(Date.parse(date) + 86_400_000).toISOString(),
       records: [{ id: newerPack.id, eventTime: date, availableAt: date, vintageId: newerPack.version }],
-      parentSnapshotId: snapshot.body.id, correctionReason: "Newer synthetic rule-pack version" });
+      parentSnapshotId: snapshot.body.id, correctionReason: "Newer synthetic rule-pack version" }, testSource());
     expect(newer.snapshotDigest).not.toBe(snapshot.snapshotDigest);
     const pinned = await createRunManifestRepository(reader, principal, projectEvidenceServices(reader)).run(scope, attempt.runId);
     expect(pinned.manifest).toEqual(reopened.manifest);

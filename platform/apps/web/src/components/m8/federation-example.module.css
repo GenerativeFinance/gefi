@@ -11,3 +11,13 @@
 .record{overflow-wrap:anywhere}
 .copy{max-width:72ch}
 @media(max-width:700px){.facts{grid-template-columns:1fr;gap:4px}.facts dd{margin-bottom:10px}.field{width:100%}.controls button{max-width:100%;white-space:normal}}
+/* #102: at 390 px the 150 px pinned Participant column used to cover ~59 px of "Recovery · next owner" even at full
+   scroll, because that column was wider than the space beside the pin. Below 700 px the pin narrows and every scrolled
+   column is capped at the region's width minus the pin (container query units), so each column, the last included,
+   can be scrolled fully clear of the pinned identity. scroll-padding keeps focused links out from under the pin. */
+@media(max-width:700px){
+.roster{container-type:inline-size;--pin:104px;scroll-padding-inline-start:var(--pin)}
+.roster .table.table th:first-child{width:var(--pin);min-width:var(--pin);max-width:var(--pin);overflow-wrap:anywhere}
+.roster .table.table.table{table-layout:fixed;min-width:0;width:calc(var(--pin) + 4 * min(200px, 100cqi - var(--pin)))}
+.roster .table.table :is(th,td):not(:first-child){width:min(200px, 100cqi - var(--pin));white-space:normal;overflow-wrap:anywhere}
+}
