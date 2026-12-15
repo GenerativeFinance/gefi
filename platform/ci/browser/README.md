@@ -7,18 +7,19 @@ is the owner's decision, and comes only after a 30-PR informational pilot throug
 
 | File | What it does |
 |---|---|
-| `preview-browser-smoke.mjs` | Step 1. Opens `/home` of a built preview, waits for `main`, types in "Find a workspace page" and waits for "No matching pages". It fails on any uncaught page error and on any same-origin `/_next/static/*.js` that does not load |
-| `run-journeys.mjs` | Step 2. Runs the five PR journeys against one build and one isolated demo-mode `next start`, each with its own evidence directory and counted assertions. Writes `summary.json` and `summary.md` |
-| `count-assertions.mjs` | `node --import` preload that counts `node:assert` calls and provides the deliberate-failure control |
+| `preview-browser-smoke.mjs` | Step 1. Opens `/home` of a built preview and checks content only `/home` renders. Drives the shared search: no status before typing, "No matching pages" after typing, the status gone after clearing. It fails on any uncaught page error and on any same-origin `/_next/static/*.js` that does not load within its error window |
+| `run-journeys.mjs` | Step 2. Runs the five PR journeys (a fixed list, not yet read from the inventory) against one build and one isolated demo-mode `next start`. Each journey gets its own evidence directory, counted assertions and an allowlisted environment. Writes `summary.json` and `summary.md`, including coverage |
+| `count-assertions.mjs` | `node --import` preload that counts `node:assert` calls that passed and those that failed (caught ones included), and provides the deliberate-failure control |
 | `locale-input-observations.mjs` | The input-contract observation (register T08) on `/models/builder` |
 | `inventory.py`, `inventory.json` | Step 3. One row per browser check. `python-ci-tests` fails on a script without a row |
 
 ## Step 1: browser check of the built preview
 
-Serve the built `.pages` directory on loopback and run the HTTP smoke, then the browser smoke:
+From the repository root, build, serve the built `.pages` directory on loopback, then run the HTTP smoke and the browser
+smoke. The evidence directory is any writable path; `$RUNNER_TEMP` in CI.
 
 ```bash
-pnpm --filter @gefi/web build:pages
+pnpm --dir platform install --frozen-lockfile && pnpm --dir platform --filter @gefi/web build:pages
 ```
 
 ```bash
@@ -26,10 +27,15 @@ cd platform/apps/web && ./node_modules/.bin/wrangler pages dev .pages --ip 127.0
 ```
 
 ```bash
-node platform/infra/pages/smoke.mjs http://127.0.0.1:8788 && node platform/ci/browser/preview-browser-smoke.mjs http://127.0.0.1:8788 "$RUNNER_TEMP/preview-browser"
+node platform/infra/pages/smoke.mjs http://127.0.0.1:8788 && node platform/ci/browser/preview-browser-smoke.mjs http://127.0.0.1:8788 "${RUNNER_TEMP:-/tmp}/preview-browser"
 ```
 
-`/ready` answering 503 `{"ok": false, "service": "gefi-web"}` fails neither smoke.
+`/ready` answering 503 `{"ok": false, "service": "gefi-web"}` fails neither smoke. The browser smoke does not read
+`/ready`; the HTTP smoke accepts that exact 503 body.
+
+**Error window.** Page errors and failed scripts are collected from navigation until the final check. The final check
+runs after network idle plus a fixed 1 s settle period. If the network never goes idle within 10 s, that is recorded as
+`networkIdle: false` in the evidence, not hidden. Errors after the window are out of scope.
 
 **Recorded locally** on 14 Dec 2026, main `7ea8ec55`, Node 22.23.5, Chromium 1243 headless, `wrangler pages dev` 4.171.0:
 
@@ -42,22 +48,56 @@ node platform/infra/pages/smoke.mjs http://127.0.0.1:8788 && node platform/ci/br
 The throwing chunk still let the search interaction work, because the search lives in the shared workspace layout.
 The page-error check, not the interaction, is what catches it. Both checks are needed.
 
+**Re-recorded** on 15 Dec 2026, main `49803a89`, with the follow-up checks (`/home`-specific content, status
+transitions, error window). Each control was served alone on loopback.
+
+| Build | HTTP smoke | Browser smoke |
+|---|---|---|
+| as built | pass | **pass**, 9 assertions; network idle reached; 13 s including the settle window |
+| `/home` page chunk throws | **pass** | **fail**: `the /home workspace overview is missing` (after 3 assertions) |
+| `/home` page chunk deleted | fail | **fail**: `the /home heading is missing` |
+
 ## Step 2: five journeys
 
 ```bash
-pnpm --filter @gefi/web build
+pnpm --dir platform --filter @gefi/web build
 ```
 
 ```bash
-node platform/ci/browser/run-journeys.mjs --evidence "$RUNNER_TEMP/journeys" --revision "$GITHUB_SHA"
+node platform/ci/browser/run-journeys.mjs --evidence "${RUNNER_TEMP:-/tmp}/journeys" --revision "$(git rev-parse HEAD)"
 ```
 
-A journey passes only with exit 0 **and** at least one counted assertion. A bare `assert(x)` call is not counted, so
-counts are a lower bound. A journey that needs a fixture the runner cannot create is listed as `excluded` with the
-missing input, never as passed. `--force-failure <journey>` makes that journey's first assertion fail and names it:
-this is the deliberate-failure control. `--api-down` points the runner's app at a closed port. The summary says which
-journeys that cannot affect. After the runs, every evidence file is scanned for token shapes and for the values of
-the env vars named in `GEFI_PRIVATE_ENV`. A hit fails the run and names the file, never the value.
+**What counts as a pass:**
+- A journey passes only with exit 0, at least one assertion that **passed**, and no assertion that failed. A failure
+  the check caught and swallowed still counts as failed.
+- A bare `assert(x)` call is not counted, so counts are a lower bound.
+- Where the counter has to rebuild an `assert.ok` failure message, the message says so.
+
+**Exclusions and coverage:**
+- A journey whose fixture input is unset, or whose named fixture file is missing, is listed as `excluded`, never as
+  passed. The runway journey needs `TEST_RUNWAY_EVIDENCE` and `TEST_RUNWAY_EVIDENCE.artifact.json`.
+- Every summary states coverage: "N of M selected journeys passed".
+- `--require-all` makes any exclusion fail the run.
+
+**Controls:**
+- `--force-failure <journey>` makes that journey's first assertion fail and records which assertion. This is the
+  deliberate-failure control.
+- Forcing a journey that would be excluded is refused before anything runs.
+- A forced journey that ends before any assertion is reported as `control-not-exercised`, and fails the run.
+- `--api-down` points the runner's app at a closed port, and the summary says which journeys that cannot affect.
+- `workspace-access` and `cash-export-scope` start their own `next start` on a random loopback port. Their summary
+  rows say so instead of showing the runner's URL.
+
+**Environment.** Journeys inherit only `CHILD_ENV`, the runtime variables Node, Playwright and Chromium need, plus
+their own fixture inputs. They never see the runner's whole environment.
+
+**Evidence scan:**
+- Nothing a journey printed is shown before the scan. During the run, only each journey's state goes to stderr.
+- The scan covers every evidence file and each journey's failure detail. It looks for token shapes and for the values
+  of the env vars named in `GEFI_PRIVATE_ENV`.
+- Compressed archives (`.zip`, `.gz`, …) and files over 50 MiB cannot be scanned as text, so they count as
+  `unscanned` hits. Unvetted evidence is never reported as clean.
+- A hit fails the run, names the file (never the value), and replaces that journey's summary detail with "withheld".
 
 **Recorded locally** on 14 Dec 2026, main `7ea8ec55`:
 
@@ -76,6 +116,19 @@ the env vars named in `GEFI_PRIVATE_ENV`. A hit fails the run and names the file
   fixture upstream internally, which `--api-down` does not reach. "API down makes the affected journeys fail" is
   therefore covered inside those two scripts, not by the runner.
 - **Evidence scan:** no hits on any run.
+
+**Re-recorded** on 15 Dec 2026, main `49803a89`, with the follow-up runner. Counts are now **passed** assertions.
+
+| Run | Result |
+|---|---|
+| All five journeys | **failed**. Coverage: 2 of 5 passed, 1 excluded, 2 failed. `comparison-outcome` passed (30), `a11y-structure` passed (2), `runway-workspace` excluded. `workspace-access` failed (41 passed before the failure) and `cash-export-scope` failed (12 passed, failure at line 135), both still failing on main |
+| `--force-failure comparison-outcome` | **failed**: `deliberate-failure control: assertion #1 (assert.match) forced to fail`; 0 passed assertions for that journey |
+| `--force-failure runway-workspace` with no fixture | refused before anything ran (exit 2): "that journey would be excluded …, so the control could not be exercised" |
+| `--api-down --require-all` (the two demo journeys) | passed, 2 of 2; both labelled "does not use the control API" |
+| `--require-all` with the runway journey excluded | **failed**: 1 of 2 passed, 1 excluded |
+
+- The evidence scan found nothing on any run.
+- Only journey states were printed before the scan.
 
 ## Input contract by locale (register T08): observations
 
@@ -100,10 +153,25 @@ WEB_TEST_URL=http://127.0.0.1:3000 node platform/ci/browser/locale-input-observa
 | A-01 | `0`, `-0` | accepted |
 | A-05 operating expenses / burn (USD) | `0`, `-0`, `400000.50` | accepted |
 
-**What this shows.** The page has one strict contract whatever the locale: ASCII digits with an optional `.` decimal,
-and no grouping, in `lib/m8/model-workspace.ts` (`parsePercent`, `parseInputs`). A decimal is never read 10 times too
-large. Every ambiguous form is refused, with a message showing the accepted form. That meets the issue's "ask the user
-to correct the input" alternative.
+**What this shows, and what it does not.**
+- **Recorded per case:** the typed input, the "Read as" line (percentage fields only), accepted or refused, the
+  validation message, the resulting URL and any non-GET request.
+- **One contract in every locale.** Across these 60 cases, the page applied one strict contract whatever the locale:
+  ASCII digits, an optional `.` decimal and no grouping (`lib/m8/model-workspace.ts`, `parsePercent` and
+  `parseInputs`). Every ambiguous form was refused, with a message showing the accepted form.
+- **Assertions:**
+  - An accepted percentage must show a parseable reading.
+  - No reading is 10 times too large.
+- **What the bound cannot judge:**
+  - USD fields have no reading line, so the bound cannot check them. Their accept or refuse outcome is recorded.
+  - A refused input has no reading to check.
+- **Not observed:**
+  - the calculated snapshot values;
+  - any request payload (the page sends none);
+  - downloaded units.
+
+  The issue's "assert the request payload, the displayed result and the downloaded units" is therefore still open for
+  this page.
 
 **Findings for the owner of `/models/builder`, the financial-journey page and model session.** These are recorded, not
 fixed here:
@@ -118,23 +186,25 @@ fixed here:
 4. **Not observed here:** request payloads (there are none on this page) and downloaded units (this flow has no
    download). The export journeys cover units: `cash-export-scope`.
 
-## Step 3: nightly batches (plan; not wired)
+## Step 3: nightly batches (plan; not wired, and no inventory-driven runner exists yet)
 
 `inventory.json` assigns every script:
 
 - `pr-journeys`: the five above.
-- `nightly-url-01` … `nightly-url-10`: at most twelve scripts each (118 in all), which need only a served build.
+- `nightly-url-01` … `nightly-url-11`: at most twelve scripts each (121 in all on 15 Dec), which need only a served build.
 - `nightly-self-hosted`: scripts that start their own fixture servers.
 - No batch, with a named `skip_reason`: scripts that need a database, a Python service or another worktree.
 
 Owners are `unassigned: owner decision on #1230` until the page and model sessions claim their rows.
 
-- **Running.** One nightly job per batch, serially within the batch, all from one build:
-  `node platform/ci/browser/run-journeys.mjs`-style execution with the batch's scripts. The runner generalises by
-  reading the batch from `inventory.json`; the five-journey list is its first batch. Where a script supports it, vary
+- **Running (future work).** One nightly job per batch, serially within the batch, all from one build. Today
+  `run-journeys.mjs` runs only its fixed list of five journeys. Reading a batch from `inventory.json` is a change still
+  to be made, and nothing in this directory runs a nightly batch yet. Where a script supports it, vary
   the viewport, zoom, keyboard-only use, reduced motion and offline recovery.
 - **Recording.** Each run records passed assertions, skips and owners per batch. `last_true_pass` is set only to the
-  URL of a CI run where that script passed. `inventory.py` refuses anything else, including a local pass.
+  URL of a CI run of `GenerativeFinance/gefi` where that script passed. `inventory.py --check` refuses any other URL,
+  including a local pass. `--check --verify-runs` also reads each run from the Actions API, and refuses one that did
+  not complete with `success`.
 - **Failure traces.** Upload the batch's evidence directory only on failure, and only after the evidence scan passes.
   A scan hit blocks the upload and names the file.
 - **Freshness.** Report each batch's last successful run age from the Actions API, independently of the schedule, in
