@@ -159,7 +159,9 @@ export function createRunManifestRepository(
         if (candidates.length === 0) throw new Error("not_found");
         const manifest = await verifyManifest(manifestFor(state, access, candidates[0].manifestId, "runs:read"));
         if (candidates.some(row => row.manifestId !== manifest.manifestId)) throw new Error("run_binding_mismatch");
-        return immutable({ runId, manifest, attempts: candidates.map(row => Attempt.parse(row.attempt)) });
+        // #82: whether this reader may see the model a run pinned; the route withholds the pin otherwise.
+        return immutable({ runId, manifest, attempts: candidates.map(row => Attempt.parse(row.attempt)),
+          modelsReadable: access.permissions.includes("models:read") });
       }, scope.projectId);
     },
     attemptRecord(scope: Scope, id: string) {

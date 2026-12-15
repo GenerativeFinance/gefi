@@ -48,6 +48,10 @@ export function createRuntime(
   if (numericVerifier && !tenantId) {
     throw new Error("Numeric verification requires authenticated PostgreSQL and a trusted model context resolver");
   }
+  // Staging never falls back to memory storage or to an unauthenticated runtime (#1271).
+  if (config.mode === "staging" && (!tenantId || !config.databaseUrl || security?.mode !== "authenticated")) {
+    throw new Error("staging_requires_authenticated_postgres: staging never constructs a memory repository");
+  }
   // In the existing container demo DATABASE_URL is a readiness probe.
   const repository = tenantId && config.databaseUrl
     ? postgresRepository(config.databaseUrl)
