@@ -82,6 +82,25 @@ class ContextMapTests(unittest.TestCase):
                 "RUN echo COPY nothing\ncopy ./c d\n")
         self.assertEqual(containers.copy_sources(text), ["a.json", "dir", "c"])
 
+    def test_tab_separated_copy_is_counted(self):
+        self.assertEqual(containers.copy_sources("FROM x\nCOPY apps/web /app\nCOPY\tdomain/examples /data\n"),
+                         ["apps/web", "domain/examples"])
+
+    def test_build_context_mount_or_invalid_copy_marks_change_affected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            platform = Path(directory)
+            (platform / "infra/docker").mkdir(parents=True)
+            (platform / containers.COMPOSE).write_text(
+                "services:\n  web:\n    build:\n      context: ../..\n      dockerfile: infra/docker/Dockerfile.web\n"
+            )
+            for extra in ("RUN --network=none --mount=type=bind,source=fixtures,target=/input test -s /input/data",
+                          'COPY "unterminated /out'):
+                with self.subTest(extra=extra):
+                    (platform / "infra/docker/Dockerfile.web").write_text(f"FROM x\nCOPY apps/web /app\n{extra}\n")
+                    result = containers.assess(["platform/fixtures/data"], platform=platform)
+                    self.assertTrue(result["affected"])
+                    self.assertIn("running the full smoke", result["reason"])
+
     def test_unmappable_dockerfiles_fail_closed(self):
         for text in ("FROM x\nADD a b\n", 'FROM x\nCOPY ["a", "b"]\n', "FROM x\nCOPY a\n", "FROM x\nCOPY ../a b\n",
                      "FROM x\nCOPY $SRC b\n", "FROM x\nCOPY . .\n", "FROM x\nCOPY /etc/a b\n", "FROM x\nRUN true\n",
