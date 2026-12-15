@@ -1,0 +1,3394 @@
+{
+  "fixture": "northwind-vc",
+  "label": "Fictional fixture",
+  "notice": "Fictional inputs entered for design and test. Northwind Analytics, PRJ-014 and every figure here are invented; they describe no real company, round or person.",
+  "company": "Northwind Analytics",
+  "project": {
+    "id": "PRJ-014",
+    "name": "Atlas Runway Plan"
+  },
+  "case": "Northwind Series A",
+  "dataset": null,
+  "datasetStatement": "No dataset: every input entered by you",
+  "inputOrigin": "analyst_entered_fictional",
+  "storedRunIds": "none",
+  "runRecordLabel": "Fictional record · not a stored run",
+  "generatedBy": {
+    "command": "python3 evaluation/northwind_vc_fixture.py --write",
+    "checkCommand": "python3 evaluation/northwind_vc_fixture.py --check",
+    "script": "evaluation/northwind_vc_fixture.py",
+    "inputsPath": "docs/design/g11-workbench/data/northwind-vc.inputs.json",
+    "inputsSha256": "9a28dd1e85ab202b70cf64a351d1a7dd200d8e3584c081f16468a29a02bf0922",
+    "modules": [
+      {
+        "model": "GF-M32",
+        "version": "vc-valuation-1.0.0",
+        "modelVersionId": "vc-valuation-1_0_0",
+        "entry": "gefi_quant.vc_valuation.vc_valuation",
+        "producerPath": "services/quant-engine/gefi_quant/vc_valuation.py",
+        "producerSha256": "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
+        "dependencies": [
+          {
+            "path": "services/quant-engine/gefi_quant/__init__.py",
+            "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+          },
+          {
+            "path": "services/quant-engine/gefi_quant/cash.py",
+            "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+          },
+          {
+            "path": "services/quant-engine/gefi_quant/debt.py",
+            "sha256": "18276846e0c79251db3592852e7f48a186d57b2ea0c1b8979fa636510a4d353e"
+          },
+          {
+            "path": "services/quant-engine/gefi_quant/discounting.py",
+            "sha256": "0eab1f18be249193f5f89490cb1cccc44ab2e630fdc719fa14cab9d7381ba05f"
+          }
+        ],
+        "declarationPath": "services/quant-engine/declarations/vc-valuation-1.0.0.json",
+        "declarationSha256": "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268"
+      },
+      {
+        "model": "GF-M38",
+        "version": "runway-1.0.0",
+        "modelVersionId": "runway-1_0_0",
+        "entry": "gefi_quant.runway.plan_runway",
+        "producerPath": "services/quant-engine/gefi_quant/runway.py",
+        "producerSha256": "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
+        "dependencies": [
+          {
+            "path": "services/quant-engine/gefi_quant/cash.py",
+            "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+          }
+        ],
+        "declarationPath": "services/quant-engine/declarations/runway-1.0.0.json",
+        "declarationSha256": "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915"
+      }
+    ],
+    "executions": {
+      "GF-M32": 20,
+      "GF-M38": 4
+    },
+    "reexecutionMismatches": {
+      "GF-M32": 0,
+      "GF-M38": 0
+    }
+  },
+  "results": {
+    "valuation": {
+      "base": {
+        "executionId": "northwind-gf-m32-base",
+        "storedRunId": null,
+        "runRecordLabel": "Fictional record · not a stored run",
+        "state": "computed",
+        "inputSha256": "a6e29b83ae5008a67ab44187f24c187ba1241a88e53f453c29816e641abeac6b",
+        "input": {
+          "currency": "USD",
+          "minorDigits": 2,
+          "valuationDate": "2027-01-01",
+          "exitDate": "2032-12-31",
+          "investmentMinor": "500000000",
+          "exitMetricMinor": "2500000000",
+          "metricBasis": "revenue",
+          "exitMultiplePpm": 6000000,
+          "exitNetDebtMinor": "150000000",
+          "equityPolicy": "enterprise_less_net_debt_floor_zero",
+          "target": {
+            "kind": "moic",
+            "valuePpm": 10000000,
+            "dayCount": "not_applicable"
+          },
+          "dilutionRounds": [
+            {
+              "date": "2028-07-01",
+              "dilutionPpm": 200000
+            },
+            {
+              "date": "2030-01-01",
+              "dilutionPpm": 150000
+            }
+          ]
+        },
+        "output": {
+          "model": "GF-M32",
+          "modelVersion": "vc-valuation-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "currency": "USD",
+          "minorDigits": 2,
+          "exitEnterpriseValueExactMinor": {
+            "numerator": "15000000000",
+            "denominator": "1"
+          },
+          "exitEquityValueExactMinor": {
+            "numerator": "14850000000",
+            "denominator": "1"
+          },
+          "targetMoic": {
+            "numerator": "10",
+            "denominator": "1"
+          },
+          "retention": {
+            "numerator": "17",
+            "denominator": "25"
+          },
+          "dilutionPath": [
+            {
+              "date": "2028-07-01",
+              "retention": {
+                "numerator": "4",
+                "denominator": "5"
+              }
+            },
+            {
+              "date": "2030-01-01",
+              "retention": {
+                "numerator": "17",
+                "denominator": "25"
+              }
+            }
+          ],
+          "computationStatus": "computed",
+          "feasibility": "feasible",
+          "impliedPostMoneyExactMinor": {
+            "numerator": "1009800000",
+            "denominator": "1"
+          },
+          "impliedPreMoneyExactMinor": {
+            "numerator": "509800000",
+            "denominator": "1"
+          },
+          "impliedPostMoneyMinor": "1009800000",
+          "impliedPreMoneyMinor": "509800000",
+          "requiredCurrentOwnership": {
+            "numerator": "2500",
+            "denominator": "5049"
+          },
+          "requiredExitOwnership": {
+            "numerator": "100",
+            "denominator": "297"
+          },
+          "prePlusInvestmentResidualMinor": "0",
+          "targetProceedsResidualExactMinor": {
+            "numerator": "0",
+            "denominator": "1"
+          }
+        }
+      },
+      "grid": {
+        "rule": "Each cell replaces exitMultiplePpm and dilutionRounds of the base case; dilutionRounds is the first roundCount entries of roundSchedule. Every other input is unchanged.",
+        "exitMultiplePpm": [
+          4000000,
+          6000000,
+          8000000
+        ],
+        "roundCounts": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "roundSchedule": [
+          {
+            "id": "series-b",
+            "date": "2028-07-01",
+            "dilutionPpm": 200000
+          },
+          {
+            "id": "series-c",
+            "date": "2030-01-01",
+            "dilutionPpm": 150000
+          },
+          {
+            "id": "series-d",
+            "date": "2031-07-01",
+            "dilutionPpm": 100000
+          }
+        ],
+        "cells": [
+          {
+            "executionId": "northwind-gf-m32-grid-m4000000-r0",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "1ac90f3f17a6d08b6d22a09d20eb77558eb3fe03375f13f1cfa97b0ab6b87cc7",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 4000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": []
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "10000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "9850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "dilutionPath": [],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "985000000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "485000000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "985000000",
+              "impliedPreMoneyMinor": "485000000",
+              "requiredCurrentOwnership": {
+                "numerator": "100",
+                "denominator": "197"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "197"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 4000000,
+            "roundCount": 0,
+            "baseCase": false
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m4000000-r1",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "da16cda73b3edb87bc5ae7088a199ee5db8ffd874d7251063fb7f4643ea0ea5e",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 4000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": [
+                {
+                  "date": "2028-07-01",
+                  "dilutionPpm": 200000
+                }
+              ]
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "10000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "9850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "dilutionPath": [
+                {
+                  "date": "2028-07-01",
+                  "retention": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  }
+                }
+              ],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "788000000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "288000000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "788000000",
+              "impliedPreMoneyMinor": "288000000",
+              "requiredCurrentOwnership": {
+                "numerator": "125",
+                "denominator": "197"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "197"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 4000000,
+            "roundCount": 1,
+            "baseCase": false
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m4000000-r2",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "1b8ee937d83addcc3f43b053748bb2649c3c0d0448b182596e76e27d2d42b154",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 4000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": [
+                {
+                  "date": "2028-07-01",
+                  "dilutionPpm": 200000
+                },
+                {
+                  "date": "2030-01-01",
+                  "dilutionPpm": 150000
+                }
+              ]
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "10000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "9850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "17",
+                "denominator": "25"
+              },
+              "dilutionPath": [
+                {
+                  "date": "2028-07-01",
+                  "retention": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  }
+                },
+                {
+                  "date": "2030-01-01",
+                  "retention": {
+                    "numerator": "17",
+                    "denominator": "25"
+                  }
+                }
+              ],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "669800000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "169800000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "669800000",
+              "impliedPreMoneyMinor": "169800000",
+              "requiredCurrentOwnership": {
+                "numerator": "2500",
+                "denominator": "3349"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "197"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 4000000,
+            "roundCount": 2,
+            "baseCase": false
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m4000000-r3",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "667c857dafe9b9e7cdd0c05cf88f195d3284f4e6bf2e5e529331c02c11c09f3c",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 4000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": [
+                {
+                  "date": "2028-07-01",
+                  "dilutionPpm": 200000
+                },
+                {
+                  "date": "2030-01-01",
+                  "dilutionPpm": 150000
+                },
+                {
+                  "date": "2031-07-01",
+                  "dilutionPpm": 100000
+                }
+              ]
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "10000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "9850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "153",
+                "denominator": "250"
+              },
+              "dilutionPath": [
+                {
+                  "date": "2028-07-01",
+                  "retention": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  }
+                },
+                {
+                  "date": "2030-01-01",
+                  "retention": {
+                    "numerator": "17",
+                    "denominator": "25"
+                  }
+                },
+                {
+                  "date": "2031-07-01",
+                  "retention": {
+                    "numerator": "153",
+                    "denominator": "250"
+                  }
+                }
+              ],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "602820000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "102820000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "602820000",
+              "impliedPreMoneyMinor": "102820000",
+              "requiredCurrentOwnership": {
+                "numerator": "25000",
+                "denominator": "30141"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "197"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 4000000,
+            "roundCount": 3,
+            "baseCase": false
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m6000000-r0",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "55916b998a55eaf3cca1bc1c1807a4a8bd5832fb3dc8c0537dbf4ba01f012c09",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 6000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": []
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "15000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "14850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "dilutionPath": [],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "1485000000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "985000000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "1485000000",
+              "impliedPreMoneyMinor": "985000000",
+              "requiredCurrentOwnership": {
+                "numerator": "100",
+                "denominator": "297"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "297"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 6000000,
+            "roundCount": 0,
+            "baseCase": false
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m6000000-r1",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "40ce1ea1e01f8a3ceea1459983f1ec43ee55a2ddfd2668dd679b4555c0f517a3",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 6000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": [
+                {
+                  "date": "2028-07-01",
+                  "dilutionPpm": 200000
+                }
+              ]
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "15000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "14850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "dilutionPath": [
+                {
+                  "date": "2028-07-01",
+                  "retention": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  }
+                }
+              ],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "1188000000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "688000000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "1188000000",
+              "impliedPreMoneyMinor": "688000000",
+              "requiredCurrentOwnership": {
+                "numerator": "125",
+                "denominator": "297"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "297"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 6000000,
+            "roundCount": 1,
+            "baseCase": false
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m6000000-r2",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "a6e29b83ae5008a67ab44187f24c187ba1241a88e53f453c29816e641abeac6b",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 6000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": [
+                {
+                  "date": "2028-07-01",
+                  "dilutionPpm": 200000
+                },
+                {
+                  "date": "2030-01-01",
+                  "dilutionPpm": 150000
+                }
+              ]
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "15000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "14850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "17",
+                "denominator": "25"
+              },
+              "dilutionPath": [
+                {
+                  "date": "2028-07-01",
+                  "retention": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  }
+                },
+                {
+                  "date": "2030-01-01",
+                  "retention": {
+                    "numerator": "17",
+                    "denominator": "25"
+                  }
+                }
+              ],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "1009800000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "509800000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "1009800000",
+              "impliedPreMoneyMinor": "509800000",
+              "requiredCurrentOwnership": {
+                "numerator": "2500",
+                "denominator": "5049"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "297"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 6000000,
+            "roundCount": 2,
+            "baseCase": true
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m6000000-r3",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "f2ca6d37b4aa29b56355d993176f15ca6a1988db45b1170c3d12c05f301fd39e",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 6000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": [
+                {
+                  "date": "2028-07-01",
+                  "dilutionPpm": 200000
+                },
+                {
+                  "date": "2030-01-01",
+                  "dilutionPpm": 150000
+                },
+                {
+                  "date": "2031-07-01",
+                  "dilutionPpm": 100000
+                }
+              ]
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "15000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "14850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "153",
+                "denominator": "250"
+              },
+              "dilutionPath": [
+                {
+                  "date": "2028-07-01",
+                  "retention": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  }
+                },
+                {
+                  "date": "2030-01-01",
+                  "retention": {
+                    "numerator": "17",
+                    "denominator": "25"
+                  }
+                },
+                {
+                  "date": "2031-07-01",
+                  "retention": {
+                    "numerator": "153",
+                    "denominator": "250"
+                  }
+                }
+              ],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "908820000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "408820000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "908820000",
+              "impliedPreMoneyMinor": "408820000",
+              "requiredCurrentOwnership": {
+                "numerator": "25000",
+                "denominator": "45441"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "297"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 6000000,
+            "roundCount": 3,
+            "baseCase": false
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m8000000-r0",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "ef44943d66cbe7767aa2c06bbff64baf131d758a14b621a1b713cd8a8e994970",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 8000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": []
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "20000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "19850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "1",
+                "denominator": "1"
+              },
+              "dilutionPath": [],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "1985000000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "1485000000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "1985000000",
+              "impliedPreMoneyMinor": "1485000000",
+              "requiredCurrentOwnership": {
+                "numerator": "100",
+                "denominator": "397"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "397"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 8000000,
+            "roundCount": 0,
+            "baseCase": false
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m8000000-r1",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "718c7ac6e85f36dee13ed4078649ea345437f2face346bb9e557ce675178994a",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 8000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": [
+                {
+                  "date": "2028-07-01",
+                  "dilutionPpm": 200000
+                }
+              ]
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "20000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "19850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "4",
+                "denominator": "5"
+              },
+              "dilutionPath": [
+                {
+                  "date": "2028-07-01",
+                  "retention": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  }
+                }
+              ],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "1588000000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "1088000000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "1588000000",
+              "impliedPreMoneyMinor": "1088000000",
+              "requiredCurrentOwnership": {
+                "numerator": "125",
+                "denominator": "397"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "397"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 8000000,
+            "roundCount": 1,
+            "baseCase": false
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m8000000-r2",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "6be46846fcc91077c1cde63e9b0f10c60b28549442725c82d1728f4eea65695e",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 8000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": [
+                {
+                  "date": "2028-07-01",
+                  "dilutionPpm": 200000
+                },
+                {
+                  "date": "2030-01-01",
+                  "dilutionPpm": 150000
+                }
+              ]
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "20000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "19850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "17",
+                "denominator": "25"
+              },
+              "dilutionPath": [
+                {
+                  "date": "2028-07-01",
+                  "retention": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  }
+                },
+                {
+                  "date": "2030-01-01",
+                  "retention": {
+                    "numerator": "17",
+                    "denominator": "25"
+                  }
+                }
+              ],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "1349800000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "849800000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "1349800000",
+              "impliedPreMoneyMinor": "849800000",
+              "requiredCurrentOwnership": {
+                "numerator": "2500",
+                "denominator": "6749"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "397"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 8000000,
+            "roundCount": 2,
+            "baseCase": false
+          },
+          {
+            "executionId": "northwind-gf-m32-grid-m8000000-r3",
+            "storedRunId": null,
+            "runRecordLabel": "Fictional record · not a stored run",
+            "state": "computed",
+            "inputSha256": "410fba343174ab2be20f38b84017b2b5489d793439413495f0726dcd0d75febf",
+            "input": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "valuationDate": "2027-01-01",
+              "exitDate": "2032-12-31",
+              "investmentMinor": "500000000",
+              "exitMetricMinor": "2500000000",
+              "metricBasis": "revenue",
+              "exitMultiplePpm": 8000000,
+              "exitNetDebtMinor": "150000000",
+              "equityPolicy": "enterprise_less_net_debt_floor_zero",
+              "target": {
+                "kind": "moic",
+                "valuePpm": 10000000,
+                "dayCount": "not_applicable"
+              },
+              "dilutionRounds": [
+                {
+                  "date": "2028-07-01",
+                  "dilutionPpm": 200000
+                },
+                {
+                  "date": "2030-01-01",
+                  "dilutionPpm": 150000
+                },
+                {
+                  "date": "2031-07-01",
+                  "dilutionPpm": 100000
+                }
+              ]
+            },
+            "output": {
+              "model": "GF-M32",
+              "modelVersion": "vc-valuation-1.0.0",
+              "experimentStatus": "not_run",
+              "assurance": "unsupported_complete_workload",
+              "currency": "USD",
+              "minorDigits": 2,
+              "exitEnterpriseValueExactMinor": {
+                "numerator": "20000000000",
+                "denominator": "1"
+              },
+              "exitEquityValueExactMinor": {
+                "numerator": "19850000000",
+                "denominator": "1"
+              },
+              "targetMoic": {
+                "numerator": "10",
+                "denominator": "1"
+              },
+              "retention": {
+                "numerator": "153",
+                "denominator": "250"
+              },
+              "dilutionPath": [
+                {
+                  "date": "2028-07-01",
+                  "retention": {
+                    "numerator": "4",
+                    "denominator": "5"
+                  }
+                },
+                {
+                  "date": "2030-01-01",
+                  "retention": {
+                    "numerator": "17",
+                    "denominator": "25"
+                  }
+                },
+                {
+                  "date": "2031-07-01",
+                  "retention": {
+                    "numerator": "153",
+                    "denominator": "250"
+                  }
+                }
+              ],
+              "computationStatus": "computed",
+              "feasibility": "feasible",
+              "impliedPostMoneyExactMinor": {
+                "numerator": "1214820000",
+                "denominator": "1"
+              },
+              "impliedPreMoneyExactMinor": {
+                "numerator": "714820000",
+                "denominator": "1"
+              },
+              "impliedPostMoneyMinor": "1214820000",
+              "impliedPreMoneyMinor": "714820000",
+              "requiredCurrentOwnership": {
+                "numerator": "25000",
+                "denominator": "60741"
+              },
+              "requiredExitOwnership": {
+                "numerator": "100",
+                "denominator": "397"
+              },
+              "prePlusInvestmentResidualMinor": "0",
+              "targetProceedsResidualExactMinor": {
+                "numerator": "0",
+                "denominator": "1"
+              }
+            },
+            "exitMultiplePpm": 8000000,
+            "roundCount": 3,
+            "baseCase": false
+          }
+        ]
+      },
+      "cases": [
+        {
+          "executionId": "northwind-gf-m32-full-future-dilution",
+          "storedRunId": null,
+          "runRecordLabel": "Fictional record · not a stored run",
+          "state": "undefined",
+          "inputSha256": "c67365db981ea7344fd5c31956a8f8fafc7757a367229a247f9b10e6f39e171c",
+          "input": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2027-01-01",
+            "exitDate": "2032-12-31",
+            "investmentMinor": "500000000",
+            "exitMetricMinor": "2500000000",
+            "metricBasis": "revenue",
+            "exitMultiplePpm": 6000000,
+            "exitNetDebtMinor": "150000000",
+            "equityPolicy": "enterprise_less_net_debt_floor_zero",
+            "target": {
+              "kind": "moic",
+              "valuePpm": 10000000,
+              "dayCount": "not_applicable"
+            },
+            "dilutionRounds": [
+              {
+                "date": "2028-07-01",
+                "dilutionPpm": 1000000
+              }
+            ]
+          },
+          "output": {
+            "model": "GF-M32",
+            "modelVersion": "vc-valuation-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "exitEnterpriseValueExactMinor": {
+              "numerator": "15000000000",
+              "denominator": "1"
+            },
+            "exitEquityValueExactMinor": {
+              "numerator": "14850000000",
+              "denominator": "1"
+            },
+            "targetMoic": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "retention": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "dilutionPath": [
+              {
+                "date": "2028-07-01",
+                "retention": {
+                  "numerator": "0",
+                  "denominator": "1"
+                }
+              }
+            ],
+            "computationStatus": "undefined",
+            "reason": "full_future_dilution",
+            "impliedPreMoneyMinor": null,
+            "impliedPostMoneyMinor": null,
+            "requiredCurrentOwnership": null
+          },
+          "id": "full-future-dilution",
+          "rule": "Full future dilution: no ownership remains after the last round.",
+          "replaced": [
+            "dilutionRounds"
+          ]
+        },
+        {
+          "executionId": "northwind-gf-m32-ownership-above-100",
+          "storedRunId": null,
+          "runRecordLabel": "Fictional record · not a stored run",
+          "state": "computed",
+          "inputSha256": "15cb0188ba6b0a1b2ae71a73ea39dcb802b8b756e3abc9f944938b1b48bf9f37",
+          "input": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2027-01-01",
+            "exitDate": "2032-12-31",
+            "investmentMinor": "500000000",
+            "exitMetricMinor": "300000000",
+            "metricBasis": "revenue",
+            "exitMultiplePpm": 6000000,
+            "exitNetDebtMinor": "150000000",
+            "equityPolicy": "enterprise_less_net_debt_floor_zero",
+            "target": {
+              "kind": "moic",
+              "valuePpm": 10000000,
+              "dayCount": "not_applicable"
+            },
+            "dilutionRounds": [
+              {
+                "date": "2028-07-01",
+                "dilutionPpm": 200000
+              },
+              {
+                "date": "2030-01-01",
+                "dilutionPpm": 150000
+              }
+            ]
+          },
+          "output": {
+            "model": "GF-M32",
+            "modelVersion": "vc-valuation-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "exitEnterpriseValueExactMinor": {
+              "numerator": "1800000000",
+              "denominator": "1"
+            },
+            "exitEquityValueExactMinor": {
+              "numerator": "1650000000",
+              "denominator": "1"
+            },
+            "targetMoic": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "retention": {
+              "numerator": "17",
+              "denominator": "25"
+            },
+            "dilutionPath": [
+              {
+                "date": "2028-07-01",
+                "retention": {
+                  "numerator": "4",
+                  "denominator": "5"
+                }
+              },
+              {
+                "date": "2030-01-01",
+                "retention": {
+                  "numerator": "17",
+                  "denominator": "25"
+                }
+              }
+            ],
+            "computationStatus": "computed",
+            "feasibility": "infeasible_ownership_above_one",
+            "impliedPostMoneyExactMinor": {
+              "numerator": "112200000",
+              "denominator": "1"
+            },
+            "impliedPreMoneyExactMinor": {
+              "numerator": "-387800000",
+              "denominator": "1"
+            },
+            "impliedPostMoneyMinor": "112200000",
+            "impliedPreMoneyMinor": "-387800000",
+            "requiredCurrentOwnership": {
+              "numerator": "2500",
+              "denominator": "561"
+            },
+            "requiredExitOwnership": {
+              "numerator": "100",
+              "denominator": "33"
+            },
+            "prePlusInvestmentResidualMinor": "0",
+            "targetProceedsResidualExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            }
+          },
+          "id": "ownership-above-100",
+          "rule": "Ownership above 100%: the investment exceeds the implied post-money.",
+          "replaced": [
+            "exitMetricMinor"
+          ]
+        },
+        {
+          "executionId": "northwind-gf-m32-dilution-after-exit",
+          "storedRunId": null,
+          "runRecordLabel": "Fictional record · not a stored run",
+          "state": "refused",
+          "inputSha256": "69a4f18c65f912e5b7feb4ed97df4b906eb163fa119657481f8f865910166163",
+          "input": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2027-01-01",
+            "exitDate": "2032-12-31",
+            "investmentMinor": "500000000",
+            "exitMetricMinor": "2500000000",
+            "metricBasis": "revenue",
+            "exitMultiplePpm": 6000000,
+            "exitNetDebtMinor": "150000000",
+            "equityPolicy": "enterprise_less_net_debt_floor_zero",
+            "target": {
+              "kind": "moic",
+              "valuePpm": 10000000,
+              "dayCount": "not_applicable"
+            },
+            "dilutionRounds": [
+              {
+                "date": "2028-07-01",
+                "dilutionPpm": 200000
+              },
+              {
+                "date": "2033-06-01",
+                "dilutionPpm": 150000
+              }
+            ]
+          },
+          "output": {
+            "errorCode": "DILUTION_DATE_ORDER",
+            "field": "date"
+          },
+          "id": "dilution-after-exit",
+          "rule": "Dilution after exit: rounds must fall between the valuation date and the exit date.",
+          "replaced": [
+            "dilutionRounds"
+          ]
+        },
+        {
+          "executionId": "northwind-gf-m32-fixed-multiple-with-day-count",
+          "storedRunId": null,
+          "runRecordLabel": "Fictional record · not a stored run",
+          "state": "refused",
+          "inputSha256": "d99886e1e05ed55cd7d759cc7cafc355a9304c08aa01cd126088d985d9a9df77",
+          "input": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2027-01-01",
+            "exitDate": "2032-12-31",
+            "investmentMinor": "500000000",
+            "exitMetricMinor": "2500000000",
+            "metricBasis": "revenue",
+            "exitMultiplePpm": 6000000,
+            "exitNetDebtMinor": "150000000",
+            "equityPolicy": "enterprise_less_net_debt_floor_zero",
+            "target": {
+              "kind": "moic",
+              "valuePpm": 10000000,
+              "dayCount": "ACT/365F_whole_years"
+            },
+            "dilutionRounds": [
+              {
+                "date": "2028-07-01",
+                "dilutionPpm": 200000
+              },
+              {
+                "date": "2030-01-01",
+                "dilutionPpm": 150000
+              }
+            ]
+          },
+          "output": {
+            "errorCode": "TARGET_TERMS_REQUIRED",
+            "field": "target"
+          },
+          "id": "fixed-multiple-with-day-count",
+          "rule": "Fixed multiple with a day count: a multiple target takes no day count.",
+          "replaced": [
+            "target"
+          ]
+        },
+        {
+          "executionId": "northwind-gf-m32-annual-target-part-year",
+          "storedRunId": null,
+          "runRecordLabel": "Fictional record · not a stored run",
+          "state": "refused",
+          "inputSha256": "78fbde50fac9ba955f9ea7f57670136c9705beea62de9a4f4503529418468754",
+          "input": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2027-01-01",
+            "exitDate": "2032-12-31",
+            "investmentMinor": "500000000",
+            "exitMetricMinor": "2500000000",
+            "metricBasis": "revenue",
+            "exitMultiplePpm": 6000000,
+            "exitNetDebtMinor": "150000000",
+            "equityPolicy": "enterprise_less_net_debt_floor_zero",
+            "target": {
+              "kind": "annual_rate",
+              "valuePpm": 400000,
+              "dayCount": "ACT/365F_whole_years"
+            },
+            "dilutionRounds": [
+              {
+                "date": "2028-07-01",
+                "dilutionPpm": 200000
+              },
+              {
+                "date": "2030-01-01",
+                "dilutionPpm": 150000
+              }
+            ]
+          },
+          "output": {
+            "errorCode": "WHOLE_365_DAY_YEARS_REQUIRED",
+            "field": "exitDate"
+          },
+          "id": "annual-target-part-year",
+          "rule": "An annual target needs whole 365-day years between valuation and exit.",
+          "replaced": [
+            "target"
+          ]
+        },
+        {
+          "executionId": "northwind-gf-m32-zero-exit-equity",
+          "storedRunId": null,
+          "runRecordLabel": "Fictional record · not a stored run",
+          "state": "undefined",
+          "inputSha256": "4463e9db9ddb12c801e63953fabd728f39c9b195fa5725b5f7d65abb43952cf8",
+          "input": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2027-01-01",
+            "exitDate": "2032-12-31",
+            "investmentMinor": "500000000",
+            "exitMetricMinor": "2500000000",
+            "metricBasis": "revenue",
+            "exitMultiplePpm": 6000000,
+            "exitNetDebtMinor": "20000000000",
+            "equityPolicy": "enterprise_less_net_debt_floor_zero",
+            "target": {
+              "kind": "moic",
+              "valuePpm": 10000000,
+              "dayCount": "not_applicable"
+            },
+            "dilutionRounds": [
+              {
+                "date": "2028-07-01",
+                "dilutionPpm": 200000
+              },
+              {
+                "date": "2030-01-01",
+                "dilutionPpm": 150000
+              }
+            ]
+          },
+          "output": {
+            "model": "GF-M32",
+            "modelVersion": "vc-valuation-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "currency": "USD",
+            "minorDigits": 2,
+            "exitEnterpriseValueExactMinor": {
+              "numerator": "15000000000",
+              "denominator": "1"
+            },
+            "exitEquityValueExactMinor": {
+              "numerator": "0",
+              "denominator": "1"
+            },
+            "targetMoic": {
+              "numerator": "10",
+              "denominator": "1"
+            },
+            "retention": {
+              "numerator": "17",
+              "denominator": "25"
+            },
+            "dilutionPath": [
+              {
+                "date": "2028-07-01",
+                "retention": {
+                  "numerator": "4",
+                  "denominator": "5"
+                }
+              },
+              {
+                "date": "2030-01-01",
+                "retention": {
+                  "numerator": "17",
+                  "denominator": "25"
+                }
+              }
+            ],
+            "computationStatus": "undefined",
+            "reason": "no_exit_equity",
+            "impliedPreMoneyMinor": null,
+            "impliedPostMoneyMinor": null,
+            "requiredCurrentOwnership": null
+          },
+          "id": "zero-exit-equity",
+          "rule": "Zero exit equity: net debt at exit is at least the exit enterprise value.",
+          "replaced": [
+            "exitNetDebtMinor"
+          ]
+        },
+        {
+          "executionId": "northwind-gf-m32-too-many-rounds",
+          "storedRunId": null,
+          "runRecordLabel": "Fictional record · not a stored run",
+          "state": "refused",
+          "inputSha256": "48ed6cec1aa965e1e299b4c0c71b984011b37f31ff15e934ea3b5532af1e6308",
+          "input": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "valuationDate": "2027-01-01",
+            "exitDate": "2032-12-31",
+            "investmentMinor": "500000000",
+            "exitMetricMinor": "2500000000",
+            "metricBasis": "revenue",
+            "exitMultiplePpm": 6000000,
+            "exitNetDebtMinor": "150000000",
+            "equityPolicy": "enterprise_less_net_debt_floor_zero",
+            "target": {
+              "kind": "moic",
+              "valuePpm": 10000000,
+              "dayCount": "not_applicable"
+            },
+            "dilutionRounds": [
+              {
+                "date": "2027-02-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2027-03-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2027-04-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2027-05-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2027-06-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2027-07-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2027-08-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2027-09-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2027-10-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2027-11-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2027-12-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-01-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-02-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-03-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-04-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-05-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-06-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-07-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-08-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-09-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-10-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-11-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2028-12-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-01-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-02-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-03-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-04-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-05-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-06-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-07-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-08-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-09-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-10-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-11-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2029-12-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-01-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-02-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-03-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-04-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-05-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-06-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-07-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-08-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-09-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-10-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-11-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2030-12-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2031-01-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2031-02-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2031-03-01",
+                "dilutionPpm": 10000
+              },
+              {
+                "date": "2031-04-01",
+                "dilutionPpm": 10000
+              }
+            ]
+          },
+          "output": {
+            "errorCode": "DILUTION_LIMIT",
+            "field": "dilutionRounds"
+          },
+          "id": "too-many-rounds",
+          "rule": "Too many rounds: at most 50 future rounds.",
+          "replaced": [
+            "dilutionRounds"
+          ]
+        }
+      ]
+    },
+    "runway": {
+      "base": {
+        "executionId": "northwind-gf-m38-base",
+        "storedRunId": null,
+        "runRecordLabel": "Fictional record · not a stored run",
+        "state": "computed",
+        "inputSha256": "17bb795cf277a32ab117a1fa94c69d76d5fe8cff477b6067e8935a9623842e8f",
+        "input": {
+          "cash": {
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2027-01-01",
+            "horizonMonths": 24,
+            "openingCashMinor": "650000000",
+            "thresholdMinor": "100000000",
+            "monthlyReceiptsMinor": "25000000",
+            "monthlyPaymentsMinor": "52000000",
+            "growthPpm": 20000,
+            "collectionDelayDays": 30,
+            "events": []
+          },
+          "hires": [
+            {
+              "id": "eng-1",
+              "startDate": "2027-03-01",
+              "endExclusive": null,
+              "monthlyCostMinor": "1500000"
+            },
+            {
+              "id": "eng-2",
+              "startDate": "2027-06-15",
+              "endExclusive": null,
+              "monthlyCostMinor": "1500000"
+            }
+          ],
+          "funding": [],
+          "fundingScenarioId": "no-new-funding",
+          "sourceObservedOn": "2026-12-20",
+          "maxAgeDays": 31,
+          "stalePolicy": "block"
+        },
+        "output": {
+          "model": "GF-M38",
+          "modelVersion": "runway-1.0.0",
+          "experimentStatus": "not_run",
+          "assurance": "unsupported_complete_workload",
+          "fundingScenarioId": "no-new-funding",
+          "staticRunwayBasis": "base_recurring_inputs_excludes_hiring_and_funding",
+          "dataFreshness": {
+            "ageDays": 12,
+            "maxAgeDays": 31,
+            "sourceObservedOn": "2026-12-20",
+            "status": "fresh"
+          },
+          "hiringCostByPeriodMinor": [
+            "0",
+            "0",
+            "1500000",
+            "1500000",
+            "1500000",
+            "2300000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000",
+            "3000000"
+          ],
+          "projection": {
+            "numericsVersion": "cashflow-1.0.0",
+            "method": "deterministic_calendar_cash",
+            "currency": "USD",
+            "minorDigits": 2,
+            "startDate": "2027-01-01",
+            "endExclusive": "2029-01-01",
+            "currentNetBurnMinor": "27000000",
+            "staticRunway": {
+              "status": "finite",
+              "numerator": "650000000",
+              "denominator": "27000000",
+              "unit": "months"
+            },
+            "thresholdCrossing": {
+              "status": "observed",
+              "date": "2028-10-31",
+              "pointIndex": 36
+            },
+            "zeroCashCrossing": {
+              "status": "not_reached",
+              "date": null,
+              "pointIndex": null
+            },
+            "points": [
+              {
+                "date": "2027-01-01",
+                "kind": "opening",
+                "openingMinor": "650000000",
+                "inflowsMinor": "0",
+                "outflowsMinor": "0",
+                "closingMinor": "650000000"
+              },
+              {
+                "date": "2027-01-31",
+                "kind": "posting",
+                "openingMinor": "650000000",
+                "inflowsMinor": "0",
+                "outflowsMinor": "52000000",
+                "closingMinor": "598000000"
+              },
+              {
+                "date": "2027-02-28",
+                "kind": "posting",
+                "openingMinor": "598000000",
+                "inflowsMinor": "0",
+                "outflowsMinor": "52000000",
+                "closingMinor": "546000000"
+              },
+              {
+                "date": "2027-03-02",
+                "kind": "posting",
+                "openingMinor": "546000000",
+                "inflowsMinor": "25000000",
+                "outflowsMinor": "0",
+                "closingMinor": "571000000"
+              },
+              {
+                "date": "2027-03-30",
+                "kind": "posting",
+                "openingMinor": "571000000",
+                "inflowsMinor": "25500000",
+                "outflowsMinor": "0",
+                "closingMinor": "596500000"
+              },
+              {
+                "date": "2027-03-31",
+                "kind": "posting",
+                "openingMinor": "596500000",
+                "inflowsMinor": "0",
+                "outflowsMinor": "53500000",
+                "closingMinor": "543000000"
+              },
+              {
+                "date": "2027-04-30",
+                "kind": "posting",
+                "openingMinor": "543000000",
+                "inflowsMinor": "26010000",
+                "outflowsMinor": "53500000",
+                "closingMinor": "515510000"
+              },
+              {
+                "date": "2027-05-30",
+                "kind": "posting",
+                "openingMinor": "515510000",
+                "inflowsMinor": "26530200",
+                "outflowsMinor": "0",
+                "closingMinor": "542040200"
+              },
+              {
+                "date": "2027-05-31",
+                "kind": "posting",
+                "openingMinor": "542040200",
+                "inflowsMinor": "0",
+                "outflowsMinor": "53500000",
+                "closingMinor": "488540200"
+              },
+              {
+                "date": "2027-06-30",
+                "kind": "posting",
+                "openingMinor": "488540200",
+                "inflowsMinor": "27060804",
+                "outflowsMinor": "54300000",
+                "closingMinor": "461301004"
+              },
+              {
+                "date": "2027-07-30",
+                "kind": "posting",
+                "openingMinor": "461301004",
+                "inflowsMinor": "27602020",
+                "outflowsMinor": "0",
+                "closingMinor": "488903024"
+              },
+              {
+                "date": "2027-07-31",
+                "kind": "posting",
+                "openingMinor": "488903024",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "433903024"
+              },
+              {
+                "date": "2027-08-30",
+                "kind": "posting",
+                "openingMinor": "433903024",
+                "inflowsMinor": "28154060",
+                "outflowsMinor": "0",
+                "closingMinor": "462057084"
+              },
+              {
+                "date": "2027-08-31",
+                "kind": "posting",
+                "openingMinor": "462057084",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "407057084"
+              },
+              {
+                "date": "2027-09-30",
+                "kind": "posting",
+                "openingMinor": "407057084",
+                "inflowsMinor": "28717141",
+                "outflowsMinor": "55000000",
+                "closingMinor": "380774225"
+              },
+              {
+                "date": "2027-10-30",
+                "kind": "posting",
+                "openingMinor": "380774225",
+                "inflowsMinor": "29291484",
+                "outflowsMinor": "0",
+                "closingMinor": "410065709"
+              },
+              {
+                "date": "2027-10-31",
+                "kind": "posting",
+                "openingMinor": "410065709",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "355065709"
+              },
+              {
+                "date": "2027-11-30",
+                "kind": "posting",
+                "openingMinor": "355065709",
+                "inflowsMinor": "29877314",
+                "outflowsMinor": "55000000",
+                "closingMinor": "329943023"
+              },
+              {
+                "date": "2027-12-30",
+                "kind": "posting",
+                "openingMinor": "329943023",
+                "inflowsMinor": "30474860",
+                "outflowsMinor": "0",
+                "closingMinor": "360417883"
+              },
+              {
+                "date": "2027-12-31",
+                "kind": "posting",
+                "openingMinor": "360417883",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "305417883"
+              },
+              {
+                "date": "2028-01-30",
+                "kind": "posting",
+                "openingMinor": "305417883",
+                "inflowsMinor": "31084357",
+                "outflowsMinor": "0",
+                "closingMinor": "336502240"
+              },
+              {
+                "date": "2028-01-31",
+                "kind": "posting",
+                "openingMinor": "336502240",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "281502240"
+              },
+              {
+                "date": "2028-02-29",
+                "kind": "posting",
+                "openingMinor": "281502240",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "226502240"
+              },
+              {
+                "date": "2028-03-01",
+                "kind": "posting",
+                "openingMinor": "226502240",
+                "inflowsMinor": "31706044",
+                "outflowsMinor": "0",
+                "closingMinor": "258208284"
+              },
+              {
+                "date": "2028-03-30",
+                "kind": "posting",
+                "openingMinor": "258208284",
+                "inflowsMinor": "32340165",
+                "outflowsMinor": "0",
+                "closingMinor": "290548449"
+              },
+              {
+                "date": "2028-03-31",
+                "kind": "posting",
+                "openingMinor": "290548449",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "235548449"
+              },
+              {
+                "date": "2028-04-30",
+                "kind": "posting",
+                "openingMinor": "235548449",
+                "inflowsMinor": "32986968",
+                "outflowsMinor": "55000000",
+                "closingMinor": "213535417"
+              },
+              {
+                "date": "2028-05-30",
+                "kind": "posting",
+                "openingMinor": "213535417",
+                "inflowsMinor": "33646707",
+                "outflowsMinor": "0",
+                "closingMinor": "247182124"
+              },
+              {
+                "date": "2028-05-31",
+                "kind": "posting",
+                "openingMinor": "247182124",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "192182124"
+              },
+              {
+                "date": "2028-06-30",
+                "kind": "posting",
+                "openingMinor": "192182124",
+                "inflowsMinor": "34319641",
+                "outflowsMinor": "55000000",
+                "closingMinor": "171501765"
+              },
+              {
+                "date": "2028-07-30",
+                "kind": "posting",
+                "openingMinor": "171501765",
+                "inflowsMinor": "35006034",
+                "outflowsMinor": "0",
+                "closingMinor": "206507799"
+              },
+              {
+                "date": "2028-07-31",
+                "kind": "posting",
+                "openingMinor": "206507799",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "151507799"
+              },
+              {
+                "date": "2028-08-30",
+                "kind": "posting",
+                "openingMinor": "151507799",
+                "inflowsMinor": "35706155",
+                "outflowsMinor": "0",
+                "closingMinor": "187213954"
+              },
+              {
+                "date": "2028-08-31",
+                "kind": "posting",
+                "openingMinor": "187213954",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "132213954"
+              },
+              {
+                "date": "2028-09-30",
+                "kind": "posting",
+                "openingMinor": "132213954",
+                "inflowsMinor": "36420278",
+                "outflowsMinor": "55000000",
+                "closingMinor": "113634232"
+              },
+              {
+                "date": "2028-10-30",
+                "kind": "posting",
+                "openingMinor": "113634232",
+                "inflowsMinor": "37148684",
+                "outflowsMinor": "0",
+                "closingMinor": "150782916"
+              },
+              {
+                "date": "2028-10-31",
+                "kind": "posting",
+                "openingMinor": "150782916",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "95782916"
+              },
+              {
+                "date": "2028-11-30",
+                "kind": "posting",
+                "openingMinor": "95782916",
+                "inflowsMinor": "37891658",
+                "outflowsMinor": "55000000",
+                "closingMinor": "78674574"
+              },
+              {
+                "date": "2028-12-30",
+                "kind": "posting",
+                "openingMinor": "78674574",
+                "inflowsMinor": "38649491",
+                "outflowsMinor": "0",
+                "closingMinor": "117324065"
+              },
+              {
+                "date": "2028-12-31",
+                "kind": "posting",
+                "openingMinor": "117324065",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "62324065"
+              }
+            ],
+            "periods": [
+              {
+                "startDate": "2027-01-01",
+                "endExclusive": "2027-02-01",
+                "openingMinor": "650000000",
+                "inflowsMinor": "0",
+                "outflowsMinor": "52000000",
+                "closingMinor": "598000000"
+              },
+              {
+                "startDate": "2027-02-01",
+                "endExclusive": "2027-03-01",
+                "openingMinor": "598000000",
+                "inflowsMinor": "0",
+                "outflowsMinor": "52000000",
+                "closingMinor": "546000000"
+              },
+              {
+                "startDate": "2027-03-01",
+                "endExclusive": "2027-04-01",
+                "openingMinor": "546000000",
+                "inflowsMinor": "50500000",
+                "outflowsMinor": "53500000",
+                "closingMinor": "543000000"
+              },
+              {
+                "startDate": "2027-04-01",
+                "endExclusive": "2027-05-01",
+                "openingMinor": "543000000",
+                "inflowsMinor": "26010000",
+                "outflowsMinor": "53500000",
+                "closingMinor": "515510000"
+              },
+              {
+                "startDate": "2027-05-01",
+                "endExclusive": "2027-06-01",
+                "openingMinor": "515510000",
+                "inflowsMinor": "26530200",
+                "outflowsMinor": "53500000",
+                "closingMinor": "488540200"
+              },
+              {
+                "startDate": "2027-06-01",
+                "endExclusive": "2027-07-01",
+                "openingMinor": "488540200",
+                "inflowsMinor": "27060804",
+                "outflowsMinor": "54300000",
+                "closingMinor": "461301004"
+              },
+              {
+                "startDate": "2027-07-01",
+                "endExclusive": "2027-08-01",
+                "openingMinor": "461301004",
+                "inflowsMinor": "27602020",
+                "outflowsMinor": "55000000",
+                "closingMinor": "433903024"
+              },
+              {
+                "startDate": "2027-08-01",
+                "endExclusive": "2027-09-01",
+                "openingMinor": "433903024",
+                "inflowsMinor": "28154060",
+                "outflowsMinor": "55000000",
+                "closingMinor": "407057084"
+              },
+              {
+                "startDate": "2027-09-01",
+                "endExclusive": "2027-10-01",
+                "openingMinor": "407057084",
+                "inflowsMinor": "28717141",
+                "outflowsMinor": "55000000",
+                "closingMinor": "380774225"
+              },
+              {
+                "startDate": "2027-10-01",
+                "endExclusive": "2027-11-01",
+                "openingMinor": "380774225",
+                "inflowsMinor": "29291484",
+                "outflowsMinor": "55000000",
+                "closingMinor": "355065709"
+              },
+              {
+                "startDate": "2027-11-01",
+                "endExclusive": "2027-12-01",
+                "openingMinor": "355065709",
+                "inflowsMinor": "29877314",
+                "outflowsMinor": "55000000",
+                "closingMinor": "329943023"
+              },
+              {
+                "startDate": "2027-12-01",
+                "endExclusive": "2028-01-01",
+                "openingMinor": "329943023",
+                "inflowsMinor": "30474860",
+                "outflowsMinor": "55000000",
+                "closingMinor": "305417883"
+              },
+              {
+                "startDate": "2028-01-01",
+                "endExclusive": "2028-02-01",
+                "openingMinor": "305417883",
+                "inflowsMinor": "31084357",
+                "outflowsMinor": "55000000",
+                "closingMinor": "281502240"
+              },
+              {
+                "startDate": "2028-02-01",
+                "endExclusive": "2028-03-01",
+                "openingMinor": "281502240",
+                "inflowsMinor": "0",
+                "outflowsMinor": "55000000",
+                "closingMinor": "226502240"
+              },
+              {
+                "startDate": "2028-03-01",
+                "endExclusive": "2028-04-01",
+                "openingMinor": "226502240",
+                "inflowsMinor": "64046209",
+                "outflowsMinor": "55000000",
+                "closingMinor": "235548449"
+              },
+              {
+                "startDate": "2028-04-01",
+                "endExclusive": "2028-05-01",
+                "openingMinor": "235548449",
+                "inflowsMinor": "32986968",
+                "outflowsMinor": "55000000",
+                "closingMinor": "213535417"
+              },
+              {
+                "startDate": "2028-05-01",
+                "endExclusive": "2028-06-01",
+                "openingMinor": "213535417",
+                "inflowsMinor": "33646707",
+                "outflowsMinor": "55000000",
+                "closingMinor": "192182124"
+              },
+              {
+                "startDate": "2028-06-01",
+                "endExclusive": "2028-07-01",
+                "openingMinor": "192182124",
+                "inflowsMinor": "34319641",
+                "outflowsMinor": "55000000",
+                "closingMinor": "171501765"
+              },
+              {
+                "startDate": "2028-07-01",
+                "endExclusive": "2028-08-01",
+                "openingMinor": "171501765",
+                "inflowsMinor": "35006034",
+                "outflowsMinor": "55000000",
+                "closingMinor": "151507799"
+              },
+              {
+                "startDate": "2028-08-01",
+                "endExclusive": "2028-09-01",
+                "openingMinor": "151507799",
+                "inflowsMinor": "35706155",
+                "outflowsMinor": "55000000",
+                "closingMinor": "132213954"
+              },
+              {
+                "startDate": "2028-09-01",
+                "endExclusive": "2028-10-01",
+                "openingMinor": "132213954",
+                "inflowsMinor": "36420278",
+                "outflowsMinor": "55000000",
+                "closingMinor": "113634232"
+              },
+              {
+                "startDate": "2028-10-01",
+                "endExclusive": "2028-11-01",
+                "openingMinor": "113634232",
+                "inflowsMinor": "37148684",
+                "outflowsMinor": "55000000",
+                "closingMinor": "95782916"
+              },
+              {
+                "startDate": "2028-11-01",
+                "endExclusive": "2028-12-01",
+                "openingMinor": "95782916",
+                "inflowsMinor": "37891658",
+                "outflowsMinor": "55000000",
+                "closingMinor": "78674574"
+              },
+              {
+                "startDate": "2028-12-01",
+                "endExclusive": "2029-01-01",
+                "openingMinor": "78674574",
+                "inflowsMinor": "38649491",
+                "outflowsMinor": "55000000",
+                "closingMinor": "62324065"
+              }
+            ],
+            "pendingReceiptsMinor": "39422481",
+            "reconciliationResidualMinor": "0"
+          },
+          "warnings": [],
+          "alertDeliveryStatus": "not_measured"
+        }
+      },
+      "comparison": {
+        "nextRoundId": "series-b",
+        "nextRoundDate": "2028-07-01",
+        "nextRoundSource": "valuation.base.dilutionRounds[0].date",
+        "runwayStartDate": "2027-01-01",
+        "horizonMonths": 24,
+        "horizonEndExclusive": "2029-01-01",
+        "staticRunway": {
+          "status": "finite",
+          "numerator": "650000000",
+          "denominator": "27000000",
+          "unit": "months"
+        },
+        "staticRunwayBasis": "base_recurring_inputs_excludes_hiring_and_funding",
+        "thresholdCrossing": {
+          "status": "observed",
+          "date": "2028-10-31",
+          "pointIndex": 36
+        },
+        "zeroCashCrossing": {
+          "status": "not_reached",
+          "date": null,
+          "pointIndex": null
+        },
+        "dataFreshness": {
+          "ageDays": 12,
+          "maxAgeDays": 31,
+          "sourceObservedOn": "2026-12-20",
+          "status": "fresh"
+        },
+        "outcome": "reaches_next_round",
+        "basis": "Compares two dates only: the analyst's dated next round and GF-M38's zero-cash crossing. Recurring payments and hire costs post at month end, so cash can dip within a month that closes positive."
+      },
+      "cases": [
+        {
+          "executionId": "northwind-gf-m38-future-dated-input",
+          "storedRunId": null,
+          "runRecordLabel": "Fictional record · not a stored run",
+          "state": "refused",
+          "inputSha256": "97f9f01e3defb1dead361c8c204a7bc8315ab05a07dd05d062c6002736e989cc",
+          "input": {
+            "cash": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "startDate": "2027-01-01",
+              "horizonMonths": 24,
+              "openingCashMinor": "650000000",
+              "thresholdMinor": "100000000",
+              "monthlyReceiptsMinor": "25000000",
+              "monthlyPaymentsMinor": "52000000",
+              "growthPpm": 20000,
+              "collectionDelayDays": 30,
+              "events": []
+            },
+            "hires": [
+              {
+                "id": "eng-1",
+                "startDate": "2027-03-01",
+                "endExclusive": null,
+                "monthlyCostMinor": "1500000"
+              },
+              {
+                "id": "eng-2",
+                "startDate": "2027-06-15",
+                "endExclusive": null,
+                "monthlyCostMinor": "1500000"
+              }
+            ],
+            "funding": [],
+            "fundingScenarioId": "no-new-funding",
+            "sourceObservedOn": "2027-01-15",
+            "maxAgeDays": 31,
+            "stalePolicy": "block"
+          },
+          "output": {
+            "errorCode": "FUTURE_OBSERVATION",
+            "field": "sourceObservedOn"
+          },
+          "id": "future-dated-input",
+          "rule": "Future-dated runway input: the source observation is after the start date.",
+          "replaced": [
+            "sourceObservedOn"
+          ]
+        },
+        {
+          "executionId": "northwind-gf-m38-stale-input-blocked",
+          "storedRunId": null,
+          "runRecordLabel": "Fictional record · not a stored run",
+          "state": "refused",
+          "inputSha256": "0cfbc72ea796812dac2d4c314d4b3c4484ce9473c4f71acf57bd897427601e35",
+          "input": {
+            "cash": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "startDate": "2027-01-01",
+              "horizonMonths": 24,
+              "openingCashMinor": "650000000",
+              "thresholdMinor": "100000000",
+              "monthlyReceiptsMinor": "25000000",
+              "monthlyPaymentsMinor": "52000000",
+              "growthPpm": 20000,
+              "collectionDelayDays": 30,
+              "events": []
+            },
+            "hires": [
+              {
+                "id": "eng-1",
+                "startDate": "2027-03-01",
+                "endExclusive": null,
+                "monthlyCostMinor": "1500000"
+              },
+              {
+                "id": "eng-2",
+                "startDate": "2027-06-15",
+                "endExclusive": null,
+                "monthlyCostMinor": "1500000"
+              }
+            ],
+            "funding": [],
+            "fundingScenarioId": "no-new-funding",
+            "sourceObservedOn": "2026-10-01",
+            "maxAgeDays": 31,
+            "stalePolicy": "block"
+          },
+          "output": {
+            "errorCode": "STALE_INPUT",
+            "field": "sourceObservedOn"
+          },
+          "id": "stale-input-blocked",
+          "rule": "Stale runway input, block policy: the observation is older than the permitted age.",
+          "replaced": [
+            "sourceObservedOn"
+          ]
+        },
+        {
+          "executionId": "northwind-gf-m38-stale-input-warned",
+          "storedRunId": null,
+          "runRecordLabel": "Fictional record · not a stored run",
+          "state": "computed",
+          "inputSha256": "17fffe089c9b615ffdbfe3c0285a8edef1d9c1a39d6cedc2b8d3efc652316d48",
+          "input": {
+            "cash": {
+              "currency": "USD",
+              "minorDigits": 2,
+              "startDate": "2027-01-01",
+              "horizonMonths": 24,
+              "openingCashMinor": "650000000",
+              "thresholdMinor": "100000000",
+              "monthlyReceiptsMinor": "25000000",
+              "monthlyPaymentsMinor": "52000000",
+              "growthPpm": 20000,
+              "collectionDelayDays": 30,
+              "events": []
+            },
+            "hires": [
+              {
+                "id": "eng-1",
+                "startDate": "2027-03-01",
+                "endExclusive": null,
+                "monthlyCostMinor": "1500000"
+              },
+              {
+                "id": "eng-2",
+                "startDate": "2027-06-15",
+                "endExclusive": null,
+                "monthlyCostMinor": "1500000"
+              }
+            ],
+            "funding": [],
+            "fundingScenarioId": "no-new-funding",
+            "sourceObservedOn": "2026-10-01",
+            "maxAgeDays": 31,
+            "stalePolicy": "allow_with_warning"
+          },
+          "output": {
+            "model": "GF-M38",
+            "modelVersion": "runway-1.0.0",
+            "experimentStatus": "not_run",
+            "assurance": "unsupported_complete_workload",
+            "fundingScenarioId": "no-new-funding",
+            "staticRunwayBasis": "base_recurring_inputs_excludes_hiring_and_funding",
+            "dataFreshness": {
+              "ageDays": 92,
+              "maxAgeDays": 31,
+              "sourceObservedOn": "2026-10-01",
+              "status": "stale"
+            },
+            "hiringCostByPeriodMinor": [
+              "0",
+              "0",
+              "1500000",
+              "1500000",
+              "1500000",
+              "2300000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000",
+              "3000000"
+            ],
+            "projection": {
+              "numericsVersion": "cashflow-1.0.0",
+              "method": "deterministic_calendar_cash",
+              "currency": "USD",
+              "minorDigits": 2,
+              "startDate": "2027-01-01",
+              "endExclusive": "2029-01-01",
+              "currentNetBurnMinor": "27000000",
+              "staticRunway": {
+                "status": "finite",
+                "numerator": "650000000",
+                "denominator": "27000000",
+                "unit": "months"
+              },
+              "thresholdCrossing": {
+                "status": "observed",
+                "date": "2028-10-31",
+                "pointIndex": 36
+              },
+              "zeroCashCrossing": {
+                "status": "not_reached",
+                "date": null,
+                "pointIndex": null
+              },
+              "points": [
+                {
+                  "date": "2027-01-01",
+                  "kind": "opening",
+                  "openingMinor": "650000000",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "0",
+                  "closingMinor": "650000000"
+                },
+                {
+                  "date": "2027-01-31",
+                  "kind": "posting",
+                  "openingMinor": "650000000",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "52000000",
+                  "closingMinor": "598000000"
+                },
+                {
+                  "date": "2027-02-28",
+                  "kind": "posting",
+                  "openingMinor": "598000000",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "52000000",
+                  "closingMinor": "546000000"
+                },
+                {
+                  "date": "2027-03-02",
+                  "kind": "posting",
+                  "openingMinor": "546000000",
+                  "inflowsMinor": "25000000",
+                  "outflowsMinor": "0",
+                  "closingMinor": "571000000"
+                },
+                {
+                  "date": "2027-03-30",
+                  "kind": "posting",
+                  "openingMinor": "571000000",
+                  "inflowsMinor": "25500000",
+                  "outflowsMinor": "0",
+                  "closingMinor": "596500000"
+                },
+                {
+                  "date": "2027-03-31",
+                  "kind": "posting",
+                  "openingMinor": "596500000",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "53500000",
+                  "closingMinor": "543000000"
+                },
+                {
+                  "date": "2027-04-30",
+                  "kind": "posting",
+                  "openingMinor": "543000000",
+                  "inflowsMinor": "26010000",
+                  "outflowsMinor": "53500000",
+                  "closingMinor": "515510000"
+                },
+                {
+                  "date": "2027-05-30",
+                  "kind": "posting",
+                  "openingMinor": "515510000",
+                  "inflowsMinor": "26530200",
+                  "outflowsMinor": "0",
+                  "closingMinor": "542040200"
+                },
+                {
+                  "date": "2027-05-31",
+                  "kind": "posting",
+                  "openingMinor": "542040200",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "53500000",
+                  "closingMinor": "488540200"
+                },
+                {
+                  "date": "2027-06-30",
+                  "kind": "posting",
+                  "openingMinor": "488540200",
+                  "inflowsMinor": "27060804",
+                  "outflowsMinor": "54300000",
+                  "closingMinor": "461301004"
+                },
+                {
+                  "date": "2027-07-30",
+                  "kind": "posting",
+                  "openingMinor": "461301004",
+                  "inflowsMinor": "27602020",
+                  "outflowsMinor": "0",
+                  "closingMinor": "488903024"
+                },
+                {
+                  "date": "2027-07-31",
+                  "kind": "posting",
+                  "openingMinor": "488903024",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "433903024"
+                },
+                {
+                  "date": "2027-08-30",
+                  "kind": "posting",
+                  "openingMinor": "433903024",
+                  "inflowsMinor": "28154060",
+                  "outflowsMinor": "0",
+                  "closingMinor": "462057084"
+                },
+                {
+                  "date": "2027-08-31",
+                  "kind": "posting",
+                  "openingMinor": "462057084",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "407057084"
+                },
+                {
+                  "date": "2027-09-30",
+                  "kind": "posting",
+                  "openingMinor": "407057084",
+                  "inflowsMinor": "28717141",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "380774225"
+                },
+                {
+                  "date": "2027-10-30",
+                  "kind": "posting",
+                  "openingMinor": "380774225",
+                  "inflowsMinor": "29291484",
+                  "outflowsMinor": "0",
+                  "closingMinor": "410065709"
+                },
+                {
+                  "date": "2027-10-31",
+                  "kind": "posting",
+                  "openingMinor": "410065709",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "355065709"
+                },
+                {
+                  "date": "2027-11-30",
+                  "kind": "posting",
+                  "openingMinor": "355065709",
+                  "inflowsMinor": "29877314",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "329943023"
+                },
+                {
+                  "date": "2027-12-30",
+                  "kind": "posting",
+                  "openingMinor": "329943023",
+                  "inflowsMinor": "30474860",
+                  "outflowsMinor": "0",
+                  "closingMinor": "360417883"
+                },
+                {
+                  "date": "2027-12-31",
+                  "kind": "posting",
+                  "openingMinor": "360417883",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "305417883"
+                },
+                {
+                  "date": "2028-01-30",
+                  "kind": "posting",
+                  "openingMinor": "305417883",
+                  "inflowsMinor": "31084357",
+                  "outflowsMinor": "0",
+                  "closingMinor": "336502240"
+                },
+                {
+                  "date": "2028-01-31",
+                  "kind": "posting",
+                  "openingMinor": "336502240",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "281502240"
+                },
+                {
+                  "date": "2028-02-29",
+                  "kind": "posting",
+                  "openingMinor": "281502240",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "226502240"
+                },
+                {
+                  "date": "2028-03-01",
+                  "kind": "posting",
+                  "openingMinor": "226502240",
+                  "inflowsMinor": "31706044",
+                  "outflowsMinor": "0",
+                  "closingMinor": "258208284"
+                },
+                {
+                  "date": "2028-03-30",
+                  "kind": "posting",
+                  "openingMinor": "258208284",
+                  "inflowsMinor": "32340165",
+                  "outflowsMinor": "0",
+                  "closingMinor": "290548449"
+                },
+                {
+                  "date": "2028-03-31",
+                  "kind": "posting",
+                  "openingMinor": "290548449",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "235548449"
+                },
+                {
+                  "date": "2028-04-30",
+                  "kind": "posting",
+                  "openingMinor": "235548449",
+                  "inflowsMinor": "32986968",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "213535417"
+                },
+                {
+                  "date": "2028-05-30",
+                  "kind": "posting",
+                  "openingMinor": "213535417",
+                  "inflowsMinor": "33646707",
+                  "outflowsMinor": "0",
+                  "closingMinor": "247182124"
+                },
+                {
+                  "date": "2028-05-31",
+                  "kind": "posting",
+                  "openingMinor": "247182124",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "192182124"
+                },
+                {
+                  "date": "2028-06-30",
+                  "kind": "posting",
+                  "openingMinor": "192182124",
+                  "inflowsMinor": "34319641",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "171501765"
+                },
+                {
+                  "date": "2028-07-30",
+                  "kind": "posting",
+                  "openingMinor": "171501765",
+                  "inflowsMinor": "35006034",
+                  "outflowsMinor": "0",
+                  "closingMinor": "206507799"
+                },
+                {
+                  "date": "2028-07-31",
+                  "kind": "posting",
+                  "openingMinor": "206507799",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "151507799"
+                },
+                {
+                  "date": "2028-08-30",
+                  "kind": "posting",
+                  "openingMinor": "151507799",
+                  "inflowsMinor": "35706155",
+                  "outflowsMinor": "0",
+                  "closingMinor": "187213954"
+                },
+                {
+                  "date": "2028-08-31",
+                  "kind": "posting",
+                  "openingMinor": "187213954",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "132213954"
+                },
+                {
+                  "date": "2028-09-30",
+                  "kind": "posting",
+                  "openingMinor": "132213954",
+                  "inflowsMinor": "36420278",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "113634232"
+                },
+                {
+                  "date": "2028-10-30",
+                  "kind": "posting",
+                  "openingMinor": "113634232",
+                  "inflowsMinor": "37148684",
+                  "outflowsMinor": "0",
+                  "closingMinor": "150782916"
+                },
+                {
+                  "date": "2028-10-31",
+                  "kind": "posting",
+                  "openingMinor": "150782916",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "95782916"
+                },
+                {
+                  "date": "2028-11-30",
+                  "kind": "posting",
+                  "openingMinor": "95782916",
+                  "inflowsMinor": "37891658",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "78674574"
+                },
+                {
+                  "date": "2028-12-30",
+                  "kind": "posting",
+                  "openingMinor": "78674574",
+                  "inflowsMinor": "38649491",
+                  "outflowsMinor": "0",
+                  "closingMinor": "117324065"
+                },
+                {
+                  "date": "2028-12-31",
+                  "kind": "posting",
+                  "openingMinor": "117324065",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "62324065"
+                }
+              ],
+              "periods": [
+                {
+                  "startDate": "2027-01-01",
+                  "endExclusive": "2027-02-01",
+                  "openingMinor": "650000000",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "52000000",
+                  "closingMinor": "598000000"
+                },
+                {
+                  "startDate": "2027-02-01",
+                  "endExclusive": "2027-03-01",
+                  "openingMinor": "598000000",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "52000000",
+                  "closingMinor": "546000000"
+                },
+                {
+                  "startDate": "2027-03-01",
+                  "endExclusive": "2027-04-01",
+                  "openingMinor": "546000000",
+                  "inflowsMinor": "50500000",
+                  "outflowsMinor": "53500000",
+                  "closingMinor": "543000000"
+                },
+                {
+                  "startDate": "2027-04-01",
+                  "endExclusive": "2027-05-01",
+                  "openingMinor": "543000000",
+                  "inflowsMinor": "26010000",
+                  "outflowsMinor": "53500000",
+                  "closingMinor": "515510000"
+                },
+                {
+                  "startDate": "2027-05-01",
+                  "endExclusive": "2027-06-01",
+                  "openingMinor": "515510000",
+                  "inflowsMinor": "26530200",
+                  "outflowsMinor": "53500000",
+                  "closingMinor": "488540200"
+                },
+                {
+                  "startDate": "2027-06-01",
+                  "endExclusive": "2027-07-01",
+                  "openingMinor": "488540200",
+                  "inflowsMinor": "27060804",
+                  "outflowsMinor": "54300000",
+                  "closingMinor": "461301004"
+                },
+                {
+                  "startDate": "2027-07-01",
+                  "endExclusive": "2027-08-01",
+                  "openingMinor": "461301004",
+                  "inflowsMinor": "27602020",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "433903024"
+                },
+                {
+                  "startDate": "2027-08-01",
+                  "endExclusive": "2027-09-01",
+                  "openingMinor": "433903024",
+                  "inflowsMinor": "28154060",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "407057084"
+                },
+                {
+                  "startDate": "2027-09-01",
+                  "endExclusive": "2027-10-01",
+                  "openingMinor": "407057084",
+                  "inflowsMinor": "28717141",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "380774225"
+                },
+                {
+                  "startDate": "2027-10-01",
+                  "endExclusive": "2027-11-01",
+                  "openingMinor": "380774225",
+                  "inflowsMinor": "29291484",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "355065709"
+                },
+                {
+                  "startDate": "2027-11-01",
+                  "endExclusive": "2027-12-01",
+                  "openingMinor": "355065709",
+                  "inflowsMinor": "29877314",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "329943023"
+                },
+                {
+                  "startDate": "2027-12-01",
+                  "endExclusive": "2028-01-01",
+                  "openingMinor": "329943023",
+                  "inflowsMinor": "30474860",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "305417883"
+                },
+                {
+                  "startDate": "2028-01-01",
+                  "endExclusive": "2028-02-01",
+                  "openingMinor": "305417883",
+                  "inflowsMinor": "31084357",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "281502240"
+                },
+                {
+                  "startDate": "2028-02-01",
+                  "endExclusive": "2028-03-01",
+                  "openingMinor": "281502240",
+                  "inflowsMinor": "0",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "226502240"
+                },
+                {
+                  "startDate": "2028-03-01",
+                  "endExclusive": "2028-04-01",
+                  "openingMinor": "226502240",
+                  "inflowsMinor": "64046209",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "235548449"
+                },
+                {
+                  "startDate": "2028-04-01",
+                  "endExclusive": "2028-05-01",
+                  "openingMinor": "235548449",
+                  "inflowsMinor": "32986968",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "213535417"
+                },
+                {
+                  "startDate": "2028-05-01",
+                  "endExclusive": "2028-06-01",
+                  "openingMinor": "213535417",
+                  "inflowsMinor": "33646707",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "192182124"
+                },
+                {
+                  "startDate": "2028-06-01",
+                  "endExclusive": "2028-07-01",
+                  "openingMinor": "192182124",
+                  "inflowsMinor": "34319641",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "171501765"
+                },
+                {
+                  "startDate": "2028-07-01",
+                  "endExclusive": "2028-08-01",
+                  "openingMinor": "171501765",
+                  "inflowsMinor": "35006034",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "151507799"
+                },
+                {
+                  "startDate": "2028-08-01",
+                  "endExclusive": "2028-09-01",
+                  "openingMinor": "151507799",
+                  "inflowsMinor": "35706155",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "132213954"
+                },
+                {
+                  "startDate": "2028-09-01",
+                  "endExclusive": "2028-10-01",
+                  "openingMinor": "132213954",
+                  "inflowsMinor": "36420278",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "113634232"
+                },
+                {
+                  "startDate": "2028-10-01",
+                  "endExclusive": "2028-11-01",
+                  "openingMinor": "113634232",
+                  "inflowsMinor": "37148684",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "95782916"
+                },
+                {
+                  "startDate": "2028-11-01",
+                  "endExclusive": "2028-12-01",
+                  "openingMinor": "95782916",
+                  "inflowsMinor": "37891658",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "78674574"
+                },
+                {
+                  "startDate": "2028-12-01",
+                  "endExclusive": "2029-01-01",
+                  "openingMinor": "78674574",
+                  "inflowsMinor": "38649491",
+                  "outflowsMinor": "55000000",
+                  "closingMinor": "62324065"
+                }
+              ],
+              "pendingReceiptsMinor": "39422481",
+              "reconciliationResidualMinor": "0"
+            },
+            "warnings": [
+              "stale_source_observation"
+            ],
+            "alertDeliveryStatus": "not_measured"
+          },
+          "id": "stale-input-warned",
+          "rule": "Stale runway input, warn policy: the run is kept with a stale-observation warning.",
+          "replaced": [
+            "sourceObservedOn",
+            "stalePolicy"
+          ]
+        }
+      ]
+    }
+  },
+  "outputSha256": "751858b712001cf503c93c649755a24d9682392006d214a001b6233c3a8bd65c"
+}

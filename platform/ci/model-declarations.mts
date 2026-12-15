@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { immutable } from "../packages/schemas/src/domain/common.ts";
+import { firstViolation } from "./declaration-schema.mts";
 
 /**
  * Model-version declarations (services/quant-engine/declarations) held to their pinned bytes and to the GF-M evidence
@@ -18,7 +19,12 @@ import { immutable } from "../packages/schemas/src/domain/common.ts";
  * - a declaration of a registered GF-M experiment names another model definition than the registered protocol;
  * - a declaration of the admitted version, for the admitted producer module, names other engine bytes or another id;
  * - a later version of the admitted producer that does not link the admitted version as its historical evidence;
- * - an example file without its declaration.
+ * - an example file without its declaration;
+ * - a declaration that does not validate against `packages/schemas/src/domain/model-declaration.schema.json`
+ *   (`declaration_schema_invalid:<file>:<pointer>`, #1278);
+ * - a declaration with no accountability (`owner`, `prohibitedUses`, `dataRequirement` inline, or a companion record
+ *   `declarations/accountability/<version>.json`) that is not on the shrink-only `accountability/pending.json` list;
+ * - a companion record whose `declarationSha256` is not the declaration's SHA-256 (`declaration_accountability_stale`).
  *
  * Reported, not failed (the declaration files belong to the producer owners): a pinned producer whose declared
  * dependencies omit files its source imports (`closure.missing`), or list files it does not import (`closure.extra`); and
@@ -42,6 +48,8 @@ export type DeclarationCheck = {
   /** For a revision: the admitted version it names as historical, and the revised experiment status it declares. */
   revision: { historicalVersion: string; revisedExperimentStatus: string | null } | null;
   verifiedFiles: number;
+  /** Where the version's owner, intended and prohibited use and data requirement are recorded (#1278). */
+  accountability: "inline" | "companion" | "pending";
 };
 
 const sha256 = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
@@ -87,6 +95,30 @@ export function checkModelDeclarations(opts: {
 }) {
   const names = readdirSync(opts.declarations).filter(name => name.endsWith(".json")).sort();
   if (!names.length) throw new Error("declaration_none");
+  // #1278: the declaration schema, the companion accountability records and the shrink-only list of files without one.
+  const schema = JSON.parse(readFileSync(join(opts.root, "packages/schemas/src/domain/model-declaration.schema.json"), "utf8"));
+  const defs = schema.$defs as Record<string, Record<string, unknown>>;
+  const accountabilityDir = join(opts.declarations, "accountability");
+  const companionNames = existsSync(accountabilityDir) ? readdirSync(accountabilityDir).filter(n => n !== "pending.json").sort() : [];
+  const pendingFile = join(accountabilityDir, "pending.json");
+  const pendingList = existsSync(pendingFile)
+    ? JSON.parse(readFileSync(pendingFile, "utf8")) as { files: { file: string; pr?: number }[] } : { files: [] };
+  const pendingByFile = new Map(pendingList.files.map(entry => [entry.file, entry]));
+  if (pendingByFile.size !== pendingList.files.length) throw new Error("declaration_pending_duplicate");
+  const companions = new Map<string, string>();
+  for (const companion of companionNames) {
+    const where = `accountability/${companion}`;
+    let record: Record<string, unknown>;
+    try { record = JSON.parse(readFileSync(join(accountabilityDir, companion), "utf8")); } catch { throw new Error(`declaration_invalid:${where}`); }
+    const pointer = firstViolation(schema, defs.accountability, record);
+    if (pointer !== null) throw new Error(`declaration_schema_invalid:${where}:${pointer || "/"}`);
+    if (companion !== `${record.version}.json`) throw new Error(`declaration_schema_invalid:${where}:/version`);
+    const declared = join(opts.declarations, companion);
+    if (!existsSync(declared) || sha256(readFileSync(declared)) !== record.declarationSha256) {
+      throw new Error(`declaration_accountability_stale:${record.version}`);
+    }
+    companions.set(companion, record.version as string);
+  }
   const checks: DeclarationCheck[] = [];
   const examples: string[] = [];
   const pending: { check: DeclarationCheck; declared: string[] | null }[] = [];
@@ -106,6 +138,15 @@ export function checkModelDeclarations(opts: {
     // fund-cash form (top-level modelVersion, producer entry string and `implementation` pins).
     const legacy = body.declaration === undefined && typeof body.modelVersion === "string" && typeof body.producer === "string";
     if (!legacy && body.declaration !== "model-version-declaration") throw fail("declaration_invalid", "kind");
+    const violation = firstViolation(schema, legacy ? defs.legacyDeclaration : defs.declaration, body);
+    if (violation !== null) throw fail("declaration_schema_invalid", violation || "/");
+    // Inline accountability is all three fields (the schema's dependentRequired); a new declaration lists its intended uses.
+    const inline = !legacy && "owner" in body;
+    if (inline && !Array.isArray(body.permittedUse)) throw fail("declaration_schema_invalid", "/permittedUse");
+    const accountability = inline ? "inline" as const : companions.has(name) ? "companion" as const
+      : pendingByFile.has(name) ? "pending" as const : null;
+    if (accountability === null) throw fail("declaration_accountability_missing");
+    if (accountability !== "pending" && pendingByFile.has(name)) throw fail("declaration_pending_stale");
     const producer = (legacy ? {} : body.producer) as Record<string, unknown>;
     if (typeof producer !== "object" || producer === null) throw fail("declaration_invalid", "producer");
     const version = legacy ? body.modelVersion : producer.version;
@@ -164,6 +205,7 @@ export function checkModelDeclarations(opts: {
       experimentId, modelDefinitionId, version, modelVersionId,
       producer: { module, path, pin: pinned ? "pinned" : "external" },
       closure: null, relation, admittedModelVersionId: admitted?.modelVersionId ?? null, revision, verifiedFiles: found.length,
+      accountability,
     };
     checks.push(check);
     if (declared !== null && path !== null) pending.push({ check, declared });
@@ -180,6 +222,10 @@ export function checkModelDeclarations(opts: {
     const extra = [...listed].filter(p => !imported.has(p)).sort();
     check.closure = { complete: missing.length === 0, missing, extra };
   }
+  // A pending entry names a file on main, or one an open PR adds (`pr`); an entry for neither is removed, never kept.
+  for (const entry of pendingList.files) {
+    if (!names.includes(entry.file) && entry.pr === undefined) throw new Error(`declaration_pending_stale:${entry.file}`);
+  }
   const count = (predicate: (c: DeclarationCheck) => boolean) => checks.filter(predicate).length;
   return immutable({
     declarations: checks, examples,
@@ -189,6 +235,9 @@ export function checkModelDeclarations(opts: {
       separateProducer: count(c => c.relation === "separate_producer"), noRegisteredExperiment: count(c => c.relation === "no_registered_experiment"),
       externallyPinned: count(c => c.producer.pin === "external"),
       closureComplete: count(c => c.closure?.complete === true), closureIncomplete: count(c => c.closure?.complete === false),
+      schemaValidated: checks.length, accountabilityInline: count(c => c.accountability === "inline"),
+      accountabilityCompanion: count(c => c.accountability === "companion"), accountabilityPending: count(c => c.accountability === "pending"),
+      pendingListed: pendingList.files.length,
     },
   });
 }

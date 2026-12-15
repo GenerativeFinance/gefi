@@ -4,10 +4,11 @@ import { useRef, useState, type FormEvent } from "react";
 import { z } from "zod";
 import { comparisonIssue } from "../../lib/m8/experiment-comparison";
 import {
-  checkExperimentReceipt,
   experimentFileLimit,
   type ExperimentReceipt,
 } from "../../lib/m8/experiment-receipt";
+import { readConvertibleReceipt, type ConvertibleReceipt, type ConvertibleTermsView } from "../../lib/m8/convertible-terms";
+import { ConvertibleTermsSummary } from "./convertible-terms-summary";
 import { RecordedMetric } from "./recorded-metric";
 import styles from "./experiment-receipt.module.css";
 import { irrbbReceiptView } from "../../lib/m8/irrbb-receipt";
@@ -21,17 +22,19 @@ function pretty(value: string) {
 async function read(file: File) {
   if (file.size > experimentFileLimit)
     throw new Error("Each evidence file must be 1 MiB or less.");
-  return checkExperimentReceipt(JSON.parse(await file.text()));
+  return readConvertibleReceipt(JSON.parse(await file.text()));
 }
 
 export function ReceiptSummary({
   receipt,
   label,
   headingId,
+  terms = null,
 }: {
   receipt: ExperimentReceipt;
   label: string;
   headingId: string;
+  terms?: ConvertibleTermsView | null;
 }) {
   const { result, manifest, plan, receipts } = receipt;
   const hft = hftPerformanceView(receipt);
@@ -97,6 +100,7 @@ export function ReceiptSummary({
         </dd>
       </dl>
       <HftPerformanceSummary receipt={receipt} />
+      {terms && <ConvertibleTermsSummary terms={terms} />}
       {metrics.length ? (
         <div
           className="tw"
@@ -286,13 +290,18 @@ function Comparison({
 }
 
 type Ready = {
-  baseline: ExperimentReceipt;
-  comparison?: ExperimentReceipt;
+  baseline: ConvertibleReceipt;
+  comparison?: ConvertibleReceipt;
   example: boolean;
   sourceLabel?: string;
 };
 
-export function ExperimentReceiptReader({ example, fixtures = [] }: { example: unknown; fixtures?: {id:string;label:string;bundle:unknown;baseline?:unknown}[] }) {
+export function ExperimentReceiptReader({ example, fixtures = [], termExamples = [] }: {
+  example: unknown;
+  fixtures?: {id:string;label:string;bundle:unknown;baseline?:unknown}[];
+  termExamples?: { id: string; bundle: unknown }[];
+}) {
+  const [termIndex, setTermIndex] = useState(0);
   const [ready, setReady] = useState<Ready | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -307,17 +316,35 @@ export function ExperimentReceiptReader({ example, fixtures = [] }: { example: u
     setError("");
   }
 
-  async function inspect(files?: [File, File | null], fixture?: {label:string;bundle:unknown;baseline?:unknown}) {
+  async function inspect(
+    files?: [File, File | null],
+    selection?: number | {label:string;bundle:unknown;baseline?:unknown},
+  ) {
     clear();
     const current = generation.current;
     setBusy(true);
     try {
       const baseline = await (files
         ? read(files[0])
-        : checkExperimentReceipt(fixture?.baseline ?? fixture?.bundle ?? example));
-      const comparison = files?.[1] ? await read(files[1]) : fixture?.baseline ? await checkExperimentReceipt(fixture.bundle) : undefined;
+        : readConvertibleReceipt(
+            typeof selection === "object"
+              ? (selection.baseline ?? selection.bundle)
+              : typeof selection === "number"
+                ? termExamples[selection]?.bundle
+                : example,
+          ));
+      const comparison = files?.[1]
+        ? await read(files[1])
+        : typeof selection === "object" && selection.baseline
+          ? await readConvertibleReceipt(selection.bundle)
+          : undefined;
       if (generation.current === current) {
-        setReady({ baseline, comparison, example: !files, sourceLabel: fixture?.label });
+        const sourceLabel = typeof selection === "object"
+          ? selection.label
+          : typeof selection === "number"
+            ? "Retained synthetic terms check: " + termExamples[selection]?.id.replaceAll("-", " ")
+            : undefined;
+        setReady({ baseline, comparison, example: !files, sourceLabel });
         requestAnimationFrame(() => resultHeading.current?.focus());
       }
     } catch (failure) {
@@ -385,6 +412,15 @@ export function ExperimentReceiptReader({ example, fixtures = [] }: { example: u
             Open the shared synthetic example
           </button>
         </div>
+        {termExamples.length > 0 && <div className="col">
+          <label className="col">Convertible terms fixture
+            <select value={termIndex} onChange={event => setTermIndex(Number(event.currentTarget.value))}>
+              {termExamples.map((item, index) => <option key={item.id} value={index}>{item.id.replaceAll("-", " ")}</option>)}
+            </select>
+          </label>
+          <button className="btn" type="button" onClick={() => { void inspect(undefined, termIndex); }}>Open selected terms fixture</button>
+          <p>Retained synthetic metadata checks only. These examples do not run a convertible valuation or verify current contractual permissions.</p>
+        </div>}
       </form>
       {fixtures.length > 0 && <section className="card col" aria-label="Retained HFT reader controls">
         <h2>Inspect retained HFT diagnostics</h2>
@@ -409,15 +445,16 @@ export function ExperimentReceiptReader({ example, fixtures = [] }: { example: u
             · Artifact receipt metadata matched. Current authorization and
             artifact bytes require their source service.
           </div>
-          <ReceiptSummary receipt={ready.baseline} label="Baseline receipt" headingId="baseline-receipt" />
+          <ReceiptSummary receipt={ready.baseline.receipt} terms={ready.baseline.terms} label="Baseline receipt" headingId="baseline-receipt" />
           {ready.comparison && (
             <>
               <ReceiptSummary
-                receipt={ready.comparison}
+                receipt={ready.comparison.receipt}
+                terms={ready.comparison.terms}
                 label="Comparison receipt"
                 headingId="comparison-receipt"
               />
-              <Comparison left={ready.baseline} right={ready.comparison} />
+              <Comparison left={ready.baseline.receipt} right={ready.comparison.receipt} />
             </>
           )}
         </>

@@ -28,7 +28,7 @@ Each declaration states the version's:
 
 A registry version of that producer binds the declaration file (sha256 and length) as its `configuration` identity.
 The declaration's `inputSchema` and `outputSchema` are written to fill the catalogue definition's fields of the same
-names when #81/#73 publish the definition. They add no new shared contract.
+names of the catalogue definition that #81/#73 introduced (both closed on 6-7 December 2026; the mapping was not re-checked when this note was corrected). They add no new shared contract.
 
 `services/quant-engine/declaration-tests/test_m19_liquidation_declaration.py` and `test_m20_real_options_declaration.py` hold each
 declaration to its producer. They run in pull-request CI as the counted group `python-valuation-model-tests`, which is

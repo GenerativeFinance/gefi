@@ -98,9 +98,14 @@ Control plane refuses new rounds when `epsilonSpent + epsilonPerRound > epsilonT
 
 ## ZK tooling
 
+Current state (14 December 2026, Refs #1291): the only defined proof relation is `fzknum-1.0.0` on
+FZKML BN254 Groth16, a standalone `research_candidate` (`apps/web/src/lib/m8/public-proof-records.json`);
+it is not integrated with GeFi runs. The table below is the original plan, kept as history; none of its
+rows is implemented as written, and no EZKL circuit exists.
+
 | Claim | First implementation |
 |-------|----------------------|
-| Private inference / tiny circuits | ONNX + EZKL (Halo2) |
+| Private inference / tiny circuits | ONNX + EZKL (Halo2) (historical plan; not implemented) |
 | Aggregation / protocol glue | Deterministic stub → custom Halo2 / zkVM later |
 | Browser verify | WASM verifier |
 | On-chain | Succinct proof only if product requires |
