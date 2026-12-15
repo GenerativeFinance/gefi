@@ -1,5 +1,6 @@
 {
   "capability": "deterministic",
+  "dataRequirement": "none",
   "declaration": "model-version-declaration",
   "evidence": {
     "frozenPairsAttempt": {
@@ -690,17 +691,10 @@
       }
     ]
   },
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
   "permittedUse": [
     "Caller-authorized offline synthetic numerical research replay only. No order, routing, trading recommendation, borrow locate, financing or market-data rights; outputs are labelled research_replay_only_not_execution."
   ],
-  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
-  "prohibitedUses": [
-    "Placing, routing or recommending any order, or sizing a live position, from these outputs: they are labelled research_replay_only_not_execution.",
-    "Treating the DF statistic as a cointegration conclusion without a declared critical value and multiple-testing control across pairs.",
-    "Claiming empirical or out-of-sample performance: the GF-M58 frozen-pairs synthetic attempt is inconclusive and the full experiment is not_run.",
-    "Use on real, licensed or customer market, borrow or funding data, or in a production workflow: no API producer, registry activation or data rights exist."
-  ],
-  "dataRequirement": "none",
   "producer": {
     "dependencies": [
       {
@@ -727,6 +721,12 @@
     "sha256": "0c3a98df694f950b32db99fc4f31630ac728bf84eb466980867e9a5b66dc2b07",
     "version": "pairs-trading-1.0.0"
   },
+  "prohibitedUses": [
+    "Placing, routing or recommending any order, or sizing a live position, from these outputs: they are labelled research_replay_only_not_execution.",
+    "Treating the DF statistic as a cointegration conclusion without a declared critical value and multiple-testing control across pairs.",
+    "Claiming empirical or out-of-sample performance: the GF-M58 frozen-pairs synthetic attempt is inconclusive and the full GF-M58 experiment is not_run.",
+    "Use on real, licensed or customer market, borrow or funding data, or in a production workflow: no API producer, registry activation or data rights exist."
+  ],
   "rounding": {
     "arithmetic": "Decimal inputs are parsed exactly and then converted to binary64; every computation and output number is binary64 with no rounding or money posting.",
     "portability": "The observed example replays with rel 1e-12 / abs 1e-13 on numbers; discrete bars, directions, reasons and identities are exact.",

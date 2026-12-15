@@ -128,6 +128,14 @@ def build():
             'fits': 'A rolling fit with too little history, no x variation or residual standard deviation <= 1e-12 skips that decision (degenerate_rolling_fit_skips_decision).',
             'diagnostics': 'A degenerate formation fit gives null intercept, hedgeRatio and adfStatistic with rejectsUnitRoot false; stability fields are null without decisions; controlRejectionRate is null without control pairs.'},
         'permittedUse': ['Caller-authorized offline synthetic numerical research replay only. No order, routing, trading recommendation, borrow locate, financing or market-data rights; outputs are labelled research_replay_only_not_execution.'],
+        # #1278 inline accountability: no owner is decided until #1255; the prohibited uses restate the limitations.
+        'owner': 'unassigned: no accountable owner is recorded until the #1255 model-owner decision',
+        'prohibitedUses': [
+            'Placing, routing or recommending any order, or sizing a live position, from these outputs: they are labelled research_replay_only_not_execution.',
+            'Treating the DF statistic as a cointegration conclusion without a declared critical value and multiple-testing control across pairs.',
+            'Claiming empirical or out-of-sample performance: the GF-M58 frozen-pairs synthetic attempt is inconclusive and the full GF-M58 experiment is not_run.',
+            'Use on real, licensed or customer market, borrow or funding data, or in a production workflow: no API producer, registry activation or data rights exist.'],
+        'dataRequirement': 'none',
         'limitations': [
             'The DF statistic is a diagnostic against a caller-declared critical value; no critical value is supplied and no multiple-testing correction across pairs is applied.',
             'Close-price fills with a declared delay; no queue, partial fill, borrow, recall, funding or market-impact model. Financing and recall are the separate pairs-financing-ledger-1.0.0 declaration.',
