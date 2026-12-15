@@ -6,7 +6,7 @@
 - Supersedes nothing. ADR-0001 (accepted) stays as written; its deployment note follows in #1291 PR 2.
 
 **Production keeps refusing.** Whatever is decided here, the API's production start-up
-refusal (`apps/api/src/runtime-config.ts` L113-L141 on `49803a89`; L50-L57 when drafted) stays until the P0 gate review (#1287)
+refusal (`apps/api/src/runtime-config.ts` L50-L57) stays until the P0 gate review (#1287)
 records "go" and a separate change, reviewed under that gate, lifts it.
 
 ## How this draft becomes a decision
