@@ -693,6 +693,14 @@
   "permittedUse": [
     "Caller-authorized offline synthetic numerical research replay only. No order, routing, trading recommendation, borrow locate, financing or market-data rights; outputs are labelled research_replay_only_not_execution."
   ],
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "prohibitedUses": [
+    "Placing, routing or recommending any order, or sizing a live position, from these outputs: they are labelled research_replay_only_not_execution.",
+    "Treating the DF statistic as a cointegration conclusion without a declared critical value and multiple-testing control across pairs.",
+    "Claiming empirical or out-of-sample performance: the GF-M58 frozen-pairs synthetic attempt is inconclusive and the full experiment is not_run.",
+    "Use on real, licensed or customer market, borrow or funding data, or in a production workflow: no API producer, registry activation or data rights exist."
+  ],
+  "dataRequirement": "none",
   "producer": {
     "dependencies": [
       {
