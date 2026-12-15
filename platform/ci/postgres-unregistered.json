@@ -9,11 +9,6 @@
     "script": null,
     "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_credit_project_evidence_test, and needs TEST_CREDIT_PYTHON."
   },
-  "tests/debt-runtime-boundary.test.ts": {
-    "variable": "TEST_DEBT_DATABASE_URL",
-    "script": null,
-    "reason": "No fixture script starts its database. The gated case needs TEST_DEBT_PYTHON, and records its observation to TEST_DEBT_OBSERVATION under TEST_DEBT_SOURCE_REVISION when those are set."
-  },
   "tests/ecl-project-readback.test.ts": {
     "variable": "TEST_ECL_PROJECT_READBACK_URL",
     "script": null,
