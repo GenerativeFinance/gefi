@@ -9,7 +9,7 @@
 - Supersedes nothing. ADR-0001 (accepted) stays as written; its deployment note follows in #1291 PR 2.
 
 **Production keeps refusing.** Whatever is decided here, the API's production start-up
-refusal (`apps/api/src/runtime-config.ts` L50-L57) stays until the P0 gate review (#1287)
+refusal (`requireSupportedRuntime` and `productionGate`, `apps/api/src/runtime-config.ts` L113-L141 since #1343) stays until the P0 gate review (#1287)
 records "go" and a separate change, reviewed under that gate, lifts it.
 
 ## How this draft becomes a decision
@@ -59,7 +59,7 @@ apply before its date.
 | Option | What changes | Compatibility evidence | Risk |
 |---|---|---|---|
 | (a) Web on Pages; API, workers and PostgreSQL in one managed region **(proposed default)** | API, relay, verifier and database run as containers or managed services in one region; Pages unchanged. Retire the `gefi-api` and `gefi-compliance` deploy jobs and any deployed root Jekyll Worker | Matches ADR-0001; the Pages pipeline and #1205 already run; Dockerfiles exist for api, web, quant, verifier; the API uses `@hono/node-server`, `node:fs`/`node:http` modules (e.g. `identity-relay.ts`, `admission-bundle-runtime.ts`) and `postgres` | A second platform to operate (region provider, secrets, backups). Needs #1284 staging. |
-| (b) Everything on Cloudflare Workers | Port `apps/api` to Workers; database through a Workers-reachable PostgreSQL (e.g. Hyperdrive) or D1 | **No evidence yet.** Hono runs on Workers, but `apps/api` imports Node-only modules (13 non-test, non-fixture files under `apps/api/src` import `node:fs`, `node:http`, `node:net` or `node:child_process`), and `packages/db` uses the `postgres` TCP driver. Contradicts ADR-0001 | Rewrite risk; would need a compatibility spike before choosing. |
+| (b) Everything on Cloudflare Workers | Port `apps/api` to Workers; database through a Workers-reachable PostgreSQL (e.g. Hyperdrive) or D1 | **No evidence yet.** Hono runs on Workers, but `apps/api` imports Node-only modules (at `49803a89`, 15 non-test, non-fixture files under `apps/api/src` import `node:fs`, `node:http`, `node:net` or `node:child_process`; 13 did at `7ea8ec55`), and `packages/db` uses the `postgres` TCP driver. Contradicts ADR-0001 | Rewrite risk; would need a compatibility spike before choosing. |
 | (c) Everything on a container platform at another provider | Move the web app off Pages too | `Dockerfile.web` exists; but the Pages build, preview and fork workflows and #1205's cookie/host settings would be redone | Loses the working Pages pipeline. |
 
 Rollback authority until #1258 row 8 names the break-glass holder: the owner (proposed).
