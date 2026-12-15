@@ -1,0 +1,110 @@
+{
+  "sourceRevision": "b32d2db2da60e8eda57f2dd0be670dc4240b3ddb",
+  "sourceDirty": false,
+  "node": "v26.8.1",
+  "scope": "synthetic_metadata_validation_not_valuation_or_empirical_scoring",
+  "primaryStudyReplayed": false,
+  "commands": [
+    {
+      "args": [
+        "npm",
+        "test",
+        "--",
+        "src/model-results/convertible-terms.test.mjs"
+      ],
+      "cwd": "platform/apps/api",
+      "environment": {
+        "TEST_CONVERTIBLE_TERMS_EVIDENCE_DIR": "/tmp/gefi171-qualified/roundtrip"
+      },
+      "startedAt": "2026-12-08T15:22:58.238793+00:00",
+      "completedAt": "2026-12-08T15:22:59.386229+00:00",
+      "exitCode": 0,
+      "log": "api-tests.log"
+    },
+    {
+      "args": [
+        "npm",
+        "test"
+      ],
+      "cwd": "platform/apps/web",
+      "environment": {},
+      "startedAt": "2026-12-08T15:22:59.386356+00:00",
+      "completedAt": "2026-12-08T15:23:01.240112+00:00",
+      "exitCode": 0,
+      "log": "web-tests.log"
+    },
+    {
+      "args": [
+        "npm",
+        "run",
+        "typecheck"
+      ],
+      "cwd": "platform/apps/web",
+      "environment": {},
+      "startedAt": "2026-12-08T15:23:01.240240+00:00",
+      "completedAt": "2026-12-08T15:23:02.168903+00:00",
+      "exitCode": 0,
+      "log": "web-typecheck.log"
+    },
+    {
+      "args": [
+        "npm",
+        "run",
+        "lint"
+      ],
+      "cwd": "platform/apps/web",
+      "environment": {},
+      "startedAt": "2026-12-08T15:23:02.169031+00:00",
+      "completedAt": "2026-12-08T15:23:05.554137+00:00",
+      "exitCode": 0,
+      "log": "web-lint.log"
+    },
+    {
+      "args": [
+        "npm",
+        "test",
+        "--",
+        "src/domain/manifests.test.ts",
+        "src/domain/evidence.test.ts"
+      ],
+      "cwd": "platform/packages/schemas",
+      "environment": {},
+      "startedAt": "2026-12-08T15:23:05.554267+00:00",
+      "completedAt": "2026-12-08T15:23:06.359343+00:00",
+      "exitCode": 0,
+      "log": "shared-tests.log"
+    }
+  ],
+  "developmentFailures": "Existing shared repository parameter properties unsupported by the web Node strip-only runner; the existing API Vitest entry collects all12 checks. Initial sandboxed build could not fetch fonts; normal network-enabled build passes. No shared runner, source classes or build policy changed.",
+  "productionBuild": {
+    "command": [
+      "npm",
+      "run",
+      "build"
+    ],
+    "cwd": "platform/apps/web",
+    "sourceRevision": "b32d2db2da60e8eda57f2dd0be670dc4240b3ddb",
+    "result": "passed",
+    "log": "web-build.log",
+    "network": "existing Google Fonts fetch allowed; initial sandbox failure retained"
+  },
+  "productionServer": {
+    "command": [
+      "npm",
+      "run",
+      "start",
+      "--",
+      "--hostname",
+      "127.0.0.1",
+      "--port",
+      "4321"
+    ],
+    "environment": {
+      "GEFI_MODE": "demo"
+    },
+    "sourceRevision": "b32d2db2da60e8eda57f2dd0be670dc4240b3ddb",
+    "browserFile": "browser-observed.json",
+    "scope": "local_production_build_not_Pages_preview",
+    "note": "Initial start refused absent explicit GEFI_MODE; restarted with demo, no runtime policy changes."
+  }
+}

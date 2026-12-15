@@ -36,7 +36,7 @@ from pathlib import Path
 import sys
 
 import merge_applicability
-from run import ABSENT_REASONS, counts as make_counts, valid_counts, vitest_report
+from run import ABSENT_REASONS, counts as make_counts, producer, valid_counts, vitest_report
 
 SCHEMA = "gefi.lane-changes/v1"
 GATED = "required_lane"
@@ -247,6 +247,7 @@ def main(argv=None):
             print("report: GITHUB_SHA and GITHUB_RUN_ATTEMPT are required", file=sys.stderr)
             return 2
         report = lane_report(args.lane, revision, attempt, _pairs(args.vitest), _pairs(args.commands))
+        report["producer"] = producer()  # #1223 part A: informational; the attempt rule below is unchanged.
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps({"lane": args.lane, "status": report["status"]}))

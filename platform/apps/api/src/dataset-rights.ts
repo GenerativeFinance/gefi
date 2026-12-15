@@ -3,6 +3,8 @@ import type { DatasetPolicyRow, MemoryStore, Repository } from "@gefi/db";
 import { authorize, canonical, Digest, Id, immutable, type Admission, type Scope } from "@gefi/schemas/domain/common";
 import { DataPolicy, DataUse, Dataset, evaluateUse, SnapshotBody, type Snapshot } from "@gefi/schemas/domain/datasets";
 import type { DatasetBinding } from "@gefi/schemas/domain/manifests";
+import { admitSnapshotSource, type DataSourceEntry } from "@gefi/schemas/domain/data-sources";
+import { loadDataSourceRegister } from "./data-source-register.js";
 import type { z } from "zod";
 import type { Principal } from "./authorization.js";
 import { createDomainAccess, scopedDomainId, type DomainGrants, type VerifiedDomainPrincipal } from "./domain-access.js";
@@ -12,7 +14,12 @@ export type DatasetServices = {
   /** Provider identity comes from the current verified enrollment. */
   approveProvider(state: MemoryStore, principal: Principal, dataset: Dataset): boolean;
   now?: () => Date;
+  /** The source-terms register (#1252). Defaults to `platform/data-sources/`; tests pass a test-only register. */
+  sources?: ReadonlyMap<string, DataSourceEntry>;
 };
+
+let defaultRegister: ReadonlyMap<string, DataSourceEntry> | undefined;
+const productionRegister = () => defaultRegister ??= loadDataSourceRegister();
 
 type Use = z.infer<typeof DataUse>;
 type Output = DataPolicy["permittedOutputs"][number];
@@ -25,10 +32,28 @@ function metadataPage(ids: string[], after?: string) {
   return { entries, next: page.length > discoveryLimit ? page[discoveryLimit - 1] : null };
 }
 
-function snapshotMetadata({ body, snapshotDigest }: Snapshot) {
+function snapshotMetadata(state: MemoryStore, scope: Scope, { body, snapshotDigest }: Snapshot) {
   const { id, datasetId, schemaDigest, policyDigest, asOf, interval, parentSnapshotId, correctionReason } = body;
   return { id, datasetId, snapshotDigest, schemaDigest, policyDigest, asOf, interval, parentSnapshotId, correctionReason,
-    recordCount: body.records.length, quality: body.quality.map(({ checkId, status }) => ({ checkId, status })) };
+    recordCount: body.records.length, quality: body.quality.map(({ checkId, status }) => ({ checkId, status })),
+    source: sourceMetadata(snapshotSource(state, scope, id)) };
+}
+
+/** API metadata names the source, terms and retrieved-byte digest; the locator and retrieving actor stay operator-side. */
+function sourceMetadata(source: ReturnType<typeof snapshotSource>) {
+  if (source.status !== "recorded") return source;
+  const { status, sourceId, termsVersion, retrieval: { retrievedAt, sha256 } } = source;
+  return { status, sourceId, termsVersion, retrievedAt, sha256 };
+}
+
+/** The register entry and retrieval a snapshot was admitted under, or "source not recorded" for one admitted before #1252. */
+export function snapshotSource(state: MemoryStore, scope: Scope, snapshotId: string) {
+  const id = scopedDomainId(scope.projectId, Id.parse(snapshotId));
+  const row = state.datasetSnapshotSources.find(candidate => candidate.id === id && candidate.organizationId === scope.tenantId);
+  if (!row) return { status: "source_not_recorded" as const };
+  return { status: "recorded" as const, sourceId: row.sourceId, termsVersion: row.termsVersion,
+    retrieval: { retrievedAt: new Date(row.retrievedAt).toISOString(), retrievedBy: row.retrievedBy, locator: row.locator,
+      sha256: row.retrievedSha256 } };
 }
 
 function domainDigest(domain: string, value: unknown) {
@@ -164,12 +189,12 @@ export function createDatasetRepository(repository: Repository, principal: Verif
           const decision = options.request
             ? currentDatasetUse(state, scope, options.snapshotId, options.request.use, options.request.output, now())
             : null;
-          return immutable({ ...common, snapshot: snapshotMetadata(snapshot), decision });
+          return immutable({ ...common, snapshot: snapshotMetadata(state, scope, snapshot), decision });
         }
         const { entries, next } = metadataPage(state.datasetSnapshots.filter(row => row.organizationId === scope.tenantId &&
           row.projectId === scope.projectId && row.datasetId === scopedDomainId(scope.projectId, id))
           .map(row => SnapshotBody.parse(row.body).id), options.after);
-        return immutable({ ...common, snapshots: entries.map(snapshotId => snapshotMetadata(snapshotFor(state, scope, snapshotId))), next });
+        return immutable({ ...common, snapshots: entries.map(snapshotId => snapshotMetadata(state, scope, snapshotFor(state, scope, snapshotId))), next });
       }, scope.projectId);
     },
     policy(input: unknown) {
@@ -201,7 +226,12 @@ export function createDatasetRepository(repository: Repository, principal: Verif
         return immutable(policy);
       }, scope.projectId);
     },
-    snapshot(input: unknown) {
+    /**
+     * Admit a snapshot with its source binding (#1252): register entry, terms version and retrieval. A missing or
+     * unknown entry, missing retrieval, withdrawn entry or superseded terms, or a current policy exceeding the
+     * entry, is refused with its own code before anything is written.
+     */
+    snapshot(input: unknown, source: unknown) {
       const body = immutable(SnapshotBody.parse(input));
       return transaction(async (state, access, actor) => {
         const { scope } = body;
@@ -219,10 +249,15 @@ export function createDatasetRepository(repository: Repository, principal: Verif
             throw new Error("invalid_correction_lineage");
           }
         }
+        const binding = admitSnapshotSource(services.sources ?? productionRegister(), source, DataPolicy.parse(policy.policy), now());
         const snapshotDigest = domainDigest("dataset-snapshot", body);
-        state.datasetSnapshots.push({ ...common(scope), id, datasetId: scopedDomainId(scope.projectId, body.datasetId),
+        const datasetId = scopedDomainId(scope.projectId, body.datasetId);
+        state.datasetSnapshots.push({ ...common(scope), id, datasetId,
           policyDigest: body.policyDigest, parentSnapshotId: body.parentSnapshotId && scopedDomainId(scope.projectId, body.parentSnapshotId),
           body, snapshotDigest });
+        state.datasetSnapshotSources.push({ ...common(scope), id, datasetId, sourceId: binding.sourceId, termsVersion: binding.termsVersion,
+          retrievedAt: new Date(binding.retrieval.retrievedAt), retrievedBy: binding.retrieval.retrievedBy, locator: binding.retrieval.locator,
+          retrievedSha256: binding.retrieval.sha256, recordedBy: actor.userId });
         return immutable({ snapshotDigest, body });
       }, body.scope.projectId);
     },
@@ -230,6 +265,14 @@ export function createDatasetRepository(repository: Repository, principal: Verif
       return transaction(async (state, access) => {
         authorize(access, scope, "datasets:read");
         return immutable(snapshotFor(state, scope, snapshotId));
+      }, scope.projectId);
+    },
+    /** The snapshot's source binding, or `source_not_recorded` for snapshots admitted before #1252. */
+    resolveSource(scope: Scope, snapshotId: string) {
+      return transaction(async (state, access) => {
+        authorize(access, scope, "datasets:read");
+        snapshotFor(state, scope, snapshotId);
+        return immutable(snapshotSource(state, scope, snapshotId));
       }, scope.projectId);
     },
     admitUse(scope: Scope, snapshotId: string, use: Use, output: Output) {
