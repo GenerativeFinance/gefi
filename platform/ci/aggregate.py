@@ -10,6 +10,8 @@ from recovery_profile import assess_recovery
 from run import (CONTRIBUTION_ASSURANCE, FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
                  contribution_study_identity, identity, valid_counts, write_report)
 
+PRODUCER_FIELDS = ("run_id", "run_attempt", "job", "created_at")
+
 BASE_LANES = ("typescript", "python", "rust", "contracts")
 # Lanes a tier adds to BASE_LANES. Financial conformance runs on every pull request and push to main (the
 # "pr" tier), so a change that breaks it cannot merge green; it used to run only on a manual dispatch.
@@ -25,7 +27,8 @@ MEASURED = {
                 "python-secure-aggregation-transport-tests", "python-secure-aggregation-packet-tests",
                 "python-zk-verifier-conformance-tests", "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
                 "python-valuation-model-tests", "python-study-execution-declaration-tests",
-                "python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests"},
+                "python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests",
+                "python-gfm12-decision-authority-declaration-tests", "python-vol-arb-width-declaration-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),
@@ -155,7 +158,20 @@ def classify(lane, report, result, revision, source):
     return job_reason(result)
 
 
-def assess(reports, jobs, revision, source, tier="pr"):
+def producer_of(report, attempt):
+    """#1223 part A, informational: (producer, reused_from_attempt, producer_status) for a lane report.
+
+    A report with no complete producer block is producer_unknown; one written in another attempt of this run is
+    marked reused. Neither changes the pass or fail decision: the reuse rule (part B) is an owner decision.
+    """
+    value = report.get("producer") if isinstance(report, dict) else None
+    if not isinstance(value, dict) or any(not isinstance(value.get(field), str) or not value[field] for field in PRODUCER_FIELDS):
+        return None, None, "producer_unknown"
+    reused = attempt is not None and str(value["run_attempt"]) != str(attempt)
+    return value, reused, "reused" if reused else "current_attempt"
+
+
+def assess(reports, jobs, revision, source, tier="pr", attempt=None):
     checks = []
     for lane in required_lanes(tier):
         job = jobs.get(lane)
@@ -168,6 +184,7 @@ def assess(reports, jobs, revision, source, tier="pr"):
             okay = okay and decided
         entry = {"name": lane, "status": "passed" if okay else "failed", "counts": None, "job_result": result,
                  "report": report_presence(report, lane)}
+        entry["producer"], entry["reused_from_attempt"], entry["producer_status"] = producer_of(report, attempt)
         if okay:
             entry["reason"] = detail if lane == "containers" else "passed"
         else:
@@ -194,6 +211,17 @@ def shown(value):
     return html.escape(str(value), quote=False).replace("\n", " ")
 
 
+def produced(check):
+    """Summary suffix naming the attempt that produced a lane's report (#1223 part A)."""
+    status = check.get("producer_status")
+    if status is None:
+        return ""
+    if status == "producer_unknown":
+        return " [producer unknown]"
+    attempt = check["producer"]["run_attempt"]
+    return f" [attempt {attempt}, reused]" if status == "reused" else f" [attempt {attempt}]"
+
+
 def summary_lines(checks, first):
     lines = ""
     if first:
@@ -201,7 +229,7 @@ def summary_lines(checks, first):
         lines += f'**First failure:** {shown(first.get("lane"))} / {shown(first.get("check"))}{where}: {shown(first.get("message"))}\n\n'
     for check in checks:
         detail = f' ({shown(check["reason"])})' if check.get("reason") not in (None, "passed") else ""
-        lines += f'- {shown(check["name"])}: {shown(check["status"])}{detail}\n'
+        lines += f'- {shown(check["name"])}: {shown(check["status"])}{detail}{produced(check)}\n'
     return lines
 
 
@@ -230,7 +258,7 @@ def main():
     candidate = identity()
     revision = os.environ["GITHUB_SHA"]
     jobs = json.loads(os.environ["CI_JOB_RESULTS"])
-    checks = assess(reports, jobs, revision, candidate["source_sha256"], tier)
+    checks = assess(reports, jobs, revision, candidate["source_sha256"], tier, os.environ.get("GITHUB_RUN_ATTEMPT"))
     if tier == "pr":
         # #966: path-filtered lanes; a lane gates only once the merge contract makes it a required_lane.
         changes, lane_reports = lane_gate.load(RESULTS)

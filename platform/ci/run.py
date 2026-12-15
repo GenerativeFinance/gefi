@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -85,6 +86,11 @@ POSTGRES_FIXTURES = {
     "test-startup-runs.sh": {
         "postgres-startup": "tests/startup-runs.test.ts",
     },
+    # #82/#1216: keyed model and scenario creation across two API instances (writer), PostgreSQL restart, reader. Both
+    # phases name the same three cases; the migration 0029 pin passes in the writer phase.
+    "test-model-scenario-idempotency.sh": {
+        "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -92,7 +98,7 @@ POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-irrbb", "postgres-run-lineage",
-    "postgres-recap", "postgres-startup",
+    "postgres-recap", "postgres-startup", "postgres-model-scenario-idempotency",
 }
 # #64: phases a script runs between seeding and restore, each reported to "<check>-<phase>.json". Every phase reports
 # the same test inventory, so a phase that was skipped, or never wrote its report, leaves the check unpassed.
@@ -278,6 +284,28 @@ def identity():
             "source_sha256": digest.hexdigest(), "runtimes": versions}
 
 
+def producer():
+    """#1223 part A: the run, attempt and job that wrote a report. Informational: no gate decision reads it.
+
+    `job` is the workflow job key; `job_id` is the numeric check-run id when the job passes it in CI_CHECK_RUN_ID.
+    Outside Actions the run fields are None, and Required shows such a report as producer_unknown.
+    """
+    env = os.environ
+    value = {"run_id": env.get("GITHUB_RUN_ID") or None, "run_attempt": env.get("GITHUB_RUN_ATTEMPT") or None,
+             "job": env.get("GITHUB_JOB") or None,
+             "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if env.get("CI_CHECK_RUN_ID"):
+        value["job_id"] = env["CI_CHECK_RUN_ID"]
+    return value
+
+
+def file_sha256(path):
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
 # Check reasons that mean the evidence was never produced, as opposed to a test or command that ran and failed (#967).
 ABSENT_REASONS = ("not_run", "not_run_after:", "preflight_failed:", "tool_missing")
 
@@ -315,8 +343,11 @@ def write_report(lane, checks):
     for check in checks:
         if check["status"] != "passed" and not check.get("reason"):
             check["reason"] = default_reason(check)
-    report = {"lane": lane, **identity(), "checks": checks,
+    report = {"lane": lane, **identity(), "producer": producer(), "checks": checks,
               "status": "passed" if checks and all(c["status"] == "passed" for c in checks) else "failed"}
+    if lane == "financial":
+        # #1223: ties the lane report to the evidence set it was written with (null when no summary was written).
+        report["summary_sha256"] = file_sha256(RESULTS / "financial-conformance" / "summary.json")
     first = next((check for check in checks if check["status"] != "passed"), None)
     if first is not None:
         report["first_failure"] = failures.record(lane, first, report)
@@ -599,6 +630,13 @@ def python_tests():
          "test_fund_cash_dispersion_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         ("python-lp-treasury-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_lp_treasury_declaration.py", (ROOT / "services/quant-engine",)),
+        # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
+        ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        # GF-M64 vol-arb-black76-residual-1.1.0 declaration (#176): schemas, worked example and pins. It needs the CI
+        # jsonschema environment and imports the float-tolerant comparison from tests/test_m64_vol_arb_width.py.
+        ("python-vol-arb-width-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_vol_arb_width_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # Verifier HTTP byte meters and runtime-identity scoping (#80). Standard library only; no verifier binary.
         ("python-zk-verifier-conformance-tests", ROOT / "services/zk-verifier/conformance-tests", "test_*.py",
          (ROOT / "services/zk-verifier/conformance-tests",)),

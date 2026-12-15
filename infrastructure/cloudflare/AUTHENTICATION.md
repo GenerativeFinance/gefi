@@ -11,6 +11,16 @@ expiry, and emits an identity envelope with `credential_type: user`, issuer
 specific audience (`gefi-api:user:dev`, `:staging`, `:prod`). It does not accept
 PATs, other apps' tokens, bot identities, arbitrary JWTs or service credentials.
 
+**Google OpenID Connect (added by #1205, merged 12 December 2026).** The same Worker
+also verifies Google ID tokens when `GOOGLE_OAUTH_CLIENT_ID` is configured
+(`workers/auth/src/google.ts`): JWKS signature (RS256), issuer
+`https://accounts.google.com`, audience and `azp` equal to the client ID, a numeric
+subject and `email_verified: true`. It emits issuer `https://accounts.google.com` and
+subject `google|<id>`. It reads no `amr` or `acr` value, so no multi-factor check exists
+yet (#1256 row 2). The canonical Node API accepts both issuers
+(`platform/apps/api/src/authorization.ts` L15-L39) and reaches this Worker through an
+operator relay (`platform/apps/api/src/identity-relay.ts`). Refs #1291.
+
 `gefi-api` validates that envelope over its `AUTH` service binding. It selects
 only identity fields and loads the primary tenant and roles from the current
 `users → memberships → tenants` join. The historical `users.auth0_sub` column
@@ -76,9 +86,12 @@ from round reads, including owner reads.
    permitted round read. Revoke it in GitHub and verify the next request is 401.
    Test a provider outage/missing secret and confirm 503 without a demo user.
 
-The code verifies already-issued OAuth access tokens. It does not implement the
-browser OAuth redirect/code exchange, a passkey issuer, a new session cookie
-flow, or automatic migration of old identity subjects. Live login and revocation
+For GitHub, the code verifies already-issued OAuth access tokens; it does not implement the
+browser OAuth redirect/code exchange. For Google, the canonical web app implements the
+browser redirect and code exchange with PKCE, state and nonce, and keeps a sealed
+`HttpOnly`, `Secure`, `SameSite=Lax` session cookie
+(`platform/apps/web/src/lib/google-session.ts`, #1205). Neither path implements a passkey
+issuer or automatic migration of old identity subjects. Live login and revocation
 validation are **blocked until the OAuth apps/secrets and resources are
 provisioned**. No deployment or live GitHub credential test is claimed here.
 The auth Worker uses the same pinned Wrangler 4 toolchain as the other Workers.

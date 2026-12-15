@@ -256,10 +256,14 @@ class LeafReportTests(unittest.TestCase):
         out = Path(self.directory.name) / "lane-playground.json"
         args = ["report", "--lane", "playground", "--out", str(out), "--vitest", f"playground-tests={self.vitest('ok', 4, 4)}",
                 "--command", "lint=0"]
-        with patch.dict(os.environ, {"GITHUB_SHA": SHA, "GITHUB_RUN_ATTEMPT": "2"}), redirect_stdout(io.StringIO()):
+        with patch.dict(os.environ, {"GITHUB_SHA": SHA, "GITHUB_RUN_ATTEMPT": "2", "GITHUB_RUN_ID": "77", "GITHUB_JOB": "playground"}), \
+                redirect_stdout(io.StringIO()):
             self.assertEqual(lane_gate.main(args), 0)
         written = json.loads(out.read_text())
         self.assertEqual((written["revision"], written["run_attempt"]), (SHA, "2"))
+        # #1223 part A: the same producer block as the base lanes; the attempt rule below is unchanged.
+        self.assertEqual({k: written["producer"][k] for k in ("run_id", "run_attempt", "job")},
+                         {"run_id": "77", "run_attempt": "2", "job": "playground"})
         entry = next(c for c in lane_gate.assess(self.changes, {"lane_playground": {"result": "success"}}, {"playground": written},
                                                  SHA, "1", self.contract) if c["name"] == "lane:playground")
         self.assertEqual(entry["reason"], "report_stale")  # a report from attempt 2 never satisfies attempt 1
