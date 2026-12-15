@@ -1,0 +1,437 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gefi.io/schemas/model-declaration.schema.json",
+  "title": "GeFi model-version declaration (#1278)",
+  "description": "The two declaration forms on main under services/quant-engine/declarations/ (worked -example.json files are outside this schema), and the accountability record kept beside a declaration whose bytes are pinned elsewhere. Every top-level key in use is enumerated; an unknown key is refused. Nested payloads (input/output schemas, evidence, contracts) are validated by the checks that own them, not here.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/declaration"
+    },
+    {
+      "$ref": "#/$defs/legacyDeclaration"
+    }
+  ],
+  "$defs": {
+    "declaration": {
+      "type": "object",
+      "required": [
+        "capability",
+        "declaration",
+        "experimentId",
+        "horizon",
+        "inputSchema",
+        "issue",
+        "limitations",
+        "missingValues",
+        "modelDefinitionId",
+        "outputSchema",
+        "permittedUse",
+        "producer",
+        "rounding",
+        "units"
+      ],
+      "properties": {
+        "declaration": {
+          "const": "model-version-declaration"
+        },
+        "modelDefinitionId": {
+          "type": "string",
+          "pattern": "^model-[a-z0-9-]+$"
+        },
+        "experimentId": {
+          "type": "string",
+          "pattern": "^GF-M[0-9]+(-[A-Z]{2})?$"
+        },
+        "issue": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "producer": {
+          "$ref": "#/$defs/producer"
+        },
+        "capability": {
+          "type": "string",
+          "minLength": 1
+        },
+        "units": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "horizon": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "rounding": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "missingValues": {
+          "type": [
+            "string",
+            "object"
+          ]
+        },
+        "permittedUse": {
+          "$ref": "#/$defs/permittedUseExisting"
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "inputSchema": {
+          "type": "object"
+        },
+        "outputSchema": {
+          "type": "object"
+        },
+        "evidence": {
+          "type": "object"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "prohibitedUses": {
+          "$ref": "#/$defs/prohibitedUses"
+        },
+        "dataRequirement": {
+          "$ref": "#/$defs/dataRequirement"
+        },
+        "actions": {
+          "type": "object"
+        },
+        "additionalEntries": {
+          "type": "array"
+        },
+        "arithmeticDomain": {
+          "type": "string"
+        },
+        "assumptions": {
+          "type": "string"
+        },
+        "bounds": {
+          "type": "string"
+        },
+        "callingConvention": {
+          "type": "string"
+        },
+        "contracts": {
+          "type": "object"
+        },
+        "covenantTesting": {
+          "type": "object"
+        },
+        "crossFieldValidation": {
+          "type": "array"
+        },
+        "entries": {
+          "type": "object"
+        },
+        "errorNotes": {
+          "type": "object"
+        },
+        "errors": {
+          "type": [
+            "object",
+            "array"
+          ]
+        },
+        "evaluationInputSchema": {
+          "type": "object"
+        },
+        "historicalEvidence": {
+          "type": "object"
+        },
+        "numericalRegression": {
+          "type": "object"
+        },
+        "operationScope": {
+          "type": "string"
+        },
+        "paymentInitiation": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "string"
+        },
+        "pricingMeasure": {
+          "type": "object"
+        },
+        "priorityPolicy": {
+          "type": "object"
+        },
+        "proof": {
+          "type": "string"
+        },
+        "reconciliation": {
+          "type": "string"
+        },
+        "references": {
+          "type": "array"
+        },
+        "refusals": {
+          "type": "object"
+        },
+        "replayInputSchema": {
+          "type": "object"
+        },
+        "runtimeRequirements": {
+          "type": "object"
+        },
+        "runtimeValidation": {
+          "type": "array"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "splitLeakageInputSchema": {
+          "type": "object"
+        },
+        "upstreamContract": {
+          "type": "object"
+        },
+        "validation": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "dependentRequired": {
+        "owner": [
+          "prohibitedUses",
+          "dataRequirement"
+        ],
+        "prohibitedUses": [
+          "owner",
+          "dataRequirement"
+        ],
+        "dataRequirement": [
+          "owner",
+          "prohibitedUses"
+        ]
+      }
+    },
+    "legacyDeclaration": {
+      "description": "The earlier fund-cash form (fund-cash-dispersion-1.0.0 and -1.1.0).",
+      "type": "object",
+      "required": [
+        "modelDefinitionId",
+        "modelVersionId",
+        "modelVersion",
+        "experimentId",
+        "experimentStatus",
+        "producer",
+        "implementation",
+        "referenceStudy",
+        "semantics",
+        "inputSchema",
+        "outputSchema"
+      ],
+      "properties": {
+        "modelDefinitionId": {
+          "type": "string",
+          "pattern": "^model-[a-z0-9-]+$"
+        },
+        "modelVersionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelVersion": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+-[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "experimentId": {
+          "type": "string",
+          "pattern": "^GF-M[0-9]+(-[A-Z]{2})?$"
+        },
+        "experimentStatus": {
+          "type": "string",
+          "minLength": 1
+        },
+        "producer": {
+          "type": "string",
+          "pattern": "^gefi_quant\\.[a-z0-9_]+\\.[a-z0-9_]+$"
+        },
+        "implementation": {
+          "type": "array"
+        },
+        "referenceStudy": {
+          "type": "object"
+        },
+        "semantics": {
+          "type": "object"
+        },
+        "inputSchema": {
+          "type": "object"
+        },
+        "outputSchema": {
+          "type": "object"
+        },
+        "previousDeclaration": {
+          "type": "object"
+        }
+      },
+      "additionalProperties": false
+    },
+    "producer": {
+      "type": "object",
+      "required": [
+        "version",
+        "modelVersionId",
+        "entry",
+        "path"
+      ],
+      "properties": {
+        "version": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+-[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "modelVersionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "module": {
+          "type": "string",
+          "pattern": "^gefi_quant\\.[a-z0-9_]+$"
+        },
+        "entry": {
+          "type": "string",
+          "minLength": 1
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "numericalVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "implementationVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "periodKernel": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "permittedUseExisting": {
+      "description": "Intended use. Three files on main state it as one string; a list is required in declarations added later.",
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 1
+        },
+        {
+          "$ref": "#/$defs/permittedUse"
+        }
+      ]
+    },
+    "permittedUse": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "owner": {
+      "description": "The accountable person or role, as recorded under #1255.",
+      "type": "string",
+      "minLength": 1
+    },
+    "prohibitedUses": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "dataRequirement": {
+      "description": "`none` when every input is caller-supplied; a snapshot requirement says whether dated inputs need an as-of.",
+      "oneOf": [
+        {
+          "const": "none"
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "asOfRequired"
+          ],
+          "properties": {
+            "kind": {
+              "const": "snapshot"
+            },
+            "asOfRequired": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "accountability": {
+      "description": "declarations/accountability/<version>.json: accountability for a declaration whose bytes are pinned elsewhere, bound to those bytes by SHA-256.",
+      "type": "object",
+      "required": [
+        "record",
+        "version",
+        "declarationSha256",
+        "owner",
+        "permittedUse",
+        "prohibitedUses",
+        "dataRequirement"
+      ],
+      "properties": {
+        "record": {
+          "const": "model-version-accountability"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+-[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "declarationSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "owner": {
+          "$ref": "#/$defs/owner"
+        },
+        "permittedUse": {
+          "$ref": "#/$defs/permittedUse"
+        },
+        "prohibitedUses": {
+          "$ref": "#/$defs/prohibitedUses"
+        },
+        "dataRequirement": {
+          "$ref": "#/$defs/dataRequirement"
+        },
+        "ownerSource": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

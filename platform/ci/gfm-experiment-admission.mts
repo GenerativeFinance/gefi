@@ -9,8 +9,9 @@ import { CONTRACT_VERSION } from "../packages/schemas/src/service-contracts.ts";
  * ExperimentPlan/ExperimentResult contracts. Plans are frozen from the protocols committed
  * before execution; the outcome is re-evaluated here from the measured metrics.
  */
-export const GFM_SCOPE = "registered_catalogue_experiment";
-export const GFM_ROLE = "gfm-experiment-report";
+// Declared with the admission bundle in @gefi/schemas (#1262 PR 1); re-exported here for this module's importers.
+import { GFM_ROLE, GFM_SCOPE } from "../packages/schemas/src/domain/admission-bundle.ts";
+export { GFM_ROLE, GFM_SCOPE };
 /** Session 02 reference-study experiments (#132..#137). */
 export const SESSION02_EXPERIMENTS = ["GF-M19", "GF-M20", "GF-M21", "GF-M22", "GF-M23", "GF-M24"];
 /** Session 02 synthetic-population experiments (#197..#204); unmeasurable metrics are registered unavailable. */

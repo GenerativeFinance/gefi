@@ -1,0 +1,2186 @@
+{
+  "declaration": "model-version-declaration",
+  "modelDefinitionId": "model-vendor-risk-aiops",
+  "experimentId": "GF-M09",
+  "issue": 122,
+  "producer": {
+    "path": "services/quant-engine/gefi_quant/vendor_dependencies.py",
+    "sha256": "63f7a7ec18e0959514eaa73a9a0222649e4f9d4b463014c33de8e86939b38acd",
+    "version": "vendor-dependencies-1.0.0",
+    "modelVersionId": "vendor-dependencies-1_0_0",
+    "module": "gefi_quant.vendor_dependencies",
+    "entry": "gefi_quant.vendor_dependencies.analyse_dependencies",
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/vendor_risk.py",
+        "sha256": "a5129619eb0de15ab01e0bd5ef99acff9aed728abc2dd80c45ff37692ce7257b"
+      }
+    ]
+  },
+  "entries": {
+    "analyse_dependencies": "Declared entry: exact dependency-concentration measures over a caller-declared vendor -> service -> process graph with fourth/nth-party sub-processors (inputSchema/outputSchema).",
+    "check_assurance_summary": "Additional entry: accepts or rejects caller-supplied assurance-summary sentences against point-in-time certification, evidence and questionnaire facts (additionalEntries[0]); it never writes or rewrites text."
+  },
+  "capability": "deterministic",
+  "operationScope": "declared_vendor_dependency_concentration_and_assurance_summary_grounding_screen",
+  "units": {
+    "shares": "critical processes / all critical processes (exact ratio)",
+    "jaccard": "exact ratio in [0,1]",
+    "counts": "integers",
+    "ageDays": "calendar days to asOf",
+    "tier": "3 = direct vendor, 4 = fourth party, n = (n-3)-th sub-processor layer below the vendor (minimum over paths)",
+    "dates": "ISO calendar dates without time or zone; asOf, validFrom, validUntil, recordedOn, completedOn and observedOn are compared as days"
+  },
+  "horizon": {
+    "graph": "No time dimension: one declared graph (graphVersion) per call. The graph is the caller's statement at that version; nothing is discovered or refreshed.",
+    "asOf": "check_assurance_summary: one as-of date per call. Certifications and questionnaires with recordedOn > asOf, and evidence with observedOn > asOf, are withheld and counted, never used.",
+    "freshness": "Certification current iff validFrom <= asOf <= validUntil (both ends inclusive); questionnaire current iff (asOf - completedOn) <= questionnaireMaxAgeDays (0..3660); evidence uses the vendor-risk-1.0.0 evidenceMaxAgeDays rule.",
+    "limits": "Graph: 1..5000 vendors and processes, at most 5000 sub-processors and services, at most 200 references per list. Summary: 1..2000 sentences of 1..1000 characters, at most 20000 certifications and questionnaires, at most 50 assertions per sentence and 50 required schemes; slice-1 limits for vendors and evidence."
+  },
+  "rounding": {
+    "shares": "criticalReachShare, criticalDisruptionShare, maxCriticalReachShare and jaccard are exact rational {numerator, denominator} strings in lowest terms (0 is 0/1); no floating point and no display rounding.",
+    "counts": "Counts, tiers and ages are integers."
+  },
+  "missingValues": {
+    "noCriticalProcesses": "With no critical process, criticalReachShare, criticalDisruptionShare and maxCriticalReachShare are null (never 0) and partiesAtMaxCriticalReach is empty.",
+    "tier": "A sub-processor never referenced by a service or another sub-processor has tier null and is listed in unreferenced.subProcessorsNeverReferenced.",
+    "unreferenced": "Vendors without services, unreferenced sub-processors and services used by no process are listed, not dropped and not treated as resilient.",
+    "certification": "No admitted record for a (vendor, scheme) -> absent; only records valid in the future -> not_yet_valid; only lapsed records -> expired. None of these grounds a positive claim.",
+    "questionnaire": "No admitted questionnaire -> missing; older than questionnaireMaxAgeDays -> stale. Neither grounds a positive claim.",
+    "evidence": "vendor-risk-1.0.0 freshness: no admitted evidence -> missing, older than its max age -> expired. Neither grounds a positive claim.",
+    "notApproved": "Evidence facts of pending or rejected vendors are not_assessed, and every positive claim about such a vendor is rejected.",
+    "pointInTime": "Records not yet available at asOf are withheld and counted (withheld.*); a later renewal never turns an expired fact current retroactively."
+  },
+  "refusals": {
+    "typed": "Invalid input raises a typed NumericalError (code, field), e.g. DEPENDENCY_CYCLE/subProcessors.subProcessorIds, UNKNOWN_SERVICE/processes.requirements.serviceIds, UNKNOWN_SUBPROCESSOR, DUPLICATE_NODE_ID, INVALID_FLAG, CERT_VALIDITY_ORDER/certifications.validUntil, RECORDED_BEFORE_COMPLETED/questionnaires.recordedOn, INVALID_SUBJECT, DUPLICATE_ASSERTION, plus the slice-1 vendor, rule-set and evidence codes.",
+    "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY from both entries, with no measures and no sentence verdicts."
+  },
+  "permittedUse": [
+    "Research and private triage of permitted, caller-declared vendor dependency graphs: exact concentration, single-point-of-failure and sub-processor-overlap measures for a human reviewer.",
+    "Fail-closed screening of caller-supplied assurance-summary sentences, so that an absent, expired or not-yet-valid certification, a stale or missing questionnaire, or expired or missing evidence is never presented as positive assurance."
+  ],
+  "limitations": [
+    "Single-party unavailability only: correlated, partial or multi-party failures, capacity and recovery time are not modelled.",
+    "The graph is caller-declared: no dependency discovery and no verification of sub-processor disclosures; an omitted edge hides concentration.",
+    "The summary check is a lexical clause screen with fixed term lists plus declared assertions, not NLP or a semantic proof. It fails closed and can reject true sentences; a paraphrase with no listed term or subject is caught only through its declared assertion.",
+    "Certificate authenticity and scope and questionnaire content are not verified; no assurance statement is generated or rewritten.",
+    "Synthetic fixtures only: no data split, cutoff registration or acceptance threshold exists for this version, and no resilience, accuracy or utility claim is made.",
+    "No configured API route or worker runs this producer; authorized durable runs, source-document rights and independent review dispositions remain service-owner and data-owner requirements."
+  ],
+  "evidence": {
+    "productAvailability": "planned",
+    "declarationExample": {
+      "path": "services/quant-engine/declarations/vendor-dependencies-1.0.0-example.json",
+      "experimentStatus": "not_run"
+    },
+    "producerTests": {
+      "path": "services/quant-engine/tests/test_vendor_dependencies.py",
+      "scope": "Arithmetic and rule-conformance tests on synthetic graphs and summaries; not an empirical study."
+    },
+    "historicalIncidentStudy": {
+      "path": "evaluation/results/gfm09-vendor-incident-replay/final-attempt-1.json",
+      "sha256": "a119a084e5f63d697537654e20057cfdc73564e739b41a05a75edd19864c0356",
+      "recordedStatus": "inconclusive",
+      "disposition": "Separate GF-M09 incident replay of vendor-risk-1.0.0; retained unchanged, never re-scored, and says nothing about this producer."
+    },
+    "reviewerCaseFixture": {
+      "path": "evaluation/results/gfm09-reviewer-case/attempt-1.json",
+      "sha256": "810528f0034ad81ef417326c4a43271a87ac2f960dae263d2bf8e5cb7250bb69",
+      "recordedStatus": "failed",
+      "disposition": "Retained failed attempt (35/36), unchanged; not evidence for this producer."
+    },
+    "empiricalStudy": {
+      "experimentStatus": "not_run",
+      "requires": "Permitted, independently adjudicated vendor dependency, incident and reviewer data with recorded rights, a preregistered protocol, and admission into the shared result envelope."
+    }
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$comment": "Ids are unique across vendors, sub-processors, services and processes; references must resolve; sub-processor cycles are refused (DEPENDENCY_CYCLE). These cross-field rules are checked by the producer.",
+    "type": "object",
+    "properties": {
+      "graphVersion": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+      },
+      "vendors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            }
+          },
+          "required": [
+            "id"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 5000
+      },
+      "subProcessors": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "subProcessorIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "minItems": 0,
+              "maxItems": 200,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "id",
+            "subProcessorIds"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 5000
+      },
+      "services": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "vendorId": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "subProcessorIds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "minItems": 0,
+              "maxItems": 200,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "id",
+            "vendorId",
+            "subProcessorIds"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 0,
+        "maxItems": 5000
+      },
+      "processes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+            },
+            "critical": {
+              "type": "boolean"
+            },
+            "requirements": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "serviceIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "uniqueItems": true
+                  }
+                },
+                "required": [
+                  "id",
+                  "serviceIds"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 200
+            }
+          },
+          "required": [
+            "id",
+            "critical",
+            "requirements"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "maxItems": 5000
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    },
+    "required": [
+      "graphVersion",
+      "vendors",
+      "subProcessors",
+      "services",
+      "processes",
+      "requestedAssurance"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M09"
+          },
+          "modelVersion": {
+            "const": "vendor-dependencies-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "units": {
+            "type": "object",
+            "properties": {
+              "shares": {
+                "const": "critical processes / all critical processes (exact ratio)"
+              },
+              "jaccard": {
+                "const": "exact ratio in [0,1]"
+              },
+              "counts": {
+                "const": "integers"
+              },
+              "ageDays": {
+                "const": "calendar days to asOf"
+              },
+              "tier": {
+                "const": "3 = direct vendor, 4 = fourth party, n = (n-3)-th sub-processor layer below the vendor (minimum over paths)"
+              }
+            },
+            "required": [
+              "shares",
+              "jaccard",
+              "counts",
+              "ageDays",
+              "tier"
+            ],
+            "additionalProperties": false
+          },
+          "rules": {
+            "type": "object",
+            "properties": {
+              "graph": {
+                "const": "caller-declared: services are provided by one vendor and use zero or more sub-processors; sub-processors may use further sub-processors (cycles rejected); processes declare requirements, each satisfied by ANY one of its listed services"
+              },
+              "serviceParties": {
+                "const": "parties of a service = its vendor plus the transitive closure of its sub-processors"
+              },
+              "serviceAvailability": {
+                "const": "a service is unavailable iff any of its parties is unavailable"
+              },
+              "processAvailability": {
+                "const": "a process is disrupted iff some requirement has every listed service unavailable"
+              },
+              "reach": {
+                "const": "a party reaches a process iff it is a party of any service listed in any of its requirements"
+              },
+              "criticalReachShare": {
+                "const": "critical processes reached / all critical processes; null when there are none"
+              },
+              "singlePointOfFailure": {
+                "const": "a party whose unavailability alone disrupts >= 1 critical process; per requirement these are exactly the parties common to every listed service"
+              },
+              "criticalDisruptionShare": {
+                "const": "critical processes disrupted by the party alone / all critical processes"
+              },
+              "hiddenConcentration": {
+                "const": "a requirement with services from >= 2 distinct vendors that still has a common sub-processor (vendor redundancy defeated by a fourth/nth party)"
+              },
+              "subProcessorOverlap": {
+                "const": "vendor sub-processor set = union of service party sets minus vendors; overlap for each vendor pair sharing >= 1 sub-processor: shared, union, jaccard = shared/union"
+              },
+              "failureModel": {
+                "const": "single-party unavailability only; correlated or multi-party failures are not evaluated"
+              },
+              "factsPointInTime": {
+                "const": "certifications and questionnaires with recordedOn > asOf, and evidence with observedOn > asOf (slice 1 rule), are withheld and counted"
+              },
+              "certificationStatus": {
+                "const": "per (vendor, scheme) over admitted records: current iff some validFrom <= asOf <= validUntil; else expired iff some validUntil < asOf; else not_yet_valid iff some validFrom > asOf; else absent"
+              },
+              "evidenceStatus": {
+                "const": "vendor-risk-1.0.0 evidenceFreshness status (current/expired/missing); not_assessed for vendors that are not approved"
+              },
+              "questionnaireStatus": {
+                "const": "latest admitted completedOn: current iff (asOf - completedOn).days <= questionnaireMaxAgeDays, else stale; none admitted -> missing"
+              },
+              "declaredAssertion": {
+                "const": "a positive assertion is grounded iff its fact status is current; a negative assertion on a current fact is rejected as ungrounded"
+              },
+              "textClauses": {
+                "const": "text is lowercased, n't -> not, hyphens -> spaces, split on punctuation and but/while/whereas/although/though/however; subjects: certification schemes (compact alphanumeric match), financial, cyber, questionnaire(s)"
+              },
+              "textScreen": {
+                "const": "per clause and subject with a non-current fact: a positive term with no negation term is rejected; a positive term with a negation term is rejected unless the sentence declares a negative assertion for that subject; a positive unnegated clause with no subject is rejected as unattributed; a subject declared negative but stated positively (unnegated) is rejected"
+              },
+              "notApproved": {
+                "const": "every positive claim, declared or textual, about a vendor that is not approved is rejected"
+              },
+              "rewrite": {
+                "const": "none: rejected sentences are reported, never rewritten"
+              }
+            },
+            "required": [
+              "graph",
+              "serviceParties",
+              "serviceAvailability",
+              "processAvailability",
+              "reach",
+              "criticalReachShare",
+              "singlePointOfFailure",
+              "criticalDisruptionShare",
+              "hiddenConcentration",
+              "subProcessorOverlap",
+              "failureModel",
+              "factsPointInTime",
+              "certificationStatus",
+              "evidenceStatus",
+              "questionnaireStatus",
+              "declaredAssertion",
+              "textClauses",
+              "textScreen",
+              "notApproved",
+              "rewrite"
+            ],
+            "additionalProperties": false
+          },
+          "graphVersion": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+          },
+          "criticalProcesses": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "processes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "processId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "critical": {
+                  "type": "boolean"
+                },
+                "requirements": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "requirementId": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "serviceIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "uniqueItems": true
+                      },
+                      "vendorIds": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "uniqueItems": true
+                      },
+                      "redundancy": {
+                        "enum": [
+                          "single_service",
+                          "single_vendor",
+                          "multi_vendor"
+                        ]
+                      },
+                      "commonParties": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "uniqueItems": true
+                      },
+                      "hiddenConcentration": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                        },
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": [
+                      "requirementId",
+                      "serviceIds",
+                      "vendorIds",
+                      "redundancy",
+                      "commonParties",
+                      "hiddenConcentration"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                },
+                "singlePointsOfFailure": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "uniqueItems": true
+                },
+                "hiddenConcentrationRequirements": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "processId",
+                "critical",
+                "requirements",
+                "singlePointsOfFailure",
+                "hiddenConcentrationRequirements"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "parties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "partyId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "partyType": {
+                  "enum": [
+                    "vendor",
+                    "sub_processor"
+                  ]
+                },
+                "tier": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 3
+                },
+                "serviceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "uniqueItems": true
+                },
+                "upstreamVendorIds": {
+                  "oneOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "uniqueItems": true
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "processesReached": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "uniqueItems": true
+                },
+                "criticalProcessesReached": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "uniqueItems": true
+                },
+                "criticalReachShare": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "criticalProcessesDisrupted": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                  },
+                  "uniqueItems": true
+                },
+                "criticalDisruptionShare": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "singlePointOfFailure": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "partyId",
+                "partyType",
+                "tier",
+                "serviceIds",
+                "upstreamVendorIds",
+                "processesReached",
+                "criticalProcessesReached",
+                "criticalReachShare",
+                "criticalProcessesDisrupted",
+                "criticalDisruptionShare",
+                "singlePointOfFailure"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "concentration": {
+            "type": "object",
+            "properties": {
+              "singlePointsOfFailure": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "partyId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "partyType": {
+                      "enum": [
+                        "vendor",
+                        "sub_processor"
+                      ]
+                    },
+                    "tier": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 3
+                    },
+                    "criticalProcessesDisrupted": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  },
+                  "required": [
+                    "partyId",
+                    "partyType",
+                    "tier",
+                    "criticalProcessesDisrupted"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0
+              },
+              "fourthOrNthPartySinglePointsOfFailure": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "uniqueItems": true
+              },
+              "criticalProcessesWithoutSinglePointOfFailure": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "uniqueItems": true
+              },
+              "maxCriticalReachShare": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "numerator": {
+                        "type": "string",
+                        "pattern": "^(0|[1-9][0-9]*)$"
+                      },
+                      "denominator": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]*$"
+                      }
+                    },
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "partiesAtMaxCriticalReach": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "singlePointsOfFailure",
+              "fourthOrNthPartySinglePointsOfFailure",
+              "criticalProcessesWithoutSinglePointOfFailure",
+              "maxCriticalReachShare",
+              "partiesAtMaxCriticalReach"
+            ],
+            "additionalProperties": false
+          },
+          "subProcessorOverlap": {
+            "type": "object",
+            "properties": {
+              "bySubProcessor": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "subProcessorId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "upstreamVendorIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "uniqueItems": true
+                    },
+                    "vendors": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "subProcessorId",
+                    "upstreamVendorIds",
+                    "vendors"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0
+              },
+              "sharedAcrossVendors": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "uniqueItems": true
+              },
+              "vendorPairs": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "vendorIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "minItems": 2,
+                      "maxItems": 2
+                    },
+                    "sharedSubProcessorIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    },
+                    "shared": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "union": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "jaccard": {
+                      "type": "object",
+                      "properties": {
+                        "numerator": {
+                          "type": "string",
+                          "pattern": "^(0|[1-9][0-9]*)$"
+                        },
+                        "denominator": {
+                          "type": "string",
+                          "pattern": "^[1-9][0-9]*$"
+                        }
+                      },
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "vendorIds",
+                    "sharedSubProcessorIds",
+                    "shared",
+                    "union",
+                    "jaccard"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 0
+              }
+            },
+            "required": [
+              "bySubProcessor",
+              "sharedAcrossVendors",
+              "vendorPairs"
+            ],
+            "additionalProperties": false
+          },
+          "unreferenced": {
+            "type": "object",
+            "properties": {
+              "vendorsWithoutServices": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "uniqueItems": true
+              },
+              "subProcessorsNeverReferenced": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "uniqueItems": true
+              },
+              "servicesWithoutProcesses": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "vendorsWithoutServices",
+              "subProcessorsNeverReferenced",
+              "servicesWithoutProcesses"
+            ],
+            "additionalProperties": false
+          },
+          "limitations": {
+            "const": "declared graph only; single-party failures only; no discovery, no verification of sub-processor lists, no recovery-time or capacity modelling"
+          },
+          "utilityClaim": {
+            "const": "none: synthetic-fixture arithmetic only"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "graphVersion",
+          "criticalProcesses",
+          "processes",
+          "parties",
+          "concentration",
+          "subProcessorOverlap",
+          "unreferenced",
+          "limitations",
+          "utilityClaim"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "model": {
+            "const": "GF-M09"
+          },
+          "modelVersion": {
+            "const": "vendor-dependencies-1.0.0"
+          },
+          "configurationSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "additionalProperties": false
+      }
+    ]
+  },
+  "additionalEntries": [
+    {
+      "entry": "gefi_quant.vendor_dependencies.check_assurance_summary",
+      "purpose": "Point-in-time grounding screen for caller-supplied vendor assurance-summary sentences; reuses vendor-risk-1.0.0 rule-set, vendor and evidence parsing and evidence freshness unchanged.",
+      "inputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "$comment": "ruleSet, vendors and evidence are the vendor-risk-1.0.0 inputSchema definitions, parsed by the same slice-1 functions. Unknown vendor references, duplicate ids, validUntil < validFrom, recordedOn < completedOn and schemes with no alphanumeric character are refused by the producer.",
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "ruleSet": {
+            "type": "object",
+            "properties": {
+              "version": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "weights": {
+                "type": "object",
+                "properties": {
+                  "financial": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "operational": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "cyber": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "concentration": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  }
+                },
+                "required": [
+                  "financial",
+                  "operational",
+                  "cyber",
+                  "concentration"
+                ],
+                "additionalProperties": false
+              },
+              "evidenceMaxAgeDays": {
+                "type": "object",
+                "properties": {
+                  "financial": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3660
+                  },
+                  "cyber": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3660
+                  }
+                },
+                "required": [
+                  "financial",
+                  "cyber"
+                ],
+                "additionalProperties": false
+              },
+              "incidentLookbackDays": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 3660
+              },
+              "incidentPoints": {
+                "type": "object",
+                "properties": {
+                  "material": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  },
+                  "minor": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                  }
+                },
+                "required": [
+                  "material",
+                  "minor"
+                ],
+                "additionalProperties": false
+              },
+              "reviewThreshold": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+              },
+              "materialChangeDelta": {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+              }
+            },
+            "required": [
+              "version",
+              "weights",
+              "evidenceMaxAgeDays",
+              "incidentLookbackDays",
+              "incidentPoints",
+              "reviewThreshold",
+              "materialChangeDelta"
+            ],
+            "additionalProperties": false
+          },
+          "vendors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "legalName": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "taxId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[A-Za-z0-9 ./-]{1,40}$"
+                },
+                "country": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "category": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "approvalStatus": {
+                  "enum": [
+                    "approved",
+                    "pending",
+                    "rejected"
+                  ]
+                },
+                "annualSpendMinor": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]*)$"
+                }
+              },
+              "required": [
+                "id",
+                "legalName",
+                "taxId",
+                "country",
+                "category",
+                "approvalStatus",
+                "annualSpendMinor"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 2000
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "vendorId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "component": {
+                  "enum": [
+                    "financial",
+                    "cyber"
+                  ]
+                },
+                "observedOn": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "riskScore": {
+                  "type": "string",
+                  "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+                },
+                "source": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                }
+              },
+              "required": [
+                "id",
+                "vendorId",
+                "component",
+                "observedOn",
+                "riskScore",
+                "source"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20000
+          },
+          "certifications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "vendorId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "scheme": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}$"
+                },
+                "validFrom": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "validUntil": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                }
+              },
+              "required": [
+                "id",
+                "vendorId",
+                "scheme",
+                "validFrom",
+                "validUntil",
+                "recordedOn"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 20000
+          },
+          "questionnaires": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "vendorId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "completedOn": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "recordedOn": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                }
+              },
+              "required": [
+                "id",
+                "vendorId",
+                "completedOn",
+                "recordedOn"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 0,
+            "maxItems": 20000
+          },
+          "assurancePolicy": {
+            "type": "object",
+            "properties": {
+              "requiredCertifications": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,39}$"
+                },
+                "minItems": 0,
+                "maxItems": 50
+              },
+              "questionnaireMaxAgeDays": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 3660
+              }
+            },
+            "required": [
+              "requiredCertifications",
+              "questionnaireMaxAgeDays"
+            ],
+            "additionalProperties": false
+          },
+          "sentences": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "vendorId": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                "assertions": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "subject": {
+                        "type": "string",
+                        "pattern": "^(evidence:financial|evidence:cyber|questionnaire|certification:[A-Za-z0-9][A-Za-z0-9 ._-]{0,39})$"
+                      },
+                      "polarity": {
+                        "enum": [
+                          "positive",
+                          "negative"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "subject",
+                      "polarity"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 0,
+                  "maxItems": 50
+                }
+              },
+              "required": [
+                "id",
+                "vendorId",
+                "text",
+                "assertions"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 2000
+          },
+          "requestedAssurance": {
+            "enum": [
+              "none",
+              "proof_required"
+            ]
+          }
+        },
+        "required": [
+          "asOf",
+          "ruleSet",
+          "vendors",
+          "evidence",
+          "certifications",
+          "questionnaires",
+          "assurancePolicy",
+          "sentences",
+          "requestedAssurance"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "const": "GF-M09"
+              },
+              "modelVersion": {
+                "const": "vendor-dependencies-1.0.0"
+              },
+              "configurationSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "sourceIdentityStatus": {
+                "const": "caller_declared_not_registry_verified"
+              },
+              "computationStatus": {
+                "const": "computed_provisional"
+              },
+              "units": {
+                "type": "object",
+                "properties": {
+                  "shares": {
+                    "const": "critical processes / all critical processes (exact ratio)"
+                  },
+                  "jaccard": {
+                    "const": "exact ratio in [0,1]"
+                  },
+                  "counts": {
+                    "const": "integers"
+                  },
+                  "ageDays": {
+                    "const": "calendar days to asOf"
+                  },
+                  "tier": {
+                    "const": "3 = direct vendor, 4 = fourth party, n = (n-3)-th sub-processor layer below the vendor (minimum over paths)"
+                  }
+                },
+                "required": [
+                  "shares",
+                  "jaccard",
+                  "counts",
+                  "ageDays",
+                  "tier"
+                ],
+                "additionalProperties": false
+              },
+              "rules": {
+                "type": "object",
+                "properties": {
+                  "graph": {
+                    "const": "caller-declared: services are provided by one vendor and use zero or more sub-processors; sub-processors may use further sub-processors (cycles rejected); processes declare requirements, each satisfied by ANY one of its listed services"
+                  },
+                  "serviceParties": {
+                    "const": "parties of a service = its vendor plus the transitive closure of its sub-processors"
+                  },
+                  "serviceAvailability": {
+                    "const": "a service is unavailable iff any of its parties is unavailable"
+                  },
+                  "processAvailability": {
+                    "const": "a process is disrupted iff some requirement has every listed service unavailable"
+                  },
+                  "reach": {
+                    "const": "a party reaches a process iff it is a party of any service listed in any of its requirements"
+                  },
+                  "criticalReachShare": {
+                    "const": "critical processes reached / all critical processes; null when there are none"
+                  },
+                  "singlePointOfFailure": {
+                    "const": "a party whose unavailability alone disrupts >= 1 critical process; per requirement these are exactly the parties common to every listed service"
+                  },
+                  "criticalDisruptionShare": {
+                    "const": "critical processes disrupted by the party alone / all critical processes"
+                  },
+                  "hiddenConcentration": {
+                    "const": "a requirement with services from >= 2 distinct vendors that still has a common sub-processor (vendor redundancy defeated by a fourth/nth party)"
+                  },
+                  "subProcessorOverlap": {
+                    "const": "vendor sub-processor set = union of service party sets minus vendors; overlap for each vendor pair sharing >= 1 sub-processor: shared, union, jaccard = shared/union"
+                  },
+                  "failureModel": {
+                    "const": "single-party unavailability only; correlated or multi-party failures are not evaluated"
+                  },
+                  "factsPointInTime": {
+                    "const": "certifications and questionnaires with recordedOn > asOf, and evidence with observedOn > asOf (slice 1 rule), are withheld and counted"
+                  },
+                  "certificationStatus": {
+                    "const": "per (vendor, scheme) over admitted records: current iff some validFrom <= asOf <= validUntil; else expired iff some validUntil < asOf; else not_yet_valid iff some validFrom > asOf; else absent"
+                  },
+                  "evidenceStatus": {
+                    "const": "vendor-risk-1.0.0 evidenceFreshness status (current/expired/missing); not_assessed for vendors that are not approved"
+                  },
+                  "questionnaireStatus": {
+                    "const": "latest admitted completedOn: current iff (asOf - completedOn).days <= questionnaireMaxAgeDays, else stale; none admitted -> missing"
+                  },
+                  "declaredAssertion": {
+                    "const": "a positive assertion is grounded iff its fact status is current; a negative assertion on a current fact is rejected as ungrounded"
+                  },
+                  "textClauses": {
+                    "const": "text is lowercased, n't -> not, hyphens -> spaces, split on punctuation and but/while/whereas/although/though/however; subjects: certification schemes (compact alphanumeric match), financial, cyber, questionnaire(s)"
+                  },
+                  "textScreen": {
+                    "const": "per clause and subject with a non-current fact: a positive term with no negation term is rejected; a positive term with a negation term is rejected unless the sentence declares a negative assertion for that subject; a positive unnegated clause with no subject is rejected as unattributed; a subject declared negative but stated positively (unnegated) is rejected"
+                  },
+                  "notApproved": {
+                    "const": "every positive claim, declared or textual, about a vendor that is not approved is rejected"
+                  },
+                  "rewrite": {
+                    "const": "none: rejected sentences are reported, never rewritten"
+                  }
+                },
+                "required": [
+                  "graph",
+                  "serviceParties",
+                  "serviceAvailability",
+                  "processAvailability",
+                  "reach",
+                  "criticalReachShare",
+                  "singlePointOfFailure",
+                  "criticalDisruptionShare",
+                  "hiddenConcentration",
+                  "subProcessorOverlap",
+                  "failureModel",
+                  "factsPointInTime",
+                  "certificationStatus",
+                  "evidenceStatus",
+                  "questionnaireStatus",
+                  "declaredAssertion",
+                  "textClauses",
+                  "textScreen",
+                  "notApproved",
+                  "rewrite"
+                ],
+                "additionalProperties": false
+              },
+              "asOf": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "ruleVersion": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+              },
+              "requiredCertifications": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9]{1,40}$"
+                },
+                "minItems": 0,
+                "uniqueItems": true
+              },
+              "questionnaireMaxAgeDays": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "withheld": {
+                "type": "object",
+                "properties": {
+                  "certificationsRecordedAfterAsOf": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "questionnairesRecordedAfterAsOf": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "evidenceObservedAfterAsOf": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "certificationsRecordedAfterAsOf",
+                  "questionnairesRecordedAfterAsOf",
+                  "evidenceObservedAfterAsOf"
+                ],
+                "additionalProperties": false
+              },
+              "facts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "vendorId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "approved": {
+                      "type": "boolean"
+                    },
+                    "certifications": {
+                      "type": "object",
+                      "propertyNames": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9]{1,40}$"
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "status": {
+                            "enum": [
+                              "current",
+                              "expired",
+                              "not_yet_valid",
+                              "absent"
+                            ]
+                          },
+                          "certificationId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "validFrom": {
+                            "oneOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "validUntil": {
+                            "oneOf": [
+                              {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "required": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "status",
+                          "certificationId",
+                          "validFrom",
+                          "validUntil",
+                          "required"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "evidence": {
+                      "type": "object",
+                      "properties": {
+                        "financial": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "status": {
+                                  "enum": [
+                                    "current",
+                                    "expired",
+                                    "missing"
+                                  ]
+                                },
+                                "evidenceId": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "observedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "ageDays": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "maxAgeDays": {
+                                  "type": "integer"
+                                },
+                                "source": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "lastObservedRiskScore": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "numerator": {
+                                          "type": "string"
+                                        },
+                                        "denominator": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "numerator",
+                                        "denominator"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "status",
+                                "evidenceId",
+                                "observedOn",
+                                "ageDays",
+                                "maxAgeDays",
+                                "source",
+                                "lastObservedRiskScore"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "status": {
+                                  "const": "not_assessed"
+                                }
+                              },
+                              "required": [
+                                "status"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "cyber": {
+                          "oneOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "status": {
+                                  "enum": [
+                                    "current",
+                                    "expired",
+                                    "missing"
+                                  ]
+                                },
+                                "evidenceId": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "observedOn": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "ageDays": {
+                                  "type": [
+                                    "integer",
+                                    "null"
+                                  ]
+                                },
+                                "maxAgeDays": {
+                                  "type": "integer"
+                                },
+                                "source": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "lastObservedRiskScore": {
+                                  "oneOf": [
+                                    {
+                                      "type": "object",
+                                      "properties": {
+                                        "numerator": {
+                                          "type": "string"
+                                        },
+                                        "denominator": {
+                                          "type": "string"
+                                        }
+                                      },
+                                      "required": [
+                                        "numerator",
+                                        "denominator"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    {
+                                      "type": "null"
+                                    }
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "status",
+                                "evidenceId",
+                                "observedOn",
+                                "ageDays",
+                                "maxAgeDays",
+                                "source",
+                                "lastObservedRiskScore"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "status": {
+                                  "const": "not_assessed"
+                                }
+                              },
+                              "required": [
+                                "status"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        }
+                      },
+                      "required": [
+                        "financial",
+                        "cyber"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "questionnaire": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "enum": [
+                            "current",
+                            "stale",
+                            "missing"
+                          ]
+                        },
+                        "questionnaireId": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "completedOn": {
+                          "oneOf": [
+                            {
+                              "type": "string",
+                              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "ageDays": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "status",
+                        "questionnaireId",
+                        "completedOn",
+                        "ageDays"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "vendorId",
+                    "approved",
+                    "certifications",
+                    "evidence",
+                    "questionnaire"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              },
+              "sentences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sentenceId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "vendorId": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "status": {
+                      "enum": [
+                        "accepted",
+                        "rejected"
+                      ]
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "pattern": "^[a-z0-9_]+$"
+                      },
+                      "minItems": 0,
+                      "uniqueItems": true
+                    },
+                    "assertions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "subject": {
+                            "type": "string",
+                            "pattern": "^(evidence:financial|evidence:cyber|questionnaire|certification:[a-z0-9]{1,40})$"
+                          },
+                          "polarity": {
+                            "enum": [
+                              "positive",
+                              "negative"
+                            ]
+                          },
+                          "factStatus": {
+                            "enum": [
+                              "current",
+                              "expired",
+                              "not_yet_valid",
+                              "absent",
+                              "missing",
+                              "stale",
+                              "not_assessed"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "subject",
+                          "polarity",
+                          "factStatus"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 0
+                    },
+                    "clauses": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "text": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "subjects": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^(evidence:financial|evidence:cyber|questionnaire|certification:[a-z0-9]{1,40})$"
+                            },
+                            "minItems": 0,
+                            "uniqueItems": true
+                          },
+                          "positiveTerms": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "certified",
+                                "compliant",
+                                "current",
+                                "valid",
+                                "up to date",
+                                "in date",
+                                "passed",
+                                "satisfactory",
+                                "assured",
+                                "verified",
+                                "holds",
+                                "maintains",
+                                "in place",
+                                "fresh",
+                                "clean",
+                                "meets",
+                                "attested",
+                                "accredited",
+                                "no issues",
+                                "no findings",
+                                "no exceptions"
+                              ]
+                            },
+                            "minItems": 0,
+                            "uniqueItems": true
+                          },
+                          "negationTerms": {
+                            "type": "array",
+                            "items": {
+                              "enum": [
+                                "not",
+                                "no",
+                                "never",
+                                "without",
+                                "lacks",
+                                "lack",
+                                "lacking",
+                                "absent",
+                                "missing",
+                                "expired",
+                                "lapsed",
+                                "stale",
+                                "outdated",
+                                "overdue",
+                                "revoked",
+                                "suspended",
+                                "pending",
+                                "unverified",
+                                "none",
+                                "cannot"
+                              ]
+                            },
+                            "minItems": 0,
+                            "uniqueItems": true
+                          },
+                          "factStatus": {
+                            "type": "object",
+                            "propertyNames": {
+                              "type": "string",
+                              "pattern": "^(evidence:financial|evidence:cyber|questionnaire|certification:[a-z0-9]{1,40})$"
+                            },
+                            "additionalProperties": {
+                              "enum": [
+                                "current",
+                                "expired",
+                                "not_yet_valid",
+                                "absent",
+                                "missing",
+                                "stale",
+                                "not_assessed"
+                              ]
+                            }
+                          }
+                        },
+                        "required": [
+                          "text",
+                          "subjects",
+                          "positiveTerms",
+                          "negationTerms",
+                          "factStatus"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "minItems": 0
+                    }
+                  },
+                  "required": [
+                    "sentenceId",
+                    "vendorId",
+                    "status",
+                    "reasons",
+                    "assertions",
+                    "clauses"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              },
+              "summary": {
+                "type": "object",
+                "properties": {
+                  "sentences": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "accepted": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rejected": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "rejectedSentenceIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9_.:-]{1,128}$"
+                    },
+                    "uniqueItems": true
+                  },
+                  "status": {
+                    "enum": [
+                      "grounding_passed",
+                      "grounding_rejected"
+                    ]
+                  }
+                },
+                "required": [
+                  "sentences",
+                  "accepted",
+                  "rejected",
+                  "rejectedSentenceIds",
+                  "status"
+                ],
+                "additionalProperties": false
+              },
+              "reusedSliceOne": {
+                "type": "object",
+                "properties": {
+                  "modelVersion": {
+                    "const": "vendor-risk-1.0.0"
+                  },
+                  "functions": {
+                    "const": [
+                      "_rules",
+                      "_vendors",
+                      "_evidence",
+                      "_assess"
+                    ]
+                  }
+                },
+                "required": [
+                  "modelVersion",
+                  "functions"
+                ],
+                "additionalProperties": false
+              },
+              "assuranceStatements": {
+                "const": "none_generated: sentences are checked, never written or rewritten"
+              },
+              "limitations": {
+                "const": "lexical clause screen with a fixed term list plus declared assertions; not NLP and not a semantic proof; paraphrases without a listed term or subject rely on declared assertions; certificate authenticity and questionnaire content are not verified"
+              },
+              "utilityClaim": {
+                "const": "none: synthetic-fixture arithmetic only"
+              }
+            },
+            "required": [
+              "model",
+              "modelVersion",
+              "configurationSha256",
+              "experimentStatus",
+              "assurance",
+              "sourceIdentityStatus",
+              "computationStatus",
+              "units",
+              "rules",
+              "asOf",
+              "ruleVersion",
+              "requiredCertifications",
+              "questionnaireMaxAgeDays",
+              "withheld",
+              "facts",
+              "sentences",
+              "summary",
+              "reusedSliceOne",
+              "assuranceStatements",
+              "limitations",
+              "utilityClaim"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "model": {
+                "const": "GF-M09"
+              },
+              "modelVersion": {
+                "const": "vendor-dependencies-1.0.0"
+              },
+              "configurationSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "experimentStatus": {
+                "const": "not_run"
+              },
+              "assurance": {
+                "const": "unsupported_complete_workload"
+              },
+              "sourceIdentityStatus": {
+                "const": "caller_declared_not_registry_verified"
+              },
+              "computationStatus": {
+                "const": "blocked"
+              },
+              "code": {
+                "const": "UNSUPPORTED_CAPABILITY"
+              }
+            },
+            "required": [
+              "model",
+              "modelVersion",
+              "configurationSha256",
+              "experimentStatus",
+              "assurance",
+              "sourceIdentityStatus",
+              "computationStatus",
+              "code"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  ]
+}

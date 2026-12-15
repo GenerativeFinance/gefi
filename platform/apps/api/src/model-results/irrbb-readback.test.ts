@@ -288,3 +288,48 @@ it("binds the floater's next-reset horizon in the retained repricing gap to the 
   // NMD run-off shares swapped between periods 1 and 2 (totals unchanged).
   await moved(g => { g[0].liabilitiesMinor = "240000"; g[1].liabilitiesMinor = "400000"; });
 });
+
+// #194 rounding contract: irrbb-1.0.0 rounds assets, liabilities, gap and cumulative gap once each, half to even, from
+// their own exact values, so posted rows need not add up to posted totals. Outputs below were recorded from the pinned
+// producer by services/quant-engine/tests/build_irrbb_gap_rounding_grid.py (synthetic; chosen to hit ties).
+const grid = JSON.parse(readFileSync(new URL("tests/irrbb-gap-rounding-observed.json", quant), "utf8")) as
+  { producer: { sha256: string }; cases: (Case & { group: string })[] };
+const GAP_FIELDS = ["assetsMinor", "liabilitiesMinor", "gapMinor", "cumulativeGapMinor"] as const;
+
+it("accepts the two-period tie books whose posted rows do not add up to the posted cumulative gap (#194)", async () => {
+  expect(grid.producer.sha256).toBe(declaration.producer.sha256);
+  const rows = (a: number) => grid.cases.find(c => c.id === `grid-t2-a${a}-l0`)!.observed.repricingGap
+    .map((g: any) => [g.gapMinor, g.cumulativeGapMinor]);
+  expect(rows(10002)).toEqual([["5001", "5001"], ["5001", "10002"], ["0", "10002"]]);
+  expect(rows(10001)).toEqual([["5000", "5000"], ["5000", "10001"], ["0", "10001"]]);
+  expect(rows(10003)).toEqual([["5002", "5002"], ["5002", "10003"], ["0", "10003"]]);
+  for (const a of [10001, 10002, 10003]) {
+    const f = await admitted(grid.cases.find(c => c.id === `grid-t2-a${a}-l0`)!);
+    expect((await readIrrbbResult(f.ports, f.selection)).repricingGap).toEqual(
+      grid.cases.find(c => c.id === `grid-t2-a${a}-l0`)!.observed.repricingGap);
+  }
+});
+
+it("accepts every recorded rounding book and refuses every single-unit change to any gap field (#194)", async () => {
+  const groups = Object.fromEntries(["grid", "floating", "nmd", "misaligned"].map(g => [g, grid.cases.filter(c => c.group === g).length]));
+  expect(groups).toEqual({ grid: 384, floating: 2, nmd: 2, misaligned: 2 });
+  // Under the old row-sum rule most of these books were refused; count them so the grid stays a meaningful control.
+  let rowSumMismatch = 0, mutations = 0;
+  for (const row of grid.cases) {
+    const gap = row.observed.repricingGap as Record<string, string>[];
+    let running = 0n;
+    if (gap.some(g => { running += BigInt(g.assetsMinor!) - BigInt(g.liabilitiesMinor!);
+      return g.gapMinor !== String(BigInt(g.assetsMinor!) - BigInt(g.liabilitiesMinor!)) || g.cumulativeGapMinor !== String(running); })) rowSumMismatch += 1;
+    const f = await admitted(row);
+    expect((await readIrrbbResult(f.ports, f.selection)).repricingGap, row.id).toEqual(gap);
+    for (let b = 0; b < gap.length; b += 1) for (const field of GAP_FIELDS) for (const delta of [1n, -1n]) {
+      const output = clone(row.observed);
+      output.repricingGap[b][field] = String(BigInt(output.repricingGap[b][field]) + delta);
+      const m = await admitted(row, output);
+      await expect(readIrrbbResult(m.ports, m.selection), `${row.id} ${b} ${field} ${delta}`).rejects.toThrow("irrbb_gap_reconciliation");
+      mutations += 1;
+    }
+  }
+  expect(rowSumMismatch).toBeGreaterThan(0);
+  expect(mutations).toBe(grid.cases.reduce((n, c) => n + c.observed.repricingGap.length * GAP_FIELDS.length * 2, 0));
+}, 600_000);
