@@ -81,3 +81,28 @@ Gates for integrated acceptance:
 - #67: CI tiers and collected-test enforcement.
 
 No TypeScript/UI integration is included.
+
+## Model-version declaration (2026-12-14, #122 criterion 1)
+`declarations/vendor-dependencies-1.0.0.json` declares this version for GF-M09 (`model-vendor-risk-aiops`, `vendor-dependencies-1_0_0`). It follows the `vendor-risk-1.0.0` declaration (#1073). The producer and its import closure (`vendor_risk.py`, `reference_common.py`, `cash.py`, `__init__.py`) are pinned by SHA-256 exactly as they are on main; no producer byte changed.
+
+- Entries: `analyse_dependencies` (`inputSchema`/`outputSchema`) and `check_assurance_summary` (`additionalEntries[0]`). The summary input reuses the slice-1 `ruleSet`, `vendors` and `evidence` schemas.
+- Units come from the module's `UNITS`. Shares and Jaccard are exact ratios. Missing-value behaviour is declared: null shares with no critical process; absent, expired and not_yet_valid certifications; stale and missing questionnaires; expired and missing evidence; not_assessed for vendors that are not approved; point-in-time withholding by `recordedOn`/`observedOn`.
+- Permitted use is private research triage only. `proof_required` returns `blocked` / `UNSUPPORTED_CAPABILITY` from both entries. The limitations are listed: single-party failures only; a caller-declared graph; a lexical screen that fails closed and can reject true sentences; synthetic only; no utility claim.
+- `declarations/vendor-dependencies-1.0.0-example.json` is hand-derived:
+  - The graph has a fourth party SX, with fifth party SY, shared by vendors VA and VB. This creates hidden concentration on a multi-vendor requirement and makes SX and SY single points of failure. Critical shares are 1/3 and 2/3, and the VA-VB Jaccard is 2/3.
+  - The summary has three sentences. One grounded positive sentence (current SOC2) is accepted. One positive sentence is rejected: it claims an expired ISO 27001 certification, whose renewal was recorded after asOf, and a stale questionnaire (548 days). One declared-negative sentence about expired cyber evidence is accepted.
+- `evaluation/tests/test_vendor_dependencies_declaration.py` (8 tests, collected by the python-evaluation-tests lane) covers:
+  - schema validity, and that each example output equals the producer output;
+  - an independent brute-force recomputation of shares, single points of failure and Jaccard, plus a hand recomputation of the summary facts and verdicts;
+  - missing, not-yet-valid and not-approved facts never grounding a positive claim;
+  - typed refusals (cycle, unknown service or sub-processor, duplicate id, certification order, recorded-before-completed, invalid subject);
+  - that the pins match the import closure;
+  - that the retained GF-M09 attempts are unchanged: incident replay INCONCLUSIVE (`a119a084…`) and reviewer case FAILED 35/36 (`810528f0…`).
+
+Still open for #122 (not delivered here; each needs its owner):
+- `vendor-identity-eval-1.0.0` has no declaration yet. It is a research evaluation module.
+- Authorized durable runs, the case and result/attempt/receipt reader, and persistence with current source-document rights are owned by S06 (#82) with S04 (route registration, migrations, authorization).
+- Admitting a GF-M09 result into the shared result envelope and the scheduled statistical tier is owned by S09/S08 (admission, protocols) and S02 (CI lanes).
+- Permitted, independently adjudicated vendor, incident, identity and reviewer data with recorded rights is the repository owner's decision (#85; DEC-04 #1257). Until then the empirical metrics stay not_run.
+- Real reviewer dispositions need qualified human reviewers under the review-independence policy (DEC-05 #1258). A simulated disposition never counts.
+- Moving the catalogue and model page beyond planned / not_run is owned by S13 (capability register) and S11 (status mapping).

@@ -46,12 +46,46 @@ export function checkWallClockDeclaration(protocols: readonly ProtocolMetrics[])
 }
 
 export type GfmReplayClassification = "exact_reproduction" | "reproduced_except_wall_clock";
+/**
+ * #1228: a declared wall-clock value that is not one measured duration. Informational until the owner approves
+ * the refusal (GFM_REPLAY_WALL_CLOCK_ENFORCED); then each finding refuses the replay with its own reason.
+ */
+export type WallClockFinding = {
+  experimentId: string; metricId: string; side: "stored" | "rerun";
+  reason: "metric_absent" | "metric_duplicated" | "value_missing" | "value_not_a_number" | "value_not_finite" | "value_negative";
+};
+/** Whether an invalid wall-clock value refuses the replay. False: recorded in the lane summary only (#1228, owner decision 1). */
+export const GFM_REPLAY_WALL_CLOCK_ENFORCED = false;
 export type GfmReplay = {
   experimentId: string; resultId: string; receiptId: string;
   retrieval: { artifactDigestVerified: true; sha256: string; bytes: number };
   classification: GfmReplayClassification; wallClockMetrics: readonly string[];
+  /** Invalid declared wall-clock values on either side; always empty for a deterministic report. */
+  wallClockFindings: readonly WallClockFinding[];
   receipt: ReplayReceipt;
 };
+
+/**
+ * Each declared wall-clock metric must appear exactly once with one finite, non-negative number. JSON has no
+ * infinity literal, but JSON.parse reads an overflowing literal such as 1e400 as Infinity. No upper bound is applied.
+ */
+export function wallClockFindings(experimentId: string, bytes: Uint8Array, side: WallClockFinding["side"],
+  wallClock: readonly string[]): WallClockFinding[] {
+  const report = JSON.parse(new TextDecoder().decode(bytes)) as { metrics?: unknown };
+  const metrics = Array.isArray(report.metrics) ? report.metrics as Record<string, unknown>[] : [];
+  return wallClock.flatMap(metricId => {
+    const entries = metrics.filter(m => m !== null && typeof m === "object" && m.id === metricId);
+    const found = (reason: WallClockFinding["reason"]) => [{ experimentId, metricId, side, reason }];
+    if (entries.length === 0) return found("metric_absent");
+    if (entries.length > 1) return found("metric_duplicated");
+    if (!Object.hasOwn(entries[0], "value")) return found("value_missing");
+    const value = entries[0].value;
+    if (typeof value !== "number") return found("value_not_a_number");
+    if (!Number.isFinite(value)) return found("value_not_finite");
+    if (value < 0) return found("value_negative");
+    return [];
+  });
+}
 
 /** Value of each report metric with the declared wall-clock values removed. */
 function stable(bytes: Uint8Array, wallClock: readonly string[]) {
@@ -79,6 +113,8 @@ export async function replayGfmExperiments(opts: {
   /** Executes the experiment again and returns the new report bytes. */
   execute: (experimentId: string) => Uint8Array;
   allowAccess?: (context: Admission, manifest: RunManifest, operation: "retrieve" | "rerun") => boolean;
+  /** Refuse an invalid wall-clock value instead of recording it. Defaults to GFM_REPLAY_WALL_CLOCK_ENFORCED. */
+  enforceWallClockValues?: boolean;
 }): Promise<readonly GfmReplay[]> {
   const replays = new ReplayRepository(opts.runs, opts.allowAccess ?? (() => true));
   const results: GfmReplay[] = [];
@@ -120,6 +156,14 @@ export async function replayGfmExperiments(opts: {
     const replay = await replays.rerun(opts.context, { mode: deterministic ? "exact_replay" : "approximate_rerun", receiptId: receipt.id,
       runnerId: `gfm-replay-${experimentId}`, newAttemptId: `${experimentId}-replay-1`, derivedRunId: `${experimentId}-replay`,
       now: new Date().toISOString() }, protocol, measurement);
+    // #1228: the masked values must each be one measured duration, on both sides. Recorded unless the refusal is
+    // approved; when it is, it takes precedence so a missing or duplicated metric is refused with its own reason.
+    const findings = deterministic || !output ? [] : [...wallClockFindings(experimentId, retrieved.bytes, "stored", wallClock),
+      ...wallClockFindings(experimentId, output, "rerun", wallClock)];
+    if (findings.length && (opts.enforceWallClockValues ?? GFM_REPLAY_WALL_CLOCK_ENFORCED)) {
+      const { metricId, side, reason } = findings[0];
+      throw fail("gfm_replay_not_reproduced", `invalid_wall_clock_value:${metricId}:${side}:${reason}`);
+    }
     if (deterministic) {
       if (replay.status !== "passed" || replay.outputMatch !== true) throw fail("gfm_replay_not_reproduced", replay.reason);
     } else if (replay.status !== "inconclusive" || replay.reason !== "new_attempt_no_exact_reproduction_claim" || !output
@@ -128,7 +172,8 @@ export async function replayGfmExperiments(opts: {
     }
     results.push({ experimentId, resultId: id, receiptId: receipt.id,
       retrieval: { artifactDigestVerified: true, sha256: retrieved.output.artifact.sha256, bytes: retrieved.output.artifact.bytes },
-      classification: deterministic ? "exact_reproduction" : "reproduced_except_wall_clock", wallClockMetrics: wallClock, receipt: replay });
+      classification: deterministic ? "exact_reproduction" : "reproduced_except_wall_clock", wallClockMetrics: wallClock,
+      wallClockFindings: immutable(findings), receipt: replay });
   }
   return immutable(results);
 }

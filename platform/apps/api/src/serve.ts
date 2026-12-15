@@ -5,6 +5,7 @@ import { cashOptionsFromEnvironment } from "./project-admission.js";
 import { admissionBundleOptionsFromEnvironment } from "./admission-bundle-runtime.js";
 import { valuationOptionsFromEnvironment } from "./valuation-producer.js";
 import { createRuntime } from "./runtime.js";
+import { bindHostname } from "./runtime-config.js";
 
 const identity = createNodeIdentity(process.env);
 const cash = await cashOptionsFromEnvironment(process.env);
@@ -33,8 +34,8 @@ if (repository.kind === "postgres") {
     throw new Error("PostgreSQL, the migrated schema and the configured organization are required before startup");
   }
 }
-// Durable state stays on loopback until the authenticated runtime is integrated.
-const hostname = repository.kind === "postgres" ? "127.0.0.1" : "0.0.0.0";
+// Demo durable state stays on loopback; staging binds only its configured private address (#1271).
+const hostname = bindHostname(config, repository.kind);
 const server = serve({ fetch: app.fetch, hostname, port: config.port }, () => {
   console.log(`gefi-api listening on port ${config.port}; mode=${config.mode} storage=${repository.kind}`);
 });

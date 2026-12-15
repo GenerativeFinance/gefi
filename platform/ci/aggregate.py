@@ -1,5 +1,6 @@
 """Required PR check: fail on failed/skipped jobs, missing reports or zero tests."""
 import hashlib
+import html
 import json
 import os
 
@@ -8,6 +9,8 @@ from native_profiles import assess_native
 from recovery_profile import assess_recovery
 from run import (CONTRIBUTION_ASSURANCE, FINANCIAL_HELPER_SUITES, FINANCIAL_LANGUAGES, POSTGRES_SUITES, RESULTS,
                  contribution_study_identity, identity, valid_counts, write_report)
+
+PRODUCER_FIELDS = ("run_id", "run_attempt", "job", "created_at")
 
 BASE_LANES = ("typescript", "python", "rust", "contracts")
 # Lanes a tier adds to BASE_LANES. Financial conformance runs on every pull request and push to main (the
@@ -25,7 +28,8 @@ MEASURED = {
                 "python-zk-verifier-conformance-tests", "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
                 "python-valuation-model-tests", "python-study-execution-declaration-tests",
                 "python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests",
-                "python-s11-version-declaration-tests"},
+                "python-s11-version-declaration-tests",
+                "python-gfm12-decision-authority-declaration-tests", "python-vol-arb-width-declaration-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),
@@ -100,11 +104,23 @@ ABSENT_PREFIXES = ("not_run", "not_run_after:", "preflight_failed:", "tool_missi
 FAILURE_REASONS_SHOWN = 10
 
 
+def job_reason(result):
+    """#967: a cancelled job is named apart from a failed one; a successful job with no usable report is report_missing."""
+    if result == "cancelled":
+        return "job_cancelled"
+    return "job_failed" if result != "success" else "report_missing"
+
+
+def report_presence(report, lane):
+    """#967, diagnostic: whether the lane uploaded a readable report of its own, whatever its content."""
+    return "present" if isinstance(report, dict) and report.get("lane") == lane and isinstance(report.get("checks"), list) else "missing"
+
+
 def classify(lane, report, result, revision, source):
-    """Why a lane did not pass (#967): one of job_failed, report_missing, report_stale, check_failed:<name>,
+    """Why a lane did not pass (#967): one of job_failed, job_cancelled, report_missing, report_stale, check_failed:<name>,
     evidence_absent:<name> or counts_invalid:<name>. Diagnostic only; assess() decides pass or fail as before."""
     if not isinstance(report, dict) or report.get("lane") != lane or not isinstance(report.get("checks"), list):
-        return "job_failed" if result != "success" else "report_missing"
+        return job_reason(result)
     if report.get("revision") != revision or report.get("source_sha256") != source or report.get("dirty") is not False:
         return "report_stale"
     seen = {}
@@ -140,10 +156,23 @@ def classify(lane, report, result, revision, source):
             if decision.get("affected") is True and smoke is None:
                 return "evidence_absent:container-smoke"
             return "evidence_absent:container-applicability"
-    return "job_failed" if result != "success" else "report_missing"
+    return job_reason(result)
 
 
-def assess(reports, jobs, revision, source, tier="pr"):
+def producer_of(report, attempt):
+    """#1223 part A, informational: (producer, reused_from_attempt, producer_status) for a lane report.
+
+    A report with no complete producer block is producer_unknown; one written in another attempt of this run is
+    marked reused. Neither changes the pass or fail decision: the reuse rule (part B) is an owner decision.
+    """
+    value = report.get("producer") if isinstance(report, dict) else None
+    if not isinstance(value, dict) or any(not isinstance(value.get(field), str) or not value[field] for field in PRODUCER_FIELDS):
+        return None, None, "producer_unknown"
+    reused = attempt is not None and str(value["run_attempt"]) != str(attempt)
+    return value, reused, "reused" if reused else "current_attempt"
+
+
+def assess(reports, jobs, revision, source, tier="pr", attempt=None):
     checks = []
     for lane in required_lanes(tier):
         job = jobs.get(lane)
@@ -154,7 +183,9 @@ def assess(reports, jobs, revision, source, tier="pr"):
         if lane == "containers":
             decided, detail = containers_decision(report)
             okay = okay and decided
-        entry = {"name": lane, "status": "passed" if okay else "failed", "counts": None, "job_result": result}
+        entry = {"name": lane, "status": "passed" if okay else "failed", "counts": None, "job_result": result,
+                 "report": report_presence(report, lane)}
+        entry["producer"], entry["reused_from_attempt"], entry["producer_status"] = producer_of(report, attempt)
         if okay:
             entry["reason"] = detail if lane == "containers" else "passed"
         else:
@@ -167,13 +198,40 @@ def assess(reports, jobs, revision, source, tier="pr"):
             if detail:
                 entry["detail"] = detail
             first = report.get("first_failure") if isinstance(report, dict) else None
-            if isinstance(first, dict) and entry["reason"] not in ("report_stale", "report_missing", "job_failed"):
+            if isinstance(first, dict) and entry["reason"] not in ("report_stale", "report_missing", "job_failed", "job_cancelled"):
                 entry["first_failure"] = first
             else:
                 entry["first_failure"] = {"lane": lane, "check": None, "message": f"{entry['reason']} (job {result})",
                                           "source_sha": revision, "source_sha256": source}
         checks.append(entry)
     return checks
+
+
+def shown(value):
+    """#967: escape a message for the Markdown job summary, so `<file>` or `a & b` is shown, not read as HTML."""
+    return html.escape(str(value), quote=False).replace("\n", " ")
+
+
+def produced(check):
+    """Summary suffix naming the attempt that produced a lane's report (#1223 part A)."""
+    status = check.get("producer_status")
+    if status is None:
+        return ""
+    if status == "producer_unknown":
+        return " [producer unknown]"
+    attempt = check["producer"]["run_attempt"]
+    return f" [attempt {attempt}, reused]" if status == "reused" else f" [attempt {attempt}]"
+
+
+def summary_lines(checks, first):
+    lines = ""
+    if first:
+        where = f' at {shown(first["file"])}:{shown(first["line"])}' if first.get("file") else ""
+        lines += f'**First failure:** {shown(first.get("lane"))} / {shown(first.get("check"))}{where}: {shown(first.get("message"))}\n\n'
+    for check in checks:
+        detail = f' ({shown(check["reason"])})' if check.get("reason") not in (None, "passed") else ""
+        lines += f'- {shown(check["name"])}: {shown(check["status"])}{detail}{produced(check)}\n'
+    return lines
 
 
 def contribution_artifact_passed(path, research):
@@ -201,7 +259,7 @@ def main():
     candidate = identity()
     revision = os.environ["GITHUB_SHA"]
     jobs = json.loads(os.environ["CI_JOB_RESULTS"])
-    checks = assess(reports, jobs, revision, candidate["source_sha256"], tier)
+    checks = assess(reports, jobs, revision, candidate["source_sha256"], tier, os.environ.get("GITHUB_RUN_ATTEMPT"))
     if tier == "pr":
         # #966: path-filtered lanes; a lane gates only once the merge contract makes it a required_lane.
         changes, lane_reports = lane_gate.load(RESULTS)
@@ -219,12 +277,7 @@ def main():
     if summary:
         with open(summary, "a") as stream:
             stream.write("## Canonical platform CI\n\n")
-            if first:
-                where = f' at {first["file"]}:{first["line"]}' if first.get("file") else ""
-                stream.write(f'**First failure:** {first.get("lane")} / {first.get("check")}{where}: {first.get("message")}\n\n')
-            for check in checks:
-                detail = f' ({check["reason"]})' if check.get("reason") not in (None, "passed") else ""
-                stream.write(f'- {check["name"]}: {check["status"]}{detail}\n')
+            stream.write(summary_lines(checks, first))
             stream.write("\nRelease blockers are recorded in platform/ci/gates.json; PR checks do not certify production proof readiness.\n")
     return code
 

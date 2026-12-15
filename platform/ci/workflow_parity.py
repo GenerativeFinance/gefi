@@ -11,11 +11,17 @@ when the matrix and the workflows disagree in a way that could hide lost coverag
   runs on a different runtime than the removed step did.
 
 A command counts as running on pull requests only when it executes there: its workflow starts on `pull_request`,
-neither its job's `if:` (nor that of a job it `needs`) nor its step's `if:` rules a pull request out, and the shell
-runs it instead of printing it. workflow_execution.py reads the conditions and the shell lines; a condition the
-event does not decide (`always()`, `!cancelled()`, matrix filters) counts as running, as before. A command that
-is written but does not run on pull requests (`if: github.event_name == 'push'`, a push-only job, `echo <command>`)
-is held to the same rules as a removed step: allowed for a removable duplicate, a problem for a unique step.
+neither its job's `if:` (nor that of a job it `needs`) nor its step's `if:` rules a pull request out, the shell
+runs it instead of printing it, and its failure fails the job. workflow_execution.py reads the conditions and the
+shell lines; a condition the event does not decide (`always()`, `!cancelled()`, matrix filters) counts as running,
+as before. A command that is written but does not run on pull requests (`if: github.event_name == 'push'`, a
+push-only job, `echo <command>`), whose failure is ignored there (`|| true`, `|| :`, `continue-on-error` on its
+step or job: state "failure ignored") or that sits in shell this does not decide (an `if`/loop body, a function,
+after `false &&` or an `exit`, a non-bash `shell:`: state "undecided shell") is held to the same rules as a removed
+step: allowed for a removable duplicate, a problem for a unique step.
+
+Not reported (owner decision 4 on #968): `pull_request` `paths`, `branches` or `types` filters that keep the
+workflow from starting for some pull requests.
 
 A row may name `requiredBy`: the `match` of another row in the same job that consumes its output (a built
 binary, for example). It is not removable while that row still runs, and removing it anyway is a problem.
@@ -29,7 +35,7 @@ import re
 import sys
 
 from workflow_bounds import WORKFLOWS, _indent, _meaningful
-from workflow_execution import executed, on_pull_request
+from workflow_execution import STATES, execution, on_pull_request
 
 MATRIX = Path(__file__).resolve().with_name("workflow-parity.json")
 PLATFORM = Path(__file__).resolve().parents[1]
@@ -172,12 +178,49 @@ def step_items(lines):
 
 def conditioned_steps(lines):
     """(commands, skipped on pull requests) for each run step, read item by item so an `if:` stays with its step."""
+    return [(step, skipped) for step, skipped, _, _ in _item_steps(lines)]
+
+
+def _item_steps(lines, floor=0, shell=None):
+    """(commands, skipped, least STATES index, shell) for each run step; see job_steps."""
     out = []
     for item in step_items(lines):
-        skipped = on_pull_request(keyed(item, "if", _indent(item[0]) + 2)) is False
+        column = _indent(item[0]) + 2
+        skipped = on_pull_request(keyed(item, "if", column)) is False
+        ignored = max(floor, _ignored(keyed(item, "continue-on-error", column)))
         for step in run_steps(item):
-            out.append((step, skipped))
+            out.append((step, skipped, ignored, keyed(item, "shell", column) or shell))
     return out
+
+
+def _default_shell(lines, column):
+    """The `shell:` of a `defaults: run:` mapping written at `column`, None when there is none."""
+    for index, line in enumerate(lines):
+        if _indent(line) != column or line.strip() != "defaults:":
+            continue
+        block = []
+        for more in lines[index + 1:]:
+            if _meaningful(more) and _indent(more) <= column:
+                break
+            block.append(more)
+        for inner, more in enumerate(block):
+            if _indent(more) == column + 2 and more.strip() == "run:":
+                return keyed(block[inner + 1:], "shell", column + 4)
+    return None
+
+
+def _ignored(value):
+    """1 (STATES "failure ignored") when a `continue-on-error:` value may hold on a pull request, else 0."""
+    return 0 if value is None or on_pull_request(value) is False else 1
+
+
+def job_steps(text, job):
+    """(commands, skipped on pull requests, least STATES index, shell) for each run step of a job. The index is 1
+    when `continue-on-error` on the step or the job may hold; the shell is the step's, the job's or the workflow's
+    default, None for GitHub's bash."""
+    lines = job_blocks(text).get(job) or []
+    shell = _default_shell(lines, 4) or _default_shell(text.splitlines(), 0)
+    return _item_steps(lines, _ignored(keyed(lines, "continue-on-error", 4)), shell)
 
 
 def runtimes(lines, platform=PLATFORM):
@@ -223,9 +266,18 @@ def _matches(row, commands):
     return any(command == row["match"] if row.get("exact") else row["match"] in command for command in commands)
 
 
-def _runs(row, steps):
-    """The row's command is executed by one of the steps, not only written in it (an `exact` row is still the whole line)."""
-    return any(row["match"] in ran and (line == row["match"] or not row.get("exact")) for step in steps for line, ran in executed(step))
+def _surest(row, steps):
+    """The least STATES index at which one of the (commands, least index, shell) steps executes the row's command,
+    None when none even may (an `exact` row is still the whole line)."""
+    found = []
+    for step, least, shell in steps:
+        for line, texts in execution(step, shell):
+            if row.get("exact") and line != row["match"]:
+                continue
+            index = next((index for index, ran in enumerate(texts) if row["match"] in ran), None)
+            if index is not None:
+                found.append(max(index, least))
+    return min(found, default=None)
 
 
 def assess(workflows=WORKFLOWS, matrix=MATRIX, contract=None):
@@ -248,16 +300,20 @@ def assess(workflows=WORKFLOWS, matrix=MATRIX, contract=None):
                 problems.append(f"{scanned['workflow']}:{scanned['job']}: unclassified run step {step[0]!r}; add it to workflow-parity.json")
     def pull_request_steps(workflow, job):
         text = texts.get(workflow, "")
-        steps = conditioned_steps(job_blocks(text).get(job) or [])
-        return [step for step, skipped in steps if not skipped] if job_runs(text, job) else []
+        steps = job_steps(text, job) if job_runs(text, job) else []
+        return [(step, least, shell) for step, skipped, least, shell in steps if not skipped]
 
     for row in spec["rows"]:
         lines = job_blocks(texts.get(row["workflow"], "")).get(row["job"]) or []
-        steps = [step for step, _ in conditioned_steps(lines)]
-        present = _runs(row, steps)
-        on_pull_requests = _runs(row, pull_request_steps(row["workflow"], row["job"]))
-        # Why a command that is not on pull requests is missing there: gone, only printed, or run on other events.
-        state = "skipped on pull requests" if present else "printed, not run" if _matches(row, [c for step in steps for c in step]) else "removed"
+        everywhere = [(step, 0, shell) for step, _, _, shell in job_steps(texts.get(row["workflow"], ""), row["job"])]
+        present = _surest(row, everywhere) is not None
+        surest = _surest(row, pull_request_steps(row["workflow"], row["job"]))
+        on_pull_requests = surest == 0
+        # Why a command that does not surely run on pull requests is not: its failure is ignored there, the shell
+        # around it is not decided, or it is gone, only printed, or run on other events.
+        steps = [step for step, _, _ in everywhere]
+        state = (STATES[surest] if surest is not None else "skipped on pull requests" if present
+                 else "printed, not run" if _matches(row, [c for step in steps for c in step]) else "removed")
         where = f"{row['workflow']}:{row['job']}"
         entry = {"workflow": row["workflow"], "job": row["job"], "command": row["match"], "class": row["class"],
                  "present": present, "pullRequests": on_pull_requests, "state": "runs" if on_pull_requests else state,
@@ -282,7 +338,7 @@ def assess(workflows=WORKFLOWS, matrix=MATRIX, contract=None):
                         if not covered(version, ours):
                             blockers.append(f"{runtime} {version} here, {'/'.join(ours) or 'none'} in {lane}")
             for consumer in row.get("requiredBy", []):
-                if _runs({"match": consumer}, pull_request_steps(row["workflow"], row["job"])):
+                if _surest({"match": consumer}, pull_request_steps(row["workflow"], row["job"])) is not None:
                     blockers.append(f"required by {consumer!r}, which still runs")
             blockers = list(dict.fromkeys(blockers))
             entry["removable"] = "yes" if not blockers else "blocked: " + "; ".join(blockers)
