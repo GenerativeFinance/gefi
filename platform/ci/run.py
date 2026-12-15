@@ -599,6 +599,10 @@ def python_tests():
          "test_fund_cash_dispersion_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         ("python-lp-treasury-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_lp_treasury_declaration.py", (ROOT / "services/quant-engine",)),
+        # GF-M64 vol-arb-black76-residual-1.1.0 declaration (#176): schemas, worked example and pins. It needs the CI
+        # jsonschema environment and imports the float-tolerant comparison from tests/test_m64_vol_arb_width.py.
+        ("python-vol-arb-width-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_vol_arb_width_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # Verifier HTTP byte meters and runtime-identity scoping (#80). Standard library only; no verifier binary.
         ("python-zk-verifier-conformance-tests", ROOT / "services/zk-verifier/conformance-tests", "test_*.py",
          (ROOT / "services/zk-verifier/conformance-tests",)),
