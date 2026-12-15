@@ -1,0 +1,1239 @@
+{
+ "schema": "gefi-criteria-vectors",
+ "version": "v1",
+ "issue": "#1239",
+ "rule": "packages/schemas/src/domain/evidence.ts evaluate(): gte/lte inclusive; lt/gt strict, inconclusive when the interval reaches the threshold; eq passes only on an exact point; a missing metric, null value or unit mismatch is inconclusive",
+ "derivation": "Each expected outcome is written by hand from the rule's documentation, not produced by any implementation.",
+ "defaults": {
+  "metricId": "m",
+  "unit": "ratio",
+  "note": "a vector's metric.unit, when present, overrides the default; criterion unit is always the default"
+ },
+ "doubles": {
+  "5e-324": "smallest positive double",
+  "0.9999999999999999": "largest double below 1",
+  "1.0000000000000002": "smallest double above 1"
+ },
+ "vectors": [
+  {
+   "id": "gte-0-point-minus-one",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -1,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gte-0-point-minus-tiny",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -5e-324,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gte-0-point-negative-zero",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -0.0,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "gte-0-point-zero",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "gte-0-point-plus-tiny",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 5e-324,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "gte-0-point-plus-one",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 1,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-0-point-minus-one",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -1,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-0-point-minus-tiny",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -5e-324,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-0-point-negative-zero",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -0.0,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-0-point-zero",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-0-point-plus-tiny",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 5e-324,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "lte-0-point-plus-one",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 1,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "lt-0-point-minus-one",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -1,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lt-0-point-minus-tiny",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -5e-324,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lt-0-point-negative-zero",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -0.0,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lt-0-point-zero",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lt-0-point-plus-tiny",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 5e-324,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "lt-0-point-plus-one",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 1,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gt-0-point-minus-one",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -1,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gt-0-point-minus-tiny",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -5e-324,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gt-0-point-negative-zero",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -0.0,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gt-0-point-zero",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gt-0-point-plus-tiny",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 5e-324,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "gt-0-point-plus-one",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 1,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "eq-0-point-minus-one",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -1,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "eq-0-point-minus-tiny",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -5e-324,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "eq-0-point-negative-zero",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -0.0,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "eq-0-point-zero",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "eq-0-point-plus-tiny",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 5e-324,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "eq-0-point-plus-one",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 1,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gte-1-point-below",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 0.9999999999999999,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gte-1-point-at",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "gte-1-point-above",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1.0000000000000002,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-1-point-below",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 0.9999999999999999,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-1-point-at",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-1-point-above",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1.0000000000000002,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "lt-1-point-below",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 0.9999999999999999,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lt-1-point-at",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lt-1-point-above",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1.0000000000000002,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gt-1-point-below",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 0.9999999999999999,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gt-1-point-at",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gt-1-point-above",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1.0000000000000002,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "eq-1-point-below",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 0.9999999999999999,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "eq-1-point-at",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1,
+    "interval": null
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "eq-1-point-above",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1.0000000000000002,
+    "interval": null
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gte-0-interval-below",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -1.5,
+    "interval": [
+     -2,
+     -1
+    ]
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gte-0-interval-touch-below",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -0.5,
+    "interval": [
+     -1,
+     0
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gte-0-interval-straddle",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": [
+     -1,
+     1
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gte-0-interval-touch-above",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0.5,
+    "interval": [
+     0,
+     1
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "gte-0-interval-above",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 1.5,
+    "interval": [
+     1,
+     2
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "gte-0-interval-degenerate",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-0-interval-below",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -1.5,
+    "interval": [
+     -2,
+     -1
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-0-interval-touch-below",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -0.5,
+    "interval": [
+     -1,
+     0
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-0-interval-straddle",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": [
+     -1,
+     1
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lte-0-interval-touch-above",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0.5,
+    "interval": [
+     0,
+     1
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lte-0-interval-above",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 1.5,
+    "interval": [
+     1,
+     2
+    ]
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "lte-0-interval-degenerate",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lt-0-interval-below",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -1.5,
+    "interval": [
+     -2,
+     -1
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lt-0-interval-touch-below",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -0.5,
+    "interval": [
+     -1,
+     0
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lt-0-interval-straddle",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": [
+     -1,
+     1
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lt-0-interval-touch-above",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0.5,
+    "interval": [
+     0,
+     1
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lt-0-interval-above",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 1.5,
+    "interval": [
+     1,
+     2
+    ]
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "lt-0-interval-degenerate",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gt-0-interval-below",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -1.5,
+    "interval": [
+     -2,
+     -1
+    ]
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "gt-0-interval-touch-below",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -0.5,
+    "interval": [
+     -1,
+     0
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gt-0-interval-straddle",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": [
+     -1,
+     1
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gt-0-interval-touch-above",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0.5,
+    "interval": [
+     0,
+     1
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gt-0-interval-above",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 1.5,
+    "interval": [
+     1,
+     2
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "gt-0-interval-degenerate",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "eq-0-interval-below",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -1.5,
+    "interval": [
+     -2,
+     -1
+    ]
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "eq-0-interval-touch-below",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": -0.5,
+    "interval": [
+     -1,
+     0
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "eq-0-interval-straddle",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": [
+     -1,
+     1
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "eq-0-interval-touch-above",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0.5,
+    "interval": [
+     0,
+     1
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "eq-0-interval-above",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 1.5,
+    "interval": [
+     1,
+     2
+    ]
+   },
+   "expected": "failed"
+  },
+  {
+   "id": "eq-0-interval-degenerate",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": [
+     0,
+     0
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lt-1-interval-up-to-below",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 0.5,
+    "interval": [
+     0,
+     0.9999999999999999
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "gt-1-interval-from-above",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1.5,
+    "interval": [
+     1.0000000000000002,
+     2
+    ]
+   },
+   "expected": "passed"
+  },
+  {
+   "id": "lte-1-interval-up-to-above",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 0.5,
+    "interval": [
+     0,
+     1.0000000000000002
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gte-1-interval-from-below",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 1
+   },
+   "metric": {
+    "value": 1.5,
+    "interval": [
+     0.9999999999999999,
+     2
+    ]
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gte-null-value",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": null,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gte-unit-mismatch",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": null,
+    "unit": "percent"
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gte-missing-metric",
+   "criterion": {
+    "operator": "gte",
+    "threshold": 0
+   },
+   "metric": null,
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lte-null-value",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": null,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lte-unit-mismatch",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": null,
+    "unit": "percent"
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lte-missing-metric",
+   "criterion": {
+    "operator": "lte",
+    "threshold": 0
+   },
+   "metric": null,
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lt-null-value",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": null,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lt-unit-mismatch",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": null,
+    "unit": "percent"
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "lt-missing-metric",
+   "criterion": {
+    "operator": "lt",
+    "threshold": 0
+   },
+   "metric": null,
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gt-null-value",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": null,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gt-unit-mismatch",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": null,
+    "unit": "percent"
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "gt-missing-metric",
+   "criterion": {
+    "operator": "gt",
+    "threshold": 0
+   },
+   "metric": null,
+   "expected": "inconclusive"
+  },
+  {
+   "id": "eq-null-value",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": null,
+    "interval": null
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "eq-unit-mismatch",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": {
+    "value": 0,
+    "interval": null,
+    "unit": "percent"
+   },
+   "expected": "inconclusive"
+  },
+  {
+   "id": "eq-missing-metric",
+   "criterion": {
+    "operator": "eq",
+    "threshold": 0
+   },
+   "metric": null,
+   "expected": "inconclusive"
+  }
+ ]
+}

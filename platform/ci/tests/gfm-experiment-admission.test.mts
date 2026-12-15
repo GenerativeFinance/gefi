@@ -5,9 +5,11 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { DOMAIN_VERSION } from "../../packages/schemas/src/domain/common.ts";
+import { bytesDigest, digest, DOMAIN_VERSION, type Admission } from "../../packages/schemas/src/domain/common.ts";
+import { EvidenceRepository } from "../../packages/schemas/src/domain/evidence.ts";
+import { ManifestRepository } from "../../packages/schemas/src/domain/manifests.ts";
 import type { ExperimentPlan } from "../../packages/schemas/src/domain/evidence.ts";
-import { GFM_ROLE, REGISTERED_EXPERIMENTS, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, loadProtocols,
+import { GFM_REPORT_DETAIL_ENFORCED, GFM_ROLE, REGISTERED_EXPERIMENTS, admitGfmExperiments, SESSION02_EXPERIMENTS, SESSION02_SYNTHETIC_EXPERIMENTS, SESSION03_EXPERIMENTS, SESSION04_EXPERIMENTS, loadProtocols,
   measurementIdentity, producerIdentity, producerVersionId, reportDetailInconsistencies, unavailableLimitations, validateReport,
   type ReferencePlan } from "../gfm-experiment-admission.mts";
 
@@ -431,4 +433,73 @@ test("every single-field edit of a real experiment report is reported but still 
   assert.deepEqual(tried, expected);
   t.diagnostic(`report detail: ${REGISTERED_EXPERIMENTS.length} real reports; not passed: ${unpassed.join(", ") || "none"}; `
     + `inconsistent: ${JSON.stringify(inconsistent)}; edits reported: ${JSON.stringify(tried)}`);
+});
+
+// #1229: the check above is only useful while admission still calls it. This drives admitGfmExperiments itself, the way
+// the gfm-experiments stage of financial-conformance.mts does, over the real producer's reports, once unchanged and once
+// with one edited report. While GFM_REPORT_DETAIL_ENFORCED is false the edit must appear in that experiment's
+// detailInconsistencies (projected into summary.json gfmReportDetail) and the admission decision must not change.
+// An admission that no longer computed the check would return empty lists for both runs and fail here.
+test("admitGfmExperiments carries a real report's detail inconsistency beside the unchanged decision", async t => {
+  const python = process.env.GEFI_PYTHON ?? "python3";
+  const platform = new URL("../../", import.meta.url).pathname;
+  const runner = join(platform, "evaluation/gfm_experiments.py");
+  const runnerBytes = readFileSync(runner);
+  const produced = mkdtempSync(join(tmpdir(), "gfm-admit-reports-"));
+  execFileSync(python, ["-B", runner, produced], { encoding: "utf8", timeout: 300_000 });
+  const measures = JSON.parse(execFileSync(python, ["-B", runner, "--measures"], { encoding: "utf8" }));
+  const pythonVersion = execFileSync(python, ["--version"], { encoding: "utf8" }).trim();
+  const plans = JSON.parse(readFileSync(join(platform, "ci/financial-owner-reference-plans.json"), "utf8")) as ReferencePlan[];
+  const admit = async (edit: (reports: string) => void) => {
+    const context: Admission = { subjectId: "gfm-admission-test", tenantId: "synthetic", projectIds: ["gfm-admission-test"],
+      permissions: ["runs:read", "runs:write", "evidence:read", "evidence:write", "evidence:publish"] };
+    const runs = new ManifestRepository();
+    const output = mkdtempSync(join(tmpdir(), "gfm-admit-output-"));
+    return admitGfmExperiments({ runs, evidence: new EvidenceRepository(runs), context,
+      scope: { tenantId: context.tenantId, projectId: context.projectIds[0] }, sourceRevision: "0".repeat(40),
+      sourceDigest: "0".repeat(64), environmentDigest: "0".repeat(64), policy: await digest("policy", { test: "gfm-admission" }),
+      runner: { id: "gfm-experiment-runner", sha256: await bytesDigest(runnerBytes), bytes: runnerBytes.length, mediaType: "text/x-python" },
+      protocols: folder, output, pythonVersion, referencePlans: plans,
+      producerRoot: join(platform, "services/quant-engine"), evaluationRoot: join(platform, "evaluation"),
+      measures: () => measures,
+      observe() {
+        const reports = mkdtempSync(join(tmpdir(), "gfm-admit-observed-"));
+        cpSync(produced, reports, { recursive: true });
+        edit(reports);
+        return reports;
+      } });
+  };
+  const project = (admitted: Awaited<ReturnType<typeof admit>>) => ({
+    statuses: Object.fromEntries(admitted.map(e => [e.experimentId, e.status])),
+    inconsistent: Object.fromEntries(admitted.filter(e => e.detailInconsistencies.length).map(e => [e.experimentId, e.detailInconsistencies])) });
+  assert.equal(GFM_REPORT_DETAIL_ENFORCED, false);
+
+  const base = project(await admit(() => {}));
+  assert.equal(Object.keys(base.statuses).length, REGISTERED_EXPERIMENTS.length);
+  assert.deepEqual(base.inconsistent, {});
+  assert.equal(base.statuses["GF-M64"], "failed");
+
+  // One edited report: GF-M38's computation label reversed. The status and every other report stay as produced.
+  const reverse = (s: string) => s === "passed" ? "failed" : "passed";
+  const edited = project(await admit(reports => {
+    const path = join(reports, "GF-M38.json");
+    const report = JSON.parse(readFileSync(path, "utf8"));
+    report.computation = reverse(report.status);
+    writeFileSync(path, JSON.stringify(report));
+  }));
+  assert.deepEqual(edited.inconsistent, { "GF-M38": ["computation"] });
+  assert.deepEqual(edited.statuses, base.statuses);
+
+  // A second, different edit reaches the projection the same way: a reversed criterion outcome on GF-M64.
+  const { protocol } = fixture("GF-M64");
+  const criterion = protocol.criteria[0].id;
+  const outcome = project(await admit(reports => {
+    const path = join(reports, "GF-M64.json");
+    const report = JSON.parse(readFileSync(path, "utf8"));
+    report.criterionOutcomes[criterion] = reverse(report.criterionOutcomes[criterion]);
+    writeFileSync(path, JSON.stringify(report));
+  }));
+  assert.deepEqual(outcome.inconsistent, { "GF-M64": [`criterion_outcome:${criterion}`] });
+  assert.deepEqual(outcome.statuses, base.statuses);
+  t.diagnostic(`admitGfmExperiments: ${Object.keys(base.statuses).length} admitted; edits reported ${JSON.stringify({ ...edited.inconsistent, ...outcome.inconsistent })}`);
 });

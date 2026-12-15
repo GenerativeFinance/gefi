@@ -37,7 +37,7 @@ this revision there is no differential-privacy guarantee on any round
 - **Participant enclave:** local data, local training, DP clipping/noise, masking, client proofs.
 - **Rust crypto services:** SecAgg masks, commitments, signature checks, proof verification.
 - **Python FL coordinator (Flower):** round orchestration — not the trusted crypto implementation.
-- **Cloudflare Workers control plane:** tenancy, round metadata, privacy budgets, audit events — **no raw gradients**, no heavy proving.
+- **Control plane (Node API and PostgreSQL per ADR-0001, `docs/architecture/ADR-0001-canonical-platform.md`):** tenancy, round metadata, privacy budgets, audit events — **no raw gradients**, no heavy proving.
 - **PostgreSQL:** governance SoR for orgs, rounds, commitments, proofs metadata, budgets.
 
 ## Invariants

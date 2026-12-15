@@ -1,0 +1,774 @@
+{
+  "scope": "public_synthetic_accepted_contract_fixtures_not_project_admission",
+  "cases": [
+    {
+      "id": "receipt-base",
+      "label": "Bound worked comparison",
+      "view": {
+        "kind": "result",
+        "lease": "USD 1.00",
+        "buy": "USD 0.80",
+        "difference": "USD 0.20",
+        "direction": "Buy has the lower present cost.",
+        "start": "2026-01-01",
+        "end": "2027-01-01",
+        "periods": 1,
+        "periodDays": 365,
+        "residual": "USD 0.22",
+        "breakEven": "USD 0.00",
+        "breakEvenOutsideRange": false,
+        "termsAvailable": true,
+        "termination": null
+      },
+      "context": {
+        "kind": "bound",
+        "view": {
+          "kind": "result",
+          "lease": "USD 1.00",
+          "buy": "USD 0.80",
+          "difference": "USD 0.20",
+          "direction": "Buy has the lower present cost.",
+          "start": "2026-01-01",
+          "end": "2027-01-01",
+          "periods": 1,
+          "periodDays": 365,
+          "residual": "USD 0.22",
+          "breakEven": "USD 0.00",
+          "breakEvenOutsideRange": false,
+          "termsAvailable": true,
+          "termination": null
+        },
+        "receiptId": "receipt-base-receipt",
+        "runId": "0a7989d2b16dd3ba14ee0aec9d34717ce773afe06b374a3fffc97da5ea2bfddc",
+        "attemptId": "receipt-base-attempt",
+        "manifestId": "18c2ad230df763da3722c60a6d3247ca790e389ab1b5a06cac749f710a3ff13c",
+        "artifactDigest": "cb3416c2b1b3fc059dbdbae5c11fd4998b1d63923b3c536335fc39dd761fd0a6",
+        "inputRevision": "3c154258b5efaca8bee84a3db09f84d2cd1afda98498fcff1e22422b21fb75a7",
+        "horizon": {
+          "valuationDate": "2026-01-01",
+          "periodDays": 365,
+          "dates": [
+            "2027-01-01"
+          ],
+          "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+          "revision": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93"
+        },
+        "discount": {
+          "methodVersion": "lease-buy-1.0.0",
+          "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+          "rateUnit": "ratio_per_explicit_period",
+          "ratePpm": 100000,
+          "periodDays": 365,
+          "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+          "revision": "3f3f8363bf0abfada5515faede44aa4c4a2025bb5e9c1b55ca1f5fd7c69f3cf4"
+        },
+        "residual": {
+          "terminalDate": "2027-01-01",
+          "amountMinor": "22",
+          "currency": "USD",
+          "minorDigits": 2,
+          "scenariosMinor": [
+            "0",
+            "22"
+          ],
+          "revision": "472d5442e470f764a67b583e598d1ae55ea8a67e12361d66a27f2ff0b34644ee"
+        }
+      },
+      "bundle": {
+        "manifest": {
+          "manifestId": "18c2ad230df763da3722c60a6d3247ca790e389ab1b5a06cac749f710a3ff13c",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "public-reference",
+              "projectId": "lease-context-reference"
+            },
+            "modelDefinitionId": "lease-vs-buy-analyzer",
+            "modelVersionId": "lease-buy-1_0_0",
+            "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+            "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+            "environmentDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "engine": {
+              "id": "fixture-python",
+              "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "mediaType": "application/octet-stream",
+              "bytes": 1
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "lease-buy-1_0_0",
+            "parameters": {
+              "input": {
+                "currency": "USD",
+                "minorDigits": 2,
+                "valuationDate": "2026-01-01",
+                "periodDays": 365,
+                "discountRatePpmPerPeriod": 100000,
+                "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+                "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+                "purchaseCostMinor": "100",
+                "purchaseResidualMinor": "22",
+                "leaseUpfrontMinor": "0",
+                "leaseDepositMinor": "0",
+                "leaseDepositRefundMinor": "0",
+                "terminationPeriodIndex": null,
+                "terminationFeeMinor": "0",
+                "periods": [
+                  {
+                    "date": "2027-01-01",
+                    "leasePaymentMinor": "110",
+                    "leaseMaintenanceMinor": "0",
+                    "replacementServiceMinor": "0",
+                    "buyMaintenanceMinor": "0"
+                  }
+                ],
+                "residualScenariosMinor": [
+                  "0",
+                  "22"
+                ]
+              },
+              "referenceOnly": true
+            },
+            "policies": [
+              "1cf05c7fbabb0f27bed2278f68135bb58d759b098c067f031fc9880c3ca72fc7"
+            ],
+            "ceilings": {
+              "cpuSeconds": 1,
+              "memoryBytes": 1048576,
+              "wallSeconds": 1,
+              "artifactBytes": 262144,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "attempt": {
+          "id": "receipt-base-attempt",
+          "runId": "0a7989d2b16dd3ba14ee0aec9d34717ce773afe06b374a3fffc97da5ea2bfddc",
+          "manifestId": "18c2ad230df763da3722c60a6d3247ca790e389ab1b5a06cac749f710a3ff13c",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T00:00:00Z"
+        },
+        "receipt": {
+          "id": "receipt-base-receipt",
+          "scope": {
+            "tenantId": "public-reference",
+            "projectId": "lease-context-reference"
+          },
+          "runId": "0a7989d2b16dd3ba14ee0aec9d34717ce773afe06b374a3fffc97da5ea2bfddc",
+          "attemptId": "receipt-base-attempt",
+          "manifestId": "18c2ad230df763da3722c60a6d3247ca790e389ab1b5a06cac749f710a3ff13c",
+          "modelVersionId": "lease-buy-1_0_0",
+          "createdAt": "2026-12-08T00:00:00Z",
+          "artifact": {
+            "id": "receipt-base-artifact",
+            "sha256": "cb3416c2b1b3fc059dbdbae5c11fd4998b1d63923b3c536335fc39dd761fd0a6",
+            "bytes": 1470,
+            "mediaType": "application/json"
+          }
+        },
+        "artifactText": "{\"attemptId\":\"receipt-base-attempt\",\"manifestId\":\"18c2ad230df763da3722c60a6d3247ca790e389ab1b5a06cac749f710a3ff13c\",\"modelVersionId\":\"lease-buy-1_0_0\",\"output\":{\"accounting\":{\"reason\":\"no_reviewed_dated_accounting_policy_pack\",\"status\":\"unavailable\"},\"assurance\":\"unsupported_complete_workload\",\"breakEvenTerminalResidualExactMinor\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"80\"},\"buyPresentCostMinor\":\"80\",\"cashFlows\":[{\"buyCostMinor\":\"100\",\"date\":\"2026-01-01\",\"leaseCostMinor\":\"0\"},{\"buyCostMinor\":\"-22\",\"date\":\"2027-01-01\",\"leaseCostMinor\":\"110\"}],\"currency\":\"USD\",\"experimentStatus\":\"not_run\",\"flexibilityValue\":{\"reason\":\"no_option_value_model\",\"status\":\"unpriced\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"20\"},\"leasePresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"100\"},\"leasePresentCostMinor\":\"100\",\"lowerPresentCost\":\"buy\",\"minorDigits\":2,\"model\":\"GF-M47\",\"modelVersion\":\"lease-buy-1.0.0\",\"rateUnit\":\"ratio_per_explicit_period\",\"residualSensitivities\":[{\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"100\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"residualMinor\":\"0\"},{\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"80\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"20\"},\"residualMinor\":\"22\"}],\"tax\":{\"status\":\"excluded_by_explicit_pre_tax_policy\"}},\"runId\":\"0a7989d2b16dd3ba14ee0aec9d34717ce773afe06b374a3fffc97da5ea2bfddc\"}"
+      },
+      "expected": {
+        "scope": {
+          "tenantId": "public-reference",
+          "projectId": "lease-context-reference"
+        },
+        "runId": "0a7989d2b16dd3ba14ee0aec9d34717ce773afe06b374a3fffc97da5ea2bfddc",
+        "attemptId": "receipt-base-attempt",
+        "manifestId": "18c2ad230df763da3722c60a6d3247ca790e389ab1b5a06cac749f710a3ff13c",
+        "receiptId": "receipt-base-receipt",
+        "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+        "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f"
+      }
+    },
+    {
+      "id": "receipt-rate",
+      "label": "Discount-rate change only",
+      "view": {
+        "kind": "result",
+        "lease": "USD 1.10",
+        "buy": "USD 0.78",
+        "difference": "USD 0.32",
+        "direction": "Buy has the lower present cost.",
+        "start": "2026-01-01",
+        "end": "2027-01-01",
+        "periods": 1,
+        "periodDays": 365,
+        "residual": "USD 0.22",
+        "breakEven": "USD −0.10",
+        "breakEvenOutsideRange": true,
+        "termsAvailable": true,
+        "termination": null
+      },
+      "context": {
+        "kind": "bound",
+        "view": {
+          "kind": "result",
+          "lease": "USD 1.10",
+          "buy": "USD 0.78",
+          "difference": "USD 0.32",
+          "direction": "Buy has the lower present cost.",
+          "start": "2026-01-01",
+          "end": "2027-01-01",
+          "periods": 1,
+          "periodDays": 365,
+          "residual": "USD 0.22",
+          "breakEven": "USD −0.10",
+          "breakEvenOutsideRange": true,
+          "termsAvailable": true,
+          "termination": null
+        },
+        "receiptId": "receipt-rate-receipt",
+        "runId": "b452ea1ba03d57d9f3c572ac570bb9d906c102c8e4a92e3498e181ec6d55e402",
+        "attemptId": "receipt-rate-attempt",
+        "manifestId": "134f2ed69fae02f3cc4fe5638174efa862fcb77cee3b855eff2625fbfbfbb598",
+        "artifactDigest": "a841fd017e0301f60e1205f483f6942b5752d12531d605ee602432fa1d0fedb8",
+        "inputRevision": "fff635be6072b403f0e60ddce2fb3107488163eff06fca9667ea829e6b38a68e",
+        "horizon": {
+          "valuationDate": "2026-01-01",
+          "periodDays": 365,
+          "dates": [
+            "2027-01-01"
+          ],
+          "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+          "revision": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93"
+        },
+        "discount": {
+          "methodVersion": "lease-buy-1.0.0",
+          "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+          "rateUnit": "ratio_per_explicit_period",
+          "ratePpm": 0,
+          "periodDays": 365,
+          "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+          "revision": "8eb49ddc3178558578e31720c232ae18485c1de67be4ad6c689f5e596b5ebcda"
+        },
+        "residual": {
+          "terminalDate": "2027-01-01",
+          "amountMinor": "22",
+          "currency": "USD",
+          "minorDigits": 2,
+          "scenariosMinor": [
+            "0",
+            "22"
+          ],
+          "revision": "472d5442e470f764a67b583e598d1ae55ea8a67e12361d66a27f2ff0b34644ee"
+        }
+      },
+      "bundle": {
+        "manifest": {
+          "manifestId": "134f2ed69fae02f3cc4fe5638174efa862fcb77cee3b855eff2625fbfbfbb598",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "public-reference",
+              "projectId": "lease-context-reference"
+            },
+            "modelDefinitionId": "lease-vs-buy-analyzer",
+            "modelVersionId": "lease-buy-1_0_0",
+            "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+            "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+            "environmentDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "engine": {
+              "id": "fixture-python",
+              "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "mediaType": "application/octet-stream",
+              "bytes": 1
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "lease-buy-1_0_0",
+            "parameters": {
+              "input": {
+                "currency": "USD",
+                "minorDigits": 2,
+                "valuationDate": "2026-01-01",
+                "periodDays": 365,
+                "discountRatePpmPerPeriod": 0,
+                "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+                "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+                "purchaseCostMinor": "100",
+                "purchaseResidualMinor": "22",
+                "leaseUpfrontMinor": "0",
+                "leaseDepositMinor": "0",
+                "leaseDepositRefundMinor": "0",
+                "terminationPeriodIndex": null,
+                "terminationFeeMinor": "0",
+                "periods": [
+                  {
+                    "date": "2027-01-01",
+                    "leasePaymentMinor": "110",
+                    "leaseMaintenanceMinor": "0",
+                    "replacementServiceMinor": "0",
+                    "buyMaintenanceMinor": "0"
+                  }
+                ],
+                "residualScenariosMinor": [
+                  "0",
+                  "22"
+                ]
+              },
+              "referenceOnly": true
+            },
+            "policies": [
+              "1cf05c7fbabb0f27bed2278f68135bb58d759b098c067f031fc9880c3ca72fc7"
+            ],
+            "ceilings": {
+              "cpuSeconds": 1,
+              "memoryBytes": 1048576,
+              "wallSeconds": 1,
+              "artifactBytes": 262144,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "attempt": {
+          "id": "receipt-rate-attempt",
+          "runId": "b452ea1ba03d57d9f3c572ac570bb9d906c102c8e4a92e3498e181ec6d55e402",
+          "manifestId": "134f2ed69fae02f3cc4fe5638174efa862fcb77cee3b855eff2625fbfbfbb598",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T00:00:00Z"
+        },
+        "receipt": {
+          "id": "receipt-rate-receipt",
+          "scope": {
+            "tenantId": "public-reference",
+            "projectId": "lease-context-reference"
+          },
+          "runId": "b452ea1ba03d57d9f3c572ac570bb9d906c102c8e4a92e3498e181ec6d55e402",
+          "attemptId": "receipt-rate-attempt",
+          "manifestId": "134f2ed69fae02f3cc4fe5638174efa862fcb77cee3b855eff2625fbfbfbb598",
+          "modelVersionId": "lease-buy-1_0_0",
+          "createdAt": "2026-12-08T00:00:00Z",
+          "artifact": {
+            "id": "receipt-rate-artifact",
+            "sha256": "a841fd017e0301f60e1205f483f6942b5752d12531d605ee602432fa1d0fedb8",
+            "bytes": 1473,
+            "mediaType": "application/json"
+          }
+        },
+        "artifactText": "{\"attemptId\":\"receipt-rate-attempt\",\"manifestId\":\"134f2ed69fae02f3cc4fe5638174efa862fcb77cee3b855eff2625fbfbfbb598\",\"modelVersionId\":\"lease-buy-1_0_0\",\"output\":{\"accounting\":{\"reason\":\"no_reviewed_dated_accounting_policy_pack\",\"status\":\"unavailable\"},\"assurance\":\"unsupported_complete_workload\",\"breakEvenTerminalResidualExactMinor\":{\"denominator\":\"1\",\"numerator\":\"-10\"},\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"78\"},\"buyPresentCostMinor\":\"78\",\"cashFlows\":[{\"buyCostMinor\":\"100\",\"date\":\"2026-01-01\",\"leaseCostMinor\":\"0\"},{\"buyCostMinor\":\"-22\",\"date\":\"2027-01-01\",\"leaseCostMinor\":\"110\"}],\"currency\":\"USD\",\"experimentStatus\":\"not_run\",\"flexibilityValue\":{\"reason\":\"no_option_value_model\",\"status\":\"unpriced\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"32\"},\"leasePresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"110\"},\"leasePresentCostMinor\":\"110\",\"lowerPresentCost\":\"buy\",\"minorDigits\":2,\"model\":\"GF-M47\",\"modelVersion\":\"lease-buy-1.0.0\",\"rateUnit\":\"ratio_per_explicit_period\",\"residualSensitivities\":[{\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"100\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"10\"},\"residualMinor\":\"0\"},{\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"78\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"32\"},\"residualMinor\":\"22\"}],\"tax\":{\"status\":\"excluded_by_explicit_pre_tax_policy\"}},\"runId\":\"b452ea1ba03d57d9f3c572ac570bb9d906c102c8e4a92e3498e181ec6d55e402\"}"
+      },
+      "expected": {
+        "scope": {
+          "tenantId": "public-reference",
+          "projectId": "lease-context-reference"
+        },
+        "runId": "b452ea1ba03d57d9f3c572ac570bb9d906c102c8e4a92e3498e181ec6d55e402",
+        "attemptId": "receipt-rate-attempt",
+        "manifestId": "134f2ed69fae02f3cc4fe5638174efa862fcb77cee3b855eff2625fbfbfbb598",
+        "receiptId": "receipt-rate-receipt",
+        "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+        "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f"
+      }
+    },
+    {
+      "id": "receipt-residual",
+      "label": "Terminal residual change only",
+      "view": {
+        "kind": "result",
+        "lease": "USD 1.00",
+        "buy": "USD 1.00",
+        "difference": "USD 0.00",
+        "direction": "Both alternatives have the same exact present cost.",
+        "start": "2026-01-01",
+        "end": "2027-01-01",
+        "periods": 1,
+        "periodDays": 365,
+        "residual": "USD 0.00",
+        "breakEven": "USD 0.00",
+        "breakEvenOutsideRange": false,
+        "termsAvailable": true,
+        "termination": null
+      },
+      "context": {
+        "kind": "bound",
+        "view": {
+          "kind": "result",
+          "lease": "USD 1.00",
+          "buy": "USD 1.00",
+          "difference": "USD 0.00",
+          "direction": "Both alternatives have the same exact present cost.",
+          "start": "2026-01-01",
+          "end": "2027-01-01",
+          "periods": 1,
+          "periodDays": 365,
+          "residual": "USD 0.00",
+          "breakEven": "USD 0.00",
+          "breakEvenOutsideRange": false,
+          "termsAvailable": true,
+          "termination": null
+        },
+        "receiptId": "receipt-residual-receipt",
+        "runId": "7b1215dd34dfa9b4f9a97c744abee7b858dd48fd3f3e905c875297c2bc31e590",
+        "attemptId": "receipt-residual-attempt",
+        "manifestId": "d01d7cb6caadda9bae108fee3aa48423ae5af02129ab5e97a30c8aca27d529bf",
+        "artifactDigest": "4eba7276d6ebab19436fb9e248388e7db2a7fedd54a1dbf768eb7c1623373ac1",
+        "inputRevision": "8f2b4e5ad68a05540704eb647a9881d8af85c852eac6037a2a736d4cec2c5218",
+        "horizon": {
+          "valuationDate": "2026-01-01",
+          "periodDays": 365,
+          "dates": [
+            "2027-01-01"
+          ],
+          "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+          "revision": "e46ad0264ca9b345ac46d5a04a609fd69b64b2e574c5c87e4dc2012daf228b93"
+        },
+        "discount": {
+          "methodVersion": "lease-buy-1.0.0",
+          "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+          "rateUnit": "ratio_per_explicit_period",
+          "ratePpm": 100000,
+          "periodDays": 365,
+          "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+          "revision": "3f3f8363bf0abfada5515faede44aa4c4a2025bb5e9c1b55ca1f5fd7c69f3cf4"
+        },
+        "residual": {
+          "terminalDate": "2027-01-01",
+          "amountMinor": "0",
+          "currency": "USD",
+          "minorDigits": 2,
+          "scenariosMinor": [
+            "0",
+            "22"
+          ],
+          "revision": "97746448d4b5c6a69feb0e008188470c8b299304f2181048adf4c1011c996b33"
+        }
+      },
+      "bundle": {
+        "manifest": {
+          "manifestId": "d01d7cb6caadda9bae108fee3aa48423ae5af02129ab5e97a30c8aca27d529bf",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "public-reference",
+              "projectId": "lease-context-reference"
+            },
+            "modelDefinitionId": "lease-vs-buy-analyzer",
+            "modelVersionId": "lease-buy-1_0_0",
+            "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+            "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+            "environmentDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "engine": {
+              "id": "fixture-python",
+              "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "mediaType": "application/octet-stream",
+              "bytes": 1
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "lease-buy-1_0_0",
+            "parameters": {
+              "input": {
+                "currency": "USD",
+                "minorDigits": 2,
+                "valuationDate": "2026-01-01",
+                "periodDays": 365,
+                "discountRatePpmPerPeriod": 100000,
+                "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+                "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+                "purchaseCostMinor": "100",
+                "purchaseResidualMinor": "0",
+                "leaseUpfrontMinor": "0",
+                "leaseDepositMinor": "0",
+                "leaseDepositRefundMinor": "0",
+                "terminationPeriodIndex": null,
+                "terminationFeeMinor": "0",
+                "periods": [
+                  {
+                    "date": "2027-01-01",
+                    "leasePaymentMinor": "110",
+                    "leaseMaintenanceMinor": "0",
+                    "replacementServiceMinor": "0",
+                    "buyMaintenanceMinor": "0"
+                  }
+                ],
+                "residualScenariosMinor": [
+                  "0",
+                  "22"
+                ]
+              },
+              "referenceOnly": true
+            },
+            "policies": [
+              "1cf05c7fbabb0f27bed2278f68135bb58d759b098c067f031fc9880c3ca72fc7"
+            ],
+            "ceilings": {
+              "cpuSeconds": 1,
+              "memoryBytes": 1048576,
+              "wallSeconds": 1,
+              "artifactBytes": 262144,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "attempt": {
+          "id": "receipt-residual-attempt",
+          "runId": "7b1215dd34dfa9b4f9a97c744abee7b858dd48fd3f3e905c875297c2bc31e590",
+          "manifestId": "d01d7cb6caadda9bae108fee3aa48423ae5af02129ab5e97a30c8aca27d529bf",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T00:00:00Z"
+        },
+        "receipt": {
+          "id": "receipt-residual-receipt",
+          "scope": {
+            "tenantId": "public-reference",
+            "projectId": "lease-context-reference"
+          },
+          "runId": "7b1215dd34dfa9b4f9a97c744abee7b858dd48fd3f3e905c875297c2bc31e590",
+          "attemptId": "receipt-residual-attempt",
+          "manifestId": "d01d7cb6caadda9bae108fee3aa48423ae5af02129ab5e97a30c8aca27d529bf",
+          "modelVersionId": "lease-buy-1_0_0",
+          "createdAt": "2026-12-08T00:00:00Z",
+          "artifact": {
+            "id": "receipt-residual-artifact",
+            "sha256": "4eba7276d6ebab19436fb9e248388e7db2a7fedd54a1dbf768eb7c1623373ac1",
+            "bytes": 1475,
+            "mediaType": "application/json"
+          }
+        },
+        "artifactText": "{\"attemptId\":\"receipt-residual-attempt\",\"manifestId\":\"d01d7cb6caadda9bae108fee3aa48423ae5af02129ab5e97a30c8aca27d529bf\",\"modelVersionId\":\"lease-buy-1_0_0\",\"output\":{\"accounting\":{\"reason\":\"no_reviewed_dated_accounting_policy_pack\",\"status\":\"unavailable\"},\"assurance\":\"unsupported_complete_workload\",\"breakEvenTerminalResidualExactMinor\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"100\"},\"buyPresentCostMinor\":\"100\",\"cashFlows\":[{\"buyCostMinor\":\"100\",\"date\":\"2026-01-01\",\"leaseCostMinor\":\"0\"},{\"buyCostMinor\":\"0\",\"date\":\"2027-01-01\",\"leaseCostMinor\":\"110\"}],\"currency\":\"USD\",\"experimentStatus\":\"not_run\",\"flexibilityValue\":{\"reason\":\"no_option_value_model\",\"status\":\"unpriced\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"leasePresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"100\"},\"leasePresentCostMinor\":\"100\",\"lowerPresentCost\":\"equal\",\"minorDigits\":2,\"model\":\"GF-M47\",\"modelVersion\":\"lease-buy-1.0.0\",\"rateUnit\":\"ratio_per_explicit_period\",\"residualSensitivities\":[{\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"100\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"residualMinor\":\"0\"},{\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"80\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"20\"},\"residualMinor\":\"22\"}],\"tax\":{\"status\":\"excluded_by_explicit_pre_tax_policy\"}},\"runId\":\"7b1215dd34dfa9b4f9a97c744abee7b858dd48fd3f3e905c875297c2bc31e590\"}"
+      },
+      "expected": {
+        "scope": {
+          "tenantId": "public-reference",
+          "projectId": "lease-context-reference"
+        },
+        "runId": "7b1215dd34dfa9b4f9a97c744abee7b858dd48fd3f3e905c875297c2bc31e590",
+        "attemptId": "receipt-residual-attempt",
+        "manifestId": "d01d7cb6caadda9bae108fee3aa48423ae5af02129ab5e97a30c8aca27d529bf",
+        "receiptId": "receipt-residual-receipt",
+        "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+        "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f"
+      }
+    },
+    {
+      "id": "receipt-grid",
+      "label": "Explicit180-day grid",
+      "view": {
+        "kind": "result",
+        "lease": "USD 1.00",
+        "buy": "USD 0.80",
+        "difference": "USD 0.20",
+        "direction": "Buy has the lower present cost.",
+        "start": "2026-01-01",
+        "end": "2026-06-30",
+        "periods": 1,
+        "periodDays": 180,
+        "residual": "USD 0.22",
+        "breakEven": "USD 0.00",
+        "breakEvenOutsideRange": false,
+        "termsAvailable": true,
+        "termination": null
+      },
+      "context": {
+        "kind": "bound",
+        "view": {
+          "kind": "result",
+          "lease": "USD 1.00",
+          "buy": "USD 0.80",
+          "difference": "USD 0.20",
+          "direction": "Buy has the lower present cost.",
+          "start": "2026-01-01",
+          "end": "2026-06-30",
+          "periods": 1,
+          "periodDays": 180,
+          "residual": "USD 0.22",
+          "breakEven": "USD 0.00",
+          "breakEvenOutsideRange": false,
+          "termsAvailable": true,
+          "termination": null
+        },
+        "receiptId": "receipt-grid-receipt",
+        "runId": "235cf96ec08750e57f701b088c59cb74fb4e6d6daa1f979565caed59b564041b",
+        "attemptId": "receipt-grid-attempt",
+        "manifestId": "f0e091d4e406de18ca47ae6229b680d2390728a1c684c18c9ff4311917d9a772",
+        "artifactDigest": "d8f2b68f68de973a860d36c5f026a438876f9954754decf0baa3ba0ecfd7eccf",
+        "inputRevision": "92bb1bde159a7a896063fd17c5455c37fe11cf65fd8e185ce0a80c9f9a2d5de2",
+        "horizon": {
+          "valuationDate": "2026-01-01",
+          "periodDays": 180,
+          "dates": [
+            "2026-06-30"
+          ],
+          "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+          "revision": "0be1c82ddc3f70f411f9820db248c1f33f0cdecfa433b9bedd04192822b7b3cb"
+        },
+        "discount": {
+          "methodVersion": "lease-buy-1.0.0",
+          "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+          "rateUnit": "ratio_per_explicit_period",
+          "ratePpm": 100000,
+          "periodDays": 180,
+          "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+          "revision": "fee369da6bbafb8268834040c9aa496ec40299d49d106418bc917ffe8c56a648"
+        },
+        "residual": {
+          "terminalDate": "2026-06-30",
+          "amountMinor": "22",
+          "currency": "USD",
+          "minorDigits": 2,
+          "scenariosMinor": [
+            "0",
+            "22"
+          ],
+          "revision": "bcee260d77f6b5bb27bc4e120e1f6f266bb967598eab9252a9af87f984d015fc"
+        }
+      },
+      "bundle": {
+        "manifest": {
+          "manifestId": "f0e091d4e406de18ca47ae6229b680d2390728a1c684c18c9ff4311917d9a772",
+          "body": {
+            "schemaVersion": "gefi.domain.v1",
+            "scope": {
+              "tenantId": "public-reference",
+              "projectId": "lease-context-reference"
+            },
+            "modelDefinitionId": "lease-vs-buy-analyzer",
+            "modelVersionId": "lease-buy-1_0_0",
+            "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f",
+            "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+            "environmentDigest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "engine": {
+              "id": "fixture-python",
+              "sha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+              "mediaType": "application/octet-stream",
+              "bytes": 1
+            },
+            "datasets": [],
+            "transforms": [],
+            "numericalSemanticsId": "lease-buy-1_0_0",
+            "parameters": {
+              "input": {
+                "currency": "USD",
+                "minorDigits": 2,
+                "valuationDate": "2026-01-01",
+                "periodDays": 180,
+                "discountRatePpmPerPeriod": 100000,
+                "economicPolicy": "unlevered_pre_tax_no_accounting_policy",
+                "servicePolicy": "equivalent_service_horizon_explicit_replacements",
+                "purchaseCostMinor": "100",
+                "purchaseResidualMinor": "22",
+                "leaseUpfrontMinor": "0",
+                "leaseDepositMinor": "0",
+                "leaseDepositRefundMinor": "0",
+                "terminationPeriodIndex": null,
+                "terminationFeeMinor": "0",
+                "periods": [
+                  {
+                    "date": "2026-06-30",
+                    "leasePaymentMinor": "110",
+                    "leaseMaintenanceMinor": "0",
+                    "replacementServiceMinor": "0",
+                    "buyMaintenanceMinor": "0"
+                  }
+                ],
+                "residualScenariosMinor": [
+                  "0",
+                  "22"
+                ]
+              },
+              "referenceOnly": true
+            },
+            "policies": [
+              "1cf05c7fbabb0f27bed2278f68135bb58d759b098c067f031fc9880c3ca72fc7"
+            ],
+            "ceilings": {
+              "cpuSeconds": 1,
+              "memoryBytes": 1048576,
+              "wallSeconds": 1,
+              "artifactBytes": 262144,
+              "gpuCount": 0,
+              "spendingMicros": "0"
+            },
+            "requestedAssurance": "none"
+          }
+        },
+        "attempt": {
+          "id": "receipt-grid-attempt",
+          "runId": "235cf96ec08750e57f701b088c59cb74fb4e6d6daa1f979565caed59b564041b",
+          "manifestId": "f0e091d4e406de18ca47ae6229b680d2390728a1c684c18c9ff4311917d9a772",
+          "parentAttemptId": null,
+          "createdAt": "2026-12-08T00:00:00Z"
+        },
+        "receipt": {
+          "id": "receipt-grid-receipt",
+          "scope": {
+            "tenantId": "public-reference",
+            "projectId": "lease-context-reference"
+          },
+          "runId": "235cf96ec08750e57f701b088c59cb74fb4e6d6daa1f979565caed59b564041b",
+          "attemptId": "receipt-grid-attempt",
+          "manifestId": "f0e091d4e406de18ca47ae6229b680d2390728a1c684c18c9ff4311917d9a772",
+          "modelVersionId": "lease-buy-1_0_0",
+          "createdAt": "2026-12-08T00:00:00Z",
+          "artifact": {
+            "id": "receipt-grid-artifact",
+            "sha256": "d8f2b68f68de973a860d36c5f026a438876f9954754decf0baa3ba0ecfd7eccf",
+            "bytes": 1470,
+            "mediaType": "application/json"
+          }
+        },
+        "artifactText": "{\"attemptId\":\"receipt-grid-attempt\",\"manifestId\":\"f0e091d4e406de18ca47ae6229b680d2390728a1c684c18c9ff4311917d9a772\",\"modelVersionId\":\"lease-buy-1_0_0\",\"output\":{\"accounting\":{\"reason\":\"no_reviewed_dated_accounting_policy_pack\",\"status\":\"unavailable\"},\"assurance\":\"unsupported_complete_workload\",\"breakEvenTerminalResidualExactMinor\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"80\"},\"buyPresentCostMinor\":\"80\",\"cashFlows\":[{\"buyCostMinor\":\"100\",\"date\":\"2026-01-01\",\"leaseCostMinor\":\"0\"},{\"buyCostMinor\":\"-22\",\"date\":\"2026-06-30\",\"leaseCostMinor\":\"110\"}],\"currency\":\"USD\",\"experimentStatus\":\"not_run\",\"flexibilityValue\":{\"reason\":\"no_option_value_model\",\"status\":\"unpriced\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"20\"},\"leasePresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"100\"},\"leasePresentCostMinor\":\"100\",\"lowerPresentCost\":\"buy\",\"minorDigits\":2,\"model\":\"GF-M47\",\"modelVersion\":\"lease-buy-1.0.0\",\"rateUnit\":\"ratio_per_explicit_period\",\"residualSensitivities\":[{\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"100\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"residualMinor\":\"0\"},{\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"80\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"20\"},\"residualMinor\":\"22\"}],\"tax\":{\"status\":\"excluded_by_explicit_pre_tax_policy\"}},\"runId\":\"235cf96ec08750e57f701b088c59cb74fb4e6d6daa1f979565caed59b564041b\"}"
+      },
+      "expected": {
+        "scope": {
+          "tenantId": "public-reference",
+          "projectId": "lease-context-reference"
+        },
+        "runId": "235cf96ec08750e57f701b088c59cb74fb4e6d6daa1f979565caed59b564041b",
+        "attemptId": "receipt-grid-attempt",
+        "manifestId": "f0e091d4e406de18ca47ae6229b680d2390728a1c684c18c9ff4311917d9a772",
+        "receiptId": "receipt-grid-receipt",
+        "sourceDigest": "694a37cf6744b59239b2a46269e8b858a2ac6f6edb7733622974572b59982209",
+        "sourceRevision": "6625746095e8f4ce96f0085d9c2d002ed41f4d4f"
+      }
+    }
+  ],
+  "legacy": {
+    "id": "legacy-artifact",
+    "label": "Older #713 artifact · context unavailable",
+    "view": {
+      "kind": "result",
+      "lease": "USD 1.00",
+      "buy": "USD 0.80",
+      "difference": "USD 0.20",
+      "direction": "Buy has the lower present cost.",
+      "start": "2026-01-01",
+      "end": "2027-01-01",
+      "periods": 1,
+      "residual": null,
+      "breakEven": "USD 0.00",
+      "breakEvenOutsideRange": false,
+      "termsAvailable": false,
+      "termination": null
+    },
+    "context": {
+      "kind": "context_unavailable",
+      "reason": "Older #713 artifact: original manifest input, policy revisions and residual context are not supplied. Current example assumptions are not historical context.",
+      "receiptId": "Original receipt not supplied in this archive",
+      "artifactDigest": "51fd93a433b81d7a2417a632893f5d4d0e8ff4a40ea53130a024e659f091883c",
+      "view": {
+        "kind": "result",
+        "lease": "USD 1.00",
+        "buy": "USD 0.80",
+        "difference": "USD 0.20",
+        "direction": "Buy has the lower present cost.",
+        "start": "2026-01-01",
+        "end": "2027-01-01",
+        "periods": 1,
+        "residual": null,
+        "breakEven": "USD 0.00",
+        "breakEvenOutsideRange": false,
+        "termsAvailable": false,
+        "termination": null
+      }
+    },
+    "artifactText": "{\"attemptId\":\"72f8ca77-d969-4483-8424-cd6c9cdac27d\",\"manifestId\":\"84ffa2d8f987234c4006b6fbe87eaf42036a2f732a850de21a0e0e3a5c033b1a\",\"modelVersionId\":\"lease-buy-1_0_0\",\"output\":{\"accounting\":{\"reason\":\"no_reviewed_dated_accounting_policy_pack\",\"status\":\"unavailable\"},\"assurance\":\"unsupported_complete_workload\",\"breakEvenTerminalResidualExactMinor\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"80\"},\"buyPresentCostMinor\":\"80\",\"cashFlows\":[{\"buyCostMinor\":\"100\",\"date\":\"2026-01-01\",\"leaseCostMinor\":\"0\"},{\"buyCostMinor\":\"-22\",\"date\":\"2027-01-01\",\"leaseCostMinor\":\"110\"}],\"currency\":\"USD\",\"experimentStatus\":\"not_run\",\"flexibilityValue\":{\"reason\":\"no_option_value_model\",\"status\":\"unpriced\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"20\"},\"leasePresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"100\"},\"leasePresentCostMinor\":\"100\",\"lowerPresentCost\":\"buy\",\"minorDigits\":2,\"model\":\"GF-M47\",\"modelVersion\":\"lease-buy-1.0.0\",\"rateUnit\":\"ratio_per_explicit_period\",\"residualSensitivities\":[{\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"100\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"0\"},\"residualMinor\":\"0\"},{\"buyPresentCostExactMinor\":{\"denominator\":\"1\",\"numerator\":\"80\"},\"leaseMinusBuyExactMinor\":{\"denominator\":\"1\",\"numerator\":\"20\"},\"residualMinor\":\"22\"}],\"tax\":{\"status\":\"excluded_by_explicit_pre_tax_policy\"}},\"runId\":\"ae38c1fd11c89f3a53f81ced45fb427e05b41a50c3f230b38320800659b5cf06\"}"
+  }
+}
