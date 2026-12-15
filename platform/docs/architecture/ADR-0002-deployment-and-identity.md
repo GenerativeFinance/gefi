@@ -1,6 +1,9 @@
 # ADR-0002: Deployment target and identity
 
 - **Status: Proposed (draft). Not accepted. No row below is decided.**
+- Merged to `main` on 15 December 2026 (#1351, merge `fa81f526`) **as a proposal only**. Merging
+  it recorded no answer: on that date #1256 had no owner comment and no default had applied. The
+  status above stays until step 2 below.
 - Decision issue: #1256. Register rows 1256-1 to 1256-9 in `decisions.md`.
 - Drafted: 14 December 2026 against `main` at `7ea8ec5531817c3022e870ff180d952d09533ff6` (Refs #1256).
 - Supersedes nothing. ADR-0001 (accepted) stays as written; its deployment note follows in #1291 PR 2.
@@ -13,8 +16,8 @@ records "go" and a separate change, reviewed under that gate, lifts it.
 
 1. The owner answers the day-15 rows (sections 2 to 5) on #1256 by 29 December 2026, or
    #1250 records each "default applied, not decided" on or after that date.
-2. This ADR is amended with the answer, status line "Accepted (day-15 rows); day-45 rows open",
-   and merged. It does not merge before step 1.
+2. A follow-up PR amends this ADR with the answer and the status line "Accepted (day-15 rows);
+   day-45 rows open". Until that PR merges, no row here is decided, whatever `main` contains.
 3. The day-45 rows (sections 6 to 10) are amended the same way by 28 January 2027.
 
 A recommended default below is a proposal from #1256. It is not an answer, and it cannot
