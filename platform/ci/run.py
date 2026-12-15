@@ -602,6 +602,10 @@ def python_tests():
         # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
         ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
+        # GF-M64 vol-arb-black76-residual-1.1.0 declaration (#176): schemas, worked example and pins. It needs the CI
+        # jsonschema environment and imports the float-tolerant comparison from tests/test_m64_vol_arb_width.py.
+        ("python-vol-arb-width-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_vol_arb_width_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # Verifier HTTP byte meters and runtime-identity scoping (#80). Standard library only; no verifier binary.
         ("python-zk-verifier-conformance-tests", ROOT / "services/zk-verifier/conformance-tests", "test_*.py",
          (ROOT / "services/zk-verifier/conformance-tests",)),

@@ -1,8 +1,8 @@
 // Real workerd + D1 + R2 + service binding; only GitHub HTTP is mocked.
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
+import { applyMigrations, createdObjects, readMigrations } from "./d1-migrations.mjs";
 const require = createRequire(import.meta.url);
 const wranglerRequire = createRequire(require.resolve("wrangler/package.json"));
 const { Miniflare, Response, convertV4MiniflareOptions } = wranglerRequire("miniflare");
@@ -51,12 +51,22 @@ async function check(route, token, status, method = "GET", body, secret) {
   const res = await call(route, token, method, body, secret);
   assert.equal(res.status, status, `${method} ${route}: ${await res.text()}`); checks++;
 }
+// Every migration in workers/api/migrations, in journal order, through the loader both harnesses share (#1217).
+let journal;
 async function migrate(db) {
-  for (const file of ["0001_init_auth.sql", "0002_init_marketplace.sql", "0003_init_federation.sql", "0004_immutable_contribution_artifacts.sql"]) {
-    const sql = await readFile(`workers/api/migrations/${file}`, "utf8");
-    // D1 exec expects statements on individual lines.
-    for(const statement of sql.replace(/--[^\n]*/g, "").replace(/\s+/g, " ").split(/;(?=\s*(?:CREATE|INSERT|ALTER|DROP|PRAGMA|$))/i).filter(s=>s.trim()))await db.prepare(statement.trim()).run();
-  }
+  journal = await applyMigrations(db);
+}
+// The newest migration's objects, and migration 0005's five triggers by name, must exist in workerd's D1.
+const ATTEMPT_TRIGGERS = ["immutable_model_run_attempt_delete", "immutable_model_run_attempt_update", "immutable_model_run_evidence",
+  "model_run_attempt_matches_parent", "retained_replayed_model_run"];
+async function checkJournal(db) {
+  const present = new Set((await db.prepare("SELECT type || ':' || name AS object FROM sqlite_master").all()).results.map(row => row.object));
+  const newest = readMigrations().at(-1);
+  const expected = [...createdObjects(newest.statements), ...ATTEMPT_TRIGGERS.map(name => ({ type: "trigger", name }))];
+  const missing = expected.filter(({ type, name }) => !present.has(`${type}:${name}`)).map(({ type, name }) => `${type} ${name}`);
+  assert.deepEqual(missing, [], `D1 lacks objects of ${newest.name} or 0005: ${missing.join(", ")}`);
+  assert.equal(journal.at(-1).name, newest.name, "the loader applied the newest migration");
+  checks++;
 }
 
 async function checkRegionalAuth() {
@@ -112,6 +122,7 @@ async function checkRegionalAuth() {
 try {
   const db = await mf.getD1Database("DB", "api");
   await migrate(db);
+  await checkJournal(db);
   await db.exec([
     "INSERT INTO tenants (id,slug,display_name,jurisdiction,entity_type,status,created_at,updated_at) VALUES ('owner','owner','Owner','us','institutional','active',1,1),('a','a','A','us','data_provider','active',1,1),('b','b','B','us','data_provider','active',1,1);",
     "INSERT INTO users (id,auth0_sub,email,primary_tenant_id,jurisdiction,created_at) VALUES ('u1','github|123','a@example.test','a','us',1);",
@@ -139,5 +150,5 @@ try {
   await check(`${path}/aggregate`, "gho_valid", 403, "POST", {});
   await db.exec("DELETE FROM memberships;");
   await check(path, "gho_valid", 403);
-  console.log(`PASS: ${checks} workerd authentication/tenancy checks; real D1 migrations and R2 submission; GitHub HTTP mocked.`);
+  console.log(`PASS: ${checks} workerd authentication/tenancy checks; ${journal.length} real D1 migrations (${journal.map(m => m.name).join(", ")}) and R2 submission; GitHub HTTP mocked.`);
 } finally { await mf.dispose(); }

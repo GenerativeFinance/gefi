@@ -25,7 +25,7 @@ MEASURED = {
                 "python-zk-verifier-conformance-tests", "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
                 "python-valuation-model-tests", "python-study-execution-declaration-tests",
                 "python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests",
-                "python-gfm12-decision-authority-declaration-tests"},
+                "python-gfm12-decision-authority-declaration-tests", "python-vol-arb-width-declaration-tests"},
     "rust": {"secure-aggregation-tests", "zk-verifier-tests", "service-contracts-tests"},
     "contracts": {"live-typescript-rust"},
     "financial": {"financial-owner-evidence-tests", *(f"{name}-tests" for name in FINANCIAL_HELPER_SUITES),
