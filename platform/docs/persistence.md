@@ -135,7 +135,7 @@ initial migration recorded and valid parent/ownership/uniqueness relationships.
 
 ## Database roles and row-level security (#1274)
 
-Migration `0035_row_level_security` enables and **forces** row-level security on every table with `organization_id` (56 tables). Each table gets the policy `gefi_tenant_isolation`, whose `USING` and `WITH CHECK` clauses are `organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid`.
+Migration `0035_row_level_security` enables and **forces** row-level security on every table with `organization_id` (58 tables). Each table gets the policy `gefi_tenant_isolation`, whose `USING` and `WITH CHECK` clauses are `organization_id = nullif(current_setting('gefi.organization_id', true), '')::uuid`.
 
 - The repository already sets the tenant per transaction with `set_config(..., true)`.
 - On a pooled connection the setting reads `''` once the transaction ends. `nullif` turns that into `NULL`, so a role without `BYPASSRLS` then sees no rows, can write none, and raises no cast error.

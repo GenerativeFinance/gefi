@@ -73,11 +73,11 @@ async function applicationRoleProbe(appUrl: string) {
 
 // Collected in every run, with or without a database: the migration and the role script say what the live cases check.
 describe("row-level security declarations", () => {
-  it("migration 0035 forces the tenant policy on 56 distinct tables, none of them a temporary exception", () => {
+  it("migration 0035 forces the tenant policy on 58 distinct tables, none of them a temporary exception", () => {
     const migration = readFileSync(fileURLToPath(new URL("../drizzle/0035_row_level_security.sql", import.meta.url)), "utf8");
     const tables = migration.slice(migration.indexOf("ARRAY["), migration.indexOf("]", migration.indexOf("ARRAY[")))
       .split(",").map(entry => entry.trim().replace(/^ARRAY\[|'/g, "")).filter(Boolean);
-    expect(new Set(tables).size).toBe(56);
+    expect(new Set(tables).size).toBe(58);
     expect(tables.filter(table => (RLS_TEMPORARY_EXCEPTIONS as readonly string[]).includes(table))).toEqual([]);
     expect(migration).toContain("FORCE ROW LEVEL SECURITY");
     expect(migration).toContain(`CREATE POLICY ${RLS_POLICY_NAME}`);
@@ -129,7 +129,7 @@ if (url) describe("forced row-level security through the restricted application 
     expect(await unprotectedTables(admin)).toEqual([]);
     const counted = await admin`select count(*)::int as n from pg_class c join pg_namespace n on n.oid=c.relnamespace
       where n.nspname='public' and c.relforcerowsecurity`;
-    expect(counted[0]!.n).toBe(56);
+    expect(counted[0]!.n).toBe(58);
   });
 
   it("the catalogue test fails for a table added without a policy", async () => {

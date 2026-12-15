@@ -1,0 +1,38 @@
+{
+  "model": "GF-M35",
+  "module": "gefi_quant/waterfall.py",
+  "producerVersion": "waterfall-1.0.0",
+  "location": "proposed (#1236 owner decision 2): default applied, not decided",
+  "note": "The three faults #1243 lists as escaping after #1206. Expected ids are measured with PR #1310's tests present. Two are recorded as accepted escapes with the argument in tests/test_waterfall_escaped_faults.py; acceptance itself is #1236 owner decision 3.",
+  "faults": [
+    {
+      "id": "tier-share-limit-denominator",
+      "rule": "tier shares are exact rationals",
+      "file": "waterfall.py",
+      "old": "payout[c[\"id\"]] += available * Fraction(c[\"_claim\"], claim)",
+      "new": "payout[c[\"id\"]] += available * Fraction(c[\"_claim\"], claim).limit_denominator(10**6)",
+      "expectedFailingTests": [
+        "test_waterfall_escaped_faults.EscapedWaterfallFaults.test_tier_share_keeps_a_claim_ratio_denominator_above_10_6"
+      ]
+    },
+    {
+      "id": "stable-profile-max",
+      "rule": "the chosen stable conversion profile is the minimum",
+      "file": "waterfall.py",
+      "old": "chosen = min(stable)",
+      "new": "chosen = max(stable)",
+      "expectedFailingTests": [],
+      "acceptedEscape": "bounded evidence: no stack with two stable profiles found (106,496 exhaustive, 200,000 random); see test_waterfall_escaped_faults.py"
+    },
+    {
+      "id": "cap-strict",
+      "rule": "a class reaching its cap exactly is capped",
+      "file": "waterfall.py",
+      "old": "remaining * Fraction(c[\"_shares\"], shares) >= c[\"_cap\"] - payout[key]",
+      "new": "remaining * Fraction(c[\"_shares\"], shares) > c[\"_cap\"] - payout[key]",
+      "expectedFailingTests": [],
+      "acceptedEscape": "equivalent: at equality the pro-rata share lands exactly on the cap; see test_waterfall_escaped_faults.py"
+    }
+  ],
+  "measured": "Whole quant-engine discovery, 14 Dec 2026, on main 7ea8ec55 plus PRs #1308 and #1310 (1,867 tests), Python 3.13, local"
+}

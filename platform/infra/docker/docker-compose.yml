@@ -4,7 +4,7 @@ name: gefi-demo
 # until durable repositories and genuine verification are implemented.
 services:
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16-alpine@sha256:38fc304aa5b136f221507ef048367b45c83eb46f171b72bb944de128966a79d6
     environment:
       POSTGRES_USER: gefi
       POSTGRES_PASSWORD: gefi_demo_only

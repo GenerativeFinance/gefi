@@ -1,5 +1,6 @@
 "use client";
 // #112 / #83: organization activity as GET /v1/audit returns it for the current caller. No client-side filtering.
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { AUDIT_FEED_LIMIT, auditView, type AuditView } from "@/lib/m8/audit-activity";
 
@@ -91,6 +92,12 @@ export function AuditActivityReader() {
           <div className="sm mu">
             {view.detail} (HTTP {view.status}{view.phase === "refused" ? ` · ${view.error}` : ""})
           </div>
+          {view.phase === "refused" && view.next && (
+            <p className="sm" data-testid="audit-activity-next">
+              <Link className="btn s" href={view.next.href}>{view.next.label}</Link>{" "}
+              <span className="mu">{view.next.detail}</span>
+            </p>
+          )}
           {view.phase === "unavailable" && (
             <button className="btn s" type="button" onClick={() => void load(true)}>
               Try again
@@ -113,16 +120,20 @@ export function AuditActivityReader() {
             <tbody>
               {view.items.map((item) => (
                 <tr key={item.id} data-event-id={item.id}>
-                  <td className="mono xs">{item.createdAt}</td>
+                  <td className="mono xs"><time dateTime={item.createdAt}>{item.createdAt}</time></td>
                   <th scope="row" className="sm">{item.kind}</th>
                   <td className="sm">
                     {item.subjectType} · <span className="mono xs">{item.subjectId}</span>
                   </td>
-                  <td className="mono xs">{item.actorId ?? "System"}</td>
+                  <td className="mono xs">{item.actorId ?? <span className="mu">No actor ID returned</span>}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <p className="xs mu" data-testid="audit-activity-fields">
+            Each row shows only the fields the server returns: time, event kind, subject type and ID, and actor ID. The
+            server does not return actor names or which service recorded an event, so none are shown.
+          </p>
         </div>
       )}
     </section>
