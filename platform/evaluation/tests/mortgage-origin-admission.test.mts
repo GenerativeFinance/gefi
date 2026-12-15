@@ -112,12 +112,19 @@ test("existing snapshot schema refuses outcome publication after evaluation snap
     result: { error: "invalid event/availability/vintage boundary", boundary: "SnapshotBody before split admission" } });
 });
 
-test("proposed opt-in profile is honestly unsupported by the unchanged current parser", async () => {
+// The frozen fixture records the profile as an unimplemented proposal; main has since implemented it (#932). This
+// observes the implemented gate on the same split. The fixture's proposal text is kept unchanged as frozen.
+test("opt-in cohort-origins-v1 profile, now implemented by the shared parser, admits the full per-origin cohort split", async () => {
   const f = await fixture(); const split = { ...f.split, profile: spec.proposal.profile };
-  assert.equal(parseResearchSplit(split), null);
-  const error = `research_split_invalid:${EXPERIMENT}`;
-  await assert.rejects(admit(f, split), { message: error });
-  capture("profile-proposal-not-implemented", f, split, { error });
+  assert.equal(spec.proposal.profile, "cohort-origins-v1");
+  assert.notEqual(parseResearchSplit(split), null);
+  const result = await admit(f, split);
+  assert.deepEqual(result.cohorts?.map(c => [c.id, c.rule, c.records, c.sharesFittingEntities]),
+    [["later-vintage", "time", 1, true], ["held-servicer", "entity", 1, false], ["future-origin", "time", 1, true]]);
+  assert.deepEqual(result.counts.origins, { development: 0, final: 3, historyReads: 6 });
+  assert.equal(result.counts.context, 6);
+  assert.match(result.originsDigest ?? "", /^[0-9a-f]{64}$/);
+  capture("profile-implemented-positive", f, split, result);
 });
 
 test("current policy revocation still blocks the otherwise valid held-origin control", async () => {

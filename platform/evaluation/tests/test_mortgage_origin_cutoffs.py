@@ -118,9 +118,12 @@ class MortgageOriginCutoffTests(unittest.TestCase):
         self.assertEqual(hashlib.sha256(v1_path.read_bytes()).hexdigest(),plan['supersedes']['sha256'])
         v1=json.loads(v1_path.read_bytes())
         self.assertNotIn('experimentId',v1);self.assertEqual(plan['experimentId'],'GF-M08-ORIGIN')
-        for key in ('metrics','population','informationRules','limitations','sharedExpected','split','baseline'):
+        for key in ('metrics','population','informationRules','limitations','split','baseline'):
             self.assertEqual(plan[key],v1[key],key)
         self.assertEqual(set(plan['sourcePins']),set(v1['sourcePins']))
+        changed=[(a,b) for a,b in zip(v1['sharedExpected'],plan['sharedExpected']) if a!=b]
+        self.assertEqual(len(plan['sharedExpected']),len(v1['sharedExpected']))
+        self.assertEqual([a for a,_ in changed],['opt-in versioned profile field refused by current parser'])
         for name in plan['supersedes']['attempts']:
             attempt=json.loads((ROOT/name).read_bytes())
             self.assertEqual(attempt['artifacts']['platform/evaluation/protocols/mortgage-origin-cutoffs-v1.json'],plan['supersedes']['sha256'])
