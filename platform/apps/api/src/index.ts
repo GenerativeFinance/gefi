@@ -87,6 +87,7 @@ export function createApp(
   if (demo && process.env.NODE_ENV === "production" && (process.env.GEFI_MODE !== "demo" || repository.kind !== "memory")) {
     throw new Error("demo_mode_forbidden_in_production");
   }
+  if (demo && process.env.GEFI_MODE === "staging") throw new Error("demo_mode_forbidden_in_staging");
   const verificationPolicy = { allowSimulation: demo && (security?.mode === "demo" || process.env.GEFI_MODE === "demo") };
   const app = new Hono<AppEnv>();
 

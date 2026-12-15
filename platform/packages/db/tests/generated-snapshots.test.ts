@@ -11,6 +11,7 @@ import { generatedSnapshotBinding } from "../../schemas/src/domain/generated-sna
 import { createProvisionedDatasetRepository } from "../../../apps/api/src/project-admission.js";
 import { canonical } from "../../schemas/src/domain/common.js";
 import { postgresRepository } from "../src/repository.js";
+import { TEST_SOURCES } from "./fixtures/dataset-sources.js";
 
 const url = process.env.TEST_DATASET_DATABASE_URL;
 const restored = process.env.TEST_DATASET_RESTORED === "1";
@@ -78,8 +79,8 @@ describe.runIf(url)("generated snapshot admission on PostgreSQL", () => {
   const sql = postgres(url!);
   const repository = postgresRepository(url!);
   const other = postgresRepository(url!);
-  const datasets = createProvisionedDatasetRepository(repository, principal);
-  const second = createProvisionedDatasetRepository(other, principal);
+  const datasets = createProvisionedDatasetRepository(repository, principal, undefined, TEST_SOURCES);
+  const second = createProvisionedDatasetRepository(other, principal, undefined, TEST_SOURCES);
   const input = handoff();
 
   beforeAll(async () => {

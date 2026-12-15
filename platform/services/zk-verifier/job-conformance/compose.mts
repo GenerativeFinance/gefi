@@ -11,7 +11,8 @@ import {createInterface} from 'node:readline';
 const [ownerArg,driverArg,normalArg,fixtureArg,outArg,source]=process.argv.slice(2);
 const owner=resolve(ownerArg),driver=resolve(driverArg),normal=resolve(normalArg),fixture=resolve(fixtureArg),out=resolve(outArg);
 const ownerSource=execFileSync('git',['rev-parse','HEAD'],{cwd:owner,encoding:'utf8'}).trim();
-if(ownerSource!=='45a1bc39396675f400ac6063d3a1e5701a42f55c')throw new Error('owner bridge source mismatch');
+// The frozen 3 Dec owner is the compatibility check; the candidate itself is the current-owner variant (#1222).
+if(ownerSource!=='45a1bc39396675f400ac6063d3a1e5701a42f55c'&&ownerSource!==source)throw new Error('owner bridge source mismatch');
 if(execFileSync('git',['status','--porcelain','--','platform/apps/api/src','platform/packages/db','platform/packages/schemas/src'],{cwd:owner,encoding:'utf8'}).trim())throw new Error('owner source modified');
 const load=(p:string)=>import(pathToFileURL(join(owner,p)).href);
 const {default:postgres}=await load('platform/packages/db/node_modules/postgres/src/index.js');
@@ -158,8 +159,11 @@ try{
   add('newly_authorized_genuine_recovery_and_receipt_completion',{execution:success.execution,numericResult:success.outcome.numericResult,completedReceipt:receipt,persistedCompletion:storedCompletion,snapshot:complete});
   const history=await ledger.history();assert.equal(history.reservations.length,0);assert.deepEqual(history.actual.map((row:any)=>row.exposure_id),[ledger.releaseId]);
   const events=await admin`select kind from privacy_release_events where release_id=${ledger.releaseId} order by created_at`;assert.deepEqual(events.map((event:any)=>event.kind),['release.reserved','disclosure.possible']);
-  const migrations=await admin`select id,hash from drizzle.__drizzle_migrations order by id`;assert.equal(migrations.length,15);
-  const report={status:'passed',sourceRevision:source,ownerSourceRevision:ownerSource,skipped:0,cases,executions,migrations,conditionalLedger:{releaseId:ledger.releaseId,possibleExposures:history.actual.length,events},normalBinarySha256:hash(readFileSync(normal)),genuineWorkFixtureBinarySha256:hash(readFileSync(fixture)),driverSha256:hash(readFileSync(driver)),runtime:{node:process.versions.node,postgres:(await admin`show server_version`)[0].server_version},
+  const migrations=await admin`select id,hash from drizzle.__drizzle_migrations order by id`;
+  const journalBytes=readFileSync(join(owner,'platform/packages/db/drizzle/meta/_journal.json'));
+  const migrationJournal={entries:JSON.parse(journalBytes.toString('utf8')).entries.length,sha256:hash(journalBytes)};
+  assert.equal(migrations.length,migrationJournal.entries);
+  const report={status:'passed',sourceRevision:source,ownerSourceRevision:ownerSource,migrationJournal,skipped:0,cases,executions,migrations,conditionalLedger:{releaseId:ledger.releaseId,possibleExposures:history.actual.length,events},normalBinarySha256:hash(readFileSync(normal)),genuineWorkFixtureBinarySha256:hash(readFileSync(fixture)),driverSha256:hash(readFileSync(driver)),runtime:{node:process.versions.node,postgres:(await admin`show server_version`)[0].server_version},
     measurementScopes:{addressSpace:'Per-process virtual limit, not observed RSS',rss:'Actual resident-key process VmHWM, carried conservatively across attempts',cpu:'wait4 lifetime user/system observations include resident setup and prior operations; per-job CPU remains null',costMicros:null},
     limitations:['Controlled localhost deployment and configured public worker credentials/storage/grants; not production provisioning or remote attestation.',
       'Failure schedules repeat bounded genuine native prove/verify calls; progress requires a completed extra real proof and another native call in progress. This is a test workload, not a claim about natural single-proof latency.',

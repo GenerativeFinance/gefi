@@ -104,24 +104,17 @@ Two facts are reported without failing the run, because the declaration files be
 
 Neither field makes a version admitted or available.
 
-## Coverage at the integration candidate
+## Model evidence register
 
-`python ci/run.py financial` at `a50d0a1` (clean tree, local):
+The counts are not written here by hand. `docs/financial/model-evidence-register.json` (#1277) is built by the same run from this view, the registered-study discovery, the declarations and the routed API versions, and `python ci/run.py financial` fails with `model_evidence_register_stale:<model>:<field>` when the committed file differs from the one it builds. Read the totals from that file's `totals`; each is computed from its rows and must equal the field of the same name in this view's `totals`.
 
-| Total | Count |
-|---|---|
-| Catalogue models | 92 |
-| `experiment_passed` (current attempt = first attempt) | 41 |
-| `experiment_failed` / `inconclusive` / `blocked` / `not_run` | 0 |
-| `reference_studies_only` | 19 |
-| `no_admitted_evidence` | 32 |
-| Admitted versions | 0 |
-| Shared components (`cashflow-core`), listed under `sharedComponents` | 1 |
-| Replay `exact_reproduction` / `reproduced_except_wall_clock` / `not_replayed` | 39 / 2 / 0 |
+One row per catalogue model keeps these apart: the catalogue availability, the admitted experiment and its replay, attempt outcomes, reference studies, reference plans, declared versions with their import-closure state, registered studies (with `results_unread` and `no_results` named, never "not run"), outcome disagreements with their direction, routed API versions, the issue and the owner. Per-run values (source revision, manifest, attempt and result ids, times) are left out, so the file changes only when evidence changes.
+
+To regenerate after an evidence change: run `python ci/run.py financial` from `platform/`, then copy `ci-results/financial-conformance/model-evidence-register.json` to `docs/financial/` and commit it.
 
 `summary.json` reports `totals` as `experimentCoverage` on every run, including `sharedComponents` and the replay counts (`replayExact`, `replayExceptWallClock`, `notReplayed`). `admittedVersions` is always 0 in this view: it never infers an admitted version.
 
-Start with GF-M38 (#113):
+For example, the GF-M38 row (#113):
 
 - Producer `gefi_quant/runway.py`, version `runway-1.0.0`, manifest `modelVersionId` `runway-1_0_0`.
 - Reference study `runway-2026-12-04`: `passed`.
