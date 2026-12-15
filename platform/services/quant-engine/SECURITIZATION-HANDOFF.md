@@ -89,7 +89,8 @@ GF-M50 stays `not_run`.
 ## Priority, losses, reserves and realised-yield explanation (S09, 15 Dec 2026)
 
 Evidence only; `securitization-1.1.0` and its declarations, fixtures and frozen attempts are unchanged.
-`tests/test_securitization_priority_losses_reserves.py` checks 240 seeded three-tranche deals (both waterfall
+`tests/test_securitization_priority_losses_reserves.py` (standard library; yield states in
+`evaluation/tests/test_securitization_realised_yield_states.py`, with the declared schema) checks 240 seeded three-tranche deals (both waterfall
 versions, fees, a funded reserve and random OC/IC/cumulative-loss triggers) against the declared order on every
 date, and asserts that each checked branch is actually reached:
 
