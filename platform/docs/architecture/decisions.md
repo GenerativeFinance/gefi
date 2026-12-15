@@ -43,7 +43,7 @@ date is in the future: 24 December 2026, 29 December 2026 and 28 January 2027.
 |---|---|---|
 | E-1254 to E-1258 | `gh api repos/GenerativeFinance/gefi/issues/N/comments` for N = 1254 to 1258, 15:10 to 15:30 UTC | 0 comments on each issue. No owner answer exists on any of them. |
 | E-1255P2 | #1255 body, heading "Part 2. Commercial route and partner-results store (founder with legal; answer by 28 January 2027, day 45; the store default applies from day 1)", and its rule "With no answer by a part's date, work proceeds on its default and #1250 records 'default applied, not decided'" | The store row's default applies from day 1, 15 December 2026. The other three part 2 rows default on 28 January 2027. |
-| E-1250 | `gh api repos/GenerativeFinance/gefi/issues/1250/comments`, 15:15 UTC | 2 comments, both 15 December 2026: S07 migration numbers (13:34 UTC) and the S11 #1288 claims sweep (14:47 UTC). Neither records an answer or an applied default. The 1255-2d entry is drafted with this change and is not yet posted. |
+| E-1250 | `gh api repos/GenerativeFinance/gefi/issues/1250/comments`, 15:15 UTC | 2 comments, both 15 December 2026: S07 migration numbers (13:34 UTC) and the S11 #1288 claims sweep (14:47 UTC). Neither records an answer or an applied default. The 1255-2d entry was posted at 15:46 UTC: https://github.com/GenerativeFinance/gefi/issues/1250#issuecomment-7740400990. |
 | E-ADR2 | `ADR-0002-deployment-and-identity.md` on `main`; PR #1351; PR #1420 | ADR-0002 merged on 15 December 2026 (#1351, merge `fa81f526`) with status "Proposed (draft). Not accepted. No row below is decided." Merging it recorded no answer. #1420 (a note saying so) is open. |
 | E-92 | [#92 comment 7604590565](https://github.com/GenerativeFinance/gefi/issues/92#issuecomment-7604590565) (10 Dec 2026 23:55 UTC) and [7605470495](https://github.com/GenerativeFinance/gefi/issues/92#issuecomment-7605470495) (11 Dec 2026 00:35 UTC) | Both exist and record the owner decisions in rows 92-1 to 92-3. |
 | E-90 | `gh api repos/GenerativeFinance/gefi/issues/90/comments` | 24 comments; the newest (15 Dec 2026 14:03 UTC) is a work claim. No owner answer on rewards. |
@@ -105,8 +105,7 @@ deciders and three dates (E-1255P2).
 Applying the default creates, names and provisions nothing. On 15 December 2026 no store
 exists, no partner is named and no partner result exists. The founder with legal can still
 answer by 28 January 2027; an answer replaces this row's status, and a different answer
-re-plans #1251. The matching #1250 entry: **not yet posted** (drafted with this change;
-its link replaces these words before the change merges).
+re-plans #1251. The matching #1250 entry: [#1250 comment, 15 Dec 2026](https://github.com/GenerativeFinance/gefi/issues/1250#issuecomment-7740400990).
 
 ### #1256 · Hosting, identity, verifier, sessions, region, tenancy, storage (ADR-0002)
 
