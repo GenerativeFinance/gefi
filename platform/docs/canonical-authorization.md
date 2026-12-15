@@ -146,9 +146,10 @@ To run hosted acceptance, the operator must supply:
   provider or relay outage that can be restored safely.
 
 OAuth app secrets belong to the private verifier. Participant and service
-credentials remain on their dedicated routes. The current controlled Node
-composition uses `GEFI_MODE=demo` with an authenticated PostgreSQL tenant and
-private relay. The production startup guard remains a separate deployment gate.
+credentials remain on their dedicated routes. The controlled Node composition
+can run as `GEFI_MODE=demo` with an authenticated PostgreSQL tenant and private
+relay, or as `GEFI_MODE=staging`, which requires all of them (see "Runtime
+modes" below). The production startup guard remains a separate deployment gate.
 This repository’s workspace access route consumes the handoff. Hosted session
 issuance and OAuth exchange are operator dependencies.
 
@@ -245,6 +246,36 @@ For isolated tests/demos, memory must be explicitly injected or `{mode:"demo"}`
 passed. Demo mode is rejected in a production process. Persistence process tests
 use a localhost-only, `NODE_ENV=test` guarded fixture bootstrap instead of weakening
 the ordinary runtime's missing-adapter guard.
+
+### Runtime modes
+
+`GEFI_MODE` must be `demo`, `staging` or `production`; anything else, including
+unset, refuses to start (`apps/api/src/runtime-config.ts`, #1271).
+
+| Mode | Storage and identity | Binding | Proof verification | Start-up |
+| --- | --- | --- | --- | --- |
+| `demo` | Memory store or PostgreSQL; `ApiSecurity` may be `demo` (no credential) | `0.0.0.0` with memory, loopback with PostgreSQL | `simulation` with memory, `unavailable` with PostgreSQL | Starts; loopback quant and verifier defaults allowed |
+| `staging` | PostgreSQL and authenticated identity only; never a memory repository | Exactly `GEFI_BIND_HOST`; unset or wildcard is refused | Always `unavailable` | Refused with a named `staging_*` code for each missing precondition |
+| `production` | PostgreSQL required | — | — | Refused unless `PRODUCTION_GATE_RECORD` names a `decision: go` record in `docs/security/gate-reviews/` |
+
+The staging preconditions and their codes:
+
+| Code | Requirement |
+| --- | --- |
+| `staging_database_required` | `DATABASE_URL` names PostgreSQL |
+| `staging_organization_required` | `GEFI_ORGANIZATION_ID` is a provisioned organization UUID |
+| `staging_identity_verifier_required` | `GEFI_IDENTITY_SOCKET` and `GEFI_IDENTITY_AUDIENCE` name the private verifier |
+| `staging_accepted_issuers_required` | `GEFI_IDENTITY_ENVIRONMENT` selects the accepted-issuer configuration (#1272) |
+| `staging_bind_host_required` | `GEFI_BIND_HOST` is one private, non-wildcard address |
+| `staging_services_required` | `QUANT_ENGINE_URL` and `ZK_VERIFIER_URL` are set explicitly |
+
+In staging, `/ready` reports `ok: false` while the database or the identity
+verifier is not configured or unavailable, and while storage is not PostgreSQL.
+`productionReady` is always `false`.
+
+The production refusal lists the open #1281 P0 rows (`platform/security/release-gates.json`).
+`PRODUCTION_GATE_RECORD` is `null`, and only a merged #1287 gate review that records
+`go` can name a record. No session sets it. Staging has not been deployed (#1284).
 
 ## Migration and ownership
 
