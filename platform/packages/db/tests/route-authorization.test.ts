@@ -8,10 +8,15 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { readFileSync } from "node:fs";
 import { postgresRepository } from "../src/repository";
+import { DATABASE_ROLES } from "../src/row-level-security";
 import { createApp } from "../../../apps/api/src/index";
 
 const url = process.env.TEST_AUTH_DATABASE_URL;
+// #1274: with TEST_AUTH_APPLICATION_ROLE=1 the URL must name a superuser; the suite then creates the restricted roles
+// (scripts/setup-database-roles.sql) and serves every route through gefi_app, so forced row-level security is on.
+const applicationRole = process.env.TEST_AUTH_APPLICATION_ROLE === "1";
 
 /** Unauthenticated by design. Each has its own gate, named here. */
 const PUBLIC: Record<string, string> = {
@@ -76,7 +81,7 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
   let app: ReturnType<typeof createApp>;
   beforeAll(async () => {
     if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
-    admin = postgres(url!); repo = postgresRepository(url!);
+    admin = postgres(url!, { max: 1, onnotice: () => {} });
     await admin.unsafe("DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE");
     await migrate(drizzle(admin), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
     await admin`insert into organizations(id,name,slug) values(${orgA},'A','a'),(${orgB},'B','b')`;
@@ -91,6 +96,13 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
       (${roundA},${modelA},${"a".repeat(64)},'fixture','{}'),(${roundB},${modelB},${"b".repeat(64)},'fixture','{}')`;
     await admin`insert into audit_events(organization_id,kind,subject_type,subject_id,payload) values
       (${orgA},'fixture.a','model',${modelA},'{}'),(${orgB},'fixture.b','model',${modelB},${JSON.stringify({ roundB })})`;
+    let repoUrl = url!;
+    if (applicationRole) {
+      await admin.unsafe(readFileSync(fileURLToPath(new URL("../scripts/setup-database-roles.sql", import.meta.url)), "utf8"));
+      const restricted = new URL(url!); restricted.username = DATABASE_ROLES.application; restricted.password = "";
+      repoUrl = restricted.toString();
+    }
+    repo = postgresRepository(repoUrl);
     app = createApp(repo, orgA, security);
   });
   afterAll(async () => { await repo?.close(); await admin?.end(); });
@@ -146,5 +158,13 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
     } finally {
       await admin`update memberships set role='analyst' where user_id=${userA}`;
     }
+  });
+
+  // Runs in both modes, so the default (superuser) run reports no skipped test and states that it bypasses RLS.
+  it("after every case above, the repository's connections used the role this mode names (#1274)", async () => {
+    const sessions = await admin`select distinct a.usename::text as role, r.rolbypassrls or r.rolsuper as bypass from pg_stat_activity a
+      join pg_roles r on r.rolname = a.usename where a.datname = current_database() and a.pid <> pg_backend_pid() and a.backend_type = 'client backend'`;
+    const expected = applicationRole ? DATABASE_ROLES.application : new URL(url!).username;
+    expect(sessions).toEqual([{ role: expected, bypass: !applicationRole }]);
   });
 });
