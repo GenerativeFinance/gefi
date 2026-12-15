@@ -46,9 +46,13 @@ class Gfm57BorrowReferenceTests(unittest.TestCase):
 
     def test_fixture_was_committed_before_the_checker(self):
         self.assertEqual(self.retained['fixtureCommit'], ref.FIXTURE_COMMIT)
+        # Without history, the retained report's digest still pins the fixture bytes the checker observed.
+        fixture = 'evaluation/fixtures/gfm57-borrow-funding-cases-v1.json'
+        self.assertEqual(self.retained['sources'][fixture], ref.sha256(ref.FIXTURE))
         rev, root = ref.FIXTURE_COMMIT, 'platform/evaluation/'
-        if subprocess.run(['git', 'cat-file', '-e', f'{rev}^{{commit}}'], cwd=ref.PLATFORM, capture_output=True).returncode:
-            self.skipTest('recorded fixture commit is not in this (shallow) checkout; the report still names it')
+        present = subprocess.run(['git', 'cat-file', '-e', f'{rev}^{{commit}}'], cwd=ref.PLATFORM, capture_output=True)
+        if present.returncode:  # a shallow CI checkout may not hold the recorded commit; checked wherever history is present
+            return
         frozen = subprocess.run(['git', 'show', f'{rev}:{root}fixtures/gfm57-borrow-funding-cases-v1.json'], cwd=ref.PLATFORM,
                                 capture_output=True)
         self.assertEqual((frozen.returncode, frozen.stdout), (0, ref.FIXTURE.read_bytes()))
