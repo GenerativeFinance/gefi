@@ -8,15 +8,19 @@ This protocol defines one comparable session. It does not recruit partners, set 
 send proposals or authorize real company data. Those are owner actions or open decisions
 (#1254, #1255, #1257, #1287).
 
-## 1. Decisions this protocol reads, and their state on 14 December 2026
+## 1. Decisions this protocol reads
 
-| Input | Source | State on 14 Dec 2026 | What the protocol does until it is settled |
+Each input's status (open, answered, or "default applied, not decided") is kept only in
+the decision register, `platform/docs/architecture/decisions.md`, under the row named here.
+This table states what the protocol does, not the decision's status.
+
+| Input | Source | Register row | What the protocol does until it is answered |
 |---|---|---|---|
-| Workflow under test | #1255 part 1 (by 24 Dec 2026) | open | Written for the proposed default, the venture round pack. Every record names the workflow it tested; a different answer changes section 3 only. |
-| Results store | #1255 part 2 (default applies from day 1, 15 Dec 2026) | open | Records go only to a private store outside this repository. No store is named here. |
-| Real company figures | #1257 row 1, #1287 "go" | open; the gate has not passed | Not allowed. Inputs are fictional fixtures or numbers the partner invents during the session. |
-| Entity and counsel | #1254 questions 1 and 6 | open | Sessions are unpaid research sessions. No proposal is sent before counsel reviews the pilot template. |
-| Staging build | #1284 | not available | Sessions run on a local build of a named commit with synthetic data. |
+| Workflow under test | #1255 part 1 (by 24 Dec 2026) | 1255-1a | Written for the proposed default, the venture round pack. Every record names the workflow it tested; a different answer changes section 3 only. |
+| Results store | #1255 part 2 (default applies from day 1, 15 Dec 2026) | 1255-2d | Records go only to a private store outside this repository. No store is named here. |
+| Real company figures | #1257 row 1, #1287 "go" | 1257-1 | Not allowed while #1287 has not recorded "go". Inputs are fictional fixtures or numbers the partner invents during the session. |
+| Entity and counsel | #1254 questions 1 and 6 | 1254-1, 1254-6 | Sessions are unpaid research sessions. No proposal is sent before counsel reviews the pilot template. |
+| Staging build | #1284 | (not a decision) | Sessions run on a local build of a named commit with synthetic data while #1284 provides no staging build. |
 
 Never record a default as a decision. Where a default has applied on its date, write
 "default applied, not decided" and the date, as #1250 does.
