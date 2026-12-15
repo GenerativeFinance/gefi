@@ -213,9 +213,10 @@ readback, and rejection of service and participant credentials.
 
 ### Canonical process
 
-The authenticated PostgreSQL entry requires `GEFI_MODE=demo`, `DATABASE_URL`, a
-provisioned `GEFI_ORGANIZATION_ID`, and the socket and audience settings above.
-It binds loopback and checks the database schema, tenant and identity relay before
+The authenticated PostgreSQL entry requires `GEFI_MODE=demo` or
+`GEFI_MODE=staging`, `DATABASE_URL`, a provisioned `GEFI_ORGANIZATION_ID`, and the
+socket and audience settings above. Demo binds loopback; staging binds only its
+`GEFI_BIND_HOST` (`runtime-config.ts` L100-L109, #1271). It checks the database schema, tenant and identity relay before
 listening. `/ready` reports identity reachability via the Worker's unauthenticated
 401 envelope. That probe exercises relay and Worker configuration. Live OAuth,
 relay deployment and genuine application verification remain production gates.
