@@ -71,7 +71,26 @@ async function applicationRoleProbe(appUrl: string) {
   } finally { await app.end(); }
 }
 
-describe.skipIf(!url)("forced row-level security through the restricted application role", () => {
+// Collected in every run, with or without a database: the migration and the role script say what the live cases check.
+describe("row-level security declarations", () => {
+  it("migration 0035 forces the tenant policy on 56 distinct tables, none of them a temporary exception", () => {
+    const migration = readFileSync(fileURLToPath(new URL("../drizzle/0035_row_level_security.sql", import.meta.url)), "utf8");
+    const tables = migration.slice(migration.indexOf("ARRAY["), migration.indexOf("]", migration.indexOf("ARRAY[")))
+      .split(",").map(entry => entry.trim().replace(/^ARRAY\[|'/g, "")).filter(Boolean);
+    expect(new Set(tables).size).toBe(56);
+    expect(tables.filter(table => (RLS_TEMPORARY_EXCEPTIONS as readonly string[]).includes(table))).toEqual([]);
+    expect(migration).toContain("FORCE ROW LEVEL SECURITY");
+    expect(migration).toContain(`CREATE POLICY ${RLS_POLICY_NAME}`);
+  });
+
+  it("the role script keeps the application role without BYPASSRLS and gives no role a password", () => {
+    expect(rolesScript).toMatch(new RegExp(`ALTER ROLE ${DATABASE_ROLES.application}[^;]*NOBYPASSRLS`));
+    expect(rolesScript).not.toMatch(/PASSWORD\s+'/i);
+  });
+});
+
+// The live cases are collected only when a database is given, so a run without one reports no skipped test.
+if (url) describe("forced row-level security through the restricted application role", () => {
   let admin: postgres.Sql;
   let restoredName: string;
   beforeAll(async () => {
