@@ -448,6 +448,8 @@ WEB_CONTEXT = {
     "evaluation/protocols/gfm67-ranking-walk-forward-v1.json": FILLER,
     "evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json": FILLER,
     "apps/web/package.json": dict((n, v) for n, _, v in WEB_APP)["app/apps/web/package.json"],
+    "services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json": FILLER,
+    "services/quant-engine/tests/spin-off-delay-diagnostic.json": FILLER,
     "docs/financial/examples/lease-buy-worked-example.json": FILLER,
     "evaluation/fixtures/lease-buy-receipt-context-v1.json": FILLER,
     "services/quant-engine/tests/lease-buy-observed.json": FILLER,

@@ -9,6 +9,8 @@ COPY services/quant-engine/tests/reference_studies/carve-out-2026-12-04-observed
 COPY evaluation/fixtures/carve-out-allocation-policies-v1.json ./evaluation/fixtures/carve-out-allocation-policies-v1.json
 COPY evaluation/results/gfm09-reviewer-case/attempt-1.json ./evaluation/results/gfm09-reviewer-case/attempt-1.json
 COPY services/quant-engine/tests/reference_studies/purchase-allocation-2026-12-04-observed.json services/quant-engine/tests/reference_studies/purchase-allocation-stepup-2026-12-04-observed.json services/quant-engine/tests/reference_studies/purchase-journals-2026-12-04-observed.json ./services/quant-engine/tests/reference_studies/
+COPY services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json ./services/quant-engine/tests/reference_studies/spin-off-2026-12-04-observed.json
+COPY services/quant-engine/tests/spin-off-delay-diagnostic.json ./services/quant-engine/tests/spin-off-delay-diagnostic.json
 COPY docs/financial/examples/lease-buy-worked-example.json ./docs/financial/examples/lease-buy-worked-example.json
 COPY evaluation/fixtures/lease-buy-receipt-context-v1.json ./evaluation/fixtures/lease-buy-receipt-context-v1.json
 COPY services/quant-engine/tests/lease-buy-observed.json ./services/quant-engine/tests/lease-buy-observed.json
