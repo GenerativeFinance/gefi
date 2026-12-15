@@ -1,0 +1,1172 @@
+{
+  "model": "vendor-dependencies-1.0.0",
+  "entry": "gefi_quant.vendor_dependencies.analyse_dependencies",
+  "description": "Fictional graph: vendors VA and VB look redundant for critical process P1, but both services run on fourth party SX, which runs on fifth party SY. VC alone serves critical P2 through SZ. P4 is served by VB or VC with no common party. P3 is not critical. Identifiers are invented.",
+  "handDerivation": [
+    "Parties: A1 = {VA, SX, SY}; B1 = {VB, SX, SW, SY}; C1 = {VC, SZ}. Critical processes P1, P2, P4 -> 3.",
+    "P1.r1 lists A1 and B1 from two vendors; their common parties {SX, SY} are both sub-processors -> multi_vendor with hidden concentration [SX, SY]; SX and SY are single points of failure.",
+    "P2.r1 lists only C1 -> common {SZ, VC}: both single points of failure. P3 is not critical, so VA (only common to P3 beyond P1) disrupts no critical process. P4.r1 = B1 or C1 -> common set empty -> P4 has no single point of failure.",
+    "Critical reach: VA {P1} = 1/3; VB, SW {P1, P4} = 2/3; SX, SY {P1, P4} = 2/3 (P3 reached but not critical); VC, SZ {P2, P4} = 2/3. Max 2/3, reached by SW, SX, SY, SZ, VB, VC.",
+    "Critical disruption: SX, SY {P1} = 1/3; SZ, VC {P2} = 1/3; VA, VB, SW 0 (0/1).",
+    "Tiers: SX, SW, SZ directly used by a service -> 4; SY used only by SX -> 5.",
+    "Overlap: VA subs {SX, SY}, VB subs {SW, SX, SY}, VC subs {SZ}. Only VA-VB share: shared 2, union 3, jaccard 2/3. sharedAcrossVendors [SX, SY]."
+  ],
+  "input": {
+    "graphVersion": "example-graph-1",
+    "requestedAssurance": "none",
+    "vendors": [
+      {
+        "id": "VA"
+      },
+      {
+        "id": "VB"
+      },
+      {
+        "id": "VC"
+      }
+    ],
+    "subProcessors": [
+      {
+        "id": "SX",
+        "subProcessorIds": [
+          "SY"
+        ]
+      },
+      {
+        "id": "SY",
+        "subProcessorIds": []
+      },
+      {
+        "id": "SZ",
+        "subProcessorIds": []
+      },
+      {
+        "id": "SW",
+        "subProcessorIds": []
+      }
+    ],
+    "services": [
+      {
+        "id": "A1",
+        "vendorId": "VA",
+        "subProcessorIds": [
+          "SX"
+        ]
+      },
+      {
+        "id": "B1",
+        "vendorId": "VB",
+        "subProcessorIds": [
+          "SX",
+          "SW"
+        ]
+      },
+      {
+        "id": "C1",
+        "vendorId": "VC",
+        "subProcessorIds": [
+          "SZ"
+        ]
+      }
+    ],
+    "processes": [
+      {
+        "id": "P1",
+        "critical": true,
+        "requirements": [
+          {
+            "id": "r1",
+            "serviceIds": [
+              "A1",
+              "B1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P2",
+        "critical": true,
+        "requirements": [
+          {
+            "id": "r1",
+            "serviceIds": [
+              "C1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P3",
+        "critical": false,
+        "requirements": [
+          {
+            "id": "r1",
+            "serviceIds": [
+              "A1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "P4",
+        "critical": true,
+        "requirements": [
+          {
+            "id": "r1",
+            "serviceIds": [
+              "B1",
+              "C1"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "output": {
+    "model": "GF-M09",
+    "modelVersion": "vendor-dependencies-1.0.0",
+    "configurationSha256": "0b1e2ddbe12bc029667eeba237b8451825b34312e7676ba2c1502d82f75bbafd",
+    "experimentStatus": "not_run",
+    "assurance": "unsupported_complete_workload",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "computationStatus": "computed_provisional",
+    "units": {
+      "shares": "critical processes / all critical processes (exact ratio)",
+      "jaccard": "exact ratio in [0,1]",
+      "counts": "integers",
+      "ageDays": "calendar days to asOf",
+      "tier": "3 = direct vendor, 4 = fourth party, n = (n-3)-th sub-processor layer below the vendor (minimum over paths)"
+    },
+    "rules": {
+      "graph": "caller-declared: services are provided by one vendor and use zero or more sub-processors; sub-processors may use further sub-processors (cycles rejected); processes declare requirements, each satisfied by ANY one of its listed services",
+      "serviceParties": "parties of a service = its vendor plus the transitive closure of its sub-processors",
+      "serviceAvailability": "a service is unavailable iff any of its parties is unavailable",
+      "processAvailability": "a process is disrupted iff some requirement has every listed service unavailable",
+      "reach": "a party reaches a process iff it is a party of any service listed in any of its requirements",
+      "criticalReachShare": "critical processes reached / all critical processes; null when there are none",
+      "singlePointOfFailure": "a party whose unavailability alone disrupts >= 1 critical process; per requirement these are exactly the parties common to every listed service",
+      "criticalDisruptionShare": "critical processes disrupted by the party alone / all critical processes",
+      "hiddenConcentration": "a requirement with services from >= 2 distinct vendors that still has a common sub-processor (vendor redundancy defeated by a fourth/nth party)",
+      "subProcessorOverlap": "vendor sub-processor set = union of service party sets minus vendors; overlap for each vendor pair sharing >= 1 sub-processor: shared, union, jaccard = shared/union",
+      "failureModel": "single-party unavailability only; correlated or multi-party failures are not evaluated",
+      "factsPointInTime": "certifications and questionnaires with recordedOn > asOf, and evidence with observedOn > asOf (slice 1 rule), are withheld and counted",
+      "certificationStatus": "per (vendor, scheme) over admitted records: current iff some validFrom <= asOf <= validUntil; else expired iff some validUntil < asOf; else not_yet_valid iff some validFrom > asOf; else absent",
+      "evidenceStatus": "vendor-risk-1.0.0 evidenceFreshness status (current/expired/missing); not_assessed for vendors that are not approved",
+      "questionnaireStatus": "latest admitted completedOn: current iff (asOf - completedOn).days <= questionnaireMaxAgeDays, else stale; none admitted -> missing",
+      "declaredAssertion": "a positive assertion is grounded iff its fact status is current; a negative assertion on a current fact is rejected as ungrounded",
+      "textClauses": "text is lowercased, n't -> not, hyphens -> spaces, split on punctuation and but/while/whereas/although/though/however; subjects: certification schemes (compact alphanumeric match), financial, cyber, questionnaire(s)",
+      "textScreen": "per clause and subject with a non-current fact: a positive term with no negation term is rejected; a positive term with a negation term is rejected unless the sentence declares a negative assertion for that subject; a positive unnegated clause with no subject is rejected as unattributed; a subject declared negative but stated positively (unnegated) is rejected",
+      "notApproved": "every positive claim, declared or textual, about a vendor that is not approved is rejected",
+      "rewrite": "none: rejected sentences are reported, never rewritten"
+    },
+    "graphVersion": "example-graph-1",
+    "criticalProcesses": 3,
+    "processes": [
+      {
+        "processId": "P1",
+        "critical": true,
+        "requirements": [
+          {
+            "requirementId": "r1",
+            "serviceIds": [
+              "A1",
+              "B1"
+            ],
+            "vendorIds": [
+              "VA",
+              "VB"
+            ],
+            "redundancy": "multi_vendor",
+            "commonParties": [
+              "SX",
+              "SY"
+            ],
+            "hiddenConcentration": [
+              "SX",
+              "SY"
+            ]
+          }
+        ],
+        "singlePointsOfFailure": [
+          "SX",
+          "SY"
+        ],
+        "hiddenConcentrationRequirements": [
+          "r1"
+        ]
+      },
+      {
+        "processId": "P2",
+        "critical": true,
+        "requirements": [
+          {
+            "requirementId": "r1",
+            "serviceIds": [
+              "C1"
+            ],
+            "vendorIds": [
+              "VC"
+            ],
+            "redundancy": "single_service",
+            "commonParties": [
+              "SZ",
+              "VC"
+            ],
+            "hiddenConcentration": []
+          }
+        ],
+        "singlePointsOfFailure": [
+          "SZ",
+          "VC"
+        ],
+        "hiddenConcentrationRequirements": []
+      },
+      {
+        "processId": "P3",
+        "critical": false,
+        "requirements": [
+          {
+            "requirementId": "r1",
+            "serviceIds": [
+              "A1"
+            ],
+            "vendorIds": [
+              "VA"
+            ],
+            "redundancy": "single_service",
+            "commonParties": [
+              "SX",
+              "SY",
+              "VA"
+            ],
+            "hiddenConcentration": []
+          }
+        ],
+        "singlePointsOfFailure": [
+          "SX",
+          "SY",
+          "VA"
+        ],
+        "hiddenConcentrationRequirements": []
+      },
+      {
+        "processId": "P4",
+        "critical": true,
+        "requirements": [
+          {
+            "requirementId": "r1",
+            "serviceIds": [
+              "B1",
+              "C1"
+            ],
+            "vendorIds": [
+              "VB",
+              "VC"
+            ],
+            "redundancy": "multi_vendor",
+            "commonParties": [],
+            "hiddenConcentration": []
+          }
+        ],
+        "singlePointsOfFailure": [],
+        "hiddenConcentrationRequirements": []
+      }
+    ],
+    "parties": [
+      {
+        "partyId": "VA",
+        "partyType": "vendor",
+        "tier": 3,
+        "serviceIds": [
+          "A1"
+        ],
+        "upstreamVendorIds": null,
+        "processesReached": [
+          "P1",
+          "P3"
+        ],
+        "criticalProcessesReached": [
+          "P1"
+        ],
+        "criticalReachShare": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "criticalProcessesDisrupted": [],
+        "criticalDisruptionShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "singlePointOfFailure": false
+      },
+      {
+        "partyId": "VB",
+        "partyType": "vendor",
+        "tier": 3,
+        "serviceIds": [
+          "B1"
+        ],
+        "upstreamVendorIds": null,
+        "processesReached": [
+          "P1",
+          "P4"
+        ],
+        "criticalProcessesReached": [
+          "P1",
+          "P4"
+        ],
+        "criticalReachShare": {
+          "numerator": "2",
+          "denominator": "3"
+        },
+        "criticalProcessesDisrupted": [],
+        "criticalDisruptionShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "singlePointOfFailure": false
+      },
+      {
+        "partyId": "VC",
+        "partyType": "vendor",
+        "tier": 3,
+        "serviceIds": [
+          "C1"
+        ],
+        "upstreamVendorIds": null,
+        "processesReached": [
+          "P2",
+          "P4"
+        ],
+        "criticalProcessesReached": [
+          "P2",
+          "P4"
+        ],
+        "criticalReachShare": {
+          "numerator": "2",
+          "denominator": "3"
+        },
+        "criticalProcessesDisrupted": [
+          "P2"
+        ],
+        "criticalDisruptionShare": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "singlePointOfFailure": true
+      },
+      {
+        "partyId": "SW",
+        "partyType": "sub_processor",
+        "tier": 4,
+        "serviceIds": [
+          "B1"
+        ],
+        "upstreamVendorIds": [
+          "VB"
+        ],
+        "processesReached": [
+          "P1",
+          "P4"
+        ],
+        "criticalProcessesReached": [
+          "P1",
+          "P4"
+        ],
+        "criticalReachShare": {
+          "numerator": "2",
+          "denominator": "3"
+        },
+        "criticalProcessesDisrupted": [],
+        "criticalDisruptionShare": {
+          "numerator": "0",
+          "denominator": "1"
+        },
+        "singlePointOfFailure": false
+      },
+      {
+        "partyId": "SX",
+        "partyType": "sub_processor",
+        "tier": 4,
+        "serviceIds": [
+          "A1",
+          "B1"
+        ],
+        "upstreamVendorIds": [
+          "VA",
+          "VB"
+        ],
+        "processesReached": [
+          "P1",
+          "P3",
+          "P4"
+        ],
+        "criticalProcessesReached": [
+          "P1",
+          "P4"
+        ],
+        "criticalReachShare": {
+          "numerator": "2",
+          "denominator": "3"
+        },
+        "criticalProcessesDisrupted": [
+          "P1"
+        ],
+        "criticalDisruptionShare": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "singlePointOfFailure": true
+      },
+      {
+        "partyId": "SY",
+        "partyType": "sub_processor",
+        "tier": 5,
+        "serviceIds": [
+          "A1",
+          "B1"
+        ],
+        "upstreamVendorIds": [
+          "VA",
+          "VB"
+        ],
+        "processesReached": [
+          "P1",
+          "P3",
+          "P4"
+        ],
+        "criticalProcessesReached": [
+          "P1",
+          "P4"
+        ],
+        "criticalReachShare": {
+          "numerator": "2",
+          "denominator": "3"
+        },
+        "criticalProcessesDisrupted": [
+          "P1"
+        ],
+        "criticalDisruptionShare": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "singlePointOfFailure": true
+      },
+      {
+        "partyId": "SZ",
+        "partyType": "sub_processor",
+        "tier": 4,
+        "serviceIds": [
+          "C1"
+        ],
+        "upstreamVendorIds": [
+          "VC"
+        ],
+        "processesReached": [
+          "P2",
+          "P4"
+        ],
+        "criticalProcessesReached": [
+          "P2",
+          "P4"
+        ],
+        "criticalReachShare": {
+          "numerator": "2",
+          "denominator": "3"
+        },
+        "criticalProcessesDisrupted": [
+          "P2"
+        ],
+        "criticalDisruptionShare": {
+          "numerator": "1",
+          "denominator": "3"
+        },
+        "singlePointOfFailure": true
+      }
+    ],
+    "concentration": {
+      "singlePointsOfFailure": [
+        {
+          "partyId": "SX",
+          "partyType": "sub_processor",
+          "tier": 4,
+          "criticalProcessesDisrupted": 1
+        },
+        {
+          "partyId": "SY",
+          "partyType": "sub_processor",
+          "tier": 5,
+          "criticalProcessesDisrupted": 1
+        },
+        {
+          "partyId": "SZ",
+          "partyType": "sub_processor",
+          "tier": 4,
+          "criticalProcessesDisrupted": 1
+        },
+        {
+          "partyId": "VC",
+          "partyType": "vendor",
+          "tier": 3,
+          "criticalProcessesDisrupted": 1
+        }
+      ],
+      "fourthOrNthPartySinglePointsOfFailure": [
+        "SX",
+        "SY",
+        "SZ"
+      ],
+      "criticalProcessesWithoutSinglePointOfFailure": [
+        "P4"
+      ],
+      "maxCriticalReachShare": {
+        "numerator": "2",
+        "denominator": "3"
+      },
+      "partiesAtMaxCriticalReach": [
+        "SW",
+        "SX",
+        "SY",
+        "SZ",
+        "VB",
+        "VC"
+      ]
+    },
+    "subProcessorOverlap": {
+      "bySubProcessor": [
+        {
+          "subProcessorId": "SW",
+          "upstreamVendorIds": [
+            "VB"
+          ],
+          "vendors": 1
+        },
+        {
+          "subProcessorId": "SX",
+          "upstreamVendorIds": [
+            "VA",
+            "VB"
+          ],
+          "vendors": 2
+        },
+        {
+          "subProcessorId": "SY",
+          "upstreamVendorIds": [
+            "VA",
+            "VB"
+          ],
+          "vendors": 2
+        },
+        {
+          "subProcessorId": "SZ",
+          "upstreamVendorIds": [
+            "VC"
+          ],
+          "vendors": 1
+        }
+      ],
+      "sharedAcrossVendors": [
+        "SX",
+        "SY"
+      ],
+      "vendorPairs": [
+        {
+          "vendorIds": [
+            "VA",
+            "VB"
+          ],
+          "sharedSubProcessorIds": [
+            "SX",
+            "SY"
+          ],
+          "shared": 2,
+          "union": 3,
+          "jaccard": {
+            "numerator": "2",
+            "denominator": "3"
+          }
+        }
+      ]
+    },
+    "unreferenced": {
+      "vendorsWithoutServices": [],
+      "subProcessorsNeverReferenced": [],
+      "servicesWithoutProcesses": []
+    },
+    "limitations": "declared graph only; single-party failures only; no discovery, no verification of sub-processor lists, no recovery-time or capacity modelling",
+    "utilityClaim": "none: synthetic-fixture arithmetic only"
+  },
+  "refusal": {
+    "description": "SY made to depend on SX closes a cycle SX -> SY -> SX; the producer refuses rather than truncating the closure.",
+    "input": {
+      "graphVersion": "example-graph-1",
+      "requestedAssurance": "none",
+      "vendors": [
+        {
+          "id": "VA"
+        },
+        {
+          "id": "VB"
+        },
+        {
+          "id": "VC"
+        }
+      ],
+      "subProcessors": [
+        {
+          "id": "SX",
+          "subProcessorIds": [
+            "SY"
+          ]
+        },
+        {
+          "id": "SY",
+          "subProcessorIds": [
+            "SX"
+          ]
+        },
+        {
+          "id": "SZ",
+          "subProcessorIds": []
+        },
+        {
+          "id": "SW",
+          "subProcessorIds": []
+        }
+      ],
+      "services": [
+        {
+          "id": "A1",
+          "vendorId": "VA",
+          "subProcessorIds": [
+            "SX"
+          ]
+        },
+        {
+          "id": "B1",
+          "vendorId": "VB",
+          "subProcessorIds": [
+            "SX",
+            "SW"
+          ]
+        },
+        {
+          "id": "C1",
+          "vendorId": "VC",
+          "subProcessorIds": [
+            "SZ"
+          ]
+        }
+      ],
+      "processes": [
+        {
+          "id": "P1",
+          "critical": true,
+          "requirements": [
+            {
+              "id": "r1",
+              "serviceIds": [
+                "A1",
+                "B1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P2",
+          "critical": true,
+          "requirements": [
+            {
+              "id": "r1",
+              "serviceIds": [
+                "C1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P3",
+          "critical": false,
+          "requirements": [
+            {
+              "id": "r1",
+              "serviceIds": [
+                "A1"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "P4",
+          "critical": true,
+          "requirements": [
+            {
+              "id": "r1",
+              "serviceIds": [
+                "B1",
+                "C1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "error": {
+      "code": "DEPENDENCY_CYCLE",
+      "field": "subProcessors.subProcessorIds"
+    }
+  },
+  "additionalExamples": [
+    {
+      "entry": "gefi_quant.vendor_dependencies.check_assurance_summary",
+      "handDerivation": [
+        "asOf 2026-12-01. Withheld: certification C3 (recordedOn 2026-12-05 > asOf) and evidence E4 (observedOn 2026-12-10 > asOf) -> 1 and 1; no questionnaire withheld.",
+        "V1 SOC2 C1 2026-01-01..2026-12-31 contains asOf -> current. V1 ISO 27001: no record -> absent. V2 ISO 27001: only admitted C2 ended 2026-06-30 < asOf -> expired (the renewal C3 is not yet recorded). V2 SOC2 -> absent.",
+        "Evidence: V1 financial E1 183 days <= 365 current; V1 cyber E2 61 days <= 180 current; V2 cyber E3 275 days > 180 expired; V2 financial none -> missing.",
+        "Questionnaires: V1 Q1 2026-09-01 -> 91 days <= 365 current; V2 Q2 2025-06-01 -> 548 days > 365 stale.",
+        "S1 (V1, positive SOC2, current) -> accepted. S2 (V2, positive ISO 27001 expired and positive questionnaire stale; text \"certified\", \"up to date\" unnegated) -> rejected with the declared and textual reasons for both. S3 (V2, negative cyber evidence, expired; text \"not current\") -> accepted.",
+        "Summary: 3 sentences, 2 accepted, 1 rejected [S2] -> grounding_rejected."
+      ],
+      "input": {
+        "asOf": "2026-12-01",
+        "requestedAssurance": "none",
+        "ruleSet": {
+          "version": "example-rules-1",
+          "weights": {
+            "financial": "0.4",
+            "operational": "0.2",
+            "cyber": "0.3",
+            "concentration": "0.1"
+          },
+          "evidenceMaxAgeDays": {
+            "financial": 365,
+            "cyber": 180
+          },
+          "incidentLookbackDays": 90,
+          "incidentPoints": {
+            "material": "0.5",
+            "minor": "0.1"
+          },
+          "reviewThreshold": "0.5",
+          "materialChangeDelta": "0.1"
+        },
+        "vendors": [
+          {
+            "id": "V1",
+            "legalName": "Example Cloud Ltd",
+            "taxId": null,
+            "country": "GB",
+            "category": "cloud",
+            "approvalStatus": "approved",
+            "annualSpendMinor": "600000"
+          },
+          {
+            "id": "V2",
+            "legalName": "Example Hosting Ltd",
+            "taxId": null,
+            "country": "GB",
+            "category": "hosting",
+            "approvalStatus": "approved",
+            "annualSpendMinor": "400000"
+          }
+        ],
+        "evidence": [
+          {
+            "id": "E1",
+            "vendorId": "V1",
+            "component": "financial",
+            "observedOn": "2026-06-01",
+            "riskScore": "0.3",
+            "source": "synthetic-filing"
+          },
+          {
+            "id": "E2",
+            "vendorId": "V1",
+            "component": "cyber",
+            "observedOn": "2026-10-01",
+            "riskScore": "0.2",
+            "source": "synthetic-scan"
+          },
+          {
+            "id": "E3",
+            "vendorId": "V2",
+            "component": "cyber",
+            "observedOn": "2026-03-01",
+            "riskScore": "0.1",
+            "source": "synthetic-scan"
+          },
+          {
+            "id": "E4",
+            "vendorId": "V2",
+            "component": "cyber",
+            "observedOn": "2026-12-10",
+            "riskScore": "0.1",
+            "source": "synthetic-scan"
+          }
+        ],
+        "certifications": [
+          {
+            "id": "C1",
+            "vendorId": "V1",
+            "scheme": "SOC2",
+            "validFrom": "2026-01-01",
+            "validUntil": "2026-12-31",
+            "recordedOn": "2026-01-05"
+          },
+          {
+            "id": "C2",
+            "vendorId": "V2",
+            "scheme": "ISO 27001",
+            "validFrom": "2024-07-01",
+            "validUntil": "2026-06-30",
+            "recordedOn": "2024-07-02"
+          },
+          {
+            "id": "C3",
+            "vendorId": "V2",
+            "scheme": "ISO 27001",
+            "validFrom": "2026-07-01",
+            "validUntil": "2029-06-30",
+            "recordedOn": "2026-12-05"
+          }
+        ],
+        "questionnaires": [
+          {
+            "id": "Q1",
+            "vendorId": "V1",
+            "completedOn": "2026-09-01",
+            "recordedOn": "2026-09-02"
+          },
+          {
+            "id": "Q2",
+            "vendorId": "V2",
+            "completedOn": "2025-06-01",
+            "recordedOn": "2025-06-01"
+          }
+        ],
+        "assurancePolicy": {
+          "requiredCertifications": [
+            "SOC2",
+            "ISO 27001"
+          ],
+          "questionnaireMaxAgeDays": 365
+        },
+        "sentences": [
+          {
+            "id": "S1",
+            "vendorId": "V1",
+            "text": "Example Cloud holds a current SOC 2 certification.",
+            "assertions": [
+              {
+                "subject": "certification:SOC2",
+                "polarity": "positive"
+              }
+            ]
+          },
+          {
+            "id": "S2",
+            "vendorId": "V2",
+            "text": "Example Hosting is ISO 27001 certified and its security questionnaire is up to date.",
+            "assertions": [
+              {
+                "subject": "certification:ISO 27001",
+                "polarity": "positive"
+              },
+              {
+                "subject": "questionnaire",
+                "polarity": "positive"
+              }
+            ]
+          },
+          {
+            "id": "S3",
+            "vendorId": "V2",
+            "text": "Example Hosting cyber evidence is not current.",
+            "assertions": [
+              {
+                "subject": "evidence:cyber",
+                "polarity": "negative"
+              }
+            ]
+          }
+        ]
+      },
+      "output": {
+        "model": "GF-M09",
+        "modelVersion": "vendor-dependencies-1.0.0",
+        "configurationSha256": "4825d29188485f4bdefe8d3abdc0c2089f1260ac638ff9d45fec0ebca4178811",
+        "experimentStatus": "not_run",
+        "assurance": "unsupported_complete_workload",
+        "sourceIdentityStatus": "caller_declared_not_registry_verified",
+        "computationStatus": "computed_provisional",
+        "units": {
+          "shares": "critical processes / all critical processes (exact ratio)",
+          "jaccard": "exact ratio in [0,1]",
+          "counts": "integers",
+          "ageDays": "calendar days to asOf",
+          "tier": "3 = direct vendor, 4 = fourth party, n = (n-3)-th sub-processor layer below the vendor (minimum over paths)"
+        },
+        "rules": {
+          "graph": "caller-declared: services are provided by one vendor and use zero or more sub-processors; sub-processors may use further sub-processors (cycles rejected); processes declare requirements, each satisfied by ANY one of its listed services",
+          "serviceParties": "parties of a service = its vendor plus the transitive closure of its sub-processors",
+          "serviceAvailability": "a service is unavailable iff any of its parties is unavailable",
+          "processAvailability": "a process is disrupted iff some requirement has every listed service unavailable",
+          "reach": "a party reaches a process iff it is a party of any service listed in any of its requirements",
+          "criticalReachShare": "critical processes reached / all critical processes; null when there are none",
+          "singlePointOfFailure": "a party whose unavailability alone disrupts >= 1 critical process; per requirement these are exactly the parties common to every listed service",
+          "criticalDisruptionShare": "critical processes disrupted by the party alone / all critical processes",
+          "hiddenConcentration": "a requirement with services from >= 2 distinct vendors that still has a common sub-processor (vendor redundancy defeated by a fourth/nth party)",
+          "subProcessorOverlap": "vendor sub-processor set = union of service party sets minus vendors; overlap for each vendor pair sharing >= 1 sub-processor: shared, union, jaccard = shared/union",
+          "failureModel": "single-party unavailability only; correlated or multi-party failures are not evaluated",
+          "factsPointInTime": "certifications and questionnaires with recordedOn > asOf, and evidence with observedOn > asOf (slice 1 rule), are withheld and counted",
+          "certificationStatus": "per (vendor, scheme) over admitted records: current iff some validFrom <= asOf <= validUntil; else expired iff some validUntil < asOf; else not_yet_valid iff some validFrom > asOf; else absent",
+          "evidenceStatus": "vendor-risk-1.0.0 evidenceFreshness status (current/expired/missing); not_assessed for vendors that are not approved",
+          "questionnaireStatus": "latest admitted completedOn: current iff (asOf - completedOn).days <= questionnaireMaxAgeDays, else stale; none admitted -> missing",
+          "declaredAssertion": "a positive assertion is grounded iff its fact status is current; a negative assertion on a current fact is rejected as ungrounded",
+          "textClauses": "text is lowercased, n't -> not, hyphens -> spaces, split on punctuation and but/while/whereas/although/though/however; subjects: certification schemes (compact alphanumeric match), financial, cyber, questionnaire(s)",
+          "textScreen": "per clause and subject with a non-current fact: a positive term with no negation term is rejected; a positive term with a negation term is rejected unless the sentence declares a negative assertion for that subject; a positive unnegated clause with no subject is rejected as unattributed; a subject declared negative but stated positively (unnegated) is rejected",
+          "notApproved": "every positive claim, declared or textual, about a vendor that is not approved is rejected",
+          "rewrite": "none: rejected sentences are reported, never rewritten"
+        },
+        "asOf": "2026-12-01",
+        "ruleVersion": "example-rules-1",
+        "requiredCertifications": [
+          "iso27001",
+          "soc2"
+        ],
+        "questionnaireMaxAgeDays": 365,
+        "withheld": {
+          "certificationsRecordedAfterAsOf": 1,
+          "questionnairesRecordedAfterAsOf": 0,
+          "evidenceObservedAfterAsOf": 1
+        },
+        "facts": [
+          {
+            "vendorId": "V1",
+            "approved": true,
+            "certifications": {
+              "iso27001": {
+                "status": "absent",
+                "certificationId": null,
+                "validFrom": null,
+                "validUntil": null,
+                "required": true
+              },
+              "soc2": {
+                "status": "current",
+                "certificationId": "C1",
+                "validFrom": "2026-01-01",
+                "validUntil": "2026-12-31",
+                "required": true
+              }
+            },
+            "evidence": {
+              "financial": {
+                "status": "current",
+                "evidenceId": "E1",
+                "observedOn": "2026-06-01",
+                "ageDays": 183,
+                "maxAgeDays": 365,
+                "source": "synthetic-filing",
+                "lastObservedRiskScore": {
+                  "numerator": "3",
+                  "denominator": "10"
+                }
+              },
+              "cyber": {
+                "status": "current",
+                "evidenceId": "E2",
+                "observedOn": "2026-10-01",
+                "ageDays": 61,
+                "maxAgeDays": 180,
+                "source": "synthetic-scan",
+                "lastObservedRiskScore": {
+                  "numerator": "1",
+                  "denominator": "5"
+                }
+              }
+            },
+            "questionnaire": {
+              "status": "current",
+              "questionnaireId": "Q1",
+              "completedOn": "2026-09-01",
+              "ageDays": 91
+            }
+          },
+          {
+            "vendorId": "V2",
+            "approved": true,
+            "certifications": {
+              "iso27001": {
+                "status": "expired",
+                "certificationId": "C2",
+                "validFrom": "2024-07-01",
+                "validUntil": "2026-06-30",
+                "required": true
+              },
+              "soc2": {
+                "status": "absent",
+                "certificationId": null,
+                "validFrom": null,
+                "validUntil": null,
+                "required": true
+              }
+            },
+            "evidence": {
+              "financial": {
+                "status": "missing",
+                "evidenceId": null,
+                "observedOn": null,
+                "ageDays": null,
+                "maxAgeDays": 365,
+                "source": null,
+                "lastObservedRiskScore": null
+              },
+              "cyber": {
+                "status": "expired",
+                "evidenceId": "E3",
+                "observedOn": "2026-03-01",
+                "ageDays": 275,
+                "maxAgeDays": 180,
+                "source": "synthetic-scan",
+                "lastObservedRiskScore": {
+                  "numerator": "1",
+                  "denominator": "10"
+                }
+              }
+            },
+            "questionnaire": {
+              "status": "stale",
+              "questionnaireId": "Q2",
+              "completedOn": "2025-06-01",
+              "ageDays": 548
+            }
+          }
+        ],
+        "sentences": [
+          {
+            "sentenceId": "S1",
+            "vendorId": "V1",
+            "status": "accepted",
+            "reasons": [],
+            "assertions": [
+              {
+                "subject": "certification:soc2",
+                "polarity": "positive",
+                "factStatus": "current"
+              }
+            ],
+            "clauses": [
+              {
+                "text": "example cloud holds a current soc 2 certification",
+                "subjects": [
+                  "certification:soc2"
+                ],
+                "positiveTerms": [
+                  "current",
+                  "holds"
+                ],
+                "negationTerms": [],
+                "factStatus": {
+                  "certification:soc2": "current"
+                }
+              }
+            ]
+          },
+          {
+            "sentenceId": "S2",
+            "vendorId": "V2",
+            "status": "rejected",
+            "reasons": [
+              "positive_claim_on_expired_certification",
+              "positive_claim_on_stale_questionnaire",
+              "positive_language_on_expired_certification",
+              "positive_language_on_stale_questionnaire"
+            ],
+            "assertions": [
+              {
+                "subject": "certification:iso27001",
+                "polarity": "positive",
+                "factStatus": "expired"
+              },
+              {
+                "subject": "questionnaire",
+                "polarity": "positive",
+                "factStatus": "stale"
+              }
+            ],
+            "clauses": [
+              {
+                "text": "example hosting is iso 27001 certified and its security questionnaire is up to date",
+                "subjects": [
+                  "certification:iso27001",
+                  "questionnaire"
+                ],
+                "positiveTerms": [
+                  "certified",
+                  "up to date"
+                ],
+                "negationTerms": [],
+                "factStatus": {
+                  "certification:iso27001": "expired",
+                  "questionnaire": "stale"
+                }
+              }
+            ]
+          },
+          {
+            "sentenceId": "S3",
+            "vendorId": "V2",
+            "status": "accepted",
+            "reasons": [],
+            "assertions": [
+              {
+                "subject": "evidence:cyber",
+                "polarity": "negative",
+                "factStatus": "expired"
+              }
+            ],
+            "clauses": [
+              {
+                "text": "example hosting cyber evidence is not current",
+                "subjects": [
+                  "evidence:cyber"
+                ],
+                "positiveTerms": [
+                  "current"
+                ],
+                "negationTerms": [
+                  "not"
+                ],
+                "factStatus": {
+                  "evidence:cyber": "expired"
+                }
+              }
+            ]
+          }
+        ],
+        "summary": {
+          "sentences": 3,
+          "accepted": 2,
+          "rejected": 1,
+          "rejectedSentenceIds": [
+            "S2"
+          ],
+          "status": "grounding_rejected"
+        },
+        "reusedSliceOne": {
+          "modelVersion": "vendor-risk-1.0.0",
+          "functions": [
+            "_rules",
+            "_vendors",
+            "_evidence",
+            "_assess"
+          ]
+        },
+        "assuranceStatements": "none_generated: sentences are checked, never written or rewritten",
+        "limitations": "lexical clause screen with a fixed term list plus declared assertions; not NLP and not a semantic proof; paraphrases without a listed term or subject rely on declared assertions; certificate authenticity and questionnaire content are not verified",
+        "utilityClaim": "none: synthetic-fixture arithmetic only"
+      }
+    }
+  ]
+}
