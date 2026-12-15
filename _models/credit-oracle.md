@@ -5,28 +5,23 @@ category: Credit / Risk
 featured: true
 risk: medium
 maturity: Beta
-federated: true
+federated: false
 price: 149
 jurisdictions: [US, UK, EU]
-lead: Federated credit risk model for SME lending, trained on anonymised loan tape from 14 partner lenders.
+lead: Research credit model. The current evidence is a synthetic calibration study whose final attempt is inconclusive; no lender data or federation is involved.
 metrics:
-  - { label: "AUC (out-of-sample)", value: "0.84" }
-  - { label: "Gini",                 value: "0.68" }
-  - { label: "PSI (vs baseline)",    value: "0.04" }
-  - { label: "Federated lenders",    value: "14" }
-metrics_as_of: "2026-08-14"
-network:
-  title: Federated lender network
-  count: 14
-  label: partner lenders
-  caption: Fourteen lenders contribute gradients each training round; borrower-level data never leaves its lender of origin.
+  - { label: "Calibration study",  value: "Inconclusive" }
+  - { label: "Population",         value: "Synthetic, 10 lenders" }
+  - { label: "Partner lenders",    value: "None" }
+  - { label: "Federation",         value: "Not implemented" }
+metrics_as_of: "2026-12-15"
 analytics: true
 demo:
   output: waterfall
   live: true
   base: 0.03
   cta: Score it
-  lead: Drag the sliders — the PD and its SHAP-style waterfall re-render live, in the format an adverse-action notice uses. Sample data; no session required.
+  lead: Drag the sliders to see an illustrative PD and reason-code waterfall. Sample data in the browser, not the GF-M06 producer, and not a compliant adverse-action notice; no session required.
   score_label: PD
   notice_format: Adverse-action notice
   drivers: [Leverage, Debt service coverage, Sector risk, Trading history, Request vs revenue]
@@ -61,51 +56,42 @@ demo:
 
 ## What it does
 
-Returns a probability-of-default and a recommended pricing tier for an SME
-credit application. Trained federation-style across 14 partner lenders without
-any borrower-level data ever leaving its lender of origin.
+Estimates a probability of default (PD) for one applicant from a caller-supplied,
+versioned logistic scorecard, as of a decision date. Loss given default and exposure
+at default are supplied separately and each is marked estimated or assumed;
+expected loss is their product, posted in minor units. Each result carries reason
+codes and feature provenance, and every outcome is a candidate that needs a
+reviewer's decision (`credit-oracle-1.0.0`, GF-M06, #119).
 
-Every prediction comes with a **SHAP-style explanation** rendered in the format
-the jurisdiction requires — a US or UK adverse-action notice, or the
-documentation packet the EU AI Act expects for a high-risk credit-scoring
-system. The explanation is generated with the score, not reconstructed
-afterwards, because a reason code assembled after the fact is not a reason.
+No lender network exists yet. Collaborative training across lenders is a proposed
+research track, not a running service.
 
-## Why it works
+## What the evidence shows
 
-Federated training pools the **statistical** signal across lenders without
-pooling their **data**. The result is a model with materially better
-out-of-sample AUC than any single lender's bespoke model — without raising
-the data-privacy and competition-law issues that block centralised pooling.
+The [GF-M06 calibration study](../platform/evaluation/GFM06-CREDIT-CALIBRATION.md)
+scored 29,400 synthetic consumer instalment loans from 10 simulated lenders,
+originated 2027-01 to 2031-12 on the generator's own calendar. Its final attempt 1 is
+**inconclusive**: the training-period band is well calibrated, but loans originated
+later default more often than predicted, and calibration differs by lender. The model
+ranks risk better than the training-rate baseline in every population. No AUC, Gini
+or PSI figure from real lending is published, because none has been measured.
 
-Aggregation runs FedProx round by round across the 14 lenders, with a
-differential-privacy budget applied to the gradients. The privacy budget is a
-dial, not a checkbox: spending less of it protects contributors more and costs
-model quality, and that trade is made explicitly rather than by default.
+A [fixed-score policy sensitivity record](../platform/evaluation/GFM06-POLICY-THRESHOLD-SENSITIVITY.md)
+shows how 136 synthetic decisions move between approve-candidate, manual-review and
+decline-candidate queues as the cutoffs change. It describes queues, not credit
+outcomes.
 
-## Monitoring what drifts
+See the [public method page](/resources/methods/credit-oracle) for the method and its
+limits.
 
-PSI against baseline is published because a credit model's failure mode is
-rarely a sudden break — it is slow population drift that leaves accuracy
-metrics intact while the model quietly stops describing the applicants it now
-sees.
+## What is not established
 
-**SHAP drift** is monitored separately. A model whose accuracy holds while its
-reason codes shift is a compliance problem even when it is not yet a modelling
-problem: the explanations given to declined applicants would no longer match
-how the model actually decides.
-
-## Compliance posture
-
-EU deployments carry the additional documentation required under the EU AI Act
-for high-risk credit-scoring systems, and each model version moves through an
-approval queue tied to its conformity-assessment case. A version that has not
-cleared assessment does not serve EU traffic.
-
-Lender onboarding includes a data audit and an explainability review before any
-gradient is accepted into the federation.
+- No differential-privacy mechanism or accountant runs for this model, and no
+  federated aggregation has been run.
+- No fairness, underwriting-correctness or regulatory conformity claim is made.
+  Explanations are reason codes from the scorecard, not a compliance document.
+- Drift monitoring (PSI, reason-code drift) is proposed, not running.
 
 ## Pricing
 
-**Pro** plan and above, at $149/month. Federated lender onboarding includes the
-data audit and explainability review.
+**Pro** plan and above, at $149/month.
