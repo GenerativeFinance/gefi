@@ -127,9 +127,9 @@ Every cited assertion and runtime label was still present. This refresh changes 
 
 The row states are unchanged: L1 to L5 and L8 to L11 are counted, and L6 and L7 are partial. No privacy label reads as verified or established. The checker is not collected by `ci/run.py`, so this kind of drift does not fail CI.
 
-## Refresh on main `569a37cc` (15 December 2026)
+## Refresh on main `782227b2` (15 December 2026)
 
-Merging main at `569a37cc` into this branch made the checker fail again: `ci/tests/test_runner.py` went from 26 to 28 tests. Both tests come from #1320 (`319e38bb`, which records the run, attempt and job that produced each CI lane report). They are not privacy tests, and every cited assertion and runtime label is still present. This refresh changes only the two recorded counts for L9 and M1, from 26 to 28. The row states are unchanged.
+Merging main at `782227b2` into this branch made the checker fail again: `ci/tests/test_runner.py` went from 26 to 28 tests. Both tests come from #1320 (`319e38bb`, which records the run, attempt and job that produced each CI lane report). They are not privacy tests, and every cited assertion and runtime label is still present. This refresh changes only the two recorded counts for L9 and M1, from 26 to 28. The row states are unchanged.
 
 ## Owner decisions (not made here)
 
