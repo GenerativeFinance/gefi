@@ -8,37 +8,48 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ValuationHistory } from "./valuation-history";
 import { RunwayRunPanel } from "./runway-run-panel";
+import { SelectedRunPanel, type RunGate } from "./selected-run-panel";
+import { usePublishServiceSession } from "./service-frame";
 import { runwayDefinitionId, runwayVersionId } from "@/lib/m8/runway-run";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
 import { workspaceProjectHint, workspaceProjectHref } from "@/lib/m8/workspace-project-link";
+import { signInHref } from "@/lib/m8/organization-sign-in";
+import { runParamState } from "@/lib/m8/selected-run";
 import {
+  FAILURE_DETAILS,
   FAILURE_MESSAGES,
+  OFFLINE_MESSAGE,
   executionSummary,
   isId,
   readProjectModelVersion,
   readProjectRegistry,
+  registrySummary,
   type Failure,
   type ProjectModelVersion,
   type ProjectRegistry,
 } from "@/lib/m8/project-model-registry";
 
 type Load<T> = { kind: "idle" | "loading" } | { kind: "ok"; data: T } | { kind: Failure };
-type AccessLoad = { kind: "loading" } | { kind: "ok"; data: WorkspaceAccess } | { kind: "signed_out" | "denied" | "unavailable" };
+type AccessLoad = { kind: "loading" } | { kind: "ok"; data: WorkspaceAccess } | { kind: "signed_out" | "denied" | "unavailable" | "offline" };
 
 const panel = "space-y-3 rounded-lg border border-slate-700 p-4 sm:p-6";
-const button = "rounded-md border border-slate-500 px-3 py-2 text-sm hover:border-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
+const button = "min-h-11 rounded-md border border-slate-500 px-3 py-2 text-sm hover:border-cyan-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300";
 
-function Problem({ kind, retry, children, focusRef }: { kind: Failure; retry?: () => void; children?: React.ReactNode; focusRef?: React.Ref<HTMLDivElement> }) {
+function Problem({ kind, retry, children, focusRef }: { kind: Failure | "offline"; retry?: () => void; children?: React.ReactNode; focusRef?: React.Ref<HTMLDivElement> }) {
+  const [title, detail] = kind === "offline" ? [OFFLINE_MESSAGE.title, OFFLINE_MESSAGE.detail] : [FAILURE_MESSAGES[kind], FAILURE_DETAILS[kind]];
   return (
     <div ref={focusRef} tabIndex={-1} role="alert" className="space-y-2 rounded-md border border-amber-400/60 p-3 focus:outline focus:outline-2 focus:outline-cyan-300" data-testid={`problem-${kind}`}>
-      <p className="break-words">{FAILURE_MESSAGES[kind]}</p>
+      <p className="break-words">{title}</p>
+      {detail && <p className="break-words text-sm">{detail}</p>}
       {children}
-      {retry && (kind === "unavailable" || kind === "malformed") && (
+      {retry && (kind === "unavailable" || kind === "malformed" || kind === "offline") && (
         <button type="button" className={button} onClick={retry}>Try again</button>
       )}
     </div>
   );
 }
+
+const statusCell = (cell: { value: string; reason: string }) => <>{cell.value} <span className="text-slate-400">{cell.reason}</span></>;
 
 export function ProjectModelRegistry() {
   const router = useRouter();
@@ -47,12 +58,16 @@ export function ProjectModelRegistry() {
   const projectId = params.get("project");
   const versionId = params.get("version");
   const historicalReceipt = params.get("runwayReceipt");
+  // G01-S08: `run` names a selected cash run unless it travels with a saved-valuation `model`.
+  const runParam = runParamState(params.get("run"), params.get("model"));
+  const selectedRun = runParam.kind === "none" ? null : runParam.runId;
 
   const [access, setAccess] = useState<AccessLoad>({ kind: "loading" });
   const [registry, setRegistry] = useState<Load<ProjectRegistry>>({ kind: "idle" });
   const [version, setVersion] = useState<Load<ProjectModelVersion>>({ kind: "idle" });
   const [attempt, setAttempt] = useState(0);
   const [loadedProject, setLoadedProject] = useState<string | null>(null);
+  const [offline, setOffline] = useState(false);
   const sequence = useRef(0);
   const focusAfterRead = useRef(false);
   // Set only by an in-page action (Retry, a project or version choice). A fresh page load or a tab return reads
@@ -62,20 +77,24 @@ export function ProjectModelRegistry() {
   const versionsHeading = useRef<HTMLHeadingElement>(null);
   const versionHeading = useRef<HTMLHeadingElement>(null);
   const problem = useRef<HTMLDivElement>(null);
+  const runClaimsFocus = useRef(false);
 
   const navigate = useCallback(
-    (next: { project?: string | null; version?: string | null }, mode: "push" | "replace" = "push") => {
+    (next: { project?: string | null; version?: string | null; run?: string | null }, mode: "push" | "replace" = "push") => {
       const query = new URLSearchParams();
       const project = next.project === undefined ? projectId : next.project;
       const selected = next.version === undefined ? versionId : next.version;
+      // A run is never carried across a project or version change.
+      const run = next.run !== undefined ? next.run : project === projectId && selected === versionId ? selectedRun : null;
       if (project) query.set("project", project);
       if (project && selected) query.set("version", selected);
+      if (run) query.set("run", run);
       const href = query.size ? `${pathname}?${query}` : pathname;
       userAction.current = true;
       if (mode === "push") router.push(href, { scroll: false });
       else router.replace(href, { scroll: false });
     },
-    [pathname, projectId, router, versionId],
+    [pathname, projectId, router, versionId, selectedRun],
   );
 
   // One effect owns every read for the current URL. A newer URL or a retry aborts it, and the sequence number keeps
@@ -86,6 +105,14 @@ export function ProjectModelRegistry() {
     const live = () => current === sequence.current && !controller.signal.aborted;
     focusAfterRead.current = userAction.current;
     userAction.current = false;
+    // Offline: nothing is requested and no earlier list is kept as current.
+    if (!navigator.onLine) {
+      setOffline(true);
+      setAccess({ kind: "offline" });
+      setRegistry({ kind: "idle" });
+      setVersion({ kind: "idle" });
+      return;
+    }
     setAccess({ kind: "loading" });
     setRegistry({ kind: projectId ? "loading" : "idle" });
     setVersion({ kind: projectId && versionId ? "loading" : "idle" });
@@ -112,7 +139,7 @@ export function ProjectModelRegistry() {
         session = parsed.data;
         setAccess({ kind: "ok", data: session });
       } catch {
-        if (live()) setAccess({ kind: "unavailable" });
+        if (live()) setAccess({ kind: navigator.onLine ? "unavailable" : "offline" });
         return;
       }
       if (!projectId) return;
@@ -142,16 +169,30 @@ export function ProjectModelRegistry() {
     return () => controller.abort();
   }, [projectId, versionId, attempt]);
 
+  // G01-S13: the service header shows this page's own access answer; it makes no request of its own.
+  const publishSession = usePublishServiceSession();
+  useEffect(() => {
+    publishSession(access.kind === "loading" ? { outcome: "checking" } : access.kind === "ok"
+      ? { outcome: "current", userId: access.data.userId, projectId: projectId && access.data.projectIds.includes(projectId) ? projectId : null }
+      : { outcome: access.kind });
+  }, [access, projectId, publishSession]);
+
+  const readsSettled = access.kind !== "loading" && registry.kind !== "loading" && !(registry.kind === "ok" && version.kind === "loading");
   // The loading state removes the version/Retry button used by a keyboard reader.
   // Restore a useful destination once the current authorized read has settled.
   useEffect(() => {
-    if (!focusAfterRead.current || document.visibilityState === "hidden" || access.kind === "loading" ||
-      registry.kind === "loading" || (registry.kind === "ok" && version.kind === "loading")) return;
+    if (!focusAfterRead.current || document.visibilityState === "hidden" || !readsSettled) return;
     focusAfterRead.current = false;
+    // The selected run is moving focus to its own alert (for example a grant removed while it was shown), or keeps it
+    // on its own "Try again". The claim covers this one restore.
+    if (runClaimsFocus.current) {
+      runClaimsFocus.current = false;
+      return;
+    }
     const destination = problem.current ?? (access.kind === "ok" && registry.kind === "ok"
       ? (versionHeading.current ?? versionsHeading.current ?? accessStatus.current) : accessStatus.current);
     destination?.focus();
-  }, [access, registry, version]);
+  }, [access, registry, version, readsSettled]);
 
   // Leaving the tab clears project data; returning checks the session and grants again before showing anything.
   useEffect(() => {
@@ -167,15 +208,40 @@ export function ProjectModelRegistry() {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
+  // Going offline drops the version list (it can no longer be rechecked); coming back reads everything again.
+  useEffect(() => {
+    const onOffline = () => {
+      sequence.current += 1;
+      focusAfterRead.current = true;
+      setOffline(true);
+      setAccess({ kind: "offline" });
+      setRegistry({ kind: "idle" });
+      setVersion({ kind: "idle" });
+    };
+    const onOnline = () => {
+      setOffline(false);
+      setAttempt((n) => n + 1);
+    };
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
+    return () => {
+      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", onOnline);
+    };
+  }, []);
+
+  // Access goes back to "checking" in the same render, so a selected run is never re-read before access is.
   const retry = () => {
     userAction.current = true;
+    setAccess({ kind: "loading" });
     setAttempt((n) => n + 1);
   };
   const session = access.kind === "ok" ? access.data : null;
   const list = registry.kind === "ok" && loadedProject === projectId ? registry.data : null;
   const detail = list && version.kind === "ok" && version.data.version.id === versionId ? version.data : null;
   const execution = executionSummary(detail?.execution);
-  const historyRequested = params.get("history") === "1" || ["model", "scenario", "run", "after"].some(key => params.has(key));
+  const historyRequested = params.get("history") === "1" || ["model", "scenario", "after"].some(key => params.has(key)) ||
+    (params.has("run") && runParam.kind === "none");
   const valuationVersion = detail?.execution &&
     (detail.execution.status === "available" || detail.execution.reason !== "valuation_version_unsupported");
   const runwaySelected = !!session && !!detail &&
@@ -185,6 +251,20 @@ export function ProjectModelRegistry() {
   const accessHref = projectHint.kind === "project" && session?.projectIds.includes(projectHint.projectId)
     ? workspaceProjectHref("/workspace/access", projectHint.projectId)
     : "/workspace/access";
+  const query = params.toString();
+  const signIn = signInHref(query ? `${pathname}?${query}` : pathname);
+  const summary = list && projectId ? registrySummary(list, projectId) : null;
+  const isOffline = offline || access.kind === "offline";
+  const runGate: RunGate = isOffline ? "offline"
+    : access.kind === "signed_out" ? "expired"
+      : access.kind === "loading" || registry.kind === "loading" || version.kind === "loading" ? "waiting"
+        : session && projectId && !session.projectIds.includes(projectId) ? "not_granted"
+          : session && detail ? "ready" : "blocked";
+  const backToVersions = () => {
+    navigate({ run: null });
+    focusAfterRead.current = false;
+    requestAnimationFrame(() => versionsHeading.current?.focus());
+  };
 
   return (
     <div className="space-y-4">
@@ -202,10 +282,18 @@ export function ProjectModelRegistry() {
                 : "This session has no authorized projects."
               : access.kind === "signed_out"
                 ? FAILURE_MESSAGES.signed_out
-                : access.kind === "denied"
+                : access.kind === "offline"
+                  ? `${OFFLINE_MESSAGE.title}. Workspace access cannot be checked until you are online.`
+                  : access.kind === "denied"
                   ? "This session does not have workspace access."
                   : "The workspace access service is unavailable. Try checking again."}
         </p>
+        {access.kind === "signed_out" && (
+          <div className="space-y-1 text-sm" data-testid="registry-signed-out">
+            {projectId && <p>{FAILURE_DETAILS.signed_out}</p>}
+            <Link className="text-cyan-300 underline" href={signIn}>Sign in through your organization</Link>
+          </div>
+        )}
         <label htmlFor="registry-project" className="block text-sm font-semibold">Authorized project</label>
         <select
           id="registry-project"
@@ -223,39 +311,83 @@ export function ProjectModelRegistry() {
         </select>
       </section>
 
-      {projectId && registry.kind !== "idle" && (
+      {projectId && (registry.kind !== "idle" || access.kind === "offline") && (
         <section className={panel} aria-labelledby="registry-versions-heading" aria-busy={registry.kind === "loading"}>
           <h2 ref={versionsHeading} tabIndex={-1} id="registry-versions-heading" className="text-xl font-semibold break-all focus:outline focus:outline-2 focus:outline-cyan-300">Model versions · {projectId}</h2>
+          {access.kind === "offline" && <Problem kind="offline" retry={retry} focusRef={problem} />}
           {registry.kind === "loading" && <p>Loading this project&apos;s model registry…</p>}
-          {registry.kind !== "loading" && registry.kind !== "ok" && (
+          {registry.kind !== "loading" && registry.kind !== "ok" && registry.kind !== "idle" && (
             <Problem kind={registry.kind} retry={retry} focusRef={problem}>
               {registry.kind === "denied" && session && !session.projectIds.includes(projectId) && (
                 <p className="text-sm">This project is not among this session&apos;s current grants.</p>
               )}
+              {registry.kind === "denied" && <Link className="block text-cyan-300 underline" href={accessHref}>Review workspace access</Link>}
+              {(registry.kind === "not_found" || registry.kind === "invalid_identity") && (
+                <button type="button" className={button} onClick={() => navigate({ project: null, version: null })}>Show the list</button>
+              )}
             </Problem>
           )}
-          {list && (list.versions.length === 0 ? (
-            <p data-testid="registry-empty">No model versions are stored in this project. Nothing has been created for you.</p>
+          {list && summary && (
+            <>
+              <p className="break-words" data-testid="registry-summary">
+                <span className="break-all font-semibold">{summary.statusLine}</span> — Read from the project&apos;s model registry after your access was checked.
+              </p>
+              <dl className="grid min-w-0 grid-cols-1 gap-3 min-[360px]:grid-cols-2" aria-label={`Summary · ${projectId}`}>
+                {([
+                  ["Project", <span key="p" className="break-all font-mono">{projectId}</span>, "Display name not returned by the access check"],
+                  ["Model versions in this project", String(summary.count), summary.count === 0 ? "The registry answered with an empty list" : null],
+                  ["Latest version", list.versions.length ? summary.latest.value : "None yet", list.versions.length ? summary.latest.reason : null],
+                ] as const).map(([term, value, note]) => (
+                  <div key={term} className="min-w-0 rounded-md border border-slate-700 p-3">
+                    <dt className="text-sm text-slate-300">{term}</dt>
+                    <dd className="break-words text-lg font-semibold">{value}</dd>
+                    {note && <dd className="text-xs text-slate-400">{note}</dd>}
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
+          {list && summary && (list.versions.length === 0 ? (
+            <div data-testid="registry-empty" className="space-y-1">
+              <p className="font-semibold">This project has no model versions yet</p>
+              <p className="text-sm">The registry answered and the list is empty. This is a real zero, not a failure.</p>
+              <Link className="text-cyan-300 underline" href="/home">Open the demo workspace</Link>
+            </div>
           ) : (
-            <ul className="space-y-2" aria-label="Stored model versions">
-              {list.versions.map((item) => {
-                const definition = definitionOf(item.definitionId);
-                const selected = item.id === versionId;
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      className={`${button} w-full text-left break-words ${selected ? "border-cyan-300" : ""}`}
-                      aria-current={selected ? "true" : undefined}
-                      onClick={() => navigate({ version: item.id })}
-                    >
-                      {definition ? `${definition.experimentId} ${definition.name}` : item.definitionId} · version {item.version}{" "}
-                      <span className="font-mono text-xs">({item.id})</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+            <div role="region" tabIndex={0} aria-labelledby="registry-versions-heading" className="overflow-x-auto focus:outline focus:outline-2 focus:outline-cyan-300">
+              <table className="min-w-[720px] text-left text-sm" aria-label="Stored model versions">
+                <thead>
+                  <tr>{["Model version", "Name", "Status", "Assumptions", "Runs you can open", "Action"].map((label) => (
+                    <th key={label} scope="col" className="border-b border-slate-700 px-2 py-1 align-bottom">{label}</th>
+                  ))}</tr>
+                </thead>
+                <tbody>
+                  {summary.rows.map((row) => {
+                    const selected = row.id === versionId;
+                    return (
+                      <tr key={row.id} className="align-top">
+                        <th scope="row" className="px-2 py-2 font-normal"><span className="break-all font-mono text-xs">{row.id}</span> · version {row.version}</th>
+                        <td className="px-2 py-2 break-words">{row.name}</td>
+                        <td className="px-2 py-2">{statusCell(row.status)}</td>
+                        <td className="px-2 py-2">{statusCell(row.assumptions)}</td>
+                        <td className="px-2 py-2">{row.runs.reason}</td>
+                        <td className="px-2 py-2">
+                          <button
+                            type="button"
+                            className={`${button} text-left ${selected ? "border-cyan-300" : ""}`}
+                            aria-current={selected ? "true" : undefined}
+                            aria-label={`Open version ${row.version} · ${row.name}`}
+                            onClick={() => navigate({ version: row.id })}
+                          >
+                            Open version {row.version}
+                          </button>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
           ))}
         </section>
       )}
@@ -266,9 +398,10 @@ export function ProjectModelRegistry() {
           {version.kind === "loading" && <p>Loading the exact version…</p>}
           {version.kind !== "loading" && version.kind !== "ok" && (
             <Problem kind={version.kind} retry={retry} focusRef={problem}>
-              {version.kind === "not_found" && (
-                <button type="button" className={button} onClick={() => navigate({ version: null })}>Back to this project&apos;s versions</button>
+              {(version.kind === "not_found" || version.kind === "invalid_identity") && (
+                <button type="button" className={button} onClick={() => navigate({ version: null })}>Show the list</button>
               )}
+              {version.kind === "denied" && <Link className="block text-cyan-300 underline" href={accessHref}>Review workspace access</Link>}
             </Problem>
           )}
           {detail && (
@@ -339,9 +472,21 @@ export function ProjectModelRegistry() {
           )}
         </section>
       )}
+      {runParam.kind !== "none" && (runParam.kind === "local" || (projectId && versionId)) && (
+        <SelectedRunPanel key={runParam.runId} param={runParam} projectId={projectId} versionId={versionId} gate={runGate}
+          settled={readsSettled} attempt={attempt} accessHref={accessHref} signIn={signIn} retry={retry} onBack={backToVersions}
+          onExpired={() => {
+            sequence.current += 1;
+            setAccess({ kind: "signed_out" });
+            setRegistry({ kind: "idle" });
+            setVersion({ kind: "idle" });
+          }}
+          onShowRun={(id) => navigate({ run: id })} claimFocus={runClaimsFocus} />
+      )}
       <nav className="flex flex-wrap gap-x-4 gap-y-2 text-sm" aria-label="Model registry recovery">
         <Link className="text-cyan-300 underline" href={accessHref}>Review workspace access</Link>
         <Link className="text-cyan-300 underline" href="/explore/models">Browse the public model catalogue</Link>
+        <Link className="text-cyan-300 underline" href="/explore/models/cash-flow-runway">Open the public runway calculator</Link>
       </nav>
     </div>
   );

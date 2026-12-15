@@ -11,6 +11,7 @@ import {
 } from "@/lib/m8/model-workspace";
 import { calculateRunwayForm } from "@/lib/site/runway-inputs";
 import { SiteIcon } from "./icon";
+import { useBrowserOffline } from "./use-browser-offline";
 
 /**
  * Public "Try your own numbers" form for the cash-flow & runway model.
@@ -51,6 +52,7 @@ export function RunwayTry() {
   const [status, setStatus] = useState("");
   const seq = useRef(0);
   const form = useRef<HTMLFormElement>(null);
+  const offline = useBrowserOffline();
 
   const signature = JSON.stringify(values);
   const stale = run !== null && ranWith !== signature;
@@ -127,6 +129,12 @@ export function RunwayTry() {
             <button className="btn" type="button" onClick={reset}>Reset to sample</button>
           </div>
           <p id="try-status" role="status" aria-live="polite" className="sm b" style={{ marginTop: 12, minHeight: 24 }}>{status}</p>
+          {offline && (
+            <p className="prov inf" data-testid="try-offline" style={{ marginTop: 8 }}>
+              <SiteIcon name="info" />
+              <span><b>The calculation still works offline.</b> This calculation runs in your browser and needs no service. Links to other pages need a connection.</span>
+            </p>
+          )}
         </form>
       </div>
       <div className="b stack">
@@ -161,6 +169,17 @@ export function RunwayTry() {
             <p className="sm" style={{ marginTop: 6 }}>No result yet. Select Calculate to run the model on the inputs shown.</p>
           )}
         </div>
+        {run && !stale && (
+          <div className="card" style={{ padding: 18 }} data-testid="local-run">
+            <p className="b sm">This result exists only in this tab</p>
+            <p className="xs mu" style={{ marginTop: 6 }}>
+              Run <span className="mono" style={{ overflowWrap: "anywhere" }}>{run.id}</span> was calculated here from the inputs you typed. It was not sent anywhere and it disappears on reload. Keeping work needs access.
+            </p>
+            <Link className="sm b" href="/contact?topic=access" style={{ display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, marginTop: 4 }}>
+              I want to keep work like this <SiteIcon name="arrow" size={14} />
+            </Link>
+          </div>
+        )}
         <button className="btn" type="button" onClick={download} disabled={!run || stale}>
           <SiteIcon name="dl" />Download result (JSON)
         </button>

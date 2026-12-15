@@ -94,7 +94,7 @@ export default function CashFlowRunwayPage() {
 <section className="sec" aria-labelledby="next">
 <div className="wrap card" style={{padding: "32px", display: "flex", flexWrap: "wrap", gap: "20px", justifyContent: "space-between", alignItems: "center"}}>
 <div><h2 id="next" className="h3">Want to keep your work or use your own data?</h2><p className="mu sm" style={{marginTop: "4px"}}>Saving and connected data need an account. Access is by request while sign-in is being built.</p></div>
-<div className="row"><Link className="btn p" href="/contact">Request access</Link><Link className="btn" href="/use-cases/forecast-cash-runway">See the use case</Link></div>
+<div className="row"><Link className="btn p" href="/contact?topic=access">Request access</Link><Link className="btn" href="/use-cases/forecast-cash-runway">See the use case</Link></div>
 </div>
 </section>
 
