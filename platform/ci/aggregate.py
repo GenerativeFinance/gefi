@@ -1,5 +1,6 @@
 """Required PR check: fail on failed/skipped jobs, missing reports or zero tests."""
 import hashlib
+import html
 import json
 import os
 
@@ -102,11 +103,23 @@ ABSENT_PREFIXES = ("not_run", "not_run_after:", "preflight_failed:", "tool_missi
 FAILURE_REASONS_SHOWN = 10
 
 
+def job_reason(result):
+    """#967: a cancelled job is named apart from a failed one; a successful job with no usable report is report_missing."""
+    if result == "cancelled":
+        return "job_cancelled"
+    return "job_failed" if result != "success" else "report_missing"
+
+
+def report_presence(report, lane):
+    """#967, diagnostic: whether the lane uploaded a readable report of its own, whatever its content."""
+    return "present" if isinstance(report, dict) and report.get("lane") == lane and isinstance(report.get("checks"), list) else "missing"
+
+
 def classify(lane, report, result, revision, source):
-    """Why a lane did not pass (#967): one of job_failed, report_missing, report_stale, check_failed:<name>,
+    """Why a lane did not pass (#967): one of job_failed, job_cancelled, report_missing, report_stale, check_failed:<name>,
     evidence_absent:<name> or counts_invalid:<name>. Diagnostic only; assess() decides pass or fail as before."""
     if not isinstance(report, dict) or report.get("lane") != lane or not isinstance(report.get("checks"), list):
-        return "job_failed" if result != "success" else "report_missing"
+        return job_reason(result)
     if report.get("revision") != revision or report.get("source_sha256") != source or report.get("dirty") is not False:
         return "report_stale"
     seen = {}
@@ -142,7 +155,7 @@ def classify(lane, report, result, revision, source):
             if decision.get("affected") is True and smoke is None:
                 return "evidence_absent:container-smoke"
             return "evidence_absent:container-applicability"
-    return "job_failed" if result != "success" else "report_missing"
+    return job_reason(result)
 
 
 def producer_of(report, attempt):
@@ -169,7 +182,8 @@ def assess(reports, jobs, revision, source, tier="pr", attempt=None):
         if lane == "containers":
             decided, detail = containers_decision(report)
             okay = okay and decided
-        entry = {"name": lane, "status": "passed" if okay else "failed", "counts": None, "job_result": result}
+        entry = {"name": lane, "status": "passed" if okay else "failed", "counts": None, "job_result": result,
+                 "report": report_presence(report, lane)}
         entry["producer"], entry["reused_from_attempt"], entry["producer_status"] = producer_of(report, attempt)
         if okay:
             entry["reason"] = detail if lane == "containers" else "passed"
@@ -183,13 +197,18 @@ def assess(reports, jobs, revision, source, tier="pr", attempt=None):
             if detail:
                 entry["detail"] = detail
             first = report.get("first_failure") if isinstance(report, dict) else None
-            if isinstance(first, dict) and entry["reason"] not in ("report_stale", "report_missing", "job_failed"):
+            if isinstance(first, dict) and entry["reason"] not in ("report_stale", "report_missing", "job_failed", "job_cancelled"):
                 entry["first_failure"] = first
             else:
                 entry["first_failure"] = {"lane": lane, "check": None, "message": f"{entry['reason']} (job {result})",
                                           "source_sha": revision, "source_sha256": source}
         checks.append(entry)
     return checks
+
+
+def shown(value):
+    """#967: escape a message for the Markdown job summary, so `<file>` or `a & b` is shown, not read as HTML."""
+    return html.escape(str(value), quote=False).replace("\n", " ")
 
 
 def produced(check):
@@ -201,6 +220,17 @@ def produced(check):
         return " [producer unknown]"
     attempt = check["producer"]["run_attempt"]
     return f" [attempt {attempt}, reused]" if status == "reused" else f" [attempt {attempt}]"
+
+
+def summary_lines(checks, first):
+    lines = ""
+    if first:
+        where = f' at {shown(first["file"])}:{shown(first["line"])}' if first.get("file") else ""
+        lines += f'**First failure:** {shown(first.get("lane"))} / {shown(first.get("check"))}{where}: {shown(first.get("message"))}\n\n'
+    for check in checks:
+        detail = f' ({shown(check["reason"])})' if check.get("reason") not in (None, "passed") else ""
+        lines += f'- {shown(check["name"])}: {shown(check["status"])}{detail}{produced(check)}\n'
+    return lines
 
 
 def contribution_artifact_passed(path, research):
@@ -246,12 +276,7 @@ def main():
     if summary:
         with open(summary, "a") as stream:
             stream.write("## Canonical platform CI\n\n")
-            if first:
-                where = f' at {first["file"]}:{first["line"]}' if first.get("file") else ""
-                stream.write(f'**First failure:** {first.get("lane")} / {first.get("check")}{where}: {first.get("message")}\n\n')
-            for check in checks:
-                detail = f' ({check["reason"]})' if check.get("reason") not in (None, "passed") else ""
-                stream.write(f'- {check["name"]}: {check["status"]}{detail}{produced(check)}\n')
+            stream.write(summary_lines(checks, first))
             stream.write("\nRelease blockers are recorded in platform/ci/gates.json; PR checks do not certify production proof readiness.\n")
     return code
 
