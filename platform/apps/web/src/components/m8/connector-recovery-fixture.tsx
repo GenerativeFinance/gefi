@@ -1,7 +1,9 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   DEFAULT_FIXTURE_KEY,
+  DRAFT_HREF,
   FIXTURE_VERSIONS,
   connectorReadiness,
   type CredentialState,
@@ -12,10 +14,25 @@ import {
  * belongs to one exact version: it is held by a child keyed on the selection,
  * so changing version can never show the previous version's status.
  */
-export function ConnectorRecoveryFixture() {
+export function ConnectorRecoveryFixture({
+  request,
+  onCredentialChange,
+}: {
+  /** Opens a version from outside (a provider connection row) and moves focus to its outcome. */
+  request?: { key: string; seq: number } | null;
+  /** Reports the simulated credential of the version shown, so a connection list can read the same state. */
+  onCredentialChange?: (key: string, credential: CredentialState) => void;
+} = {}) {
   const [selected, setSelected] = useState(DEFAULT_FIXTURE_KEY);
   // Focus moves only after a recovery action, never on first load.
   const [focusNext, setFocusNext] = useState(false);
+  const [focusToken, setFocusToken] = useState(0);
+  useEffect(() => {
+    if (!request) return;
+    setFocusNext(true);
+    setSelected(request.key);
+    setFocusToken(request.seq);
+  }, [request]);
   return (
     <section className="card col" aria-labelledby="h-connector-fixture">
       <h2 id="h-connector-fixture" className="b">Synthetic connector readiness</h2>
@@ -31,6 +48,7 @@ export function ConnectorRecoveryFixture() {
           value={selected}
           onChange={(event) => {
             setFocusNext(false);
+            setFocusToken(0);
             setSelected(event.target.value);
           }}
         >
@@ -45,6 +63,8 @@ export function ConnectorRecoveryFixture() {
         key={selected}
         versionKey={selected}
         focusOnMount={focusNext}
+        focusToken={focusToken}
+        onCredentialChange={onCredentialChange}
         onOpen={(target) => {
           setFocusNext(true);
           setSelected(target);
@@ -57,10 +77,14 @@ export function ConnectorRecoveryFixture() {
 function VersionReadiness({
   versionKey,
   focusOnMount,
+  focusToken,
+  onCredentialChange,
   onOpen,
 }: {
   versionKey: string;
   focusOnMount: boolean;
+  focusToken: number;
+  onCredentialChange?: (key: string, credential: CredentialState) => void;
   onOpen: (target: string) => void;
 }) {
   const [credential, setCredential] = useState<CredentialState>("expired");
@@ -70,6 +94,13 @@ function VersionReadiness({
   useEffect(() => {
     if (moved) heading.current?.focus();
   }, [moved, credential]);
+  // An outside request for the version already shown still moves focus to its outcome.
+  useEffect(() => {
+    if (focusToken) heading.current?.focus();
+  }, [focusToken]);
+  useEffect(() => {
+    onCredentialChange?.(versionKey, credential);
+  }, [onCredentialChange, versionKey, credential]);
   const id = `h-connector-outcome`;
   const recovery = outcome.recovery;
   return (
@@ -110,6 +141,12 @@ function VersionReadiness({
           {recovery.label}
         </button>
       ) : null}
+      {outcome.verdict === "connector_offline" && (
+        <Link className="btn" href={DRAFT_HREF}>Prepare a local draft</Link>
+      )}
+      {outcome.verdict === "credential_restored" && (
+        <Link className="btn" href={DRAFT_HREF}>Describe the dataset</Link>
+      )}
     </div>
   );
 }

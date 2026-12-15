@@ -66,6 +66,36 @@ try {
     assert.equal(await page.getByRole("heading", { name: /History · Revision/ }).count(), 0);
     await press(revisions.getByRole("link", { name: "Revision 2" }));
     await verifyRevision(expected[1]);
+    // G03-S13 additions: the comparison table, row links that move focus, the eligible readback link and "Your proposal".
+    const compared = page.getByRole("region", { name: "Proposal revisions compared" });
+    assert.equal(await compared.locator("tbody tr").count(), 3);
+    assert.deepEqual(await compared.locator("tbody tr").evaluateAll(rows => rows.map(row => row.querySelector('[data-label="Outcome"]').textContent)),
+      expected.map(([, status]) => status));
+    await compared.locator("tbody tr").first().getByText("Not checked yet", { exact: true }).waitFor();
+    await press(compared.getByRole("link", { name: "Open revision 3" }));
+    const third = await verifyRevision(expected[2]);
+    await page.waitForFunction(() => document.activeElement?.id === "proposal-revision" || document.activeElement?.tagName === "SUMMARY");
+    assert.equal(await third.getByRole("link", { name: "See the readback for your own dataset, DS-0131" }).getAttribute("href"), "/data?dataset=DS-0131%401");
+    await press(compared.getByRole("link", { name: "Open revision 2" }));
+    await page.getByRole("region", { name: "Revision 2 · Refused", exact: true }).waitFor();
+    await page.waitForFunction(() => document.activeElement?.id === "proposal-revision");
+    if (width === 390) {
+      const box = await revisions.getByRole("link", { name: "Revision 1" }).boundingBox();
+      assert.ok(box.height >= 44, "revision links are 44 px tall");
+    }
+    await press(revisions.getByRole("link", { name: "Your proposal · DS-0131" }));
+    await page.getByRole("heading", { name: "Your own proposal is not in this worked example" }).waitFor();
+    assert.equal(await page.getByRole("region", { name: "Proposal revisions compared" }).count(), 0, "no worked-example table");
+    assert.equal(await page.getByRole("link", { name: "Back to save and review" }).getAttribute("href"), "/data/sharing/review?dataset=DS-0131%401");
+    assert.equal(await page.getByText(/Pending policy check|Eligible for review/).count(), 0, "your proposal has no status");
+    for (const narrow of [320]) {
+      await page.setViewportSize({ width: narrow, height: 900 });
+      await page.goto(origin + "/data/provider-proposals?revision=3");
+      await page.getByRole("region", { name: "Proposal revisions compared" }).waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "no sideways scroll at 320");
+      await page.setViewportSize({ width, height: 900 });
+    }
+
     assert.deepEqual(writes, []);
     assert.deepEqual(errors, []);
     console.log(`Provider proposal revision evidence and history verified at ${width}px`);

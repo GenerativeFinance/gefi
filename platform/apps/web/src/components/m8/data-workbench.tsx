@@ -4,20 +4,30 @@ import Link from "next/link";
 import Form from "next/form";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
+  APPROVED_CLASSIFICATION,
+  CLASSIFICATION_READ_STATES,
+  PENDING_CLASSIFICATION_FIXTURE,
+  classificationCell,
+  classificationReads,
   createMetadataDraft,
   DATASETS,
+  draftKeepOutcome,
+  LOCAL_DRAFT_LIMIT,
+  markingSummary,
+  type ClassificationReadState,
   datasetKey,
   datasetPreflight,
   inspectEvidence,
-  metadataIdentity,
   reconcileMarkings,
   schemaRows,
   sensitiveCategories,
   sensitiveCategoryLabels,
   proposalPurposes,
   proposalStorageBoundaries,
+  type DatasetVersion,
   type MetadataDraftInput,
 } from "@/lib/m8/data-workspace";
+import styles from "./dataset-versions.module.css";
 import { useWorkspace } from "./workspace-provider";
 import { StatePanel } from "./state-panel";
 import { CATALOGUE_KEYS, DatasetVersionOverview } from "./dataset-version-overview";
@@ -53,7 +63,12 @@ export function DataWorkbench({
   ];
   const inCatalogue = CATALOGUE_KEYS.has(selected);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [receipt, setReceipt] = useState("");
+  // The outcome of the last "Keep" since the fields were last edited; null while nothing was kept since.
+  const [keep, setKeep] = useState<
+    { kind: "kept" | "duplicate"; dataset: DatasetVersion } | { kind: "limit"; last: DatasetVersion | undefined } | null
+  >(null);
+  const [editedSinceKeep, setEditedSinceKeep] = useState(false);
+  const [classificationRead, setClassificationRead] = useState<ClassificationReadState>("none_recorded");
   const [proof, setProof] = useState(false);
   const [inspected, setInspected] = useState(false);
   const [envelope, setEnvelope] = useState("");
@@ -109,12 +124,14 @@ export function DataWorkbench({
     setSchemaText("");
     setMarkings({});
     setErrors({});
-    setReceipt("");
+    setKeep(null);
+    setEditedSinceKeep(false);
   }
   const dataset = records.find((dataset) => datasetKey(dataset) === selected);
+  const localDraftGone = view === "data" && /^LOCAL-DATA-/.test(selected);
   function register(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setReceipt("");
+    setKeep(null);
     const raw = Object.fromEntries(
       new FormData(event.currentTarget),
     ) as MetadataDraftInput;
@@ -133,28 +150,23 @@ export function DataWorkbench({
       return;
     }
     setErrors({});
-    if (datasets.length >= 50) {
-      setErrors({
-        _form: "This local session is limited to 50 metadata drafts.",
-      });
+    const outcome = draftKeepOutcome(datasets, result.dataset);
+    if (outcome.kind === "limit") {
+      // Not a field error: nothing is wrong with the form, the session is full.
+      setKeep({ kind: "limit", last: datasets.at(-1) });
       return;
     }
-    const existing = datasets.find(
-      (record) => metadataIdentity(record) === metadataIdentity(result.dataset),
-    );
     unsavedDraft = null;
     setRestoredNote("");
-    if (existing) {
-      setReceipt(
-        `${existing.id}@1 already holds this exact metadata draft; no duplicate was created.`,
-      );
+    setEditedSinceKeep(false);
+    if (outcome.kind === "duplicate") {
+      setKeep({ kind: "duplicate", dataset: outcome.existing });
       return;
     }
     addDataset(result.dataset);
-    setReceipt(
-      `${result.dataset.id}@1 retained as an unregistered metadata draft in this session. No records were uploaded, connection tested or grant approved.`,
-    );
+    setKeep({ kind: "kept", dataset: result.dataset });
   }
+  const marking = markingSummary(rows, markings);
   if (!dataset && !(view === "data" && inCatalogue))
     return (
       <StatePanel
@@ -165,8 +177,25 @@ export function DataWorkbench({
           label: "Open DS-0102 v3 explicitly",
         }}
       >
-        The exact selected version was not found. A refreshed local metadata
-        draft is not replaced by a fixture.
+        {localDraftGone ? (
+          <>
+            <p>
+              The draft is gone because the tab was reloaded. Drafts live in this tab only. The address still names
+              the draft, but it is no longer held and nothing was saved anywhere else.
+            </p>
+            <dl className="kvs xs">
+              <dt>Draft</dt><dd>Gone · the tab was reloaded</dd>
+              <dt>Submitted</dt><dd>No · nothing to undo</dd>
+              <dt>Uploaded</dt><dd>Nothing</dd>
+            </dl>
+            <p><Link className="btn s" href="/data#h-prepare-draft">Start the draft again</Link></p>
+          </>
+        ) : (
+          <p>
+            The address names a version this session does not hold, for example a local draft after a reload. No
+            other version is shown in its place.
+          </p>
+        )}
       </StatePanel>
     );
   const preflight = dataset ? datasetPreflight(dataset, proof) : null;
@@ -266,8 +295,8 @@ export function DataWorkbench({
       </section>
       )}
       {view === "data" && (
-        <form noValidate ref={form} className="card col" onSubmit={register} onReset={clearDraftForm} onInput={() => rememberDraft()}>
-          <h2 className="b">Prepare metadata draft</h2>
+        <form noValidate ref={form} className="card col" onSubmit={register} onReset={clearDraftForm} onInput={() => { rememberDraft(); setEditedSinceKeep(true); }}>
+          <h2 className="b" id="h-prepare-draft">Prepare metadata draft</h2>
           <ul className="sm">
             <li><b>Retained:</b> the proposal fields below, in this browser tab&apos;s memory only, including while you inspect another version. Refreshing the tab discards them.</li>
             <li><b>Reads raw records:</b> no. Nothing is uploaded, and no file or connector is read.</li>
@@ -279,6 +308,12 @@ export function DataWorkbench({
             Use a non-secret artifact reference. Keep credentials and personal records out of the form.
           </p>
           <p role="status" className="sm">{restoredNote}</p>
+          <p role="status" className="sm">
+            {(keep === null || editedSinceKeep) && (datasets.length === 0
+              ? <><b>Nothing is kept yet.</b> The fields hold what you typed. Until you choose &ldquo;Keep unregistered metadata draft&rdquo; there is no draft, and nothing has left this page.</>
+              : <><b>Changes since the last kept draft are not kept yet.</b> They stay in the fields until you choose &ldquo;Keep unregistered metadata draft&rdquo;; nothing has left this page.</>)}
+          </p>
+          <p className="sm"><a href="#meta-sensitive">Mark sensitive fields first</a></p>
           {Object.keys(errors).length > 0 && (
             <div role="alert" className="call bad">
               Correct the marked metadata fields. {errors._form}
@@ -326,7 +361,7 @@ export function DataWorkbench({
               </div>
             ))}
           </div>
-          <fieldset className="col sm" aria-describedby="meta-sensitive-help">
+          <fieldset className="col sm" id="meta-sensitive" aria-describedby="meta-sensitive-help">
             <legend className="b">Sensitive fields</legend>
             <p className="xs mu" id="meta-sensitive-help" tabIndex={-1}>
               {errors.sensitiveFields ??
@@ -393,6 +428,16 @@ export function DataWorkbench({
               </ul>
             )}
           </fieldset>
+          {marking.fields > 0 && (
+            <MarkingComparison
+              rows={rows}
+              markings={markings}
+              summary={marking}
+              categoryMissing={!!errors.sensitiveFields}
+              read={classificationRead}
+              onRead={setClassificationRead}
+            />
+          )}
           <label className="col sm">
             Currency
             <select name="currency" className="btn" defaultValue="USD">
@@ -426,10 +471,29 @@ export function DataWorkbench({
             <button className="btn" type="button" disabled aria-describedby="provider-submit-help">Submit to provider review · unavailable</button>
           </div>
           <p className="xs mu" id="provider-submit-help">Provider review submissions need an authenticated registration endpoint. A draft stays unpublished.</p>
-          {receipt && (
-            <p role="status" className="call inf">
-              {receipt}
-            </p>
+          <p className="xs"><Link prefetch={false} href="/data/sharing/review?dataset=DS-0131%401">Go to save and review</Link> to see everything a submission would contain.</p>
+          <div role="status">
+            {keep?.kind === "kept" && (
+              <p className="call inf">
+                {keep.dataset.id}@1 retained as an unregistered metadata draft in this session. No records were
+                uploaded, connection tested or grant approved.
+              </p>
+            )}
+            {keep?.kind === "duplicate" && (
+              <p className="call inf">
+                <b>This exact draft is already kept.</b> The session already holds this exact metadata draft
+                ({keep.dataset.id}@1); no duplicate was created. Changing any field makes a different draft.
+              </p>
+            )}
+            {keep?.kind === "limit" && (
+              <p className="call wa">
+                <b>This local session is limited to {LOCAL_DRAFT_LIMIT} metadata drafts.</b> Nothing was added.
+                Drafts already kept stay readable. Reloading the tab starts a new local session and discards them all.
+              </p>
+            )}
+          </div>
+          {keep && (keep.kind === "limit" ? keep.last : keep.dataset) && (
+            <KeptDraftNext dataset={(keep.kind === "limit" ? keep.last : keep.dataset)!} full={keep.kind === "kept"} />
           )}
           {datasets.length > 0 && (
             <ul>
@@ -628,6 +692,109 @@ export function DataWorkbench({
         </section>
       )}
     </section>
+  );
+}
+
+/**
+ * G03-S05: the local marking beside the recorded classification, so the two are never confused. A local draft has
+ * never been on the service, so its own answer is "None recorded"; the other read answers of the classification
+ * contract (#1127, no route) are a labelled preview. Nothing here ever reads "approved".
+ */
+function MarkingComparison({ rows, markings, summary, categoryMissing, read, onRead }: {
+  rows: ReturnType<typeof schemaRows>;
+  markings: Record<string, string>;
+  summary: ReturnType<typeof markingSummary>;
+  categoryMissing: boolean;
+  read: ClassificationReadState;
+  onRead: (read: ClassificationReadState) => void;
+}) {
+  const answer = classificationReads[read];
+  const recordMarked = new Set<string>(PENDING_CLASSIFICATION_FIXTURE.marked);
+  const tiles: [string, string][] = [
+    ["Fields", String(summary.fields)],
+    ["Marked sensitive (local)", summary.uncategorised ? `${summary.marked} · ${summary.uncategorised} without a category` : String(summary.marked)],
+    ["Not marked", String(summary.notMarked)],
+    ...(summary.setAside.length ? [["Marking set aside", `${summary.setAside.join(", ")} · not in the typed schema`] as [string, string]] : []),
+    ["Recorded classification", answer.tile],
+    categoryMissing ? ["Draft kept", "No · choose a category first"] : ["Approved classification", APPROVED_CLASSIFICATION],
+  ];
+  return (
+    <section className="col sm" aria-labelledby="h-marking-compare">
+      <h3 id="h-marking-compare" className="sm b">Your marking beside the recorded classification</h3>
+      <div className="g4">
+        {tiles.map(([label, value]) => (
+          <div className="kpi" key={label}>
+            <div className="kl">{label}</div>
+            <div className="ks" style={{ fontSize: 14, color: "var(--tx)", overflowWrap: "anywhere" }}>{value}</div>
+          </div>
+        ))}
+      </div>
+      <div className="row" style={{ flexWrap: "wrap", gap: 8, alignItems: "center" }}>
+        <label className="col sm" htmlFor="classification-read">
+          Classification read (demo fixture)
+        </label>
+        {/* A preview control, not a draft field: it has no name and does not mark the draft as edited. */}
+        <select id="classification-read" className="btn" value={read} onInput={(event) => event.stopPropagation()}
+          onChange={(event) => onRead(event.currentTarget.value as ClassificationReadState)}>
+          {CLASSIFICATION_READ_STATES.map((key) => <option key={key} value={key}>{classificationReads[key].option}</option>)}
+        </select>
+        {read !== "none_recorded" && <span className="chip sim">Demo fixture · no classification service</span>}
+      </div>
+      <div role="status" className="xs">
+        <p className="b">{answer.title}</p>
+        <p className="mu">{answer.text}</p>
+      </div>
+      <div className="tw" role="region" tabIndex={0} aria-label="Local marking and recorded classification">
+        <table className={`tbl sm ${styles.stack}`}>
+          <thead>
+            <tr><th>Field</th><th>Type</th><th>Unit</th><th>Your local marking</th><th>Recorded classification</th><th>In an aggregate output</th></tr>
+          </thead>
+          <tbody>
+            {rows.flatMap((row) => {
+              if (row.status !== "field") return [];
+              const marked = row.name in markings;
+              const category = markings[row.name] as keyof typeof sensitiveCategoryLabels | undefined;
+              return [(
+                <tr key={row.index}>
+                  <td data-label="Field" className="mono" style={{ overflowWrap: "anywhere" }}>{row.name}</td>
+                  <td data-label="Type">{row.type}</td>
+                  <td data-label="Unit">{row.unit}</td>
+                  <td data-label="Your local marking">
+                    {!marked ? "Not marked" : category ? `Sensitive · ${sensitiveCategoryLabels[category]}` : "Sensitive · category missing"}
+                  </td>
+                  <td data-label="Recorded classification">{classificationCell(read, recordMarked.has(row.name))}</td>
+                  <td data-label="In an aggregate output">— · not defined by any sharing method</td>
+                </tr>
+              )];
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+/**
+ * Shown after Keep: what stays local, what is still missing, and where to go next. A plain list, not a region:
+ * the region "This draft is not a usable dataset version" belongs to the kept draft's own view.
+ */
+function KeptDraftNext({ dataset, full }: { dataset: DatasetVersion; full: boolean }) {
+  const r = draftReadiness(dataset);
+  return (
+    <div className="col sm">
+      {full && (
+        <>
+          <p className="b">Session-local only</p>
+          <ul className="xs">{r.sessionLocal.map((line) => <li key={line}>{line}</li>)}</ul>
+          <p className="b">Still required for registration and use</p>
+          <ul className="xs">{r.missingForContract.map((line) => <li key={line}>{line}</li>)}</ul>
+        </>
+      )}
+      <div className="row">
+        <Link className="btn" href={`/data?dataset=${encodeURIComponent(datasetKey(dataset))}`}>Open the kept draft</Link>
+        {full && <Link className="btn" href="/data/rights">Preview the recorded terms</Link>}
+      </div>
+    </div>
   );
 }
 
