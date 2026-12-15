@@ -1,0 +1,30 @@
+.screen{display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;flex-direction:column;gap:6px}
+.states{display:flex;flex-wrap:wrap;gap:6px}
+.states button[aria-pressed="true"]{background:var(--pri);border-color:var(--pri);color:#fff}
+.head{display:flex;flex-direction:column;gap:4px;max-width:760px}
+.h{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.kpi{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--ln);border-radius:var(--rc);background:var(--s2);min-width:0}
+.kv{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+.body{display:flex;flex-direction:column;gap:16px}
+.caption{text-align:left;font-weight:600;padding:0 0 8px}
+.cards{display:none;flex-direction:column;gap:8px}
+.cards ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.cards li{border:1px solid var(--ln);border-radius:var(--rc);padding:12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.cards dl{margin:0;display:flex;flex-direction:column;gap:4px}
+.cards dl div{display:flex;justify-content:space-between;gap:12px}
+.cards dd{margin:0;text-align:right;overflow-wrap:anywhere;min-width:0}
+.panel{border:1px solid var(--ln);border-radius:var(--rc);padding:12px 14px;background:var(--s2);min-width:0}
+.actions{display:flex;flex-wrap:wrap;gap:14px}
+.action{flex:1 1 220px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.action button{min-height:44px;width:100%;justify-content:center;text-align:center}
+.action button[aria-disabled="true"]{border-style:dashed;opacity:.75;cursor:not-allowed}
+.stateCard{border:1px solid var(--ln);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:12px;background:var(--s2)}
+.stateHead{font-size:17px;font-weight:600}
+.skeleton{display:flex;flex-direction:column;gap:8px}
+.skeleton span{display:block;height:12px;border-radius:6px;background:var(--ln)}
+.skeleton span:nth-child(1){width:90%}.skeleton span:nth-child(2){width:72%}.skeleton span:nth-child(3){width:80%}
+@media (max-width:640px){
+  .wideTable{display:none}
+  .cards{display:flex}
+}
