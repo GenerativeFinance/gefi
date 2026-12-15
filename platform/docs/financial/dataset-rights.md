@@ -215,3 +215,111 @@ those vectors:
 
 A matching digest shows only that the metadata is consistent. It does not
 show truthful records, representativeness or a lawful data right.
+
+## Existing cash artifacts after rights lapse (#85)
+
+Sometimes an authorized reader opens a cash run after one of its snapshots' current dataset policy has lapsed: revoked, expired, past retention, or not yet valid. The read is still refused with 403 `cash_use_not_authorized`. In addition, the API appends one row to `domain_dataset_artifact_handling` (migration 0030) for each lapsed policy version. The row names:
+- the run and its receipt;
+- the dataset and snapshot;
+- the policy version and digest;
+- the policy's own `existingArtifactAction`;
+- the reason.
+
+The refusal body returns those rows as `artifactHandling`. A later successful read of the run returns them too.
+
+This covers the run read, its artifact, historical retrieval, explanations and reviews in `apps/api/src/cash-runs.ts`:
+- **Second transaction:** the refused read rolls back, so the rows are written in a second transaction under the same tenant lock. That transaction re-checks the reader's grants and the lapse.
+- **Once only:** a run, dataset and policy digest get at most one row. Repeated or concurrent reads add nothing.
+- **Not recorded:** the cash run list skips refused runs without recording anything. The generic `/v1/projects/:projectId/receipts/:receiptId/artifact` route refuses but does not record.
+- **Database guarantees:** the database makes rows append-only and unique, ties each row to the run's own receipt, and requires the action to equal the recorded policy version's `existingArtifactAction`.
+
+A row records that the action is due. It does not show that bytes were quarantined, deleted or reviewed. Carrying out the action stays an operator decision.
+
+`packages/db/tests/cash-runs.test.ts` covers `quarantine` (revocation) and `require_review` (an expired successor version):
+- concurrent and repeated reads;
+- a scoped read-only reviewer;
+- database refusals of an update, a delete, a duplicate, another run's row and a mismatched action;
+- the restored database after a container restart and `pg_restore`, which returns the same rows and adds none.
+
+Valuation-run dataset binding (#736) and the client (#814) are separate.
+
+## Source-terms register and snapshot source binding (#1252)
+
+`platform/data-sources/` holds one register entry per source: kind, terms
+(URL or agreement reference, version, date, and the terms-text SHA-256 or why
+it is missing), permitted uses and outputs, redistribution flag, legal-review
+status and reference, the owner decision it cites, and a withdrawal time. See
+its README for the current entries. No entry records a legal review, and #1257
+is unanswered, so the committed ECB, USDA and NOAA records permit nothing.
+
+`snapshot(body, source)` takes the source binding with the body:
+`{ sourceId, termsVersion, retrieval: { retrievedAt, retrievedBy, locator, sha256 } }`.
+It is recorded in `domain_dataset_snapshot_sources` (migration `0033`,
+append-only), keyed to the snapshot. `SnapshotBody`, `DOMAIN_VERSION` and
+every snapshot digest are unchanged.
+
+Refusals, each before anything is written:
+
+| Code | When |
+|---|---|
+| `dataset_source_unregistered` | no binding, or a source id the register does not list |
+| `dataset_retrieval_required` | no valid retrieval record (time, actor, locator, byte SHA-256), or one dated after admission |
+| `dataset_source_withdrawn` | the entry has a `withdrawnAt` at or before now, or the binding names a terms version other than the entry's current one |
+| `dataset_policy_exceeds_source` | the dataset's current policy permits a use or output the entry does not, or redistribution (`marketplace_redistribution`, `raw_records`) the entry does not allow |
+
+`resolveSource(scope, snapshotId)` and the snapshot metadata in `describe`
+return the binding, or `{ status: "source_not_recorded" }` for snapshots
+admitted before this change. Existing snapshots are not rebound.
+
+**Lapsed terms.** Withdrawing an entry, or changing its terms version, refuses
+new snapshots from it. For existing ones, the operator lists the datasets and
+current policies bound to the source:
+
+```bash
+DATABASE_URL=... node --import tsx apps/api/scripts/data-source-lapse.mts <tenant-uuid> <source-id>
+```
+
+The listing is read-only. Revoking each listed policy (a new version with
+`revoked: true`) makes the next read of each affected cash run record that
+version's `existingArtifactAction` as due (#1050, above). Carrying out the
+action stays an operator step; #1253 carries out `delete`. #1050 does not
+record valuation runs, and this adds no second action.
+
+## Corrections and what leaves the participant environment (#85 criteria 2 and 4)
+
+**Corrections.** A correction is a new snapshot with `parentSnapshotId` and
+`correctionReason`, a later `asOf`, and its own source binding and retrieval
+record. The parent snapshot, its digest, its historical policy digest and its
+source binding are unchanged and still readable (tested in
+`tests/dataset-rights.test.ts`, "binds a correction to its own retrieval").
+A correction with no binding is refused like any new snapshot.
+
+**What GeFi stores per snapshot** (PostgreSQL, tenant-scoped):
+- the snapshot body: dataset, provider, `contentDigest`, schema and policy
+  digests, `asOf`, interval, quality check IDs, status and limitation text,
+  and the correction parent and reason;
+- per record: its ID, `eventTime`, `availableAt` and `vintageId`. Record
+  values are not stored; `contentDigest` commits to them;
+- the source binding: source ID, terms version, retrieval time, retrieving
+  actor, locator and the SHA-256 of the retrieved bytes.
+
+**What the provider metadata API returns** to a `datasets:read` caller:
+- snapshot ID and digest;
+- schema and policy digests, `asOf`, interval and record count;
+- correction lineage;
+- quality check IDs and status;
+- source ID, terms version, retrieval time and retrieved-byte SHA-256.
+
+It omits record IDs, per-record timestamps, quality limitation text, the
+locator and the retrieving actor.
+
+**What a run records:** each bound snapshot's `DatasetBinding` (dataset,
+snapshot, snapshot digest, schema digest, policy digest) in its manifest.
+
+**What stays with the participant:** record values, raw content and any
+witness. A `raw_records` output on a `participant_local` dataset is refused
+whatever the policy lists. Nothing here makes a commitment evidence that the
+records are true, representative or lawfully held.
+
+This is a repository description. The provider UI that shows it is S13's,
+and #85 criterion 4 stays open until that UI exists.
