@@ -6,8 +6,9 @@ when it is, or lies under, one of those sources. Shared roots (workspace manifes
 infrastructure, the smoke runner, this map and the workflows that run it) affect every image.
 
 Anything this module cannot read with certainty is treated as affecting every image: a change whose commit range
-is unknown (`change_range`), a diff that cannot be computed, a compose Dockerfile that is missing, an `ADD`, or a
-`COPY` it cannot parse.
+is unknown (`change_range`), a diff that cannot be computed, a compose build it cannot map to one Dockerfile inside
+`platform/`, a compose Dockerfile that is missing, an `ADD`, a `COPY` it cannot parse, an instruction it does not
+know, a heredoc, a custom `syntax` frontend or another escape character.
 
 Stdlib only, so it runs in every lane and in `Platform / Required`.
 """
@@ -30,16 +31,38 @@ SHARED_PLATFORM = ("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml", "tsc
 SHARED_REPOSITORY = (".github/workflows/platform-ci.yml", ".github/workflows/platform-docker.yml")
 
 
+# Every Dockerfile instruction. Anything else is a typo or a line the joiner below misread, so it is not mapped.
+INSTRUCTIONS = frozenset({"ADD", "ARG", "CMD", "COPY", "ENTRYPOINT", "ENV", "EXPOSE", "FROM", "HEALTHCHECK", "LABEL",
+                          "MAINTAINER", "ONBUILD", "RUN", "SHELL", "STOPSIGNAL", "USER", "VOLUME", "WORKDIR"})
+DIRECTIVE = re.compile(r"#\s*(syntax|escape|check)\s*=\s*(.*?)\s*", re.IGNORECASE)
+# A BuildKit heredoc (`<<EOF`, `<<-"EOF"`): its body lines are not instructions, and this reader does not parse them.
+HEREDOC = re.compile(r"<<-?\s*[\"']?[A-Za-z_]")
+
+
 class MapError(ValueError):
     """The context map cannot be computed; callers treat every image as affected."""
 
 
 def _instructions(text):
-    """Yield (instruction, arguments) with continuation lines joined and comments dropped."""
+    """Yield (instruction, arguments) with continuation lines joined and comments dropped.
+
+    Like Docker, comment and empty lines inside a continued instruction are skipped rather than ending it. Leading
+    parser directives are honoured only when they keep Docker's default syntax: another frontend or escape character
+    changes how every later line reads, so it is refused.
+    """
     pending = ""
+    directives = True
     for raw in text.splitlines():
         line = raw.strip()
-        if not pending and (not line or line.startswith("#")):
+        if directives:
+            found = DIRECTIVE.fullmatch(line)
+            if found:
+                key, value = found.group(1).lower(), found.group(2)
+                if key == "syntax" or (key == "escape" and value != "\\"):
+                    raise MapError(f"parser directive {key}={value} is not mapped")
+                continue
+            directives = False
+        if not line or line.startswith("#"):
             continue
         if line.endswith("\\"):
             pending += line[:-1] + " "
@@ -47,8 +70,12 @@ def _instructions(text):
         line = pending + line
         pending = ""
         parts = line.split(maxsplit=1)
-        if parts:
-            yield parts[0].upper(), parts[1] if len(parts) == 2 else ""
+        instruction, rest = parts[0].upper(), parts[1] if len(parts) == 2 else ""
+        if instruction not in INSTRUCTIONS:
+            raise MapError(f"unknown dockerfile instruction {parts[0]!r}")
+        if instruction in ("RUN", "COPY", "ADD", "ONBUILD") and HEREDOC.search(rest):
+            raise MapError(f"{instruction} heredoc is not mapped")
+        yield instruction, rest
     if pending:
         raise MapError("dockerfile ends inside a continued instruction")
 
@@ -86,22 +113,50 @@ def copy_sources(text):
 
 
 def compose_dockerfiles(platform=PLATFORM):
-    """Image name -> Dockerfile path (relative to platform/) for each service compose builds."""
+    """Image name -> Dockerfile path (relative to platform/) for each service compose builds.
+
+    Every service with a `build` must name its own Dockerfile inside platform/ and build from platform/ itself. A
+    shorthand `build: <dir>`, a missing context or Dockerfile, an inline Dockerfile or additional contexts would let a
+    build read files this map does not list, so each is refused.
+    """
     text = (platform / COMPOSE).read_text()
-    images, service = {}, None
+    images, built, contexts, section, service = {}, set(), {}, None, None
     for line in text.splitlines():
-        match = re.match(r"^  ([A-Za-z0-9_.-]+):\s*$", line)
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        match = re.match(r"^([A-Za-z0-9_.-]+):", line)
         if match:
+            section, service = match.group(1), None
+            continue
+        match = re.match(r"^  ([A-Za-z0-9_.-]+):\s*$", line)
+        if match and section == "services":
             service = match.group(1)
             continue
+        match = re.match(r"^\s+build:\s*(.*?)\s*$", line)
+        if match and service is not None:
+            if match.group(1):
+                raise MapError(f"service {service} uses a build shorthand; name its context and dockerfile")
+            built.add(service)
+            continue
+        match = re.match(r"^\s+(dockerfile_inline|additional_contexts):", line)
+        if match:
+            raise MapError(f"service {service} uses {match.group(1)}, which is not mapped")
         match = re.match(r"^\s+dockerfile:\s*(\S+)\s*$", line)
         if match:
             if service is None or service in images:
                 raise MapError(f"dockerfile line outside one service: {line.strip()}")
-            images[service] = match.group(1)
+            dockerfile = match.group(1)
+            if dockerfile.startswith("/") or ".." in dockerfile.split("/") or "$" in dockerfile:
+                raise MapError(f"service {service} dockerfile {dockerfile} is not a fixed path inside platform/")
+            images[service] = dockerfile
         match = re.match(r"^\s+context:\s*(\S+)\s*$", line)
-        if match and match.group(1) != "../..":
-            raise MapError(f"service {service} builds from {match.group(1)}, not platform/")
+        if match:
+            if match.group(1) != "../..":
+                raise MapError(f"service {service} builds from {match.group(1)}, not platform/")
+            contexts[service] = match.group(1)
+    for service in sorted(built | set(images)):
+        if service not in images or service not in contexts:
+            raise MapError(f"service {service} must name both its context and its dockerfile")
     if not images:
         raise MapError("compose builds no images")
     return images
