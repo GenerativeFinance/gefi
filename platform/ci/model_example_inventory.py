@@ -265,7 +265,8 @@ def counted_groups(root: Path):
 
 def group_of(groups, test_path):
     folder, name = test_path.rsplit("/", 1)
-    for group, base, pattern, exclude in groups:
+    # suite_inventory rows also carry import paths and a pinned interpreter; neither selects tests.
+    for group, base, pattern, exclude, *_ in groups:
         if base == folder and fnmatch.fnmatch(name, pattern) and not any(fnmatch.fnmatch(name, rule) for rule in exclude):
             return group
     return None
