@@ -85,6 +85,11 @@ POSTGRES_FIXTURES = {
     "test-startup-runs.sh": {
         "postgres-startup": "tests/startup-runs.test.ts",
     },
+    # #82/#1216: keyed model and scenario creation across two API instances (writer), PostgreSQL restart, reader. Both
+    # phases name the same three cases; the migration 0029 pin passes in the writer phase.
+    "test-model-scenario-idempotency.sh": {
+        "postgres-model-scenario-idempotency": "tests/model-scenario-idempotency.test.ts",
+    },
 }
 POSTGRES_SUITES = {name: suite for fixture in POSTGRES_FIXTURES.values() for name, suite in fixture.items()}
 POSTGRES_WITH_RESTORE = {
@@ -92,7 +97,7 @@ POSTGRES_WITH_RESTORE = {
     "postgres-tools", "postgres-tool-projects", "postgres-acceptance", "postgres-governance", "postgres-grounding",
     "postgres-billing", "postgres-billing-scenarios", "postgres-verifier", "postgres-privacy", "postgres-run-manifests",
     "postgres-cash", "postgres-runway", "postgres-generated-snapshots", "postgres-irrbb", "postgres-run-lineage",
-    "postgres-recap", "postgres-startup",
+    "postgres-recap", "postgres-startup", "postgres-model-scenario-idempotency",
 }
 # #64: phases a script runs between seeding and restore, each reported to "<check>-<phase>.json". Every phase reports
 # the same test inventory, so a phase that was skipped, or never wrote its report, leaves the check unpassed.
