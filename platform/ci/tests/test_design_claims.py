@@ -39,6 +39,42 @@ class PhraseList(unittest.TestCase):
         self.assertEqual(sorted(p.name for p in (d.PLATFORM / "ci").glob("*phrase*.json")), ["claim-phrases.json"])
 
 
+EXAMPLES = json.loads((Path(__file__).resolve().parent / "fixtures/claim-phrase-examples.json").read_text(encoding="utf-8"))["examples"]
+
+
+def single(entry):
+    flags = re.IGNORECASE if "i" in entry["flags"] else 0
+    unless = re.compile(entry["unless"], flags) if entry.get("unless") else None
+    return [d.Phrase(entry["id"], entry["category"], re.compile(entry["pattern"], flags), unless)]
+
+
+class PhraseExamples(unittest.TestCase):
+    """Every entry, whatever its scope, flags its example and lets its near-miss through (same file as the JS test)."""
+
+    def test_every_entry_has_an_example_and_a_near_miss(self):
+        self.assertEqual(sorted(EXAMPLES), sorted(e["id"] for e in ALL))
+        for entry in ALL:
+            ex = EXAMPLES[entry["id"]]
+            self.assertTrue(ex["match"] and ex["nearMiss"], entry["id"])
+
+    def test_each_example_matches_and_each_near_miss_does_not(self):
+        for entry in ALL:
+            phrases, ex = single(entry), EXAMPLES[entry["id"]]
+            for text in ex["match"]:
+                self.assertTrue(d.scan_text(text, "x.md", phrases), f"{entry['id']} must flag: {text}")
+            for text in ex["nearMiss"]:
+                self.assertEqual(d.scan_text(text, "x.md", phrases), [], f"{entry['id']} must not flag: {text}")
+
+    def test_an_unless_pattern_is_exercised_by_a_near_miss(self):
+        for entry in ALL:
+            if not entry.get("unless"):
+                continue
+            flags = re.IGNORECASE if "i" in entry["flags"] else 0
+            raw = re.compile(entry["pattern"], flags)
+            self.assertTrue(any(raw.search(t) for t in EXAMPLES[entry["id"]]["nearMiss"]),
+                            f"{entry['id']}: no near-miss reaches its unless pattern")
+
+
 class DesignLint(unittest.TestCase):
     def lint(self, text, file="docs/design/g11-workbench/fixture.md", traced=frozenset()):
         return d.scan_text(text, file, d.load_phrases(), set(traced))
