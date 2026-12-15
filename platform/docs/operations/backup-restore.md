@@ -92,9 +92,10 @@ It covers:
 - a comparison that skips failed records;
 - the notification rules.
 
-Proposed CI registration, for S02: add a `postgres-restore-check` entry to `POSTGRES_FIXTURES["test-persistence.sh"]` in
-`ci/run.py`, and a `run_suite postgres-restore-check tests/restore-check.test.ts` line in `scripts/test-persistence.sh`
-with `TEST_RESTORE_CHECK_ADMIN_URL` set to the container's admin database (the test creates and drops its own databases). The runner also needs PostgreSQL client tools whose `pg_restore` can read the server's dump format.
+CI registration, prepared for S02 on branch `work/gefi-2026-12-14/s05-restore-check-ci`:
+
+- `ci/run.py` registers `postgres-restore-check` (`tests/restore-check.test.ts`) under `test-persistence.sh`, so the default `typescript-db` run excludes it.
+- `scripts/test-persistence.sh` runs it against the fixture container's admin database. `pg_dump` and `pg_restore` run from the same `postgres:17` image as the server, so the client and server versions match.
 
 ## Notification
 

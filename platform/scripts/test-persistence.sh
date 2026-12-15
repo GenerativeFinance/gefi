@@ -161,4 +161,16 @@ docker exec -i "$container" pg_restore -U gefi -d gefi_genuine_restored_test --e
 TEST_GENUINE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_genuine_test" \
 RESTORE_GENUINE_DATABASE_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/gefi_genuine_restored_test" \
   run_suite postgres-verifier-restore tests/genuine-verifier.test.ts -t 'restored numeric verification metadata'
+# #1285 scheduled restore check: a real pg_dump restored into isolated release-validation-* databases, checked for
+# migration head, row digests and audit continuity. pg_dump and pg_restore run from the server's own image, so the
+# client tools match the server version; the test creates and drops its own databases through the admin URL.
+mkdir -p "$artifacts/pg-bin" "$artifacts/tmp"
+for tool in pg_dump pg_restore; do
+  printf '#!/usr/bin/env bash\nexec docker run --rm --network host -v "%s:%s" postgres:17 %s "$@"\n' \
+    "$artifacts" "$artifacts" "$tool" > "$artifacts/pg-bin/$tool"
+  chmod +x "$artifacts/pg-bin/$tool"
+done
+TMPDIR="$artifacts/tmp" TEST_RESTORE_CHECK_PG_BIN="$artifacts/pg-bin" \
+TEST_RESTORE_CHECK_ADMIN_URL="postgres://gefi:fixture-only@127.0.0.1:${port}/postgres" \
+  run_suite postgres-restore-check tests/restore-check.test.ts
 printf 'PASS: migration, restart, concurrent acceptance, tenant invariants, and restore fixture\n'
