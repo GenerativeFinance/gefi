@@ -26,14 +26,17 @@ const database = process.env.TEST_IDEMPOTENCY_DATABASE_URL;
 const legacy = { model: "e0820000-0000-4000-8000-0000000000a1", scenario: "e0820000-0000-4000-8000-0000000000a2",
   budget: "e0820000-0000-4000-8000-0000000000a3" };
 const addedColumns = ["idempotency_key", "input_hash", "created_by"];
-const phase = process.env.TEST_IDEMPOTENCY_PHASE;
+const reader = process.env.TEST_IDEMPOTENCY_PHASE === "read";
+const pinName = "pins the migration that makes creation keys unique";
+
+function pinMigration() {
+  const migration = readFileSync(join(root, "packages/db/drizzle/0029_model_scenario_idempotency.sql"), "utf8");
+  expect(migration).toContain(`"model_creation_idempotency" ON "models" ("organization_id", "created_by", "idempotency_key") NULLS NOT DISTINCT`);
+  expect(migration).toContain(`"scenario_creation_idempotency" ON "scenarios" ("model_id", "created_by", "idempotency_key") NULLS NOT DISTINCT`);
+}
 
 if (!database) {
-  it("pins the migration that makes creation keys unique", () => {
-    const migration = readFileSync(join(root, "packages/db/drizzle/0029_model_scenario_idempotency.sql"), "utf8");
-    expect(migration).toContain(`"model_creation_idempotency" ON "models" ("organization_id", "created_by", "idempotency_key") NULLS NOT DISTINCT`);
-    expect(migration).toContain(`"scenario_creation_idempotency" ON "scenarios" ("model_id", "created_by", "idempotency_key") NULLS NOT DISTINCT`);
-  });
+  it(pinName, pinMigration);
 } else {
   const fixture = async () => {
     const evidencePath = process.env.TEST_IDEMPOTENCY_EVIDENCE;
@@ -75,7 +78,7 @@ if (!database) {
       const modelBody = { organizationId: org, projectId, name: "Idempotent plan" };
       const scenarioBody = { name: "Base", description: "Synthetic base case" };
 
-      if (phase === "write") {
+      if (!reader) {
         // Bring the database to 0028 and populate it before applying 0029.
         const migrations = join(root, "packages/db/drizzle");
         const journal = JSON.parse(readFileSync(join(migrations, "meta/_journal.json"), "utf8"));
@@ -135,6 +138,23 @@ if (!database) {
         expect((await post(0, path, scenarioBody)).status).toBe(201);
         expect((await post(1, path, scenarioBody)).status).toBe(201);
         expect(await counts()).toEqual({ models: 3, scenarios: 4, budgets: 3 });
+        // #82: a model commits, its scenario request fails, and the client retries both with the same keys. The retry
+        // returns the committed model and creates the scenario once; the failed request reserved nothing.
+        const stepModel = await post(0, "/v1/models", { ...modelBody, name: "Two-step plan" }, "two-step-plan");
+        expect(stepModel.status).toBe(201);
+        const stepModelId = (await stepModel.json()).id;
+        const stepPath = `/v1/models/${stepModelId}/scenarios`;
+        expect((await post(1, stepPath, { description: "No name" }, "two-step-base")).status).toBe(400);
+        expect(await counts()).toEqual({ models: 4, scenarios: 4, budgets: 4 });
+        const retriedModel = await post(1, "/v1/models", { ...modelBody, name: "Two-step plan" }, "two-step-plan");
+        expect(retriedModel.status).toBe(200);
+        expect((await retriedModel.json()).id).toBe(stepModelId);
+        const stepScenario = await post(0, stepPath, scenarioBody, "two-step-base");
+        expect(stepScenario.status).toBe(201);
+        const retriedScenario = await post(1, stepPath, scenarioBody, "two-step-base");
+        expect(retriedScenario.status).toBe(200);
+        expect((await retriedScenario.json()).id).toBe((await stepScenario.json()).id);
+        expect(await counts()).toEqual({ models: 4, scenarios: 5, budgets: 4 });
         // A legacy model takes keyed scenarios like any other.
         const legacyScenario = await post(1, `/v1/models/${legacy.model}/scenarios`, scenarioBody, "legacy-base");
         expect(legacyScenario.status).toBe(201);
@@ -180,6 +200,9 @@ if (!database) {
       await Promise.all([...repos.map(repo => repo.close()), sql.end()]);
     }
   };
-  if (phase === "write") it("commits keyed model and scenario creation once across concurrent instances", fixture, 60_000);
-  else it("returns the original model and scenario for a retried key after a database restart", fixture, 60_000);
+  // #1216: both phases register the same three names and each passes in exactly one of them, as the registry's
+  // restore-pair rule requires. The migration pin runs in the writer phase so registering the file keeps it.
+  it.skipIf(reader)(pinName, pinMigration);
+  it.skipIf(reader)("commits keyed model and scenario creation once across concurrent instances", fixture, 60_000);
+  it.skipIf(!reader)("returns the original model and scenario for a retried key after a database restart", fixture, 60_000);
 }

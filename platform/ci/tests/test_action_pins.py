@@ -114,7 +114,7 @@ class ActionPinTests(unittest.TestCase):
         self.assertEqual((code, result["problems"]), (1, [f"w.yml:9: actions/checkout@{moved} is not the approved pin for v4.2.2 (11bd71901bbe)"]))
         code, result = self.check({"w.yml": PINNED.replace("# v4.2.2", "# v4.2.3")})
         self.assertEqual(code, 1)
-        self.assertIn("version v4.2.3 is not an approved version (v4.2.2, v6)", result["problems"][0])
+        self.assertIn("version v4.2.3 is not an approved version (v4.2.2, v7.0.1)", result["problems"][0])
         code, result = self.check({"w.yml": PINNED.replace("actions/checkout", "someone/checkout")})
         self.assertIn("someone/checkout@", result["problems"][0])
         self.assertIn("is not in the approved pin registry", result["problems"][0])
