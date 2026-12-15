@@ -19,13 +19,13 @@
     "experimentBlocked": 0,
     "referenceStudiesOnly": 14,
     "noAdmittedEvidence": 31,
-    "declaredVersions": 104,
+    "declaredVersions": 107,
     "registeredStudiesOfCatalogueModels": 67,
-    "studiesResultsUnread": 17,
-    "studiesNoResults": 4,
+    "studiesResultsUnread": 18,
+    "studiesNoResults": 3,
     "studyOutcomeDisagreementModels": 4,
     "studyOutcomeDisagreementPairs": 4,
-    "modelsWithRoutedApiVersion": 8,
+    "modelsWithRoutedApiVersion": 9,
     "ownersAssigned": 0
   },
   "models": [
@@ -450,6 +450,13 @@
       "referencePlans": [],
       "declaredVersions": [
         {
+          "version": "vendor-dependencies-1.0.0",
+          "file": "vendor-dependencies-1.0.0.json",
+          "sha256": "e50e8bf795184fc7814b0ed9b240c6161d34cc83e428a0a18cfdee6e829a06af",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
           "version": "vendor-identity-review-1.0.0",
           "file": "vendor-identity-review-1.0.0.json",
           "sha256": "6637e73cc5119a9f90f88b242efb6c8cb82f5697b3e36efd25200b942a51cea5",
@@ -596,6 +603,13 @@
           "version": "claim-anomaly-1.0.0",
           "file": "claim-anomaly-1.0.0.json",
           "sha256": "e9adf101ae62bca951e7de652c60778d665ee2a2b98f08bdad5bc1a3a6b6e003",
+          "relation": "no_registered_experiment",
+          "importClosure": "complete"
+        },
+        {
+          "version": "claim-anomaly-1.1.0",
+          "file": "claim-anomaly-1.1.0.json",
+          "sha256": "73123b23aa4bf77c0377d97e337a3b41c6dde6c7df925aa3534cb2a8ba9a2ee1",
           "relation": "no_registered_experiment",
           "importClosure": "complete"
         }
@@ -841,6 +855,14 @@
           "experimentId": "GF-M16",
           "protocolFile": "gfm16-boundary-matrix-v1.json",
           "protocolSha256": "ce468ac969af61f562aa5844dbeb4ba06cf53a046faab097b3089e6fad41d681",
+          "discovery": "results_unread",
+          "outcome": null
+        },
+        {
+          "studyId": "gfm16-saved-rule-context",
+          "experimentId": "GF-M16",
+          "protocolFile": "gfm16-saved-rule-context-v1.json",
+          "protocolSha256": "8b279fb276b3c7d119194ee3b46548422548f00e8f7b5be78cb3985b58bd994c",
           "discovery": "results_unread",
           "outcome": null
         }
@@ -1707,7 +1729,9 @@
       ],
       "registeredStudies": [],
       "disagreements": [],
-      "routedApiVersions": [],
+      "routedApiVersions": [
+        "vc-valuation-1_0_0"
+      ],
       "issue": 145,
       "owner": "unassigned"
     },
@@ -3291,6 +3315,13 @@
           "sha256": "f2ad3e6f00bc1e1e1205f187f45e7a5f2b8716361290c0bcd0e094cb8265f147",
           "relation": "admitted_version",
           "importClosure": "complete"
+        },
+        {
+          "version": "vol-arb-black76-residual-1.1.0",
+          "file": "vol-arb-black76-residual-1.1.0.json",
+          "sha256": "f9e2f08b2466df9754a1ab02c6dcef7e7c0367fbd5cda6798733ad7e1b713fb3",
+          "relation": "separate_producer",
+          "importClosure": "complete"
         }
       ],
       "registeredStudies": [
@@ -3697,14 +3728,6 @@
           "protocolFile": "gfm73-synthetic-execution-v1.json",
           "protocolSha256": "e9268aa891f722b9e5dffd650e5877a5c73333e0893d2a567c53baa44f344e5e",
           "discovery": "results_unread",
-          "outcome": null
-        },
-        {
-          "studyId": "gfm73-synthetic-execution-v1-inputs.json",
-          "experimentId": "GF-M73",
-          "protocolFile": "gfm73-synthetic-execution-v1-inputs.json",
-          "protocolSha256": "ee1d0a20afde260f76edbc86f346c0e596db3b44b1aacadbad23986c3d779339",
-          "discovery": "no_results",
           "outcome": null
         }
       ],
