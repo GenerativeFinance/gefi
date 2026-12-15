@@ -22,10 +22,13 @@ export type AuditView =
   | { phase: "loading" }
   | { phase: "loaded"; items: readonly AuditEvent[] }
   | { phase: "empty" }
-  | { phase: "refused"; status: 401 | 403; error: string; title: string; detail: string }
+  | { phase: "refused"; status: 401 | 403; error: string; title: string; detail: string; next?: RefusalNext }
   | { phase: "unavailable"; status: number; title: string; detail: string };
 
-const REFUSAL: Record<string, { title: string; detail: string }> = {
+/** A permitted next step for a refused caller. Only routes that do not depend on the refused permission are named. */
+export type RefusalNext = { label: string; href: string; detail: string };
+
+const REFUSAL: Record<string, { title: string; detail: string; next?: RefusalNext }> = {
   unauthorized: {
     title: "Sign in to read activity",
     detail: "The request carried no valid credential. Nothing about this organization's activity was returned.",
@@ -37,6 +40,13 @@ const REFUSAL: Record<string, { title: string; detail: string }> = {
   permission_denied: {
     title: "Your role cannot read the activity feed",
     detail: "The server refused this role. This is an access refusal, not a missing record or an empty feed.",
+    // #112: reviewers and support receive 403 by design (#1085). Governance records they are assigned to are read
+    // through the review reader, which applies its own per-record authorization.
+    next: {
+      label: "Read a review record you are assigned to",
+      href: "/reviews/record",
+      detail: "Reviewers read assigned governance records there. To read this feed, ask an organization owner or admin for a role that includes it.",
+    },
   },
 };
 
