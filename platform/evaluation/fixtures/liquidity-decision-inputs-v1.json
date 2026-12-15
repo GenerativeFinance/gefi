@@ -1,0 +1,107 @@
+{
+  "scope": "public_synthetic_accepted_691_fixture",
+  "fundingInput": {
+    "ladder": {
+      "currency": "USD",
+      "minorDigits": 2,
+      "asOfDate": "2024-02-28",
+      "horizonEndExclusive": "2024-03-03",
+      "openingCashMinor": "100",
+      "openingRestrictedMinor": "40",
+      "flows": [
+        {
+          "id": "receipt",
+          "currency": "USD",
+          "settlementDate": "2024-02-29",
+          "kind": "inflow",
+          "account": "free",
+          "amountMinor": "50",
+          "sourceId": "source-receipt",
+          "collateralId": null
+        },
+        {
+          "id": "bill",
+          "currency": "USD",
+          "settlementDate": "2024-02-29",
+          "kind": "outflow",
+          "account": "free",
+          "amountMinor": "40",
+          "sourceId": "source-bill",
+          "collateralId": null
+        },
+        {
+          "id": "later",
+          "currency": "USD",
+          "settlementDate": "2024-03-01",
+          "kind": "outflow",
+          "account": "free",
+          "amountMinor": "20",
+          "sourceId": "source-later",
+          "collateralId": null
+        }
+      ],
+      "collateral": [
+        {
+          "id": "bond",
+          "currency": "USD",
+          "faceMinor": "40",
+          "pledged": false,
+          "maturityDate": "2024-02-29",
+          "monetizationDate": "2024-02-29",
+          "fundingSourceId": "bond-principal"
+        }
+      ],
+      "scenario": {
+        "id": "s1",
+        "ownerId": "analyst",
+        "sourceId": "terms",
+        "effectiveDate": "2024-02-28",
+        "inflowMultiplier": "0.5",
+        "outflowMultiplier": "1.5",
+        "inflowDelayDays": 1,
+        "collateralHaircut": "0.2"
+      },
+      "settlementOrder": "inflows_before_outflows",
+      "requestedAssurance": "none"
+    },
+    "cohorts": [
+      {
+        "id": "nmd",
+        "sourceId": "nmd-snapshot",
+        "settlementDate": "2024-02-29",
+        "openingBalanceMinor": "100"
+      }
+    ],
+    "profiles": [
+      {
+        "id": "baseline",
+        "ownerId": "treasury",
+        "sourceId": "scenario-paper",
+        "effectiveDate": "2024-02-28",
+        "rates": {
+          "nmd": "0.1"
+        }
+      },
+      {
+        "id": "adverse",
+        "ownerId": "treasury",
+        "sourceId": "scenario-paper",
+        "effectiveDate": "2024-02-28",
+        "rates": {
+          "nmd": "0.5"
+        }
+      },
+      {
+        "id": "severe",
+        "ownerId": "treasury",
+        "sourceId": "scenario-paper",
+        "effectiveDate": "2024-02-28",
+        "rates": {
+          "nmd": "1"
+        }
+      }
+    ],
+    "baselineId": "baseline",
+    "requestedAssurance": "none"
+  }
+}
