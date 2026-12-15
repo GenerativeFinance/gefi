@@ -21,7 +21,8 @@ from mortgage_origin_cutoffs import audit_origins,fixture_input
 ROOT=Path(__file__).resolve().parents[2]
 PLATFORM=ROOT/'platform'
 FIXTURE=PLATFORM/'evaluation/fixtures/mortgage-origin-cutoffs-v1.json'
-PLAN=PLATFORM/'evaluation/protocols/mortgage-origin-cutoffs-v1.json'
+PLAN=PLATFORM/'evaluation/protocols/mortgage-origin-cutoffs-v2.json'
+V1_PLAN=PLATFORM/'evaluation/results/mortgage-origin-cutoffs/v1-protocol.json'
 SHARED=PLATFORM/'evaluation/fixtures/mortgage-origin-admission-v1.json'
 
 
@@ -62,10 +63,11 @@ def record(output,loader):
     criteria={k:{**v,'actual':actual[k],'outcome':'passed' if actual[k]==v['threshold'] else 'failed'} for k,v in plan['metrics'].items()}
     archive=PLATFORM/'evaluation/results/gfm08-mortgage-competing-risk/final-attempt-1.json'
     archived=json.loads(archive.read_bytes())
-    files=[FIXTURE,PLAN,SHARED,Path(__file__),PLATFORM/'evaluation/mortgage_origin_cutoffs.py',
+    files=[FIXTURE,PLAN,V1_PLAN,SHARED,Path(__file__),PLATFORM/'evaluation/mortgage_origin_cutoffs.py',
            PLATFORM/'evaluation/tests/test_mortgage_origin_cutoffs.py',PLATFORM/'evaluation/tests/mortgage-origin-admission.test.mts']
     failed=any(c['outcome']!='passed' for c in criteria.values()) or any(t['exitCode'] or not t['collected'] or t['skipped'] for t in tests) or contracts is None
-    report={'scope':'synthetic_mortgage_cutoff_and_shared_contract_conformance_not_forecast_study','sourceRevision':source,
+    if sha(V1_PLAN)!=plan['supersedes']['sha256']:raise ValueError('Archived v1 protocol bytes changed')
+    report={'experimentId':plan['experimentId'],'protocolSha256':sha(PLAN),'supersedes':plan['supersedes'],'scope':'synthetic_mortgage_cutoff_and_shared_contract_conformance_not_forecast_study','sourceRevision':source,
             'planCommit':subprocess.check_output(['git','log','-1','--format=%H','--',str(PLAN)],cwd=ROOT,text=True).strip(),
             'sharedFixtureCommit':subprocess.check_output(['git','log','-1','--format=%H','--',str(SHARED)],cwd=ROOT,text=True).strip(),
             'status':'failed' if failed else 'passed','criteria':criteria,'input':raw,'audit':result,

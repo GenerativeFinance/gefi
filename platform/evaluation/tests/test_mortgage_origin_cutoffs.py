@@ -11,7 +11,8 @@ from gefi_quant.cash import NumericalError
 
 ROOT=Path(__file__).resolve().parents[3]
 FIXTURE=ROOT/'platform/evaluation/fixtures/mortgage-origin-cutoffs-v1.json'
-PLAN=ROOT/'platform/evaluation/protocols/mortgage-origin-cutoffs-v1.json'
+PLAN=ROOT/'platform/evaluation/protocols/mortgage-origin-cutoffs-v2.json'
+RESULTS=ROOT/'platform/evaluation/results/mortgage-origin-cutoffs'
 
 
 class MortgageOriginCutoffTests(unittest.TestCase):
@@ -110,6 +111,20 @@ class MortgageOriginCutoffTests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((ROOT/path).read_bytes()).hexdigest(),sha,path)
         report=json.loads((ROOT/'platform/evaluation/results/gfm08-mortgage-competing-risk/final-attempt-1.json').read_bytes())
         self.assertEqual(report['decision']['status'],'failed')
+
+    def test_superseded_v1_protocol_and_attempts_are_kept_unchanged(self):
+        plan=json.loads(PLAN.read_bytes());v1_path=ROOT/plan['supersedes']['path']
+        self.assertEqual(v1_path,RESULTS/'v1-protocol.json')
+        self.assertEqual(hashlib.sha256(v1_path.read_bytes()).hexdigest(),plan['supersedes']['sha256'])
+        v1=json.loads(v1_path.read_bytes())
+        self.assertNotIn('experimentId',v1);self.assertEqual(plan['experimentId'],'GF-M08-ORIGIN')
+        for key in ('metrics','population','informationRules','limitations','sharedExpected','split','baseline'):
+            self.assertEqual(plan[key],v1[key],key)
+        self.assertEqual(set(plan['sourcePins']),set(v1['sourcePins']))
+        for name in plan['supersedes']['attempts']:
+            attempt=json.loads((ROOT/name).read_bytes())
+            self.assertEqual(attempt['artifacts']['platform/evaluation/protocols/mortgage-origin-cutoffs-v1.json'],plan['supersedes']['sha256'])
+            self.assertEqual(attempt['sourcePins'],v1['sourcePins'])
 
 
 if __name__=='__main__':unittest.main()

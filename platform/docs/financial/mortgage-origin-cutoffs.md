@@ -6,7 +6,7 @@ Inspected [#752](https://github.com/GenerativeFinance/gefi/pull/752) at `8394f38
 
 ## Independent population and actual decisions
 
-The [mortgage fixture](../../evaluation/fixtures/mortgage-origin-cutoffs-v1.json) contains **nine synthetic loans and ten origins**, with independent expected states/labels. It was frozen with the [plan](../../evaluation/protocols/mortgage-origin-cutoffs-v1.json) at `8f4f5e16` before implementation/execution. The [separate shared-contract fixture](../../evaluation/fixtures/mortgage-origin-admission-v1.json) was frozen at `9fb5c605` before its TypeScript probe executed. There is no fit, tuning, probability forecast or statistical holdout. Labels below are observed fixture indicators, not predictive probabilities or measured market performance.
+The [mortgage fixture](../../evaluation/fixtures/mortgage-origin-cutoffs-v1.json) contains **nine synthetic loans and ten origins**, with independent expected states/labels. It was frozen with the [v1 plan](../../evaluation/results/mortgage-origin-cutoffs/v1-protocol.json) at `8f4f5e16` before implementation/execution. The v1 plan's bytes are now kept beside its results; [v2](../../evaluation/protocols/mortgage-origin-cutoffs-v2.json) is the registered protocol (see *v2 registration* below). The [separate shared-contract fixture](../../evaluation/fixtures/mortgage-origin-admission-v1.json) was frozen at `9fb5c605` before its TypeScript probe executed. There is no fit, tuning, probability forecast or statistical holdout. Labels below are observed fixture indicators, not predictive probabilities or measured market performance.
 
 | Origin | Membership | Actual state / reason |
 | --- | --- | --- |
@@ -68,11 +68,17 @@ Clean committed source: **`2e272dcd87fd3200ea8b58a90a39d3b6649b0e8a`**. **37 foc
 
 After main advanced to `6625746095e8f4ce96f0085d9c2d002ed41f4d4f`, it was merged into this isolated branch. The same **37** checks passed again at **`c5dbf0d53cb6b6ce8543bb93320c0c4d0a1bab5d`**, with zero skips and all source/fixture/test/recorder pins unchanged. [Attempt 2](../../evaluation/results/mortgage-origin-cutoffs/v1-attempt-2.json) retains that run; [attempt 1](../../evaluation/results/mortgage-origin-cutoffs/v1-attempt-1.json) remains unchanged. These are repeated checks, not 74 distinct tests.
 
+### v2 registration
+
+`ci/registered-studies.mts` now requires every protocol in `evaluation/protocols/` to declare an `experimentId` (or be named `gfmNN-...`). v1 declared none, so the financial lane refused it. v1 was not edited: its exact bytes (`ccdf5df4…`) moved to [`results/mortgage-origin-cutoffs/v1-protocol.json`](../../evaluation/results/mortgage-origin-cutoffs/v1-protocol.json), where both v1 attempts still verify against them. [v2](../../evaluation/protocols/mortgage-origin-cutoffs-v2.json) declares `experimentId: GF-M08-ORIGIN` and a `supersedes` record naming the v1 bytes and attempts. Criteria, population, information rules, shared expectations and limitations are identical to v1. Only the identity and the source pins changed: `platform/ci/gfm-research-admission.mts` moved from `287c2681…` to `98ff2a6a…` on main; the other five pins are unchanged. The tests check v1's archived digest and that each v1 attempt recorded it, and check v2's pins against the current tree.
+
+V2_ATTEMPT_PLACEHOLDER
+
 Actual environment: Python 3.12.14, Node v26.8.1, installed lock-pinned tsx 4.23.15/zod 4.6.7, macOS arm64. The canonical hosted environment has not been claimed tested by these local observations. Recorder wall time 8.112659 seconds; peak parent RSS 23,527,424 bytes. Child RSS/cost are unavailable; these are not enforced OS resource bounds. The post-merge rerun observed 20.160742 seconds and parent RSS 22,626,304 bytes; it is not a performance comparison.
 
 | Artifact | SHA-256 |
 | --- | --- |
-| Plan | `ccdf5df4f67ee78e79b983baa57fe4b0651ceb044dba7ea5ec52b83f30e8c083` |
+| v1 plan (archived beside results) | `ccdf5df4f67ee78e79b983baa57fe4b0651ceb044dba7ea5ec52b83f30e8c083` |
 | Mortgage fixture | `9ce1fb9ca25bed30fcf3e34ea7fe79b43674c08c00d4a16d7109a211b12a0a02` |
 | Shared-contract fixture/proposal | `25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e` |
 | Initial recorded attempt | `e33ddd131aefa2143c2b4d0f282c831cf9640a3e5f3aac3a19e87150f8a7b183` |
