@@ -184,6 +184,24 @@ describe("runnable private identity relay", { timeout: 60_000 }, () => {
     expect((await lstat(regular)).isFile()).toBe(true);
   });
 
+  it("refuses a second startup without disturbing the live relay", async () => {
+    const socket = join(await privateDirectory(), "auth.sock");
+    const env = { GEFI_IDENTITY_RELAY_SOCKET: socket, GEFI_AUTH_ORIGIN: origin };
+    const first = await launch(env);
+    expect(first.logs()).toContain("listening");
+    const liveSocket = await lstat(socket);
+    const duplicate = await launch(env);
+    expect(duplicate.child.exitCode).toBe(1);
+    expect(duplicate.logs()).toContain("The relay socket is already in use");
+    expect(duplicate.logs()).not.toContain(socket);
+    expect((await lstat(socket)).ino).toBe(liveSocket.ino);
+    expect((await raw(socket, "/v1/verify", { headers: { authorization: "Bearer gho_userA" } })).status).toBe(200);
+    const exited = once(first.child, "close");
+    first.child.kill("SIGTERM");
+    await expect(exited).resolves.toEqual([0, null]);
+    await expect(lstat(socket)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
   it("replaces only a stale socket and removes its socket on SIGTERM or SIGINT", async () => {
     const socket = join(await privateDirectory(), "auth.sock");
     for (const signal of ["SIGTERM", "SIGINT"] as const) {
