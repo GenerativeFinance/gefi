@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DEFAULT_DRAFT, FIELD_CHOICES, GRANT_TODAY, MEMBERS_AFTER_CHANGE, OFFERED_FIELDS, TERMS_END, accessText, checkGrant,
-  dropFormerMembers, grantSummary, isRealDate, longestGrantDays, parseStoredDraft, utcDays,
+  dropFormerMembers, grantSummary, isRealDate, longestGrantDays, parseStoredDraft, storableDraft, utcDays,
 } from "./sharing-grant.ts";
 
 test("day counts are whole UTC days with the end excluded", () => {
@@ -80,4 +80,11 @@ test("notes over 200 characters are refused; malformed stored drafts read as non
   assert.equal(parseStoredDraft("{"), null);
   assert.equal(parseStoredDraft(JSON.stringify({ recipients: "x" })), null);
   assert.equal(parseStoredDraft(JSON.stringify({ ...DEFAULT_DRAFT, rechecked: false })).rechecked, false);
+});
+
+test("the stored draft leaves out the free-text note and keeps the fictional grant terms", () => {
+  const stored = storableDraft({ ...DEFAULT_DRAFT, note: "Please read the cash fields only." }, true);
+  assert.equal(stored.note, "");
+  assert.deepEqual(stored.recipients, DEFAULT_DRAFT.recipients);
+  assert.equal(parseStoredDraft(JSON.stringify(stored)).note, "");
 });

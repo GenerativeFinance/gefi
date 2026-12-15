@@ -172,6 +172,14 @@ export function grantSummary(draft: GrantDraft): string {
     + `Fields: ${fieldsText(draft.fields)}. Access: ${accessText(draft)}.`;
 }
 
+/**
+ * The draft as written to tab storage (sessionStorage): the free-text note is left out, so nothing a person typed
+ * outlives the form. The rest is fictional project data that the review page reads back in the same tab.
+ */
+export function storableDraft(draft: GrantDraft, rechecked: boolean): StoredGrantDraft {
+  return { ...draft, note: "", method: GRANT_METHOD, dataset: SHARING_CONTEXT.datasetRef, rechecked };
+}
+
 /** Reads a kept draft back from storage text; anything malformed reads as no draft. */
 export function parseStoredDraft(text: string | null): StoredGrantDraft | null {
   if (!text) return null;

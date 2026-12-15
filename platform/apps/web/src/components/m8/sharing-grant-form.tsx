@@ -1,14 +1,14 @@
 "use client";
 // G03-S10 "Who may use it, for what, until when" (#100, #85). No sharing-grant contract or membership read is
 // connected: the form checks a draft against the recorded terms of the demo Billing export and a member fixture,
-// and keeps the draft in this browser only. It never shows a grant ID and never says anything was granted.
+// and keeps the draft in this browser tab only, without the note. It never shows a grant ID and never says anything was granted.
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SHARING_CONTEXT, SHARING_LINKS, dayLabel } from "@/lib/m8/provider-sharing";
 import {
-  BILLING_FIELD_COUNT, DEFAULT_DRAFT, DEFAULT_EXPIRY, FIELD_CHOICES, GRANT_FIELD_LABELS, GRANT_METHOD, GRANT_PURPOSES,
+  BILLING_FIELD_COUNT, DEFAULT_DRAFT, DEFAULT_EXPIRY, FIELD_CHOICES, GRANT_FIELD_LABELS, GRANT_PURPOSES,
   GRANT_STORAGE_KEY, GRANT_TODAY, LAST_START, MEMBERS_AFTER_CHANGE, NOTE_MAX, OFFERED_FIELDS, PROJECT_MEMBERS, TERMS_END,
-  checkGrant, dropFormerMembers, fieldsText, grantSummary, longestGrantDays, nameList, parseStoredDraft, purposePermitted,
+  checkGrant, dropFormerMembers, fieldsText, grantSummary, longestGrantDays, nameList, parseStoredDraft, storableDraft, purposePermitted,
   type GrantCheck, type GrantDraft, type GrantFieldName, type StoredGrantDraft,
 } from "@/lib/m8/sharing-grant";
 import methodStyles from "./sharing-methods.module.css";
@@ -44,7 +44,7 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
     // A kept draft opens as it was saved; anyone no longer in the member list is removed and named.
     const current = example === "notmember" ? MEMBERS_AFTER_CHANGE : PROJECT_MEMBERS;
     let stored: StoredGrantDraft | null = null;
-    try { stored = parseStoredDraft(window.localStorage.getItem(GRANT_STORAGE_KEY)); } catch { stored = null; }
+    try { stored = parseStoredDraft(window.sessionStorage.getItem(GRANT_STORAGE_KEY)); } catch { stored = null; }
     // The "recipient left" example needs a draft that names the member who left; the default draft does.
     const start = example === "notmember" && !(stored && dropFormerMembers(stored, current).removed.length) ? DEFAULT_DRAFT : stored;
     if (start) {
@@ -88,7 +88,7 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
     }
     const rechecked = navigator.onLine;
     try {
-      window.localStorage.setItem(GRANT_STORAGE_KEY, JSON.stringify({ ...draft, method: GRANT_METHOD, dataset: SHARING_CONTEXT.datasetRef, rechecked }));
+      window.sessionStorage.setItem(GRANT_STORAGE_KEY, JSON.stringify(storableDraft(draft, rechecked)));
     } catch {
       setSaved(null);
       setStoreError(true);
@@ -253,11 +253,11 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
           <label className="sm" htmlFor={FIELD_ID.note}>Note to the recipient (optional)</label>
           <textarea id={FIELD_ID.note} className="btn" rows={3} maxLength={NOTE_MAX} value={draft.note}
             aria-invalid={!!errors.note} aria-describedby={`${FIELD_ID.note}-help`} onChange={(e) => update({ note: e.target.value })} />
-          {help("note", `At most ${NOTE_MAX} characters (${draft.note.length} used); do not include personal data.`)}
+          {help("note", `At most ${NOTE_MAX} characters (${draft.note.length} used); do not include personal data. The note is not saved with the draft: it stays only while this page is open.`)}
         </div>
 
         <p className="xs mu">
-          Saving keeps a draft in this browser. The grant exists only after you submit it on the next screen and the service acknowledges it.
+          Saving keeps a draft in this browser tab until the tab closes; the note is not kept. The grant exists only after you submit it on the next screen and the service acknowledges it.
         </p>
         <button className={`btn p ${styles.action}`} type="submit">Save draft grant</button>
         {storeError && (

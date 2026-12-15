@@ -1,7 +1,7 @@
 "use client";
 // G03-S11 "Save and review" (#100, #85, #1127). A reading of the drafts kept in this browser. No provider write
 // route exists, so the submit button is always disabled and described by its reason; nothing is ever sent, and the
-// "submitting" and "no answer" states cannot occur. The draft grant comes from G03-S10 through browser storage.
+// "submitting" and "no answer" states cannot occur. The draft grant comes from G03-S10 through tab storage (sessionStorage), without its note.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SHARING_CONTEXT } from "@/lib/m8/provider-sharing";
@@ -17,17 +17,17 @@ type Reviewed = { fingerprint: string; draft: StoredGrantDraft | null; confirmed
 
 function readReviewed(): Reviewed | null {
   try {
-    const v = JSON.parse(window.localStorage.getItem(REVIEW_STORAGE_KEY) ?? "null") as Reviewed | null;
+    const v = JSON.parse(window.sessionStorage.getItem(REVIEW_STORAGE_KEY) ?? "null") as Reviewed | null;
     return v && typeof v.fingerprint === "string" ? { fingerprint: v.fingerprint, draft: v.draft ?? null, confirmed: v.confirmed === true } : null;
   } catch {
     return null;
   }
 }
 function writeReviewed(value: Reviewed) {
-  try { window.localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(value)); } catch { /* storage refused: the review still reads */ }
+  try { window.sessionStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(value)); } catch { /* storage refused: the review still reads */ }
 }
 function readDraft(): StoredGrantDraft | null {
-  try { return parseStoredDraft(window.localStorage.getItem(GRANT_STORAGE_KEY)); } catch { return null; }
+  try { return parseStoredDraft(window.sessionStorage.getItem(GRANT_STORAGE_KEY)); } catch { return null; }
 }
 
 export function SharingReview() {
