@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "gefi.data-source.v1",
+  "id": "operator-cash-fixture",
+  "name": "Operator cash fixture (authorized-cash-fixture.mjs)",
+  "kind": "fixture",
+  "providerIds": [
+    "fixture"
+  ],
+  "terms": {
+    "url": null,
+    "reference": "Repository-authored fictional figures under platform/apps/web/scripts/authorized-cash-fixture.mjs; GeFi proprietary licence (LICENSE).",
+    "version": "repository-fixture-v1",
+    "date": "2026-12-14",
+    "textSha256": null,
+    "textSha256Missing": "Repository-authored; no external terms text."
+  },
+  "permittedUses": [
+    "derived_artifact"
+  ],
+  "permittedOutputs": [
+    "derived_artifact",
+    "aggregate_metrics"
+  ],
+  "usesBasis": "repository_owned_synthetic",
+  "redistribution": false,
+  "legalReview": {
+    "status": "not_reviewed",
+    "reference": null,
+    "reviewedAt": null
+  },
+  "decision": {
+    "issue": 1257,
+    "status": "not_answered",
+    "note": "#1257 has no owner or counsel answer on 2026-12-14. Its day-45 default (28 January 2027) is not applied early."
+  },
+  "withdrawnAt": null,
+  "committedRecords": [
+    "apps/web/scripts/authorized-cash-fixture.mjs"
+  ],
+  "note": "Uses match the fixture's current policy. Repository practice, not a legal review."
+}

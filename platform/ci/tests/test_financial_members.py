@@ -169,6 +169,12 @@ class FinancialMembersTests(unittest.TestCase):
         changed = run("verify", self.dst)
         self.assertNotEqual(changed.returncode, 0)
         self.assertIn("changed member owner-queue.json", changed.stderr)
+        # #967: one annotation on stdout naming the member, and no Python traceback anywhere.
+        self.assertEqual(changed.stdout, "::error title=financial verify::changed member owner-queue.json\n")
+        self.assertNotIn("Traceback", changed.stderr + changed.stdout)
+        unreadable = run("verify", self.dst, inventory.with_name("financial-members-2.json"))
+        self.assertEqual(unreadable.stdout.count("::error title=financial verify::"), 1)
+        self.assertNotIn("Traceback", unreadable.stderr)
         # A missing inventory (the snapshot step did not run) or a failed summary never verifies or records anything.
         self.assertNotEqual(run("verify", self.dst, inventory.with_name("financial-members-2.json")).returncode, 0)
         self.summary(lambda d: d.update(status="failed"))

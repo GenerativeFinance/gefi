@@ -1,5 +1,6 @@
 // #91: evidence retrieval, exact replay and approximate rerun, run against the real D1 migrations in SQLite so the
 // attempt table's checks and immutability triggers are enforced, not mocked.
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -152,5 +153,69 @@ describe("#91 replay modes on the model gateway", () => {
     expect((await retrieveRun({ db: d1 }, run.runId)).outputShaMatches).toBe(false);
     expect(await replayRun({ db: d1 }, run.runId, { mode: "exact_replay", runners: [deterministicReplayRunner()], requestedBy: "u1", now: 50 }))
       .toMatchObject({ status: "failed", reason: "stored_evidence_digest_mismatch", output: null });
+  });
+});
+
+// #1218: 0005's CHECK compares runner identity with NULL-tolerant `=`, so 0006 refuses a passed attempt without one.
+describe("#1218 exact-replay runner identity in storage", () => {
+  const sha = "a".repeat(64), other = "b".repeat(64);
+  const matching = { status: "passed", runner_provider: "openai", runner_model_string: "gpt-test", output_sha: sha };
+  const MATRIX: [string, Record<string, unknown>, "stored" | RegExp][] = [
+    ["passed, matching provider, model and digest", matching, "stored"],
+    ["passed, wrong provider", { ...matching, runner_provider: "deterministic" }, /CHECK/],
+    ["passed, wrong model", { ...matching, runner_model_string: "gpt-other" }, /CHECK/],
+    ["passed, wrong output digest", { ...matching, output_sha: other }, /CHECK/],
+    ["passed, no output digest", { ...matching, output_sha: null }, /CHECK/],
+    ["blocked, no runner", { status: "blocked" }, "stored"],
+    ["failed, no runner", { status: "failed" }, "stored"],
+    ["inconclusive, no runner, with an output digest", { status: "inconclusive", output_sha: other }, "stored"],
+    ["approximate rerun claiming a pass", { ...matching, mode: "approximate_rerun" }, /CHECK/],
+    ["passed, runner provider NULL", { ...matching, runner_provider: null }, /exact_replay_identity_required/],
+    ["passed, runner model NULL", { ...matching, runner_model_string: null }, /exact_replay_identity_required/],
+    ["passed, both NULL", { ...matching, runner_provider: null, runner_model_string: null }, /exact_replay_identity_required/],
+    ["passed, runner provider blank", { ...matching, runner_provider: "" }, /exact_replay_identity_required/],
+    ["passed, runner model whitespace", { ...matching, runner_model_string: "  " }, /exact_replay_identity_required/],
+  ];
+
+  function attemptTable() {
+    const { db } = sqliteD1();
+    db.prepare(`INSERT INTO model_runs (id, model_id, version_id, tenant_id, user_id, jurisdiction, provider, model_string, input_sha, output_sha,
+      input_json, output_json, created_at) VALUES ('r1','m1','v1','t1',NULL,'us','openai','gpt-test',?,?,'{}','{"text":"x"}',1)`).run(sha, sha);
+    let next = 0;
+    const insert = (values: Record<string, unknown>) => {
+      const row = { id: `a${++next}`, parent_run_id: "r1", tenant_id: "t1", mode: "exact_replay", status: "blocked", reason: "r", original_provider: "openai",
+        original_model_string: "gpt-test", runner_provider: null, runner_model_string: null, input_sha: sha, original_output_sha: sha, output_sha: null,
+        output_json: null, created_at: next, ...values };
+      const keys = Object.keys(row);
+      db.prepare(`INSERT INTO model_run_attempts (${keys.join(",")}) VALUES (${keys.map(() => "?").join(",")})`).run(...(Object.values(row) as never[]));
+      return row.id;
+    };
+    return { db, insert };
+  }
+
+  for (const [name, values, expected] of MATRIX) {
+    it(`${name}: ${expected === "stored" ? "stored" : "refused"}`, () => {
+      const { db, insert } = attemptTable();
+      if (expected === "stored") {
+        const id = insert(values);
+        expect(db.prepare("SELECT status FROM model_run_attempts WHERE id = ?").get(id)).toEqual({ status: values.status });
+      } else {
+        expect(() => insert(values)).toThrow(expected);
+        expect(db.prepare("SELECT COUNT(*) AS n FROM model_run_attempts").get()).toEqual({ n: 0 });
+      }
+    });
+  }
+
+  it("the exception query finds no row on a database built with 0006", () => {
+    const { db, insert } = attemptTable();
+    insert(matching);
+    insert({ status: "blocked" });
+    const query = readFileSync(join(MIGRATIONS, "../queries/exact_replay_identity_exceptions.sql"), "utf8");
+    expect(db.prepare(query).all()).toEqual([]);
+  });
+
+  it("leaves 0005 byte-for-byte as applied", () => {
+    const bytes = readFileSync(join(MIGRATIONS, "0005_model_run_attempts.sql"));
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe("3437bf1df60682f194550b7a1471189696a43c99c8343029cdc76ed548e06c1d");
   });
 });
