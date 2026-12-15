@@ -70,7 +70,7 @@ class WorkflowShapeTests(unittest.TestCase):
 
     def test_only_the_pinned_checkout_of_this_workflow_commit(self):
         uses = re.findall(r"(?m)^\s*- uses: (\S+)", self.text)
-        self.assertEqual(uses, ["actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683"] * 2)
+        self.assertEqual(uses, ["actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"] * 2)
         self.assertEqual(self.text.count("ref: ${{ github.workflow_sha }}"), 2)
         self.assertEqual(self.text.count("persist-credentials: false"), 2)
         for forbidden in ("head.sha", "head.ref", "github.event.pull_request", "DELETE"):

@@ -1,0 +1,32 @@
+{
+  "modelId": "e4110000-0000-4000-8000-000000000004",
+  "modelVersion": 1,
+  "input": {
+    "currency": "USD",
+    "minorDigits": 2,
+    "valuationDate": "2026-01-01",
+    "exitDate": "2030-12-31",
+    "investmentMinor": "100",
+    "exitMetricMinor": "1000",
+    "metricBasis": "revenue",
+    "exitMultiplePpm": 10000000,
+    "exitNetDebtMinor": "0",
+    "equityPolicy": "enterprise_less_net_debt_floor_zero",
+    "target": {
+      "kind": "moic",
+      "valuePpm": 10000000,
+      "dayCount": "not_applicable"
+    },
+    "dilutionRounds": [
+      {
+        "date": "2027-01-01",
+        "dilutionPpm": 200000
+      },
+      {
+        "date": "2028-01-01",
+        "dilutionPpm": 250000
+      }
+    ]
+  },
+  "proofRequired": false
+}

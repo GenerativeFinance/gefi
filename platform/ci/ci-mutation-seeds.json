@@ -1,0 +1,175 @@
+{
+  "schema": "gefi.ci-mutation-seeds/1",
+  "issue": 1235,
+  "status": "proposed",
+  "status_note": "PROPOSED default list, not agreed. #1235 leaves the first three assertions and their owners to the owner (owner decision 1). The entries are the issue's own suggested candidates plus the no-op control its acceptance criteria ask for. Owners are unassigned until the owner decides.",
+  "copy": [
+    "platform/ci",
+    "platform/infra/pages",
+    "platform/domain/release-assessments",
+    "platform/scripts",
+    "platform/services/zk-verifier",
+    "platform/packages/db/tests",
+    "platform/apps/api/package.json",
+    "platform/apps/api/tsconfig.json",
+    "platform/package.json",
+    "platform/pnpm-workspace.yaml",
+    "platform/tsconfig.base.json"
+  ],
+  "link": [
+    "platform/node_modules",
+    "platform/apps/api/node_modules"
+  ],
+  "ignore": [
+    "node_modules",
+    "__pycache__",
+    "target",
+    ".venv",
+    ".git",
+    ".pytest_cache",
+    ".turbo",
+    "dist"
+  ],
+  "commands": {
+    "python-ci-tests:test_pages_verify": {
+      "group": "python-ci-tests",
+      "cwd": "platform",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "ci/tests",
+        "-t",
+        "ci/tests",
+        "-p",
+        "test_pages_verify.py"
+      ],
+      "pythonpath": [
+        "platform/ci",
+        "platform/evaluation",
+        "platform/services/contracts"
+      ],
+      "infra_exit_codes": [
+        5
+      ]
+    },
+    "python-ci-tests:test_contradictory_evidence": {
+      "group": "python-ci-tests",
+      "cwd": "platform",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "ci/tests",
+        "-t",
+        "ci/tests",
+        "-p",
+        "test_contradictory_evidence.py"
+      ],
+      "pythonpath": [
+        "platform/ci",
+        "platform/evaluation",
+        "platform/services/contracts"
+      ],
+      "infra_exit_codes": [
+        5
+      ]
+    },
+    "gfm-experiment-admission-tests": {
+      "group": "gfm-experiment-admission-tests (financial helper suite)",
+      "cwd": "platform/apps/api",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsx",
+        "--test",
+        "--test-reporter=tap",
+        "../../ci/tests/gfm-experiment-admission.test.mts"
+      ],
+      "requires_executables": [
+        "node",
+        "pnpm"
+      ],
+      "requires_paths": [
+        "platform/apps/api/node_modules/.bin/tsx"
+      ]
+    }
+  },
+  "seeds": [
+    {
+      "id": "boundary:gfm-report-detail-count-upper-bound",
+      "kind": "boundary",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/gfm-experiment-admission.mts",
+      "find": "metric.value < 0 || metric.value > count) {",
+      "replace": "metric.value < 0) {",
+      "command": "gfm-experiment-admission-tests",
+      "expected_failing": [
+        "reports each detail inconsistency for every protocol while the admission decision stays unchanged"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "authorization:pages-preview-pr-trailer-binding",
+      "kind": "authorization",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/infra/pages/verify_preview.py",
+      "find": "    if not trailers or trailers[\"pr\"] != found[0]:\n        return None",
+      "replace": "    if not trailers:\n        return None",
+      "command": "python-ci-tests:test_pages_verify",
+      "expected_failing": [
+        "test_receipt_staged_for_another_pr_is_ignored"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "authorization:pages-decide-pr-trailer-duplicate",
+      "kind": "authorization",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/infra/pages/verify_preview.py",
+      "find": "    if not trailers or trailers[\"pr\"] != pr:\n        return None\n    run = event[\"check_run\"]",
+      "replace": "    if not trailers:\n        return None\n    run = event[\"check_run\"]",
+      "command": "python-ci-tests:test_pages_verify",
+      "expected_failing": [],
+      "expect": "survived",
+      "accepted_reason": "PROPOSED, not accepted by the owner: decide() repeats the PR-trailer binding that verify() already enforces before calling it, so removing only this copy changes no observable result in test_pages_verify. Measured surviving on 2026-12-14; the owner decides whether to accept it or add a test that calls decide() directly."
+    },
+    {
+      "id": "provenance:recovery-receipt-phase-binding",
+      "kind": "provenance",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/recovery_profile.py",
+      "find": "            raise Rejected(f\"phase_step_mismatch:{name}\")",
+      "replace": "            pass",
+      "command": "python-ci-tests:test_contradictory_evidence",
+      "expected_failing": [
+        "test_contradictory_records_are_refused_by_name",
+        "test_neighbouring_contradictions_are_refused_too"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "control:comment-only-edit",
+      "kind": "control",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/recovery_profile.py",
+      "find": "def procedure_steps():\n",
+      "replace": "def procedure_steps():\n    # ci-mutation control: a comment-only edit changes no behaviour.\n",
+      "command": "python-ci-tests:test_contradictory_evidence",
+      "expected_failing": [],
+      "expect": "survived",
+      "accepted_reason": "Deliberate no-op control (#1235): it must survive, which shows the job can tell killed from ran-nothing."
+    }
+  ]
+}
