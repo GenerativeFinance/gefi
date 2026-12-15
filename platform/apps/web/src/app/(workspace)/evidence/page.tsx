@@ -87,7 +87,7 @@ export default async function EvidencePage({searchParams}: {searchParams: Promis
 <section className="card nar" aria-labelledby="h-fz">
 <div className="ch"><h3 id="h-fz">FZKML-EX-01</h3><span className="chip inf">Standalone example</span></div>
 <p className="sm"><b>Not integrated with this GeFi run.</b> A small fixed-scope proof exists separately in engineering.</p>
-<dl className="kvs xs" style={{marginTop: "10px"}}><dt>Statement</dt><dd className="wa-t">Scope awaiting engineering definition</dd><dt>Model / inputs</dt><dd>Fixed example only</dd><dt>Covers</dt><dd>That example, nothing else</dd><dt>Does not cover</dt><dd>MDL-0012, cash-flow, runway, three-statement, DCF, lending or project-finance graphs, or any arbitrary model</dd></dl>
+<dl className="kvs xs" style={{marginTop: "10px"}}><dt>Statement</dt><dd>Relation fzknum-1.0.0, a research candidate: one fixed SGD step over three public client values</dd><dt>Model / inputs</dt><dd>Fixed example only</dd><dt>Covers</dt><dd>That example, nothing else</dd><dt>Does not cover</dt><dd>MDL-0012, cash-flow, runway, three-statement, DCF, lending or project-finance graphs, or any arbitrary model</dd></dl>
 </section>
 </div>
 

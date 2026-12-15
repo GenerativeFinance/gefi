@@ -70,6 +70,9 @@ export function ProjectModelRegistry() {
   const [offline, setOffline] = useState(false);
   const sequence = useRef(0);
   const focusAfterRead = useRef(false);
+  // Set only by an in-page action (Retry, a project or version choice). A fresh page load or a tab return reads
+  // without moving focus, so the first Tab still reaches the layout's skip link (WCAG 2.4.1).
+  const userAction = useRef(false);
   const accessStatus = useRef<HTMLParagraphElement>(null);
   const versionsHeading = useRef<HTMLHeadingElement>(null);
   const versionHeading = useRef<HTMLHeadingElement>(null);
@@ -87,6 +90,7 @@ export function ProjectModelRegistry() {
       if (project && selected) query.set("version", selected);
       if (run) query.set("run", run);
       const href = query.size ? `${pathname}?${query}` : pathname;
+      userAction.current = true;
       if (mode === "push") router.push(href, { scroll: false });
       else router.replace(href, { scroll: false });
     },
@@ -99,7 +103,8 @@ export function ProjectModelRegistry() {
     const current = ++sequence.current;
     const controller = new AbortController();
     const live = () => current === sequence.current && !controller.signal.aborted;
-    focusAfterRead.current = true;
+    focusAfterRead.current = userAction.current;
+    userAction.current = false;
     // Offline: nothing is requested and no earlier list is kept as current.
     if (!navigator.onLine) {
       setOffline(true);
@@ -227,6 +232,7 @@ export function ProjectModelRegistry() {
 
   // Access goes back to "checking" in the same render, so a selected run is never re-read before access is.
   const retry = () => {
+    userAction.current = true;
     setAccess({ kind: "loading" });
     setAttempt((n) => n + 1);
   };

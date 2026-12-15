@@ -7,7 +7,11 @@ marker on that deployment and a passing smoke check, and the reserved branch sti
 for an attempt the publisher has since replaced never overwrites the newer attempt's status. `sweep` runs on a
 schedule. It turns a `pending` status into `error` once the PR has closed or moved, or once the status is older than
 the deadline. `settle` runs in the publisher just before it replaces a mirror, and does the same for the head that
-mirror names, because the replaced mirror was the sweep's only record of it.
+mirror names, because the replaced mirror was the sweep's only record of it. If settle cannot reach GitHub, `carry`
+still records that head: the publisher writes it into the new mirror commit as a `GeFi-Preview-Replaces-SHA` trailer
+(with the replaced commit's own records, up to CARRY_LIMIT), and `sweep` reads those trailers. `link` posts the
+publisher's `pending`, except on an unchanged-tree retry for a head that already has a status in this context, so a
+re-run never turns a finished `success` back into `pending`.
 
 A GitHub read that fails is never read as an answer. Only HTTP 404 means the PR or branch is absent. Any other failure
 is retried, then leaves the status as it was and fails the run.
@@ -38,10 +42,13 @@ TRAILERS = {
     "run_attempt": "GeFi-Preview-Run-Attempt",
     "marker": "GeFi-Preview-Marker",
 }
+REPLACES = "GeFi-Preview-Replaces-SHA"
+CARRY_LIMIT = 10
 DEADLINE_HOURS = 12
 STATUS_PAGES = 10  # of 100 statuses each, newest first, over every context on the commit
 GET_ATTEMPTS = 3
 
+PENDING = "Waiting for Cloudflare to publish this exact build"
 SUCCESS = "Landing page and dashboard verified"
 SMOKE_FAILED = "Published preview failed its website checks"
 PROVIDER_FAILED = "Cloudflare did not publish this build"
@@ -79,6 +86,56 @@ def parse(message):
             and found["marker"] == marker_path(found["run_id"], found["run_attempt"])):
         return None
     return {**found, "pr": int(found["pr"])}
+
+
+def replaced(message):
+    """Earlier source heads a mirror commit records as replaced, validated and capped; [] when there are none."""
+    found = []
+    for line in message.splitlines():
+        name, sep, value = line.partition(": ")
+        if sep and name == REPLACES and SHA.fullmatch(value.strip()) and value.strip() not in found:
+            found.append(value.strip())
+    return found[:CARRY_LIMIT]
+
+
+def carry_message(message, previous_message):
+    """The new mirror commit's message with the heads it replaces appended, or None when it records nothing new.
+
+    The replaced commit's source head comes first, then that commit's own records, so a head whose settle failed
+    stays listed across further replacements until the cap. A different PR's commit, or one without trusted
+    trailers, contributes nothing.
+    """
+    current, previous = parse(message), parse(previous_message)
+    if not current or not previous or previous["pr"] != current["pr"]:
+        return None
+    keep = []
+    for sha in [previous["source_sha"], *replaced(previous_message), *replaced(message)]:
+        if sha != current["source_sha"] and sha not in keep:
+            keep.append(sha)
+    keep = keep[:CARRY_LIMIT]
+    if not keep or keep == replaced(message):
+        return None
+    lines = [line for line in message.rstrip("\n").splitlines() if not line.startswith(f"{REPLACES}: ")]
+    return "\n".join(lines + [f"{REPLACES}: {sha}" for sha in keep]) + "\n"
+
+
+BOT = ("github-actions[bot]", "41898282+github-actions[bot]@users.noreply.github.com")
+
+
+def carry(worktree, previous_commit):
+    """Amend the staged mirror commit in `worktree` to record what `previous_commit` (a local object) named.
+
+    Only the message changes: the tree, the bot identity and the absence of parents stay as stage-fork.py made them.
+    """
+    git = ["git", "-C", str(worktree), "-c", "core.hooksPath=/dev/null"]
+    read = lambda rev: subprocess.run([*git, "log", "-1", "--format=%B", rev], check=True, capture_output=True,
+                                      text=True).stdout
+    message = carry_message(read("HEAD"), read(previous_commit))
+    if message is None:
+        return []
+    subprocess.run([*git, "-c", f"user.name={BOT[0]}", "-c", f"user.email={BOT[1]}", "commit", "--amend", "--quiet",
+                    "--no-verify", "--allow-empty", "-F", "-"], input=message, text=True, check=True)
+    return replaced(message)
 
 
 def relevant(event):
@@ -266,6 +323,24 @@ def preview_status(repo, sha, api, pages=STATUS_PAGES):
     raise Unread(f"no {CONTEXT!r} status in the newest {pages * 100} statuses of {sha}")
 
 
+def link(repo, sha, target, unchanged, api=gh, publish=post):
+    """Post the publisher's `pending` for `sha`. Returns (posted, reason).
+
+    A new mirror commit always gets `pending`: its own check run will decide. An unchanged tree (a re-run of the
+    same attempt) starts no new check run, so it posts only when the head has no status in this context yet; a
+    status it cannot read is left alone rather than risk replacing a terminal one.
+    """
+    if unchanged:
+        try:
+            status = preview_status(repo, sha, api)
+        except (subprocess.CalledProcessError, Unread) as error:
+            return False, f"kept: the existing status could not be read ({type(error).__name__})"
+        if status:
+            return False, f"kept: the unchanged tree already has a {status.get('state')!r} status"
+    publish(repo, sha, "pending", PENDING, target)
+    return True, "posted pending"
+
+
 def verify(event, api=gh, marker=read_marker, run_smoke=smoke, publish=post):
     found = relevant(event)
     if not found:
@@ -346,9 +421,12 @@ def sweep(repo, repo_id, now, deadline, api=gh, publish=post, lookback=timedelta
     for ref in api(f"repos/{repo}/git/matching-refs/heads/pages-fork-pr-"):
         match = BRANCH.fullmatch(ref["ref"].removeprefix("refs/heads/"))
         if match:
-            trailers = parse(api(f"repos/{repo}/git/commits/{ref['object']['sha']}").get("message", ""))
+            message = api(f"repos/{repo}/git/commits/{ref['object']['sha']}").get("message", "")
+            trailers = parse(message)
             if trailers and trailers["pr"] == int(match.group(1)):
                 candidates.add((trailers["pr"], trailers["source_sha"]))
+                # Heads this mirror replaced whose settle may not have reached GitHub.
+                candidates.update((trailers["pr"], sha) for sha in replaced(message))
     changed, unresolved = [], []
     for pr, sha in sorted(candidates):
         if not SHA.fullmatch(sha or ""):
@@ -371,6 +449,16 @@ def main(argv):
         result = verify(event)
         print(json.dumps({"result": result}))
         return 0
+    if argv[1:2] == ["carry"] and len(argv) == 4:
+        print(json.dumps({"replaces": carry(Path(argv[2]), argv[3])}))
+        return 0
+    if argv[1:] == ["link"]:
+        repo, sha, target = os.environ["GITHUB_REPOSITORY"], os.environ["HEAD_SHA"], os.environ["PREVIEW_URL"]
+        if not SHA.fullmatch(sha) or not re.fullmatch(rf"https://pages-fork-pr-[1-9][0-9]{{0,8}}\.{re.escape(PROJECT_HOST)}", target):
+            raise SystemExit("invalid head SHA or preview URL")
+        posted, reason = link(repo, sha, target, os.environ.get("UNCHANGED_TREE") == "true")
+        print(json.dumps({"posted": posted, "reason": reason}))
+        return 0
     if argv[1:] in (["sweep"], ["settle"]):
         repo = os.environ["GITHUB_REPOSITORY"]
         repo_id = gh(f"repos/{repo}")["id"]
@@ -386,7 +474,7 @@ def main(argv):
         print(json.dumps({"changed": changed, "unresolved": unresolved}))
         # Unread candidates kept their status. Fail the run so the gap is visible; the next hourly run retries.
         return 1 if unresolved else 0
-    print("usage: verify_preview.py verify|sweep|settle", file=sys.stderr)
+    print("usage: verify_preview.py verify|sweep|settle|link|carry <worktree> <previous-commit>", file=sys.stderr)
     return 2
 
 

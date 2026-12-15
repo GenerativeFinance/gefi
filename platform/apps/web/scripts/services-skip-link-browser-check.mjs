@@ -19,8 +19,9 @@ try {
     for (const route of routes) {
       const label = `${route} @ ${width}px`;
       await page.goto(base + route, { waitUntil: "networkidle" });
-      // Start from the top of the document: a page may move focus on load (the registry focuses its project picker).
-      await page.evaluate(() => { const body = document.body; body.setAttribute("tabindex", "-1"); body.focus(); body.removeAttribute("tabindex"); });
+      // Tab from the state the page settles in after loading: no route may move focus on load, or a keyboard reader's
+      // first Tab skips the skip link (it did on /workspace/models, which focused its signed-out status).
+      await page.waitForTimeout(500);
       await page.keyboard.press("Tab");
       const first = await page.evaluate(() => {
         const el = document.activeElement, box = el?.getBoundingClientRect();

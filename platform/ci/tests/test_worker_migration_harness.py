@@ -1,116 +1,136 @@
-"""The workerd harnesses apply the Workers API's D1 migrations from hand-written lists of file names.
+"""The workerd harnesses apply every Workers API D1 migration through one shared loader (#1217).
 
-`infrastructure/cloudflare/scripts/test-auth-runtime.mjs` and `test-artifact-runtime.mjs` build the D1 schema that the
-real-runtime checks of the Cloudflare verify job run against. Each names its migrations, so a migration added to the
-directory is applied by neither until someone edits both. 0005 (exact-replay attempts and their immutability triggers)
-is in that state: no check exercises it in workerd. Until both harnesses read the directory through one shared loader,
-this suite holds the gap where it is:
+`infrastructure/cloudflare/scripts/d1-migrations.mjs` reads `workers/api/migrations`, checks that it is one unbroken
+numbered journal from 0001 (the order `wrangler d1 migrations apply` uses) and applies each file statement by
+statement. `test-auth-runtime.mjs` and `test-artifact-runtime.mjs` both build their D1 schema through it, so a new
+migration is applied by both with no harness edit. This replaced a ratchet that recorded 0005 as not applied.
 
-- the directory is one unbroken numbered journal, the order `wrangler d1 migrations apply` uses;
-- both harnesses apply the same migrations: the first N of that journal, in order;
-- the migrations they leave out are exactly those recorded in NOT_APPLIED with a reason. A sixth migration fails here
-  unless the harnesses apply it, and applying 0005 fails here until its entry is removed.
+This suite runs the loader's own journal (`node scripts/d1-migrations.mjs --list`, no database and no dependencies)
+and checks that:
 
-Source only: the harnesses themselves run in the Cloudflare verify job. When they share a loader that reads the
-directory, replace this suite in the same change with a check of that loader's journal.
+- the journal is exactly the directory's `.sql` files, in name order, numbered 0001 … N with no gap or duplicate, and
+  every migration yields at least one statement;
+- both harnesses import the loader and name no migration file themselves;
+- no other script under `infrastructure/cloudflare/scripts` keeps its own migration list.
+
+The harnesses themselves run in the Cloudflare verify job (`pnpm test:auth-runtime`, `pnpm test:artifact-runtime`).
 """
 from pathlib import Path
+import json
 import re
+import shutil
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[3]
 CLOUDFLARE = ROOT / "infrastructure/cloudflare"
 MIGRATIONS = CLOUDFLARE / "workers/api/migrations"
+LOADER = "scripts/d1-migrations.mjs"
+# The loader's unit test names migrations as fixture inputs (a slice point and synthetic journals), not as a list to apply.
+LOADER_TEST = "scripts/d1-migrations.test.mjs"
 HARNESSES = ("scripts/test-artifact-runtime.mjs", "scripts/test-auth-runtime.mjs")
-NOT_APPLIED = {
-    "0005_model_run_attempts.sql": "Added after both lists were written; neither harness was extended, so the attempt "
-                                   "table's checks and triggers have no real-runtime coverage yet.",
-}
 MIGRATION = re.compile(r"\b\d{4}_\w+\.sql\b")
+IMPORTS_LOADER = re.compile(r"""import\s*\{[^}]*\bapplyMigrations\b[^}]*\}\s*from\s*["']\./d1-migrations\.mjs["']""")
 
 
-def journal(directory=MIGRATIONS):
+def directory_journal(directory=MIGRATIONS):
     return sorted(path.name for path in directory.glob("*.sql"))
 
 
-def applied(source):
-    """Migration file names in the order a harness names them."""
-    return MIGRATION.findall(source)
-
-
-def harness_drift(names, harnesses, not_applied):
-    """Reasons the harnesses and the migration directory no longer agree in the recorded way."""
+def journal_problems(directory, loader_journal):
+    """Reasons the loader's journal is not the whole, numbered directory in order."""
+    names = directory_journal(directory)
     problems = []
     if [name[:5] for name in names] != [f"{number:04d}_" for number in range(1, len(names) + 1)]:
         problems.append(f"the directory is not one numbered journal from 0001: {names}")
-    for harness, own in harnesses.items():
-        if not own or own != names[:len(own)]:
-            problems.append(f"{harness}: applies {own}, not the first migrations of the journal in order")
-    if len({tuple(own) for own in harnesses.values()}) > 1:
-        problems.append(f"the harnesses apply different migrations: {harnesses}")
-    for name, reason in not_applied.items():
-        if not isinstance(reason, str) or len(reason.strip()) < 20:
-            problems.append(f"{name}: the entry needs a reason a reviewer can act on")
-    for harness, own in harnesses.items():
-        left_out = set(names) - set(own)
-        problems += [f"{harness}: does not apply {name}, and it is not recorded as left out" for name in sorted(left_out - not_applied.keys())]
-        problems += [f"{name}: {harness} applies it now, or it is gone; remove it from NOT_APPLIED" for name in sorted(not_applied.keys() - left_out)]
+    listed = [entry.get("name") for entry in loader_journal]
+    if listed != names:
+        problems.append(f"the loader applies {listed}, not the directory {names}")
+    for entry in loader_journal:
+        if not isinstance(entry.get("statements"), int) or entry["statements"] < 1:
+            problems.append(f"{entry.get('name')}: the loader found no statements")
+        if not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256", ""))):
+            problems.append(f"{entry.get('name')}: no SHA-256 of the file bytes")
     return problems
 
 
+def harness_problems(sources):
+    """Reasons a harness does not build its schema through the shared loader."""
+    problems = []
+    for harness, source in sources.items():
+        if not IMPORTS_LOADER.search(source):
+            problems.append(f"{harness}: does not import applyMigrations from ./d1-migrations.mjs")
+        if "applyMigrations(" not in source:
+            problems.append(f"{harness}: never calls applyMigrations")
+        named = MIGRATION.findall(source)
+        if named:
+            problems.append(f"{harness}: names migrations itself: {named}")
+    return problems
+
+
+def loader_journal():
+    node = shutil.which("node")
+    if not node:
+        raise RuntimeError("node is required: the Python lane must not skip tests")
+    done = subprocess.run([node, LOADER, "--list"], cwd=CLOUDFLARE, capture_output=True, text=True, timeout=60, check=False)
+    if done.returncode != 0:
+        raise AssertionError(f"the loader refused the journal:\n{done.stderr}")
+    return json.loads(done.stdout)
+
+
 class RepositoryTests(unittest.TestCase):
-    def test_harnesses_apply_the_journal_except_the_recorded_gap(self):
-        harnesses = {name: applied((CLOUDFLARE / name).read_text()) for name in HARNESSES}
-        self.assertEqual(harness_drift(journal(), harnesses, NOT_APPLIED), [])
-        self.assertTrue(all(harnesses.values()))
+    def test_loader_journal_is_the_whole_numbered_directory(self):
+        self.assertEqual(journal_problems(MIGRATIONS, loader_journal()), [])
 
-    def test_no_other_script_keeps_its_own_migration_list(self):
+    def test_both_harnesses_use_the_loader_and_name_no_migration(self):
+        self.assertEqual(harness_problems({name: (CLOUDFLARE / name).read_text() for name in HARNESSES}), [])
+
+    def test_no_script_keeps_its_own_migration_list(self):
         named = {path.relative_to(CLOUDFLARE).as_posix() for path in sorted((CLOUDFLARE / "scripts").iterdir())
-                 if path.is_file() and applied(path.read_text())}
-        self.assertEqual(named, set(HARNESSES))
+                 if path.is_file() and path.name != Path(LOADER_TEST).name and path.suffix in {".mjs", ".js", ".ts", ".sh"} and MIGRATION.findall(path.read_text())}
+        self.assertEqual(named, set())
 
 
-class DriftTests(unittest.TestCase):
-    names = ["0001_a.sql", "0002_b.sql", "0003_c.sql"]
-    gap = {"0003_c.sql": "Added after both lists were written."}
+class JournalTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.dir = Path(self.tmp.name)
 
-    def one(self, expected, names=None, auth=None, artifact=None, gap=None):
-        first = self.names[:2]
-        problems = harness_drift(self.names if names is None else names,
-                                 {"auth": first if auth is None else auth, "artifact": first if artifact is None else artifact},
-                                 self.gap if gap is None else gap)
-        self.assertTrue(problems and all(expected in problem for problem in problems), problems)
-        return problems
+    def files(self, *names):
+        for name in names:
+            (self.dir / name).write_text("CREATE TABLE t(a);")
 
-    def test_recorded_gap_is_the_only_accepted_difference(self):
-        self.assertEqual(harness_drift(self.names, {"auth": self.names[:2], "artifact": self.names[:2]}, self.gap), [])
-        self.assertEqual(harness_drift(self.names, {"auth": self.names, "artifact": self.names}, {}), [])
+    @staticmethod
+    def entries(*names, statements=1):
+        return [{"name": name, "sha256": "0" * 64, "statements": statements} for name in names]
 
-    def test_a_new_migration_must_be_applied_or_recorded(self):
-        self.assertEqual(len(self.one("does not apply 0004_d.sql", names=[*self.names, "0004_d.sql"])), 2)
-        self.assertEqual(len(self.one("does not apply 0003_c.sql", gap={})), 2)
+    def test_complete_journal_passes(self):
+        self.files("0001_a.sql", "0002_b.sql")
+        self.assertEqual(journal_problems(self.dir, self.entries("0001_a.sql", "0002_b.sql")), [])
 
-    def test_closing_the_gap_removes_its_entry(self):
-        self.assertEqual(len(self.one("remove it from NOT_APPLIED", auth=self.names, artifact=self.names)), 2)
-        self.one("remove it from NOT_APPLIED", names=self.names[:2])
+    def test_a_migration_the_loader_leaves_out_fails(self):
+        self.files("0001_a.sql", "0002_b.sql", "0003_c.sql")
+        self.assertIn("not the directory", " ".join(journal_problems(self.dir, self.entries("0001_a.sql", "0002_b.sql"))))
 
-    def test_harnesses_stay_ordered_complete_and_identical(self):
-        swapped, skipped = [self.names[1], self.names[0]], [self.names[0], self.names[2]]
-        self.assertIn("auth: applies", self.one("", auth=swapped, artifact=swapped)[0])
-        problems = self.one("", auth=skipped, artifact=skipped, gap={"0002_b.sql": "Left out of both lists on purpose."})
-        self.assertEqual(len(problems), 2, problems)
-        self.assertIn("the harnesses apply different migrations", " ".join(self.one("", auth=self.names[:1])))
-        self.assertIn("not the first migrations", self.one("", auth=[], artifact=[], gap=dict.fromkeys(self.names, self.gap["0003_c.sql"]))[0])
-        self.assertIn("not the first migrations", " ".join(self.one("", auth=[*self.names[:2], "0009_z.sql"])))
+    def test_order_gaps_and_empty_migrations_fail(self):
+        self.files("0001_a.sql", "0002_b.sql")
+        self.assertIn("not the directory", " ".join(journal_problems(self.dir, self.entries("0002_b.sql", "0001_a.sql"))))
+        self.assertIn("no statements", " ".join(journal_problems(self.dir, self.entries("0001_a.sql", "0002_b.sql", statements=0))))
+        gap = Path(self.tmp.name) / "gap"
+        gap.mkdir()
+        for name in ("0001_a.sql", "0003_c.sql"):
+            (gap / name).write_text("")
+        self.assertIn("not one numbered journal", " ".join(journal_problems(gap, self.entries("0001_a.sql", "0003_c.sql"))))
 
-    def test_journal_numbering_and_reasons_are_checked(self):
-        self.one("not one numbered journal", names=["0001_a.sql", "0002_b.sql", "0004_c.sql"], gap={"0004_c.sql": self.gap["0003_c.sql"]})
-        self.one("not one numbered journal", names=["0001_a.sql", "0002_b.sql", "0002_c.sql"], gap={"0002_c.sql": self.gap["0003_c.sql"]})
-        self.one("needs a reason", gap={"0003_c.sql": "later"})
-
-    def test_names_are_read_in_source_order(self):
-        self.assertEqual(applied("for (const file of ['0001_a.sql', \"0002_b_c.sql\"]) read(`migrations/${file}`); // not 12_x.sql"),
-                         ["0001_a.sql", "0002_b_c.sql"])
+    def test_harness_must_import_the_loader_and_name_nothing(self):
+        good = 'import { applyMigrations } from "./d1-migrations.mjs";\nawait applyMigrations(db);'
+        self.assertEqual(harness_problems({"auth": good}), [])
+        listed = good + "\nfor (const f of ['0001_a.sql']) read(f);"
+        self.assertIn("names migrations itself", " ".join(harness_problems({"auth": listed})))
+        self.assertIn("does not import", " ".join(harness_problems({"auth": "await applyMigrations(db);"})))
+        self.assertIn("never calls", " ".join(harness_problems({"auth": 'import { applyMigrations } from "./d1-migrations.mjs";'})))
 
 
 if __name__ == "__main__":
