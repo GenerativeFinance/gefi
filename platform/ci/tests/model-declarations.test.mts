@@ -63,7 +63,8 @@ function check(declarations: Record<string, unknown>, admitted: AdmittedProducer
   }
 }
 
-/** #1278: the 110 declarations the pending list started with (".json" omitted). The list may lose entries, never gain them. */
+/** #1278: the 111 declarations the pending list started with (".json" omitted): 104 on main at 7ea8ec55, vendor-dependencies-1.0.0
+ * (#1385, merged before this check) and 6 from #1187, #1210, #1211 and #1212. The list may lose entries, never gain them. */
 const PENDING_CEILING = new Set(`
 avellaneda-stoikov-replay-1.0.0 basel-rwa-1.0.0 basel-rwa-1.0.1 basel-rwa-controls-1.0.0
 black76-forward-greeks-1.0.0 breakout-1.0.0 carry-trade-1.0.0 carve-out-1.0.0 carve-out-1.1.0
@@ -90,9 +91,9 @@ securitization-stress-1.1.0 securitization-waterfall-1.1.0 signal-composition-1.
 spin-off-1.1.0 startup-1.0.0 startup-unit-economics-1.0.0 stat-arb-causal-1.0.0 strategy-joint-lots-1.0.0
 strategy-nonlinear-costs-1.0.0 tax-residency-1.0.0 tax-residency-1.1.0 tm-explainer-claim-review-1.0.0
 trade-doc-ocr-recovery-1.0.0 trade-document-review-1.0.0 trend-following-1.0.0 underwriting-pricing-1.0.0
-vc-valuation-1.0.0 vendor-identity-review-1.0.0 vendor-risk-1.0.0 vol-arb-black76-residual-1.0.0
-vol-arb-black76-residual-1.1.0 working-capital-accounting-1.0.0 working-capital-schedule-1.0.0
-yield-curve-1.0.0
+vc-valuation-1.0.0 vendor-dependencies-1.0.0 vendor-identity-review-1.0.0 vendor-risk-1.0.0
+vol-arb-black76-residual-1.0.0 vol-arb-black76-residual-1.1.0 working-capital-accounting-1.0.0
+working-capital-schedule-1.0.0 yield-curve-1.0.0
 `.trim().split(/\s+/).map(name => `${name}.json`));
 
 test("classifies a declaration of the admitted version, a revision, a separate producer and an unregistered experiment", () => {
@@ -164,11 +165,11 @@ test("every declaration in the repository holds against the producers that GF-M 
     closure: closure(producerRoot) });
   const files = readdirSync(join(producerRoot, "declarations")).filter(name => name.endsWith(".json"));
   assert.equal(result.totals.declarations + result.totals.examples, files.length);
-  // #1278: every declaration validates; the pending list only shrinks from the 110 entries it started with (104 on main
-  // at 7ea8ec55 and 6 that open PRs add), and an entry for a file not on main must name its PR.
+  // #1278: every declaration validates; the pending list only shrinks from the 111 entries it started with (104 on main
+  // at 7ea8ec55, vendor-dependencies-1.0.0 from #1385, and 6 from open PRs), and an entry for a file not on main must name its PR.
   assert.equal(result.totals.schemaValidated, result.totals.declarations);
   const pending = JSON.parse(readFileSync(join(producerRoot, "declarations/accountability/pending.json"), "utf8")).files as { file: string; pr?: number }[];
-  assert.equal(PENDING_CEILING.size, 110);
+  assert.equal(PENDING_CEILING.size, 111);
   assert.deepEqual(pending.filter(e => !PENDING_CEILING.has(e.file)).map(e => e.file), [], "pending list may only shrink");
   assert.deepEqual(pending.map(e => e.file), pending.map(e => e.file).sort(), "pending list sorted");
   for (const entry of pending) assert.ok(files.includes(entry.file) || entry.pr !== undefined, entry.file);
