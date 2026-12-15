@@ -201,6 +201,40 @@ curl -fsSI https://gefi.io/
 curl -fsSI https://gefi.io/home
 ```
 
+#### D1 exception query after the first migration run
+
+For each `gefi-api-*` D1 database that had `0005_model_run_attempts.sql` applied before
+`0006_exact_replay_runner_identity.sql`, run the read-only
+[`workers/api/queries/exact_replay_identity_exceptions.sql`](workers/api/queries/README.md) once and record the result
+with its evidence template (#1218). A database whose first run applied 0005 and 0006 together needs only that fact
+recorded.
+
+#### Private readiness (`/_ready`, #1219)
+
+Public `/health` is liveness only: it still answers `200 ok:true` when `AUTH` or `COMPLIANCE` is unbound. Readiness
+answers whether a Worker holds every binding its role needs and whether they answer:
+
+| Role | How the Worker knows | Required |
+|---|---|---|
+| `dev` | `ENVIRONMENT=dev` | D1, KV, R2, Vectorize; `AUTH`/`COMPLIANCE` probed only when bound |
+| `staging` | `ENVIRONMENT=staging` | D1, KV, R2, Vectorize, `AUTH` (+ `AUTH_USER_AUDIENCE`), `COMPLIANCE` |
+| `edge` | `ENVIRONMENT=prod`, `API_TOPOLOGY=edge`, non-regional host | the staging set plus `REGIONAL_EU`, `REGIONAL_US` |
+| `regional` | `ENVIRONMENT=prod`, `API_TOPOLOGY=regional`, `eu.`/`us.` host | the staging set |
+
+A prod Worker with no `API_TOPOLOGY`, or one that contradicts its host, reports `topology: failed` and is held to the
+edge set. `AUTH` is ready only when a credential-free `POST /v1/verify` answers `401 auth_invalid`.
+
+The route exists only when the `READINESS_KEY` secret is set, and answers only a `GET` carrying
+`X-Gefi-Readiness-Key` with that value. Every other request gets the router's ordinary 404 body, which names no
+binding. The answer is `200` or `503` with `{ok, worker, role, checks: {name: ready|missing|failed}}` and no
+configuration values.
+
+**Not yet wired into deploys.** Which credential the deploy job holds is decided in #93. Once it is, the release owner
+sets `READINESS_KEY` per environment and adds a step after `Smoke test /health` that runs
+[`platform/ci/cloudflare_readiness.py`](../../platform/ci/cloudflare_readiness.py) (key from `$GEFI_READINESS_KEY`,
+never on the command line), once per deployed Worker with `--role`, and replaces the `no workflow calls readiness`
+guard in `platform/ci/tests/test_cloudflare_readiness.py` with a test that pins that step.
+
 Configure the website's runtime service bindings in the Pages project.
 The [website deployment guide](../../platform/infra/pages/README.md) covers production and PR previews.
 

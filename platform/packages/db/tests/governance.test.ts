@@ -18,6 +18,7 @@ import { createProvisionedDatasetRepository } from "../../../apps/api/src/projec
 import { createApp } from '../../../apps/api/src/index';
 import type { GovernanceObservation, GovernanceAdapter, DeploymentRequest, DeploymentReport } from '../../../apps/api/src/governance';
 import type { ApiSecurity } from '../../../apps/api/src/authorization';
+import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 const url = process.env.TEST_GOVERNANCE_DATABASE_URL, restore = process.env.RESTORE_GOVERNANCE_DATABASE_URL;
 const org = randomUUID(), other = randomUUID(), model = randomUUID(), artifact = randomUUID(), foreignModel = randomUUID(), foreignArtifact = randomUUID();
 const users = Array.from({ length: 5 }, () => randomUUID()), roles = ['developer', 'reviewer', 'admin', 'viewer', 'support'];
@@ -276,7 +277,7 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
         }
         await db`insert into domain_dataset_provider_grants(organization_id,project_id,user_id,provider_id)
             values (${org},${scope.projectId},${users[0]},'review-provider')`;
-        const data = createProvisionedDatasetRepository(repo, { organizationId: org, subject: 'github|101' });
+        const data = createProvisionedDatasetRepository(repo, { organizationId: org, subject: 'github|101' }, undefined, TEST_SOURCES);
         const fields = [{ name: 'provenance', type: 'string', unit: 'commitment' }];
         const schemaDigest = await digest('data-schema', fields);
         await data.register({ schemaVersion: 'gefi.domain.v1', id: 'dataset', scope, providerId: 'review-provider',
@@ -290,7 +291,7 @@ describe.skipIf(!url || !!restore)('durable scoped governance', () => {
             interval: { start: '2026-01-01T00:00:00Z', end: '2026-01-03T00:00:00Z' },
             records: [{ id: 'metadata', eventTime: '2026-01-01T00:00:00Z', availableAt: '2026-01-02T00:00:00Z', vintageId: 'v1' }],
             parentSnapshotId: null, correctionReason: null,
-            quality: [{ checkId: 'timestamps', status: 'passed', limitation: 'Synthetic metadata only' }] });
+            quality: [{ checkId: 'timestamps', status: 'passed', limitation: 'Synthetic metadata only' }] }, testSource());
         const datasets = [{ datasetId: 'dataset', snapshotId: 'snapshot', snapshotDigest: snapshot.snapshotDigest,
             schemaDigest, policyDigest }];
         const parameters = { modelId: model, modelVersion: 1 };

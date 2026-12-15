@@ -77,6 +77,11 @@ try {
       await closing.getByRole("row", { name: /2026-04-01/ }).innerText(),
       /-2000\s+5250\s+7250/,
     );
+    // #99: the matched table states the compared period and its units, not only per-row dates.
+    assert.equal(
+      (await closing.locator("caption").innerText()).replace(/\s+/g, " "),
+      "Recorded closing cash in USD minor units · 4 periods, UTC 2026-01-01 to 2026-05-01 (end exclusive) · Delta is comparison minus baseline",
+    );
     assert.equal(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,

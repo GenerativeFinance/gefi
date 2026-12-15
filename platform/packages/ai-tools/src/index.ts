@@ -167,7 +167,7 @@ export function exportModel(_input: { modelId: string; format: "json" | "parquet
   return audit("export_model", false, undefined, "artifact_store_not_configured");
 }
 
-/** Dispatch by tool name — used by the Workers AI orchestration layer. */
+/** Dispatch by tool name — used by the canonical API's tool routes (apps/api/src/tool-routes.ts). */
 export function invokeTool(name: ToolName, args: unknown): ToolResult {
   if (!ToolNameSchema.safeParse(name).success) return audit(name,false,undefined,"unknown_tool");
   const parsed=ToolArgumentSchemas[name].safeParse(args);
