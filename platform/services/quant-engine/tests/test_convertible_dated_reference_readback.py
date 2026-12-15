@@ -57,7 +57,7 @@ def shifted(d, k):
 
 
 def config(schedule=REGULAR, ratio='1.25', spot='64', vol='0.3', spread=str(SPREAD), call=None, put=None,
-           market_price=None, scenarios=None, stock_bps='0', cb_bps='0'):
+           market_price=None, scenarios=None, stock_bps='0', cb_bps='0', steps=200):
     texts = schedule['amounts'] or [str(COUPON)] * len(schedule['dates'])
     return {'bond': {'face': str(FACE), 'conversionRatio': ratio,
                      'coupons': [{'timeYears': years_text(schedule, d), 'amount': a}
@@ -65,7 +65,7 @@ def config(schedule=REGULAR, ratio='1.25', spot='64', vol='0.3', spread=str(SPRE
                      'maturityYears': years_text(schedule, schedule['dates'][-1]), 'call': call, 'put': put},
             'market': {'spot': spot, 'volatility': vol, 'riskFreeRate': str(RATE), 'creditSpread': spread,
                        'dividendYield': '0', 'marketPrice': market_price},
-            'model': {'steps': 200, 'finiteDifferenceBump': '0.05'},
+            'model': {'steps': steps, 'finiteDifferenceBump': '0.05'},
             'hedge': {'stockCostBps': stock_bps, 'convertibleCostBps': cb_bps},
             'tolerances': {'deltaRelative': '0.05', 'gammaRelative': '0.2', 'continuitySlack': '0.02'},
             'scenarios': scenarios or [scenario('none')],
@@ -165,10 +165,13 @@ class OnceOnlyCouponCashTests(unittest.TestCase):
 
 class ConversionBasisTests(unittest.TestCase):
     GRID = [(ratio, spot) for ratio in ('0', '0.5', '0.8333', '1.25', '2.5') for spot in ('40', '64', '100')]
+    # Parity, the hedge-ratio normalisation and the parity/floor lower bounds hold at any lattice resolution, so the
+    # grid prices a coarser tree; the 200-step default stays in the tests whose expected values come from the lattice.
+    STEPS = 60
 
     def test_parity_and_hedge_ratio_over_ratio_spot_grid(self):
         for ratio, spot in self.GRID:
-            r = convertible_arb(config(ratio=ratio, spot=spot, scenarios=[scenario('up', move='0.1')]))
+            r = convertible_arb(config(ratio=ratio, spot=spot, scenarios=[scenario('up', move='0.1')], steps=self.STEPS))
             cr, s0 = float(ratio), float(spot)
             delta = r['checks']['treeDelta']
             with self.subTest(ratio=ratio, spot=spot):
@@ -191,13 +194,15 @@ class IndependentFloorTests(unittest.TestCase):
                 {'ratio': '3'}, {'call': {'price': '105', 'fromYears': '1'}},
                 {'put': {'price': '98', 'fromYears': '1.5'}},
                 {'call': {'price': '110', 'fromYears': '0'}, 'put': {'price': '95', 'fromYears': '2'}}]
+    # bondFloor is the closed-form dated straight bond, independent of the lattice, so the variants price a coarser tree.
+    STEPS = 60
 
     def test_floor_matches_the_dated_schedule_and_ignores_equity_and_options(self):
         for schedule, name in ((REGULAR, 'regular'), (STUB, 'leap_stub')):
             ref = straight(schedule, 0.0)
             floors = []
             for v in self.VARIANTS:
-                r = convertible_arb(config(schedule, **v))
+                r = convertible_arb(config(schedule, steps=self.STEPS, **v))
                 floors.append(r['checks']['bondFloor'])
                 with self.subTest(schedule=name, variant=v):
                     self.assertAlmostEqual(r['checks']['bondFloor'], ref, places=12)
