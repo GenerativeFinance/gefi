@@ -138,17 +138,17 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   // Proposed on 10 December 2026; each introducing PR references the design issue.
   named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
-  named("(workspace)/data/provider/page.tsx", 100, 99999), // G03-S01 provider profile
-  named("(workspace)/data/connections/page.tsx", 100, 99999), // G01-S12 connections
-  named("(workspace)/data/sharing/page.tsx", 100, 99999), // G03-S07 sharing method cards
-  named("(workspace)/data/sharing/methods/page.tsx", 101, 99999), // G03-S08 what each method needs
-  named("(workspace)/data/sharing/aggregate-preview/page.tsx", 100, 99999), // G03-S09 aggregate preview
-  named("(workspace)/data/sharing/grant/page.tsx", 100, 99999, 85), // G03-S10 draft grant
-  named("(workspace)/data/sharing/review/page.tsx", 100, 99999, 85), // G03-S11 save and review
-  named("(workspace)/data/sharing/submission/page.tsx", 100, 99999, 85), // G03-S12 submission answers
-  named("(workspace)/data/sharing/grants/page.tsx", 100, 99999, 85), // G03-S15 grants, refusals and revocation
-  named("(workspace)/data/usage/page.tsx", 100, 99999, 85), // G03-S16 downstream usage
-  named("(workspace)/data/market-data/page.tsx", 100, 99999, 85), // G03-S17 licensed market data (held)
+  named("(workspace)/data/provider/page.tsx", 100, 1415), // G03-S01 provider profile
+  named("(workspace)/data/connections/page.tsx", 100, 1415), // G01-S12 connections
+  named("(workspace)/data/sharing/page.tsx", 100, 1415), // G03-S07 sharing method cards
+  named("(workspace)/data/sharing/methods/page.tsx", 101, 1415), // G03-S08 what each method needs
+  named("(workspace)/data/sharing/aggregate-preview/page.tsx", 100, 1415), // G03-S09 aggregate preview
+  named("(workspace)/data/sharing/grant/page.tsx", 100, 1415, 85), // G03-S10 draft grant
+  named("(workspace)/data/sharing/review/page.tsx", 100, 1415, 85), // G03-S11 save and review
+  named("(workspace)/data/sharing/submission/page.tsx", 100, 1415, 85), // G03-S12 submission answers
+  named("(workspace)/data/sharing/grants/page.tsx", 100, 1415, 85), // G03-S15 grants, refusals and revocation
+  named("(workspace)/data/usage/page.tsx", 100, 1415, 85), // G03-S16 downstream usage
+  named("(workspace)/data/market-data/page.tsx", 100, 1415, 85), // G03-S17 licensed market data (held)
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
   named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
 ];
