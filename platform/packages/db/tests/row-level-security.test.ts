@@ -140,6 +140,17 @@ describe("row-level security declarations", () => {
     expect(migration).toContain(`CREATE POLICY ${RLS_POLICY_NAME}`);
   });
 
+  it("migration 0036 forces a policy on every derived-tenant table and refuses app inserts and deletes on provisioning tables", () => {
+    const migration = readFileSync(fileURLToPath(new URL("../drizzle/0036_row_level_security_legacy_tables.sql", import.meta.url)), "utf8");
+    expect(RLS_TEMPORARY_EXCEPTIONS).toEqual([]);
+    const missing = Object.keys(RLS_DERIVED_TENANT_TABLES).filter(table => !new RegExp(`['"]${table}['"]`).test(migration));
+    expect(missing).toEqual([]);
+    for (const table of RLS_PROVISIONING_ONLY_TABLES) {
+      expect(migration).toContain(`ON "${table}" AS RESTRICTIVE FOR INSERT WITH CHECK (false)`);
+      expect(migration).toContain(`ON "${table}" AS RESTRICTIVE FOR DELETE USING (false)`);
+    }
+  });
+
   it("the role script keeps the application role without BYPASSRLS and gives no role a password", () => {
     expect(rolesScript).toMatch(new RegExp(`ALTER ROLE ${DATABASE_ROLES.application}[^;]*NOBYPASSRLS`));
     expect(rolesScript).not.toMatch(/PASSWORD\s+'/i);

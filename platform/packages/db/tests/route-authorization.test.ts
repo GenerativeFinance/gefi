@@ -81,7 +81,7 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
   let app: ReturnType<typeof createApp>;
   beforeAll(async () => {
     if (!new URL(url!).pathname.endsWith("_test")) throw new Error("dedicated *_test database required");
-    admin = postgres(url!, { onnotice: () => {} });
+    admin = postgres(url!, { max: 1, onnotice: () => {} });
     await admin.unsafe("DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE");
     await migrate(drizzle(admin), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
     await admin`insert into organizations(id,name,slug) values(${orgA},'A','a'),(${orgB},'B','b')`;
@@ -160,9 +160,11 @@ describe.skipIf(!url)("route inventory and two-tenant authorization against Post
     }
   });
 
-  it.runIf(applicationRole)("after every case above, served the routes through gefi_app, which has no BYPASSRLS (#1274)", async () => {
-    const sessions = await admin`select distinct a.usename::text as role, r.rolbypassrls as bypass from pg_stat_activity a
-      join pg_roles r on r.rolname = a.usename where a.datname = current_database() and a.usename <> current_user`;
-    expect(sessions).toEqual([{ role: DATABASE_ROLES.application, bypass: false }]);
+  // Runs in both modes, so the default (superuser) run reports no skipped test and states that it bypasses RLS.
+  it("after every case above, the repository's connections used the role this mode names (#1274)", async () => {
+    const sessions = await admin`select distinct a.usename::text as role, r.rolbypassrls or r.rolsuper as bypass from pg_stat_activity a
+      join pg_roles r on r.rolname = a.usename where a.datname = current_database() and a.pid <> pg_backend_pid() and a.backend_type = 'client backend'`;
+    const expected = applicationRole ? DATABASE_ROLES.application : new URL(url!).username;
+    expect(sessions).toEqual([{ role: expected, bypass: !applicationRole }]);
   });
 });
