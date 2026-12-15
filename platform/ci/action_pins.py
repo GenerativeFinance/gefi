@@ -12,9 +12,12 @@ commit each is pinned to. A SHA that is not the recorded one for its version com
 edit of that file, not only of the workflow. `trusted_checkout` checks the trusted-checkout properties of one workflow
 (approved pin, no mutable tag, `persist-credentials: false`), each with its own reason.
 
+One version per action: the registry records each action at exactly one version, and an action used at more than
+one version fails (also listed under `versions`), so a bump replaces the old pin everywhere at once (#970).
+
 It also reports, without failing, declared-toolchain drift in the same workflows: a floating `node-version` or
-`python-version` (not an exact X.Y.Z or a version file), `runs-on: ubuntu-latest`, and an action used at more
-than one version. `--strict-toolchains` makes those fail too.
+`python-version` (not an exact X.Y.Z or a version file) and `runs-on: ubuntu-latest`. `--strict-toolchains` makes
+those fail too.
 
 Stdlib only, in the same style as workflow_bounds.py.
 """
@@ -133,6 +136,10 @@ def check(workflows=WORKFLOWS, exempt=EXEMPT, registry=REGISTRY):
     except ValueError as error:
         result["problems"].append(str(error))
         approved = None
+    for action, versions in sorted((approved or {}).items()):
+        if len(versions) > 1:
+            result["problems"].append(f"approved pin registry lists {action} at {len(versions)} versions "
+                                      f"({', '.join(sorted(versions))}); approve one")
     seen = defaultdict(set)
     for path in files:
         text = path.read_text()
@@ -154,9 +161,10 @@ def check(workflows=WORKFLOWS, exempt=EXEMPT, registry=REGISTRY):
                 result["pinned"] += 1
                 seen[action].add((ref, comment.split()[0]))
     for action, versions in sorted(seen.items()):
-        if len(versions) > 1:
+        if len({comment for _, comment in versions}) > 1:
             result["versions"].append(f"{action} is used at {len(versions)} versions: "
                                       + ", ".join(f"{comment} ({ref[:8]})" for ref, comment in sorted(versions, key=lambda v: v[1])))
+            result["problems"].append(result["versions"][-1])
         shas = defaultdict(set)
         for ref, comment in versions:
             shas[comment].add(ref)
@@ -173,7 +181,7 @@ def main(argv=None):
     parser.add_argument("--strict-toolchains", action="store_true", help="fail on toolchain and version drift as well")
     args = parser.parse_args(argv)
     result = check(args.workflows, registry=args.registry)
-    failing = result["problems"] + ((result["toolchain"] + result["versions"]) if args.strict_toolchains else [])
+    failing = result["problems"] + (result["toolchain"] if args.strict_toolchains else [])
     print(json.dumps({"status": "failed" if failing else "passed", **result}, indent=2))
     return 1 if failing else 0
 
