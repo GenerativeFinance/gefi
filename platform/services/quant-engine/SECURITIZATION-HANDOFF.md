@@ -85,3 +85,40 @@ equality boundary, unchanged v1 output, a closed-form yield (900 → 1000 over
 365 days = 1/9), outstanding-claim unavailability and bad pricing terms.
 Floating IRRs use the component's 1e-12 tolerance; money tolerance is zero.
 GF-M50 stays `not_run`.
+
+## Priority, losses, reserves and realised-yield explanation (S09, 15 Dec 2026)
+
+Evidence only; `securitization-1.1.0` and its declarations, fixtures and frozen attempts are unchanged.
+`tests/test_securitization_priority_losses_reserves.py` checks 240 seeded three-tranche deals (both waterfall
+versions, fees, a funded reserve and random OC/IC/cumulative-loss triggers) against the declared order on every
+date, and asserts that each checked branch is actually reached:
+
+- fees before any tranche interest; tranche interest strictly by priority; a short tranche means nothing junior
+  is paid and the reserve was emptied;
+- a failed test: the most senior failed tranche is the cut, nothing junior to it receives current interest and
+  no reserve deposit is made;
+- reserve: exact roll-forward, deposit only when fees and all interest were paid in full and no test failed,
+  never above the target, never a draw and a deposit on one date, release only on the final date (closing 0);
+- sequential principal senior-first; leftover cash pays arrears by priority, then earlier write-downs by
+  priority, then the residual;
+- the date's note loss equals the note excess over the pool ending balance and is written down junior-first;
+  per tranche, opening = principal paid + closing + write-down and principal shortfall = closing + write-down −
+  reimbursed.
+
+**Finding (declared behaviour, not changed): same-date loss ordering.** Leftover cash reaches the residual holder
+*before* that date's write-down. Without a coverage trigger, excess spread on a loss date is released (hand case:
+pool 1000 → 900 after a 100 default, 50 interest, zero coupons: residual 50, B written down 100). An OC test at
+100% on B turbo-pays the 50 to A and halves the write-down to 50. Deal terms that should trap spread must declare a
+coverage trigger.
+
+**Realised-yield states.** The promised coupon is never reported as a yield. Every reachable state is checked
+against the declared output schema:
+
+| `status` / `reason` | When | Meaning |
+|---|---|---|
+| `unavailable` / `PRICE_AND_DATED_IRR_POLICY_REQUIRED` | no `investorPricing`, **or** the tranche has no price in a priced deal | No price, so no IRR. In 1.1.0 the dated-IRR policy exists; for an unpriced tranche the code over-states what is missing (only the price is). A rename needs a new model version. |
+| `unavailable` / `OUTSTANDING_CLAIM_AT_HORIZON` | priced, balance or interest arrears outstanding at the last date | No terminal value policy for the open claim. |
+| `unique` | priced, no outstanding claim | ACT/365F IRR of −price plus realised cash; with a write-down it is below the coupon (hand case: 5% coupon, 300 written down, 15 interest received → −95%). |
+| `undefined` / `no_opposite_sign_cashflows` | priced, total loss with no cash at all | Economically −100%, which has no finite root on the log(1+r) scale. Read as total loss, not as missing data. |
+| `inconclusive` / `root_outside_declared_log_rate_bounds` | priced, near-total loss over a very short time | Root outside log(1+r) ∈ [−32, 32] (hand case: 1 recovered of 10^15 after one day). |
+| `unavailable` / `nonconventional_cashflows_require_all_root_method` | declared, not reachable | Tranche cash after settlement is never negative, so there is at most one sign change. |
