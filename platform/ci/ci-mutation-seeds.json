@@ -305,8 +305,8 @@
       "status": "proposed",
       "owner": "unassigned (#1235 owner decision 1)",
       "file": "platform/ci/lane_gate.py",
-      "find": "if check.get(\"status\") == \"blocked\" or str(check.get(\"reason\") or \"\").startswith(ABSENT_REASONS):",
-      "replace": "if False:",
+      "find": "            return \"report_missing\", None\n        if check.get(\"status\") == \"blocked\" or str(check.get(\"reason\") or \"\").startswith(ABSENT_REASONS):",
+      "replace": "            return \"report_missing\", None\n        if False:",
       "command": "python-ci-tests:test_lane_gate",
       "expected_failing": [
         "test_an_applicable_missing_result_is_absent_evidence_not_a_failure"
