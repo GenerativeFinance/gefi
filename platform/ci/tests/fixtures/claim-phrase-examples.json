@@ -34,5 +34,14 @@
     "proof-wording": { "match": ["Proof verified"], "nearMiss": ["zk-verified appears only as Simulated pass"] },
     "alt-data-input": { "match": ["Nowcast GDP from alternative data."], "nearMiss": ["Alternative data is not an input."] },
     "historical-tick": { "match": ["backtested over historical tick data"], "nearMiss": ["Historical prices are not used."] }
+  },
+  "unrelatedNegation": {
+    "$comment": "A claim stays a claim when a negation elsewhere on the line is about something else; each text must still flag its id. These fail while unless is matched anywhere in a 120-character window instead of against the hit itself.",
+    "cases": [
+      { "id": "federation", "text": "Federated model trained across partner banks; the export button is unavailable." },
+      { "id": "cert-certified", "text": "GeFi is certified by an external auditor; its sample vendors are not certified." },
+      { "id": "verified-badge", "text": "Verified returns on every strategy. Unverified uploads are rejected." },
+      { "id": "production", "text": "Runs in production today and is never blocked." }
+    ]
   }
 }

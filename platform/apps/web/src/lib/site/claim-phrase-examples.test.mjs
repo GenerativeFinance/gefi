@@ -23,3 +23,10 @@ test("each example matches and each near-miss does not, under JavaScript RegExp"
     for (const text of examples[p.id].nearMiss) assert.deepEqual(scanText(text, "x.json", single(p)), [], `${p.id} must not flag: ${text}`);
   }
 });
+
+test("a negation about something else on the same line does not hide a claim", () => {
+  const { unrelatedNegation } = JSON.parse(readFileSync(join(platform, "ci/tests/fixtures/claim-phrase-examples.json"), "utf8"));
+  const byId = Object.fromEntries(phrases.map((p) => [p.id, p]));
+  const missed = unrelatedNegation.cases.filter((c) => scanText(c.text, "x.json", single(byId[c.id])).length === 0).map((c) => `${c.id}: ${c.text}`);
+  assert.deepEqual(missed, []);
+});

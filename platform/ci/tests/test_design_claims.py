@@ -75,6 +75,14 @@ class PhraseExamples(unittest.TestCase):
                             f"{entry['id']}: no near-miss reaches its unless pattern")
 
 
+class UnrelatedNegation(unittest.TestCase):
+    def test_a_negation_about_something_else_does_not_hide_a_claim(self):
+        cases = json.loads((Path(__file__).resolve().parent / "fixtures/claim-phrase-examples.json").read_text(encoding="utf-8"))["unrelatedNegation"]["cases"]
+        by_id = {e["id"]: e for e in ALL}
+        missed = [f"{c['id']}: {c['text']}" for c in cases if not d.scan_text(c["text"], "x.md", single(by_id[c["id"]]))]
+        self.assertEqual(missed, [])
+
+
 class DesignLint(unittest.TestCase):
     def lint(self, text, file="docs/design/g11-workbench/fixture.md", traced=frozenset()):
         return d.scan_text(text, file, d.load_phrases(), set(traced))
