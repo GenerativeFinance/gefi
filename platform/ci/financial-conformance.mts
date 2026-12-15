@@ -9,9 +9,10 @@ import { validateRegistry } from "../packages/schemas/src/domain/models.ts";
 import { NUMERICAL_CONFORMANCE_ROLE, NUMERICAL_CONFORMANCE_SCOPE, numericalConformanceId, recordNumericalConformance, type NumericalComponent } from "../packages/schemas/src/domain/numerical-evidence.ts";
 import { admitOwnerReferenceStudies } from "./financial-owner-reference-admission.mts";
 import { experimentCoverage } from "./experiment-coverage.mts";
-import { checkWallClockDeclaration, replayGfmExperiments } from "./gfm-replay.mts";
+import { checkWallClockDeclaration, GFM_REPLAY_WALL_CLOCK_ENFORCED, replayGfmExperiments } from "./gfm-replay.mts";
 import { GFM_REPORT_DETAIL_ENFORCED, admitGfmExperiments, loadProtocols, producerIdentity } from "./gfm-experiment-admission.mts";
 import { checkModelDeclarations } from "./model-declarations.mts";
+import { checkModelEvidenceRegister } from "./model-evidence-register.mts";
 import { discoverRegisteredStudies } from "./registered-studies.mts";
 import { admissionBundle } from "./gfm-admission-bundle.mts";
 import { projectNumericalReceiptStatus } from "../packages/schemas/src/domain/receipt-status-projection.ts";
@@ -354,6 +355,9 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     })),
   });
   writeFileSync(join(output, "experiment-coverage.json"), JSON.stringify(coverage, null, 2) + "\n");
+  // #1277: the committed model evidence register must equal the one this run's coverage and discovery give.
+  checkModelEvidenceRegister({ root, output, catalogue, coverage, discovery: registeredStudies,
+    declarationFiles: modelDeclarations.declarations.map(d => d.file), declarationsDir: join(quantRoot, "declarations") });
   // One self-verifying admission bundle per experiment: what a project imports before it can activate a version.
   stage = "admission-bundles";
   mkdirSync(join(output, "gfm-admissions"));
@@ -377,6 +381,9 @@ print(json.dumps(dict(collected=r.testsRun,passed=r.testsRun-failed-skipped,fail
     modelDeclarations: modelDeclarations.totals,
     registeredStudies: registeredStudies.totals,
     gfmReplays: gfmReplays.map(({ experimentId, classification, receipt }) => ({ experimentId, classification, mode: receipt.mode, status: receipt.status })),
+    // #1228: declared wall-clock values that are not one finite, non-negative number; informational while `enforced` is false.
+    gfmReplayWallClock: { enforced: GFM_REPLAY_WALL_CLOCK_ENFORCED, checked: gfmReplays.filter(r => r.wallClockMetrics.length).length,
+      invalid: gfmReplays.flatMap(r => r.wallClockFindings) },
     ownerQueue: ownerStudies.find(({ profile }) => profile === "published-2026-12-02"), ownerStudies };
 }
 

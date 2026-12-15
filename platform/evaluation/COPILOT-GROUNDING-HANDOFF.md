@@ -31,7 +31,7 @@ The checker does not evaluate any copilot, language model or tool-selection qual
 
 ## Gates
 
-Integrated acceptance still needs #81 (versioned model/numerical contracts; these input shapes are local proposals, not a shared contract), #73 (shared result envelope/evidence ingestion) and #67 (CI tiers). The existing `python-evaluation-tests` lane in `platform/ci/run.py` discovers `evaluation/tests/test_*.py`.
+When written, integrated acceptance waited on #81 (versioned model/numerical contracts; these input shapes are local proposals, not a shared contract), #73 (shared result envelope/evidence ingestion) and #67 (CI tiers). All three closed on 6-7 December 2026 and #188 closed on 4 December 2026; this checker has not been re-checked against their merged contracts, so the input shapes remain local proposals (Refs #1291). The existing `python-evaluation-tests` lane in `platform/ci/run.py` discovers `evaluation/tests/test_*.py`.
 
 ## Tests
 

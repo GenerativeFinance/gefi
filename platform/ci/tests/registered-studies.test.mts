@@ -156,9 +156,6 @@ test("names the file and field at fault when a protocol has no identity or an at
   // A protocol that neither declares an experiment id nor is named for a catalogue experiment.
   assert.equal(message(() => discover({ "tax-rule-context-v1.json": JSON.stringify({ id: "tax-rule-context-v1" }) }, {})),
     "study_protocol_invalid:tax-rule-context-v1.json:experimentId:protocols/tax-rule-context-v1.json declares no experimentId and is not named gfmNN-... (two digits) to derive one");
-  // An input-only file kept in protocols/ is read as a protocol, and sorts ahead of the protocol it belongs to.
-  assert.equal(message(() => discover({ "readback-v1.json": '{"experimentId":"ENG-77"}', "readback-v1-inputs.json": '{"rows":[]}' }, {})),
-    "study_protocol_invalid:readback-v1-inputs.json:experimentId:protocols/readback-v1-inputs.json declares no experimentId and is not named gfmNN-... (two digits) to derive one");
   // One that declares an id of another type is not told it declares none.
   assert.equal(message(() => discover({ "study-v1.json": '{"experimentId":42}' }, {})),
     "study_protocol_invalid:study-v1.json:experimentId:protocols/study-v1.json declares an experimentId that is not a string and is not named gfmNN-... (two digits) to derive one");
@@ -374,4 +371,27 @@ test("reads back the GF-M27 funding-priority study measuring recapitalization-1.
   assert.deepEqual(study.attempts.map(a => [a.file, a.sha256, a.recordedStatus, a.protocolBinding, a.protocolDigest, a.contract?.recomputedStatus]),
     [["attempt-1.json", "be3030f197580bfe3e20116fd6f8252ea022585e235c55f2faab2a0120df92aa", "passed", "bound", "bytes", "passed"]]);
   assert.deepEqual(study.outcome, { attempt: "attempt-1.json", recordedStatus: "passed", kind: "single" });
+});
+
+// #1225: an input-only file kept in protocols/ is not a study and does not fail discovery; it is listed as an input file.
+// A protocol file without a version suffix gets a study id without `.json`.
+test("keeps input-only files out of protocol discovery and names an unversioned protocol without .json", () => {
+  const result = discover({ "readback-v1.json": '{"experimentId":"ENG-77"}', "readback-v1-inputs.json": '{"rows":[]}',
+    "gfm42-plain.json": PROTOCOL }, { "readback/attempt-1.json": { decision: { status: "passed" } } });
+  assert.deepEqual(result.inputFiles, ["readback-v1-inputs.json"]);
+  assert.deepEqual(result.studies.map(s => [s.protocolFile, s.studyId]).sort(),
+    [["gfm42-plain.json", "gfm42-plain"], ["readback-v1.json", "readback"]]);
+  assert.deepEqual(result.studiesWithoutAttempts.map(s => s.studyId), ["gfm42-plain"]);
+  assert.equal(result.totals.studies, 2);
+  assert.equal(result.totals.studies, result.totals.withAttempts + result.totals.noResults + result.totals.resultsUnread);
+  // An input file with no protocol of its own is still only listed, never read.
+  assert.deepEqual(discover({ "orphan-v1-inputs.json": "not json" }, {}).inputFiles, ["orphan-v1-inputs.json"]);
+});
+
+// The tree: the one input-only file on main is listed, not counted as a study, and no study id ends in `.json`.
+test("the evaluation tree's input-only files are listed and no study id keeps .json", () => {
+  const result = discoverRegisteredStudies({ protocols: join(platform, "evaluation/protocols"), results: join(platform, "evaluation/results") });
+  assert.ok(result.inputFiles.includes("gfm73-synthetic-execution-v1-inputs.json"));
+  assert.equal(result.studies.filter(s => s.studyId.endsWith(".json")).length, 0);
+  assert.equal(result.studies.filter(s => /-inputs$/.test(s.studyId)).length, 0);
 });

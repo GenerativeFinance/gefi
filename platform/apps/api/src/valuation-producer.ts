@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
+import { z } from "zod";
 import { runProducerCommand } from "./cash-producer.js";
 
 // Reviewed declaration revision. The declaration and every imported module are verified independently.
@@ -60,6 +61,12 @@ const catalogue = {
     declarationDigest: "639029ea95adcfdc901e502ac88d9d4c7833c2fe0b9b2a60abd6c49dfe728b1c",
     dependencies: ["debt", "runway", "working_capital"],
   },
+  "vc-valuation-1_0_0": {
+    // GF-M32 imports its field checks from `debt` and its exact ratios from `discounting`.
+    definitionId: "model-vc-method-valuation", module: "vc_valuation", tag: "vc-valuation-1.0.0",
+    declarationDigest: "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
+    sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db", dependencies: ["debt", "discounting"],
+  },
 } as const;
 const moduleHashes = {
   __init__: "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b",
@@ -79,6 +86,7 @@ const moduleHashes = {
   spin_off: "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
   carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
   startup: "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
+  vc_valuation: "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
   working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
 } as const;
 const run = `
@@ -131,6 +139,12 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
   return new Map(await Promise.all(Object.entries(catalogue).map(async ([id, spec]) => {
     const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
+    // GF-M32 declares closed JSON input and output schemas in its pinned declaration.
+    const declared = spec.module === "vc_valuation" ? JSON.parse(declaration.toString("utf8")) as {
+      inputSchema: Parameters<typeof z.fromJSONSchema>[0]; outputSchema: Parameters<typeof z.fromJSONSchema>[0];
+    } : undefined;
+    const inputSchema = declared && z.fromJSONSchema(declared.inputSchema);
+    const outputSchema = declared && z.fromJSONSchema(declared.outputSchema);
     const names = ["__init__", "cash", spec.module, ...spec.dependencies] as const;
     const entries = await Promise.all(names.map(async name => {
       const bytes = await readFile(new URL(`gefi_quant/${name}.py`, quant));
@@ -145,6 +159,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },
       async produce(input, signal) {
         if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: null };
+        if (inputSchema && !inputSchema.safeParse(input).success) return { reason: "valuation_input_invalid", exitCode: null };
         if (await bytesDigest(await readFile(python)) !== executableDigest) return { reason: "valuation_python_changed", exitCode: null };
         const dir = await mkdtemp(join(tmpdir(), "gefi-valuation-"));
         try {
@@ -165,7 +180,9 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }
           try {
-            return { output: JSON.parse(result.stdout) as unknown, exitCode: 0 };
+            const output: unknown = JSON.parse(result.stdout);
+            if (outputSchema && !outputSchema.safeParse(output).success) return { reason: "valuation_producer_response_invalid", exitCode: 0 };
+            return { output, exitCode: 0 };
           } catch {
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }

@@ -20,6 +20,19 @@ REQUIREMENT = "Requires a successful job and complete same-candidate evidence."
 # test_package.py's 19 cases, so a transcript without the scanner-binding class still counted as complete.
 DISTRIBUTION = RUNNER_ROOT / "services/zk-verifier/distribution"
 ADMITTED_CONSUMER = RUNNER_ROOT / "services/zk-verifier/artifact-conformance/consume.mts"
+# #1222: the durable-job and resource producers assert a `required` set of case names; the reader holds reports to it.
+JOB_PRODUCER = RUNNER_ROOT / "services/zk-verifier/job-conformance/run.py"
+RESOURCE_PRODUCER = RUNNER_ROOT / "services/zk-verifier/resource-conformance/run.py"
+# Every check native_gate.py writes on a passing run; a report without one of them is incomplete, not passed.
+GENUINE_CHECKS = {"actual-wheel-notice-check", "required-native-adapter-tests", "genuine-public-fixture"}
+DRIZZLE = RUNNER_ROOT / "packages/db/drizzle"
+# The owner checkouts the frozen compatibility jobs pin (admitted-native-artifact.yml and durable-native-job.yml),
+# with the length of each owner's migration journal. Both journals are, byte for byte, the first 15 entries of the
+# candidate's journal (checked against git on 14 Dec), so their expected lists are read from the candidate's own files.
+FROZEN_OWNERS = {"6384fe24bcead7743e69bc7a9af88fa0be56ca39": 15, "45a1bc39396675f400ac6063d3a1e5701a42f55c": 15}
+# Retained hosted admitted receipts written before the receipt carried the digest of report.json. They are accepted
+# without it as history; any other receipt must carry the digest, so a report edited after its receipt is refused.
+HISTORICAL_ADMITTED_RECEIPTS = {"90d8e4a20ba614fc294f1ba47597d93a6ecace53", "f30412c978281d772d50a8c78ed10823fa520e03"}
 
 
 class Rejected(ValueError):
@@ -38,6 +51,30 @@ def declared(path, pattern=None):
     if not names or len(set(names)) != len(names):
         raise Rejected(f"case_inventory_unreadable:{path.name}")
     return set(names)
+
+
+def required_set(path):
+    """The `required = {...}` set of string case names a producer asserts on its own report."""
+    try:
+        sets = [node.value for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
+                if isinstance(node, ast.Assign) and isinstance(node.value, ast.Set)
+                and any(isinstance(target, ast.Name) and target.id == "required" for target in node.targets)]
+    except SyntaxError:
+        sets = []
+    names = [element.value for element in sets[0].elts if isinstance(element, ast.Constant)] if len(sets) == 1 else []
+    if not names or len(names) != len(sets[0].elts) or not all(isinstance(name, str) for name in names) or len(set(names)) != len(names):
+        raise Rejected(f"case_inventory_unreadable:{path.parent.name}/{path.name}")
+    return set(names)
+
+
+def job_inventory():
+    """Cases the durable-job producer requires of its report."""
+    return required_set(JOB_PRODUCER)
+
+
+def resource_inventory():
+    """Linux cases the resource producer requires of its native report."""
+    return required_set(RESOURCE_PRODUCER)
 
 
 def package_inventory():
@@ -59,6 +96,41 @@ def require_cases(label, observed, expected):
     for kind, names in (("missing", expected - set(observed)), ("unknown", set(observed) - expected)):
         if names:
             raise Rejected(f"{label}_cases_{kind}:" + ",".join(sorted(names)))
+
+
+def require_included(label, observed, expected):
+    """Hold a record to every case its producer requires. Producers may add cases beyond the required set."""
+    if len(set(observed)) != len(observed):
+        raise Rejected(f"{label}_cases_repeated")
+    if expected - set(observed):
+        raise Rejected(f"{label}_cases_missing:" + ",".join(sorted(expected - set(observed))))
+
+
+def require_outcomes(label, cases):
+    """Every case states that its expected outcome was observed; a false or absent flag is refused by name."""
+    unsatisfied = sorted(case.get("name", "?") for case in cases if case.get("expectedOutcomeSatisfied") is not True)
+    if unsatisfied:
+        raise Rejected(f"{label}_outcome_not_satisfied:" + ",".join(unsatisfied))
+
+
+def owner_migrations(label, report, revision):
+    """The migrations a compatibility report applied must be exactly its named owner's journal.
+
+    A frozen owner's journal is the candidate's first FROZEN_OWNERS[owner] entries; a current-owner run (owner ==
+    candidate) applies the candidate's whole journal. drizzle records each migration as its 1-based id and the SHA-256
+    of its SQL file. Any other owner is refused: its journal cannot be read from this checkout.
+    """
+    owner = report["ownerSourceRevision"]
+    entries = json.loads((DRIZZLE / "meta/_journal.json").read_text(encoding="utf-8"))["entries"]
+    if owner == revision:
+        length = len(entries)
+    elif owner in FROZEN_OWNERS:
+        length = FROZEN_OWNERS[owner]
+    else:
+        raise Rejected(f"{label}_owner_journal_unknown:{owner}")
+    expected = [{"id": index, "hash": sha(DRIZZLE / f"{entry['tag']}.sql")} for index, entry in enumerate(entries[:length], 1)]
+    if len(expected) != length or report["migrations"] != expected:
+        raise Rejected(f"{label}_migrations_mismatch:{owner}")
 
 
 def read_report(path):
@@ -89,9 +161,13 @@ def native_checks(path, revision):
             or report["runnerSourceSha256"] != sha(RUNNER_ROOT / "ci/native_gate.py")
             or not digest(report["evidence"]["wheelSha256"])):
         return None
+    names = [check["name"] for check in report["checks"]]
+    require_cases("genuine_checks", names, GENUINE_CHECKS)
     checks = {check["name"]: check for check in report["checks"]}
-    if (len(checks) != len(report["checks"]) or any(check["status"] != "passed" for check in checks.values())
-            or checks["genuine-public-fixture"]["exit_code"] != 0):
+    failed = sorted(name for name, check in checks.items() if check["status"] != "passed")
+    if failed:
+        raise Rejected("genuine_checks_failed:" + ",".join(failed))
+    if checks["genuine-public-fixture"]["exit_code"] != 0:
         return None
     return checks["required-native-adapter-tests"]["counts"]
 
@@ -106,6 +182,8 @@ def linux_cases(path, revision, receipt):
             or receipt["artifacts"]["native/report.json"] != sha(native_path)
             or receipt["artifacts"]["executable/report.json"] != sha(executable_path)):
         return None
+    require_included("native_resources", [case["name"] for case in native["cases"]], resource_inventory())
+    require_outcomes("native_resources", native["cases"])
     native_count, executable_count = case_count(native), case_count(executable)
     if (native_count != receipt["actualLinuxCases"] or native_count < 39
             or executable_count != receipt["actualRootExecutableCases"] or executable_count < 10):
@@ -123,9 +201,20 @@ def postgres_cases(path, revision, receipt, lane):
     if lane == "native_artifact":
         if observed < 8 or report["artifactSha256"] != sha(path / "public-proof.bin"):
             return None
+        if "artifacts" in receipt:
+            if receipt["artifacts"].get("report.json") != sha(report_path):
+                raise Rejected("native_artifact_report_digest_mismatch")
+        elif revision not in HISTORICAL_ADMITTED_RECEIPTS:
+            raise Rejected("native_artifact_report_digest_missing")
         admitted_consumption(report)
-    elif observed < 9 or len(report["executions"]) != 5 or receipt["artifacts"]["report.json"] != sha(report_path):
-        return None
+    else:
+        if receipt["artifacts"]["report.json"] != sha(report_path):
+            return None
+        require_included("native_job", [case["name"] for case in report["cases"]], job_inventory())
+        require_outcomes("native_job", report["cases"])
+        if observed < 9 or len(report["executions"]) != 5 or receipt.get("executions", 5) != 5:
+            raise Rejected("native_job_executions_mismatch")
+    owner_migrations(lane, report, revision)
     return observed
 
 
