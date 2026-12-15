@@ -74,7 +74,7 @@ After main advanced to `6625746095e8f4ce96f0085d9c2d002ed41f4d4f`, it was merged
 
 Disclosure: the first v2 recorder run, at commit `50624e79` before the profile expectation was corrected, met all four criteria. Its shared-contract Node probe failed (exit 1) on the stale "profile refused" assertion. That run was written outside `results/` and is not retained as an attempt; the v2 protocol was corrected before any attempt was kept or the branch was pushed.
 
-V2_ATTEMPT_PLACEHOLDER
+[v2 attempt 1](../../evaluation/results/mortgage-origin-cutoffs/attempt-1.json) was recorded at clean commit **`8c6739381d62cfdff1f681f3850ee15c108b8257`** and binds `protocolSha256` `d00332c8…` and `experimentId` `GF-M08-ORIGIN`. Status **passed**: all four criteria met (`matchedOrigins` 10, `included` 5, `falseKnownOutcomes` 0, `changedPinnedFiles` 0). **38 checks passed, 0 skipped**: 13 Python origin tests, 8 retained-audit tests, 8 shared-gate Node tests and 9 research-admission tests. These overlap the v1 checks; they are not new distinct coverage. Environment: Python 3.13.18, Node v22.23.5, tsx 4.23.15, Linux x86_64 cloud container. Wall time was 11.7 seconds; it is a single observation, not an enforced bound. No hazard fit, forecast or historical final scoring ran, and the original failed mortgage final is unchanged.
 
 Actual environment: Python 3.12.14, Node v26.8.1, installed lock-pinned tsx 4.23.15/zod 4.6.7, macOS arm64. The canonical hosted environment has not been claimed tested by these local observations. Recorder wall time 8.112659 seconds; peak parent RSS 23,527,424 bytes. Child RSS/cost are unavailable; these are not enforced OS resource bounds. The post-merge rerun observed 20.160742 seconds and parent RSS 22,626,304 bytes; it is not a performance comparison.
 
@@ -83,8 +83,10 @@ Actual environment: Python 3.12.14, Node v26.8.1, installed lock-pinned tsx 4.23
 | v1 plan (archived beside results) | `ccdf5df4f67ee78e79b983baa57fe4b0651ceb044dba7ea5ec52b83f30e8c083` |
 | Mortgage fixture | `9ce1fb9ca25bed30fcf3e34ea7fe79b43674c08c00d4a16d7109a211b12a0a02` |
 | Shared-contract fixture/proposal | `25641f732e0391379324cddfe5e3072adeb52b29d06f283dbab9efe3f5be4b1e` |
-| Initial recorded attempt | `e33ddd131aefa2143c2b4d0f282c831cf9640a3e5f3aac3a19e87150f8a7b183` |
-| Post-merge recorded attempt | `a1ce40c8eb4b9dd000ec39935744a9e0e60946f5fbaf72d5e017ed3a429adffd` |
+| Initial recorded attempt (v1) | `e33ddd131aefa2143c2b4d0f282c831cf9640a3e5f3aac3a19e87150f8a7b183` |
+| v2 plan | `d00332c8ab10cdcc440dc207bbab2bac45b2de68c324740c64446fece8e17291` |
+| v2 attempt 1 | `b0cc08c63551917c70974160b8fa1042f11c19120d930e099a326fc336a3d88e` |
+| Post-merge recorded attempt (v1) | `a1ce40c8eb4b9dd000ec39935744a9e0e60946f5fbaf72d5e017ed3a429adffd` |
 | Original failed mortgage final, unchanged | `fb5ff67d4a857bb5fa91b1330cb4cb08f8362fe470442af62ee477b7f15ccf24` |
 
 From `platform`, use the installed repository dependencies and supported Python environment. On the recorded host `python` was `/private/tmp/gefi-s04-model-validation/bin/python`, and the loader was `/Users/guillaumelauzier/Documents/ChatGPT/GenerativeFinance/gefi/platform/node_modules/.pnpm/tsx@4.23.15/node_modules/tsx/dist/loader.mjs`:
