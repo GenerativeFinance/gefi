@@ -11,6 +11,7 @@ COPY evaluation/results/gfm09-reviewer-case/attempt-1.json ./evaluation/results/
 COPY services/quant-engine/tests/reference_studies/purchase-allocation-2026-12-04-observed.json services/quant-engine/tests/reference_studies/purchase-allocation-stepup-2026-12-04-observed.json services/quant-engine/tests/reference_studies/purchase-journals-2026-12-04-observed.json ./services/quant-engine/tests/reference_studies/
 COPY evaluation/protocols/gfm67-ranking-walk-forward-v1.json ./evaluation/protocols/gfm67-ranking-walk-forward-v1.json
 COPY evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json ./evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json
+COPY evaluation/results/gfm07-liquidity-readback/archived-attempts.json ./evaluation/results/gfm07-liquidity-readback/archived-attempts.json
 COPY apps/web ./apps/web
 RUN pnpm install --frozen-lockfile --filter @gefi/web...
 ENV NEXT_TELEMETRY_DISABLED=1
