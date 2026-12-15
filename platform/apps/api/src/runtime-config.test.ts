@@ -40,6 +40,7 @@ describe("runtime configuration", () => {
   it("cannot turn configured URLs into production memory storage or proof success", () => {
     const config = readRuntimeConfig(production);
     expect(config.verifierUrl).toBe("http://verifier:8092");
-    expect(() => requireSupportedRuntime(config)).toThrow("durable API repositories");
+    expect(() => requireSupportedRuntime(config)).toThrow("Production startup is unavailable");
+    expect(() => requireSupportedRuntime(config)).toThrow("P0-tenant-isolation");
   });
 });
