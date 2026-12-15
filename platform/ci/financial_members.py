@@ -4,6 +4,9 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import sys
+
+import failures
 
 FIXED = {"provenance.json", "summary.json", "owner-model-reference.json", "receipt-status-projection.json",
          "experiment-coverage.json", "uploaded-sha256.txt", "verified-bundles.jsonl"}
@@ -84,16 +87,28 @@ def verify(root, expected):
         require(fingerprint(root / name) == digest, f"changed member {name}")
 
 
-if __name__ == "__main__":
+def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=("snapshot", "verify"))
     parser.add_argument("root", type=Path)
     parser.add_argument("inventory", type=Path)
-    args = parser.parse_args()
-    if args.mode == "snapshot":
-        records = snapshot(args.root)
-        args.inventory.write_text(json.dumps(records, sort_keys=True) + "\n")
-    else:
-        records = json.loads(args.inventory.read_bytes())
-        verify(args.root, records)
+    args = parser.parse_args(argv)
+    try:
+        if args.mode == "snapshot":
+            records = snapshot(args.root)
+            args.inventory.write_text(json.dumps(records, sort_keys=True) + "\n")
+        else:
+            records = json.loads(args.inventory.read_bytes())
+            verify(args.root, records)
+    except (ValueError, KeyError, TypeError, OSError) as error:
+        # #967: one annotation naming the reason, as the other steps emit, instead of a Python traceback.
+        reason = str(error) if not isinstance(error, KeyError) else f"missing field {error}"
+        print(f"::error title=financial {args.mode}::{failures._escape(failures.clip(reason))}")
+        print(f"financial {args.mode}: {reason}", file=sys.stderr)
+        return 1
     print(f"financial {args.mode} checked {len(records)} files")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

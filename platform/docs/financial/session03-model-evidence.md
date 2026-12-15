@@ -30,7 +30,7 @@ evidence, not a release decision.
 - Where a model has a pre-registered experiment ([Session 02](../../evaluation/GFM-EXPERIMENTS.md),
   [Session 03](../../evaluation/GFM-EXPERIMENTS-S03.md)),
   the financial tier freezes its run manifest, plan and attempt and ingests an `ExperimentResult` through
-  the #73 contracts; the section below gives that outcome. The catalogue status itself is published by #73.
+  the #73 contracts; the section below gives that outcome. The catalogue status itself was to be published through #73 (closed 6 December 2026; the list below was not re-checked when this sentence was corrected).
 
 ## Acceptance criteria not yet met
 

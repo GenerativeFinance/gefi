@@ -45,6 +45,17 @@ class FinancialProvenanceTests(unittest.TestCase):
                 Path(self.path).write_text(body)
                 self.assertEqual(run("check", self.path, SHA, "1", "1")[0], 1)
 
+    def test_the_producing_job_is_recorded_and_must_match_when_given(self):
+        # #1223 part A: provenance names the job that wrote the set; check refuses another job or a missing one.
+        self.assertEqual(run("write", self.path, SHA, "48531089979", "1", "financial")[0], 0)
+        self.assertEqual(json.loads(Path(self.path).read_text())["job"], "financial")
+        self.assertEqual(run("check", self.path, SHA, "48531089979", "1", "financial")[0], 0)
+        code, err = run("check", self.path, SHA, "48531089979", "1", "typescript")
+        self.assertEqual(code, 1)
+        self.assertIn("job", err)
+        self.assertEqual(run("check", self.path, SHA, "48531089979", "1")[0], 1)
+        self.assertEqual(run("write", self.path, SHA, "1", "1", "no spaces allowed")[0], 2)
+
     def test_unusable_identity_or_command_is_exit_2(self):
         for args in (("write", self.path, "abc", "1", "1"), ("write", self.path, SHA, "0", "1"),
                      ("write", self.path, SHA, "1", ""), ("check", self.path, SHA, "x", "1"),

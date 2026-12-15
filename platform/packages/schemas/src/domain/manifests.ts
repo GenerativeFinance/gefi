@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DOMAIN_VERSION, Digest, Id, Revision, Scope, Timestamp, authorize, bytesDigest, digest, immutable, type Admission, tenantKey } from "./common";
+import { DOMAIN_VERSION, Digest, Id, InputOrigin, Revision, Scope, Timestamp, authorize, bytesDigest, canonical, digest, immutable, type Admission, tenantKey } from "./common";
 import { ArtifactIdentity } from "./models";
 
 export const ResourceCeilings = z.object({ cpuSeconds: z.number().positive().finite(), memoryBytes: z.number().int().positive().safe(), wallSeconds: z.number().positive().finite(), artifactBytes: z.number().int().positive().safe(), gpuCount: z.number().int().nonnegative(), spendingMicros: z.string().regex(/^(0|[1-9][0-9]*)$/) }).strict();
@@ -13,15 +13,92 @@ export const ManifestBody = z.object({
 }).strict().superRefine((m, ctx) => {
   if (new Set(m.datasets.map((d) => d.datasetId)).size !== m.datasets.length) ctx.addIssue({ code: "custom", message: "duplicate dataset binding" });
 });
-export const RunManifest = z.object({ manifestId: Digest, body: ManifestBody }).strict();
+
+/** Manifest v2 (#1263): the v1 body plus typed protocol, information cutoff, data split, randomness, dependency set,
+ * runtime profile and per-input origin. `schemaVersion` stays DOMAIN_VERSION; `manifestVersion` tells the bodies apart,
+ * and the v2 id uses its own digest tag, so no v2 id can equal a v1 id. Stored v1 manifests are read as they are. */
+export const MANIFEST_V2 = "gefi.manifest.v2" as const;
+const Label = z.string().min(1).max(256);
+export const ProtocolIdentity = z.object({ id: Id, version: Label, sha256: Digest }).strict();
+export const Randomness = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("deterministic") }).strict(),
+  // Wide or non-numeric seeds are strings: canonical JSON refuses unsafe integers.
+  z.object({ kind: z.literal("seeded"), seeds: z.array(z.union([z.number().int().nonnegative().safe(), Label])).min(1) }).strict(),
+]);
+const ModuleName = z.string().min(1).max(256).regex(/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/);
+export const DependencySet = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("stdlib_only"), modules: z.array(z.object({ name: ModuleName, sha256: Digest }).strict()) }).strict()
+    .refine((d) => new Set(d.modules.map((m) => m.name)).size === d.modules.length, { message: "manifest_duplicate_module" }),
+  z.object({ kind: z.literal("lockfile"), sha256: Digest }).strict(),
+]);
+export const RuntimeProfile = z.object({
+  interpreter: Label, executableSha256: Digest, arch: Label, platform: Label,
+  // Null until a container image exists; never a tag.
+  imageDigest: z.string().regex(/^sha256:[a-f0-9]{64}$/).nullable(),
+}).strict();
+export const ManifestInput = z.object({
+  name: Id, origin: InputOrigin, sha256: Digest, asOf: Timestamp.nullable(), dataset: DatasetBinding.nullable(),
+}).strict();
+export type ManifestInput = z.infer<typeof ManifestInput>;
+/** The named refusals a v2 body can give; each is the message of the issue that refuses it. */
+export const ManifestV2Error = {
+  datasetRequired: "manifest_input_dataset_required",
+  datasetUnexpected: "manifest_input_dataset_unexpected",
+  datasetsMismatch: "manifest_datasets_mismatch",
+  duplicateInput: "manifest_duplicate_input",
+  asOfRequired: "manifest_input_as_of_required",
+  datedInputUnknown: "manifest_dated_input_unknown",
+} as const;
+export const ManifestBodyV2 = z.object({
+  manifestVersion: z.literal(MANIFEST_V2),
+  schemaVersion: z.literal(DOMAIN_VERSION), scope: Scope, modelDefinitionId: Id, modelVersionId: Id,
+  sourceRevision: Revision, sourceDigest: Digest, environmentDigest: Digest, engine: ArtifactIdentity,
+  datasets: z.array(DatasetBinding), transforms: z.array(ArtifactIdentity), numericalSemanticsId: Id,
+  parameters: z.record(z.string(), z.json()), policies: z.array(Digest).min(1), ceilings: ResourceCeilings,
+  requestedAssurance: z.enum(["none", "simulation", "genuine_proof"]),
+  protocol: ProtocolIdentity.nullable(), cutoff: Timestamp.nullable(), split: z.object({ sha256: Digest }).strict().nullable(),
+  randomness: Randomness, dependencies: DependencySet, runtimeProfile: RuntimeProfile, inputs: z.array(ManifestInput),
+}).strict().superRefine((m, ctx) => {
+  if (new Set(m.datasets.map((d) => d.datasetId)).size !== m.datasets.length) ctx.addIssue({ code: "custom", message: "duplicate dataset binding" });
+  if (new Set(m.inputs.map((i) => i.name)).size !== m.inputs.length) ctx.addIssue({ code: "custom", message: ManifestV2Error.duplicateInput });
+  m.inputs.forEach((input, index) => {
+    if (input.origin === "source_snapshot" && !input.dataset) ctx.addIssue({ code: "custom", path: ["inputs", index, "dataset"], message: ManifestV2Error.datasetRequired });
+    if (input.origin !== "source_snapshot" && input.dataset) ctx.addIssue({ code: "custom", path: ["inputs", index, "dataset"], message: ManifestV2Error.datasetUnexpected });
+  });
+  // `datasets` (which replay, cash and valuation runs read) is exactly the source-snapshot bindings, one for one.
+  const bound = m.inputs.flatMap((i) => (i.origin === "source_snapshot" && i.dataset ? [canonical(i.dataset)] : [])).sort();
+  const declared = m.datasets.map((d) => canonical(d)).sort();
+  if (bound.length !== declared.length || bound.some((b, i) => b !== declared[i])) ctx.addIssue({ code: "custom", path: ["datasets"], message: ManifestV2Error.datasetsMismatch });
+});
+export type ManifestBodyV2 = z.infer<typeof ManifestBodyV2>;
+
+const RunManifestV1 = z.object({ manifestId: Digest, body: ManifestBody }).strict();
+const RunManifestV2 = z.object({ manifestId: Digest, body: ManifestBodyV2 }).strict();
+/** A stored run manifest of either version. */
+export const RunManifest = z.union([RunManifestV1, RunManifestV2]);
 export type RunManifest = z.infer<typeof RunManifest>;
+export type ManifestVersion = "v1" | "v2";
+export const manifestVersion = (manifest: RunManifest): ManifestVersion => ("manifestVersion" in manifest.body ? "v2" : "v1");
+const manifestDigest = (body: RunManifest["body"]) => digest("manifestVersion" in body ? "manifest.v2" : "manifest", body);
+
+/** Builds a v1 manifest; unchanged by v2. */
 export async function buildManifest(input: unknown): Promise<RunManifest> {
   const body = ManifestBody.parse(input);
   return immutable({ manifestId: await digest("manifest", body), body });
 }
+/** Builds a v2 manifest. `datedInputs` names the inputs whose value depends on a date; each must carry `asOf`. */
+export async function buildManifestV2(input: unknown, options: { datedInputs: readonly string[] }): Promise<RunManifest> {
+  const body = ManifestBodyV2.parse(input);
+  for (const name of options.datedInputs) {
+    const named = body.inputs.find((i) => i.name === name);
+    if (!named) throw new Error(ManifestV2Error.datedInputUnknown);
+    if (named.asOf === null) throw new Error(ManifestV2Error.asOfRequired);
+  }
+  return immutable({ manifestId: await digest("manifest.v2", body), body });
+}
 export async function verifyManifest(input: unknown): Promise<RunManifest> {
   const manifest = RunManifest.parse(input);
-  if (await digest("manifest", manifest.body) !== manifest.manifestId) throw new Error("manifest_digest_mismatch");
+  if (await manifestDigest(manifest.body) !== manifest.manifestId) throw new Error("manifest_digest_mismatch");
   return immutable(manifest);
 }
 export const Attempt = z.object({ id: Id, runId: Id, manifestId: Digest, parentAttemptId: Id.nullable(), createdAt: Timestamp }).strict();

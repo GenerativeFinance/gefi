@@ -138,7 +138,10 @@ export async function startAuthorizedCashApi({ databaseUrl, python }) {
     contentDigest: "b".repeat(64), schemaDigest: await digest("data-schema", fields), policyDigest, asOf: "2026-01-05T00:00:00Z",
     interval: { start: "2026-01-01T00:00:00Z", end: "2026-01-04T00:00:00Z" },
     records: [{ id: "commitment-1", eventTime: "2026-01-02T00:00:00Z", availableAt: "2026-01-03T00:00:00Z", vintageId: "v1" }],
-    parentSnapshotId: null, correctionReason: null, quality: [{ checkId: "timestamps", status: "passed", limitation: "Fixture metadata only" }] });
+    parentSnapshotId: null, correctionReason: null, quality: [{ checkId: "timestamps", status: "passed", limitation: "Fixture metadata only" }] },
+  // #1252: the operator fixture's register entry (platform/data-sources/operator-cash-fixture.json).
+  { sourceId: "operator-cash-fixture", termsVersion: "repository-fixture-v1", retrieval: { retrievedAt: "2026-01-05T00:00:00Z",
+    retrievedBy: "operator-cash-fixture", locator: "platform/apps/web/scripts/authorized-cash-fixture.mjs", sha256: "b".repeat(64) } });
   // Bounded producer conformance bound to the returned registry version (same shape as the owner's cash suite).
   const definitionId = "model-startup-runway-tracker";
   const engine = { id: "cashflow-1-0-0", sha256: producer.engineDigest, bytes: producer.engineBytes, mediaType: "application/x-python" };

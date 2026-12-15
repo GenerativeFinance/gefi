@@ -124,6 +124,77 @@ class WorkflowParityTests(unittest.TestCase):
         shown = {workflow_parity.presence({"state": state}) for state in ("runs", "removed", skipped, "printed, not run")}
         self.assertEqual(shown, {"yes", "no", "not on pull requests", "printed, not run"})
 
+    def test_ignored_failures_pull_request_properties_and_undecided_shell_are_not_coverage(self):
+        # The gaps of the 14 Dec 2026 #968 comment: before this test each read as "runs on pull requests".
+        name = "      - name: TypeScript configuration and readiness regressions\n"
+        run = "        run: pnpm --filter @gefi/web test:runtime\n"
+        runtime, smoke = "pnpm --filter @gefi/web test:runtime", "python3 platform/scripts/docker-smoke.py"
+        lost = "platform-docker.yml:demo-stack: unique command {} (no canonical equivalent)".format
+
+        def script(*lines):
+            return "        run: |\n" + "".join(f"          {line}\n" for line in lines)
+
+        cases = [  # label, text to replace, replacement, state of the runtime suite, other lost commands
+            ("|| true", run, run.replace(runtime, runtime + " || true"), "failure ignored", []),
+            ("|| :", run, run.replace(runtime, runtime + " || :"), "failure ignored", []),
+            ("step continue-on-error", name, name + "        continue-on-error: true\n", "failure ignored", []),
+            ("job continue-on-error", "  demo-stack:\n", "  demo-stack:\n    continue-on-error: true\n", "failure ignored", [smoke]),
+            ("open continue-on-error", name, name + "        continue-on-error: ${{ matrix.experimental }}\n", "failure ignored", []),
+            ("continue-on-error false", name, name + "        continue-on-error: false\n", None, []),
+            ("head_ref empty", name, name + "        if: github.head_ref == ''\n", "skipped on pull requests", []),
+            ("no pull request payload", name, name + "        if: \"!github.event.pull_request\"\n", "skipped on pull requests", []),
+            ("not a dependabot branch", name, name + "        if: \"!startsWith(github.head_ref, 'dependabot/')\"\n", None, []),
+            ("/bin/echo", run, run.replace("run: pnpm", "run: /bin/echo pnpm"), "printed, not run", []),
+            ("/usr/bin/printf", run, run.replace("run: pnpm", "run: /usr/bin/printf '%s' pnpm"), "printed, not run", []),
+            ("builtin echo", run, run.replace("run: pnpm", "run: builtin echo pnpm"), "printed, not run", []),
+            ("here-string", run, script(f"cat <<< '{runtime}'"), "printed, not run", []),
+            ("assignment", run, script(f"CMD='{runtime}'", 'echo "$CMD"'), "printed, not run", []),
+            ("if false", run, script("if false; then", f"  {runtime}", "fi"), "undecided shell", []),
+            ("false &&", run, script(f"false && {runtime}"), "undecided shell", []),
+            ("function", run, script("check() {", f"  {runtime}", "}"), "undecided shell", []),
+            ("exit 0 first", run, script("exit 0", runtime), "undecided shell", []),
+            ("shell: python", name, name + "        shell: python\n", "undecided shell", []),
+            ("job shell: pwsh", "    timeout-minutes: 40\n", "    timeout-minutes: 40\n    defaults:\n      run:\n        shell: pwsh\n",
+             "undecided shell", [smoke]),
+            ("workflow shell: python", "permissions:\n", "defaults:\n  run:\n    shell: python\npermissions:\n", "undecided shell", [smoke]),
+            ("shell: bash", name, name + "        shell: bash\n", None, []),
+        ]
+        for label, old, new, state, others in cases:
+            with self.subTest(label):
+                rows, problems = workflow_parity.assess(self.copy(("platform-docker.yml", old, new)))
+                self.assertEqual(problems, [lost(f"{state}: {command}") for command in ([runtime] if state else []) + others])
+                row = next(row for row in rows if row["command"] == runtime)
+                self.assertEqual((row["pullRequests"], row["state"]), (state is None, state or "runs"))
+                self.assertEqual(workflow_parity.presence(row), {None: "yes", "skipped on pull requests": "not on pull requests"}.get(state, state))
+        # A duplicate whose failure is ignored is held to the removal rules: allowed when covered, else a problem.
+        directory = self.copy(("dependency-security.yml", "        run: pnpm typecheck\n", "        continue-on-error: true\n        run: pnpm typecheck\n"))
+        rows, problems = workflow_parity.assess(directory)
+        self.assertEqual(problems, [])
+        row = next(row for row in rows if (row["workflow"], row["command"]) == ("dependency-security.yml", "pnpm typecheck"))
+        self.assertEqual((row["state"], row["removable"]), ("failure ignored", "yes"))
+        tests = "      - run: pnpm --filter @gefi/schemas test && pnpm --filter @gefi/api test\n"
+        problems = workflow_parity.assess(self.copy(("service-contracts.yml", tests, tests.replace(" test\n", " test || true\n"))))[1]
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn("duplicate command failure ignored without an equal or stricter canonical equivalent", problems[0])
+        # A consumer that may still run keeps its prerequisite.
+        build = "cargo build --locked --manifest-path services/zk-verifier/Cargo.toml"
+        consumer = "TEST_ZK_VERIFIER_URL=http://127.0.0.1:18092 pnpm --filter @gefi/api exec vitest run src/zk-verifier.integration.test.ts"
+        rows = {row["command"]: row for row in workflow_parity.assess(self.copy(("service-contracts.yml", consumer, consumer + " || true")))[0]}
+        self.assertTrue(rows[build]["removable"].startswith("blocked: required by"))
+
+    def test_pull_request_path_branch_and_type_filters_are_not_reported(self):
+        # Owner decision 4 on #968: a `pull_request` paths/branches/types filter that keeps the workflow from
+        # starting for some pull requests is NOT reported by this checker. This records the current behaviour.
+        trigger = '  pull_request:\n    paths: ["platform/**", ".github/workflows/platform-docker.yml"]\n'
+        for label, new in [("paths", '  pull_request:\n    paths: ["docs/**"]\n'),
+                           ("branches", '  pull_request:\n    branches: [release]\n'),
+                           ("types", '  pull_request:\n    types: [closed]\n')]:
+            with self.subTest(label):
+                rows, problems = workflow_parity.assess(self.copy(("platform-docker.yml", trigger, new)))
+                self.assertEqual(problems, [])
+                row = next(row for row in rows if row["command"] == "pnpm --filter @gefi/web test:runtime")
+                self.assertEqual(row["state"], "runs")
+
     def test_job_triggers_needs_and_folded_conditions_decide_pull_request_runs(self):
         unique = ["pnpm --filter @gefi/web test:runtime", "python3 platform/scripts/docker-smoke.py"]
         lost = [f"platform-docker.yml:demo-stack: unique command skipped on pull requests: {command} (no canonical equivalent)"

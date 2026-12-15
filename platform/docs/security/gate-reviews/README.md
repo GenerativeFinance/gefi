@@ -17,6 +17,19 @@ record, through the guard that #1271 adds, can lift it. `GEFI_MODE=production` s
 The machine check is `assessGateReview` in `platform/packages/schemas/src/domain/gate-review.ts`, tested by
 `gate-review.test.ts`. That test also reads the committed packet and asserts no-go.
 
+## Production refusal (#1271)
+
+Each decision record is one Markdown file whose first line is exactly one of:
+
+```
+decision: go
+decision: no-go
+```
+
+The API permits `GEFI_MODE=production` only when `PRODUCTION_GATE_RECORD` in `platform/apps/api/src/runtime-config.ts` names a file in this directory whose first line is `decision: go` (#1271). That reference is committed as `null`, and this directory holds no go-record yet, so production refuses.
+
+A record must be written by the people the gate review names. An AI session, or another account acting for one, must never write it.
+
 ## Rules the check enforces
 
 - **The eleven rows.** There are eleven rows: the ten research P0 gates (R1 section 10.4, as listed in #1287) and the external test.
