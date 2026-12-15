@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "gefi.data-source.v1",
+  "id": "usda-fgis-grain-inspections",
+  "name": "USDA AMS Grain Transportation Report and FGIS inspection statistics",
+  "kind": "public",
+  "providerIds": [],
+  "terms": {
+    "url": "https://uscode.house.gov/us/usc/t17/s105/",
+    "reference": null,
+    "version": "us-government-works-unreviewed",
+    "date": "2026-12-14",
+    "textSha256": null,
+    "textSha256Missing": "Terms text not retrieved in this session. Retrieval is part of legal review (#1257 row 4)."
+  },
+  "permittedUses": [],
+  "permittedOutputs": [],
+  "usesBasis": "none",
+  "redistribution": false,
+  "legalReview": {
+    "status": "not_reviewed",
+    "reference": null,
+    "reviewedAt": null
+  },
+  "decision": {
+    "issue": 1257,
+    "status": "not_answered",
+    "note": "#1257 has no owner or counsel answer on 2026-12-14. Its day-45 default (28 January 2027) is not applied early."
+  },
+  "withdrawnAt": null,
+  "committedRecords": [
+    "evaluation/results/point-in-time-source-qualification/usda-grain-inspections.json",
+    "evaluation/results/gfm05-source-vintage/provider-metadata.json"
+  ],
+  "note": "The report also contains commercially supplied tables with separate rights. Not reviewed; no permitted use."
+}

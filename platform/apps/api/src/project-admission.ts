@@ -47,8 +47,9 @@ const datasetAuthority: DatasetServices = {
   },
 };
 
-export function createProvisionedDatasetRepository(repository: Repository, principal: VerifiedDomainPrincipal, now?: () => Date) {
-  return createDatasetRepository(repository, principal, { ...datasetAuthority, now });
+export function createProvisionedDatasetRepository(repository: Repository, principal: VerifiedDomainPrincipal, now?: () => Date,
+  sources?: DatasetServices["sources"]) {
+  return createDatasetRepository(repository, principal, { ...datasetAuthority, now, sources });
 }
 
 async function resolveCashPolicy(state: MemoryStore, actor: Principal, identity: CashIdentity) {
