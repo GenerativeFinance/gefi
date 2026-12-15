@@ -1,0 +1,1304 @@
+{
+  "capability": "deterministic",
+  "declaration": "model-version-declaration",
+  "entries": {
+    "check_split_leakage": "Research/CI guard over train/test image partitions (splitLeakageInputSchema); used by the GF-M12 study, not a product path. 1.1.0 adds decisionAuthority human_investigator to its output; every other value is 1.0.0's.",
+    "evaluate_screening": "Research evaluator on labelled fixtures against the exact-hash baseline (evaluationInputSchema); used by the GF-M12 study and development trace, not a product path. 1.1.0 adds decisionAuthority human_investigator to its output; every other value is 1.0.0's.",
+    "screen_claims": "Declared entry: point-in-time metadata-rule screening of admitted claims and images into a human-review referral queue (inputSchema/outputSchema)."
+  },
+  "evaluationInputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "cases": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claimLabels": {
+              "additionalProperties": {
+                "type": "boolean"
+              },
+              "type": "object"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "input": {
+              "additionalProperties": false,
+              "properties": {
+                "asOf": {
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+                  "type": "string"
+                },
+                "claims": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "amountMinor": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "claimantId": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "currency": {
+                        "pattern": "^[A-Z]{3}$",
+                        "type": "string"
+                      },
+                      "id": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "lossDate": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "type": "string"
+                      },
+                      "peerGroup": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "reportedAt": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "claimantId",
+                      "peerGroup",
+                      "lossDate",
+                      "reportedAt",
+                      "amountMinor",
+                      "currency"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 5000,
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "currency": {
+                  "pattern": "^[A-Z]{3}$",
+                  "type": "string"
+                },
+                "hashBits": {
+                  "enum": [
+                    64,
+                    128,
+                    256
+                  ]
+                },
+                "images": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "byteSize": {
+                        "maximum": 1000000000000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "captureTimestamp": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "claimId": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "exifPresent": {
+                        "type": "boolean"
+                      },
+                      "id": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "modifiedAt": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "perceptualHash": {
+                        "pattern": "^[0-9a-f]{16}$|^[0-9a-f]{32}$|^[0-9a-f]{64}$",
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "uploadedAt": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "claimId",
+                      "uploadedAt",
+                      "captureTimestamp",
+                      "modifiedAt",
+                      "exifPresent",
+                      "perceptualHash",
+                      "byteSize"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 2000,
+                  "type": "array"
+                },
+                "maxImageBytes": {
+                  "maximum": 10000000000,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "minorDigits": {
+                  "maximum": 4,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "nearDuplicateThreshold": {
+                  "maximum": 64,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "peerGroups": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "id": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "minPeers": {
+                        "maximum": 5000,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "outlierMultiple": {
+                        "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "outlierMultiple",
+                      "minPeers"
+                    ],
+                    "type": "object"
+                  },
+                  "maxItems": 500,
+                  "type": "array"
+                },
+                "requestedAssurance": {
+                  "const": "none"
+                }
+              },
+              "required": [
+                "asOf",
+                "currency",
+                "minorDigits",
+                "hashBits",
+                "nearDuplicateThreshold",
+                "maxImageBytes",
+                "peerGroups",
+                "claims",
+                "images",
+                "requestedAssurance"
+              ],
+              "type": "object"
+            },
+            "reusePairs": {
+              "items": {
+                "items": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "maxItems": 2,
+                "minItems": 2,
+                "type": "array"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "id",
+            "input",
+            "claimLabels",
+            "reusePairs"
+          ],
+          "type": "object"
+        },
+        "maxItems": 200,
+        "minItems": 1,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    },
+    "required": [
+      "cases",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "evidence": {
+    "historical": {
+      "declaration": {
+        "path": "services/quant-engine/declarations/claim-anomaly-1.0.0.json",
+        "sha256": "e9adf101ae62bca951e7de652c60778d665ee2a2b98f08bdad5bc1a3a6b6e003"
+      },
+      "meaning": "claim-anomaly-1.0.0 is the unchanged parent module. The GF-M12 claim-image reuse study measured claim-anomaly-1.0.0; its failed final attempt is not re-run and is not evidence for this version.",
+      "version": "claim-anomaly-1.0.0"
+    },
+    "productAvailability": "planned",
+    "revised": {
+      "experimentStatus": "not_run",
+      "meaning": "Model-local unit tests only. No registered protocol, attempt or admission covers this version.",
+      "scope": "Every 1.0.0 output of the three entries on the slice-1 fixtures is unchanged apart from modelVersion and, on check_split_leakage and evaluate_screening, the added decisionAuthority.",
+      "tests": [
+        {
+          "path": "services/quant-engine/declaration-tests/test_gfm12_decision_authority_110.py",
+          "sha256": "958872e4519cb27a1cb6c6390b4c29ae17b1624cb6f76fdcf667fc9a307f9742"
+        }
+      ]
+    }
+  },
+  "experimentId": "GF-M12",
+  "horizon": {
+    "asOf": "One UTC asOf timestamp per call. A claim is admitted iff reportedAt <= asOf; an image iff its claim is admitted and uploadedAt <= asOf. Withheld claims and images are listed and excluded from every comparison, including reuse and peer medians.",
+    "limits": "1..5000 claims, at most 2000 images, at most 500 peer groups; images over maxImageBytes are not screened. Hash bits 64, 128 or 256; nearDuplicateThreshold in [0, hashBits/4]. evaluate_screening at most 200 cases.",
+    "timeline": "Timeline rules compare only supplied timestamps: capture date before lossDate, capture after upload, modification after the claim reportedAt."
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "asOf": {
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+        "type": "string"
+      },
+      "claims": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "amountMinor": {
+              "pattern": "^[1-9][0-9]*$",
+              "type": "string"
+            },
+            "claimantId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "currency": {
+              "pattern": "^[A-Z]{3}$",
+              "type": "string"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "lossDate": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "type": "string"
+            },
+            "peerGroup": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "reportedAt": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "claimantId",
+            "peerGroup",
+            "lossDate",
+            "reportedAt",
+            "amountMinor",
+            "currency"
+          ],
+          "type": "object"
+        },
+        "maxItems": 5000,
+        "minItems": 1,
+        "type": "array"
+      },
+      "currency": {
+        "pattern": "^[A-Z]{3}$",
+        "type": "string"
+      },
+      "hashBits": {
+        "enum": [
+          64,
+          128,
+          256
+        ]
+      },
+      "images": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "byteSize": {
+              "maximum": 1000000000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "captureTimestamp": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "claimId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "exifPresent": {
+              "type": "boolean"
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "modifiedAt": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "perceptualHash": {
+              "pattern": "^[0-9a-f]{16}$|^[0-9a-f]{32}$|^[0-9a-f]{64}$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "uploadedAt": {
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "claimId",
+            "uploadedAt",
+            "captureTimestamp",
+            "modifiedAt",
+            "exifPresent",
+            "perceptualHash",
+            "byteSize"
+          ],
+          "type": "object"
+        },
+        "maxItems": 2000,
+        "type": "array"
+      },
+      "maxImageBytes": {
+        "maximum": 10000000000,
+        "minimum": 1,
+        "type": "integer"
+      },
+      "minorDigits": {
+        "maximum": 4,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "nearDuplicateThreshold": {
+        "maximum": 64,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "peerGroups": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "minPeers": {
+              "maximum": 5000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "outlierMultiple": {
+              "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "id",
+            "outlierMultiple",
+            "minPeers"
+          ],
+          "type": "object"
+        },
+        "maxItems": 500,
+        "type": "array"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    },
+    "required": [
+      "asOf",
+      "currency",
+      "minorDigits",
+      "hashBits",
+      "nearDuplicateThreshold",
+      "maxImageBytes",
+      "peerGroups",
+      "claims",
+      "images",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "issue": 125,
+  "limitations": [
+    "claim-anomaly-1.1.0 states decisionAuthority human_investigator on check_split_leakage and evaluate_screening, as screen_claims already did, and changes nothing else. The field says who decides; no screening, leakage check or evaluation result is a decision. This version's experimentStatus is not_run.",
+    "Perceptual hashes are caller-supplied; their robustness to compression, crops or legitimate edits is a property of the caller hash, not verified here.",
+    "Metadata timestamps can be absent or rewritten; timeline rules only test the supplied values.",
+    "Peer groups and multiples are caller-declared; no calibration or probability is produced.",
+    "No image is decoded and no perceptual hash is computed; there is no vision, manipulation or localisation model.",
+    "The registered GF-M12 study failed (final attempt 1): training chose threshold 0, so the near-duplicate rule equalled the exact-hash baseline on synthetic data. No detection-quality claim is made.",
+    "No configured API route or worker runs this producer; authorised runs, permitted adjudicated images and a stronger hash or vision model remain owner requirements."
+  ],
+  "missingValues": {
+    "metadata": "A missing hash, capture time, modification time or EXIF never creates a reason: the dependent check is skipped and an abstention (hash_missing, capture_time_missing, modified_time_missing, exif_absent) is recorded on the claim.",
+    "notReferred": "Claims with no reason are listed as no_rule_triggered_not_cleared with their abstentions; absence of a referral is never a clearance.",
+    "oversizeImage": "An image over maxImageBytes is not screened at all (image_size_limit); none of its metadata is used.",
+    "peers": "Fewer than minPeers admitted peers in the declared group -> insufficient_peers abstention, no amount rule."
+  },
+  "modelDefinitionId": "model-claim-fraud-vision",
+  "operationScope": "metadata_rule_claim_image_screening_and_human_review_referral",
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "abstentionCounts": {
+            "additionalProperties": false,
+            "properties": {
+              "capture_time_missing": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "exif_absent": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "hash_missing": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "image_size_limit": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "insufficient_peers": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "modified_time_missing": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "hash_missing",
+              "capture_time_missing",
+              "exif_absent",
+              "modified_time_missing",
+              "image_size_limit",
+              "insufficient_peers"
+            ],
+            "type": "object"
+          },
+          "admission": {
+            "additionalProperties": false,
+            "properties": {
+              "admittedClaims": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "admittedImages": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "screenedImages": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "withheldClaimIds": {
+                "items": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "withheldImageIds": {
+                "items": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "admittedClaims",
+              "admittedImages",
+              "screenedImages",
+              "withheldClaimIds",
+              "withheldImageIds"
+            ],
+            "type": "object"
+          },
+          "asOf": {
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+            "type": "string"
+          },
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "automatedDenial": {
+            "const": "not_supported"
+          },
+          "computationStatus": {
+            "const": "computed_provisional"
+          },
+          "configurationSha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "decisionAuthority": {
+            "const": "human_investigator"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "hashBits": {
+            "enum": [
+              64,
+              128,
+              256
+            ]
+          },
+          "limitations": {
+            "const": [
+              "Perceptual hashes are caller-supplied; their robustness to compression, crops or legitimate edits is a property of the caller hash, not verified here.",
+              "Metadata timestamps can be absent or rewritten; timeline rules only test the supplied values.",
+              "Peer groups and multiples are caller-declared; no calibration or probability is produced."
+            ]
+          },
+          "maxImageBytes": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "minorDigits": {
+            "type": "integer"
+          },
+          "model": {
+            "const": "GF-M12"
+          },
+          "modelVersion": {
+            "const": "claim-anomaly-1.1.0"
+          },
+          "nearDuplicateThreshold": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "notClaimed": {
+            "const": "no fraud determination, no claim denial, no manipulation detection, no localisation, no trained vision model, no calibrated probability, no predictive utility; experiment GF-M12 is not_run"
+          },
+          "notReferred": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "abstentions": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "byteSize": {
+                        "type": "integer"
+                      },
+                      "imageId": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "kind": {
+                        "enum": [
+                          "hash_missing",
+                          "capture_time_missing",
+                          "exif_absent",
+                          "modified_time_missing",
+                          "image_size_limit",
+                          "insufficient_peers"
+                        ]
+                      },
+                      "minPeers": {
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "peerCount": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "peerGroup": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "claimId": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "status": {
+                  "const": "no_rule_triggered_not_cleared"
+                }
+              },
+              "required": [
+                "claimId",
+                "status",
+                "abstentions"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "reasonCounts": {
+            "additionalProperties": false,
+            "properties": {
+              "amount_outlier": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "capture_after_upload": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "edited_after_report": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "image_reuse_exact": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "image_reuse_near_duplicate": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "photo_before_loss_date": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "image_reuse_exact",
+              "image_reuse_near_duplicate",
+              "photo_before_loss_date",
+              "capture_after_upload",
+              "edited_after_report",
+              "amount_outlier"
+            ],
+            "type": "object"
+          },
+          "referralQueue": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "abstentions": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "byteSize": {
+                        "type": "integer"
+                      },
+                      "imageId": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "kind": {
+                        "enum": [
+                          "hash_missing",
+                          "capture_time_missing",
+                          "exif_absent",
+                          "modified_time_missing",
+                          "image_size_limit",
+                          "insufficient_peers"
+                        ]
+                      },
+                      "minPeers": {
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "peerCount": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "peerGroup": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "action": {
+                  "const": "refer_for_human_review"
+                },
+                "amount": {
+                  "type": "string"
+                },
+                "claimId": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "rank": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "reasonKinds": {
+                  "items": {
+                    "enum": [
+                      "image_reuse_exact",
+                      "image_reuse_near_duplicate",
+                      "photo_before_loss_date",
+                      "capture_after_upload",
+                      "edited_after_report",
+                      "amount_outlier"
+                    ]
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                },
+                "reasons": {
+                  "items": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "amountMinor": {
+                        "pattern": "^[1-9][0-9]*$",
+                        "type": "string"
+                      },
+                      "captureTimestamp": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+                        "type": "string"
+                      },
+                      "hammingDistance": {
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "imageId": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "kind": {
+                        "enum": [
+                          "image_reuse_exact",
+                          "image_reuse_near_duplicate",
+                          "photo_before_loss_date",
+                          "capture_after_upload",
+                          "edited_after_report",
+                          "amount_outlier"
+                        ]
+                      },
+                      "lossDate": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                        "type": "string"
+                      },
+                      "modifiedAt": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+                        "type": "string"
+                      },
+                      "otherClaimId": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "otherImageId": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "outlierMultiple": {
+                        "pattern": "^-?(?:0|[1-9][0-9]{0,17})(?:\\.[0-9]{1,12})?$",
+                        "type": "string"
+                      },
+                      "peerCount": {
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "peerGroup": {
+                        "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                        "type": "string"
+                      },
+                      "peerMedianMinor": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "denominator": {
+                            "pattern": "^[1-9][0-9]*$",
+                            "type": "string"
+                          },
+                          "numerator": {
+                            "pattern": "^-?[0-9]+$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "type": "object"
+                      },
+                      "ratioToPeerMedian": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "denominator": {
+                            "pattern": "^[1-9][0-9]*$",
+                            "type": "string"
+                          },
+                          "numerator": {
+                            "pattern": "^-?[0-9]+$",
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "numerator",
+                          "denominator"
+                        ],
+                        "type": "object"
+                      },
+                      "reportedAt": {
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+                        "type": "string"
+                      },
+                      "sameClaimant": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ],
+                    "type": "object"
+                  },
+                  "minItems": 1,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "rank",
+                "claimId",
+                "action",
+                "amount",
+                "reasonKinds",
+                "reasons",
+                "abstentions"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "reusePairs": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "claimIds": {
+                  "items": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "hammingDistance": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "imageIds": {
+                  "items": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "match": {
+                  "enum": [
+                    "image_reuse_exact",
+                    "image_reuse_near_duplicate"
+                  ]
+                },
+                "sameClaimant": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "imageIds",
+                "claimIds",
+                "hammingDistance",
+                "match",
+                "sameClaimant"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "rules": {
+            "additionalProperties": false,
+            "properties": {
+              "admission": {
+                "const": "claim admitted iff reportedAt <= asOf; image admitted iff its claim is admitted and uploadedAt <= asOf; others withheld, counted and excluded from every comparison"
+              },
+              "amountOutlier": {
+                "const": "peers = other admitted claims in the same declared peer group; fewer than minPeers -> abstain; amount > outlierMultiple * median(peer amounts) -> amount_outlier (median of even count = mean of middle two)"
+              },
+              "captureAfterUpload": {
+                "const": "captureTimestamp > uploadedAt -> capture_after_upload"
+              },
+              "decision": {
+                "const": "no automated denial or fraud determination is produced"
+              },
+              "editAfterReport": {
+                "const": "modifiedAt > claim reportedAt -> edited_after_report"
+              },
+              "imageSizeLimit": {
+                "const": "byteSize > maxImageBytes -> image not screened (abstention image_size_limit)"
+              },
+              "missingMetadata": {
+                "const": "missing capture time, modification time, EXIF or hash never creates a reason; the dependent check is skipped and an abstention is recorded"
+              },
+              "photoBeforeLoss": {
+                "const": "date(captureTimestamp) < lossDate -> photo_before_loss_date"
+              },
+              "referral": {
+                "const": "claim with >= 1 reason -> refer_for_human_review; ordered by distinct reason kinds desc, amount desc, claim id"
+              },
+              "reuse": {
+                "const": "admitted in-limit images with hashes on different claims: d = popcount(a xor b); d == 0 -> image_reuse_exact; 1 <= d <= nearDuplicateThreshold -> image_reuse_near_duplicate; threshold declared by caller in [0, hashBits/4]"
+              },
+              "withinClaimDuplicates": {
+                "const": "same-claim matches are listed for information, never a reason"
+              }
+            },
+            "required": [
+              "admission",
+              "imageSizeLimit",
+              "reuse",
+              "withinClaimDuplicates",
+              "photoBeforeLoss",
+              "captureAfterUpload",
+              "editAfterReport",
+              "amountOutlier",
+              "missingMetadata",
+              "referral",
+              "decision"
+            ],
+            "type": "object"
+          },
+          "sharedViewPolicy": {
+            "const": "claimant identifiers, device identifiers and raw hashes are omitted; claim and image ids retained for provenance"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          },
+          "units": {
+            "additionalProperties": false,
+            "properties": {
+              "dates": {
+                "const": "ISO calendar dates (lossDate)"
+              },
+              "hammingDistance": {
+                "const": "differing bits between equal-length hex perceptual hashes"
+              },
+              "imageBytes": {
+                "const": "bytes (integer)"
+              },
+              "money": {
+                "const": "minor currency units (integer strings; medians and multiples exact ratios)"
+              },
+              "rates": {
+                "const": "exact {numerator, denominator}"
+              },
+              "timestamps": {
+                "const": "UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ"
+              }
+            },
+            "required": [
+              "money",
+              "timestamps",
+              "dates",
+              "hammingDistance",
+              "imageBytes",
+              "rates"
+            ],
+            "type": "object"
+          },
+          "visionModel": {
+            "const": "none_metadata_rules_only"
+          },
+          "withinClaimDuplicates": {
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "claimId": {
+                  "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                  "type": "string"
+                },
+                "hammingDistance": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "imageIds": {
+                  "items": {
+                    "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+                    "type": "string"
+                  },
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "type": "array"
+                }
+              },
+              "required": [
+                "imageIds",
+                "claimId",
+                "hammingDistance"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "units",
+          "rules",
+          "visionModel",
+          "decisionAuthority",
+          "automatedDenial",
+          "sharedViewPolicy",
+          "asOf",
+          "currency",
+          "minorDigits",
+          "hashBits",
+          "nearDuplicateThreshold",
+          "maxImageBytes",
+          "admission",
+          "reusePairs",
+          "withinClaimDuplicates",
+          "referralQueue",
+          "reasonCounts",
+          "abstentionCounts",
+          "notReferred",
+          "limitations",
+          "notClaimed"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "unsupported_complete_workload"
+          },
+          "code": {
+            "const": "UNSUPPORTED_CAPABILITY"
+          },
+          "computationStatus": {
+            "const": "blocked"
+          },
+          "configurationSha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "experimentStatus": {
+            "const": "not_run"
+          },
+          "model": {
+            "const": "GF-M12"
+          },
+          "modelVersion": {
+            "const": "claim-anomaly-1.1.0"
+          },
+          "sourceIdentityStatus": {
+            "const": "caller_declared_not_registry_verified"
+          }
+        },
+        "required": [
+          "model",
+          "modelVersion",
+          "configurationSha256",
+          "experimentStatus",
+          "assurance",
+          "sourceIdentityStatus",
+          "computationStatus",
+          "code"
+        ],
+        "type": "object"
+      }
+    ]
+  },
+  "permittedUse": [
+    "Research and private triage of permitted, caller-supplied claim records and image metadata: a referral queue for a human investigator, with reasons and abstentions.",
+    "Not for claim denial, fraud determination, pricing, claimant scoring or any automated decision; the shared view omits claimant and device identifiers and raw hashes."
+  ],
+  "producer": {
+    "dependencies": [
+      {
+        "path": "services/quant-engine/gefi_quant/__init__.py",
+        "sha256": "363980e4e5217ada9858ec7a9153a181a396396af86cd72c057c6f05f066353b"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/cash.py",
+        "sha256": "4940d61760994af7679f851e22c28380a1cf80fb8382ef07ca1102eb9eed9f3f"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/claim_anomaly.py",
+        "sha256": "6298bafdb39775c26bf2f50f7e5399d8cee17a5d132ffa51ef68692476d71101"
+      },
+      {
+        "path": "services/quant-engine/gefi_quant/reference_common.py",
+        "sha256": "92756ad81238b21b7dcd78ed8a7e3262a61d87755ed7ebc03779197f09e1047c"
+      }
+    ],
+    "entry": "gefi_quant.claim_anomaly_110.screen_claims",
+    "modelVersionId": "claim-anomaly-1_1_0",
+    "module": "gefi_quant.claim_anomaly_110",
+    "path": "services/quant-engine/gefi_quant/claim_anomaly_110.py",
+    "sha256": "5052c90e340ba2821f3a96032cc10a57d46815b02f2ef81babf99aac2968df14",
+    "version": "claim-anomaly-1.1.0"
+  },
+  "refusals": {
+    "assurance": "requestedAssurance proof_required returns computationStatus blocked with code UNSUPPORTED_CAPABILITY and no screening.",
+    "typed": "Invalid input raises a typed NumericalError (code, field), e.g. LOSS_AFTER_REPORT/claims.lossDate, UPLOAD_BEFORE_REPORT/images.uploadedAt, INVALID_HASH/images.perceptualHash, INVALID_INTEGER/nearDuplicateThreshold, UNKNOWN_PEER_GROUP/claims.peerGroup, OUTLIER_MULTIPLE_RANGE/peerGroups.outlierMultiple, CURRENCY_MISMATCH, CLAIM_COUNT, IMAGE_COUNT, ASSURANCE_POLICY/requestedAssurance."
+  },
+  "rounding": {
+    "money": "amountMinor is an integer string in minor units; peer medians and ratios to the median are exact {numerator, denominator}; no floating point.",
+    "rates": "Evaluator rates are exact ratios, or null when the denominator is 0."
+  },
+  "splitLeakageInputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "hashBits": {
+        "enum": [
+          64,
+          128,
+          256
+        ]
+      },
+      "images": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "claimantId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "deviceId": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "id": {
+              "pattern": "^[A-Za-z0-9_.:-]{1,128}$",
+              "type": "string"
+            },
+            "partition": {
+              "enum": [
+                "train",
+                "test"
+              ]
+            },
+            "perceptualHash": {
+              "pattern": "^[0-9a-f]{16}$|^[0-9a-f]{32}$|^[0-9a-f]{64}$",
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "claimantId",
+            "deviceId",
+            "perceptualHash",
+            "partition"
+          ],
+          "type": "object"
+        },
+        "maxItems": 2000,
+        "minItems": 1,
+        "type": "array"
+      },
+      "nearDuplicateThreshold": {
+        "maximum": 64,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "requestedAssurance": {
+        "enum": [
+          "none",
+          "proof_required"
+        ]
+      }
+    },
+    "required": [
+      "images",
+      "hashBits",
+      "nearDuplicateThreshold",
+      "requestedAssurance"
+    ],
+    "type": "object"
+  },
+  "units": {
+    "amount": "display string \"<CCY> <major>.<minor>\" from amountMinor and minorDigits",
+    "dates": "ISO calendar dates (lossDate)",
+    "hammingDistance": "differing bits between equal-length hex perceptual hashes",
+    "imageBytes": "bytes (integer)",
+    "money": "minor currency units (integer strings; medians and multiples exact ratios)",
+    "nearDuplicateThreshold": "differing bits, integer in [0, hashBits/4]",
+    "outlierMultiple": "decimal string > 1, multiple of the peer median",
+    "rates": "exact {numerator, denominator}",
+    "timestamps": "UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ"
+  }
+}

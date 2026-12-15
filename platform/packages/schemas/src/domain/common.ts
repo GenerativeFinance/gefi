@@ -8,6 +8,10 @@ export const Revision = z.string().regex(/^[a-f0-9]{40}$/);
 export const Timestamp = z.iso.datetime();
 export const Status = z.enum(["not_run", "blocked", "failed", "passed", "inconclusive"]);
 export const Scope = z.object({ tenantId: Id, projectId: Id }).strict();
+/** Where a manifest v2 input came from (#1263): a licensed dataset snapshot, a value the platform generated, a figure the
+ * caller supplied, or a synthetic fixture. Exactly one per input. */
+export const InputOrigin = z.enum(["source_snapshot", "generated", "caller_supplied", "synthetic"]);
+export type InputOrigin = z.infer<typeof InputOrigin>;
 export type Scope = z.infer<typeof Scope>;
 export type Admission = { subjectId: string; tenantId: string; projectIds: readonly string[]; permissions: readonly string[] };
 
