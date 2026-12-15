@@ -201,6 +201,14 @@ curl -fsSI https://gefi.io/
 curl -fsSI https://gefi.io/home
 ```
 
+#### D1 exception query after the first migration run
+
+For each `gefi-api-*` D1 database that had `0005_model_run_attempts.sql` applied before
+`0006_exact_replay_runner_identity.sql`, run the read-only
+[`workers/api/queries/exact_replay_identity_exceptions.sql`](workers/api/queries/README.md) once and record the result
+with its evidence template (#1218). A database whose first run applied 0005 and 0006 together needs only that fact
+recorded.
+
 Configure the website's runtime service bindings in the Pages project.
 The [website deployment guide](../../platform/infra/pages/README.md) covers production and PR previews.
 
