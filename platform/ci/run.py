@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import hashlib
 import json
 import os
@@ -283,6 +284,28 @@ def identity():
             "source_sha256": digest.hexdigest(), "runtimes": versions}
 
 
+def producer():
+    """#1223 part A: the run, attempt and job that wrote a report. Informational: no gate decision reads it.
+
+    `job` is the workflow job key; `job_id` is the numeric check-run id when the job passes it in CI_CHECK_RUN_ID.
+    Outside Actions the run fields are None, and Required shows such a report as producer_unknown.
+    """
+    env = os.environ
+    value = {"run_id": env.get("GITHUB_RUN_ID") or None, "run_attempt": env.get("GITHUB_RUN_ATTEMPT") or None,
+             "job": env.get("GITHUB_JOB") or None,
+             "created_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}
+    if env.get("CI_CHECK_RUN_ID"):
+        value["job_id"] = env["CI_CHECK_RUN_ID"]
+    return value
+
+
+def file_sha256(path):
+    try:
+        return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
 # Check reasons that mean the evidence was never produced, as opposed to a test or command that ran and failed (#967).
 ABSENT_REASONS = ("not_run", "not_run_after:", "preflight_failed:", "tool_missing")
 
@@ -320,8 +343,11 @@ def write_report(lane, checks):
     for check in checks:
         if check["status"] != "passed" and not check.get("reason"):
             check["reason"] = default_reason(check)
-    report = {"lane": lane, **identity(), "checks": checks,
+    report = {"lane": lane, **identity(), "producer": producer(), "checks": checks,
               "status": "passed" if checks and all(c["status"] == "passed" for c in checks) else "failed"}
+    if lane == "financial":
+        # #1223: ties the lane report to the evidence set it was written with (null when no summary was written).
+        report["summary_sha256"] = file_sha256(RESULTS / "financial-conformance" / "summary.json")
     first = next((check for check in checks if check["status"] != "passed"), None)
     if first is not None:
         report["first_failure"] = failures.record(lane, first, report)
