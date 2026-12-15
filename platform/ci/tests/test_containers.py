@@ -194,7 +194,7 @@ class RequiredContainersTests(unittest.TestCase):
         for result in ("skipped", "cancelled", "failure", None):
             with self.subTest(job=result):
                 check = self.containers_check(good, result)
-                self.assertEqual((check["status"], check["reason"], check["job_result"]), ("failed", "job_failed", result or "missing"))
+                self.assertEqual((check["status"], check["reason"], check["job_result"]), ("failed", "job_cancelled" if result == "cancelled" else "job_failed", result or "missing"))
         check = self.containers_check(None)
         self.assertEqual((check["status"], check["reason"]), ("failed", "report_missing"))
         self.assertIn("decision missing", check["detail"])
@@ -283,7 +283,7 @@ class RequiredEntryPointTests(unittest.TestCase):
         self.assertEqual((lane_code, code, check["status"]), (0, 0, "passed"))
 
     def test_a_missing_or_skipped_lane_is_terminal_and_explained(self):
-        for job, drop, reason in (("skipped", True, "job_failed"), ("cancelled", True, "job_failed"), ("success", True, "report_missing"),
+        for job, drop, reason in (("skipped", True, "job_failed"), ("cancelled", True, "job_cancelled"), ("success", True, "report_missing"),
                                   ("skipped", False, "check_failed:container-smoke")):
             with self.subTest(job=job, drop=drop):
                 _, code, _, check = self.required(self.AFFECTED, smoke=SMOKE_FAIL, job=job, drop_report=drop)

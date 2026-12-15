@@ -1,5 +1,6 @@
 """Required actual Linux/PostgreSQL/admitted-proof consumption gate."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -24,8 +25,11 @@ def main():
     (args.out/'execution.stdout.txt').write_text(result.stdout);(args.out/'execution.stderr.txt').write_text(result.stderr)
     if result.returncode:print(result.stderr[-8000:],file=sys.stderr);return 1
     report=json.loads((args.out/'report.json').read_text())
-    assert report['sourceRevision']==source and report['status']=='passed' and len(report['cases'])==8 and report['skipped']==0 and report['verificationDispatches']==2 and len(report['migrations'])==15
-    (args.out/'receipt.json').write_text(json.dumps({'status':'passed','requiredGateSatisfied':True,'sourceRevision':source,'cases':8,'skipped':0,'python':platform.python_version(),'runtime':platform.platform(),'command':command},indent=2)+'\n')
+    # #1222: the owner's own journal decides how many migrations it applies (15 for the frozen 6384fe24 owner).
+    journal=json.loads((args.owner/'platform/packages/db/drizzle/meta/_journal.json').read_text())['entries']
+    assert report['sourceRevision']==source and report['status']=='passed' and len(report['cases'])==8 and report['skipped']==0 and report['verificationDispatches']==2 and len(report['migrations'])==len(journal)==report['migrationJournal']['entries']
+    report_sha=hashlib.sha256((args.out/'report.json').read_bytes()).hexdigest()
+    (args.out/'receipt.json').write_text(json.dumps({'status':'passed','requiredGateSatisfied':True,'sourceRevision':source,'ownerSourceRevision':report['ownerSourceRevision'],'cases':8,'migrations':len(journal),'skipped':0,'python':platform.python_version(),'runtime':platform.platform(),'command':command,'artifacts':{'report.json':report_sha}},indent=2)+'\n')
     print(result.stdout);return 0
 
 

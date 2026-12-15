@@ -44,3 +44,12 @@ test("a malformed or oversized 200 is unavailable, never partially shown", () =>
   assert.equal(auditView(200, {}).phase, "unavailable");
   assert.equal(auditView(200, { items: Array.from({ length: 101 }, (_, i) => event(String(i))) }).phase, "unavailable");
 });
+
+test("#112: a role refusal names a permitted next step; other refusals invent none", () => {
+  const denied = auditView(403, { error: "permission_denied" });
+  assert.deepEqual(denied.next && [denied.next.label, denied.next.href], ["Read a review record you are assigned to", "/reviews/record"]);
+  assert.match(denied.next.detail, /owner or admin/);
+  assert.equal(auditView(403, { error: "membership_required" }).next, undefined);
+  assert.equal(auditView(401, { error: "unauthorized" }).next, undefined);
+  assert.equal("next" in auditView(503, null), false);
+});
