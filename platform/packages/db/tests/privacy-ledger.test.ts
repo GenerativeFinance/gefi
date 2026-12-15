@@ -341,6 +341,21 @@ describe.skipIf(!url||!!restore||restartReadback)('durable conditional Gaussian 
  it('requires actual staged bytes, current membership and tenant-owned scope',async()=>{
   const f=await fixture();await expect(ledger().reserve(principal,{roundId:f.models[0].round,operationKey:'fabricated',artifactDigest:hash('unretrievable')})).rejects.toThrow('verified_staged_artifact_required');const foreign=privacyExposureLedger(repo,other,{account});await expect(foreign.readCompleteProtectedScope({...principal,organizationId:other},f.scope)).rejects.toThrow('membership_required');await db`delete from memberships where user_id=${user}`;try{await expect(ledger().readCompleteProtectedScope(principal,f.scope)).rejects.toThrow('membership_required');}finally{await db`insert into memberships(organization_id,user_id,role) values(${org},${user},'admin')`;}
  });
+ it('rechecks staged-artifact eligibility at the possible-disclosure transition',async()=>{
+  const f=await fixture(),first=await reserve(f,0,'staged-eligibility-changed');
+  let eligible=true;
+  const owner=ledger(repo,{verifyStagedArtifact:()=>eligible,account:async(scopeId,exposures,delta)=>{
+   const result=await account(scopeId,exposures,delta);
+   eligible=false;
+   return result;
+  }});
+  await expect(owner.markPossible(principal,first.id)).rejects.toThrow('verified_staged_artifact_required');
+  const before=await owner.readCompleteProtectedScope(principal,f.scope);
+  expect(before.actual).toEqual([]);
+  expect(before.reservations.map(r=>r.exposure_id)).toEqual([first.id]);
+  expect((await ledger().markPossible(principal,first.id)).newlyMarked).toBe(true);
+  expect((await owner.markPossible(principal,first.id)).newlyMarked).toBe(false);
+ });
  it('blocks stale mechanism policy before dispatch and preserves the original frozen policy',async()=>{
   const f=await fixture(),first=await reserve(f,0,'policy-change'),changed={...policy,noise_multiplier:3};await db`insert into model_privacy_policies(organization_id,scope_id,model_id,version,policy,policy_hash) values(${org},${f.scope},${f.models[0].model},2,${JSON.stringify(changed)}::jsonb,${hash(canonical(changed))})`;await expect(ledger().markPossible(principal,first.id)).rejects.toThrow('release_context_requires_review');const h=await ledger().readCompleteProtectedScope(principal,f.scope);expect(h.reservations[0].policy.noise_multiplier).toBe(2);
  });

@@ -31,6 +31,7 @@ The service was built with `cargo build --release --locked` and run as `SECAGG_B
 | Same request, dimension mismatch | 422 | `"error":"dimension_mismatch"`, `cohort_size: 0` |
 | Same request, cohort below minimum | 422 | `"error":"cohort_too_small"`, `cohort_size: 0` |
 | Unknown field | 422 | `"error":"invalid_payload"`, `cohort_size: 0` |
+| Body exceeds 64 KiB | 413 | `"error":"payload_too_large"`, `cohort_size: 0` |
 
 Source: `src/main.rs:92-107`. The mask handler has no JSON extractor, so it never reads the body.
 Validation never counts or combines the bytes.
