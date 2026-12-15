@@ -175,6 +175,16 @@ export interface ApiEnv
     FederationSecrets {
   /** Public synthetic artifact fixtures only; never enables production privacy. */
   FEDERATION_PUBLIC_REFERENCE_MODE?: string;
+  /**
+   * Deployment role marker for `ENVIRONMENT=prod` (#1219): `edge` on the public
+   * router, `regional` on the eu/us siblings. Readiness refuses to guess it.
+   */
+  API_TOPOLOGY?: "edge" | "regional";
+  /**
+   * Secret for the private readiness route (#1219). Unset means the route
+   * answers 404 like any unknown path. Which caller holds it is decided in #93.
+   */
+  READINESS_KEY?: string;
 
   /** Private, revocation-aware GitHub OAuth verifier. No public URL fallback. */
   AUTH?: Fetcher;

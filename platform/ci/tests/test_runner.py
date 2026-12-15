@@ -268,6 +268,62 @@ class RunnerTests(unittest.TestCase):
         jobs["rust"]["result"] = "failure"
         self.assertTrue(any(c["status"] == "failed" for c in assess(passing_reports(jobs), jobs, "candidate", "same-source")))
 
+    def test_lane_reports_name_their_producer_and_required_marks_reuse_without_changing_decisions(self):
+        # #1223 part A: every lane report carries run, attempt, job and creation time; Required copies it and
+        # marks a report from an earlier attempt as reused. The decision is the same as without the fields.
+        env = {"GITHUB_RUN_ID": "48600667720", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_JOB": "financial", "CI_CHECK_RUN_ID": "151"}
+        with tempfile.TemporaryDirectory() as directory, patch.dict(os.environ, env), \
+                contextlib.redirect_stdout(io.StringIO()):
+            original = run.RESULTS
+            try:
+                run.RESULTS = Path(directory)
+                (run.RESULTS / "financial-conformance").mkdir()
+                (run.RESULTS / "financial-conformance" / "summary.json").write_bytes(b'{"x": 1}\n')
+                run.write_report("financial", [{"name": "n", "status": "passed", "counts": None}])
+                written = json.loads((run.RESULTS / "financial.json").read_text())
+                run.write_report("python", [{"name": "n", "status": "passed", "counts": None}])
+                python_written = json.loads((run.RESULTS / "python.json").read_text())
+            finally:
+                run.RESULTS = original
+        producer = written["producer"]
+        self.assertEqual({k: producer[k] for k in ("run_id", "run_attempt", "job", "job_id")},
+                         {"run_id": "48600667720", "run_attempt": "1", "job": "financial", "job_id": "151"})
+        self.assertRegex(producer["created_at"], r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$")
+        self.assertEqual(written["summary_sha256"], hashlib.sha256(b'{"x": 1}\n').hexdigest())
+        self.assertNotIn("summary_sha256", python_written)
+        self.assertIn("producer", python_written)
+
+        jobs = {lane: {"result": "success"} for lane in PR_LANES}
+        bare = passing_reports(jobs)
+        baseline = [(c["name"], c["status"], c["reason"]) for c in assess(bare, jobs, "candidate", "same-source", attempt="2")]
+        # Reports without producer fields: producer_unknown, nothing else changes.
+        self.assertTrue(all(c["producer_status"] == "producer_unknown" and c["reused_from_attempt"] is None
+                            for c in assess(bare, jobs, "candidate", "same-source", attempt="2")))
+        stamped = passing_reports(jobs)
+        for lane, report in stamped.items():
+            attempt = "1" if lane == "financial" else "2"
+            report["producer"] = {"run_id": "48600667720", "run_attempt": attempt, "job": lane, "created_at": "2026-12-10T17:14:49Z"}
+        entries = {c["name"]: c for c in assess(stamped, jobs, "candidate", "same-source", attempt="2")}
+        self.assertEqual([(n, entries[n]["status"], entries[n]["reason"]) for n, _, _ in baseline], baseline)
+        self.assertEqual((entries["financial"]["producer"]["run_attempt"], entries["financial"]["reused_from_attempt"],
+                          entries["financial"]["producer_status"]), ("1", True, "reused"))
+        self.assertEqual((entries["python"]["reused_from_attempt"], entries["python"]["producer_status"]), (False, "current_attempt"))
+        # A failing lane keeps its failure whether or not its report was reused.
+        jobs["rust"]["result"] = "failure"
+        self.assertEqual({c["name"]: c["status"] for c in assess(stamped, jobs, "candidate", "same-source", attempt="2")},
+                         {c["name"]: c["status"] for c in assess(bare, jobs, "candidate", "same-source", attempt="2")})
+        # An incomplete producer block is unknown, not current.
+        stamped["python"]["producer"].pop("job")
+        self.assertEqual(next(c for c in assess(stamped, jobs, "candidate", "same-source", attempt="2")
+                              if c["name"] == "python")["producer_status"], "producer_unknown")
+
+    def test_required_summary_lists_the_producing_attempt_per_lane(self):
+        from aggregate import produced
+        self.assertEqual(produced({"producer_status": "reused", "producer": {"run_attempt": "1"}}), " [attempt 1, reused]")
+        self.assertEqual(produced({"producer_status": "current_attempt", "producer": {"run_attempt": "2"}}), " [attempt 2]")
+        self.assertEqual(produced({"producer_status": "producer_unknown", "producer": None}), " [producer unknown]")
+        self.assertEqual(produced({"name": "aggregate-checkout"}), "")
+
     def test_pull_requests_and_main_pushes_require_financial_conformance(self):
         # #617 merged green and #624 then broke the financial tier, because the financial job ran only on a
         # manual dispatch. The "pr" tier (pull requests and pushes to main) now requires it like a base lane.
@@ -345,6 +401,8 @@ class RunnerTests(unittest.TestCase):
             "test_fund_cash_dispersion_declaration.py": (engine, engine / "tests"),
             "test_lp_treasury_declaration.py": (engine,),
             "test_tax_residency_110.py": (engine, engine / "tests"),
+            "test_gfm12_decision_authority_110.py": (engine, engine / "tests"),
+            "test_vol_arb_width_declaration.py": (engine, engine / "tests"),
         }
         self.assertTrue(expected.keys() <= modules)
         for filename in sorted(modules):
@@ -356,7 +414,9 @@ class RunnerTests(unittest.TestCase):
                     self.assertEqual(owners[0][1:], (filename, expected[filename]))
         names = [row["name"] for row in report.call_args.args[1]]
         for check in ("python-fund-cash-dispersion-declaration-tests", "python-lp-treasury-declaration-tests",
-                      "python-tax-residency-110-declaration-tests"):
+                      "python-tax-residency-110-declaration-tests",
+                      "python-gfm12-decision-authority-declaration-tests",
+                      "python-vol-arb-width-declaration-tests"):
             self.assertEqual(names.count(check), 1)
             self.assertIn(check, MEASURED["python"])
 
@@ -367,7 +427,9 @@ class RunnerTests(unittest.TestCase):
                        "python-secure-aggregation-packet-tests", "python-zk-verifier-conformance-tests",
                        "python-privacy-accountant-tests", "python-privacy-mechanism-tests",
                        "python-study-execution-declaration-tests", "python-fund-cash-dispersion-declaration-tests",
-                       "python-lp-treasury-declaration-tests", "python-tax-residency-110-declaration-tests")
+                       "python-lp-treasury-declaration-tests", "python-tax-residency-110-declaration-tests",
+                       "python-gfm12-decision-authority-declaration-tests",
+                       "python-vol-arb-width-declaration-tests")
         for name in suite_names:
             for mode in ("missing", "empty", "skipped", "partial"):
                 with self.subTest(name=name, mode=mode):
