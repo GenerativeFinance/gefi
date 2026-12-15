@@ -10,8 +10,8 @@
 
 export type TemplateArea = "public" | "workspace" | "service";
 
-/** Design module issues: #94 (shared brief), #95–#112 (modules) and #328 (public pages). */
-export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328];
+/** Design module issues: #94 (shared brief), #95–#112 (modules), #328 (public pages) and #1259 (evidence-status board, G11). */
+export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328, 1259];
 
 export interface CoveredTemplate {
   /** Page file relative to platform/apps/web/src/app. */
@@ -140,6 +140,8 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
   named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
+  // #1259 board export (PR #1342); #1280 PR 1 builds the page and moves this row to ADDED_TEMPLATES.
+  named("(public)/resources/evidence-labels/page.tsx", 1259, 1342),
 ];
 
 /** Design issue for a page file, or null when the file is not mapped. */
