@@ -73,6 +73,14 @@ no problems.
 One more case was observed locally: with no `CI_ACCOUNTANT_PYTHON`, the
 projection review fails with an error in `setUpClass`. It does not skip.
 
+## 15 December 2026: participant-local input refusals (#78)
+
+On main `49803a89`, `test_simulation_boundary.py` (`python-simulation-boundary-tests`,
+cited by L8) went from 4 to 8 tests. The four new tests refuse malformed, non-finite,
+out-of-bound and wrong-shape local updates in the public simulation's `fedavg`,
+`run_round` and participant client, before any aggregate or commitment. They are
+not privacy tests and change no L8 label; only the recorded count changes.
+
 ## Pending, not on main
 
 None. #1106 merged (`06a07cf4`): `ci/tests/test_public_privacy_copy.py`
