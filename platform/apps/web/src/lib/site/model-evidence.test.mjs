@@ -29,8 +29,14 @@ const render = (slug) => {
     createElement(ModelEvidencePairs, { evidence }),
     createElement(ModelEvidenceSection, { evidence })));
 };
+/** Visible text of rendered markup: strips tags until none is left, so no tag can survive a single pass. */
+const textOf = (markup) => {
+  let text = markup;
+  for (let previous = ""; previous !== text;) { previous = text; text = text.replace(/<[^<>]*>/g, ""); }
+  return text;
+};
 const chips = (html) => [...html.matchAll(/<a href="([^"]*)" data-evidence-chip="([a-z_]+)" style="([^"]*)">(.*?)<\/a>/g)]
-  .map(([, href, tone, style, body]) => ({ href, tone, style, text: body.replace(/<[^>]+>/g, "") }));
+  .map(([, href, tone, style, body]) => ({ href, tone, style, text: textOf(body) }));
 const sizeAndWeight = (style) => style.split(";").filter((d) => /^(font-size|font-weight|min-height|padding|border-width|line-height|border-radius)/.test(d)).join(";");
 const sha256 = (path) => createHash("sha256").update(readFileSync(new URL(path, platform))).digest("hex");
 
