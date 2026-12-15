@@ -104,8 +104,8 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   near("(workspace)/reports/trade-document-evidence/page.tsx", "/reports", 108, 950, 126),
   near("(workspace)/reviews/cash/page.tsx", "/reviews", 98, 428, 88),
   named("(workspace)/reviews/operation/page.tsx", 105, 572),
-  // #1259 board (G11-S01, proposed in PR #1342 as a pending row); built by #1280 PR 1, which moves the row here.
-  named("(public)/resources/evidence-labels/page.tsx", 1259, 1342, 1280),
+  // #1259 board (G11-S01, proposed in PR #1342 as a pending row); built by #1280 PR 1 (PR #1485), which moves the row here.
+  named("(public)/resources/evidence-labels/page.tsx", 1259, 1485, 1280),
 ];
 
 /**
