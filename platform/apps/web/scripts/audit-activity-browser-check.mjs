@@ -1,6 +1,7 @@
 // #112 / #83: /admin/activity shows what GET /v1/audit returns for each synthetic identity, through the real web relay
 // and the real API handler (audit-activity-fixture-server.mts). The check only sets the request credential; it never
-// edits a response. States: entry from /admin by keyboard, allowed, empty, 403 (role and membership), 401, 503 with retry recovery.
+// edits a response. States: entry from /admin by keyboard, allowed, empty, 403 (role, with a permitted next step; membership), 401,
+// 503 with retry recovery.
 //   API_INTERNAL_URL=http://127.0.0.1:4402 next start …; then
 //   WEB_TEST_URL=http://127.0.0.1:3360 FIXTURE_URL=http://127.0.0.1:4402 node scripts/audit-activity-browser-check.mjs
 import assert from "node:assert/strict";
@@ -62,6 +63,12 @@ try {
       assert.ok(rows.every((r) => !/billing|cash_run/.test(r.join(" "))));
       assert.match(await area.innerText(), /at most the 100 newest events your current access allows, oldest first/);
       assert.match(await area.innerText(), /not the complete history/);
+      // #112: only returned fields. Times are machine-readable and identical to the server value; no invented source/actor names.
+      const times = await area.locator("tbody time").evaluateAll((ts) => ts.map((t) => [t.getAttribute("datetime"), t.textContent]));
+      assert.equal(times.length, 3);
+      assert.ok(times.every(([attr, text]) => attr === text && !Number.isNaN(Date.parse(attr))));
+      assert.match(await area.getByTestId("audit-activity-fields").innerText(), /does not return actor names or which service recorded an event/);
+      assert.doesNotMatch(await area.locator("tbody").innerText(), /\bSystem\b/);
       const table = area.getByRole("region", { name: "Activity events returned for your access, oldest first" });
       await table.focus();
       assert.equal(await table.evaluate((el) => el === document.activeElement), true);
@@ -90,11 +97,19 @@ try {
       assert.match(await problem.innerText(), /HTTP 403 · permission_denied/);
       assert.match(await problem.innerText(), /not a missing record or an empty feed/);
       assert.equal(await problem.getByRole("button").count(), 0);
+      // #112: the denied reviewer gets a permitted next step, reachable by keyboard, that opens the review reader.
+      const next = problem.getByRole("link", { name: "Read a review record you are assigned to", exact: true });
+      assert.equal(await next.getAttribute("href"), "/reviews/record");
+      await next.focus();
+      await Promise.all([page.waitForURL(`${base}/reviews/record`), page.keyboard.press("Enter")]);
+      await page.getByRole("heading", { level: 1, name: "Read a submitted review" }).waitFor();
+      await page.goBack({ waitUntil: "networkidle" });
+      await problem.getByRole("heading", { name: "Your role cannot read the activity feed" }).waitFor();
       assert.equal(await area.locator("table").count(), 0);
       assert.doesNotMatch(await area.innerText(), /No activity you can view/);
-      assert.deepEqual(responses, [403]);
+      assert.deepEqual(responses, [403, 403]);
       await noOverflow(page, width);
-      observed.push({ width, state: "forbidden-role", status: responses[0] });
+      observed.push({ width, state: "forbidden-role-next-step", statuses: responses });
       await context.close();
     }
     // 403 by membership, and 401 without a credential.

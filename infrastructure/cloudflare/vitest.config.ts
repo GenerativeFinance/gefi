@@ -5,6 +5,7 @@ export default defineConfig({
     include: [
       "packages/**/src/**/*.test.ts",
       "workers/**/src/**/*.test.ts",
+      "scripts/**/*.test.mjs",
     ],
     exclude: [
       "packages/ui/**",
