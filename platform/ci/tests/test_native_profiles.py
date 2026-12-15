@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from native_profiles import (ARTIFACTS, RUNNER_ROOT, admitted_inventory, assess_native, job_inventory, package_inventory,
-                             resource_inventory, sha)
+                             owner_migrations, Rejected, resource_inventory, sha)
 from run import counts
 
 ADMITTED_OWNER = "6384fe24bcead7743e69bc7a9af88fa0be56ca39"
@@ -115,6 +115,17 @@ class NativeProfileTests(unittest.TestCase):
         worker.write_text(worker.read_text() + "\n")
         for lane in ("native_resources", "native_artifact", "native_job"):
             self.assertEqual(self.checks("genuine")[lane]["status"], "failed")
+
+    def test_current_owner_journal_digest_and_count_must_match_in_both_compatibility_lanes(self):
+        migrations = journal_migrations()
+        journal = RUNNER_ROOT / "packages/db/drizzle/meta/_journal.json"
+        valid = {"entries": len(migrations), "sha256": sha(journal)}
+        report = {"ownerSourceRevision": self.revision, "migrations": migrations, "migrationJournal": valid}
+        for lane in ("native_artifact", "native_job"):
+            owner_migrations(lane, report, self.revision)
+            for metadata in (None, {**valid, "entries": len(migrations) - 1}, {**valid, "sha256": "a" * 64}):
+                with self.subTest(lane=lane, metadata=metadata), self.assertRaisesRegex(Rejected, f"{lane}_journal_identity_mismatch"):
+                    owner_migrations(lane, {**report, "migrationJournal": metadata}, self.revision)
 
     def test_release_inspection_requires_blocked_rights_and_counts_exact_package_cases(self):
         digest = "b" * 64
