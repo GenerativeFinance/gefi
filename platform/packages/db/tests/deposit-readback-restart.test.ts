@@ -40,6 +40,10 @@ describe("GF-M83 deposit readback after a database restart", () => {
     if (url.hostname !== "127.0.0.1" || !["/gefi_deposit_evidence_test", "/gefi_deposit_evidence_restored_test"].includes(url.pathname)) {
       throw new Error("Use an isolated loopback deposit evidence database");
     }
+    const expectedDatabase = process.env.TEST_DEPOSIT_EXPECTED_DATABASE;
+    if (expectedDatabase !== "gefi_deposit_evidence_test" && expectedDatabase !== "gefi_deposit_evidence_restored_test") {
+      throw new Error("Set TEST_DEPOSIT_EXPECTED_DATABASE to the intended deposit readback phase database");
+    }
     const written = JSON.parse(readFileSync(handoff, "utf8"));
     const { org, user, scope, principal, permissions } = written;
     type Row = { key: string; manifestId: string; modelVersionId: string; runId: string; attemptId: string; receiptId: string;
@@ -56,7 +60,7 @@ describe("GF-M83 deposit readback after a database restart", () => {
       // database, and both equal this checkout's migration journal (hash and folder time, in order).
       const [{ current }] = await admin`select current_database() as current`;
       expect(written.origin).toBe("gefi_deposit_evidence_test");
-      expect(current).toBe(url.pathname.slice(1));
+      expect(current, `Deposit readback connected to ${current}, expected ${expectedDatabase}`).toBe(expectedDatabase);
       const ledger = (await admin`select hash, created_at::text as "createdAt" from drizzle.__drizzle_migrations order by id`)
         .map(row => ({ hash: row.hash, createdAt: row.createdAt }));
       const journal = readMigrationFiles({ migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) })

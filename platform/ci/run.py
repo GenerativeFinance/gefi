@@ -407,10 +407,11 @@ def _vitest_counts(raw):
 
 def vitest_report(path):
     try:
-        raw = json.loads(path.read_text())
-    except (OSError, ValueError):
+        report_text = path.read_bytes()
+    except OSError:
         return {}, counts(0, 0)
     try:
+        raw = json.loads(report_text)
         return raw, _vitest_counts(raw)
     except (ValueError, KeyError, TypeError, AttributeError) as error:
         # Distinguish a present but invalid record from a command with no evidence. The refusal travels as a
