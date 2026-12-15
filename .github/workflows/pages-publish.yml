@@ -100,10 +100,19 @@ jobs:
             if [[ "$old_tree" == "$(git -C "$mirror" rev-parse 'HEAD^{tree}')" ]]; then
               echo 'Rechecking the deployment already requested for this exact artifact.'
               echo 'current=true' >> "$GITHUB_OUTPUT"
+              echo 'unchanged=true' >> "$GITHUB_OUTPUT"
               exit 0
             elif (( GITHUB_RUN_ATTEMPT > 1 )); then
               echo 'A different tree is on the reserved branch. This publisher retry will leave the branch and commit status untouched. Re-run the current fork build if it needs publication.' >> "$GITHUB_STEP_SUMMARY"
               exit 0
+            fi
+            # Record the head this push replaces in the new mirror commit, so the sweep can still end its pending
+            # status if the settle step above could not reach GitHub. Best effort: the lease below guards the push.
+            if git -C "$mirror" -c core.hooksPath=/dev/null "${git_auth[@]}" fetch --quiet --no-tags --depth=1 "$remote" "$ref" \
+              && [[ "$(git -C "$mirror" rev-parse FETCH_HEAD)" == "$old_sha" ]]; then
+              python3 platform/infra/pages/verify_preview.py carry "$mirror" FETCH_HEAD
+            else
+              echo 'The replaced mirror commit could not be read; its head is not recorded.' >> "$GITHUB_STEP_SUMMARY"
             fi
           fi
           git -C "$mirror" -c core.hooksPath=/dev/null "${git_auth[@]}" \
@@ -113,12 +122,16 @@ jobs:
         if: steps.push.outputs.current == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          UNCHANGED_TREE: ${{ steps.push.outputs.unchanged == 'true' }}
+          PAGES_SWEEP_MAX_AGE_HOURS: ${{ vars.PAGES_SWEEP_MAX_AGE_HOURS }}
         run: |
-          # pages-verify.yml posts the terminal status when Cloudflare completes this mirror's check run.
+          # pages-verify.yml posts the terminal status when Cloudflare completes this mirror's check run. A re-run on an
+          # unchanged tree starts no new check run, so it posts pending only if this head has no status yet.
           echo "[Stable preview]($PREVIEW_URL/) · [Dashboard]($PREVIEW_URL/home). Verification is pending for \`$HEAD_SHA\`." >> "$GITHUB_STEP_SUMMARY"
-          gh api --silent "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state=pending \
-            -f context='Cloudflare Pages / fork preview' -f target_url="$PREVIEW_URL" \
-            -f description='Waiting for Cloudflare to publish this exact build'
+          linked="$(python3 platform/infra/pages/verify_preview.py link)"
+          echo "$linked" >> "$GITHUB_STEP_SUMMARY"
+          # Read on every publish, not on the schedule it reports on: how long ago each preview sweep last succeeded.
+          python3 platform/infra/pages/sweep_age.py --report-only >> "$GITHUB_STEP_SUMMARY"
       - name: Report a publishing failure on the original pull request head
         if: failure()
         env:
