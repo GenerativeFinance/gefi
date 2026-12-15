@@ -5,16 +5,48 @@ import { DataWorkbench } from "@/components/m8/data-workbench";
 export const metadata = {"title": "Evidence & privacy \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
+import { runReturnContext } from "@/lib/m8/evidence-return";
+
+/** G01-S11: the evidence pages under this address, with the sentence each page leads with. */
+const EVIDENCE_PAGES = [
+  { name: "Proof capability", href: "/evidence/proof-profile", shows: "The recorded proof capability and what it covers", openedFrom: "\u201cOpen recorded proof capability\u201d on this page" },
+  { name: "Experiment evidence inspection", href: "/evidence/experiment", shows: "Experiment receipts for a named evaluation", openedFrom: "\u201cInspect experiment evidence\u201d on this page" },
+  { name: "Paper execution evidence", href: "/evidence/execution", shows: "Parent order, fills, open remainder, time horizon and frozen policy in one retained record", openedFrom: "\u201cInspect retained paper execution quantities\u201d on Experiment evidence" },
+  { name: "Selected operation evidence", href: "/evidence/operation", shows: "Evidence for the selected example, without an inferred financial result", openedFrom: "Its address or a shared link" },
+] as const;
+
+/** Demo project labels by fixture id, the same map the Shell context bar uses. */
+const RUN_PROJECT_LABELS: Record<string, "Atlas Runway Plan" | "SME Credit Pilot" | "Synthetic Ledger Study"> = {
+  "PRJ-014": "Atlas Runway Plan",
+  "PRJ-011": "SME Credit Pilot",
+  "PRJ-016": "Synthetic Ledger Study",
+};
 
 // Design source: M8 canvas · D08-Evidence
 export default async function EvidencePage({searchParams}: {searchParams: Promise<Record<string,string|string[]|undefined>>}) {
  const params=await searchParams;const selected=typeof params.dataset === "string" ? params.dataset : undefined;
+ // Opened from a selected run: the address keeps project, model version and run so the person can return to it.
+ // With a run context the context bar keeps the run's project: a known fixture id maps to its label,
+ // any other id shows "All demo projects" so the bar never names a different project than the run.
+ const fromRun=runReturnContext(params);
+ const project=fromRun?(RUN_PROJECT_LABELS[fromRun.projectId]??"All demo projects"):"SME Credit Pilot";
   return (
-    <Shell project="SME Credit Pilot" active="evidence" crumbs={["SME Credit Pilot", "Governance", "Evidence & privacy"]} role="Risk reviewer">
+    <Shell project={project} active="evidence" crumbs={[project, "Governance", "Evidence & privacy"]} role="Risk reviewer">
 <div className="ph"><div><h1>Scoped evidence inspection</h1><p>Inspect exact version metadata and capability boundaries. This workspace is a labelled local demo.</p></div></div>
+{fromRun && <section className="col" aria-label="Selected run" style={{gap: "8px"}}>
+<p><Link className="btn p wrap" style={{minHeight: "44px"}} href={fromRun.href}>Back to the selected run</Link></p>
+<p className="sm" style={{overflowWrap: "anywhere"}}>Opened from run <span className="mono">{fromRun.runId}</span> · model version <span className="mono">{fromRun.versionId}</span> · project <span className="mono">{fromRun.projectId}</span>. Returning checks project access again.</p>
+</section>}
 <DataWorkbench key={selected??"default"} view="evidence" selected={selected}/>
 <p><Link className="btn" href="/evidence/proof-profile">Open recorded proof capability</Link></p>
 <p><Link className="btn" href="/evidence/experiment">Inspect experiment evidence</Link></p>
+<div className="col" style={{gap: "8px"}}>
+<h2 id="h-evp">Evidence pages</h2>
+<div className="tw" role="region" tabIndex={0} aria-label="Evidence pages"><table className="tbl">
+<thead><tr><th scope="col">Evidence page</th><th scope="col">Address</th><th scope="col">What it shows</th><th scope="col">Opened from</th></tr></thead>
+<tbody>{EVIDENCE_PAGES.map(item => <tr key={item.href}><td><Link href={item.href}>{item.name}</Link></td><td><span className="mono">{item.href}</span></td><td className="sm">{item.shows}</td><td className="sm">{item.openedFrom}</td></tr>)}</tbody>
+</table></div>
+</div>
 <StatementInspector sample={PublicStatementSchema.parse(golden.statements[0].statement)} expected={golden.statements[0].sha256} />
 <details className="card col"><summary>Original static M8 reference example · no live service observation</summary><div className="ph">
 <div><h2>Evidence & privacy</h2><p>What has actually been checked, for which exact artifacts — and what hasn&apos;t. Selected: <span className="tag">MDL-0012 v0.5</span> <span className="tag">FR-118</span> <span className="tag">DEP-009</span></p></div>

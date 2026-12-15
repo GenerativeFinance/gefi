@@ -40,6 +40,8 @@
     "test:payment-quote-states-browser": "node scripts/payment-quote-states-browser-check.mjs",
     "test:admin-casework-browser": "node scripts/admin-casework-browser-check.mjs",
     "test:landing-result-browser": "node scripts/landing-result-browser-check.mjs",
+    "test:public-entry-browser": "node scripts/public-entry-browser-check.mjs",
+    "test:organization-sign-in-browser": "node scripts/organization-sign-in-browser-check.mjs",
     "test:design-system-metrics-browser": "node scripts/design-system-metrics-browser-check.mjs",
     "test:report-reopen-browser": "node scripts/report-reopen-browser-check.mjs",
     "test:listing-publication-browser": "node scripts/listing-publication-browser-check.mjs",
@@ -52,7 +54,9 @@
     "test:a11y-structure-browser": "node scripts/a11y-structure-browser-check.mjs",
     "test:route-recovery-browser": "node scripts/route-recovery-browser-check.mjs",
     "test:service-recovery-browser": "node scripts/service-recovery-browser-check.mjs",
-    "test:zoom-focus-browser": "node scripts/zoom-focus-browser-check.mjs"
+    "test:zoom-focus-browser": "node scripts/zoom-focus-browser-check.mjs",
+    "test:evidence-routing-browser": "node scripts/evidence-routing-browser-check.mjs",
+    "test:access-states-browser": "node scripts/access-states-browser-check.mjs"
   },
   "dependencies": {
     "@gefi/schemas": "workspace:*",

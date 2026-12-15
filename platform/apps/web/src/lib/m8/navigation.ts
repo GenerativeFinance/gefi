@@ -1,52 +1,105 @@
-type NavItem = { key: string; icon: string; label: string; href: string; };
+/** aliases: fixed everyday words for a page (G01-S10), matched like the label and address. */
+export type NavItem = { key: string; icon: string; label: string; href: string; aliases?: readonly string[] };
 
 export const NAV: { group: string; secondary?: boolean; items: NavItem[] }[] = [
   { group: "Workspace", items: [
-    { key: "home", icon: "home", label: "Home", href: "/home" },
-    { key: "projects", icon: "folder", label: "Projects", href: "/workspace/access" },
+    { key: "home", icon: "home", label: "Home", href: "/home", aliases: ["start", "overview", "dashboard", "resume"] },
+    { key: "projects", icon: "folder", label: "Projects", href: "/workspace/access", aliases: ["access", "sign", "in", "organization", "organisation", "membership", "grants", "login"] },
   ] },
   { group: "Data", items: [
-    { key: "data", icon: "db", label: "Datasets", href: "/data" },
-    { key: "conn", icon: "plug", label: "Connections", href: "/data#reg" },
+    { key: "data", icon: "db", label: "Datasets", href: "/data", aliases: ["data", "inputs", "snapshots", "files"] },
+    { key: "conn", icon: "plug", label: "Connections", href: "/data#reg", aliases: ["connectors", "connector", "plug", "source", "link", "integration"] },
   ] },
   { group: "Models", items: [
-    { key: "registry", icon: "cube", label: "Registry", href: "/models" },
-    { key: "builder", icon: "build", label: "Model Builder", href: "/models/builder" },
-    { key: "scenario", icon: "wave", label: "Scenario Studio", href: "/scenarios" },
+    { key: "registry", icon: "cube", label: "Registry", href: "/models", aliases: ["models", "catalogue", "catalog", "list"] },
+    { key: "builder", icon: "build", label: "Model Builder", href: "/models/builder", aliases: ["assumptions", "calculate", "runway", "cash-flow"] },
+    { key: "scenario", icon: "wave", label: "Scenario Studio", href: "/scenarios", aliases: ["scenarios", "compare", "downside", "baseline", "what-if"] },
   ] },
   { group: "Experiments", items: [
-    { key: "eval", icon: "flask", label: "Evaluation", href: "/evaluation" },
+    { key: "eval", icon: "flask", label: "Evaluation", href: "/evaluation", aliases: ["backtest", "test", "benchmark", "results"] },
   ] },
   { group: "Discover", items: [
-    { key: "market", icon: "store", label: "Marketplace", href: "/marketplace" },
+    { key: "market", icon: "store", label: "Marketplace", href: "/marketplace", aliases: ["catalogue", "discover", "browse"] },
   ] },
   { group: "Governance", items: [
-    { key: "review", icon: "eye", label: "Reviews", href: "/reviews" },
-    { key: "cases", icon: "gavel", label: "Cases", href: "/governance" },
-    { key: "evidence", icon: "shield", label: "Evidence & privacy", href: "/evidence" },
+    { key: "review", icon: "eye", label: "Reviews", href: "/reviews", aliases: ["review", "approve", "sign-off"] },
+    { key: "cases", icon: "gavel", label: "Cases", href: "/governance", aliases: ["governance", "issues", "compliance", "regulator"] },
+    { key: "evidence", icon: "shield", label: "Evidence & privacy", href: "/evidence", aliases: ["evidence", "privacy", "proof", "audit", "trail", "checked"] },
   ] },
   { group: "More", items: [
-    { key: "portfolio", icon: "pie", label: "Portfolio (paper)", href: "/portfolio" },
-    { key: "reports", icon: "doc", label: "Reports", href: "/reports" },
-    { key: "collab", icon: "users", label: "Collaboration", href: "/collaboration" },
-    { key: "funding", icon: "coin", label: "Funding & bounties", href: "/funding" },
-    { key: "learn", icon: "book", label: "Learning & docs", href: "/learn" },
-    { key: "admin", icon: "gear", label: "Administration", href: "/admin" },
+    { key: "portfolio", icon: "pie", label: "Portfolio (paper)", href: "/portfolio", aliases: ["holdings", "paper", "investor", "rebalance"] },
+    { key: "reports", icon: "doc", label: "Reports", href: "/reports", aliases: ["report", "export", "print"] },
+    { key: "collab", icon: "users", label: "Collaboration", href: "/collaboration", aliases: ["team", "people", "invite", "share", "comments"] },
+    { key: "funding", icon: "coin", label: "Funding & bounties", href: "/funding", aliases: ["funding", "bounty", "sponsor"] },
+    { key: "learn", icon: "book", label: "Learning & docs", href: "/learn", aliases: ["help", "guide", "docs", "tutorial", "learn"] },
+    { key: "admin", icon: "gear", label: "Administration", href: "/admin", aliases: ["admin", "settings", "users"] },
   ] },
   { group: "Advanced operations", secondary: true, items: [
-    { key: "fed", icon: "net", label: "Federations", href: "/federations" },
-    { key: "deploy", icon: "rocket", label: "Deployments", href: "/deployments" },
-    { key: "monitor", icon: "pulse", label: "Monitoring", href: "/deployments#h-slo" },
+    { key: "fed", icon: "net", label: "Federations", href: "/federations", aliases: ["federations", "advanced", "historical", "study"] },
+    { key: "deploy", icon: "rocket", label: "Deployments", href: "/deployments", aliases: ["deploy", "release", "environment"] },
+    { key: "monitor", icon: "pulse", label: "Monitoring", href: "/deployments#h-slo", aliases: ["monitor", "alerts", "logs", "health"] },
   ] },
 ];
 
 export const DESTINATIONS = NAV.flatMap(group => group.items);
 
-/** Local route search only: no private objects, API requests or durable state. */
-export function searchDestinations(query: string) {
-  const words = query.trim().toLocaleLowerCase("en-US").split(/\s+/).filter(Boolean);
+/** Existing nested pages that are not sidebar destinations: reachable from page search only (G01-S10). */
+export const SEARCH_ONLY: (NavItem & { section: string; after: string })[] = [
+  { key: "provider-proposals", icon: "db", label: "Provider proposals", href: "/data/provider-proposals", section: "Data", after: "conn",
+    aliases: ["provider", "supplier", "vendor", "data", "owner", "custodian", "proposal", "sharing"] },
+  { key: "rights", icon: "db", label: "Dataset rights", href: "/data/rights", section: "Data", after: "provider-proposals",
+    aliases: ["rights", "permission", "licence", "license", "permitted", "use", "consent", "provider", "data", "owner"] },
+  { key: "connector-recovery", icon: "plug", label: "Connector recovery", href: "/data/connector-recovery", section: "Data", after: "rights",
+    aliases: ["connection", "reconnect", "credential", "expired", "provider", "supplier", "vendor"] },
+  { key: "authorized-models", icon: "cube", label: "Authorized models", href: "/workspace/models", section: "Models", after: "registry",
+    aliases: ["project", "models", "versions", "permitted"] },
+  { key: "authorized-cash", icon: "eye", label: "Authorized cash review", href: "/reviews/cash", section: "Governance", after: "review",
+    aliases: ["cash", "runs", "review", "permitted"] },
+  { key: "activity", icon: "doc", label: "Activity", href: "/admin/activity", section: "More", after: "admin",
+    aliases: ["audit", "log", "history", "activity"] },
+  { key: "jobs", icon: "rocket", label: "Job history", href: "/deployments/jobs", section: "Advanced operations", after: "deploy",
+    aliases: ["jobs", "training", "queue", "runs", "history"] },
+];
+
+export type SearchPage = NavItem & { section: string; shownIn: "sidebar" | "search" };
+
+/** Every page search can find, in sidebar order, with each search-only page placed after its sidebar neighbour. */
+export const SEARCH_PAGES: readonly SearchPage[] = (() => {
+  const pages: SearchPage[] = NAV.flatMap(group => group.items.map(item => ({ ...item, section: group.group, shownIn: "sidebar" as const })));
+  for (const { after, ...item } of SEARCH_ONLY) {
+    const index = pages.findIndex(page => page.key === after);
+    if (index < 0) throw new Error(`search page ${item.key} has no neighbour ${after}`);
+    pages.splice(index + 1, 0, { ...item, shownIn: "search" });
+  }
+  return pages;
+})();
+
+export type SearchHit = SearchPage & { matchedBy: string | null };
+
+const fold = (text: string) => text.toLocaleLowerCase("en-US");
+
+/**
+ * Local route search only: no private objects, API requests or durable state. Every typed word must appear, ignoring
+ * case, in the page label, its address or its everyday words. Pages matched by name or address come first; a page that
+ * needed an everyday word says which one (matchedBy). Page order is kept inside each group.
+ */
+export function searchDestinations(query: string): SearchHit[] {
+  const words = fold(query).trim().split(/\s+/).filter(Boolean);
   if (!words.length) return [];
-  return DESTINATIONS.filter(item => words.every(word => `${item.label} ${item.href}`.toLocaleLowerCase("en-US").includes(word)));
+  const named: SearchHit[] = [], bySynonym: SearchHit[] = [];
+  for (const page of SEARCH_PAGES) {
+    const name = fold(`${page.label} ${page.href}`);
+    const synonyms = fold((page.aliases ?? []).join(" "));
+    if (!words.every(word => name.includes(word) || synonyms.includes(word))) continue;
+    const matchedBy = words.find(word => !name.includes(word)) ?? null;
+    (matchedBy ? bySynonym : named).push({ ...page, matchedBy });
+  }
+  return [...named, ...bySynonym];
+}
+
+/** "1 page found", "3 pages found". */
+export function pagesFound(count: number) {
+  return `${count} ${count === 1 ? "page" : "pages"} found`;
 }
 
 const PARENTS: Record<string, string> = {

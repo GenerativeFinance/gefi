@@ -22,6 +22,8 @@ const ROUTES = [
   "/reviews", "/reviews/cash", "/reviews/record", "/governance", "/reports", "/reports/cash-receipt",
   "/evidence", "/evidence/experiment", "/evidence/proof-profile", "/federations",
   "/deployments", "/deployments/jobs", "/marketplace", "/portfolio", "/collaboration", "/funding", "/learn",
+  // Service pages in the workspace shell (G01-S13).
+  "/workspace", "/workspace/access", "/workspace/access/sign-in", "/workspace/models",
 ];
 const VIEWPORTS = [
   { width: 1440, height: 900 }, { width: 1024, height: 768 }, { width: 720, height: 900, note: "200% of 1440" },
