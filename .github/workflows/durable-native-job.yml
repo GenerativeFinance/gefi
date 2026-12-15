@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - 'platform/services/zk-verifier/**'
+      - 'platform/packages/service-contracts/**'
       - 'platform/services/secure-aggregation/isolated-transport/**'
       - 'platform/packages/db/tests/*.integration.ts'
       - 'platform/scripts/test-native-observations.sh'

@@ -14,7 +14,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
     <Shell project="Atlas Runway Plan" active="eval" crumbs={["Northwind Analytics", "Experiments", "Evaluation"]}>
 <div className="ph">
 <div><h1>Evaluation</h1><p>What was checked for this result and what was not. A calculation is checked for internal consistency; there is no accuracy score because there is no history to test it against.</p></div>
-<div className="acts"><Link className="btn p" href="/evaluation/owner-reference">Open recorded financial validation</Link></div>
+<div className="acts"><Link className="btn p" href="/evaluation/owner-reference">Open recorded financial validation</Link><Link className="btn" href="/evaluation/liquidity-stress">Inspect exact liquidity decisions</Link></div>
 </div>
 
 <FinancialJourney view="evaluation" runId={value("run")} compareId={value("compare")} modelId={value("model")} source={value("source")} />

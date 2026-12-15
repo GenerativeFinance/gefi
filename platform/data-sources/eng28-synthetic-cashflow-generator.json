@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "gefi.data-source.v1",
+  "id": "eng28-synthetic-cashflow-generator",
+  "name": "ENG-28 synthetic cash-flow generator",
+  "kind": "generated",
+  "providerIds": [
+    "synthetic-cashflow-dgp-1_0_0"
+  ],
+  "terms": {
+    "url": null,
+    "reference": "Repository-authored generator (evaluation/eng28_handoff.py); GeFi proprietary licence (LICENSE).",
+    "version": "repository-generator-v1",
+    "date": "2026-12-14",
+    "textSha256": null,
+    "textSha256Missing": "Repository-authored; no external terms text."
+  },
+  "permittedUses": [
+    "training",
+    "evaluation"
+  ],
+  "permittedOutputs": [
+    "aggregate_metrics"
+  ],
+  "usesBasis": "repository_owned_synthetic",
+  "redistribution": false,
+  "legalReview": {
+    "status": "not_reviewed",
+    "reference": null,
+    "reviewedAt": null
+  },
+  "decision": {
+    "issue": 1257,
+    "status": "not_answered",
+    "note": "#1257 has no owner or counsel answer on 2026-12-14. Its day-45 default (28 January 2027) is not applied early."
+  },
+  "withdrawnAt": null,
+  "committedRecords": [
+    "evaluation/eng28_handoff.py"
+  ],
+  "note": "Matches admitGeneratedSnapshot: training and evaluation as aggregate metrics only (docs/financial/dataset-rights.md). Later generator versions need their provider id added."
+}

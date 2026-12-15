@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LeaseBuyResults } from "@/components/m8/lease-buy-result";
 import { PaymentQuoteRecovery } from "@/components/m8/payment-quote-recovery";
 import { FraudAlertReview } from "@/components/m8/fraud-alert-review";
 import { FactorConfigurationPolicy } from "@/components/m8/factor-configuration-policy";
@@ -11,11 +12,14 @@ import { MomentumExclusions } from "@/components/m8/momentum-exclusions";
 import { StatePanel } from "@/components/m8/state-panel";
 import { VcValuationResults } from "@/components/m8/vc-valuation-results";
 import { acceptedDefinitions, findDefinition } from "@/lib/m8/catalogue";
+import { leaseReferenceReceipts, legacyLeaseArtifact } from "@/lib/m8/lease-buy-reference-receipts";
+import { parseLeaseComparison } from "@/lib/m8/lease-buy-receipt";
+import { leaseBuyCases } from "@/lib/m8/lease-buy-cases";
 import { VendorAlertReadback } from "@/components/m8/vendor-alert-readback";
 import { purchaseReviewHref } from "@/lib/m8/purchase-review";
 import { resultsHref, resultsLinkFor } from "@/lib/m8/model-results";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ settlement?: string | string[]; quote?: string | string[] }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ settlement?: string | string[]; quote?: string | string[]; comparison?: string | string[] }> };
 
 export async function generateMetadata({ params }: Props) {
   const model = findDefinition((await params).slug);
@@ -27,6 +31,10 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
   if (!model) notFound();
   const definition = acceptedDefinitions.find(item => item.id === model.id);
   const vc = model.id === "model-vc-method-valuation";
+  const leaseBuy = model.experimentId === "GF-M47";
+  const receiptCases = leaseBuy ? await leaseReferenceReceipts() : [];
+  const cases = [leaseBuyCases[0], ...leaseBuyCases.slice(1), ...receiptCases, legacyLeaseArtifact()] as const;
+  const selected = parseLeaseComparison((await searchParams).comparison, cases.map(item => item.id));
   return <Shell active="registry" crumbs={["Models", model.name]} axes={vc ? [
     { icon: "db", label: "Data", value: "Public synthetic" },
     { icon: "cpu", label: "Compute", value: "Recorded" },
@@ -73,9 +81,11 @@ export default async function DefinitionPage({ params, searchParams }: Props) {
     {model.experimentId === "GF-M14" && <PaymentQuoteStates quote={(await searchParams).quote} />}
     {model.experimentId === "GF-M14" && <PaymentQuoteRecovery />}
     {model.slug === "momentum-factor-screener" && <MomentumExclusions />}
-    {!vc && <StatePanel title="Executable version unavailable" tone="warning">
+    {!vc && <StatePanel title="Executable version unavailable" tone="warning"
+      action={leaseBuy ? { href: "/workspace/models", label: "Check authorized model versions" } : undefined}>
       The capability service must supply an exact version, engine, input and output units, and accepted evidence for {model.experimentId}. This definition is available for research discovery.
     </StatePanel>}
+    {leaseBuy && <LeaseBuyResults key={selected ?? "invalid"} cases={cases} initialSelection={selected} />}
     {model.experimentId === "GF-M45" && (
       <Link className="btn" href={`/models/${model.slug}/compare`}>Compare recorded development assumptions</Link>
     )}
