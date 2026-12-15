@@ -231,6 +231,47 @@ class SeedListTests(unittest.TestCase):
                 if entry["expect"] == "survived":
                     self.assertTrue(entry.get("accepted_reason"))
 
+    def test_the_seed_list_covers_the_lane_gate_the_aggregate_decision_and_the_evidence_checks(self):
+        # S02-T17: the assertions Platform / Required rests on are seeded, each with a mutant that must be killed.
+        plan = ci_mutation.load_seeds(ci_mutation.DEFAULT_SEEDS)
+        killed = {}
+        for entry in plan["seeds"]:
+            if entry["expect"] == "killed":
+                killed.setdefault(entry.get("assertion"), set()).add(entry["file"])
+        self.assertIn("platform/ci/lane_gate.py", killed.get("lane-gate", set()))
+        self.assertIn("platform/ci/aggregate.py", killed.get("aggregate-decision", set()))
+        self.assertTrue(killed.get("evidence-check"), "an evidence check is seeded")
+
+    def test_every_python_command_passes_unmutated_in_a_scratch_copy_of_the_seed_list(self):
+        # A copy list that misses a file the tests read makes every seed on that command not_run (baseline_failed):
+        # honest, but it measures nothing. Each Python command runs in well under a second.
+        plan = ci_mutation.load_seeds(ci_mutation.DEFAULT_SEEDS)
+        runner = ci_mutation.Runner(ci_mutation.REPO, plan, budget=ci_mutation.Budget(240), timeout=120)
+        for name, command in plan["commands"].items():
+            if command["argv"][0] != "{python}":
+                continue
+            with self.subTest(command=name):
+                value = runner.baseline(name, "clean", None)
+                self.assertTrue(value["passed"], value.get("tail"))
+
+    def test_every_named_failing_test_exists_in_the_module_its_command_runs(self):
+        # A renamed test would otherwise leave a seed expecting a failure from a test that no longer runs.
+        plan = ci_mutation.load_seeds(ci_mutation.DEFAULT_SEEDS)
+        for entry in plan["seeds"]:
+            argv = plan["commands"][entry["command"]]["argv"]
+            if "-p" not in argv:
+                continue
+            module = (ci_mutation.REPO / "platform/ci/tests" / argv[argv.index("-p") + 1]).read_text(encoding="utf-8")
+            filters = [argv[i + 1] for i, part in enumerate(argv) if part == "-k"]
+            for name in entry["expected_failing"]:
+                with self.subTest(seed=entry["id"], test=name):
+                    self.assertIn(f"def {name}(", module)
+                    if filters:
+                        self.assertTrue(any(f in name or f"class {f}(" in module for f in filters), "the -k filter runs it")
+            for name in filters:
+                with self.subTest(seed=entry["id"], filter=name):
+                    self.assertTrue(f"def {name}(" in module or f"class {name}(" in module, "the -k filter names a test")
+
 
 if __name__ == "__main__":
     unittest.main()
