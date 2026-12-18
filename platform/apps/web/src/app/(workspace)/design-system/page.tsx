@@ -11,7 +11,7 @@ export default function DesignSystemPage() {
     <Shell active="" crumbs={["Northwind Analytics", "Design system"]}>
 <div className="ph">
 <div><div className="sec">DESIGN-02</div><h1 style={{marginTop: "6px"}}>Tokens, components, states & fixture graph</h1><p>One reusable system for <span className="mono">platform/apps/web</span>. Every later module uses these primitives and the same fixture IDs.</p></div>
-<div className="acts"><span className="chip ol">Declared token pairs checked; full accessibility review outstanding</span></div>
+<div className="acts"><span className="chip ol">Declared token pairs checked; full accessibility review outstanding</span><Link className="btn s" href="/issue-designs" data-testid="issue-designs-link">Issue designs (#1513)</Link></div>
 </div>
 <StateGallery/>
 

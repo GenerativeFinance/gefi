@@ -7,6 +7,9 @@
 .kpi{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--ln);border-radius:var(--rc);background:var(--s2);min-width:0}
 .kv{font-size:18px;font-weight:600;overflow-wrap:anywhere}
 .body{display:flex;flex-direction:column;gap:16px}
+/* Wide layout: the table fits its column (the row cards take over below 640px), so cells wrap instead of scrolling. */
+.wideTable :global(table.tbl){min-width:0;table-layout:fixed}
+.wideTable :global(table.tbl) :is(th,td){white-space:normal;overflow-wrap:anywhere}
 .caption{text-align:left;font-weight:600;padding:0 0 8px}
 .cards{display:none;flex-direction:column;gap:8px}
 .cards ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
