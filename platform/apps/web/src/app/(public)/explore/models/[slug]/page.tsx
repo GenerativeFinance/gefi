@@ -6,6 +6,8 @@ import { SiteIcon } from "@/components/site/icon";
 import { WaterfallResearch } from "@/components/site/waterfall-research";
 import { WorkingCapitalResearch } from "@/components/site/working-capital-research";
 import { CommodityFlowCoverage } from "@/components/site/commodity-flow-coverage";
+import { EvidenceChipLink, ModelEvidencePairs, ModelEvidenceSection } from "@/components/site/model-evidence";
+import { modelEvidenceFor } from "@/lib/site/model-evidence";
 import { AVAILABILITY_LABEL, INVENTORY, JOBS, findEntry } from "@/lib/site/inventory";
 import definitions from "@/lib/m8/catalogue-definitions.json" with { type: "json" };
 import leads from "@/lib/site/model-leads.json" with { type: "json" };
@@ -16,6 +18,8 @@ import researchLinks from "@/lib/site/model-research-links.json" with { type: "j
  * It only shows what the inventory knows: name, family, availability, the
  * one-line summary from the research write-up (_models/<slug>.md `lead`) and,
  * where written, the question it answers or a published research section.
+ * Evidence (the third chip, the info panel's evidence sentence and the evidence list) comes only from the
+ * model evidence register through the #1289 contract (#1280 PR 1); see lib/site/model-evidence.ts.
  */
 type Props = { params: Promise<{ slug: string }> };
 
@@ -44,6 +48,7 @@ export default async function ModelEntryPage({ params }: Props) {
   const workingCapital = e.slug === "working-capital-forecaster";
   const strategyConstruction = e.slug === "strategy-construction-engine";
   const commodityFlow = e.sourceSlug === "commodities-flow-nowcast";
+  const evidence = modelEvidenceFor(e.sourceSlug);
 
   return (
     <>
@@ -63,10 +68,9 @@ export default async function ModelEntryPage({ params }: Props) {
           <div className="row" style={{ gap: 8, marginTop: 18 }}>
             <span className={`st ${e.availability}`}><SiteIcon name={sample ? "chart" : "doc"} size={14} />{AVAILABILITY_LABEL[e.availability]}</span>
             <span className="st out">Not runnable</span>
-            {!hasWaterfallResearch && (
-              <span className="st out">{sample ? "Sample evaluation only" : commodityFlow ? "Synthetic studies and source metadata" : workingCapital ? "Synthetic evidence only" : strategyConstruction ? "Synthetic conformance only" : "Not evaluated"}</span>
-            )}
+            <EvidenceChipLink chip={evidence.headline} axis="Evidence" />
           </div>
+          <ModelEvidencePairs evidence={evidence} />
           <div className="prov inf" style={{ marginTop: 20, maxWidth: 820 }}>
             <SiteIcon name="info" size={16} />
             <span>
@@ -83,7 +87,7 @@ export default async function ModelEntryPage({ params }: Props) {
               ) : strategyConstruction ? (
                 <><b>This is a research specification, not a validated investment strategy.</b> Synthetic arithmetic tests pass; the registered investment experiment has not been run. No live market data, public runner, complete-workload proof or order execution is established.</>
               ) : (
-                <><b>This is a research specification, not a working model.</b> There is no sample result yet, so none is shown, and no accuracy figure is claimed.</>
+                <><b>This is a research specification, not a working model.</b> {evidence.sentence}</>
               )}
             </span>
           </div>
@@ -234,6 +238,7 @@ export default async function ModelEntryPage({ params }: Props) {
           </aside>
         </div>
       </section>
+      <ModelEvidenceSection evidence={evidence} />
       {hasWaterfallResearch && <WaterfallResearch />}
       {commodityFlow && <CommodityFlowCoverage />}
       {e.sourceSlug === "vendor-risk-aiops" && (

@@ -10,8 +10,8 @@
 
 export type TemplateArea = "public" | "workspace" | "service";
 
-/** Design module issues: #94 (shared brief), #95–#112 (modules) and #328 (public pages). */
-export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328];
+/** Design module issues: #94 (shared brief), #95–#112 (modules), #328 (public pages) and #1259 (evidence-status board, G11). */
+export const DESIGN_ISSUES: readonly number[] = [94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 328, 1259];
 
 export interface CoveredTemplate {
   /** Page file relative to platform/apps/web/src/app. */
@@ -104,6 +104,8 @@ export const ADDED_TEMPLATES: readonly MappedTemplate[] = [
   near("(workspace)/reports/trade-document-evidence/page.tsx", "/reports", 108, 950, 126),
   near("(workspace)/reviews/cash/page.tsx", "/reviews", 98, 428, 88),
   named("(workspace)/reviews/operation/page.tsx", 105, 572),
+  // #1259 board (G11-S01, proposed in PR #1342 as a pending row); built by #1280 PR 1 (PR #1485), which moves the row here.
+  named("(public)/resources/evidence-labels/page.tsx", 1259, 1485, 1280),
 ];
 
 /**
