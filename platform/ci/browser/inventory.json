@@ -797,6 +797,41 @@
       "last_true_pass": null
     },
     {
+      "script": "lease-buy-context-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-10",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "lease-buy-result-browser-check.mjs",
+      "package_script": [],
+      "needs": [
+        "CHROMIUM_BIN"
+      ],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-10",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "liquidity-decision-browser-check.mjs",
+      "package_script": [],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "listing-publication-browser-check.mjs",
       "package_script": [
         "test:listing-publication-browser"
