@@ -926,6 +926,19 @@
       "last_true_pass": null
     },
     {
+      "script": "model-results-browser-check.mjs",
+      "package_script": [
+        "test:model-results-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "modules-browser-check.mjs",
       "package_script": [
         "test:modules-browser"
@@ -1317,6 +1330,19 @@
       "runner": "url",
       "owner": "unassigned: owner decision on #1230",
       "batch": "nightly-url-08",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
+      "script": "runway-keep-browser-check.mjs",
+      "package_script": [
+        "test:runway-keep-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
       "skip_reason": null,
       "next_review": null,
       "last_true_pass": null

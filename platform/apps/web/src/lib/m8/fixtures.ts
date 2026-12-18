@@ -93,7 +93,7 @@ export function runCashFlow(assumptions: Assumption[], overrides: Record<string,
   return out;
 }
 
-/** O-02: last month with non-negative cash; null means positive through the whole horizon ("24+"). */
+/** O-02: full months before the first month-end below zero; null means never negative inside the horizon ("24+"). */
 export function runwayMonths(periods: Period[]): number | null {
   const firstNegative = periods.find((p) => p.cash < 0);
   return firstNegative ? firstNegative.month - 1 : null;
