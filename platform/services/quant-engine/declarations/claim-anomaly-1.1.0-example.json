@@ -1,0 +1,376 @@
+{
+  "description": "Observed claim-anomaly-1.1.0 output on the authored synthetic claim-anomaly-1.0.0 example input; equal to 1.0.0's apart from modelVersion. Not an independent oracle. Hand-derivable screening at asOf 2026-06-30T12:00:00Z (64-bit hashes, near-duplicate threshold 2, image limit 5,000,000 bytes). K1/K2: images I1 and I2 differ in 2 bits -> near-duplicate reuse on both claims. K3: I3 captured the day before the loss and modified after the report; amount 500000 > 2 x median(100000, 110000, 120000) = 220000 -> amount outlier (ratio 50/11); I4 is a 1-bit within-claim duplicate (information only) with no capture, modification or EXIF metadata. K2: I5 exceeds the byte limit and is not screened. K4 is reported after asOf and I7 uploaded after asOf: both withheld, so their exact hash matches with I1 and I3 are not compared. K5 triggers no rule (not cleared); K6 has no peer in group home (insufficient_peers).",
+  "input": {
+    "asOf": "2026-06-30T12:00:00Z",
+    "claims": [
+      {
+        "amountMinor": "100000",
+        "claimantId": "P1",
+        "currency": "USD",
+        "id": "K1",
+        "lossDate": "2026-06-01",
+        "peerGroup": "auto",
+        "reportedAt": "2026-06-02T09:00:00Z"
+      },
+      {
+        "amountMinor": "120000",
+        "claimantId": "P2",
+        "currency": "USD",
+        "id": "K2",
+        "lossDate": "2026-06-05",
+        "peerGroup": "auto",
+        "reportedAt": "2026-06-06T09:00:00Z"
+      },
+      {
+        "amountMinor": "500000",
+        "claimantId": "P3",
+        "currency": "USD",
+        "id": "K3",
+        "lossDate": "2026-06-10",
+        "peerGroup": "auto",
+        "reportedAt": "2026-06-11T09:00:00Z"
+      },
+      {
+        "amountMinor": "90000",
+        "claimantId": "P4",
+        "currency": "USD",
+        "id": "K4",
+        "lossDate": "2026-06-28",
+        "peerGroup": "auto",
+        "reportedAt": "2026-07-01T09:00:00Z"
+      },
+      {
+        "amountMinor": "110000",
+        "claimantId": "P1",
+        "currency": "USD",
+        "id": "K5",
+        "lossDate": "2026-06-15",
+        "peerGroup": "auto",
+        "reportedAt": "2026-06-16T09:00:00Z"
+      },
+      {
+        "amountMinor": "800000",
+        "claimantId": "P5",
+        "currency": "USD",
+        "id": "K6",
+        "lossDate": "2026-06-20",
+        "peerGroup": "home",
+        "reportedAt": "2026-06-21T09:00:00Z"
+      }
+    ],
+    "currency": "USD",
+    "hashBits": 64,
+    "images": [
+      {
+        "byteSize": 2000000,
+        "captureTimestamp": "2026-06-01T15:00:00Z",
+        "claimId": "K1",
+        "exifPresent": true,
+        "id": "I1",
+        "modifiedAt": "2026-06-01T15:00:00Z",
+        "perceptualHash": "ffff0000ffff0000",
+        "uploadedAt": "2026-06-02T10:00:00Z"
+      },
+      {
+        "byteSize": 1000000,
+        "captureTimestamp": "2026-06-05T15:00:00Z",
+        "claimId": "K2",
+        "exifPresent": true,
+        "id": "I2",
+        "modifiedAt": null,
+        "perceptualHash": "ffff0000ffff0003",
+        "uploadedAt": "2026-06-06T10:00:00Z"
+      },
+      {
+        "byteSize": 3000000,
+        "captureTimestamp": "2026-06-09T08:00:00Z",
+        "claimId": "K3",
+        "exifPresent": true,
+        "id": "I3",
+        "modifiedAt": "2026-06-12T08:00:00Z",
+        "perceptualHash": "0123456789abcdef",
+        "uploadedAt": "2026-06-11T10:00:00Z"
+      },
+      {
+        "byteSize": 1500000,
+        "captureTimestamp": null,
+        "claimId": "K3",
+        "exifPresent": false,
+        "id": "I4",
+        "modifiedAt": null,
+        "perceptualHash": "0123456789abcdee",
+        "uploadedAt": "2026-06-11T10:05:00Z"
+      },
+      {
+        "byteSize": 9000000,
+        "captureTimestamp": "2026-06-05T16:00:00Z",
+        "claimId": "K2",
+        "exifPresent": true,
+        "id": "I5",
+        "modifiedAt": "2026-06-05T16:00:00Z",
+        "perceptualHash": null,
+        "uploadedAt": "2026-06-07T10:00:00Z"
+      },
+      {
+        "byteSize": 1000000,
+        "captureTimestamp": "2026-06-28T10:00:00Z",
+        "claimId": "K4",
+        "exifPresent": true,
+        "id": "I6",
+        "modifiedAt": "2026-06-28T10:00:00Z",
+        "perceptualHash": "ffff0000ffff0000",
+        "uploadedAt": "2026-07-01T10:00:00Z"
+      },
+      {
+        "byteSize": 1000000,
+        "captureTimestamp": "2026-06-01T15:30:00Z",
+        "claimId": "K1",
+        "exifPresent": true,
+        "id": "I7",
+        "modifiedAt": "2026-06-01T15:30:00Z",
+        "perceptualHash": "0123456789abcdef",
+        "uploadedAt": "2026-07-02T10:00:00Z"
+      }
+    ],
+    "maxImageBytes": 5000000,
+    "minorDigits": 2,
+    "nearDuplicateThreshold": 2,
+    "peerGroups": [
+      {
+        "id": "auto",
+        "minPeers": 2,
+        "outlierMultiple": "2"
+      },
+      {
+        "id": "home",
+        "minPeers": 1,
+        "outlierMultiple": "3"
+      }
+    ],
+    "requestedAssurance": "none"
+  },
+  "output": {
+    "abstentionCounts": {
+      "capture_time_missing": 1,
+      "exif_absent": 1,
+      "hash_missing": 0,
+      "image_size_limit": 1,
+      "insufficient_peers": 1,
+      "modified_time_missing": 2
+    },
+    "admission": {
+      "admittedClaims": 5,
+      "admittedImages": 5,
+      "screenedImages": 4,
+      "withheldClaimIds": [
+        "K4"
+      ],
+      "withheldImageIds": [
+        "I6",
+        "I7"
+      ]
+    },
+    "asOf": "2026-06-30T12:00:00Z",
+    "assurance": "unsupported_complete_workload",
+    "automatedDenial": "not_supported",
+    "computationStatus": "computed_provisional",
+    "configurationSha256": "b2eaac362d7509d78787cc9a955a4e502b12ae7bd2010b2b36dfb7dfaa81458f",
+    "currency": "USD",
+    "decisionAuthority": "human_investigator",
+    "experimentStatus": "not_run",
+    "hashBits": 64,
+    "limitations": [
+      "Perceptual hashes are caller-supplied; their robustness to compression, crops or legitimate edits is a property of the caller hash, not verified here.",
+      "Metadata timestamps can be absent or rewritten; timeline rules only test the supplied values.",
+      "Peer groups and multiples are caller-declared; no calibration or probability is produced."
+    ],
+    "maxImageBytes": 5000000,
+    "minorDigits": 2,
+    "model": "GF-M12",
+    "modelVersion": "claim-anomaly-1.1.0",
+    "nearDuplicateThreshold": 2,
+    "notClaimed": "no fraud determination, no claim denial, no manipulation detection, no localisation, no trained vision model, no calibrated probability, no predictive utility; experiment GF-M12 is not_run",
+    "notReferred": [
+      {
+        "abstentions": [],
+        "claimId": "K5",
+        "status": "no_rule_triggered_not_cleared"
+      },
+      {
+        "abstentions": [
+          {
+            "kind": "insufficient_peers",
+            "minPeers": 1,
+            "peerCount": 0,
+            "peerGroup": "home"
+          }
+        ],
+        "claimId": "K6",
+        "status": "no_rule_triggered_not_cleared"
+      }
+    ],
+    "reasonCounts": {
+      "amount_outlier": 1,
+      "capture_after_upload": 0,
+      "edited_after_report": 1,
+      "image_reuse_exact": 0,
+      "image_reuse_near_duplicate": 2,
+      "photo_before_loss_date": 1
+    },
+    "referralQueue": [
+      {
+        "abstentions": [
+          {
+            "imageId": "I4",
+            "kind": "capture_time_missing"
+          },
+          {
+            "imageId": "I4",
+            "kind": "exif_absent"
+          },
+          {
+            "imageId": "I4",
+            "kind": "modified_time_missing"
+          }
+        ],
+        "action": "refer_for_human_review",
+        "amount": "USD 5000.00",
+        "claimId": "K3",
+        "rank": 1,
+        "reasonKinds": [
+          "photo_before_loss_date",
+          "edited_after_report",
+          "amount_outlier"
+        ],
+        "reasons": [
+          {
+            "captureTimestamp": "2026-06-09T08:00:00Z",
+            "imageId": "I3",
+            "kind": "photo_before_loss_date",
+            "lossDate": "2026-06-10"
+          },
+          {
+            "imageId": "I3",
+            "kind": "edited_after_report",
+            "modifiedAt": "2026-06-12T08:00:00Z",
+            "reportedAt": "2026-06-11T09:00:00Z"
+          },
+          {
+            "amountMinor": "500000",
+            "kind": "amount_outlier",
+            "outlierMultiple": "2",
+            "peerCount": 3,
+            "peerGroup": "auto",
+            "peerMedianMinor": {
+              "denominator": "1",
+              "numerator": "110000"
+            },
+            "ratioToPeerMedian": {
+              "denominator": "11",
+              "numerator": "50"
+            }
+          }
+        ]
+      },
+      {
+        "abstentions": [
+          {
+            "imageId": "I2",
+            "kind": "modified_time_missing"
+          },
+          {
+            "byteSize": 9000000,
+            "imageId": "I5",
+            "kind": "image_size_limit"
+          }
+        ],
+        "action": "refer_for_human_review",
+        "amount": "USD 1200.00",
+        "claimId": "K2",
+        "rank": 2,
+        "reasonKinds": [
+          "image_reuse_near_duplicate"
+        ],
+        "reasons": [
+          {
+            "hammingDistance": 2,
+            "imageId": "I2",
+            "kind": "image_reuse_near_duplicate",
+            "otherClaimId": "K1",
+            "otherImageId": "I1",
+            "sameClaimant": false
+          }
+        ]
+      },
+      {
+        "abstentions": [],
+        "action": "refer_for_human_review",
+        "amount": "USD 1000.00",
+        "claimId": "K1",
+        "rank": 3,
+        "reasonKinds": [
+          "image_reuse_near_duplicate"
+        ],
+        "reasons": [
+          {
+            "hammingDistance": 2,
+            "imageId": "I1",
+            "kind": "image_reuse_near_duplicate",
+            "otherClaimId": "K2",
+            "otherImageId": "I2",
+            "sameClaimant": false
+          }
+        ]
+      }
+    ],
+    "reusePairs": [
+      {
+        "claimIds": [
+          "K1",
+          "K2"
+        ],
+        "hammingDistance": 2,
+        "imageIds": [
+          "I1",
+          "I2"
+        ],
+        "match": "image_reuse_near_duplicate",
+        "sameClaimant": false
+      }
+    ],
+    "rules": {
+      "admission": "claim admitted iff reportedAt <= asOf; image admitted iff its claim is admitted and uploadedAt <= asOf; others withheld, counted and excluded from every comparison",
+      "amountOutlier": "peers = other admitted claims in the same declared peer group; fewer than minPeers -> abstain; amount > outlierMultiple * median(peer amounts) -> amount_outlier (median of even count = mean of middle two)",
+      "captureAfterUpload": "captureTimestamp > uploadedAt -> capture_after_upload",
+      "decision": "no automated denial or fraud determination is produced",
+      "editAfterReport": "modifiedAt > claim reportedAt -> edited_after_report",
+      "imageSizeLimit": "byteSize > maxImageBytes -> image not screened (abstention image_size_limit)",
+      "missingMetadata": "missing capture time, modification time, EXIF or hash never creates a reason; the dependent check is skipped and an abstention is recorded",
+      "photoBeforeLoss": "date(captureTimestamp) < lossDate -> photo_before_loss_date",
+      "referral": "claim with >= 1 reason -> refer_for_human_review; ordered by distinct reason kinds desc, amount desc, claim id",
+      "reuse": "admitted in-limit images with hashes on different claims: d = popcount(a xor b); d == 0 -> image_reuse_exact; 1 <= d <= nearDuplicateThreshold -> image_reuse_near_duplicate; threshold declared by caller in [0, hashBits/4]",
+      "withinClaimDuplicates": "same-claim matches are listed for information, never a reason"
+    },
+    "sharedViewPolicy": "claimant identifiers, device identifiers and raw hashes are omitted; claim and image ids retained for provenance",
+    "sourceIdentityStatus": "caller_declared_not_registry_verified",
+    "units": {
+      "dates": "ISO calendar dates (lossDate)",
+      "hammingDistance": "differing bits between equal-length hex perceptual hashes",
+      "imageBytes": "bytes (integer)",
+      "money": "minor currency units (integer strings; medians and multiples exact ratios)",
+      "rates": "exact {numerator, denominator}",
+      "timestamps": "UTC ISO-8601 YYYY-MM-DDTHH:MM:SSZ"
+    },
+    "visionModel": "none_metadata_rules_only",
+    "withinClaimDuplicates": [
+      {
+        "claimId": "K3",
+        "hammingDistance": 1,
+        "imageIds": [
+          "I3",
+          "I4"
+        ]
+      }
+    ]
+  }
+}

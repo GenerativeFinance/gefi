@@ -343,9 +343,9 @@ class RequiredReasonTests(unittest.TestCase):
         self.assert_reason("python", f"counts_invalid:{self.reports['python']['checks'][0]['name']}")
         self.setUp()
         self.jobs["python"] = {"result": "cancelled"}
-        check = self.assert_reason("python", "job_failed")
-        self.assertEqual(check["job_result"], "cancelled")
-        self.assertEqual(check["first_failure"]["message"], "job_failed (job cancelled)")
+        check = self.assert_reason("python", "job_cancelled")
+        self.assertEqual((check["job_result"], check["report"]), ("cancelled", "present"))
+        self.assertEqual(check["first_failure"]["message"], "job_cancelled (job cancelled)")
 
     def test_required_report_copies_the_first_failure(self):
         typescript = self.reports["typescript"]
@@ -579,21 +579,40 @@ class ReasonTests(unittest.TestCase):
     an earlier attempt's artifact that a failed or cancelled rerun did not replace; it must never read as a pass or as a
     missing report."""
 
-    def test_a_failed_or_cancelled_job_with_a_passing_report_is_job_failed(self):
+    def test_a_failed_or_cancelled_job_with_a_passing_report_is_job_failed_or_job_cancelled(self):
         from test_runner import passing_reports
         report = passing_reports(["python"])["python"]
-        for result in ("failure", "cancelled", "skipped"):
+        for result, reason in (("failure", "job_failed"), ("cancelled", "job_cancelled"), ("skipped", "job_failed")):
             with self.subTest(job=result):
-                self.assertEqual(classify("python", report, result, "candidate", "same-source"), "job_failed")
+                self.assertEqual(classify("python", report, result, "candidate", "same-source"), reason)
                 jobs = {lane: {"result": "success"} for lane in required_lanes("pr")}
                 jobs["python"] = {"result": result}
                 checks = {c["name"]: c for c in assess(passing_reports(required_lanes("pr")), jobs, "candidate", "same-source", "pr")}
-                self.assertEqual((checks["python"]["status"], checks["python"]["reason"], checks["python"]["job_result"]),
-                                 ("failed", "job_failed", result))
+                # The report was uploaded and is complete: the entry says so, and still fails on the job's own result.
+                self.assertEqual((checks["python"]["status"], checks["python"]["reason"], checks["python"]["job_result"], checks["python"]["report"]),
+                                 ("failed", reason, result, "present"))
 
-    def test_no_report_is_report_missing_after_success_and_job_failed_otherwise(self):
+    def test_no_report_is_report_missing_after_success_and_names_the_job_result_otherwise(self):
         self.assertEqual(classify("python", None, "success", "candidate", "same-source"), "report_missing")
-        self.assertEqual(classify("python", None, "cancelled", "candidate", "same-source"), "job_failed")
+        self.assertEqual(classify("python", None, "cancelled", "candidate", "same-source"), "job_cancelled")
+        self.assertEqual(classify("python", None, "failure", "candidate", "same-source"), "job_failed")
+
+    def test_the_entry_says_whether_a_report_was_present_whatever_the_job_did(self):
+        from test_runner import passing_reports
+        for result in ("success", "failure", "cancelled"):
+            jobs = {lane: {"result": "success"} for lane in required_lanes("pr")}
+            jobs["python"] = {"result": result}
+            reports = passing_reports(required_lanes("pr"))
+            del reports["python"]
+            with self.subTest(job=result):
+                check = next(c for c in assess(reports, jobs, "candidate", "same-source", "pr") if c["name"] == "python")
+                self.assertEqual((check["status"], check["report"]), ("failed", "missing"))
+                self.assertEqual(check["reason"], {"success": "report_missing", "failure": "job_failed", "cancelled": "job_cancelled"}[result])
+        # A report for another lane, or without a checks list, is not this lane's report.
+        reports = passing_reports(required_lanes("pr"))
+        reports["python"] = dict(reports["python"], lane="rust")
+        check = next(c for c in assess(reports, {lane: {"result": "success"} for lane in required_lanes("pr")}, "candidate", "same-source", "pr") if c["name"] == "python")
+        self.assertEqual((check["report"], check["reason"]), ("missing", "report_missing"))
 
 
 class WorkflowWiringTests(unittest.TestCase):
@@ -704,6 +723,25 @@ class TruncatedSummaryTests(unittest.TestCase):
         listed = [line for line in summary if line.startswith("- ")]
         self.assertTrue(any(line.startswith("- typescript: failed") for line in listed))
         self.assertTrue(any(line.startswith("- python: failed") for line in listed))
+
+
+class SummaryEscapingTests(unittest.TestCase):
+    """#967: a message is shown literally in the job summary, never read as HTML or table syntax."""
+
+    def test_markup_in_a_message_is_escaped_in_both_summaries(self):
+        from aggregate import summary_lines
+        message = "expected <file> & got a|b\nsecond line"
+        first = {"lane": "python", "check": "python-ci-tests", "file": "platform/<x>.py", "line": 3, "message": message}
+        text = summary_lines([{"name": "python", "status": "failed", "reason": "check_failed:<file>"}], first)
+        self.assertIn("expected &lt;file&gt; &amp; got a|b second line", text)
+        self.assertIn("at platform/&lt;x&gt;.py:3", text)
+        self.assertIn("- python: failed (check_failed:&lt;file&gt;)", text)
+        self.assertNotIn("<file>", text)
+        table = failures.summary(dict(first, reason="test_failed"))
+        self.assertIn("| Message | expected &lt;file&gt; &amp; got a\\|b second line |", table)
+        self.assertNotIn("<file>", table)
+        # A passing run lists only the lanes.
+        self.assertEqual(summary_lines([{"name": "rust", "status": "passed", "reason": "passed"}], None), "- rust: passed\n")
 
 
 if __name__ == "__main__":

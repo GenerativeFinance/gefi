@@ -11,7 +11,8 @@ const [ownerArg,binaryArg,outArg,source]=process.argv.slice(2);
 if(!ownerArg||!binaryArg||!outArg||!source)throw new Error('owner, normal binary, output and exact service source required');
 const owner=resolve(ownerArg),binary=resolve(binaryArg),out=resolve(outArg);
 const ownerSource=execFileSync('git',['rev-parse','HEAD'],{cwd:owner,encoding:'utf8'}).trim();
-if(ownerSource!=='6384fe24bcead7743e69bc7a9af88fa0be56ca39')throw new Error('owner source mismatch');
+// The frozen 3 Dec owner is the compatibility check; the candidate itself is the current-owner variant (#1222).
+if(ownerSource!=='6384fe24bcead7743e69bc7a9af88fa0be56ca39'&&ownerSource!==source)throw new Error('owner source mismatch');
 if(execFileSync('git',['status','--porcelain','--','platform/apps/api/src','platform/packages/db','platform/packages/schemas/src'],{cwd:owner,encoding:'utf8'}).trim())throw new Error('owner source modified');
 const load=(path:string)=>import(pathToFileURL(join(owner,path)).href);
 const {default:postgres}=await load('platform/packages/db/node_modules/postgres/src/index.js');
@@ -120,7 +121,10 @@ try{
   const recovered=await consume(runs,active.id);cases.push({name:'newly_authorized_genuine_consumption_recovery',stage:'native_verification',nativeVerificationBegan:true,result:recovered});
   writeFileSync(join(out,'public-proof.bin'),artifactBytes);
   const migrations=await admin`select id,hash from drizzle.__drizzle_migrations order by id`;
-  const report={sourceRevision:source,ownerSourceRevision:ownerSource,status:'passed',skipped:0,cases,verificationDispatches,
+  const journalBytes=readFileSync(join(owner,'platform/packages/db/drizzle/meta/_journal.json'));
+  const migrationJournal={entries:JSON.parse(journalBytes.toString('utf8')).entries.length,sha256:hash(journalBytes)};
+  assert.equal(migrations.length,migrationJournal.entries);
+  const report={sourceRevision:source,ownerSourceRevision:ownerSource,migrationJournal,status:'passed',skipped:0,cases,verificationDispatches,
     receipts:[prior,active],trustedFixtureConsumptionContext:authorized,independentAdmissions:[...records.values()],
     artifactSha256:artifact.sha256,measurements:{perJobCpuSeconds:null,observedPeakRssBytes:null,costMicros:null},normalBinarySha256:hash(readFileSync(binary)),runtime:{node:process.versions.node,postgres:(await admin`show server_version`)[0].server_version},migrations,
     scope:'Actual Linux normal Rust supervisor + PostgreSQL owner artifact retrieval with controlled public storage/grants. No production worker authority, durable job/native lifecycle or Cloudflare deployment is established.',
