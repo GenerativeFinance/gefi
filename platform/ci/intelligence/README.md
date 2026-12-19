@@ -3,16 +3,17 @@
 Versioned evidence about a CI run, written **next to** the lane reports that `platform/ci/run.py` already produces.
 Everything here is a sidecar:
 
-- nothing in this directory is read by `aggregate.py`, and nothing changes `Platform / Required`;
-- `run.py` and `.github/workflows/platform-ci.yml` are not changed by the intelligence PRs. Wiring a step into the
-  workflow belongs to the CI owner, and is offered as a patch (below);
-- stdlib Python only. No network access, no credentials, no writes outside the directory given on the command line.
+- Platform CI publishes separate, informational artifacts from the TypeScript, Python, Rust and Live contracts lanes.
+- The existing normalized artifact names and the inputs consumed by `Platform / Required` retain their existing contract.
+- The publisher uses the Python standard library. It reads the normalized report and stages its bundle locally. The existing pinned GitHub artifact action handles upload.
 
 | Issue | Module | Contract |
 |---|---|---|
 | #1609 | `manifest.py` | `gefi-ci-artifact-manifest/v1`: closed artifact manifest and exact run attribution |
 | #1610 | `assertions.py` | stable assertion identities and test mapping |
 | #1611 | `adapters/` | financial-conformance and browser-journey evidence adapters |
+| #1612 | `fingerprints.py` | versioned coverage and failure receipts |
+| #1594 | `publish.py` | stage and verify a closed bundle for a normalized lane |
 
 ## #1609: closed artifact manifest (`gefi-ci-artifact-manifest/v1`)
 
@@ -91,28 +92,38 @@ bash intelligence/fixtures/manifest/make-fixtures.sh /tmp/manifest-cases
 The tests live in `platform/ci/tests`, so the existing `python-ci-tests` check collects them. The check name and the
 `Platform / Required` rules are unchanged.
 
-### Proposed workflow wiring (for the CI owner; not applied)
+### Normalized lane publication
 
-For each lane job, between "Report the first failure" and "Upload normalized results only", add:
+Each base lane stages a dedicated bundle in the runner temporary directory after its ordinary upload.
+The informational artifact is named `platform-intelligence-<lane>-attempt-<n>` and retained for seven days.
+It contains the exact normalized `<lane>.json`, `coverage.json`, `failure-fingerprints.json`, and
+`artifact-manifest.json`. The publisher reads only the normalized lane report and limits it to 64 MiB.
+Coverage uses the lane's existing required check names. Counted checks with missing counts, zero passes,
+failures or skips cannot earn complete coverage. Line and branch coverage are unmeasured.
 
-```yaml
-      - name: Artifact manifest (informational, #1609)
-        if: always()
-        continue-on-error: true
-        working-directory: platform
-        env:
-          CI_CHECK_RUN_ID: ${{ job.check_run_id }}
-        run: python3 ci/intelligence/manifest.py build --dir ci-results --lane <lane>
+The manifest binds the repository, checked-out commit, run, attempt, and workflow job key. When Actions
+supplies a numeric check-run ID, the producer and publisher require the same ID. A verified bundle can
+contain a failed run. Its verification means the retained bytes and provenance agree. The report, coverage,
+and failure receipts carry the outcome.
+
+The publisher exits 2 and leaves no upload directory if the report is missing, malformed, or bound to
+another revision, run, attempt, or job. Staging uses a fresh directory and moves the verified bundle into
+place. An informational step failure is recorded on the job while Required uses the existing normalized
+artifacts. To roll back publication, remove the two informational steps in each base lane.
+
+From `platform/ci`, verify a downloaded artifact with the repository, checked-out revision, run, attempt,
+and job read independently from GitHub:
+
+```sh
+python3 intelligence/manifest.py verify --dir /path/to/download \
+  --repository GenerativeFinance/gefi --sha "$REVISION" --run-id "$RUN_ID" \
+  --run-attempt "$ATTEMPT" --job python
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p 'test_intelligence_publish.py'
 ```
 
-`job.check_run_id` must be confirmed on hosted runners before it is relied on. Without it, `job_id` is `null`, which
-the contract allows. Because the step is `continue-on-error`, a failed build cannot fail the lane. The upload step's `path:` list must
-also name `platform/ci-results/artifact-manifest.json`. Because the manifest is closed, it lists every file in
-`ci-results` when it is built. A lane that uploads only some of those files therefore needs a dedicated upload
-directory, or a verifier that runs on the uploaded artifact, which reports the files left out as `artifact_missing`.
-Settling that choice is part of the wiring.
-
-**Rollback:** remove the step, or delete `platform/ci/intelligence/`. No other file depends on it.
+Assertion extraction and the financial and browser adapters remain available for explicitly supplied
+evidence. The publisher does not collect raw test output or read browser, financial, customer, or source
+files. Authenticity, collector ingestion and historical backfill have separate contracts.
 
 ## #1610: stable assertion identities (`gefi-ci-assertions/v1`)
 
