@@ -10,12 +10,16 @@ not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally 
 | `migrations/0001_intelligence_metadata.sql` | #1620 | Tables, checks, composite foreign keys and integrity triggers |
 | `migrate.py` | #1620 | Forward-only, checksum-pinned migration runner; `schema_digest` for replay and restore checks |
 | `metadata.py` | #1620 | `ProjectStore` / `Writer`: every write in one batch transaction, every read scoped to one project |
+| `migrations/0002_rights_history_and_dedup.sql` | #1623 | Rights history, URL/revision sources, deduplication candidates |
+| `rights.py` | #1623 | Deny-by-default admission per use, with separate rights and history |
+| `dedup.py` | #1623 | URL canonicalization, same-URL revision pairing, similarity candidates, human decisions, contradictions |
 | `blobstore.py` | #1621 | Content-addressed private blob storage over an R2-binding interface, with an in-memory mock |
 
-Tests: `platform/ci/tests/test_intelligence_store_schema.py` and `test_intelligence_store_blobs.py`. Run them from `platform/ci`:
+Tests: `platform/ci/tests/test_intelligence_store_schema.py`, `test_intelligence_store_blobs.py` and
+`test_intelligence_store_rights.py`. Run them from `platform/ci`:
 
 ```bash
-python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence_store_blobs
+python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence_store_blobs tests.test_intelligence_store_rights
 ```
 
 ## Schema
@@ -87,6 +91,37 @@ private `gefi-intel-artifacts` R2 bucket (#1667). It is not provisioned; `Memory
   A rolled-back batch can leave an unreferenced quarantine object, which a retry deduplicates onto. A metadata row
   never names missing bytes.
 - **Limits.** 100 MiB per object by default (`MAX_OBJECT_BYTES`). R2's own limits apply when provisioned.
+
+## Rights and deduplication (#1623)
+
+**Rights.** Storage, index, RAG, commercial, training and redistribution are decided separately. Granting one never
+implies another. Each use needs its chain of rights:
+
+| Use | Needs granted |
+|---|---|
+| storage | storage |
+| index | storage, index |
+| rag | storage, index, rag |
+| commercial | storage, commercial |
+| training | storage, training |
+| redistribution | storage, redistribution |
+
+Admission is deny-by-default. An absent row, an `unknown` decision and a `denied` decision each deny, with reason
+codes `right_absent:<kind>`, `right_unknown:<kind>` and `right_denied:<kind>`. A decision needs a basis and a
+decider. Every decision is appended to `rights_history`, which cannot be edited, and a rights row cannot be deleted.
+
+**Deduplication** never merges or deletes:
+
+- Identical bytes are already one artifact, through content addressing.
+- The same canonical URL at a different revision gives two artifacts. Each has an `artifact_sources` row, and a
+  `same_url_new_revision` candidate pairs them. Canonicalization changes only the case of scheme and host, default
+  ports, fragments, tracking parameters, query order and trailing slashes. Path case is kept.
+- Word 3-shingle Jaccard similarity at or above the threshold (default 0.8) gives a `similar_content` candidate.
+- A candidate resolves only by a named person's decision: `same_work`, `distinct` or `newer_revision`. The decision
+  is final, and both artifacts remain.
+
+**Contradictions** stay as separate claims with their own evidence. `contradictions()` lists claims that have both
+supporting and contradicting evidence.
 
 ## Not in this slice
 

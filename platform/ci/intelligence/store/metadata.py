@@ -33,7 +33,8 @@ class StoreError(Exception):
 
 def _constraint(error: sqlite3.Error) -> StoreError:
     text = str(error)
-    for code in ("alias_target_missing", "alias_immutable", "receipt_append_only", "artifact_identity_immutable"):
+    for code in ("alias_target_missing", "alias_immutable", "receipt_append_only", "artifact_identity_immutable",
+                 "rights_history_preserved", "dedup_decision_final"):
         if code in text:
             return StoreError(code, text)
     if "FOREIGN KEY" in text:
@@ -79,6 +80,14 @@ class Writer:
         self._insert("rights", {"artifact_id": artifact_id, "right_kind": kind, "decision": decision, "basis": basis,
                                 "decided_by": decided_by, "decided_at": self._now})
         self.written.append(("right", f"{artifact_id}/{kind}"))
+
+    def execute(self, sql: str, params: tuple = ()) -> int:
+        """Runs one statement inside this batch, with constraint errors mapped to `StoreError` codes. Used by the
+        policy modules in this package (rights, dedup). Returns the number of rows changed."""
+        try:
+            return self._conn.execute(sql, params).rowcount
+        except sqlite3.Error as error:
+            raise _constraint(error) from error
 
     def alias(self, namespace: str, alias: str, entity_kind: str, entity_id: str) -> None:
         self._insert("aliases", {"namespace": namespace, "alias": alias, "entity_kind": entity_kind,
