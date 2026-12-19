@@ -1,0 +1,420 @@
+{
+  "schema": "gefi.ci-mutation-seeds/1",
+  "issue": 1235,
+  "status": "proposed",
+  "status_note": "PROPOSED default list, not agreed. #1235 leaves the first three assertions and their owners to the owner (owner decision 1). The entries are the issue's own suggested candidates plus the no-op control its acceptance criteria ask for. Owners are unassigned until the owner decides.",
+  "copy": [
+    ".github/workflows",
+    "platform/ci",
+    "platform/infra/pages",
+    "platform/domain/release-assessments",
+    "platform/scripts",
+    "platform/services/zk-verifier",
+    "platform/packages/db/tests",
+    "platform/packages/db/drizzle",
+    "platform/apps/api/package.json",
+    "platform/apps/api/tsconfig.json",
+    "platform/package.json",
+    "platform/pnpm-workspace.yaml",
+    "platform/tsconfig.base.json"
+  ],
+  "link": [
+    "platform/node_modules",
+    "platform/apps/api/node_modules"
+  ],
+  "ignore": [
+    "node_modules",
+    "__pycache__",
+    "target",
+    ".venv",
+    ".git",
+    ".pytest_cache",
+    ".turbo",
+    "dist"
+  ],
+  "commands": {
+    "python-ci-tests:test_pages_verify": {
+      "group": "python-ci-tests",
+      "cwd": "platform",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "ci/tests",
+        "-t",
+        "ci/tests",
+        "-p",
+        "test_pages_verify.py"
+      ],
+      "pythonpath": [
+        "platform/ci",
+        "platform/evaluation",
+        "platform/services/contracts"
+      ],
+      "infra_exit_codes": [
+        5
+      ]
+    },
+    "python-ci-tests:test_contradictory_evidence": {
+      "group": "python-ci-tests",
+      "cwd": "platform",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "ci/tests",
+        "-t",
+        "ci/tests",
+        "-p",
+        "test_contradictory_evidence.py"
+      ],
+      "pythonpath": [
+        "platform/ci",
+        "platform/evaluation",
+        "platform/services/contracts"
+      ],
+      "infra_exit_codes": [
+        5
+      ]
+    },
+    "gfm-experiment-admission-tests": {
+      "group": "gfm-experiment-admission-tests (financial helper suite)",
+      "cwd": "platform/apps/api",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsx",
+        "--test",
+        "--test-reporter=tap",
+        "../../ci/tests/gfm-experiment-admission.test.mts"
+      ],
+      "requires_executables": [
+        "node",
+        "pnpm"
+      ],
+      "requires_paths": [
+        "platform/apps/api/node_modules/.bin/tsx"
+      ]
+    },
+    "python-ci-tests:test_lane_gate": {
+      "group": "python-ci-tests",
+      "cwd": "platform",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "ci/tests",
+        "-t",
+        "ci/tests",
+        "-p",
+        "test_lane_gate.py"
+      ],
+      "pythonpath": [
+        "platform/ci",
+        "platform/evaluation",
+        "platform/services/contracts"
+      ],
+      "infra_exit_codes": [
+        5
+      ]
+    },
+    "python-ci-tests:test_runner:required": {
+      "group": "python-ci-tests",
+      "cwd": "platform",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "ci/tests",
+        "-t",
+        "ci/tests",
+        "-p",
+        "test_runner.py",
+        "-k",
+        "test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision",
+        "-k",
+        "test_required_python_lanes_reject_each_missing_or_empty_new_suite"
+      ],
+      "pythonpath": [
+        "platform/ci",
+        "platform/evaluation",
+        "platform/services/contracts"
+      ],
+      "infra_exit_codes": [
+        5
+      ]
+    },
+    "python-ci-tests:test_containers:required": {
+      "group": "python-ci-tests",
+      "cwd": "platform",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "ci/tests",
+        "-t",
+        "ci/tests",
+        "-p",
+        "test_containers.py",
+        "-k",
+        "RequiredContainersTests"
+      ],
+      "pythonpath": [
+        "platform/ci",
+        "platform/evaluation",
+        "platform/services/contracts"
+      ],
+      "infra_exit_codes": [
+        5
+      ]
+    },
+    "python-ci-tests:test_failures:classify": {
+      "group": "python-ci-tests",
+      "cwd": "platform",
+      "argv": [
+        "{python}",
+        "-m",
+        "unittest",
+        "discover",
+        "-v",
+        "-s",
+        "ci/tests",
+        "-t",
+        "ci/tests",
+        "-p",
+        "test_failures.py",
+        "-k",
+        "test_absent_evidence_and_failed_assertions_never_swap"
+      ],
+      "pythonpath": [
+        "platform/ci",
+        "platform/evaluation",
+        "platform/services/contracts"
+      ],
+      "infra_exit_codes": [
+        5
+      ]
+    }
+  },
+  "seeds": [
+    {
+      "id": "boundary:gfm-report-detail-count-upper-bound",
+      "kind": "boundary",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/gfm-experiment-admission.mts",
+      "find": "metric.value < 0 || metric.value > count) {",
+      "replace": "metric.value < 0) {",
+      "command": "gfm-experiment-admission-tests",
+      "expected_failing": [
+        "reports each detail inconsistency for every protocol while the admission decision stays unchanged"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "authorization:pages-preview-pr-trailer-binding",
+      "kind": "authorization",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/infra/pages/verify_preview.py",
+      "find": "    if not trailers or trailers[\"pr\"] != found[0]:\n        return None",
+      "replace": "    if not trailers:\n        return None",
+      "command": "python-ci-tests:test_pages_verify",
+      "expected_failing": [
+        "test_receipt_staged_for_another_pr_is_ignored"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "authorization:pages-decide-pr-trailer-duplicate",
+      "kind": "authorization",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/infra/pages/verify_preview.py",
+      "find": "    if not trailers or trailers[\"pr\"] != pr:\n        return None\n    run = event[\"check_run\"]",
+      "replace": "    if not trailers:\n        return None\n    run = event[\"check_run\"]",
+      "command": "python-ci-tests:test_pages_verify",
+      "expected_failing": [],
+      "expect": "survived",
+      "accepted_reason": "PROPOSED, not accepted by the owner: decide() repeats the PR-trailer binding that verify() already enforces before calling it, so removing only this copy changes no observable result in test_pages_verify. Measured surviving on 2026-12-14; the owner decides whether to accept it or add a test that calls decide() directly."
+    },
+    {
+      "id": "provenance:recovery-receipt-phase-binding",
+      "kind": "provenance",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/recovery_profile.py",
+      "find": "            raise Rejected(f\"phase_step_mismatch:{name}\")",
+      "replace": "            pass",
+      "command": "python-ci-tests:test_contradictory_evidence",
+      "expected_failing": [
+        "test_contradictory_records_are_refused_by_name",
+        "test_neighbouring_contradictions_are_refused_too"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "provenance:lane-report-run-attempt-binding",
+      "kind": "provenance",
+      "assertion": "lane-gate",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/lane_gate.py",
+      "find": "if report.get(\"revision\") != revision or str(report.get(\"run_attempt\")) != str(attempt):",
+      "replace": "if report.get(\"revision\") != revision:",
+      "command": "python-ci-tests:test_lane_gate",
+      "expected_failing": [
+        "test_a_report_from_another_commit_or_attempt_is_stale"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "authorization:lane-changes-recomputed",
+      "kind": "authorization",
+      "assertion": "lane-gate",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/lane_gate.py",
+      "find": "            {lane: item[\"applies\"] for lane, item in expected.items()}:\n        return \"changes_invalid\"",
+      "replace": "            {lane: item[\"applies\"] for lane, item in expected.items()}:\n        pass",
+      "command": "python-ci-tests:test_lane_gate",
+      "expected_failing": [
+        "test_missing_failed_stale_or_edited_changes_fail_closed"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "evidence:lane-absent-evidence-named",
+      "kind": "evidence",
+      "assertion": "lane-gate",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/lane_gate.py",
+      "find": "            return \"report_missing\", None\n        if check.get(\"status\") == \"blocked\" or str(check.get(\"reason\") or \"\").startswith(ABSENT_REASONS):",
+      "replace": "            return \"report_missing\", None\n        if False:",
+      "command": "python-ci-tests:test_lane_gate",
+      "expected_failing": [
+        "test_an_applicable_missing_result_is_absent_evidence_not_a_failure"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "equivalent:lane-applicable-failed-job",
+      "kind": "equivalent",
+      "assertion": "lane-gate",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/lane_gate.py",
+      "find": "failed = problem is not None or (item[\"applies\"] and (result != \"success\" or not reason.startswith(\"applies:\")))",
+      "replace": "failed = problem is not None or (item[\"applies\"] and not reason.startswith(\"applies:\"))",
+      "command": "python-ci-tests:test_lane_gate",
+      "expected_failing": [],
+      "expect": "survived",
+      "accepted_reason": "PROPOSED, not accepted by the owner: equivalent mutant. When the caller job did not succeed the reason is job_failed or job_cancelled, which never starts with 'applies:', so the removed clause is implied by the one kept. Measured surviving on 2026-12-15; listed so a refactor that makes the clause matter is reported."
+    },
+    {
+      "id": "provenance:aggregate-dirty-report",
+      "kind": "provenance",
+      "assertion": "aggregate-decision",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/aggregate.py",
+      "find": "and report.get(\"dirty\") is False and report.get(\"source_sha256\") == source\n        and isinstance",
+      "replace": "and report.get(\"source_sha256\") == source\n        and isinstance",
+      "command": "python-ci-tests:test_runner:required",
+      "expected_failing": [
+        "test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "evidence:aggregate-measured-checks-present",
+      "kind": "evidence",
+      "assertion": "aggregate-decision",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/aggregate.py",
+      "find": "return (MEASURED[lane] | COMMANDS.get(lane, set())) <= by_name.keys() and",
+      "replace": "return True and",
+      "command": "python-ci-tests:test_runner:required",
+      "expected_failing": [
+        "test_required_check_rejects_failed_job_missing_report_zero_tests_and_stale_revision",
+        "test_required_python_lanes_reject_each_missing_or_empty_new_suite"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "boundary:aggregate-containers-not-affected-reason",
+      "kind": "boundary",
+      "assertion": "aggregate-decision",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/aggregate.py",
+      "find": "return reason.startswith(\"not affected:\"), reason",
+      "replace": "return True, reason",
+      "command": "python-ci-tests:test_containers:required",
+      "expected_failing": [
+        "test_not_affected_without_reason_or_affected_without_smoke_fails"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "boundary:evidence-skipped-tests-are-not-a-pass",
+      "kind": "boundary",
+      "assertion": "evidence-check",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/run.py",
+      "find": "            and value[\"skipped\"] == 0)",
+      "replace": "            )",
+      "command": "python-ci-tests:test_runner:required",
+      "expected_failing": [
+        "test_required_python_lanes_reject_each_missing_or_empty_new_suite"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "evidence:classify-absent-prefixes",
+      "kind": "evidence",
+      "assertion": "evidence-check",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/aggregate.py",
+      "find": "            if reason.startswith(ABSENT_PREFIXES) or check.get(\"status\") == \"blocked\":\n                return f\"evidence_absent:{name}\"",
+      "replace": "            if check.get(\"status\") == \"blocked\":\n                return f\"evidence_absent:{name}\"",
+      "command": "python-ci-tests:test_failures:classify",
+      "expected_failing": [
+        "test_absent_evidence_and_failed_assertions_never_swap"
+      ],
+      "expect": "killed"
+    },
+    {
+      "id": "control:comment-only-edit",
+      "kind": "control",
+      "status": "proposed",
+      "owner": "unassigned (#1235 owner decision 1)",
+      "file": "platform/ci/recovery_profile.py",
+      "find": "def procedure_steps():\n",
+      "replace": "def procedure_steps():\n    # ci-mutation control: a comment-only edit changes no behaviour.\n",
+      "command": "python-ci-tests:test_contradictory_evidence",
+      "expected_failing": [],
+      "expect": "survived",
+      "accepted_reason": "Deliberate no-op control (#1235): it must survive, which shows the job can tell killed from ran-nothing."
+    }
+  ]
+}

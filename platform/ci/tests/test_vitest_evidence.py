@@ -211,11 +211,12 @@ class ObservedVitestReportTests(unittest.TestCase):
         self.read(serialized([1, 1, 0, 0, 0], one(("phase seed writes", "passed"))))
         self.assertEqual(run.postgres_phase(self.path, "a.test.ts"), {"phase seed writes": "passed"})
 
-    def live_contract(self, raw):
-        """run.contracts() with the verifier build, process and readiness stubbed; Vitest 'writes' `raw`."""
+    def live_contract(self, raw, code=0):
+        """run.contracts() with the verifier build, process and readiness stubbed; Vitest 'writes' `raw` (None: writes nothing)."""
         def vitest(command, *args, **kwargs):
-            Path(command[-1].split("=", 1)[1]).write_text(json.dumps(raw))
-            return 0, ""
+            if raw is not None:
+                Path(command[-1].split("=", 1)[1]).write_text(json.dumps(raw))
+            return code, ""
         ready = MagicMock()
         ready.__enter__.return_value.status = 200
         with (patch.object(run, "command_check", return_value={"name": "verifier-build", "status": "passed", "exit_code": 0, "counts": None}),
@@ -226,6 +227,22 @@ class ObservedVitestReportTests(unittest.TestCase):
         lane, checks = written.call_args.args
         self.assertEqual((lane, [check["name"] for check in checks]), ("contracts", ["verifier-build", "live-typescript-rust"]))
         return checks[-1]
+
+    def test_an_unwritten_live_contract_report_is_absent_evidence_not_a_failed_assertion(self):
+        """#967: Vitest that writes no report (crash, killed, setup error) ran no assertion we can count."""
+        for code in (0, 1):
+            with self.subTest(exit_code=code):
+                live = self.live_contract(None, code)
+                self.assertEqual((live["status"], live["reason"], live["exit_code"]),
+                                 ("blocked", "not_run:live contract report was not written", code))
+                self.assertIn(live["reason"].split(":", 1)[0], run.ABSENT_REASONS)
+                # Required reads it as absent evidence for that check, not a failed check.
+                from aggregate import classify
+                from test_runner import passing_reports
+                report = passing_reports(["contracts"])["contracts"]
+                report["checks"] = [live if c["name"] == "live-typescript-rust" else c for c in report["checks"]]
+                self.assertEqual(classify("contracts", report, "failure", report["revision"], report["source_sha256"]),
+                                 "evidence_absent:live-typescript-rust")
 
     def test_the_live_contract_check_reconciles_rows_and_states_a_refusal(self):
         live = self.live_contract(report())

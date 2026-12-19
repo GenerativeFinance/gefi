@@ -279,7 +279,7 @@ The reference Python tests are **synthetic arithmetic conformance**, not a prosp
 - Graph impact and identity decisions have adversarial fixtures; no automatic merge or unreviewed denial.
 - Contract outputs contain exact supporting spans and status/abstention reasons.
 - Experiment registration, snapshots, tests-collected assertion, baselines, acceptance thresholds and artifact digests are in CI/evidence records.
-- Authorized capability/version adoption is gated by #81, #73 and #67; readiness is not inferred from a passing synthetic test.
+- Authorized capability/version adoption was gated by #81, #73 and #67 when this was written; those issues closed on 6-7 December 2026, and adoption for GF-M09 has not been re-checked against their merged contracts. Readiness is still not inferred from a passing synthetic test.
 - Public availability and measured performance come from actual admitted, approved outcomes; until then remain “not runnable / not evaluated”.
 
 ## 9. Open research questions and evidence required
