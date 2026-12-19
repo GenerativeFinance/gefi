@@ -618,20 +618,36 @@ def subject(path: Path, root: Path):
 def build_evidence(check, root, subjects, findings, source_sha=None, tools=(), extra=None):
     """Evidence for `check` over `subjects` [(rel, bytes, parsed)], shared by every intelligence contract.
 
-    `passed` needs no finding AND every subject's bytes equal to its blob at one exact commit; a clean result that
-    cannot be attributed reads `inconclusive`. `tools` are the validator files whose digests are recorded."""
+    `passed` needs no finding AND every byte the result depends on to equal its blob at one exact commit:
+    - every subject (the specs);
+    - every tool that produced the result (this module and `tools`), at `infrastructure/cloudflare/intelligence/<name>`;
+    - every production config the inventory read (`extra["production_inventory"]["sources"]`), by digest.
+    A clean result that cannot be attributed reads `inconclusive`."""
     root = Path(root)
     sha, verified, reasons = source_sha, bool(subjects), []
-    for rel, data, _ in subjects:
-        got, ok, reason = attribution(root, rel, data, sha) if data else (sha, False, f"{rel}: no subject bytes")
+
+    def pin(rel, data, what):
+        nonlocal sha, verified
+        got, ok, reason = attribution(root, rel, data, sha) if data else (sha, False, f"{rel}: no {what} bytes")
         sha = got if sha is None else sha
         if not ok:
             verified = False
-            reasons.append(reason)
+            reasons.append(f"{what} {reason}")
+
+    for rel, data, _ in subjects:
+        pin(rel, data, "subject")
     if not subjects:
         reasons.append("no subject")
-    result = "failed" if findings else ("passed" if verified else "inconclusive")
     tool_paths = [Path(__file__).resolve(), *(Path(t).resolve() for t in tools)]
+    tool_entries = [{"path": f"{INTEL_DIR}/{t.name}", "sha256": sha256(t.read_bytes())} for t in tool_paths]
+    for entry, t in zip(tool_entries, tool_paths):
+        pin(entry["path"], t.read_bytes(), "tool")
+    for source in ((extra or {}).get("production_inventory") or {}).get("sources", []):
+        blob = _git(root, "cat-file", "blob", f"{sha}:{source['path']}") if isinstance(sha, str) else None
+        if blob is None or sha256(blob) != source["sha256"]:
+            verified = False
+            reasons.append(f"inventory {source['path']} is not the blob in revision {sha}")
+    result = "failed" if findings else ("passed" if verified else "inconclusive")
     report = {
         "schema": EVIDENCE_SCHEMA,
         "check": check,
@@ -640,7 +656,7 @@ def build_evidence(check, root, subjects, findings, source_sha=None, tools=(), e
                      for rel, data, parsed in subjects],
         "source": {"sha": sha, "attribution": "verified" if verified else "unverified",
                    "reason": "; ".join(reasons) if reasons else None},
-        "tools": [{"path": f"{INTEL_DIR}/{t.name}", "sha256": sha256(t.read_bytes())} for t in tool_paths],
+        "tools": tool_entries,
         "findings": sorted(_unique(findings), key=lambda f: (f["path"], f["code"], f["detail"])),
     }
     if extra:
