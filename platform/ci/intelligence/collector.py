@@ -22,7 +22,8 @@ collected.
      the expected repository and id, never taken from metadata;
    - redirects are followed by hand, at most `max_redirects`;
    - every hop must be `https` on the default port, with no userinfo and no IP literal;
-   - after the first hop, only the configured download hosts are allowed.
+   - after the first hop, only hosts named exactly in `Policy.download_hosts` are allowed. The list is empty by
+     default, so every redirect is refused until a deployment supplies it. Patterns and wildcards are not accepted.
 3. **Credential isolation:** the token is sent only on the first request, to `api.github.com`. It is never sent on a
    redirect, including one that leads back to `api.github.com`.
 4. **Size and digest:**
@@ -59,8 +60,7 @@ SHA = re.compile(r"^[0-9a-f]{40}$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
 ARTIFACT_NAME = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
 API_HOST = "api.github.com"
-# Hosts GitHub redirects artifact downloads to, matched in full against the lower-cased host name.
-DEFAULT_DOWNLOAD_HOSTS = (r"pipelines\.actions\.githubusercontent\.com", r"productionresultssa\d{1,3}\.blob\.core\.windows\.net")
+HOST = re.compile(r"^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$")
 
 REASONS = frozenset({
     "metadata_invalid", "digest_missing", "digest_malformed", "artifact_expired", "stale_revision", "run_mismatch",
@@ -82,10 +82,18 @@ class Refused(Exception):
         self.reason, self.detail = reason, detail
 
 
+def exact_host(host: object) -> bool:
+    """A lower-case DNS name: no wildcard, pattern, port, IP literal or api.github.com itself."""
+    return (isinstance(host, str) and bool(HOST.match(host)) and host != API_HOST
+            and not host.split(".")[-1].isdigit())
+
+
 @dataclasses.dataclass(frozen=True)
 class Policy:
     repository: str
-    download_hosts: tuple[str, ...] = DEFAULT_DOWNLOAD_HOSTS
+    # Exact, lower-case host names a redirect may lead to after api.github.com. Empty by default: every redirect is
+    # refused until the deployment supplies the list (the isolation spec's egress hosts, #1605/#1667).
+    download_hosts: tuple[str, ...] = ()
     max_redirects: int = 3
     max_archive_bytes: int = 64 * 1024 * 1024
     max_entries: int = 256
@@ -100,6 +108,8 @@ class Policy:
         if self.max_redirects < 0 or min(self.max_archive_bytes, self.max_entries, self.max_entry_bytes,
                                          self.max_total_bytes, self.max_ratio, self.chunk_bytes) <= 0:
             raise ValueError("policy_limits_invalid")
+        if isinstance(self.download_hosts, str) or not all(exact_host(h) for h in self.download_hosts):
+            raise ValueError("policy_download_hosts_invalid")
 
 
 @dataclasses.dataclass(frozen=True)
@@ -202,7 +212,7 @@ def check_url(url: str, policy: Policy, first: bool) -> str:
     if first:
         if host != API_HOST:
             raise Refused("url_host_refused", host)
-    elif not any(re.fullmatch(pattern, host) for pattern in policy.download_hosts):
+    elif host not in policy.download_hosts:
         raise Refused("url_host_refused", host)
     return host
 

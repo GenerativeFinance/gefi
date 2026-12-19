@@ -1,6 +1,8 @@
-"""Fixtures for the trusted collector controls (#1614). Run from `platform/`:
+"""Fixtures for the trusted collector controls (#1614). Run from `platform/ci`:
 
-    python3 -m unittest discover -s ci/intelligence/tests
+    python3 -m unittest tests.test_intelligence_collector
+
+Hosted `python-ci-tests` discovers this file with the rest of `ci/tests`.
 
 No network, token or secret is used: the transport is a recording fake and the token is a dummy string.
 """
@@ -14,7 +16,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import collector as c  # noqa: E402
+from intelligence import collector as c  # noqa: E402
 
 REPO = "GenerativeFinance/gefi"
 HEAD = "6958fd36cf509f1c4be50891d5cc5eedddbe4ccf"
@@ -69,7 +71,8 @@ class Fake:
         return c.Response(self.status, self.headers, [self.body[i:i + 7] for i in range(0, len(self.body), 7)])
 
 
-POLICY = c.Policy(REPO)
+HOSTS = ("pipelines.actions.githubusercontent.com", "productionresultssa7.blob.core.windows.net")
+POLICY = c.Policy(REPO, download_hosts=HOSTS)
 EXPECTED = c.Expected(HEAD, RUN, NAME)
 
 
@@ -224,7 +227,7 @@ class Digest(unittest.TestCase):
         self.assertEqual(ledger.entries, {}, "a quarantined artifact is not recorded as collected")
 
     def test_body_over_limit_while_streaming(self):
-        policy = c.Policy(REPO, max_archive_bytes=len(GOOD) - 1)
+        policy = c.Policy(REPO, download_hosts=HOSTS, max_archive_bytes=len(GOOD) - 1)
         result, _ = run(meta=metadata(size_in_bytes=10), fake=Fake(), policy=policy)
         self.assertEqual(result["reason"], "body_too_large")
 
@@ -286,11 +289,11 @@ class ArchiveContent(unittest.TestCase):
         self.refused(archive({"bomb.json": '"' + "0" * 200_000 + '"'}), "entry_ratio_refused")
 
     def test_member_and_total_limits(self):
-        policy = c.Policy(REPO, max_entry_bytes=10)
+        policy = c.Policy(REPO, download_hosts=HOSTS, max_entry_bytes=10)
         self.refused(archive({"a.json": '{"long": "value"}'}), "entry_too_large", policy)
-        policy = c.Policy(REPO, max_total_bytes=20)
+        policy = c.Policy(REPO, download_hosts=HOSTS, max_total_bytes=20)
         self.refused(archive({"a.json": '{"a": 1234567}', "b.json": '{"b": 1234567}'}), "archive_too_large_uncompressed", policy)
-        policy = c.Policy(REPO, max_entries=1)
+        policy = c.Policy(REPO, download_hosts=HOSTS, max_entries=1)
         self.refused(archive({"a.json": "{}", "b.json": "{}"}), "archive_too_many_entries", policy)
 
     def test_invalid_json_and_non_finite_numbers(self):
@@ -344,6 +347,22 @@ class Contract(unittest.TestCase):
             with self.assertRaises(ValueError):
                 c.Policy(**bad)
 
+    def test_download_hosts_are_exact_names_only(self):
+        for bad in ("*.blob.core.windows.net", r"productionresultssa\d+\.blob\.core\.windows\.net", "10.0.0.1",
+                    "Pipelines.Actions.GithubUserContent.com", "host:443", "api.github.com", "localhost", ""):
+            with self.subTest(host=bad), self.assertRaises(ValueError):
+                c.Policy(REPO, download_hosts=(bad,))
+        with self.assertRaises(ValueError):
+            c.Policy(REPO, download_hosts="pipelines.actions.githubusercontent.com")
+
+    def test_default_policy_refuses_every_redirect(self):
+        result, fake = run(policy=c.Policy(REPO))
+        self.assertEqual((result["status"], result["reason"]), ("refused", "url_host_refused"), result)
+        self.assertEqual(len(fake.calls), 1)
+
+    def test_other_storage_account_is_not_implied(self):
+        result, _ = run(fake=Fake(target=BLOB.replace("sa7.", "sa31.")))
+        self.assertEqual(result["reason"], "url_host_refused")
 
 if __name__ == "__main__":
     unittest.main()
