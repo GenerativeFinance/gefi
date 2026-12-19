@@ -16,8 +16,8 @@ export function ModelClassIndexView({ index }: { index: ModelClassIndex }) {
     <section className="col" aria-labelledby="model-class-index-title" data-testid="model-class-index">
       <h2 id="model-class-index-title" className="b">Recorded studies by model class</h2>
       <p className="sm mu">
-        Source: <code>{index.source}</code>, the drift-checked extract that the evaluation evidence page reads. Statuses
-        are copied from it; nothing runs or is re-scored when you open this page.
+        Source: <code>{index.source}</code>: the drift-checked extract that the evaluation evidence page reads, and any
+        retained study reader named there. Statuses are copied from them; nothing runs or is re-scored when you open this page.
       </p>
       {index.classes.map((c) => (
         <section key={c.id} className="card col" aria-labelledby={`class-${c.id}`} data-testid={`class-${c.id}`}>
