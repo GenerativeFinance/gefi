@@ -1,0 +1,34 @@
+{
+  "comment": "Hand-written expected results for the #1611 financial adapter fixtures (cases/, built by make-fixtures.py from a real run of main 8f29482d). Reasons are compared exactly as a sorted list. For `passed`, items are compared by kind, name and outcome, plus the listed fields. The admission digests below were checked with sha256sum against the copied bundles, not with the adapter.",
+  "attribution": {"repository": "GenerativeFinance/gefi", "sha": "8f29482d611ada50c0e7631a5637e79117ba4f94", "run_id": "49000000002", "run_attempt": 1, "job": "financial", "job_id": null},
+  "cases": [
+    {"case": "passed", "state": "passed", "reasons": [],
+     "binding": {"revision": "8f29482d611ada50c0e7631a5637e79117ba4f94", "source_digest": "70d291e915c27aa52e2a535431b5770d301ac27027ed5194ea6e6117c0133933", "environment_digest": "d414189c1d0b08942591a230c54d87ce1ee687ee671ed59f8d99f2db387702ff"},
+     "items": [
+       {"kind": "suite", "name": "typescript", "outcome": "passed", "counts": {"collected": 52, "passed": 52, "failed": 0, "skipped": 0}},
+       {"kind": "suite", "name": "python", "outcome": "passed", "counts": {"collected": 1859, "passed": 1859, "failed": 0, "skipped": 0}},
+       {"kind": "experiment", "name": "GF-M17", "outcome": "passed", "result_id": "GF-M17-result-1"},
+       {"kind": "experiment", "name": "GF-M64", "outcome": "failed", "result_id": "GF-M64-result-1"},
+       {"kind": "experiment", "name": "GF-M88", "outcome": "passed", "result_id": "GF-M88-result-1"},
+       {"kind": "replay", "name": "GF-M17", "outcome": "passed", "classification": "exact_reproduction", "mode": "exact_replay"},
+       {"kind": "replay", "name": "GF-M64", "outcome": "passed", "classification": "exact_reproduction", "mode": "exact_replay"},
+       {"kind": "replay", "name": "GF-M88", "outcome": "inconclusive", "classification": "reproduced_except_wall_clock", "mode": "approximate_rerun"},
+       {"kind": "admission", "name": "GF-M17", "outcome": "bound", "sha256": "f562db1cf239090f171918ba8ff76eacf5472a33cbfc7147c5eb96d222e6ef71", "bytes": 32497, "model_version_id": "regulatory-change-1_0_0"},
+       {"kind": "admission", "name": "GF-M64", "outcome": "bound", "sha256": "83965fe09005216f6fd41377abcf7d57324711b4c22fd59b1dec8388738588bd", "bytes": 42890, "model_version_id": "vol-arb-black76-residual-1_0_0"},
+       {"kind": "admission", "name": "GF-M88", "outcome": "bound", "sha256": "15181cd290d2c0e7018bb83a0ff5fcdf81fbbcd69e7e870ffd0114f4e50486de", "bytes": 34581, "model_version_id": "monte-carlo-1_0_0"}
+     ]},
+    {"case": "stale", "state": "rejected", "reasons": ["rejected|revision_mismatch"]},
+    {"case": "unbound", "state": "rejected", "reasons": ["rejected|summary_unbound"]},
+    {"case": "suite-skipped", "state": "failed", "reasons": ["failed|suite_incomplete:python"]},
+    {"case": "admission-tampered", "state": "rejected", "reasons": ["rejected|admission_mismatch:GF-M17"]},
+    {"case": "admission-missing", "state": "evidence_missing", "reasons": ["evidence_missing|admission_missing:GF-M88"]},
+    {"case": "admission-traversal", "state": "rejected", "reasons": ["rejected|admission_path_invalid:GF-M17"]},
+    {"case": "run-failed", "state": "failed", "reasons": ["failed|conformance_failed:python-suite"],
+     "items": [{"kind": "suite", "name": "typescript", "outcome": "passed"}, {"kind": "suite", "name": "python", "outcome": "missing"}]},
+    {"case": "not-run", "state": "evidence_missing", "reasons": ["evidence_missing|not_run:conformance-start"], "items": []},
+    {"case": "not-run-stale", "state": "rejected", "reasons": ["evidence_missing|not_run:conformance-start", "rejected|revision_mismatch"]},
+    {"case": "contradictory", "state": "rejected", "reasons": ["evidence_missing|not_run:conformance-start", "rejected|contradictory_evidence"]},
+    {"case": "empty", "state": "evidence_missing", "reasons": ["evidence_missing|summary_missing"], "items": []},
+    {"case": "duplicate-key", "state": "rejected", "reasons": ["rejected|summary_malformed:malformed:duplicate_key:status"]}
+  ]
+}
