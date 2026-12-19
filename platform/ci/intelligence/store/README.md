@@ -13,13 +13,14 @@ not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally 
 | `migrations/0002_rights_history_and_dedup.sql` | #1623 | Rights history, URL/revision sources, deduplication candidates |
 | `rights.py` | #1623 | Deny-by-default admission per use, with separate rights and history |
 | `dedup.py` | #1623 | URL canonicalization, same-URL revision pairing, similarity candidates, human decisions, contradictions |
+| `backup.py` | #1624 | Sealed snapshots with a digest manifest, offline verification, isolated restore drill |
 | `blobstore.py` | #1621 | Content-addressed private blob storage over an R2-binding interface, with an in-memory mock |
 
 Tests: `platform/ci/tests/test_intelligence_store_schema.py`, `test_intelligence_store_blobs.py` and
-`test_intelligence_store_rights.py`. Run them from `platform/ci`:
+`test_intelligence_store_rights.py` and `test_intelligence_store_backup.py`. Run them from `platform/ci`:
 
 ```bash
-python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence_store_blobs tests.test_intelligence_store_rights
+python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence_store_blobs tests.test_intelligence_store_rights tests.test_intelligence_store_backup
 ```
 
 ## Schema
@@ -122,6 +123,59 @@ decider. Every decision is appended to `rights_history`, which cannot be edited,
 
 **Contradictions** stay as separate claims with their own evidence. `contradictions()` lists claims that have both
 supporting and contradicting evidence.
+
+## Backup and restore drill (#1624)
+
+**Snapshot** (`backup.snapshot`): one read transaction over every table, plus the bytes of every artifact in every
+zone where they exist. It produces:
+
+- `manifest`: plain JSON holding the schema digest, the migration ledger, each table's row count and SHA-256, each
+  blob's key, digest and length, and the payload and sealed digests. It contains no row data.
+- `sealed`: the payload under authenticated encryption (`Cipher`; `AesGcmCipher` is AES-256-GCM with a random nonce).
+  The key is supplied by the caller and is never stored.
+- `manifest_sha256`: the snapshot identity. Record it outside the archive store, for example in a receipt or the
+  operator log. Then a party that can rewrite the archive cannot also rewrite what it is checked against.
+
+A snapshot is refused when a referenced blob is missing (`source_blob_missing`) or does not match its digest
+(`source_blob_corrupt`).
+
+**Verify and restore** (`backup.verify`, `backup.restore`) check in this order: the manifest identity, the sealed
+digest and length, authenticated decryption, the payload digest, each table's count and digest, and each blob's
+digest. Only then do they write. Restore:
+
+1. Writes only into an empty database and an empty bucket (`target_not_empty`).
+2. Requires the code revision whose migrations match the manifest (`schema_version_mismatch`).
+3. Inserts every row in foreign-key order in one transaction. The append-only and history triggers are dropped and
+   re-created inside that transaction, so history isn't duplicated and the store is never visible without them.
+4. Re-derives each table digest, the schema digest and the foreign-key check, and reads every blob back.
+5. Returns a drill record with row counts, blob count and `recovery_seconds`.
+
+On any failure the database transaction rolls back and no row remains.
+
+**Isolated restore procedure (operator):**
+
+1. Create an empty target database and bucket, never the live ones. Their names and provisioning belong to INT-01
+   and need separate authorization.
+2. Check out the code revision whose migrations match the manifest.
+3. Restore with the recorded `manifest_sha256` and compare the drill record with the manifest.
+4. Only after comparison does an owner decide whether to switch readers to the restored store.
+
+**Proposed targets (not approved; owner decision in #1608):** RPO 24 h (daily snapshot), RTO 4 h, retention of 7
+daily, 4 weekly and 12 monthly snapshots (`backup.PROPOSED_POLICY`). The synthetic drill restores in well under a
+second. That says nothing about a production-sized store.
+
+**Limits:**
+
+- A snapshot covers the whole store, not a single project.
+- Blob bytes are inside the sealed payload, so its size grows with stored bytes. Large stores will need chunked
+  archives, which are not implemented.
+- A party holding both the key and the place where `manifest_sha256` is recorded could forge a consistent snapshot.
+- **The hosted Python lane never runs the AES-256-GCM cipher.** The lane has no `cryptography` package
+  (`ci/requirements.lock` does not pin it) and refuses skipped tests, so its backup tests use a test-only
+  authenticated cipher. The AES-GCM tests live in `tests/manual_intelligence_store_aes.py`, which the lane does not
+  collect. Run them by hand where `cryptography` is installed:
+  `python3 -m unittest tests.manual_intelligence_store_aes`. Without the package they fail; they never skip.
+  Pinning `cryptography` in CI is the CI owner's decision.
 
 ## Not in this slice
 
