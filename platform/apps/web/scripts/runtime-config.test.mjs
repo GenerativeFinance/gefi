@@ -14,6 +14,23 @@ test("web config cannot silently embed localhost in production", () => {
   assert.equal(readWebConfig({ GEFI_MODE: "production", API_INTERNAL_URL: "http://api:8787" }).apiUrl, "http://api:8787");
 });
 
+test("each mode is accepted explicitly; staging, like production, needs a non-loopback API address (#1293)", () => {
+  assert.deepEqual(readWebConfig({ GEFI_MODE: "demo" }), { mode: "demo", apiUrl: "http://127.0.0.1:8787" });
+  assert.deepEqual(readWebConfig({ GEFI_MODE: "staging", API_INTERNAL_URL: "https://api.staging.example" }),
+    { mode: "staging", apiUrl: "https://api.staging.example" });
+  assert.deepEqual(readWebConfig({ GEFI_MODE: "production", API_INTERNAL_URL: "http://api:8787" }), { mode: "production", apiUrl: "http://api:8787" });
+  for (const mode of [undefined, "", "Staging", "pilot", "prod", "demo "]) {
+    assert.throws(() => readWebConfig({ GEFI_MODE: mode, API_INTERNAL_URL: "https://api.example" }), /GEFI_MODE must explicitly be demo, staging or production/);
+  }
+  assert.throws(() => readWebConfig({ GEFI_MODE: "staging" }), /API_INTERNAL_URL is required in staging/);
+  for (const url of ["http://localhost:8787", "http://api.localhost", "http://127.0.0.1:8787", "http://[::1]:8787", "http://0.0.0.0:8787", "http://[::]:8787"]) {
+    assert.throws(() => readWebConfig({ GEFI_MODE: "staging", API_INTERNAL_URL: url }), /loopback or wildcard address in staging/);
+  }
+  for (const url of ["https://user:secret@api", "file:///api", "https://api/v1", "https://api?secret=1", "not a url"]) {
+    assert.throws(() => readWebConfig({ GEFI_MODE: "staging", API_INTERNAL_URL: url }), /API_INTERNAL_URL/);
+  }
+});
+
 test("same-origin proxy uses runtime address, retains validation errors, and fails closed on outage", async () => {
   const server = createServer((request, response) => {
     assert.equal(request.url, "/v1/models?limit=2");
