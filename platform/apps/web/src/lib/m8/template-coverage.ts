@@ -123,7 +123,7 @@ export const COORDINATOR_17_AT_8FF9AB76: readonly string[] = [
 ];
 
 /** Draft PR that proposes the G07 board templates. */
-const G07_PR = 1;
+const G07_PR = 1591;
 
 /** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
