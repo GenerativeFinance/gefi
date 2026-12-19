@@ -1,0 +1,91 @@
+"""Reproducible evidence for the financial oracles.
+
+    cd platform/ci && python3 -m intelligence.financial_oracle.evidence money [--out report.json]
+
+The report binds the result to the git revision, whether the tree was clean, and the SHA-256 of
+the fixture and of every oracle source file. ``status`` is ``pass`` only when the oracle matches
+every hand-entered fixture case *and* every kernel comparison ran and passed. A comparison that
+could not run makes the report ``incomplete`` (exit 2); any disagreement makes it ``fail`` (exit 1).
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import platform
+import subprocess
+import sys
+
+from . import crosscheck, money, money_cases
+
+PACKAGE = Path(__file__).resolve().parent
+REPORT_VERSION = "gefi.financial-oracle.evidence.v1"
+
+
+def _git(*args: str) -> str | None:
+    try:
+        run = subprocess.run(["git", *args], cwd=PACKAGE, capture_output=True, text=True, timeout=30)
+    except OSError:
+        return None
+    return run.stdout.strip() if run.returncode == 0 else None
+
+
+def sources() -> dict[str, str]:
+    files = sorted(p for p in PACKAGE.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+    return {p.relative_to(PACKAGE).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
+
+
+def overall(parts: list[str]) -> str:
+    if "fail" in parts:
+        return "fail"
+    if "not_run" in parts:
+        return "incomplete"
+    return "pass"
+
+
+def money_report() -> dict:
+    doc = money_cases.load()
+    fixture = money_cases.check(doc)
+    fixture_status = "fail" if fixture["mismatches"] else "pass"
+    python = crosscheck.python_kernels()
+    typescript = crosscheck.typescript_kernels()
+    head = _git("rev-parse", "HEAD")
+    dirty = _git("status", "--porcelain", "--", ".")
+    return {
+        "report": REPORT_VERSION,
+        "contract": money.CONTRACT,
+        "fixtureVersion": doc["fixtureVersion"],
+        "fixtureSha256": doc["_sha256"],
+        "revision": head or "unknown",
+        "treeClean": None if dirty is None else dirty == "",
+        "sourceSha256": sources(),
+        "python": platform.python_version(),
+        "oracleVersusFixture": {"status": fixture_status, **fixture},
+        "pythonKernels": python,
+        "typescriptKernels": typescript,
+        "status": overall([fixture_status, python["status"], typescript["status"]]),
+        "notClaimed": [
+            "ISO 4217 currency or exponent validation (syntax only)",
+            "FX rates or their sources (conversion needs an explicit caller rate)",
+            "rounding modes other than half_even in the product kernels (they implement only half_even)",
+        ],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("oracle", choices=["money"])
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args(argv)
+    report = money_report()
+    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    if args.out:
+        args.out.write_text(text)
+    sys.stdout.write(text)
+    return {"pass": 0, "fail": 1, "incomplete": 2}[report["status"]]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
