@@ -513,6 +513,12 @@ export function ModuleWorkbench({
                 in this session&rdquo; records only that you marked it; it is not
                 an assessment, course completion or certificate.
               </p>
+              {guideRecord.id === "runway" && (
+                <p className="sm" data-testid="guide-path-link">
+                  Follow in a path:{" "}
+                  <Link href="/learn/paths">LP-01 · From inputs to a runway result, step 1 of 3</Link>
+                </p>
+              )}
               {nextGuide && (
                 <p className="sm">
                   Next:{" "}
