@@ -124,13 +124,16 @@ class GatedLaneTests(unittest.TestCase):
         self.assertTrue(all(check["status"] == "passed" for check in checks))
 
     def test_failed_cancelled_skipped_or_missing_caller_fails(self):
-        for result in ("failure", "cancelled", "skipped", None):
+        # #967: each runner outcome keeps its own reason; none reads as a failed assertion or as a pass.
+        for result, reason in (("failure", "job_failed"), ("cancelled", "job_cancelled"), ("skipped", "job_skipped"),
+                               (None, "caller_missing")):
             with self.subTest(result=result):
                 entry, _ = self.judge(result)
-                self.assertEqual((entry["status"], entry["reason"]), ("failed", "job_cancelled" if result == "cancelled" else "job_failed"))
+                self.assertEqual((entry["status"], entry["reason"]), ("failed", reason))
                 self.assertEqual(entry["job_result"], result or "missing")
                 self.assertEqual(entry["first_failure"]["lane"], "playground")
                 self.assertIsNone(entry["first_failure"]["check"])
+                self.assertEqual(entry["first_failure"]["message"], f"{reason} (job {result or 'missing'})")
 
     def test_missing_report_is_missing_evidence_not_a_failed_check(self):
         entry, _ = self.judge(reports={})
@@ -283,6 +286,158 @@ class UngatedLaneTests(unittest.TestCase):
         playground = next(check for check in checks if check["name"] == "lane:playground")
         self.assertEqual(playground["reason"], "not gated (blocking): job_failed")
 
+    def test_with_no_caller_job_an_applicable_lane_says_caller_missing_not_job_failed(self):
+        """#966 step A item 2: today no caller job exists, so `job_failed` was the wrong word for it."""
+        changes = lane_gate.changes_report(["platform/pnpm-lock.yaml"], SHA, CONTRACT)
+        checks = {c["name"]: c for c in lane_gate.assess(changes, {}, {}, SHA, "1", CONTRACT)}
+        entry = checks["lane:audit-platform"]
+        self.assertEqual((entry["status"], entry["job_result"], entry["reason"]),
+                         ("passed", "missing", "not gated (blocking): caller_missing"))
+        self.assertEqual(entry["first_failure_if_gated"]["message"], "caller_missing (job missing)")
+        self.assertNotIn("first_failure", entry)
+
+
+class TypedEvidenceTests(unittest.TestCase):
+    """#966 step A item 1 and its negative checks (S02-T05, T06): a lane report is exactly the evidence its lane
+    declares, from this commit, attempt, run and root, or it is rejected with a reason of its own."""
+
+    RUN = "4242"
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.repository = Path(directory.name)
+        for lane in lane_gate.EVIDENCE.values():
+            if lane["lockfile"]:
+                path = self.repository / lane["lockfile"]
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(f"lockfile {lane['lockfile']}\n")
+        self.vitest = self.repository / "vitest.json"
+        self.vitest.write_text(json.dumps({"numTotalTests": 2, "numPassedTests": 2, "numFailedTests": 0, "numPendingTests": 0,
+                                           "success": True, "testResults": [{"name": "/a.test.ts", "assertionResults": [
+                                               {"fullName": "one", "status": "passed"}, {"fullName": "two", "status": "passed"}]}]}))
+
+    def conforming(self, lane, attempt="1", revision=SHA):
+        """What the leaf's `lane_gate.py report` step writes for a clean run that carried every declared check."""
+        declared = lane_gate.EVIDENCE[lane]["checks"]
+        body = lane_gate.lane_report(
+            lane, revision, attempt,
+            vitest=[(name, str(self.vitest)) for name, kind in declared.items() if kind == lane_gate.TESTS],
+            commands=[(name, "0") for name, kind in declared.items() if kind == lane_gate.COMMAND],
+            scans=[(name, "0") for name, kind in declared.items() if kind == lane_gate.SCAN], repository=self.repository)
+        body["producer"] = {"run_id": self.RUN, "run_attempt": str(attempt), "job": "leaf", "created_at": "2026-12-15T00:00:00Z"}
+        return body
+
+    def problem(self, lane, body, attempt="1"):
+        return lane_gate.typed_problem(lane, body, SHA, attempt, self.RUN, repository=self.repository)[0]
+
+    def test_every_lane_declares_a_root_and_typed_checks(self):
+        self.assertEqual(set(lane_gate.EVIDENCE), set(merge_applicability.LANES))
+        for lane, declared in lane_gate.EVIDENCE.items():
+            with self.subTest(lane=lane):
+                self.assertTrue(declared["checks"])
+                self.assertTrue(set(declared["checks"].values()) <= {lane_gate.TESTS, lane_gate.COMMAND, lane_gate.SCAN})
+                scans = lane_gate.SCAN in declared["checks"].values()
+                self.assertEqual(bool(declared["lockfile"]), scans)  # a scan is always bound to an inventory
+                if declared["lockfile"] and declared["root"] != ".":
+                    self.assertTrue(declared["lockfile"].startswith(declared["root"] + "/"))
+
+    def test_a_conforming_report_passes_for_every_lane(self):
+        for lane in lane_gate.EVIDENCE:
+            with self.subTest(lane=lane):
+                self.assertIsNone(self.problem(lane, self.conforming(lane)))
+
+    def test_a_lane_whose_evidence_is_commands_needs_no_test_count(self):
+        """The old rule failed an all-command lane (an audit has no test count) as counts_invalid:<none>."""
+        body = self.conforming("root-tooling")
+        self.assertIsNone(self.problem("root-tooling", body))
+        self.assertEqual(lane_gate._report_problem("root-tooling", body, SHA, "1")[0], "counts_invalid:<none>")
+
+    def test_each_wrong_report_is_rejected_with_its_own_reason(self):
+        def edit(lane, change):
+            body = self.conforming(lane)
+            change(body)
+            return body
+        by_name = lambda body, name: next(c for c in body["checks"] if c["name"] == name)
+        cases = {
+            # missing: a declared check the report does not carry
+            "missing": ("playground", lambda b: b["checks"].remove(by_name(b, "lint")), "evidence_absent:lint"),
+            # duplicate: one check name twice
+            "duplicate": ("playground", lambda b: b["checks"].append(dict(by_name(b, "lint"))), "check_duplicate:lint"),
+            # unrelated: a counted test the lane never declared (it used to satisfy "at least one counted check")
+            "unrelated": ("playground", lambda b: b["checks"].append(
+                {"name": "playground-tests", "status": "passed", "counts": COUNTS}), "check_unexpected:playground-tests"),
+            # stale: another commit
+            "stale": ("playground", lambda b: b.update(revision="d" * 40), "report_stale"),
+            # wrong root: another root's report (the shared audit job fans out per root)
+            "wrong root": ("audit-playground", lambda b: b.update(root="platform"), "report_wrong_root"),
+            "wrong inventory": ("audit-playground", lambda b: by_name(b, "audit-all").update(lockfile="platform/pnpm-lock.yaml"),
+                                "inventory_mismatch:audit-all"),
+            "edited inventory": ("audit-playground", lambda b: by_name(b, "audit-all").update(lockfile_sha256="0" * 64),
+                                 "inventory_mismatch:audit-all"),
+            # cross-attempt: written in one attempt and labelled with another, or from another run
+            "relabelled attempt": ("playground", lambda b: b["producer"].update(run_attempt="2"), "report_other_attempt"),
+            "other run": ("playground", lambda b: b["producer"].update(run_id="1"), "report_other_run"),
+            "no producer": ("playground", lambda b: b.pop("producer"), "producer_unknown"),
+            # undeclared schema: unknown fields are refused, not ignored
+            "no schema": ("playground", lambda b: b.pop("schema"), "report_schema:schema"),
+            "undeclared field": ("playground", lambda b: b.update(image="ubuntu-22.04"), "report_schema:image"),
+            "undeclared check field": ("playground", lambda b: by_name(b, "lint").update(workflow_sha="x"),
+                                       "report_schema:lint.workflow_sha"),
+            # a command with no exit code did not prove it ran
+            "no exit code": ("playground", lambda b: by_name(b, "lint").pop("exit_code"), "evidence_absent:lint"),
+            "zero tests": ("cloudflare-verify", lambda b: by_name(b, "unit-tests").update(
+                counts={"collected": 0, "passed": 0, "failed": 0, "skipped": 0}), "counts_invalid:unit-tests"),
+        }
+        for case, (lane, change, reason) in cases.items():
+            with self.subTest(case=case):
+                self.assertEqual(self.problem(lane, edit(lane, change)), reason)
+
+    def test_a_report_from_another_attempt_is_cross_attempt_not_stale(self):
+        self.assertEqual(self.problem("playground", self.conforming("playground", attempt="1"), attempt="2"),
+                         "report_other_attempt")
+
+    def test_failed_and_absent_checks_keep_their_reasons(self):
+        body = lane_gate.lane_report("playground", SHA, "1", commands=[("tokens", "0"), ("lint", "1"), ("typecheck", "")])
+        body["root"], body["producer"] = "playground", {"run_id": self.RUN, "run_attempt": "1"}
+        self.assertEqual(self.problem("playground", body), "check_failed:lint")
+        body["checks"][1].update(status="passed", exit_code=0)
+        self.assertEqual(self.problem("playground", body), "evidence_absent:typecheck")
+
+    def test_the_verdict_is_informational_until_a_promotion_adopts_it(self):
+        """Ungated: the typed reason is shown with the first failure it would report; status never changes. Gated: the
+        existing rule still decides (the owner adopts the typed rule with each promotion), and `evidence` shows both."""
+        changes = lane_gate.changes_report(["playground/src/App.tsx"], SHA, CONTRACT)
+        unrelated = self.conforming("playground")
+        unrelated["checks"].append({"name": "playground-tests", "status": "passed", "counts": COUNTS})
+        jobs = {"lane_playground": {"result": "success"}}
+        entry = next(c for c in lane_gate.assess(changes, jobs, {"playground": unrelated}, SHA, "1", CONTRACT, run_id=self.RUN,
+                                                 repository=self.repository) if c["name"] == "lane:playground")
+        self.assertEqual((entry["status"], entry["gated"], entry["reason"]),
+                         ("passed", False, "not gated (blocking): check_unexpected:playground-tests"))
+        self.assertEqual(entry["evidence"], {"status": "rejected", "reason": "check_unexpected:playground-tests"})
+        self.assertEqual(entry["first_failure_if_gated"]["check"], "playground-tests")
+        contract = gated("playground")
+        changes = lane_gate.changes_report(["playground/src/App.tsx"], SHA, contract)
+        entry = next(c for c in lane_gate.assess(changes, jobs, {"playground": unrelated}, SHA, "1", contract, run_id=self.RUN,
+                                                 repository=self.repository) if c["name"] == "lane:playground")
+        self.assertEqual((entry["status"], entry["reason"], entry["evidence"]["status"]),
+                         ("passed", "applies: 1 of 1 changed paths", "rejected"))
+        entry = next(c for c in lane_gate.assess(changes, jobs, {"playground": self.conforming("playground")}, SHA, "1", contract,
+                                                 run_id=self.RUN, repository=self.repository) if c["name"] == "lane:playground")
+        self.assertEqual(entry["evidence"], {"status": "conforms", "reason": "declared checks present"})
+
+    def test_cli_scan_binds_the_lockfile_digest(self):
+        out = self.repository / "lane-audit-playground.json"
+        env = {"GITHUB_SHA": SHA, "GITHUB_RUN_ATTEMPT": "1", "GITHUB_RUN_ID": self.RUN, "GITHUB_JOB": "pnpm"}
+        with patch.dict(os.environ, env), patch.object(lane_gate, "REPOSITORY", self.repository), redirect_stdout(io.StringIO()):
+            self.assertEqual(lane_gate.main(["report", "--lane", "audit-playground", "--out", str(out),
+                                             "--scan", "audit-all=0", "--scan", "audit-production=0"]), 0)
+        written = json.loads(out.read_text())
+        self.assertEqual((written["schema"], written["root"]), (lane_gate.REPORT_SCHEMA, "playground"))
+        self.assertEqual(written["checks"][0]["lockfile"], "playground/pnpm-lock.yaml")
+        self.assertIsNone(self.problem("audit-playground", written))
+
 
 class ChangesCommandTests(unittest.TestCase):
     def run_cli(self, directory, side_effect):
@@ -333,7 +488,7 @@ class RequiredEntryPointTests(unittest.TestCase):
     def test_ungated_lanes_are_listed_and_required_still_passes(self):
         code, checks = self.run_main(CONTRACT, {}, {"lane_playground": {"result": "skipped"}})
         self.assertEqual(code, 0)
-        self.assertEqual(checks["lane:playground"]["reason"], "not gated (blocking): job_failed")
+        self.assertEqual(checks["lane:playground"]["reason"], "not gated (blocking): job_skipped")
 
     def test_a_gated_applicable_lane_without_a_report_fails_required(self):
         code, checks = self.run_main(gated("playground"), {}, {"lane_playground": {"result": "success"}})

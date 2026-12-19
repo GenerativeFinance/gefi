@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DeveloperViewLinks } from "@/components/m8/developer-view-links";
 import { Catalogue } from "@/components/m8/catalogue";
 import { Registry } from "@/components/m8/registry";
 import { Shell } from "@/components/m8/shell";
@@ -29,6 +30,7 @@ export default async function RegistryPage({ searchParams }: {
         <Registry source="demo" query={{ q: value("q"), class: value("class"), project, sort: value("sort") }} />
       </>
       : <div role="status"><StatePanel title="Persisted registry unavailable" tone="warning" action={{ href: persistedRunHref(), label: "Check saved runs" }}>Saved models, versions and capabilities from your workspace are not connected. The list is empty because nothing could be read, not because you have no models. No demo model is shown in its place.</StatePanel></div>}
+    <DeveloperViewLinks screens={["mine", "version"]} />
   </Shell>;
 }
 
