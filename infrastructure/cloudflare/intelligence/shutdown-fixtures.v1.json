@@ -1,0 +1,812 @@
+{
+  "schema": "gefi.intel-infra.shutdown-fixtures.v1",
+  "limits": {
+    "schema": "gefi.intel-infra.limits.v1",
+    "budget": {
+      "currency": "USD",
+      "minor_unit_exponent": 2,
+      "period": "calendar_month_utc",
+      "monthly_ceiling_minor": 10000,
+      "warn_at_percent": 50,
+      "halt_at_percent": 100,
+      "status": "approved",
+      "approval": {
+        "role": "intelligence-owner",
+        "date": "2026-12-19",
+        "reference": "https://github.com/GenerativeFinance/gefi/issues/1608"
+      }
+    },
+    "usage_caps": [
+      {
+        "metric": "reader.requests",
+        "period": "utc_day",
+        "limit": 100
+      },
+      {
+        "metric": "metadata.storage_bytes",
+        "period": "current",
+        "limit": 1000
+      }
+    ],
+    "kill_switch": {
+      "variable": "INTEL_KILL_SWITCH",
+      "default": "engaged",
+      "release_value": "released",
+      "max_usage_staleness_minutes": 60,
+      "applies_to": [
+        "collector",
+        "indexer",
+        "reader"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "name": "all clear runs",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "run",
+        "reasons": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "kill switch absent defaults to engaged",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "kill_switch_engaged"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "kill switch engaged",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "engaged",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "kill_switch_engaged"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "kill switch release value is case-sensitive",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "Released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "kill_switch_engaged"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "kill switch as boolean",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": false,
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "kill_switch_engaged"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "usage evidence missing",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z"
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_missing"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "usage exactly at the staleness limit runs",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:00:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "run",
+        "reasons": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "usage one minute past the staleness limit",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T10:59:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_stale"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "usage from the previous UTC day",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T00:30:00Z",
+        "usage": {
+          "observed_at": "2026-12-18T23:59:59Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_stale"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "usage from the future",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T12:00:01Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_from_future"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "usage observed_at malformed",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00+00:00",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_malformed"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "counter one below its cap runs",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 99,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "run",
+        "reasons": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "counter at its cap halts",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 100,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "cap_reached:reader.requests"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "storage level over its cap",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 1001
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "cap_reached:metadata.storage_bytes"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "capped counter missing",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_missing:metadata.storage_bytes"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "negative counter",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": -1,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_malformed:reader.requests"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "float counter",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10.0,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_malformed:reader.requests"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "boolean counter",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": true,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_malformed:reader.requests"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "string counter",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": "10",
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_malformed:reader.requests"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "uncapped counter reported",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500,
+            "collector.requests": 1
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_unknown_metric:collector.requests"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "counters not an object",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": [],
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_malformed",
+          "usage_missing:metadata.storage_bytes",
+          "usage_missing:reader.requests"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "spend one minor unit below the warning runs quietly",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 4999
+        }
+      },
+      "expect": {
+        "decision": "run",
+        "reasons": [],
+        "warnings": []
+      }
+    },
+    {
+      "name": "spend at the warning runs with a warning",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 5000
+        }
+      },
+      "expect": {
+        "decision": "run",
+        "reasons": [],
+        "warnings": [
+          "budget_warning"
+        ]
+      }
+    },
+    {
+      "name": "spend one minor unit below the ceiling warns",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 9999
+        }
+      },
+      "expect": {
+        "decision": "run",
+        "reasons": [],
+        "warnings": [
+          "budget_warning"
+        ]
+      }
+    },
+    {
+      "name": "spend at the ceiling halts",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 10000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "budget_reached"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "spend missing",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          }
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "spend_missing"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "spend as decimal string",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": "10.00"
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "spend_missing"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "spend as float",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 10.5
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "spend_missing"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "unknown usage key",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000,
+          "cost_usd": 1
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "usage_malformed"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "unknown state key",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        },
+        "override": "run"
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "state_malformed"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "wrong state schema",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v0",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "state_malformed"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "evaluated_at malformed",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-12-19 12:00:00",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "state_malformed"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "evaluated_at impossible date",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "released",
+        "evaluated_at": "2026-02-30T00:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 10,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 1000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "state_malformed"
+        ],
+        "warnings": []
+      }
+    },
+    {
+      "name": "several reasons are all reported",
+      "state": {
+        "schema": "gefi.intel-infra.runtime-state.v1",
+        "kill_switch": "engaged",
+        "evaluated_at": "2026-12-19T12:00:00Z",
+        "usage": {
+          "observed_at": "2026-12-19T11:30:00Z",
+          "counters": {
+            "reader.requests": 100,
+            "metadata.storage_bytes": 500
+          },
+          "spend_minor": 10000
+        }
+      },
+      "expect": {
+        "decision": "halt",
+        "reasons": [
+          "budget_reached",
+          "cap_reached:reader.requests",
+          "kill_switch_engaged"
+        ],
+        "warnings": []
+      }
+    }
+  ]
+}

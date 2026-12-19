@@ -96,9 +96,55 @@ def train_logreg_step(
     return weights, bias
 
 
+# Participant-local input bounds (#78). An update outside them is refused before it can count toward a cohort.
+MAX_COHORT = 64
+MAX_UPDATE_DIMENSIONS = 4096
+
+
+def validated_update(update: np.ndarray, *, dimensions: int | None = None) -> np.ndarray:
+    """Refuse a malformed local update; never coerce, truncate or drop it (#78).
+
+    Only a one-dimensional real numeric vector of a supported, consistent size with finite values is accepted.
+    Passing this check admits nothing: it is not authorization, masking, proof or privacy.
+    """
+    if not isinstance(update, np.ndarray) or update.ndim != 1:
+        raise ValueError("invalid_update_shape")
+    if update.dtype.kind not in "fiu":
+        raise ValueError("invalid_update_dtype")
+    if not 1 <= update.size <= MAX_UPDATE_DIMENSIONS:
+        raise ValueError("invalid_update_dimensions")
+    if dimensions is not None and update.size != dimensions:
+        raise ValueError("dimension_mismatch")
+    values = update.astype(np.float64)
+    if not np.all(np.isfinite(values)):
+        raise ValueError("non_finite_update")
+    return values
+
+
+def _finite_scalar(value: object) -> float:
+    if isinstance(value, (bool, np.bool_)) or not isinstance(value, (int, float, np.integer, np.floating)):
+        raise ValueError("invalid_update_dtype")
+    number = float(value)
+    if not np.isfinite(number):
+        raise ValueError("non_finite_update")
+    return number
+
+
 def fedavg(weight_list: List[np.ndarray], bias_list: List[float]) -> Tuple[np.ndarray, float]:
-    w = np.mean(np.stack(weight_list, axis=0), axis=0)
-    b = float(np.mean(bias_list))
+    """Equal-client mean of public simulation updates; every slot is validated before any is aggregated."""
+    if (not isinstance(weight_list, (list, tuple)) or not isinstance(bias_list, (list, tuple))
+            or len(weight_list) != len(bias_list) or not 1 <= len(weight_list) <= MAX_COHORT):
+        raise ValueError("invalid_cohort_bounds")
+    weights = [validated_update(w) for w in weight_list]
+    if any(w.size != weights[0].size for w in weights):
+        raise ValueError("dimension_mismatch")
+    biases = [_finite_scalar(b) for b in bias_list]
+    with np.errstate(over="ignore", invalid="ignore"):
+        w = np.mean(np.stack(weights, axis=0), axis=0)
+        b = float(np.mean(biases))
+    # Finite inputs can still leave the representable range when combined.
+    if not np.all(np.isfinite(w)) or not np.isfinite(b):
+        raise ValueError("non_finite_aggregate")
     return w, b
 
 
@@ -136,7 +182,7 @@ def run_round(num_clients: int = 3, min_cohort: int = 3, seed: int = 42, *, simu
             noise_multiplier=privacy.noise_multiplier,
             rng=rng,
         )
-        delta = np.concatenate([w - global_w, np.array([b - global_b])])
+        delta = validated_update(np.concatenate([w - global_w, np.array([b - global_b])]), dimensions=global_w.size + 1)
         # All synthetic updates and masks are in this process; no privacy boundary.
         masked = delta + masks[i] - (mask_sum / num_clients)
         masked_updates.append(masked)
