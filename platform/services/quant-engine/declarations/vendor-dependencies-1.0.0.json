@@ -71,6 +71,14 @@
     "Research and private triage of permitted, caller-declared vendor dependency graphs: exact concentration, single-point-of-failure and sub-processor-overlap measures for a human reviewer.",
     "Fail-closed screening of caller-supplied assurance-summary sentences, so that an absent, expired or not-yet-valid certification, a stale or missing questionnaire, or expired or missing evidence is never presented as positive assurance."
   ],
+  "owner": "unassigned: no accountable owner is recorded until the #1255 model-owner decision",
+  "prohibitedUses": [
+    "Any vendor onboarding, termination, contract or regulatory-outsourcing decision made on these measures without qualified human review.",
+    "Presenting a screened assurance-summary sentence as verified certification, audit or compliance status; certificate authenticity, scope and questionnaire content are not checked.",
+    "Resilience, recovery-time or correlated-failure conclusions: only single-party unavailability over a caller-declared graph is measured.",
+    "Use on real vendor, customer or personal data, or in a production or automated workflow: no API route or worker runs this producer and only synthetic fixtures were exercised."
+  ],
+  "dataRequirement": "none",
   "limitations": [
     "Single-party unavailability only: correlated, partial or multi-party failures, capacity and recovery time are not modelled.",
     "The graph is caller-declared: no dependency discovery and no verification of sub-processor disclosures; an omitted edge hides concentration.",
