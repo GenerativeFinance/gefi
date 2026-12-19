@@ -23,11 +23,14 @@ from intelligence.store import dedup  # noqa: E402
 from intelligence.store import metadata as md  # noqa: E402
 from intelligence.store import migrate as mg  # noqa: E402
 from intelligence.store import rights  # noqa: E402
+from intelligence.store import register  # noqa: E402
 
 NOW = "2026-12-19T00:00:00Z"
 KEY = b"k" * 32  # test value, not a secret
-EXPECTED_ROWS = {"projects": 2, "batches": 4, "artifacts": 3, "claims": 2, "evidence": 3, "rights_history": 3,
-                 "rights": 2, "aliases": 2, "receipts": 4, "artifact_sources": 2, "dedup_candidates": 1}
+EXPECTED_ROWS = {"projects": 2, "batches": 5, "artifacts": 3, "claims": 2, "evidence": 3, "rights_history": 3,
+                 "rights": 2, "aliases": 2, "receipts": 5, "artifact_sources": 2, "dedup_candidates": 1,
+                 "register_resources": 1, "register_evidence": 1, "register_versions": 2, "register_crosswalk": 1,
+                 "register_staging": 1}
 
 
 class TestOnlyCipher:
@@ -53,6 +56,20 @@ class TestOnlyCipher:
         if not hmac.compare_digest(tag, hmac.new(self._key, body, hashlib.sha256).digest()):
             raise bk.BackupError("payload_unauthenticated")
         return bytes(a ^ b for a, b in zip(body, self._stream(len(body))))
+
+
+def _register_rows(store):
+    contract = register.load_contract()
+    heads = {t: [c["header"] for c in contract["tabs"][t]["columns"]] for t in ("resources", "evidence")}
+
+    def row(tab, **values):
+        return [values.get(c["field"], "") for c in contract["tabs"][tab]["columns"]]
+
+    register.import_register(
+        store, batch_id="a3", source_revision="sheet-1", now=NOW,
+        resources=[heads["resources"], row("resources", resource_id="RES-1", title="Report", historical_ids="R-1"),
+                   row("resources", resource_id="RES-2", title="=cmd")],
+        evidence=[heads["evidence"], row("evidence", evidence_id="EV-1", resource_id="R-1")])
 
 
 def build_store():
@@ -86,6 +103,7 @@ def build_store():
         bs.record_artifact(w, bblobs, b"beta only", "art-b", "text/plain")
     with beta.batch("b2", source="register", source_revision="r2", input_sha256="4" * 64, now=NOW):
         pass
+    _register_rows(alpha)
     return conn, bucket
 
 

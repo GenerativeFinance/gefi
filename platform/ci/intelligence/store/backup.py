@@ -34,7 +34,8 @@ from .blobstore import Bucket, blob_key
 FORMAT = "gefi.intel-store.snapshot.v1"
 # Foreign-key order: a row is restored only after every row it references.
 TABLES = ("projects", "batches", "artifacts", "claims", "evidence", "rights_history", "rights", "aliases",
-          "receipts", "artifact_sources", "dedup_candidates")
+          "receipts", "artifact_sources", "dedup_candidates", "register_resources", "register_evidence",
+          "register_versions", "register_crosswalk", "register_staging")
 
 # Proposed operating targets. They are not approved: the owner sets them in #1608 (cost, retention, shutdown).
 PROPOSED_POLICY = {"rpo_hours": 24, "rto_hours": 4, "retention": {"daily": 7, "weekly": 4, "monthly": 12},
