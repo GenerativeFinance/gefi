@@ -13,7 +13,7 @@ import bisect
 import hashlib
 import re
 
-EXTRACTOR_VERSION = "repo-index-symbols/2"
+EXTRACTOR_VERSION = "repo-index-symbols/3"
 
 LANGUAGES = {".ts": "typescript", ".tsx": "typescript", ".mts": "typescript", ".cts": "typescript",
              ".py": "python", ".rs": "rust", ".sql": "sql"}
@@ -35,6 +35,7 @@ LIMITATIONS = {
     ],
     "sql": [
         "statement scanner: CREATE TABLE/INDEX/VIEW/TYPE/FUNCTION/TRIGGER and ALTER TABLE ADD CONSTRAINT only",
+        "SQLite trigger bodies (BEGIN ... END) are kept whole; other procedural blocks rely on $$ quoting",
         "unquoted identifiers are folded to lower case (PostgreSQL rule); quoted identifiers are kept as written",
     ],
 }
@@ -435,12 +436,26 @@ def sql_name(raw: str | None) -> str | None:
 
 def sql_statements(text: str) -> list[tuple[int, int, str]]:
     """(start offset, end offset, statement text with comments masked) for each ';'-terminated statement.
-    Strings, quoted identifiers and $tag$ bodies are kept intact but do not end a statement."""
+    Strings, quoted identifiers and $tag$ bodies are kept intact but do not end a statement. Inside a
+    `CREATE TRIGGER ... BEGIN ... END` body (SQLite), ';' ends a statement only after the matching END."""
     out = list(text)
     i, n = 0, len(text)
     bounds, start = [], 0
+    block = 0  # BEGIN/CASE nesting inside a trigger body
     while i < n:
         c = text[i]
+        if (c.isalpha() or c == "_") and (i == 0 or not (text[i - 1].isalnum() or text[i - 1] in "_$")):
+            word = re.match(r"\w+", text[i:i + 64]).group(0)
+            lowered = word.lower()
+            if lowered in ("begin", "case", "end"):
+                head = "".join(out[start:i])
+                if re.match(r"\s*create\s+(?:temp\w*\s+)?trigger\b", head, re.I):
+                    if lowered == "begin" or (lowered == "case" and block):
+                        block += 1
+                    elif lowered == "end" and block:
+                        block -= 1
+            i += len(word)
+            continue
         if text.startswith("--", i):
             j = text.find("\n", i)
             j = n if j < 0 else j
@@ -468,7 +483,7 @@ def sql_statements(text: str) -> list[tuple[int, int, str]]:
             tag = dollar.group(0)
             j = text.find(tag, i + len(tag))
             i = n if j < 0 else j + len(tag); continue
-        if c == ";":
+        if c == ";" and not block:
             bounds.append((start, i + 1)); start = i + 1
         i += 1
     if "".join(out[start:]).strip():
