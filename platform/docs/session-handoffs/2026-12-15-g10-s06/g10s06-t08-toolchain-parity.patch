@@ -1,0 +1,30 @@
+diff --git a/.github/workflows/admitted-native-artifact.yml b/.github/workflows/admitted-native-artifact.yml
+index a0c9d5e5b..6098a6621 100644
+--- a/.github/workflows/admitted-native-artifact.yml
++++ b/.github/workflows/admitted-native-artifact.yml
+@@ -40,6 +40,10 @@ jobs:
+           repository: GenerativeFinance/gefi
+           ref: 6384fe24bcead7743e69bc7a9af88fa0be56ca39
+           path: _owner-jobs
++      # S06-T08 handoff: run the evidence producer on the canonical lane's exact CPython, not the runner image's.
++      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
++        with:
++          python-version: "3.12.14"
+       # Was the moving branch @1.91.1: the reviewed commit pin plus toolchain 1.91.1, as in platform/rust-toolchain.toml.
+       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+         with:
+diff --git a/.github/workflows/native-resource-limits.yml b/.github/workflows/native-resource-limits.yml
+index 07a64331f..fb601727e 100644
+--- a/.github/workflows/native-resource-limits.yml
++++ b/.github/workflows/native-resource-limits.yml
+@@ -34,6 +34,10 @@ jobs:
+       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+         with:
+           ref: ${{ github.event.pull_request.head.sha || github.sha }}
++      # S06-T08 handoff: run the evidence producer on the canonical lane's exact CPython, not the runner image's.
++      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
++        with:
++          python-version: "3.12.14"
+       # Was the moving branch @1.91.1: the reviewed commit pin plus toolchain 1.91.1, as in platform/rust-toolchain.toml.
+       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+         with:
