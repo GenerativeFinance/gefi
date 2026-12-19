@@ -1,0 +1,999 @@
+{
+ "model": "GF-M53 breakout-1.0.0",
+ "references": "Hand-traced negative fixtures for detection timing and look-ahead; see BREAKOUT-HANDOFF.md 'Negative look-ahead fixtures'. Lookback 3, confirmation 2, horizon 3, zero cost. Expected values are hand arithmetic: 12.9/11-1, 11.0/12.9-1 and -(10.5/11-1).",
+ "cases": [
+  {
+   "id": "full-series",
+   "guards": [
+    "trigger bar excluded from its own level (bar 4 high 12.0 > close 11.0 > prior high 10.7)",
+    "same-direction crossing on the resolution bar 6 is suppressed (inclusive)",
+    "failure at the first inside close (bar 9)"
+   ],
+   "expected": {
+    "asOf": "2027-01-17",
+    "suppressedDuplicateCrossings": 2,
+    "events": [
+     {
+      "eventDate": "2027-01-08",
+      "direction": "up",
+      "levelPrice": "10.700000000000",
+      "closePrice": "11.000000000000",
+      "signalState": "confirmed",
+      "stateObservedAt": "2027-01-10",
+      "outcome": {
+       "availableAt": "2027-01-11",
+       "directionalReturn": "0.172727272727",
+       "costAdjustedReturn": "0.172727272727"
+      }
+     },
+     {
+      "eventDate": "2027-01-11",
+      "direction": "up",
+      "levelPrice": "12.600000000000",
+      "closePrice": "12.900000000000",
+      "signalState": "failed",
+      "stateObservedAt": "2027-01-13",
+      "outcome": {
+       "availableAt": "2027-01-14",
+       "directionalReturn": "-0.147286821705",
+       "costAdjustedReturn": "-0.147286821705"
+      }
+     },
+     {
+      "eventDate": "2027-01-14",
+      "direction": "down",
+      "levelPrice": "12.000000000000",
+      "closePrice": "11.000000000000",
+      "signalState": "confirmed",
+      "stateObservedAt": "2027-01-16",
+      "outcome": {
+       "availableAt": "2027-01-17",
+       "directionalReturn": "0.045454545455",
+       "costAdjustedReturn": "0.045454545455"
+      }
+     }
+    ]
+   },
+   "input": {
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "bars": [
+     {
+      "date": "2027-01-04",
+      "high": "10.5",
+      "low": "9.5",
+      "close": "10.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-05",
+      "high": "10.6",
+      "low": "9.6",
+      "close": "10.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-06",
+      "high": "10.7",
+      "low": "9.7",
+      "close": "10.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-07",
+      "high": "10.6",
+      "low": "9.8",
+      "close": "10.3",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-08",
+      "high": "12.0",
+      "low": "10.2",
+      "close": "11.0",
+      "volume": "200"
+     },
+     {
+      "date": "2027-01-09",
+      "high": "11.6",
+      "low": "10.9",
+      "close": "11.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-10",
+      "high": "12.6",
+      "low": "11.9",
+      "close": "12.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-11",
+      "high": "13.0",
+      "low": "12.4",
+      "close": "12.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-12",
+      "high": "13.2",
+      "low": "12.6",
+      "close": "13.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-13",
+      "high": "12.5",
+      "low": "12.0",
+      "close": "12.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-14",
+      "high": "12.0",
+      "low": "10.8",
+      "close": "11.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-15",
+      "high": "11.2",
+      "low": "10.5",
+      "close": "10.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-16",
+      "high": "11.0",
+      "low": "10.4",
+      "close": "10.6",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-17",
+      "high": "10.8",
+      "low": "10.3",
+      "close": "10.5",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 3,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [
+     "0.05"
+    ],
+    "asOfIndex": null,
+    "requestedAssurance": "none"
+   }
+  },
+  {
+   "id": "as-of-bar-before-the-break",
+   "guards": [
+    "no event before the breaking close: bar 3 closes 10.3 below the 10.7 level"
+   ],
+   "expected": {
+    "asOf": "2027-01-07",
+    "suppressedDuplicateCrossings": 0,
+    "events": []
+   },
+   "input": {
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "bars": [
+     {
+      "date": "2027-01-04",
+      "high": "10.5",
+      "low": "9.5",
+      "close": "10.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-05",
+      "high": "10.6",
+      "low": "9.6",
+      "close": "10.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-06",
+      "high": "10.7",
+      "low": "9.7",
+      "close": "10.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-07",
+      "high": "10.6",
+      "low": "9.8",
+      "close": "10.3",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-08",
+      "high": "12.0",
+      "low": "10.2",
+      "close": "11.0",
+      "volume": "200"
+     },
+     {
+      "date": "2027-01-09",
+      "high": "11.6",
+      "low": "10.9",
+      "close": "11.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-10",
+      "high": "12.6",
+      "low": "11.9",
+      "close": "12.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-11",
+      "high": "13.0",
+      "low": "12.4",
+      "close": "12.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-12",
+      "high": "13.2",
+      "low": "12.6",
+      "close": "13.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-13",
+      "high": "12.5",
+      "low": "12.0",
+      "close": "12.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-14",
+      "high": "12.0",
+      "low": "10.8",
+      "close": "11.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-15",
+      "high": "11.2",
+      "low": "10.5",
+      "close": "10.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-16",
+      "high": "11.0",
+      "low": "10.4",
+      "close": "10.6",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-17",
+      "high": "10.8",
+      "low": "10.3",
+      "close": "10.5",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 3,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [
+     "0.05"
+    ],
+    "asOfIndex": 3,
+    "requestedAssurance": "none"
+   }
+  },
+  {
+   "id": "as-of-the-break",
+   "guards": [
+    "event detected on its own close, state pending, no outcome"
+   ],
+   "expected": {
+    "asOf": "2027-01-08",
+    "suppressedDuplicateCrossings": 0,
+    "events": [
+     {
+      "eventDate": "2027-01-08",
+      "direction": "up",
+      "levelPrice": "10.700000000000",
+      "closePrice": "11.000000000000",
+      "signalState": "pending",
+      "stateObservedAt": null,
+      "outcome": null
+     }
+    ]
+   },
+   "input": {
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "bars": [
+     {
+      "date": "2027-01-04",
+      "high": "10.5",
+      "low": "9.5",
+      "close": "10.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-05",
+      "high": "10.6",
+      "low": "9.6",
+      "close": "10.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-06",
+      "high": "10.7",
+      "low": "9.7",
+      "close": "10.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-07",
+      "high": "10.6",
+      "low": "9.8",
+      "close": "10.3",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-08",
+      "high": "12.0",
+      "low": "10.2",
+      "close": "11.0",
+      "volume": "200"
+     },
+     {
+      "date": "2027-01-09",
+      "high": "11.6",
+      "low": "10.9",
+      "close": "11.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-10",
+      "high": "12.6",
+      "low": "11.9",
+      "close": "12.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-11",
+      "high": "13.0",
+      "low": "12.4",
+      "close": "12.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-12",
+      "high": "13.2",
+      "low": "12.6",
+      "close": "13.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-13",
+      "high": "12.5",
+      "low": "12.0",
+      "close": "12.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-14",
+      "high": "12.0",
+      "low": "10.8",
+      "close": "11.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-15",
+      "high": "11.2",
+      "low": "10.5",
+      "close": "10.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-16",
+      "high": "11.0",
+      "low": "10.4",
+      "close": "10.6",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-17",
+      "high": "10.8",
+      "low": "10.3",
+      "close": "10.5",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 3,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [
+     "0.05"
+    ],
+    "asOfIndex": 4,
+    "requestedAssurance": "none"
+   }
+  },
+  {
+   "id": "one-confirmation-bar-short",
+   "guards": [
+    "two closes beyond the level are needed: one is not a confirmation"
+   ],
+   "expected": {
+    "asOf": "2027-01-09",
+    "suppressedDuplicateCrossings": 0,
+    "events": [
+     {
+      "eventDate": "2027-01-08",
+      "direction": "up",
+      "levelPrice": "10.700000000000",
+      "closePrice": "11.000000000000",
+      "signalState": "pending",
+      "stateObservedAt": null,
+      "outcome": null
+     }
+    ]
+   },
+   "input": {
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "bars": [
+     {
+      "date": "2027-01-04",
+      "high": "10.5",
+      "low": "9.5",
+      "close": "10.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-05",
+      "high": "10.6",
+      "low": "9.6",
+      "close": "10.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-06",
+      "high": "10.7",
+      "low": "9.7",
+      "close": "10.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-07",
+      "high": "10.6",
+      "low": "9.8",
+      "close": "10.3",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-08",
+      "high": "12.0",
+      "low": "10.2",
+      "close": "11.0",
+      "volume": "200"
+     },
+     {
+      "date": "2027-01-09",
+      "high": "11.6",
+      "low": "10.9",
+      "close": "11.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-10",
+      "high": "12.6",
+      "low": "11.9",
+      "close": "12.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-11",
+      "high": "13.0",
+      "low": "12.4",
+      "close": "12.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-12",
+      "high": "13.2",
+      "low": "12.6",
+      "close": "13.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-13",
+      "high": "12.5",
+      "low": "12.0",
+      "close": "12.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-14",
+      "high": "12.0",
+      "low": "10.8",
+      "close": "11.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-15",
+      "high": "11.2",
+      "low": "10.5",
+      "close": "10.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-16",
+      "high": "11.0",
+      "low": "10.4",
+      "close": "10.6",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-17",
+      "high": "10.8",
+      "low": "10.3",
+      "close": "10.5",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 3,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [
+     "0.05"
+    ],
+    "asOfIndex": 5,
+    "requestedAssurance": "none"
+   }
+  },
+  {
+   "id": "as-of-confirmation",
+   "guards": [
+    "confirmed exactly at bar 6; outcome horizon not yet elapsed"
+   ],
+   "expected": {
+    "asOf": "2027-01-10",
+    "suppressedDuplicateCrossings": 1,
+    "events": [
+     {
+      "eventDate": "2027-01-08",
+      "direction": "up",
+      "levelPrice": "10.700000000000",
+      "closePrice": "11.000000000000",
+      "signalState": "confirmed",
+      "stateObservedAt": "2027-01-10",
+      "outcome": null
+     }
+    ]
+   },
+   "input": {
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "bars": [
+     {
+      "date": "2027-01-04",
+      "high": "10.5",
+      "low": "9.5",
+      "close": "10.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-05",
+      "high": "10.6",
+      "low": "9.6",
+      "close": "10.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-06",
+      "high": "10.7",
+      "low": "9.7",
+      "close": "10.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-07",
+      "high": "10.6",
+      "low": "9.8",
+      "close": "10.3",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-08",
+      "high": "12.0",
+      "low": "10.2",
+      "close": "11.0",
+      "volume": "200"
+     },
+     {
+      "date": "2027-01-09",
+      "high": "11.6",
+      "low": "10.9",
+      "close": "11.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-10",
+      "high": "12.6",
+      "low": "11.9",
+      "close": "12.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-11",
+      "high": "13.0",
+      "low": "12.4",
+      "close": "12.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-12",
+      "high": "13.2",
+      "low": "12.6",
+      "close": "13.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-13",
+      "high": "12.5",
+      "low": "12.0",
+      "close": "12.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-14",
+      "high": "12.0",
+      "low": "10.8",
+      "close": "11.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-15",
+      "high": "11.2",
+      "low": "10.5",
+      "close": "10.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-16",
+      "high": "11.0",
+      "low": "10.4",
+      "close": "10.6",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-17",
+      "high": "10.8",
+      "low": "10.3",
+      "close": "10.5",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 3,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [
+     "0.05"
+    ],
+    "asOfIndex": 6,
+    "requestedAssurance": "none"
+   }
+  },
+  {
+   "id": "as-of-outcome",
+   "guards": [
+    "outcome available exactly at event + horizon; the new break is pending"
+   ],
+   "expected": {
+    "asOf": "2027-01-11",
+    "suppressedDuplicateCrossings": 1,
+    "events": [
+     {
+      "eventDate": "2027-01-08",
+      "direction": "up",
+      "levelPrice": "10.700000000000",
+      "closePrice": "11.000000000000",
+      "signalState": "confirmed",
+      "stateObservedAt": "2027-01-10",
+      "outcome": {
+       "availableAt": "2027-01-11",
+       "directionalReturn": "0.172727272727",
+       "costAdjustedReturn": "0.172727272727"
+      }
+     },
+     {
+      "eventDate": "2027-01-11",
+      "direction": "up",
+      "levelPrice": "12.600000000000",
+      "closePrice": "12.900000000000",
+      "signalState": "pending",
+      "stateObservedAt": null,
+      "outcome": null
+     }
+    ]
+   },
+   "input": {
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "bars": [
+     {
+      "date": "2027-01-04",
+      "high": "10.5",
+      "low": "9.5",
+      "close": "10.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-05",
+      "high": "10.6",
+      "low": "9.6",
+      "close": "10.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-06",
+      "high": "10.7",
+      "low": "9.7",
+      "close": "10.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-07",
+      "high": "10.6",
+      "low": "9.8",
+      "close": "10.3",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-08",
+      "high": "12.0",
+      "low": "10.2",
+      "close": "11.0",
+      "volume": "200"
+     },
+     {
+      "date": "2027-01-09",
+      "high": "11.6",
+      "low": "10.9",
+      "close": "11.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-10",
+      "high": "12.6",
+      "low": "11.9",
+      "close": "12.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-11",
+      "high": "13.0",
+      "low": "12.4",
+      "close": "12.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-12",
+      "high": "13.2",
+      "low": "12.6",
+      "close": "13.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-13",
+      "high": "12.5",
+      "low": "12.0",
+      "close": "12.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-14",
+      "high": "12.0",
+      "low": "10.8",
+      "close": "11.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-15",
+      "high": "11.2",
+      "low": "10.5",
+      "close": "10.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-16",
+      "high": "11.0",
+      "low": "10.4",
+      "close": "10.6",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-17",
+      "high": "10.8",
+      "low": "10.3",
+      "close": "10.5",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 3,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [
+     "0.05"
+    ],
+    "asOfIndex": 7,
+    "requestedAssurance": "none"
+   }
+  },
+  {
+   "id": "before-a-failure",
+   "guards": [
+    "a later failure is invisible one bar before it is observed"
+   ],
+   "expected": {
+    "asOf": "2027-01-12",
+    "suppressedDuplicateCrossings": 2,
+    "events": [
+     {
+      "eventDate": "2027-01-08",
+      "direction": "up",
+      "levelPrice": "10.700000000000",
+      "closePrice": "11.000000000000",
+      "signalState": "confirmed",
+      "stateObservedAt": "2027-01-10",
+      "outcome": {
+       "availableAt": "2027-01-11",
+       "directionalReturn": "0.172727272727",
+       "costAdjustedReturn": "0.172727272727"
+      }
+     },
+     {
+      "eventDate": "2027-01-11",
+      "direction": "up",
+      "levelPrice": "12.600000000000",
+      "closePrice": "12.900000000000",
+      "signalState": "pending",
+      "stateObservedAt": null,
+      "outcome": null
+     }
+    ]
+   },
+   "input": {
+    "priceAdjustmentPolicy": "single_instrument_or_caller_adjusted",
+    "bars": [
+     {
+      "date": "2027-01-04",
+      "high": "10.5",
+      "low": "9.5",
+      "close": "10.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-05",
+      "high": "10.6",
+      "low": "9.6",
+      "close": "10.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-06",
+      "high": "10.7",
+      "low": "9.7",
+      "close": "10.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-07",
+      "high": "10.6",
+      "low": "9.8",
+      "close": "10.3",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-08",
+      "high": "12.0",
+      "low": "10.2",
+      "close": "11.0",
+      "volume": "200"
+     },
+     {
+      "date": "2027-01-09",
+      "high": "11.6",
+      "low": "10.9",
+      "close": "11.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-10",
+      "high": "12.6",
+      "low": "11.9",
+      "close": "12.5",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-11",
+      "high": "13.0",
+      "low": "12.4",
+      "close": "12.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-12",
+      "high": "13.2",
+      "low": "12.6",
+      "close": "13.1",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-13",
+      "high": "12.5",
+      "low": "12.0",
+      "close": "12.2",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-14",
+      "high": "12.0",
+      "low": "10.8",
+      "close": "11.0",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-15",
+      "high": "11.2",
+      "low": "10.5",
+      "close": "10.9",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-16",
+      "high": "11.0",
+      "low": "10.4",
+      "close": "10.6",
+      "volume": "100"
+     },
+     {
+      "date": "2027-01-17",
+      "high": "10.8",
+      "low": "10.3",
+      "close": "10.5",
+      "volume": "100"
+     }
+    ],
+    "lookbackBars": 3,
+    "confirmationBars": 2,
+    "outcomeHorizonBars": 3,
+    "duplicatePolicy": "suppress_same_direction_while_unresolved",
+    "minimumVolumeRatio": null,
+    "costBpsRoundTrip": 0,
+    "volatilityRegimeUpperBounds": [
+     "0.05"
+    ],
+    "asOfIndex": 8,
+    "requestedAssurance": "none"
+   }
+  }
+ ]
+}
