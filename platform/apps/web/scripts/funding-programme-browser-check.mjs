@@ -69,13 +69,13 @@ try {
     await as("mateo");
     step.push(await press("Claim it"));
     // Failure and recovery: an unreachable artifact keeps the claim; a reachable one submits.
-    await page.getByLabel("Artifact to submit").selectOption("pr-unreachable");
+    await page.getByRole("radio", { name: /PR #214/ }).check();
     r = await press("Submit the deliverable");
     assert.equal(r.outcome, "submission_failed");
     assert.match(r.message, /your claim is kept/);
     assert.match(await text("journey-status"), /Claimed · claimant Mateo Silva/);
     step.push(r);
-    await page.getByLabel("Artifact to submit").selectOption("pr-reachable");
+    await page.getByRole("radio", { name: /PR #212/ }).check();
     step.push(await press("Submit the deliverable"));
     // Contributor cannot accept their own work.
     r = await press("Accept the submission");
@@ -97,7 +97,7 @@ try {
     assert.match(await text("journey-status"), /Accepted/);
     assert.doesNotMatch(await page.getByTestId("bounty-journey").innerText(), /\bPaid\b/);
     await page.getByTestId("bounty-journey").getByText(/Simulation log/).click();
-    const log = await page.getByTestId("journey-log").locator("li").allInnerTexts();
+    const log = await page.getByTestId("journey-log").locator("tbody tr").allInnerTexts();
     assert.equal(log.length, 10);
     if (width === 1440) await page.screenshot({ path: `${output}/journey-accepted-${width}.png`, fullPage: true });
 
