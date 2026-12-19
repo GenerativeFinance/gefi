@@ -411,6 +411,65 @@ def write_quant_layout(root, base=QUANT_BASE, pip=QUANT_PIP, app=QUANT_APP):
     return write_layers(root, [(base, True), (pip, True), (app, False)], "quant-fixture")
 
 
+# Synthetic build contexts for the first-party split: each holds every source its real Dockerfile's final stage
+# copies, with the bytes the image layout carries for the files that reach the image. Files the image does not
+# contain (tsconfig.base.json, the contracts and examples directories) exist only so each COPY source resolves.
+# The web image's `.next` output is not in the context, as `.dockerignore` excludes it from real builds.
+DOCKERIGNORE = b"**/node_modules\n**/.next\n**/target\n"
+FILLER = b"synthetic build-context file that the image does not contain\n"
+API_CONTEXT = {
+    ".dockerignore": DOCKERIGNORE,
+    "package.json": dict((n, v) for n, _, v in API_INSTALL)["app/package.json"],
+    "pnpm-lock.yaml": API_LOCK,
+    "pnpm-workspace.yaml": dict((n, v) for n, _, v in API_INSTALL)["app/pnpm-workspace.yaml"],
+    "tsconfig.base.json": FILLER,
+    "packages/schemas/package.json": dict((n, v) for n, _, v in API_INSTALL)["app/packages/schemas/package.json"],
+    "packages/schemas/src/index.ts": dict((n, v) for n, _, v in API_INSTALL)["app/packages/schemas/src/index.ts"],
+    "contracts/README.md": FILLER,
+    "apps/api/package.json": dict((n, v) for n, _, v in API_APP)["app/apps/api/package.json"],
+    "apps/api/src/serve.ts": dict((n, v) for n, _, v in API_APP)["app/apps/api/src/serve.ts"],
+}
+STUDIES = "services/quant-engine/tests/reference_studies"
+WEB_CONTEXT = {
+    ".dockerignore": DOCKERIGNORE,
+    "package.json": dict((n, v) for n, _, v in WEB_INSTALL)["app/package.json"],
+    "pnpm-lock.yaml": PNPM_LOCK,
+    "pnpm-workspace.yaml": FILLER,
+    "tsconfig.base.json": FILLER,
+    "packages/README.md": FILLER,
+    "contracts/README.md": FILLER,
+    "domain/examples/README.md": FILLER,
+    f"{STUDIES}/carve-out-2026-12-04-observed.json": FILLER,
+    "evaluation/fixtures/carve-out-allocation-policies-v1.json": FILLER,
+    "evaluation/results/gfm09-reviewer-case/attempt-1.json": FILLER,
+    f"{STUDIES}/purchase-allocation-2026-12-04-observed.json": FILLER,
+    f"{STUDIES}/purchase-allocation-stepup-2026-12-04-observed.json": FILLER,
+    f"{STUDIES}/purchase-journals-2026-12-04-observed.json": FILLER,
+    "evaluation/protocols/gfm67-ranking-walk-forward-v1.json": FILLER,
+    "evaluation/results/gfm67-ranking-walk-forward/final-attempt-1.json": FILLER,
+    "apps/web/package.json": dict((n, v) for n, _, v in WEB_APP)["app/apps/web/package.json"],
+    "docs/financial/examples/lease-buy-worked-example.json": FILLER,
+    "evaluation/fixtures/lease-buy-receipt-context-v1.json": FILLER,
+    "services/quant-engine/tests/lease-buy-observed.json": FILLER,
+    "services/quant-engine/tests/reference_studies/lease-buy-2026-12-04-observed.json": FILLER,
+    "evaluation/results/gfm07-liquidity-readback/archived-attempts.json": FILLER,
+}
+QUANT_CONTEXT = {
+    "services/quant-engine/requirements.txt": dict((n, v) for n, _, v in QUANT_APP)["app/requirements.txt"],
+    "services/quant-engine/main.py": dict((n, v) for n, _, v in QUANT_APP)["app/main.py"],
+}
+CONTEXTS = {"api": API_CONTEXT, "web": WEB_CONTEXT, "quant": QUANT_CONTEXT}
+
+
+def write_context(root, files):
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=False)
+    for name, data in files.items():
+        (root/name).parent.mkdir(parents=True, exist_ok=True)
+        (root/name).write_bytes(data)
+    return root
+
+
 def write_layers(root, entries, reference):
     root = Path(root)
     root.mkdir(parents=True, exist_ok=False)
@@ -432,5 +491,7 @@ def write_layers(root, entries, reference):
     return root
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and sys.argv[2:3] == ["context"]:
+    write_context(Path(sys.argv[1]), CONTEXTS[sys.argv[3]])
+elif __name__ == "__main__":
     {"quant": write_quant_layout, "web": write_web_layout, "api": write_api_layout, "verifier": write_verifier_layout}.get((sys.argv[2:] or [None])[0], write_layout)(Path(sys.argv[1]))

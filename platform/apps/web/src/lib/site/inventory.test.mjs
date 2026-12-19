@@ -14,6 +14,15 @@ test("the only runnable entry is the cash-flow & runway calculation", () => {
   assert.equal(findEntry("startup-runway-tracker")?.slug, "cash-flow-runway");
 });
 
+test("GF-M09 stays a research-only rule assessment, not a validated forecast", () => {
+  const model = findEntry("vendor-risk-aiops");
+  assert.ok(model);
+  assert.equal(model?.availability, "spec");
+  assert.equal(model?.job, "risk");
+  assert.equal(model?.output, "Calculated result");
+  assert.match(model?.question ?? "", /risk review/);
+});
+
 test("facet counts are derived from the same filtered list", () => {
   const { results, facetCounts, facetTotal } = filterInventory({ job: "forecast-cash" });
   assert.equal(results.length, facetTotal);

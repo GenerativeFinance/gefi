@@ -1,4 +1,5 @@
 import type { Repository } from "@gefi/db";
+import { GFM_ROLE } from "@gefi/schemas/domain/admission-bundle";
 import { authorize, bytesDigest, canonical, digest, type Scope } from "@gefi/schemas/domain/common";
 import type { ExperimentPlan, ExperimentResult } from "@gefi/schemas/domain/evidence";
 import { buildManifest, type Attempt, type OutputReceipt, type RunManifest } from "@gefi/schemas/domain/manifests";
@@ -7,11 +8,11 @@ import { resolveProjectGrants } from "./project-admission.js";
 import { createExperimentEvidenceRepository } from "./experiment-evidence.js";
 import { createRunManifestRepository } from "./run-manifests.js";
 
-/** The artifact role every GF-M catalogue admission reports under (ci/gfm-experiment-admission.mts `GFM_ROLE`). */
-export const GFM_REPORT_ROLE = "gfm-experiment-report";
+/** The artifact role every GF-M catalogue admission reports under (`GFM_ROLE`, @gefi/schemas/domain/admission-bundle). */
+export const GFM_REPORT_ROLE = GFM_ROLE;
 
 /**
- * A bundle as the financial tier's verifier returns it (`verifyAdmissionBundle`, ci/gfm-admission-bundle.mts): only the
+ * A bundle as the financial tier's verifier returns it (`verifyAdmissionBundle`, @gefi/schemas/domain/admission-bundle): only the
  * fields adoption reads. The records are in the tier's own scope.
  */
 export type VerifiedAdmissionBundle = {

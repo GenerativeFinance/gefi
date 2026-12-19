@@ -123,6 +123,15 @@ export const CAPABILITIES: Capability[] = [
     operatorAction: "Needs the dataset registry contract (#85) before versions are read from a service.",
   },
   {
+    id: "dataset-run-selection",
+    operation: "Choose an authorized valuation and an exact provider-enrolled dataset snapshot for a new run",
+    route: "/workspace/datasets",
+    endpoint: "/api/control/v1/projects/:projectId/** (owner dataset snapshot and valuation routes)",
+    evidence: "scripts/dataset-run-selection-browser-check.mjs",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "Point API_INTERNAL_URL at a provisioned owner API and repeat with a real tenant session.",
+  },
+  {
     id: "job-history",
     operation: "Read job history in the shared job contract shape",
     route: "/deployments/jobs",
@@ -155,8 +164,8 @@ export const CAPABILITIES: Capability[] = [
     route: "/admin/activity",
     endpoint: "/api/control/v1/audit",
     evidence: "scripts/audit-activity-browser-check.mjs",
-    environment: "local Next.js + owner API test worktree",
-    operatorAction: "Needs the subject-scoped feed from #1085 on main and a provisioned owner API with browser sign-in; until then the server can return events the caller cannot read.",
+    environment: "local Next.js + synthetic owner upstream",
+    operatorAction: "The subject-scoped feed (#1085) and the /admin entry link (#1194) are on main. Needs a provisioned owner API with browser sign-in (#61); the check injects a bearer credential for synthetic identities against the real GET /v1/audit handler on an in-memory store.",
   },
 ];
 

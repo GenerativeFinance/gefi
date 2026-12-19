@@ -14,7 +14,7 @@ use base64::{engine::general_purpose::STANDARD, Engine};
 use chrono::{DateTime, Utc};
 use fzkml_core::{evaluate, proof::ResearchSession, Batch};
 use gefi_service_contracts::{canonical_statement_bytes, canonical_statement_digest};
-use rand::{rngs::OsRng, RngCore};
+use rand::{rngs::SysRng, TryRng};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -192,7 +192,9 @@ impl NativeContext {
     pub fn setup() -> Result<Self, Fault> {
         let session = ResearchSession::setup().map_err(|_| Fault::Backend)?;
         let mut nonce = [0u8; 16];
-        OsRng.fill_bytes(&mut nonce);
+        SysRng
+            .try_fill_bytes(&mut nonce)
+            .map_err(|_| Fault::Backend)?;
         let key = json!({"keyContextId":format!("fzknum_context_{}",hex::encode(nonce)),"verifyingKeyDigest":session.key_id,"provingParametersDigest":session.parameters_id});
         Ok(Self {
             session: Mutex::new(session),
@@ -369,6 +371,58 @@ pub struct Service {
     pub clock: Arc<dyn Clock>,
     pub native_slots: Arc<Semaphore>,
     requests: Arc<Semaphore>,
+    renewal: Renewal,
+}
+/// Period of the broker re-authorization while native work runs. Production
+/// always uses this wall-clock interval; only tests substitute a driven source.
+pub const RENEWAL_INTERVAL: Duration = Duration::from_millis(100);
+/// Where lease renewals during native work come from (#1221). The order of
+/// broker calls is unchanged: admit before native work, on each renewal tick,
+/// and once more after native work.
+pub(crate) enum Renewal {
+    Interval(Duration),
+    /// Test-only: one renewal per message, so a test decides how many renewals
+    /// happen instead of measuring how long native work took on the runner.
+    #[cfg(test)]
+    Driven(tokio::sync::Mutex<tokio::sync::mpsc::UnboundedReceiver<()>>),
+}
+enum Ticks<'a> {
+    Interval(tokio::time::Interval),
+    #[cfg(test)]
+    Driven(tokio::sync::MutexGuard<'a, tokio::sync::mpsc::UnboundedReceiver<()>>),
+    #[cfg(not(test))]
+    _Unused(std::marker::PhantomData<&'a ()>),
+}
+impl Renewal {
+    async fn ticks(&self) -> Ticks<'_> {
+        match self {
+            Renewal::Interval(period) => {
+                let mut renewal = tokio::time::interval(*period);
+                renewal.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+                renewal.tick().await;
+                Ticks::Interval(renewal)
+            }
+            #[cfg(test)]
+            Renewal::Driven(receiver) => Ticks::Driven(receiver.lock().await),
+        }
+    }
+}
+impl Ticks<'_> {
+    async fn next(&mut self) {
+        match self {
+            Ticks::Interval(renewal) => {
+                renewal.tick().await;
+            }
+            #[cfg(test)]
+            Ticks::Driven(receiver) => {
+                if receiver.recv().await.is_none() {
+                    std::future::pending::<()>().await
+                }
+            }
+            #[cfg(not(test))]
+            Ticks::_Unused(_) => std::future::pending::<()>().await,
+        }
+    }
 }
 impl Service {
     pub fn unavailable() -> Arc<Self> {
@@ -381,6 +435,7 @@ impl Service {
             clock: Arc::new(SystemClock),
             native_slots: Arc::new(Semaphore::new(1)),
             requests: Arc::new(Semaphore::new(8)),
+            renewal: Renewal::Interval(RENEWAL_INTERVAL),
         })
     }
     pub fn configured(
@@ -411,6 +466,7 @@ impl Service {
             clock,
             native_slots: Arc::new(Semaphore::new(1)),
             requests: Arc::new(Semaphore::new(8)),
+            renewal: Renewal::Interval(RENEWAL_INTERVAL),
         }))
     }
     fn authorized(&self, headers: &HeaderMap) -> Result<(), Fault> {
@@ -506,15 +562,13 @@ impl Service {
         tokio::pin!(work);
         let deadline = tokio::time::sleep(budget);
         tokio::pin!(deadline);
-        let mut renewal = tokio::time::interval(Duration::from_millis(100));
-        renewal.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-        renewal.tick().await;
+        let mut renewal = self.renewal.ticks().await;
         let verified = loop {
             tokio::select! {
                 biased;
                 _=&mut deadline=>{control.cancel(Cancellation::Deadline);return Err(Fault::Deadline);},
                 result=&mut work=>break result?,
-                _=renewal.tick()=>{
+                _=renewal.next()=>{
                     if let Err(error)=self.admit(request).await {
                         control.cancel(if error==Fault::Deadline {Cancellation::Deadline}else{Cancellation::LeaseLost});return Err(error);
                     }

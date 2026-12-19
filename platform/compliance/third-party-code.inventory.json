@@ -1,0 +1,276 @@
+{
+  "schemaVersion": "gefi.third-party-code-inventory.v1",
+  "purpose": "Exact inventory of third-party and upstream code, and of licence/notice texts, tracked in this repository (#92). Each third-party code path keeps its upstream licence and notice texts, pinned by digest. Dataset and model candidates are inventoried separately; a code licence never supplies their permission. This is metadata and byte coverage only: it is not a legal review, a rights decision or a distribution approval.",
+  "codeCandidates": [
+    {
+      "id": "fzkml-core",
+      "path": "platform/services/zk-verifier/vendor/crates/fzkml-core",
+      "kind": "vendored_source",
+      "upstream": {
+        "repository": "https://github.com/FZKML/fzkml",
+        "revision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+        "path": "crates/fzkml-core"
+      },
+      "declaredLicense": "Apache-2.0",
+      "licenseEvidence": "platform/compliance/upstream/fzkml-1a8192fb/compliance__files.json",
+      "notices": [
+        {
+          "path": "platform/services/zk-verifier/vendor/crates/fzkml-core/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "bytes": 11357
+        },
+        {
+          "path": "platform/services/zk-verifier/vendor/crates/fzkml-core/LICENSE-MAP.md",
+          "sha256": "b3e6f5d0fd6da24935d6746cb706b57c0e5ab1341504af350b77a6474b50f1a9",
+          "bytes": 3176
+        }
+      ],
+      "modifiedFiles": [
+        "Cargo.toml"
+      ],
+      "rightsDecisionId": null
+    },
+    {
+      "id": "fzkml-specs",
+      "path": "platform/services/zk-verifier/vendor/specs",
+      "kind": "vendored_source",
+      "upstream": {
+        "repository": "https://github.com/FZKML/fzkml",
+        "revision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+        "path": "specs"
+      },
+      "declaredLicense": "Apache-2.0",
+      "licenseEvidence": "platform/compliance/upstream/fzkml-1a8192fb/compliance__files.json",
+      "notices": [
+        {
+          "path": "platform/services/zk-verifier/vendor/crates/fzkml-core/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "bytes": 11357
+        },
+        {
+          "path": "platform/services/zk-verifier/vendor/crates/fzkml-core/LICENSE-MAP.md",
+          "sha256": "b3e6f5d0fd6da24935d6746cb706b57c0e5ab1341504af350b77a6474b50f1a9",
+          "bytes": 3176
+        }
+      ],
+      "noticeLocation": "shared with fzkml-core, the crate that embeds these specifications",
+      "modifiedFiles": [],
+      "rightsDecisionId": null
+    },
+    {
+      "id": "ark-relations-0.5.1",
+      "path": "platform/services/zk-verifier/vendor/ark-relations-0.5.1",
+      "kind": "vendored_source",
+      "upstream": {
+        "registry": "crates.io",
+        "crate": "ark-relations",
+        "version": "0.5.1",
+        "crateSha256": "ec46ddc93e7af44bcab5230937635b06fb5744464dd6a7e7b083e80ebd274384"
+      },
+      "declaredLicense": "MIT/Apache-2.0",
+      "licenseEvidence": "platform/services/zk-verifier/vendor/ark-relations-0.5.1/Cargo.toml",
+      "notices": [
+        {
+          "path": "platform/services/zk-verifier/vendor/ark-relations-0.5.1/LICENSE-APACHE",
+          "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+          "bytes": 10847
+        },
+        {
+          "path": "platform/services/zk-verifier/vendor/ark-relations-0.5.1/LICENSE-MIT",
+          "sha256": "8f71659370c5268d9a1dc962a46232540e8fca63462586d8efaa95aab492a208",
+          "bytes": 1046
+        }
+      ],
+      "modifiedFiles": [
+        "Cargo.toml",
+        "src/r1cs/trace.rs"
+      ],
+      "rightsDecisionId": null
+    },
+    {
+      "id": "fzkml-upstream-license-prover",
+      "path": "platform/services/zk-prover/fzkml/UPSTREAM-LICENSE",
+      "kind": "retained_upstream_text",
+      "upstream": {
+        "repository": "https://github.com/FZKML/fzkml",
+        "revision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+        "path": "LICENSE"
+      },
+      "declaredLicense": "Apache-2.0",
+      "licenseEvidence": "platform/services/zk-prover/fzkml/upstream.lock.json",
+      "notices": [
+        {
+          "path": "platform/services/zk-prover/fzkml/UPSTREAM-LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "bytes": 11357
+        }
+      ],
+      "modifiedFiles": [],
+      "rightsDecisionId": null
+    },
+    {
+      "id": "fzkml-retained-compliance",
+      "path": "platform/compliance/upstream/fzkml-1a8192fb",
+      "kind": "retained_upstream_text",
+      "upstream": {
+        "repository": "https://github.com/FZKML/fzkml",
+        "revision": "1a8192fb1552ae4e124ef305841e81f540079d43",
+        "path": "."
+      },
+      "declaredLicense": "Apache-2.0",
+      "licenseEvidence": "platform/compliance/fzkml-source.inventory.json",
+      "notices": [
+        {
+          "path": "platform/compliance/upstream/fzkml-1a8192fb/LICENSE",
+          "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+          "bytes": 11357
+        },
+        {
+          "path": "platform/compliance/upstream/fzkml-1a8192fb/LICENSE-MAP.md",
+          "sha256": "b3e6f5d0fd6da24935d6746cb706b57c0e5ab1341504af350b77a6474b50f1a9",
+          "bytes": 3176
+        }
+      ],
+      "modifiedFiles": [],
+      "rightsDecisionId": null
+    },
+    {
+      "id": "nugine-simd-recovered-notice",
+      "path": "platform/compliance/recovered-crate-notices/nugine-simd-d74c030",
+      "kind": "recovered_notice",
+      "upstream": {
+        "repository": "https://github.com/Nugine/simd",
+        "revision": "d74c030d9dc4f3cae02146d1f497ff62726ef09a",
+        "path": "LICENSE"
+      },
+      "declaredLicense": "MIT",
+      "licenseEvidence": "platform/compliance/recovered-crate-notices.json",
+      "notices": [
+        {
+          "path": "platform/compliance/recovered-crate-notices/nugine-simd-d74c030/LICENSE",
+          "sha256": "71674605ec4c087fe9eb534e3e4f9e26eb2e4aabcd76a29fd156c6a844d44b3d",
+          "bytes": 1062
+        }
+      ],
+      "modifiedFiles": [],
+      "rightsDecisionId": null
+    },
+    {
+      "id": "webpki-roots-ccadb-attribution",
+      "path": "platform/compliance/crate-attributions/webpki-roots-ccadb.txt",
+      "kind": "data_terms_attribution",
+      "upstream": {
+        "registry": "crates.io",
+        "crate": "webpki-roots",
+        "version": "1.0.12",
+        "crateSha256": "7265c9301c16a8711c992c2d8da90ee77ef54b1ed51482d6dfeb00dc756b1297"
+      },
+      "declaredLicense": "CDLA-Permissive-2.0",
+      "licenseEvidence": "platform/compliance/crate-attributions.json",
+      "notices": [
+        {
+          "path": "platform/compliance/crate-attributions/webpki-roots-ccadb.txt",
+          "sha256": "7238a52d47a10c48479316ea0578c52a807893748ee27bfe22fa71ac4166c048",
+          "bytes": 592
+        }
+      ],
+      "modifiedFiles": [],
+      "rightsDecisionId": null
+    }
+  ],
+  "firstPartyNotices": [
+    {
+      "path": "LICENSE",
+      "declaredLicense": "LicenseRef-GeFi-Proprietary"
+    },
+    {
+      "path": "infrastructure/cloudflare/packages/node-agent/LICENSE",
+      "declaredLicense": "Apache-2.0"
+    },
+    {
+      "path": "platform/compliance/evidence/gfm38-package/NOTICE.txt",
+      "declaredLicense": null
+    },
+    {
+      "path": "platform/packages/service-contracts/LICENSE",
+      "declaredLicense": "Apache-2.0"
+    },
+    {
+      "path": "platform/packages/service-contracts/NOTICE",
+      "declaredLicense": "Apache-2.0"
+    },
+    {
+      "path": "platform/services/zk-verifier/LICENSE",
+      "declaredLicense": "Apache-2.0"
+    },
+    {
+      "path": "platform/services/zk-verifier/NOTICE",
+      "declaredLicense": "Apache-2.0"
+    },
+    {
+      "path": "platform/services/zk-verifier/fzkml-context-gate/LICENSE",
+      "declaredLicense": "Apache-2.0"
+    },
+    {
+      "path": "platform/services/zk-verifier/fzkml-context-gate/NOTICE",
+      "declaredLicense": "Apache-2.0"
+    }
+  ],
+  "dataAndModelCandidates": [
+    {
+      "path": "platform/docs/architecture/contract-migration.csv",
+      "kind": "documentation_table",
+      "origin": "first_party_documentation",
+      "permissionRecord": null
+    },
+    {
+      "path": "platform/docs/architecture/legacy-route-map.csv",
+      "kind": "documentation_table",
+      "origin": "first_party_documentation",
+      "permissionRecord": null
+    },
+    {
+      "path": "platform/docs/architecture/service-ownership.csv",
+      "kind": "documentation_table",
+      "origin": "first_party_documentation",
+      "permissionRecord": null
+    },
+    {
+      "path": "platform/evaluation/fixtures/gfm06-policy-threshold-sensitivity-v1.csv",
+      "kind": "dataset",
+      "origin": "synthetic_fixture",
+      "permissionRecord": null
+    },
+    {
+      "path": "platform/evaluation/fixtures/gfm64-dated-paper-hedge-v1.csv",
+      "kind": "dataset",
+      "origin": "synthetic_fixture",
+      "permissionRecord": null
+    },
+    {
+      "path": "platform/evaluation/results/s06-ecb-curve-inputs/synthetic-source.csv",
+      "kind": "dataset",
+      "origin": "synthetic_fixture",
+      "permissionRecord": null
+    },
+    {
+      "path": "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-002/ledgers.json.gz",
+      "kind": "dataset",
+      "origin": "synthetic_generated_result",
+      "permissionRecord": null
+    },
+    {
+      "path": "platform/evaluation/results/stat-arb-selection-synthetic-v1/attempt-002/panels.json.gz",
+      "kind": "dataset",
+      "origin": "synthetic_generated_result",
+      "permissionRecord": null
+    }
+  ],
+  "dataAndModelCandidateRule": "Tracked files whose extension is a dataset, columnar, array or serialized-model format (see DATA_MODEL_SUFFIXES in platform/ci/tests/test_third_party_code_inventory.py). Model weights: none tracked. permissionRecord null means no dataset or model permission is recorded, so distribution of that file stays unresolved; no code licence in this inventory fills it.",
+  "limitations": [
+    "Covers files tracked in this repository only. Packaged candidates (native tar, containers, wheels) are inventoried by the release inspection, not here.",
+    "Synthetic container fixtures under platform/ci/fixtures/container-inventory are checked by their own tests and are not candidates here.",
+    "Proof and statement .bin files and JSON fixtures are not classified as datasets by this rule.",
+    "No licence interpretation, compatibility judgement or rights decision is made; rightsDecisionId is null for every candidate."
+  ]
+}

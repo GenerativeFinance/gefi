@@ -166,7 +166,8 @@ export default async function ObservedScenarios({
           >
             <table className="tbl">
               <caption>
-                Input assumptions, currency, dates, and recorded outcomes
+                Input assumptions, currency, dates, and recorded outcomes ·{" "}
+                {left.currency} minor units
               </caption>
               <thead>
                 <tr>
@@ -241,9 +242,11 @@ export default async function ObservedScenarios({
               aria-label="Matched closing cash by period"
             >
               <table className="tbl">
-                <caption>
-                  Recorded closing cash in {left.currency} minor units · Delta
-                  is comparison minus baseline
+                <caption data-testid="observed-period-caption">
+                  Recorded closing cash in {left.currency} minor units ·{" "}
+                  {left.periods.length} periods, UTC {left.startDate} to{" "}
+                  {left.endExclusive} (end exclusive) · Delta is comparison
+                  minus baseline
                 </caption>
                 <thead>
                   <tr>

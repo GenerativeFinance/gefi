@@ -27,10 +27,12 @@
       "excluded": 1,
       "components": {
         "deb": 1,
+        "first": 1,
         "image": 1,
         "py": 2
       },
       "findings": {
+        "first_party_license_text_not_shipped": 1,
         "python_record_file_absent": 1,
         "required_notice_unavailable": 1,
         "software_license_not_declared": 4
@@ -45,10 +47,13 @@
       "excluded": 3,
       "components": {
         "deb": 1,
+        "first": 1,
         "image": 1,
         "npm": 6
       },
       "findings": {
+        "first_party_copy_not_verbatim": 1,
+        "first_party_license_text_not_shipped": 1,
         "node_lockfile_package_absent": 1,
         "node_package_not_in_lockfile": 2,
         "required_notice_unavailable": 1,
@@ -64,10 +69,12 @@
       "excluded": 3,
       "components": {
         "deb": 3,
+        "first": 1,
         "image": 1,
         "npm": 4
       },
       "findings": {
+        "first_party_license_text_not_shipped": 1,
         "node_package_not_in_lockfile": 1,
         "required_notice_unavailable": 4,
         "software_license_not_declared": 8
@@ -94,17 +101,19 @@
     {
       "dockerfile": "platform/infra/docker/Dockerfile.api",
       "bases": [
-        "node:24.22.3-bookworm-slim"
+        "node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530"
       ],
-      "digestPinnedBases": false,
+      "digestPinnedBases": true,
       "contents": [
         "dpkg",
+        "first_party_source",
         "node",
         "node_runtime"
       ],
       "fixture": "api",
       "covered": [
         "dpkg",
+        "first_party_source",
         "node"
       ],
       "uncovered": [
@@ -119,17 +128,19 @@
     {
       "dockerfile": "platform/infra/docker/Dockerfile.quant",
       "bases": [
-        "python:3.12-slim-bookworm"
+        "python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64"
       ],
-      "digestPinnedBases": false,
+      "digestPinnedBases": true,
       "contents": [
         "dpkg",
+        "first_party_source",
         "python",
         "python_runtime"
       ],
       "fixture": "quant",
       "covered": [
         "dpkg",
+        "first_party_source",
         "python"
       ],
       "uncovered": [
@@ -142,10 +153,10 @@
     {
       "dockerfile": "platform/infra/docker/Dockerfile.verifier",
       "bases": [
-        "rust:1-bookworm",
-        "debian:bookworm-slim"
+        "rust:1.91.1-bookworm@sha256:c1e5f19e773b7878c3f7a805dd00a495e747acbdc76fb2337a4ebf0418896b33",
+        "debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e"
       ],
-      "digestPinnedBases": false,
+      "digestPinnedBases": true,
       "contents": [
         "dpkg",
         "rust_binary"
@@ -161,24 +172,26 @@
       "handoff": [
         "The verifier fixture (verifier/) has the runtime stage's shape: Debian packages from debian:bookworm-slim and apt-get install curl ca-certificates (one without its copyright file, a required_notice_unavailable finding), the apt lists whited out, and a COPY of usr/local/bin/gefi-zk-verifier as the last layer.",
         "The release binary carries no package metadata, so the collector attributes it to the image component only, identified by its own file sha256, distinct from the manifest, config, rootfs and every package digest; a package that also lists it is refused (component_attribution_overlap), and a later layer that replaces a file a package lists is a finding (package_file_replaced_by_later_layer) naming that layer's diff_id.",
-        "The binary's crate components are the native distribution inventory (#1068, with #656's first-party licence), but that inventory describes the pinned candidate tar, not this binary: the builder stage does not copy platform/rust-toolchain.toml (1.91.1), so cargo uses the floating rust:1 toolchain, and the image ships none of the candidate's notices/ texts.",
+        "The binary's crate components are the native distribution inventory (#1068, with #656's first-party licence), but that inventory describes the pinned candidate tar, not this binary: the builder stage does not copy platform/rust-toolchain.toml (1.91.1), so cargo uses the image's toolchain (rust:1.91.1-bookworm, pinned by digest for #1286), and the image ships none of the candidate's notices/ texts.",
         "Joining the two needs the container binary's sha256 to equal the native candidate's binary entry, which requires building the image from the same pinned toolchain and source; that Dockerfile change, the join and any notice files the image must ship are owner/release-path decisions outside this fixture."
       ]
     },
     {
       "dockerfile": "platform/infra/docker/Dockerfile.web",
       "bases": [
-        "node:24.22.3-bookworm-slim"
+        "node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530"
       ],
-      "digestPinnedBases": false,
+      "digestPinnedBases": true,
       "contents": [
         "dpkg",
+        "first_party_source",
         "node",
         "node_runtime"
       ],
       "fixture": "web",
       "covered": [
         "dpkg",
+        "first_party_source",
         "node"
       ],
       "uncovered": [

@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
+import { z } from "zod";
 import { runProducerCommand } from "./cash-producer.js";
 
 // Reviewed declaration revision. The declaration and every imported module are verified independently.
@@ -41,12 +42,30 @@ const catalogue = {
     declarationDigest: "2c7c31dcc095de4531006b1fd42b17d88a3cedb2fadbcc458ee85df7b3d99915",
     dependencies: ["runway_worker"],
   },
+  "spin-off-1_0_0": {
+    definitionId: "model-spin-off-model", module: "spin_off", tag: "spin-off-1.0.0",
+    sourceRevision: "475908a2c524099807b127ce323b7877deb8605e",
+    declarationDigest: "1330be6ac4ce0e987813fb0a910bd40ff6a40f70184b8cf75f09e602cf1e6386",
+    dependencies: ["debt", "cap_table", "waterfall", "discounting"],
+  },
+  "carve-out-1_0_0": {
+    definitionId: "model-carve-out-model", module: "carve_out", tag: "carve-out-1.0.0",
+    sourceRevision: "475908a2c524099807b127ce323b7877deb8605e",
+    declarationDigest: "5cf8985cbc607e31d54088040c40a7422e8b779cf51f5c81ff72a666c9077b73",
+    dependencies: ["debt", "spin_off", "cap_table", "waterfall", "discounting"],
+  },
   "startup-1_0_0": {
     // GF-M31's admitted producer (entry `startup_model`); declaration and producer last changed at this revision.
     sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db",
     definitionId: "model-startup-financial-model", module: "startup", entry: "startup_model", tag: "startup-1.0.0",
     declarationDigest: "639029ea95adcfdc901e502ac88d9d4c7833c2fe0b9b2a60abd6c49dfe728b1c",
     dependencies: ["debt", "runway", "working_capital"],
+  },
+  "vc-valuation-1_0_0": {
+    // GF-M32 imports its field checks from `debt` and its exact ratios from `discounting`.
+    definitionId: "model-vc-method-valuation", module: "vc_valuation", tag: "vc-valuation-1.0.0",
+    declarationDigest: "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
+    sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db", dependencies: ["debt", "discounting"],
   },
 } as const;
 const moduleHashes = {
@@ -64,7 +83,10 @@ const moduleHashes = {
   real_options: "35bc7359082ef884ad284b54a68f628e275bf7c99653c64bfc028f69bfb72209",
   runway: "0cdc98aabe7602421f2b05be8fb78b4e2a7a7fdf791ce66376289086ebc3a075",
   runway_worker: "ffd5ba9c7bae4af555000af59da8d134634ee5ad7826ad374fc7505bb417d8a8",
+  spin_off: "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
+  carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
   startup: "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
+  vc_valuation: "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
   working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
 } as const;
 const run = `
@@ -117,6 +139,12 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
   return new Map(await Promise.all(Object.entries(catalogue).map(async ([id, spec]) => {
     const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
+    // GF-M32 declares closed JSON input and output schemas in its pinned declaration.
+    const declared = spec.module === "vc_valuation" ? JSON.parse(declaration.toString("utf8")) as {
+      inputSchema: Parameters<typeof z.fromJSONSchema>[0]; outputSchema: Parameters<typeof z.fromJSONSchema>[0];
+    } : undefined;
+    const inputSchema = declared && z.fromJSONSchema(declared.inputSchema);
+    const outputSchema = declared && z.fromJSONSchema(declared.outputSchema);
     const names = ["__init__", "cash", spec.module, ...spec.dependencies] as const;
     const entries = await Promise.all(names.map(async name => {
       const bytes = await readFile(new URL(`gefi_quant/${name}.py`, quant));
@@ -131,6 +159,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
       configuration: { id: `${id}-declaration`, sha256: spec.declarationDigest, bytes: declaration.length, mediaType: "application/json" },
       async produce(input, signal) {
         if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: null };
+        if (inputSchema && !inputSchema.safeParse(input).success) return { reason: "valuation_input_invalid", exitCode: null };
         if (await bytesDigest(await readFile(python)) !== executableDigest) return { reason: "valuation_python_changed", exitCode: null };
         const dir = await mkdtemp(join(tmpdir(), "gefi-valuation-"));
         try {
@@ -151,7 +180,9 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }
           try {
-            return { output: JSON.parse(result.stdout) as unknown, exitCode: 0 };
+            const output: unknown = JSON.parse(result.stdout);
+            if (outputSchema && !outputSchema.safeParse(output).success) return { reason: "valuation_producer_response_invalid", exitCode: 0 };
+            return { output, exitCode: 0 };
           } catch {
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };
           }

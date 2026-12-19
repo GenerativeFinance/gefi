@@ -2,10 +2,11 @@
 
 // #82: the authorized model workspace entry. The project and version come from the URL, so reloading or sharing the
 // link reopens the same resources after the session is checked again. A project switch aborts the previous reads and
-// ignores any answer that arrives late.
+// ignores any answer that arrives late. Nothing here creates an organization, a model or a run.
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ValuationHistory } from "./valuation-history";
 import { RunwayRunPanel } from "./runway-run-panel";
 import { runwayDefinitionId, runwayVersionId } from "@/lib/m8/runway-run";
 import { workspaceAccess, type WorkspaceAccess } from "@/lib/m8/workspace-access";
@@ -51,9 +52,12 @@ export function ProjectModelRegistry() {
   const [registry, setRegistry] = useState<Load<ProjectRegistry>>({ kind: "idle" });
   const [version, setVersion] = useState<Load<ProjectModelVersion>>({ kind: "idle" });
   const [attempt, setAttempt] = useState(0);
-  const [loadedScope, setLoadedScope] = useState<string | null>(null);
+  const [loadedProject, setLoadedProject] = useState<string | null>(null);
   const sequence = useRef(0);
   const focusAfterRead = useRef(false);
+  // Set only by an in-page action (Retry, a project or version choice). A fresh page load or a tab return reads
+  // without moving focus, so the first Tab still reaches the layout's skip link (WCAG 2.4.1).
+  const userAction = useRef(false);
   const accessStatus = useRef<HTMLParagraphElement>(null);
   const versionsHeading = useRef<HTMLHeadingElement>(null);
   const versionHeading = useRef<HTMLHeadingElement>(null);
@@ -67,6 +71,7 @@ export function ProjectModelRegistry() {
       if (project) query.set("project", project);
       if (project && selected) query.set("version", selected);
       const href = query.size ? `${pathname}?${query}` : pathname;
+      userAction.current = true;
       if (mode === "push") router.push(href, { scroll: false });
       else router.replace(href, { scroll: false });
     },
@@ -79,9 +84,9 @@ export function ProjectModelRegistry() {
     const current = ++sequence.current;
     const controller = new AbortController();
     const live = () => current === sequence.current && !controller.signal.aborted;
-    focusAfterRead.current = true;
+    focusAfterRead.current = userAction.current;
+    userAction.current = false;
     setAccess({ kind: "loading" });
-    setLoadedScope(null);
     setRegistry({ kind: projectId ? "loading" : "idle" });
     setVersion({ kind: projectId && versionId ? "loading" : "idle" });
 
@@ -124,9 +129,9 @@ export function ProjectModelRegistry() {
           : Promise.resolve(null),
       ]).catch(() => [null, null] as const);
       if (!live() || !list) return;
+      setLoadedProject(projectId);
       setRegistry(list.kind === "ok" ? list : { kind: list.kind });
       if (detail) setVersion(detail.kind === "ok" ? detail : { kind: detail.kind });
-      if (list.kind === "ok" && detail?.kind === "ok") setLoadedScope(JSON.stringify([projectId, versionId]));
       // An expired session on either read means none of this project's data may stay on screen.
       if (list.kind === "signed_out" || detail?.kind === "signed_out") {
         setAccess({ kind: "signed_out" });
@@ -162,13 +167,19 @@ export function ProjectModelRegistry() {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  const retry = () => setAttempt((n) => n + 1);
+  const retry = () => {
+    userAction.current = true;
+    setAttempt((n) => n + 1);
+  };
   const session = access.kind === "ok" ? access.data : null;
-  const list = registry.kind === "ok" ? registry.data : null;
-  const detail = version.kind === "ok" ? version.data : null;
+  const list = registry.kind === "ok" && loadedProject === projectId ? registry.data : null;
+  const detail = list && version.kind === "ok" && version.data.version.id === versionId ? version.data : null;
   const execution = executionSummary(detail?.execution);
-  const runwaySelected = session && loadedScope === JSON.stringify([projectId, versionId]) &&
-    detail?.version.id === runwayVersionId && detail.version.definitionId === runwayDefinitionId;
+  const historyRequested = params.get("history") === "1" || ["model", "scenario", "run", "after"].some(key => params.has(key));
+  const valuationVersion = detail?.execution &&
+    (detail.execution.status === "available" || detail.execution.reason !== "valuation_version_unsupported");
+  const runwaySelected = !!session && !!detail &&
+    detail.version.id === runwayVersionId && detail.version.definitionId === runwayDefinitionId;
   const definitionOf = (id: string) => list?.definitions.find((d) => d.id === id);
   const projectHint = workspaceProjectHint(params.toString());
   const accessHref = projectHint.kind === "project" && session?.projectIds.includes(projectHint.projectId)
@@ -316,6 +327,13 @@ export function ProjectModelRegistry() {
                   ))}
                 </ul>
               )}
+              {session && (historyRequested || valuationVersion ?
+                <ValuationHistory key={`${session.userId}:${projectId}:${versionId}:${attempt}`} projectId={projectId}
+                  tenantId={session.organizationId} versionId={versionId} definitionId={detail.version.definitionId} /> :
+                <Link className="text-sm text-cyan-300 underline" scroll={false}
+                  href={`${pathname}?${new URLSearchParams({ project: projectId, version: versionId, history: "1" })}`}>
+                  Browse saved valuations
+                </Link>)}
               <p className="text-xs text-slate-400">Read-only. Running or activating a model is not offered here, so no organization, version or result is created by this page.</p>
             </>
           )}

@@ -2,6 +2,7 @@
   "name": "@gefi/schemas",
   "version": "0.1.0",
   "private": true,
+  "license": "LicenseRef-GeFi-Proprietary",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
@@ -9,6 +10,7 @@
     "./model-graph": "./src/model-graph.ts",
     "./privacy": "./src/privacy.ts",
     "./domain/*": "./src/domain/*.ts",
+    "./domain/model-declaration.schema.json": "./src/domain/model-declaration.schema.json",
     "./verifier-v2": "./src/verifier-contracts-v2.ts",
     "./financial-cash-v1": "./src/financial-cash-v1.ts"
   },

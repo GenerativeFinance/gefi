@@ -11,9 +11,13 @@
 - **Components.** The image is one `native_package`. Each installed dpkg package is a `dependency` embedded in it and
   owns the files that its `.list` names. When `/usr/share/doc/<package>/copyright` is present and non-empty, it is that
   package's required licence text.
-- **Owner decisions.** `softwareLicenseExpression` and `rightsDecisionId` are always `null`. DEP-5 `License:` names are
-  recorded in `license-evidence.json` only as declared metadata. They are not a licence interpretation or a
-  redistribution decision. Every component is therefore blocked until the owner decides.
+- **First-party files.** With `--context` (the build context the Dockerfile's `COPY` reads, e.g. `platform`, at the
+  source revision), files that a final-stage `COPY` from the context placed, and whose bytes equal the context file,
+  become a `code` component embedded in the image. See "First-party split" below.
+- **Owner decisions.** `rightsDecisionId` is always `null`. `softwareLicenseExpression` is `null` for the image and
+  every third-party package; only first-party code carries the expression the owner decided on #92 and #656. DEP-5
+  `License:` names are recorded in `license-evidence.json` only as declared metadata. They are not a licence
+  interpretation or a redistribution decision. Every component is therefore blocked until the owner decides.
 
 `build_layout.py` writes a synthetic two-layer layout. That layout covers a gzip and an uncompressed layer, a whiteout,
 an opaque directory, a symlink, a hardlink, a removed dpkg package and a package with no copyright file. `layout/`
@@ -52,13 +56,15 @@ python3 ci/container_inventory.py ci/fixtures/container-inventory/layout --out c
 - **Known gap.** A CPython built from source into `usr/local`, as in the official `python` images, is listed by
   no package database. Its files therefore belong to the image component, whose licence and notices the owner
   has to resolve.
+- **First-party.** `app/main.py` and `app/requirements.txt` are verbatim copies of `quant/context/`, so they form
+  `first-party-quant-fixture` (`LicenseRef-GeFi-Proprietary`); CPython stays in the image component.
 
 Regenerate with:
 
 ```bash
 python3 ci/container_inventory.py ci/fixtures/container-inventory/quant/layout --out ci/fixtures/container-inventory/quant/expected \
   --source-revision ffffffffffffffffffffffffffffffffffffffff --image quant-fixture \
-  --dockerfile platform/infra/docker/Dockerfile.quant --check \
+  --dockerfile platform/infra/docker/Dockerfile.quant --context ci/fixtures/container-inventory/quant/context --check \
   --allow-missing-notices
 ```
 
@@ -91,11 +97,15 @@ python3 ci/container_inventory.py ci/fixtures/container-inventory/quant/layout -
   package without one reports `required_notice_unavailable`. The `package.json` `license` field is evidence only.
 - **Known gap.** The Node runtime in `usr/local` comes from the official `node` image tarball. No package database
   lists it, so it stays in the image component, like CPython in `quant/`.
+- **First-party.** `app/package.json`, `app/pnpm-lock.yaml` and `app/apps/web/package.json` match `web/context/`
+  and form `first-party-web-fixture`. The `.next` build output sits under the `COPY apps/web` destination but is
+  excluded by the context's `.dockerignore` and is not in the context, so it stays in the image component and is
+  listed in `first_party_copy_not_verbatim`.
 
 ```bash
 python3 ci/container_inventory.py ci/fixtures/container-inventory/web/layout --out ci/fixtures/container-inventory/web/expected \
   --source-revision ffffffffffffffffffffffffffffffffffffffff --image web-fixture \
-  --dockerfile platform/infra/docker/Dockerfile.web --check \
+  --dockerfile platform/infra/docker/Dockerfile.web --context ci/fixtures/container-inventory/web/context --check \
   --allow-missing-notices
 ```
 
@@ -121,7 +131,9 @@ These tests cover the fixture:
 `pnpm install` of a workspace; and the API sources.
 
 - **Mixed attribution.** Debian files belong to Debian packages and store files to Node packages. The workspace
-  package `app/packages/schemas` is not in `node_modules`, so it is first-party and stays in the image component.
+  package `app/packages/schemas` is not in `node_modules`. It and the other verbatim context copies (`app/apps/api`,
+  the root manifests and lockfile) form `first-party-api-fixture`; pnpm's generated `app/node_modules/.modules.yaml`
+  and the Node runtime stay in the image component.
 - **Overlap.** Every file has exactly one owner. A file claimed by two components refuses the whole inventory with
   `component_attribution_overlap`, for example two Debian packages or a Debian package and a Node package.
 - **Missing notices.** Each package's `noticeStatus` in `license-evidence.json` is `shipped`, `empty` (only empty
@@ -134,7 +146,7 @@ These tests cover the fixture:
 ```bash
 python3 ci/container_inventory.py ci/fixtures/container-inventory/api/layout --out ci/fixtures/container-inventory/api/expected \
   --source-revision ffffffffffffffffffffffffffffffffffffffff --image api-fixture \
-  --dockerfile platform/infra/docker/Dockerfile.api --check \
+  --dockerfile platform/infra/docker/Dockerfile.api --context ci/fixtures/container-inventory/api/context --check \
   --allow-missing-notices
 ```
 
@@ -166,6 +178,38 @@ python3 ci/container_inventory.py ci/fixtures/container-inventory/verifier/layou
   --allow-missing-notices
 ```
 
+## First-party split
+
+`--context DIR` names the build context. The collector reads the Dockerfile (`--dockerfile`, a repository path),
+keeps the final stage, and turns each `COPY` without `--from` into rules from image paths back to context paths,
+resolving relative destinations against `WORKDIR`. A file no package owns is first-party only if:
+
+- a rule maps it, and the latest rule whose source has the file wins;
+- the context path is not excluded by the context's `.dockerignore`;
+- it is not vendored third-party source (`vendor/` or `node_modules/`);
+- the context file stays inside the context (no symlink out); and
+- the context file holds exactly the image file's bytes.
+
+Licences follow the owner's decisions:
+
+| Context path | Component | `softwareLicenseExpression` | Required texts |
+|---|---|---|---|
+| `packages/service-contracts/**` | `first-party-<image>-service-contracts` | `Apache-2.0` | `LICENSE`, and `NOTICE` when the context has one |
+| `services/zk-verifier/**` | `first-party-<image>-zk-verifier` | `Apache-2.0` | `LICENSE`, and `NOTICE` when the context has one |
+| any other first-party file | `first-party-<image>` | `LicenseRef-GeFi-Proprietary` | none (finding `first_party_license_text_not_shipped`) |
+
+A missing or empty Apache `LICENSE` or `NOTICE` is `required_notice_unavailable`, which blocks a real image (exit 3).
+A mapped file whose bytes differ, such as a build output, stays in the image component and is listed in one finding,
+`first_party_copy_not_verbatim`. `image-binding.json` records the context path and the parsed copies under
+`firstPartyContext`. Final-stage `ADD`, JSON-form `COPY`, globs, variables, heredocs, `--parents` and `--exclude`
+are not modelled and refuse with `dockerfile_unsupported`; a `COPY` source absent from the context refuses with
+`dockerfile_source_absent_from_context`.
+
+`--context` is required for a real image (exit 2, `first_party_context_required`); only images whose names end in
+`fixture` may omit it. The verifier's runtime stage copies only `--from=builder`, so it has no first-party
+component: the release binary is a build output and stays in the image component. The assessor still blocks every
+first-party component: no licence text ships with the proprietary component and no rights decision exists.
+
 ## Evidence matrix (#92)
 
 The `evidence-matrix.json` file is checked by the `EvidenceMatrix` tests. Each image row is derived from its
@@ -181,7 +225,7 @@ tests fail.
 | `Dockerfile.verifier` | Debian (`curl`, `ca-certificates`), `gefi-zk-verifier` release binary | `verifier/` | dpkg | Rust binary, see handoff |
 | `Dockerfile.web` | Debian, Node packages, Node runtime, `.next` build | `web/` | dpkg, node | Node runtime |
 
-All base images are tag-pinned, not digest-pinned (`digestPinnedBases: false`).
+All base images are pinned by digest (`digestPinnedBases: true`, #1286). The tag stays for readability; `tests/test_image_pins.py` fails on a tag-only reference. The verifier builder is pinned at `rust:1.91.1-bookworm`, the version `platform/rust-toolchain.toml` states; the builder still does not copy that file (`copiesRustToolchain: false`), and moving it there stays with the native track.
 
 **Fixtures**
 
@@ -209,15 +253,17 @@ revision's own rules; #656 adds the first-party licence.
 ### Handoff for the API and verifier images
 
 - **API.** The `api/` fixture has this image's shape: Debian packages beside a pnpm workspace store. The workspace sources
-  copied from `packages/` and `apps/api` are first-party files in the image component; their licence is the
-  owner's #656 decision.
+  copied from `packages/` and `apps/api` are a first-party component. `COPY packages ./packages` also copies
+  `packages/service-contracts`, which is Apache-2.0 under #656, so a real API image has a second first-party
+  component for that crate, with its `LICENSE` and `NOTICE` as required texts.
 - **Verifier.**
   - The runtime stage is Debian packages, which the collector covers, plus `/usr/local/bin/gefi-zk-verifier`. A
     release binary carries no package metadata, so the collector can only attribute it to the image component;
     the `verifier/` fixture checks that attribution and its distinct digest.
   - Its crate components are the native distribution inventory (#1068). That inventory describes the pinned
     candidate tar, not this binary: the builder stage does not copy `platform/rust-toolchain.toml` (1.91.1), so
-    `cargo` uses the floating `rust:1` toolchain (`copiesRustToolchain: false`).
+    `cargo` uses the image's own toolchain, now pinned at `rust:1.91.1-bookworm` by digest (#1286), not the file
+    (`copiesRustToolchain: false`).
   - Joining the two needs the container binary's sha256 to equal the native candidate's binary entry. That needs
     the image built from the same pinned toolchain and source. That Dockerfile change and the join are decisions
     for the owner and the release path, outside these fixtures. The image also ships none of the native
@@ -264,7 +310,7 @@ scratch directory. They change no Dockerfile, pin, workflow, licence or rights d
 
    ```bash
    python3 platform/ci/container_inventory.py layout --source-revision R --image verifier \
-     --dockerfile platform/infra/docker/Dockerfile.verifier --out "$SCRATCH/verifier-inventory"
+     --dockerfile platform/infra/docker/Dockerfile.verifier --context platform --out "$SCRATCH/verifier-inventory"
    ```
 
    Do not pass `--allow-missing-notices`: the collector refuses it for any image name that does not end in
@@ -272,6 +318,9 @@ scratch directory. They change no Dockerfile, pin, workflow, licence or rights d
    installs, so when any component's required notice is missing or empty the run writes its outputs and then
    exits 3 with `"status": "blocked"`, the `required_notice_unavailable` reason and the affected component ids.
    Treat exit 3 as a blocker; do not delete the finding.
+
+   Pass `--context platform` from the checkout of `R`; the verifier image has no first-party component, but the
+   collector requires the context for every real image.
 
    Running it again with `--check` must exit 0. Then record `image-binding.json`'s `manifestDigest` and
    `rootfsSha256`.
@@ -286,12 +335,13 @@ scratch directory. They change no Dockerfile, pin, workflow, licence or rights d
 4. **Compare the binary with the native candidate.** Compare the `usr/local/bin/gefi-zk-verifier` sha256 in
    `inventory.json` with the `bin/gefi-zk-verifier` entry of the native candidate that #1068's `package.py` builds
    at the same `R`.
-   - Today they cannot match, because the builder stage uses `rust:1`, not `rust-toolchain.toml`.
+   - Equal Rust versions (1.91.1, #1286) do not make them match: the builds differ in toolchain source and settings, and no equality has been observed.
    - Equality is what a join would require.
    - The Dockerfile change and the join stay with the owner.
 5. **Findings to review.** In `license-evidence.json`, review:
    - `required_notice_unavailable`;
    - `package_file_replaced_by_later_layer`;
+   - `first_party_copy_not_verbatim`, if any;
    - `software_license_not_declared` on every component.
 
    Each one is an owner decision, not something these tools resolve.

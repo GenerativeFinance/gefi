@@ -20,14 +20,7 @@
       ],
       "name": "api-fixture",
       "payloadPaths": [
-        "app/apps/api/package.json",
-        "app/apps/api/src/serve.ts",
         "app/node_modules/.modules.yaml",
-        "app/package.json",
-        "app/packages/schemas/package.json",
-        "app/packages/schemas/src/index.ts",
-        "app/pnpm-lock.yaml",
-        "app/pnpm-workspace.yaml",
         "usr/local/bin/node",
         "var/lib/dpkg/info/fixture-tzdata.list",
         "var/lib/dpkg/info/libempty-notice1:amd64.list",
@@ -289,13 +282,50 @@
         "revision": null
       },
       "version": "10.33.3"
+    },
+    {
+      "datasetPolicyDigest": null,
+      "embeddedIn": "image-api-fixture",
+      "id": "first-party-api-fixture",
+      "intendedUses": [
+        "execute",
+        "redistribute_code"
+      ],
+      "kind": "code",
+      "limitations": [
+        "Declared package metadata and shipped texts are not a licence interpretation or a redistribution decision."
+      ],
+      "name": "api-fixture-first-party",
+      "payloadPaths": [
+        "app/apps/api/package.json",
+        "app/apps/api/src/serve.ts",
+        "app/package.json",
+        "app/packages/schemas/package.json",
+        "app/packages/schemas/src/index.ts",
+        "app/pnpm-lock.yaml",
+        "app/pnpm-workspace.yaml"
+      ],
+      "requiredTexts": [],
+      "rightsDecisionId": null,
+      "scope": {
+        "projectId": "platform-containers",
+        "tenantId": "service-release"
+      },
+      "softwareLicenseExpression": "LicenseRef-GeFi-Proprietary",
+      "source": {
+        "artifactDigest": "d46ddcf145285b58f6e00dc19943cc984624785d8eec6905390359602ebee1df",
+        "path": "platform/ci/fixtures/container-inventory/api/context",
+        "repository": "https://github.com/GenerativeFinance/gefi",
+        "revision": "ffffffffffffffffffffffffffffffffffffffff"
+      },
+      "version": "ffffffffffffffffffffffffffffffffffffffff"
     }
   ],
   "files": [
     {
       "bytes": 66,
       "componentIds": [
-        "image-api-fixture"
+        "first-party-api-fixture"
       ],
       "path": "app/apps/api/package.json",
       "sha256": "aaeb8514fb0f9729ef4624def8c4926c19980a73304b0f3d24335d86b40c9c74"
@@ -303,7 +333,7 @@
     {
       "bytes": 47,
       "componentIds": [
-        "image-api-fixture"
+        "first-party-api-fixture"
       ],
       "path": "app/apps/api/src/serve.ts",
       "sha256": "1751bdcf163261387673c080de3b84006e8d269bc6105fe51416539efbea7e5c"
@@ -383,7 +413,7 @@
     {
       "bytes": 70,
       "componentIds": [
-        "image-api-fixture"
+        "first-party-api-fixture"
       ],
       "path": "app/package.json",
       "sha256": "bfedecfb2ef8c0856964681dfd149b43d439f72fa425b1010129bafa708ca952"
@@ -391,7 +421,7 @@
     {
       "bytes": 70,
       "componentIds": [
-        "image-api-fixture"
+        "first-party-api-fixture"
       ],
       "path": "app/packages/schemas/package.json",
       "sha256": "589fb2bae4843c8459e7173bee2568fe8d3a01114112f11227956a0829b14613"
@@ -399,7 +429,7 @@
     {
       "bytes": 40,
       "componentIds": [
-        "image-api-fixture"
+        "first-party-api-fixture"
       ],
       "path": "app/packages/schemas/src/index.ts",
       "sha256": "c309a39b5b1bbde01ebdd01fb5fd11563208f80624fe85dad2633631225f0d10"
@@ -407,7 +437,7 @@
     {
       "bytes": 542,
       "componentIds": [
-        "image-api-fixture"
+        "first-party-api-fixture"
       ],
       "path": "app/pnpm-lock.yaml",
       "sha256": "22cf24cfe2ea5383fb45bfa0e78d2d3e123ae5df512ad846331d9d799306c25f"
@@ -415,7 +445,7 @@
     {
       "bytes": 36,
       "componentIds": [
-        "image-api-fixture"
+        "first-party-api-fixture"
       ],
       "path": "app/pnpm-workspace.yaml",
       "sha256": "b3bd8bbeffde35a51d0a11e51c29b3fcbed8ad1504e51ecfc39eb4cc966dba95"

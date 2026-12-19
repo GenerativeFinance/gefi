@@ -9,6 +9,7 @@ import { CommodityFlowCoverage } from "@/components/site/commodity-flow-coverage
 import { AVAILABILITY_LABEL, INVENTORY, JOBS, findEntry } from "@/lib/site/inventory";
 import definitions from "@/lib/m8/catalogue-definitions.json" with { type: "json" };
 import leads from "@/lib/site/model-leads.json" with { type: "json" };
+import researchLinks from "@/lib/site/model-research-links.json" with { type: "json" };
 
 /**
  * Generic page for every catalogue entry that has no hand-built page.
@@ -35,11 +36,13 @@ export default async function ModelEntryPage({ params }: Props) {
   if (e.slug !== slug) permanentRedirect(`/explore/models/${e.slug}`);
   const def = definitions.find((d) => d.slug === e.sourceSlug);
   const lead = (leads as Record<string, string>)[e.sourceSlug];
+  const researchHref = (researchLinks as Record<string, string>)[e.sourceSlug];
   const job = JOBS.find((j) => j.id === e.job);
   const sample = e.availability === "sample";
   const creditOracle = e.sourceSlug === "credit-oracle";
   const hasWaterfallResearch = e.slug === "waterfall-distribution";
   const workingCapital = e.slug === "working-capital-forecaster";
+  const strategyConstruction = e.slug === "strategy-construction-engine";
   const commodityFlow = e.sourceSlug === "commodities-flow-nowcast";
 
   return (
@@ -54,12 +57,14 @@ export default async function ModelEntryPage({ params }: Props) {
           <h1 className="h1" style={{ fontSize: "clamp(36px, 6vw, 52px)", marginTop: 18 }}>{e.name}</h1>
           {hasWaterfallResearch ? (
             <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>How much does each holder receive when a company is sold?</p>
+          ) : strategyConstruction ? (
+            <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>Research-stage, deterministic construction of provisional portfolio positions from supplied signals, risk inputs and constraints.</p>
           ) : e.question && <p className="lead" style={{ marginTop: 12, maxWidth: 680 }}>{e.question}</p>}
           <div className="row" style={{ gap: 8, marginTop: 18 }}>
             <span className={`st ${e.availability}`}><SiteIcon name={sample ? "chart" : "doc"} size={14} />{AVAILABILITY_LABEL[e.availability]}</span>
             <span className="st out">Not runnable</span>
             {!hasWaterfallResearch && (
-              <span className="st out">{sample ? "Sample evaluation only" : commodityFlow ? "Synthetic studies and source metadata" : workingCapital ? "Synthetic evidence only" : "Not evaluated"}</span>
+              <span className="st out">{sample ? "Sample evaluation only" : commodityFlow ? "Synthetic studies and source metadata" : workingCapital ? "Synthetic evidence only" : strategyConstruction ? "Synthetic conformance only" : "Not evaluated"}</span>
             )}
           </div>
           <div className="prov inf" style={{ marginTop: 20, maxWidth: 820 }}>
@@ -75,6 +80,8 @@ export default async function ModelEntryPage({ params }: Props) {
                 <><b>Recorded studies and source reviews are available to inspect.</b> The port-week studies use fictional movements. A public nowcast is unavailable. <Link href="#coverage">Read the coverage explanation</Link></>
               ) : workingCapital ? (
                 <><b>This research specification covers a proposed forecast.</b> GeFi has tested its accounting and scheduling components on fictional data. The forecast is unavailable to run here.</>
+              ) : strategyConstruction ? (
+                <><b>This is a research specification, not a validated investment strategy.</b> Synthetic arithmetic tests pass; the registered investment experiment has not been run. No live market data, public runner, complete-workload proof or order execution is established.</>
               ) : (
                 <><b>This is a research specification, not a working model.</b> There is no sample result yet, so none is shown, and no accuracy figure is claimed.</>
               )}
@@ -104,6 +111,18 @@ export default async function ModelEntryPage({ params }: Props) {
                   {" "}— model formulation, evidence, literature and next validation gates.
                 </div>
               )}
+              {e.sourceSlug === "reversal-detector" && (
+                <div className="prov inf" style={{ marginTop: 16 }}>
+                  <SiteIcon name="info" size={16} />
+                  <span>
+                    <b>The current GF-M54 prototype does not generate reversal predictions.</b> It evaluates
+                    caller-supplied signals on synthetic or caller-provided data. Its seven numerical
+                    reference tests passed, but the full predictive experiment has not run and no
+                    real-market accuracy or trading performance is established.{" "}
+                    <Link href="/resources/methods/reversal-detector">Read the quantitative research and validation method</Link>.
+                  </span>
+                </div>
+              )}
               {e.sourceSlug === "accretion-dilution" && (
                 <p className="sm" style={{ marginTop: 14 }}>
                   <Link href="/resources/methods/accretion-dilution">
@@ -118,6 +137,20 @@ export default async function ModelEntryPage({ params }: Props) {
                     Read the GF-M20 research method and numerical reference study
                   </Link>
                   {" "}— payoffs, CRR lattice, exercise policies, calibration, evidence and limitations.
+                </p>
+              )}
+              {strategyConstruction && (
+                <div className="sm" style={{ marginTop: 14 }}>
+                  <Link href="/resources/methods/strategy-construction-engine">
+                    Read the GF-M75 research dossier
+                  </Link>
+                  {" "}— quantitative methods, producer scope, evidence, risks and validation roadmap.
+                </div>
+              )}
+              {researchHref && (
+                <p style={{ marginTop: 16 }}>
+                  <a href={researchHref} target="_blank" rel="noopener noreferrer">Read the detailed research, methodology and validation plan</a>
+                  <span className="xs mu" style={{ display: "block", marginTop: 6 }}>Evidence requirements and research citations, not a validated model result.</span>
                 </p>
               )}
             </div>
@@ -157,6 +190,8 @@ export default async function ModelEntryPage({ params }: Props) {
                       <Link className="btn p" href="#coverage">Read coverage and evidence</Link>
                     ) : hasWaterfallResearch ? (
                       <Link className="btn p" href="#waterfall-example">See the worked example</Link>
+                    ) : strategyConstruction ? (
+                      <Link className="btn p" href="/resources/methods/strategy-construction-engine">Read the research dossier</Link>
                     ) : (
                       <Link className="btn p" href="/explore/models/cash-flow-runway#try">Try the runway model instead</Link>
                     )}
@@ -171,6 +206,8 @@ export default async function ModelEntryPage({ params }: Props) {
                     ? "The reference engine is available in the repository. This page has no public runner."
                     : commodityFlow
                       ? "Public nowcasts are unavailable. Provider-approved discharge inputs and authorized run binding remain required."
+                    : e.sourceSlug === "vendor-risk-aiops"
+                      ? "Research-only numerical components exist, but no authorized, evaluated vendor-scoring service is available."
                     : workingCapital
                       ? "Public runs are unavailable for this research specification."
                       : "Run is disabled because this model isn’t built yet."}
@@ -199,6 +236,65 @@ export default async function ModelEntryPage({ params }: Props) {
       </section>
       {hasWaterfallResearch && <WaterfallResearch />}
       {commodityFlow && <CommodityFlowCoverage />}
+      {e.sourceSlug === "vendor-risk-aiops" && (
+        <section className="sec" aria-labelledby="gf-m09-method">
+          <div className="wrap stack" style={{ gap: 20 }}>
+            <div>
+              <p className="sm mu">GF-M09 · Research updated 7 December 2026</p>
+              <h2 id="gf-m09-method" className="h3" style={{ marginTop: 8 }}>Evidence-first third-party risk</h2>
+              <p style={{ marginTop: 12, maxWidth: 850 }}>
+                The proposed model separates the risk of a vendor from the institution’s reliance on it.
+                An apparently healthy supplier can still be a critical single point of failure; multiple
+                suppliers may share an unseen cloud or sub-processor dependency.
+              </p>
+            </div>
+            <div className="row" style={{ alignItems: "stretch", flexWrap: "wrap", gap: 14 }}>
+              <div className="card" style={{ flex: "1 1 230px" }}>
+                <h3 className="b" style={{ fontSize: 17 }}>Evidence and freshness</h3>
+                <p className="sm" style={{ marginTop: 8 }}>
+                  Financial condition, incidents, cyber controls and contract terms require dated,
+                  sourced evidence. Missing or expired assurance stays unknown, not low risk.
+                </p>
+              </div>
+              <div className="card" style={{ flex: "1 1 230px" }}>
+                <h3 className="b" style={{ fontSize: 17 }}>Exposure and dependencies</h3>
+                <p className="sm" style={{ marginTop: 8 }}>
+                  Spend concentration, important business services, fourth-party connections,
+                  substitutability and modeled single-provider failures are separate dimensions.
+                </p>
+              </div>
+              <div className="card" style={{ flex: "1 1 230px" }}>
+                <h3 className="b" style={{ fontSize: 17 }}>Review and resilience</h3>
+                <p className="sm" style={{ marginTop: 8 }}>
+                  Versioned scores, traceable alerts, deterministic outage scenarios and
+                  human-approved remediation or exit plans are the intended decisions.
+                </p>
+              </div>
+            </div>
+            <div className="prov inf" style={{ maxWidth: 900 }}>
+              <SiteIcon name="info" size={16} />
+              <span>
+                No validated probability of vendor failure, alert-precision figure, live monitoring,
+                legal-compliance determination or automated contract decision is available today.
+                Existing Python components are research-only rule and graph references.
+              </span>
+            </div>
+            <p className="sm">
+              <Link href="https://github.com/GenerativeFinance/gefi/blob/main/platform/docs/financial/gf-m09-vendor-risk-aiops-research.md">
+                Read the full research, mathematical methods, validation protocol and source bibliography
+              </Link>
+            </p>
+            <p className="xs mu" style={{ maxWidth: 940 }}>
+              Regulatory and technical references:{" "}
+              <Link href="https://www.bis.org/publications/202512-guidelines-principles-sound-management-third-party-risk">BCBS third-party risk principles (2025)</Link>,{" "}
+              <Link href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32022R2554">EU DORA</Link>,{" "}
+              <Link href="https://www.federalreserve.gov/frrs/guidance/interagency-guidance-on-third-party-relationships.htm">US interagency guidance</Link>,{" "}
+              <Link href="https://csrc.nist.gov/pubs/sp/800/161/r1/upd1/final">NIST supply-chain guidance</Link>.
+              References are research context, not a claim that the model meets those requirements.
+            </p>
+          </div>
+        </section>
+      )}
     </>
   );
 }

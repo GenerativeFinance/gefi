@@ -1,0 +1,31 @@
+{
+ "contract": "gefi.oracle.federation-expected.v1",
+ "derivation": "Written by hand, not generated. Aggregate: updates [10,10,6] x weights [1,2,1] = 36, weight total 4, released 36/4 = 9 (the research-candidate reference in services/secure-aggregation/README.md). Privacy: Gaussian RDP alpha/(2 sigma^2) per release, sigma 2, delta 1e-5; one prior possible release plus this one gives min over the published orders at alpha 8: 2*8/8 + ln(1e5)/7 = 3.644703637852889...; a second prior release gives 3*8/8 + ln(1e5)/7 = 4.644703637852889... > 4.0.",
+ "cases": {
+  "positive-reference": {"outcome": "released", "weighted_sum": 36, "weight_total": 4, "exact": "9/1", "released_value": 9, "privacy": "reserved", "charged": true, "epsilon_bound": "3.644703637852889", "rejected_release_shares": []},
+  "recipient-dropout-one": {"outcome": "released", "weighted_sum": 36, "weight_total": 4, "exact": "9/1", "released_value": 9, "privacy": "reserved", "charged": true, "epsilon_bound": "3.644703637852889", "rejected_release_shares": []},
+  "recipient-lying-two-honest": {"outcome": "released", "weighted_sum": 36, "weight_total": 4, "exact": "9/1", "released_value": 9, "privacy": "reserved", "charged": true, "epsilon_bound": "3.644703637852889", "rejected_release_shares": ["r2"]},
+  "release-replayed-not-recharged": {"outcome": "released", "weighted_sum": 36, "weight_total": 4, "exact": "9/1", "released_value": 9, "privacy": "replayed", "charged": false, "epsilon_bound": "3.644703637852889", "rejected_release_shares": []},
+  "malformed-share-non-numeric": {"outcome": "refused", "reason": "malformed_share", "detail": "synthetic-p2:r2", "privacy": "not_charged"},
+  "malformed-share-outside-field": {"outcome": "refused", "reason": "malformed_share", "detail": "synthetic-p2:r2", "privacy": "not_charged"},
+  "invalid-share-signed-by-participant": {"outcome": "refused", "reason": "invalid_share", "detail": "synthetic-p2:r2", "privacy": "not_charged"},
+  "share-tampered-in-transit": {"outcome": "refused", "reason": "authentication_failed", "detail": "synthetic-p2", "privacy": "not_charged"},
+  "malformed-commitment-outside-subgroup": {"outcome": "refused", "reason": "malformed_commitment", "detail": "synthetic-p2:C0", "privacy": "not_charged"},
+  "round-id-rewritten-in-transit": {"outcome": "refused", "reason": "authentication_failed", "detail": "synthetic-p2", "privacy": "not_charged"},
+  "replay-previous-round-submission": {"outcome": "refused", "reason": "round_binding_mismatch", "detail": "synthetic-p2", "privacy": "not_charged"},
+  "replay-previously-seen-nonce": {"outcome": "refused", "reason": "replayed_submission", "detail": "synthetic-p2", "privacy": "not_charged"},
+  "duplicate-submission": {"outcome": "refused", "reason": "duplicate_submission", "detail": "synthetic-p2", "privacy": "not_charged"},
+  "participant-dropout": {"outcome": "refused", "reason": "participant_dropout", "detail": "synthetic-p3", "privacy": "not_charged"},
+  "unknown-participant": {"outcome": "refused", "reason": "unknown_participant", "detail": "synthetic-p9", "privacy": "not_charged"},
+  "proof-rejected": {"outcome": "refused", "reason": "proof_rejected", "detail": "synthetic-p2", "privacy": "not_charged"},
+  "proof-unavailable": {"outcome": "refused", "reason": "proof_unavailable", "detail": "synthetic-p2", "privacy": "not_charged"},
+  "proof-statement-other-round": {"outcome": "refused", "reason": "proof_statement_mismatch", "detail": "synthetic-p2", "privacy": "not_charged"},
+  "proof-status-unknown": {"outcome": "refused", "reason": "proof_status_unknown", "detail": "synthetic-p2", "privacy": "not_charged"},
+  "privacy-budget-exhausted": {"outcome": "refused", "reason": "privacy_budget_exhausted", "detail": "4.644704>4.0", "privacy": "not_charged"},
+  "release-operation-key-conflict": {"outcome": "refused", "reason": "operation_key_conflict", "detail": "synthetic-release-0002", "privacy": "not_charged"},
+  "recipient-dropout-two": {"outcome": "refused", "reason": "release_threshold_unmet", "detail": "valid=1 rejected=-", "privacy": "cancelled_before_dispatch"},
+  "recipient-lying-and-one-dropout": {"outcome": "refused", "reason": "release_threshold_unmet", "detail": "valid=1 rejected=r2", "privacy": "cancelled_before_dispatch"},
+  "malformed-release-share": {"outcome": "refused", "reason": "malformed_release_share", "detail": "r2", "privacy": "cancelled_before_dispatch"},
+  "unsupported-contract": {"outcome": "refused", "reason": "unsupported_contract", "detail": "gefi.oracle.federation-fixture.v0", "privacy": "not_charged"}
+ }
+}
