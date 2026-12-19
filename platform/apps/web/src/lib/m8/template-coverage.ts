@@ -138,6 +138,18 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   // Proposed on 10 December 2026; each introducing PR references the design issue.
   named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
+  named("(workspace)/governance/audits/page.tsx", 104, 1586), // G06-S02 audit queue
+  named("(workspace)/governance/audits/new/page.tsx", 104, 1586), // G06-S03 start or assign an audit
+  named("(workspace)/governance/audits/AUD-0061/page.tsx", 98, 1586), // G06-S04 model audit
+  named("(workspace)/governance/audits/AUD-0062/page.tsx", 104, 1586), // G06-S05 dataset audit
+  named("(workspace)/governance/audits/AUD-0062/evidence/page.tsx", 104, 1586), // G06-S06 evidence requests
+  named("(workspace)/governance/issues/page.tsx", 104, 1586), // G06-S07 issues
+  named("(workspace)/governance/issues/ISS-0032/page.tsx", 104, 1586), // G06-S08 resolve and close
+  named("(workspace)/governance/standards/page.tsx", 104, 1586), // G06-S09 standards and policies
+  named("(workspace)/governance/communications/page.tsx", 104, 1586), // G06-S10 case communications
+  named("(workspace)/governance/roles/page.tsx", 112, 1586), // G06-S11 review roles
+  named("(workspace)/governance/analytics/page.tsx", 104, 1586), // G06-S13 review workload and outcomes
+  named("(workspace)/governance/external/page.tsx", 104, 1586, 83), // G06-S14 external access and submissions (held)
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
   named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
 ];
