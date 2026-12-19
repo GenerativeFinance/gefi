@@ -33,6 +33,7 @@
     "test:comparison-report-browser": "node scripts/comparison-report-browser-check.mjs",
     "test:funding-brief-browser": "node scripts/funding-brief-browser-check.mjs",
     "test:funding-programme-browser": "node scripts/funding-programme-browser-check.mjs",
+    "test:funding-learning-decisions-browser": "node scripts/funding-learning-decisions-browser-check.mjs",
     "test:cash-review-link-browser": "pnpm --dir ../api exec tsx ../web/scripts/cash-review-link-browser-check.mjs",
     "test:cash-replay-browser": "pnpm --dir ../api exec tsx ../web/scripts/cash-replay-browser-check.mjs",
     "test:fraud-alert-review-browser": "node scripts/fraud-alert-review-browser-check.mjs",
@@ -54,6 +55,7 @@
     "test:route-recovery-browser": "node scripts/route-recovery-browser-check.mjs",
     "test:service-recovery-browser": "node scripts/service-recovery-browser-check.mjs",
     "test:zoom-focus-browser": "node scripts/zoom-focus-browser-check.mjs",
+    "test:developer-work-browser": "node scripts/developer-work-browser-check.mjs",
     "test:marketplace-board-browser": "node scripts/marketplace-board-browser-check.mjs"
   },
   "dependencies": {
