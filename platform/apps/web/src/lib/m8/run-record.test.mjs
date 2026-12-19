@@ -1,0 +1,167 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import {
+  attemptTree, inputOrigin, NOT_FOUND_OR_NOT_SHARED, NOT_RECORDED, parseRecordLink, readArtifact, readRunRecord,
+  REPLAYED_LABEL, RUN_AGAIN_LABEL, RUN_RECORD_ITEMS, runRecordItems, runResponseLabel, statusText,
+} from "./run-record.ts";
+
+const v2 = JSON.parse(readFileSync(new URL("../../../../../domain/examples/run-manifest.v2.json", import.meta.url), "utf8"));
+const v1 = JSON.parse(readFileSync(new URL("../../../../../domain/examples/run-manifest.v1.json", import.meta.url), "utf8"));
+const M = "a".repeat(64);
+const link = { projectId: "PRJ-014", runId: "run-gfm32" };
+const at = (id, createdAt, parentAttemptId = null, runId = link.runId) => ({ id, runId, manifestId: M, parentAttemptId, createdAt });
+const receipt = (attemptId, overrides = {}) => ({
+  id: "rcpt-" + attemptId, scope: { tenantId: "org-1", projectId: link.projectId }, runId: link.runId, attemptId, manifestId: M,
+  modelVersionId: "vc-valuation-1_0_0", createdAt: "2027-01-01T00:00:01.000Z",
+  artifact: { id: "art-" + attemptId, bytes: 5, sha256: createHash("sha256").update("hello").digest("hex"), mediaType: "application/json" },
+  ...overrides,
+});
+const run = (attempts = [at("att-1", "2027-01-01T00:00:00.000Z")]) => ({
+  runId: link.runId, manifestId: M, modelDefinitionId: "model-vc-method-valuation", modelVersionId: "vc-valuation-1_0_0",
+  sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db", sourceDigest: "b".repeat(64), environmentDigest: "c".repeat(64),
+  requestedAssurance: "none", pin: { status: "not_pinned" }, attempts,
+});
+
+function stub(routes) {
+  const calls = [];
+  const original = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    calls.push({ url, method: init.method ?? "GET" });
+    const handler = routes[url.replace("/api/control", "")];
+    if (!handler) return new Response(JSON.stringify({ error: "not_found" }), { status: 404 });
+    const [status, body, headers] = handler();
+    return new Response(typeof body === "string" ? body : JSON.stringify(body), { status, headers });
+  };
+  return { calls, restore: () => { globalThis.fetch = original; } };
+}
+const projects = (ids = [link.projectId]) => () => [200, { organizationId: "org-1", projectIds: ids }];
+const base = "/v1/projects/PRJ-014";
+
+test("a malformed project or run id is the invalid-link state and nothing is requested", () => {
+  for (const [project, runId] of [["PRJ-014", "../runs"], ["PRJ 014", "run-1"], ["PRJ-014", ""], [undefined, "run-1"], ["PRJ-014", "r".repeat(129)]]) {
+    assert.equal(parseRecordLink(project, runId), null);
+  }
+  assert.deepEqual(parseRecordLink("PRJ-014", "run-gfm32"), link);
+});
+
+test("a project absent from GET /v1/projects is the no-current-access state and no record is read", async () => {
+  const fetches = stub({ "/v1/projects": projects(["PRJ-001"]) });
+  try {
+    assert.deepEqual(await readRunRecord(link), { kind: "no_current_access", projectId: "PRJ-014" });
+  } finally { fetches.restore(); }
+  assert.deepEqual(fetches.calls.map((call) => call.url), ["/api/control/v1/projects"]);
+});
+
+test("a missing run and another project's run share one not-found state with no record content", async () => {
+  const fetches = stub({ "/v1/projects": projects() });
+  try {
+    const state = await readRunRecord(link);
+    assert.deepEqual(state, { kind: "not_found", text: NOT_FOUND_OR_NOT_SHARED });
+    assert.equal(NOT_FOUND_OR_NOT_SHARED, "Not found or not shared with you");
+  } finally { fetches.restore(); }
+});
+
+test("read stored evidence issues GET requests only and checks every attempt and receipt against the run", async () => {
+  const fetches = stub({
+    "/v1/projects": projects(),
+    [`${base}/runs/run-gfm32`]: () => [200, run([at("att-1", "2027-01-01T00:00:00.000Z"), at("att-2", "2027-01-02T00:00:00.000Z", "att-1")])],
+    [`${base}/attempts/att-1`]: () => [200, { attempt: at("att-1", "2027-01-01T00:00:00.000Z"), receipts: [receipt("att-1")], evidence: { id: "ev-1", status: "passed" } }],
+    [`${base}/attempts/att-2`]: () => [200, { attempt: at("att-2", "2027-01-02T00:00:00.000Z", "att-1"), receipts: [], evidence: null }],
+  });
+  let state;
+  try { state = await readRunRecord(link); } finally { fetches.restore(); }
+  assert.equal(state.kind, "record");
+  assert.deepEqual(state.attempts.map((read) => read.attempt.id), ["att-1", "att-2"]);
+  assert.ok(fetches.calls.every((call) => call.method === "GET"), "a run request was sent");
+  assert.ok(fetches.calls.every((call) => !call.url.includes("/model-registry/")), "a run route was called");
+});
+
+test("a receipt or attempt from another run or project is refused, not shown", async () => {
+  for (const bad of [receipt("att-1", { runId: "run-other" }), receipt("att-1", { scope: { tenantId: "org-1", projectId: "PRJ-001" } }),
+    receipt("att-1", { modelVersionId: "runway-1_0_0" })]) {
+    const fetches = stub({
+      "/v1/projects": projects(),
+      [`${base}/runs/run-gfm32`]: () => [200, run()],
+      [`${base}/attempts/att-1`]: () => [200, { attempt: at("att-1", "2027-01-01T00:00:00.000Z"), receipts: [bad], evidence: null }],
+    });
+    try {
+      assert.deepEqual(await readRunRecord(link), { kind: "unavailable", status: 502, code: "receipt_identity_mismatch" });
+    } finally { fetches.restore(); }
+  }
+  const fetches = stub({ "/v1/projects": projects(), [`${base}/runs/run-gfm32`]: () => [200, { ...run(), runId: "run-other" }] });
+  try {
+    assert.deepEqual(await readRunRecord(link), { kind: "unavailable", status: 502, code: "run_identity_mismatch" });
+  } finally { fetches.restore(); }
+});
+
+test("artifact bytes are returned only when the header and bytes match the receipt digest", async () => {
+  const r = receipt("att-1");
+  const path = `${base}/receipts/${r.id}/artifact`;
+  for (const [headers, body, expected] of [
+    [{ "x-content-sha256": r.artifact.sha256 }, "hello", true],
+    [{ "x-content-sha256": r.artifact.sha256 }, "hellO", "artifact_bytes_mismatch"],
+    [{ "x-content-sha256": "0".repeat(64) }, "hello", "artifact_digest_header_mismatch"],
+  ]) {
+    const fetches = stub({ [path]: () => [200, body, headers] });
+    try {
+      const result = await readArtifact(link, r);
+      assert.equal(result.ok ? true : result.code, expected);
+      assert.equal(fetches.calls[0].method, "GET");
+    } finally { fetches.restore(); }
+  }
+});
+
+test("all twelve items render, each a field value or Not recorded for this run with its reason", () => {
+  const items = runRecordItems(run());
+  assert.equal(items.length, 12);
+  assert.deepEqual(items.map((item) => item.key), RUN_RECORD_ITEMS.map((item) => item.key));
+  for (const item of items) {
+    if (item.recorded) assert.ok(item.value.length > 0, item.key);
+    else {
+      assert.equal(item.text, NOT_RECORDED);
+      assert.ok(item.reason.length > 0, item.key);
+    }
+  }
+  assert.match(items[0].value, /model-vc-method-valuation · vc-valuation-1_0_0/);
+  assert.equal(items.find((item) => item.key === "reviewer_decision").recorded, false);
+  assert.equal(items.find((item) => item.key === "reproduction_command").recorded, false);
+});
+
+test("input origin reads Not recorded until a version-2 manifest records it, then shows its value", () => {
+  assert.deepEqual(inputOrigin(v2.manifest.body), { recorded: true, value: "population: Source snapshot; assumptions: Entered by the caller; fixture-noise: Synthetic; derived-curve: Generated" });
+  const v1Origin = inputOrigin(v1.manifest.body);
+  assert.equal(v1Origin.recorded, false);
+  assert.equal(v1Origin.text, NOT_RECORDED);
+  assert.match(v1Origin.reason, /#1266/);
+  assert.equal(inputOrigin({ ...v2.manifest.body, inputs: [{ ...v2.manifest.body.inputs[1], origin: "invented" }] }).recorded, false);
+});
+
+test("every status shows printed text; an unknown value is Not recorded", () => {
+  for (const value of ["not_run", "blocked", "failed", "passed", "inconclusive"]) {
+    const text = statusText(value);
+    assert.ok(text.label.length > 0 && text.meaning.length > 0, value);
+    assert.notEqual(text.label, "Not recorded");
+  }
+  assert.equal(statusText("passed").label, "Passed in a recorded evidence check");
+  for (const value of ["verified", "", null, undefined, 1, "PASSED"]) assert.equal(statusText(value).label, "Not recorded");
+});
+
+test("a replayed response is a stored result; run again is a new run id and never a reproduction", () => {
+  assert.equal(runResponseLabel({ runId: link.runId, replayed: true }, link.runId), REPLAYED_LABEL);
+  assert.equal(REPLAYED_LABEL, "Stored result for a repeated request");
+  assert.equal(runResponseLabel({ runId: "run-new", replayed: false }, link.runId), RUN_AGAIN_LABEL);
+  assert.equal(RUN_AGAIN_LABEL, "New run, not a reproduction");
+  assert.doesNotMatch(RUN_AGAIN_LABEL, /^reproduc/i);
+  assert.throws(() => runResponseLabel({ runId: link.runId, replayed: false }, link.runId), /run_again_returned_original_run/);
+});
+
+test("an exact-replay attempt shows under the attempt it replays, in its original run", () => {
+  const reads = [
+    { attempt: at("replay-1", "2027-01-03T00:00:00.000Z", "att-1"), receipts: [], evidence: null },
+    { attempt: at("att-1", "2027-01-01T00:00:00.000Z"), receipts: [], evidence: null },
+    { attempt: at("att-2", "2027-01-02T00:00:00.000Z"), receipts: [], evidence: null },
+  ];
+  assert.deepEqual(attemptTree(reads).map(({ read, depth }) => [read.attempt.id, depth]), [["att-1", 0], ["replay-1", 1], ["att-2", 0]]);
+});
