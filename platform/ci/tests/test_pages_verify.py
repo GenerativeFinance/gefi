@@ -471,6 +471,26 @@ class SweepReadTests(unittest.TestCase):
                 self.assertEqual(unresolved, [(PR, SOURCE, f"GitHub API call failed (HTTP {status})")])
                 self.assertEqual(hub.posted, [(old, "error", vp.SUPERSEDED)])
 
+    def test_unreadable_mirror_commit_is_unresolved_and_the_other_candidates_are_still_swept(self):
+        # One mirror whose commit cannot be read used to stop the whole sweep, so every other expired pending waited
+        # for the next scheduled run (14-18 hours apart here). Its heads are unknown, so it is reported, not guessed.
+        mirror = "9" * 40
+        mirrors = {400: (mirror, MESSAGE.replace(f"PR: {PR}", "PR: 400"))}
+        for error, status in ((DOWN, 503), (OFFLINE, None), (None, None)):
+            with self.subTest(status=status, error=error):
+                failures = {f"/git/commits/{mirror}": error} if error else {}
+                hub = Hub([pull()], {SOURCE: [preview(age=timedelta(hours=14))]}, mirrors, failures=failures)
+                if error is None:  # an answer that is not a commit object
+                    hub.api = (lambda inner: lambda path: None if path.endswith(f"/git/commits/{mirror}") else inner(path))(hub.api)
+                changed, unresolved = hub.sweep()
+                self.assertEqual(changed, [(PR, SOURCE, *self.EXPIRED)])
+                self.assertEqual(hub.posted, [(SOURCE, *self.EXPIRED)])
+                reason = f"mirror commit could not be read (HTTP {status})" if error else "mirror commit could not be read (no commit)"
+                self.assertEqual(unresolved, [(400, mirror, reason)])
+        # Deleted between the listing and the read: nothing is left to sweep for that mirror.
+        hub = Hub([pull()], {SOURCE: [preview(age=timedelta(hours=14))]}, mirrors, failures={f"/git/commits/{mirror}": GONE})
+        self.assertEqual(hub.sweep(), ([(PR, SOURCE, *self.EXPIRED)], []))
+
     def test_failed_status_read_or_write_is_unresolved(self):
         hub = Hub([pull()], {SOURCE: [preview(age=timedelta(hours=14))]}, failures={"/statuses": DOWN})
         self.assertEqual(hub.sweep(), ([], [(PR, SOURCE, "GitHub API call failed (HTTP 503)")]))
