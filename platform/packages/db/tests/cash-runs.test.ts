@@ -15,7 +15,8 @@ import { createRunManifestRepository } from "../../../apps/api/src/run-manifests
 import { projectEvidenceServices } from "../../../apps/api/src/project-evidence-routes.js";
 import { canonical, digest } from "../../schemas/src/domain/common.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
-import { buildManifest } from "../../schemas/src/domain/manifests.js";
+import { buildManifest, buildManifestV2, MANIFEST_V2, verifyManifest } from "../../schemas/src/domain/manifests.js";
+import { admitNewRunManifest } from "../../../apps/api/src/run-input-origin.js";
 import { createExperimentEvidenceRepository } from "../../../apps/api/src/experiment-evidence.js";
 import { createRegistryModelVersions } from "../../../apps/api/src/registry-model-versions.js";
 import { resolveProjectGrants } from "../../../apps/api/src/project-admission.js";
@@ -29,6 +30,7 @@ import { evaluateActivation } from "../../../apps/api/src/model-activations.js";
 import { scopedDomainId } from "../../../apps/api/src/domain-access.js";
 import { ModelDefinition, ModelVersion, validateRegistry } from "../../schemas/src/domain/models.js";
 import catalogue from "../../schemas/src/domain/catalogue.v1.json" with { type: "json" };
+import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
 const url = process.env.TEST_CASH_DATABASE_URL;
 const restored = process.env.TEST_CASH_RESTORED === "1";
@@ -43,6 +45,11 @@ const otherScenario = "77777777-7777-4777-8777-777777777777";
 const downside = "4d4d4d4d-4d4d-4d4d-8d4d-4d4d4d4d4d4d";
 const upside = "4e4e4e4e-4e4e-4e4e-8e4e-4e4e4e4e4e4e";
 const unapproved = "4f4f4f4f-4f4f-4f4f-8f4f-4f4f4f4f4f4f";
+// #85: scenarios bound to their own datasets, whose policies later lapse with different existing-artifact actions.
+const lapsing = {
+  quarantine: { scenario: "4a4a4a4a-4a4a-4a4a-8a4a-4a4a4a4a4a4a", dataset: "lapse-quarantine", snapshot: "lapse-quarantine-1", key: "lapse-quarantine-run" },
+  review: { scenario: "4b4b4b4b-4b4b-4b4b-8b4b-4b4b4b4b4b4b", dataset: "lapse-review", snapshot: "lapse-review-1", key: "lapse-review-run" },
+} as const;
 const project = "portfolio";
 const subject = "github|1072";
 const base = "/v1/financial/cash-runs";
@@ -169,7 +176,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
         artifactUri: `/v1/artifacts/${artifactId}`, createdAt });
     });
     const scope = { tenantId: org, projectId: project };
-    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject });
+    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject }, undefined, TEST_SOURCES);
     const fields = [{ name: "provenance", type: "string", unit: "commitment" }];
     await datasets.register({ schemaVersion: "gefi.domain.v1", id: "fixture-data", scope, providerId: "fixture",
       name: "Dataset rights fixture", storageBoundary: "participant_local", fields });
@@ -181,7 +188,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       interval: { start: "2026-01-01T00:00:00Z", end: "2026-01-04T00:00:00Z" },
       records: [{ id: "commitment-1", eventTime: "2026-01-02T00:00:00Z", availableAt: "2026-01-03T00:00:00Z", vintageId: "v1" }],
       parentSnapshotId: null, correctionReason: null, quality: [{ checkId: "timestamps", status: "passed", limitation: "Fixture metadata only" }],
-    });
+    }, testSource());
     // Real bounded producer conformance, scoped separately from the full catalogue experiment.
     const modelVersionId = `${model}-v1`;
     const definitionId = "model-startup-runway-tracker";
@@ -259,7 +266,7 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect((await app.request("/v1/financial/cash-projects")).status).toBe(401);
     expect(await (await app.request("/v1/financial/cash-projects", { headers })).json()).toEqual({ projectIds: [project] });
     expect((await app.request("/v1/financial/cash-projects/limited/contexts", { headers })).status).toBe(403);
-    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject });
+    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject }, undefined, TEST_SOURCES);
     await expect(datasets.register({ schemaVersion: "gefi.domain.v1", id: "untrusted", scope: {tenantId: org, projectId: project},
       providerId: "different", name: "Unknown provider", storageBoundary: "participant_local",
       fields: [{ name: "value", type: "string", unit: "commitment" }] })).rejects.toThrow("dataset_provider_permission_required");
@@ -740,6 +747,91 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(listed).not.toContain(runs.downside.runId);
   }, 60_000);
 
+  it.runIf(!restored)("records a lapsed dataset policy's existing-artifact action once per authorized cash read (#85)", async () => {
+    const scope = { tenantId: org, projectId: project };
+    const datasets = createProvisionedDatasetRepository(first, { organizationId: org, subject }, undefined, TEST_SOURCES);
+    const fields = [{ name: "provenance", type: "string", unit: "commitment" }];
+    const terms = { schemaVersion: "gefi.domain.v1", scope, providerId: "fixture", validFrom: "2000-01-01T00:00:00Z",
+      expiresAt: "2099-01-01T00:00:00Z", retentionUntil: "2099-01-01T00:00:00Z", revoked: false,
+      permittedUses: ["derived_artifact"], permittedOutputs: ["derived_artifact"] } as const;
+    const runs: Record<string, { runId: string; receipt: { id: string }; artifact: { uri: string } }> = {};
+    for (const [name, lapse] of Object.entries(lapsing)) {
+      const action = name === "quarantine" ? "quarantine" : "require_review";
+      await datasets.register({ schemaVersion: "gefi.domain.v1", id: lapse.dataset, scope, providerId: "fixture",
+        name: `Lapsing ${name} fixture`, storageBoundary: "tenant", fields });
+      const policyDigest = await datasets.policy({ ...terms, id: `${lapse.dataset}-policy`, datasetId: lapse.dataset, version: 1,
+        existingArtifactAction: action });
+      await datasets.snapshot({ schemaVersion: "gefi.domain.v1", id: lapse.snapshot, datasetId: lapse.dataset, scope, providerId: "fixture",
+        contentDigest: "c".repeat(64), schemaDigest: await digest("data-schema", fields), policyDigest, asOf: "2026-01-05T00:00:00Z",
+        interval: { start: "2026-01-01T00:00:00Z", end: "2026-01-04T00:00:00Z" },
+        records: [{ id: "commitment-1", eventTime: "2026-01-02T00:00:00Z", availableAt: "2026-01-03T00:00:00Z", vintageId: "v1" }],
+        parentSnapshotId: null, correctionReason: null, quality: [{ checkId: "timestamps", status: "passed", limitation: "Fixture metadata only" }] }, testSource());
+      await sql`insert into scenarios(id,model_id,name) values (${lapse.scenario},${model},${`Lapsing ${name}`})`;
+      await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
+        values (${org},${project},${model},${lapse.scenario},1,'USD',2,ARRAY[${lapse.snapshot}])`;
+      const response = await execute(lapse.key, { ...input, scenarioId: lapse.scenario });
+      expect(response.status).toBe(200);
+      runs[name] = await response.json();
+      expect(runs[name]).toMatchObject({ artifactHandling: [], manifest: { body: { datasets: [{ snapshotId: lapse.snapshot }] } } });
+    }
+    const handlingRows = async () => sql`select * from domain_dataset_artifact_handling order by created_at, id`;
+    expect(await handlingRows()).toHaveLength(0);
+
+    // Lapse both: one policy is revoked (quarantine), the other is superseded by an expired version (require_review).
+    const revoked = await datasets.policy({ ...terms, id: "lapse-quarantine-policy", datasetId: lapsing.quarantine.dataset, version: 2,
+      revoked: true, existingArtifactAction: "quarantine" });
+    const expired = await datasets.policy({ ...terms, id: "lapse-review-policy", datasetId: lapsing.review.dataset, version: 2,
+      expiresAt: "2001-01-01T00:00:00Z", retentionUntil: "2001-01-01T00:00:00Z", existingArtifactAction: "require_review" });
+    const expected = {
+      quarantine: { receiptId: runs.quarantine.receipt.id, datasetId: lapsing.quarantine.dataset, snapshotId: lapsing.quarantine.snapshot,
+        policyVersion: 2, policyDigest: revoked, existingArtifactAction: "quarantine", reason: "revoked" },
+      review: { receiptId: runs.review.receipt.id, datasetId: lapsing.review.dataset, snapshotId: lapsing.review.snapshot,
+        policyVersion: 2, policyDigest: expired, existingArtifactAction: "require_review", reason: "expired" },
+    };
+
+    // The list skips the refused runs without recording anything; only a read of the run itself records.
+    const listed = (await (await app.request(`${base}?projectId=${project}`, { headers })).json()).runs.map((run: { runId: string }) => run.runId);
+    expect(listed).not.toContain(runs.quarantine.runId);
+    expect(await handlingRows()).toHaveLength(0);
+
+    // Concurrent reads on two instances, then repeated reads of the run, its artifact and a scoped reviewer: one record per run.
+    const refusals = await Promise.all([
+      app.request(`${base}/${runs.quarantine.runId}`, { headers }), another.request(`${base}/${runs.quarantine.runId}`, { headers }),
+      app.request(runs.review.artifact.uri, { headers }), another.request(`${base}/${runs.review.runId}`, { headers: as("readonly") }),
+    ]);
+    const bodies = await Promise.all(refusals.map(response => response.json()));
+    expect(refusals.map(response => response.status)).toEqual([403, 403, 403, 403]);
+    for (const [index, name] of [[0, "quarantine"], [1, "quarantine"], [2, "review"], [3, "review"]] as const) {
+      expect(bodies[index]).toEqual({ error: "cash_use_not_authorized", artifactHandling: [{ ...expected[name],
+        recordId: expect.any(String), runId: runs[name].runId, recordedAt: expect.any(String) }] });
+    }
+    for (const name of ["quarantine", "review"] as const) {
+      for (const path of [`${base}/${runs[name].runId}`, runs[name].artifact.uri, `${base}/${runs[name].runId}/historical`]) {
+        const again = await app.request(path, { headers });
+        expect(again.status).toBe(403);
+        expect((await again.json()).artifactHandling).toEqual(bodies[name === "quarantine" ? 0 : 2].artifactHandling);
+      }
+    }
+    const rows = await handlingRows();
+    expect(rows.map(row => [row.cash_run_id, row.existing_artifact_action, row.reason, row.policy_version])).toEqual(expect.arrayContaining([
+      [runs.quarantine.runId, "quarantine", "revoked", 2], [runs.review.runId, "require_review", "expired", 2]]));
+    expect(rows).toHaveLength(2);
+    expect(rows.find(row => row.cash_run_id === runs.quarantine.runId)).toMatchObject({ project_id: project,
+      receipt_id: `${project}:${runs.quarantine.receipt.id}`, recorded_by: user, policy_digest: revoked });
+    // A run whose dataset rights still hold has nothing recorded, even when its cash policy is revoked.
+    expect((await sql`select r.id from domain_cash_runs r join domain_dataset_artifact_handling h on h.cash_run_id=r.id
+      where r.scenario_id in (${scenario}, ${downside}, ${upside})`)).toHaveLength(0);
+
+    // The database keeps the records append-only, once, and bound to the run's receipt and the policy's own action.
+    const [quarantined] = rows.filter(row => row.cash_run_id === runs.quarantine.runId);
+    await expect(sql`update domain_dataset_artifact_handling set reason='expired' where id=${quarantined.id}`).rejects.toThrow("append-only");
+    await expect(sql`delete from domain_dataset_artifact_handling where id=${quarantined.id}`).rejects.toThrow("append-only");
+    const copy = (overrides: Record<string, unknown>) => ({ ...quarantined, id: randomUUID(), ...overrides });
+    await expect(sql`insert into domain_dataset_artifact_handling ${sql(copy({}))}`).rejects.toThrow("domain_dataset_artifact_handling_once");
+    await expect(sql`insert into domain_dataset_artifact_handling ${sql(copy({ cash_run_id: runs.review.runId }))}`).rejects.toThrow("run or receipt mismatch");
+    await expect(sql`insert into domain_dataset_artifact_handling ${sql(copy({ existing_artifact_action: "delete" }))}`).rejects.toThrow("policy mismatch");
+  }, 60_000);
+
   it.runIf(restored)("reopens the current runway activation with the same provenance after restore", async () => {
     const [row] = await sql`select id, record_digest from domain_model_activations where idempotency_key='runway-renewed'`;
     const response = await another.request(`/v1/projects/${project}/model-registry/runway-v1?definitionId=model-startup-runway-tracker&capability=deterministic`,
@@ -750,6 +842,27 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
     expect(version.activations.find((view: { activationId: string }) => view.activationId === row.id).recordDigest).toBe(row.record_digest);
     const rerun = await (await app.request(`/v1/projects/${project}/model-registry/runway-v2`, { headers })).json();
     expect(rerun.activations).toMatchObject([{ status: "revoked" }]);
+  });
+
+  it.runIf(restored)("returns the recorded lapsed-rights handling after restore without recording it again (#85)", async () => {
+    const before = await sql`select h.*, r.idempotency_key from domain_dataset_artifact_handling h join domain_cash_runs r on r.id=h.cash_run_id
+      order by h.id`;
+    expect(before.map(row => [row.idempotency_key, row.existing_artifact_action, row.reason]).sort()).toEqual([
+      [lapsing.quarantine.key, "quarantine", "revoked"], [lapsing.review.key, "require_review", "expired"]]);
+    for (const row of before) {
+      for (const target of [app, another, app]) {
+        const response = await target.request(`${base}/${row.cash_run_id}`, { headers });
+        expect(response.status).toBe(403);
+        expect(await response.json()).toEqual({ error: "cash_use_not_authorized", artifactHandling: [{
+          recordId: row.id, runId: row.cash_run_id, receiptId: row.receipt_id.slice(project.length + 1),
+          datasetId: row.dataset_id.slice(project.length + 1), snapshotId: row.snapshot_id.slice(project.length + 1),
+          policyVersion: row.policy_version, policyDigest: row.policy_digest, existingArtifactAction: row.existing_artifact_action,
+          reason: row.reason, recordedAt: new Date(row.created_at).toISOString() }] });
+      }
+    }
+    const after = await sql`select h.*, r.idempotency_key from domain_dataset_artifact_handling h join domain_cash_runs r on r.id=h.cash_run_id
+      order by h.id`;
+    expect(after).toEqual(before);
   });
 
   it.runIf(restored)("reopens an approved review and exports the same bytes after restore", async () => {
@@ -896,6 +1009,152 @@ describe.runIf(url)("canonical exact cash routes on PostgreSQL", () => {
       attempt: { parentAttemptId: run.attempt.id } });
   });
   /** The grounded first-shortfall explanation of one run, checked only against that run's artifact bytes. */
+  // #1266: per-input origin on the cash run path, the shared store step and the unbound-run refusal.
+  const unbound = "4c4c4c4c-4c4c-4c4c-8c4c-4c4c4c4c4c4c";
+  const runRowCounts = async () => {
+    const [row] = await sql`select (select count(*) from domain_run_manifests)::int as manifests,
+      (select count(*) from domain_run_attempts)::int as attempts, (select count(*) from domain_cash_runs)::int as runs,
+      (select count(*) from domain_run_outputs)::int as receipts, (select count(*) from domain_experiment_results)::int as results,
+      (select count(*) from domain_experiment_plans)::int as plans, (select count(*) from artifacts)::int as artifacts,
+      (select count(*) from audit_events)::int as audit`;
+    return row;
+  };
+
+  it.runIf(!restored)("writes manifest v2 with each input's origin and the bound snapshot's as-of (#1266)", async () => {
+    const response = await execute("origin-v2");
+    expect(response.status).toBe(200);
+    const run = await response.json();
+    const { body } = run.manifest;
+    expect(body.manifestVersion).toBe(MANIFEST_V2);
+    expect(body.inputs).toEqual([
+      { name: "cash_input", origin: "caller_supplied", sha256: await digest("cash-input-v1", input.input), asOf: null, dataset: null },
+      { name: "scenario_assumptions", origin: "caller_supplied", sha256: expect.stringMatching(/^[0-9a-f]{64}$/), asOf: null, dataset: null },
+      { name: "dataset-1", origin: "source_snapshot", sha256: body.datasets[0].snapshotDigest, asOf: "2026-01-05T00:00:00Z", dataset: body.datasets[0] },
+    ]);
+    expect(body.datasets[0].snapshotId).toBe("snapshot-1");
+    expect(body).toMatchObject({ protocol: null, cutoff: null, split: null, randomness: { kind: "deterministic" },
+      runtimeProfile: producer.runtimeProfile, dependencies: producer.dependencies });
+    expect(producer.dependencies.modules.map(module => module.name)).toEqual(["gefi_quant", "gefi_quant.cash", "gefi_quant.cash_artifact", "gefi_quant.debt"]);
+    // The stored row is the same digest-verified v2 manifest.
+    const [stored] = await sql`select manifest from domain_run_manifests where id=${run.manifest.manifestId}`;
+    expect(await verifyManifest(stored.manifest)).toEqual(run.manifest);
+  });
+
+  it.runIf(!restored)("refuses a run for a version that needs a snapshot when none is bound, writing no row (#1266)", async () => {
+    await sql`insert into scenarios(id,model_id,name) values (${unbound},${model},'Unbound')`;
+    await sql`insert into domain_cash_policies(organization_id,project_id,model_id,scenario_id,model_version,currency,minor_digits,snapshot_ids)
+      values (${org},${project},${model},${unbound},1,'USD',2,ARRAY[]::text[])`;
+    // Test-only record: no catalogue declaration carries `dataRequirement` yet (#1278 lists all 104 as pending).
+    const needsData = open(first, { ...options, dataRequirement: version => version.id === `${model}-v1` ? "snapshot" : undefined });
+    const before = await runRowCounts();
+    const refused = await execute("unbound-needs-data", { ...input, scenarioId: unbound }, needsData);
+    expect(refused.status).toBe(409);
+    expect(await refused.json()).toEqual({ error: "dataset_binding_required" });
+    expect(await runRowCounts()).toEqual(before);
+    // Control: a version declared `none` runs unbound, and records only caller-supplied inputs.
+    const declaredNone = open(first, { ...options, dataRequirement: () => "none" });
+    const allowed = await execute("unbound-declared-none", { ...input, scenarioId: unbound }, declaredNone);
+    expect(allowed.status).toBe(200);
+    const run = await allowed.json();
+    expect(run.manifest.body.datasets).toEqual([]);
+    expect(run.manifest.body.inputs.map((i: { name: string; origin: string }) => [i.name, i.origin]))
+      .toEqual([["cash_input", "caller_supplied"], ["scenario_assumptions", "caller_supplied"]]);
+    // Leave the scenario listing as the later tests and the restored phase expect it.
+    await sql`update domain_cash_policies set revoked_at=now() where project_id=${project} and scenario_id=${unbound}`;
+  });
+
+  it.runIf(!restored)("stores no row through the shared store step without a v2 manifest whose inputs declare origin (#1266)", async () => {
+    const [stored] = await sql`select manifest from domain_run_manifests m join domain_cash_runs r on r.manifest_id=m.id
+      where r.idempotency_key='origin-v2'`;
+    const v2 = await verifyManifest(stored.manifest);
+    const { manifestVersion: _v, protocol: _p, cutoff: _c, split: _s, randomness: _r, dependencies: _d, runtimeProfile: _rp, inputs: _i,
+      ...v1Body } = v2.body as Record<string, unknown>;
+    const v1 = await buildManifest({ ...v1Body, parameters: { ...(v1Body.parameters as object), probe: "v1-refused" } });
+    const empty = await buildManifestV2({ ...v2.body, inputs: [], datasets: [], parameters: { probe: "no-inputs" } }, { datedInputs: [] });
+    for (const manifest of [v1, empty]) {
+      const before = await runRowCounts();
+      await expect(first.transaction(org, async state => {
+        await admitNewRunManifest(state, manifest, { organizationId: org, projectId: project, createdAt: new Date() });
+        state.auditEvents.push({ id: randomUUID(), organizationId: org, actorId: user, kind: "financial.cash.passed",
+          subjectType: "cash_run", subjectId: "never-written", payload: {}, createdAt: new Date() });
+      })).rejects.toThrow("run_manifest_v2_required");
+      expect(await runRowCounts()).toEqual(before);
+      expect(await sql`select id from domain_run_manifests where id=${manifest.manifestId}`).toHaveLength(0);
+    }
+  });
+
+  it.runIf(!restored)("reads a pre-change v1 cash run as v1 and replays it exactly (#1266)", async () => {
+    // Written exactly as the run path stored it before v2: the same v1 body and bindings, its own run and attempt.
+    const [source] = await sql`select * from domain_cash_runs where idempotency_key='origin-v2'`;
+    const scope = { tenantId: org, projectId: project };
+    const runId = randomUUID();
+    const attemptId = randomUUID();
+    const legacy = await first.transaction(org, async state => {
+      const v2 = await verifyManifest(state.runManifests.find(row => row.id === source.manifest_id)!.manifest);
+      const { manifestVersion: _v, protocol: _p, cutoff: _c, split: _s, randomness: _r, dependencies: _d, runtimeProfile: _rp, inputs: _i,
+        ...v1Body } = v2.body as Record<string, unknown>;
+      const manifest = await buildManifest(v1Body);
+      const createdAt = new Date();
+      const attempt = { id: attemptId, runId, manifestId: manifest.manifestId, parentAttemptId: null, createdAt: createdAt.toISOString() };
+      const produced = await producer.produce(input.input, { scope, runId, attemptId, manifestId: manifest.manifestId,
+        sourceRevision: producer.sourceRevision, engineDigest: producer.engineDigest, environmentDigest: producer.environmentDigest });
+      if (!("artifact" in produced)) throw new Error("legacy_fixture_producer_failed");
+      const content = canonical(CashFlowArtifactV1.parse(produced.artifact));
+      const receipt = { id: randomUUID(), scope, runId, attemptId, manifestId: manifest.manifestId, modelVersionId: `${model}-v1`,
+        artifact: { id: randomUUID(), sha256: hash(content), bytes: Buffer.byteLength(content), mediaType: "application/json" },
+        createdAt: createdAt.toISOString() };
+      const planRow = state.experimentPlans.find(row => row.id === scopedDomainId(project, `${source.id}:cashflow-v1`))!;
+      const resultRow = state.experimentResults.find(row => row.id === source.result_id)!;
+      const plan = { ...(planRow.plan as object), id: runId, manifestId: manifest.manifestId };
+      const original = resultRow.result as Record<string, unknown>;
+      const result = { ...original, id: randomUUID(), experimentId: runId, attemptId, manifestId: manifest.manifestId,
+        wire: { ...(original.wire as object), runId }, artifacts: [{ role: "cash_result", receiptId: receipt.id }],
+        startedAt: attempt.createdAt, completedAt: attempt.createdAt };
+      const common = { organizationId: org, projectId: project, manifestId: manifest.manifestId };
+      const ids = { attempt: scopedDomainId(project, attemptId), plan: scopedDomainId(project, `${runId}:cashflow-v1`),
+        result: scopedDomainId(project, result.id), receipt: scopedDomainId(project, receipt.id) };
+      state.runManifests.push({ id: manifest.manifestId, organizationId: org, projectId: project, manifest, createdAt });
+      state.runAttempts.push({ ...common, id: ids.attempt, runId, parentAttemptId: null, attempt, createdAt });
+      state.experimentPlans.push({ ...common, id: ids.plan, plan, createdAt });
+      state.experimentResults.push({ ...common, id: ids.result, planId: ids.plan, attemptId: ids.attempt, runId, result, createdAt });
+      state.artifacts.push({ id: receipt.artifact.id, organizationId: org, modelId: model, modelVersion: 1, kind: "cash_flow_v1", content,
+        sha256: receipt.artifact.sha256, mediaType: "application/json", createdBy: user, createdAt });
+      state.runOutputs.push({ ...common, id: ids.receipt, attemptId: ids.attempt, runId, receipt, createdAt });
+      state.cashRuns.push({ ...common, id: runId, modelId: model, scenarioId: scenario, registryVersionId: source.registry_version_id,
+        receiptId: ids.receipt, resultId: ids.result, attemptId: ids.attempt, idempotencyKey: "pre-change-v1",
+        inputHash: await digest("cash-run-request-v1", { ...input, probe: "pre-change" }), createdBy: user, createdAt });
+      return { manifest, sha256: receipt.artifact.sha256 };
+    });
+    const read = await (await app.request(`${base}/${runId}`, { headers })).json();
+    expect(read.manifest).toEqual(legacy.manifest);
+    expect(read.manifest.body).not.toHaveProperty("manifestVersion");
+    expect(read.manifest.body).not.toHaveProperty("inputs");
+    const replay = await app.request(`${base}/${runId}/replays`, { method: "POST",
+      headers: { ...headers, "Idempotency-Key": "pre-change-v1-replay" }, body: JSON.stringify({ mode: "exact_replay" }) });
+    expect([200, 202]).toContain(replay.status);
+    const started = await replay.json();
+    const saved = await (await app.request(`${base}/${runId}/replays/${started.replay.requestAttemptId}`, { headers })).json();
+    expect(saved).toMatchObject({ replay: { mode: "exact_replay", status: "passed", inputMatch: true, outputMatch: true, outputDigest: legacy.sha256 },
+      attempt: { manifestId: legacy.manifest.manifestId } });
+    // The stored v1 manifest is unchanged and no v2 manifest was written for the replay.
+    const [after] = await sql`select manifest from domain_run_manifests where id=${legacy.manifest.manifestId}`;
+    expect(after.manifest).toEqual(legacy.manifest);
+  });
+
+  it.runIf(restored)("reads the v2 run and the pre-change v1 run with their manifests unchanged after restore (#1266)", async () => {
+    for (const [key, version] of [["origin-v2", "v2"], ["pre-change-v1", "v1"]] as const) {
+      const [row] = await sql`select r.id, m.manifest from domain_cash_runs r join domain_run_manifests m on m.id=r.manifest_id
+        where r.idempotency_key=${key}`;
+      const read = await (await app.request(`${base}/${row.id}`, { headers })).json();
+      expect(read.manifest).toEqual(await verifyManifest(row.manifest));
+      expect("manifestVersion" in read.manifest.body ? "v2" : "v1").toBe(version);
+    }
+    const [v2] = await sql`select m.manifest from domain_cash_runs r join domain_run_manifests m on m.id=r.manifest_id
+      where r.idempotency_key='origin-v2'`;
+    expect(v2.manifest.body.inputs.find((i: { name: string }) => i.name === "dataset-1"))
+      .toMatchObject({ origin: "source_snapshot", asOf: "2026-01-05T00:00:00Z" });
+  });
+
   async function checkExplanation(runId: string, target = app) {
     const response = await target.request(`${base}/${runId}/explanations/first-shortfall`, { headers });
     expect(response.status).toBe(200);

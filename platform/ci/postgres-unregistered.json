@@ -17,18 +17,12 @@
   "tests/ecl-project-readback.test.ts": {
     "variable": "TEST_ECL_PROJECT_READBACK_URL",
     "script": null,
-    "pending": "#935",
-    "reason": "Added by open pull request #935 without a fixture script, so its gated case would join this list the day it merges. Listed ahead so that pull request is not failed by this ratchet."
+    "reason": "Added by #935 (merged 14 Dec) without a fixture script. No script starts its database; the gated case insists on 127.0.0.1 and a database named gefi_ecl_project_readback_test. Its ungated CECL configuration check still runs in the default db run."
   },
   "tests/liquidity-project-execution.test.ts": {
     "variable": "TEST_LIQUIDITY_PROJECT_EXECUTION_URL",
     "script": null,
     "reason": "No fixture script starts its database. The gated case insists on 127.0.0.1 and a database named gefi_liquidity_project_execution_test, and needs TEST_LIQUIDITY_PYTHON."
-  },
-  "tests/model-scenario-idempotency.test.ts": {
-    "variable": "TEST_IDEMPOTENCY_DATABASE_URL",
-    "script": "test-model-scenario-idempotency.sh",
-    "reason": "Its script passes against PostgreSQL 16, but the writer and the reader register different test names, so the registry's paired-phase count is 0 of 0 and the check would fail. The text pin of migration 0029 that it keeps for a missing database is asserted only in that branch, so registering the file as it is would drop that pin from the default run."
   },
   "tests/monte-carlo-evidence.test.ts": {
     "variable": "TEST_MONTE_CARLO_EVIDENCE_URL",

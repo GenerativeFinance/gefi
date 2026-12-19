@@ -155,14 +155,8 @@ export async function readIrrbbResult(ports: IrrbbReadPorts, rawSelection: Irrbb
     if (s.deltaEveBehaviouralMinor !== r.deltaEveMinor || s.deltaNiiBehaviouralMinor !== r.deltaNiiMinor
       || (i === 0 && (s.deltaEveContractualMinor !== "0" || s.deltaNiiContractualMinor !== "0"))) fail("sensitivity_reconciliation");
   }
-  // Repricing gap: the declared buckets plus an open bucket; each gap and the running cumulative gap reconcile.
-  let cumulative = 0n;
+  // Repricing gap: the declared buckets plus an open bucket.
   if (!same(output.repricingGap.map(g => g.upToPeriod), [...input.gapBucketsPeriods, null])) fail("gap_reconciliation");
-  for (const g of output.repricingGap) {
-    const gap = BigInt(g.assetsMinor) - BigInt(g.liabilitiesMinor);
-    cumulative += gap;
-    if (g.gapMinor !== gap.toString() || g.cumulativeGapMinor !== cumulative.toString()) fail("gap_reconciliation");
-  }
   // Each bucket's assets and liabilities are re-derived from the manifest book (#194): a floater reprices in full at
   // its next reset (period 1) whatever its maturity, fixed principal at its contractual repayments, and an NMD balance
   // per its supplied behavioural run-off profile. Moving principal between buckets with consistent arithmetic is refused.
@@ -188,8 +182,17 @@ export async function readIrrbbResult(ports: IrrbbReadPorts, rawSelection: Irrbb
       if (i.data.side === "asset") cell.assets = plus(cell.assets, p); else cell.liabilities = plus(cell.liabilities, p);
     }
   }
-  if (!same(output.repricingGap.map(g => [g.assetsMinor, g.liabilitiesMinor]),
-    allocated.map(a => [roundHalfEven(a.assets), roundHalfEven(a.liabilities)]))) fail("gap_reconciliation");
+  // irrbb-1.0.0 rounds every posted field once, half to even, from its own exact value (#194). The net gap and the
+  // running cumulative gap are therefore compared with the rounding of their exact fractions, not with sums of
+  // already-rounded rows, which can differ by a unit on ties. There is no tolerance: any other value is refused.
+  let cumulative: Fraction = { n: 0n, d: 1n };
+  const expectedGap = allocated.map(a => {
+    const gap = minus(a.assets, a.liabilities);
+    cumulative = plus(cumulative, gap);
+    return [roundHalfEven(a.assets), roundHalfEven(a.liabilities), roundHalfEven(gap), roundHalfEven(cumulative)];
+  });
+  if (!same(output.repricingGap.map(g => [g.assetsMinor, g.liabilitiesMinor, g.gapMinor, g.cumulativeGapMinor]), expectedGap))
+    fail("gap_reconciliation");
 
   // Recheck current evidence permission after a possibly delayed byte read.
   if (!same(await ports.getResult(selected.scope, selected.resultId), result)) fail("result_changed");

@@ -25,8 +25,9 @@ export function disclosurePolicyFor(now:()=>Date=()=>new Date()):DraftPolicy{ret
    return {citation,runId:source.receipt.runId,resultId:source.result.id,artifactDigest:source.receipt.artifact.sha256,metric:fact.metric,value:fact.value,unit:fact.unit,currency:fact.currency,basis:fact.basis,missingReason:fact.missingReason};
   });return {paragraphId:before.id,before:before.text,beforeDigest:change.beforeDigest,beforeTrust:'untrusted_prior_filing_data',replacementKind:'source_bound_facts',replacement};
  });
- // A supplied risk source that no redline cites is an omitted risk section, not a pass: block approval explicitly.
- const risks=sources.filter(s=>s.manifest.body.parameters.evidenceRole==='risk'),uncitedRisk=risks.length>0&&!risks.some(s=>cited.has(s));
+ // Any supplied risk source that no redline cites is an omitted risk section, not a pass: block approval explicitly.
+ // Citing one risk source does not cover another.
+ const risks=sources.filter(s=>s.manifest.body.parameters.evidenceRole==='risk'),uncitedRisk=risks.some(s=>!cited.has(s));
  const missing=[...(financials.length?[]:['approved_financials']),...(risks.length?[]:['risk_evidence'])];
  return {filingType:c.filingType,jurisdiction:c.jurisdiction,requirementsVersion:c.requirementsVersion,requirementsArtifactDigest:requirements[0].receipt.artifact.sha256,priorFilingArtifactDigest:prior.receipt.artifact.sha256,redlines,unchangedParagraphs:prior.payload.paragraphs.filter(p=>!c.redlines.some(r=>r.paragraphId===p.id)).map(p=>({id:p.id,text:p.text,sha256:paragraphDigest(p.text),trust:'untrusted_prior_filing_data'})),missingInformation:[...missing.map(role=>({role,status:'missing_source'})),...(uncitedRisk?[{role:'risk_evidence',status:'supplied_not_cited'}]:[])],approvalBlockedReasons:[...missing.map(role=>'missing_'+role),...(uncitedRisk?['uncited_risk_evidence']:[])],legalApplicability:'professional_review_required',submission:'not_performed'};
  }};}
