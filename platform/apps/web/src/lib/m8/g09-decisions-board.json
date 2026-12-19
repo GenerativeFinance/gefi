@@ -1,0 +1,2533 @@
+{
+ "screens": {
+  "hub": {
+   "id": "G09-S01",
+   "route": "/funding",
+   "h1": "Funding & bounties",
+   "lede": "Choose what kind of funding you mean before you ask for it. Sponsorship and bounties pay for work; they are not investments and promise no return. No money moves here.",
+   "ctx": "PRJ-014 Atlas Runway Plan · FND-0003 · 5 bounties · demo date 1 Dec 2026",
+   "chip": "Demo data",
+   "kv": [
+    [
+     "Sponsorship FND-0003",
+     "USD 12,500.00 committed of USD 30,000.00 target (42%)"
+    ],
+    [
+     "Bounties",
+     "5 · 3 open, claimed or in review · USD 9,000.00 in demo pledges"
+    ],
+    [
+     "Available",
+     "USD 0.00 · collection is not implemented"
+    ],
+    [
+     "Paid",
+     "USD 0.00 · payouts are not implemented"
+    ]
+   ],
+   "cardsTitle": "Funding instruments",
+   "cards": [
+    {
+     "title": "Task bounty",
+     "tag": "Demo data and a simulated journey",
+     "tone": "ok",
+     "rows": [
+      [
+       "What it pays for",
+       "A fixed reward for one defined deliverable that passes review."
+      ],
+      [
+       "What it is not",
+       "Not employment or an investment. A completed task gets a review outcome before any reward state."
+      ],
+      [
+       "Not available here",
+       "Escrowing the reward · Paying the contributor · Sending notifications"
+      ]
+     ],
+     "act": "See bounties",
+     "to": "bounties"
+    },
+    {
+     "title": "R&D sponsorship or grant",
+     "tag": "Demo data",
+     "tone": "ok",
+     "rows": [
+      [
+       "What it pays for",
+       "A sponsor funds a project’s research milestones, released per milestone after review."
+      ],
+      [
+       "What it is not",
+       "Not an investment: no equity, no interest and no expected return."
+      ],
+      [
+       "Not available here",
+       "Collecting pledges · Escrow · Milestone payouts · Refunds"
+      ]
+     ],
+     "act": "Open FND-0003",
+     "to": "sponsorship"
+    },
+    {
+     "title": "Licence revenue",
+     "tag": "Planned",
+     "tone": "off",
+     "rows": [
+      [
+       "What it pays for",
+       "Earned when others license a published model or dataset under its terms."
+      ],
+      [
+       "What it is not",
+       "Not a sponsorship: nobody funds work in advance."
+      ],
+      [
+       "Not available here",
+       "Usage metering · Revenue statements · Payouts"
+      ]
+     ],
+     "off": "Planned. Nothing to open yet."
+    },
+    {
+     "title": "Investment product",
+     "tag": "Planned · undefined",
+     "tone": "off",
+     "rows": [
+      [
+       "What it pays for",
+       "Undefined. No instrument, legal framework, payment flow or backend exists."
+      ],
+      [
+       "What it is not",
+       "GeFi offers no investment and no return of any kind."
+      ],
+      [
+       "Not available here",
+       "Any contribution · Any return figure · Wallets or blockchain transactions"
+      ]
+     ],
+     "act": "Read what is needed first",
+     "to": "invest"
+    }
+   ],
+   "tableLabel": "What do you want funded?",
+   "cols": [
+    "Subject of the work",
+    "Use this instrument",
+    "Who owns the request",
+    "Starts with"
+   ],
+   "rows": [
+    [
+     "A model (new step, template or test)",
+     "Task bounty for one deliverable, or R&D sponsorship for milestones",
+     "The project owner",
+     "A funding brief",
+     {
+      "act": "Write a brief",
+      "to": "brief"
+     }
+    ],
+    [
+     "A bot (paper strategy code or a test harness)",
+     "Task bounty or R&D sponsorship for the development work only",
+     "The project owner",
+     "A funding brief naming the bot as the subject",
+     {
+      "act": "Write a brief",
+      "to": "brief",
+      "ctx": "PRJ-014 · new brief · subject: paper bot test harness"
+     }
+    ],
+    [
+     "A defined task someone else posted",
+     "Task bounty",
+     "The sponsor who posted it",
+     "The bounty list",
+     {
+      "act": "Find a bounty",
+      "to": "bounties"
+     }
+    ],
+    [
+     "A share in a model’s or bot’s results",
+     "None. Investment is not offered",
+     "Nobody",
+     "Nothing to start",
+     {
+      "act": "Why not",
+      "to": "invest"
+     }
+    ]
+   ],
+   "tables": [
+    {
+     "title": "What each word means here",
+     "minW": "860px",
+     "cols": [
+      "Word",
+      "Meaning",
+      "What proves it",
+      "Exists here today"
+     ],
+     "rows": [
+      [
+       "Draft brief",
+       "A written request kept in this browser tab. Only you can see it.",
+       "The receipt in this tab",
+       "Yes · in this tab only"
+      ],
+      [
+       "Posted request",
+       "A brief that others can find and respond to.",
+       "A request ID returned by a directory service",
+       "No · not connected"
+      ],
+      [
+       "Pledge",
+       "A sponsor’s stated intention to fund an amount. No money has moved.",
+       "A pledge row with sponsor, amount and agreement state",
+       "Yes · demo data"
+      ],
+      [
+       "Committed",
+       "Pledges that have a draft agreement. Still not collected.",
+       "The agreement state on each pledge",
+       "Yes · demo data · not collected"
+      ],
+      [
+       "Collected",
+       "Money a payment provider has received.",
+       "A provider receipt with amount, currency and time",
+       "No · held"
+      ],
+      [
+       "Review outcome",
+       "A reviewer’s decision on a submitted deliverable.",
+       "The review step with reviewer and round",
+       "Yes · simulated in this tab"
+      ],
+      [
+       "Award",
+       "The sponsor’s decision to grant the reward after an accepted review.",
+       "An award record with decision-maker and time",
+       "No · held"
+      ],
+      [
+       "Payment",
+       "Money sent to the contributor.",
+       "A provider payout receipt",
+       "No · held"
+      ]
+     ]
+    }
+   ],
+   "states": [
+    {
+     "key": "demo",
+     "label": "Demo data",
+     "tone": "info",
+     "title": "You are looking at demo records",
+     "text": "One sponsorship and five bounties are examples for Atlas Runway Plan. Three of the four demo pledges have a draft agreement. Nothing has been collected, awarded or paid.",
+     "task": "write a brief, read the sponsorship, or try the bounty journey.",
+     "cta": "Prepare a funding brief",
+     "to": "brief"
+    },
+    {
+     "key": "nomember",
+     "label": "Not a member",
+     "tone": "bad",
+     "title": "You are not a member of this project",
+     "text": "Funding for Atlas Runway Plan is visible to its members. You are signed in, but PRJ-014 is not among your projects, so its sponsorship and bounties are not shown.",
+     "task": "read how each instrument works on this page, or ask Ana Ribeiro (workspace owner) to add you.",
+     "cta": "Open the guides",
+     "to": "learn",
+     "chip": "△ Proposed fixture",
+     "rows": [
+      [
+       "A model (new step, template or test)",
+       "Task bounty for one deliverable, or R&D sponsorship for milestones",
+       "The project owner",
+       "A funding brief"
+      ],
+      [
+       "A bot (paper strategy code or a test harness)",
+       "Task bounty or R&D sponsorship for the development work only",
+       "The project owner",
+       "A funding brief naming the bot as the subject"
+      ],
+      [
+       "A defined task someone else posted",
+       "Task bounty",
+       "The sponsor who posted it",
+       "The bounty list"
+      ],
+      [
+       "A share in a model’s or bot’s results",
+       "None. Investment is not offered",
+       "Nobody",
+       "Nothing to start",
+       {
+        "act": "Why not",
+        "to": "invest"
+       }
+      ]
+     ]
+    },
+    {
+     "key": "empty",
+     "label": "Nothing yet",
+     "tone": "info",
+     "title": "This project has no sponsorship and no bounties",
+     "text": "Nobody has posted a bounty or opened a sponsorship for this project. That is different from “unavailable”: the list loaded and it is empty.",
+     "task": "write the first brief; it stays in this tab until a posting service exists.",
+     "cta": "Prepare a funding brief",
+     "to": "brief",
+     "chip": "△ Proposed fixture",
+     "kv": [
+      [
+       "Sponsorships",
+       "None on this project"
+      ],
+      [
+       "Bounties",
+       "None on this project"
+      ],
+      [
+       "Available",
+       "USD 0.00 · collection is not implemented"
+      ],
+      [
+       "Paid",
+       "USD 0.00 · payouts are not implemented"
+      ]
+     ],
+     "rows": [
+      [
+       "A model (new step, template or test)",
+       "Task bounty for one deliverable, or R&D sponsorship for milestones",
+       "The project owner",
+       "A funding brief",
+       {
+        "act": "Write a brief",
+        "to": "brief",
+        "ctx": "PRJ-021 · new brief · kept in this tab only"
+       }
+      ],
+      [
+       "A bot (paper strategy code or a test harness)",
+       "Task bounty or R&D sponsorship for the development work only",
+       "The project owner",
+       "A funding brief naming the bot as the subject",
+       {
+        "act": "Write a brief",
+        "to": "brief",
+        "ctx": "PRJ-021 · new brief · subject: paper bot test harness"
+       }
+      ],
+      [
+       "A defined task someone else posted",
+       "Task bounty",
+       "The sponsor who posted it",
+       "None posted on this project yet"
+      ],
+      [
+       "A share in a model’s or bot’s results",
+       "None. Investment is not offered",
+       "Nobody",
+       "Nothing to start",
+       {
+        "act": "Why not",
+        "to": "invest"
+       }
+      ]
+     ]
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "The instrument descriptions and the demo records already on this page stay readable. Nothing here was waiting to be sent, so nothing is lost.",
+     "task": "read, write a brief and keep it in this tab. Reconnecting does not post it.",
+     "cta": "Prepare a funding brief",
+     "to": "brief"
+    },
+    {
+     "key": "unavailable",
+     "label": "Totals unavailable",
+     "tone": "warn",
+     "title": "Totals could not be read",
+     "text": "The sponsorship and bounty records did not load, so no totals are shown. The page does not show 0, because zero would be a statement about the records.",
+     "task": "try again, or read how each instrument works.",
+     "cta": "Try again",
+     "chip": "△ Proposed fixture",
+     "kv": [
+      [
+       "Sponsorship FND-0003",
+       "Unavailable · records did not load"
+      ],
+      [
+       "Bounties",
+       "Unavailable · records did not load"
+      ],
+      [
+       "Available",
+       "Unavailable"
+      ],
+      [
+       "Paid",
+       "Unavailable"
+      ]
+     ]
+    }
+   ],
+   "actions": [
+    [
+     "Prepare a funding brief",
+     "brief"
+    ],
+    [
+     "Your requests and pledges",
+     "mine"
+    ],
+    [
+     "Learn a supported task",
+     "learn"
+    ]
+   ]
+  },
+  "brief": {
+   "id": "G09-S02",
+   "route": "/funding",
+   "h1": "Prepare a funding brief",
+   "states": [
+    {
+     "key": "edit",
+     "label": "Edit",
+     "tone": "info",
+     "title": "Edit the brief",
+     "text": "Describe a task bounty or research sponsorship for this project: what is requested, who reviews the result and which rights it covers. Submitting, awarding and paying are unavailable.",
+     "task": "change any field, then review the brief.",
+     "cta": "Review the brief"
+    },
+    {
+     "key": "invalid",
+     "label": "Problems",
+     "tone": "bad",
+     "title": "2 problems to fix before review",
+     "text": "Requested amount (USD): Enter an amount in US dollars above 0 and at most 1,000,000,000, for example 4000 or 4,000.50. Ownership and rights: Describe ownership and rights. Everything else you entered is kept.",
+     "task": "fix the two fields; nothing was reviewed or kept.",
+     "cta": "Back to editing",
+     "chip": "▲ Not reviewed"
+    },
+    {
+     "key": "review",
+     "label": "Review",
+     "tone": "wait",
+     "title": "Review the brief",
+     "text": "Type of funding: Task bounty. Requested amount (USD): USD 4,000.00. What will be delivered: Receivables-lag step for the cash-flow template, with unit tests. Who reviews the deliverable: Model owner for MDL-0007. Check each line, then keep the brief or return to editing.",
+     "task": "change any line, or retain this reviewed brief in this tab.",
+     "cta": "Retain this reviewed brief"
+    },
+    {
+     "key": "retained",
+     "label": "Retained",
+     "tone": "ok",
+     "title": "Retained in this tab",
+     "text": "PRJ-014 · Task bounty · USD 4,000.00, reviewed and kept in this tab. Nothing was submitted, awarded or paid. It is not sent to GeFi or shown to PRJ-014 members or the reviewer you named, and disappears when you refresh or close the tab.",
+     "task": "edit this brief again, start a new brief, or see it in your requests.",
+     "cta": "Your requests and pledges",
+     "to": "mine"
+    },
+    {
+     "key": "duplicate",
+     "label": "Already retained",
+     "tone": "info",
+     "title": "Already retained",
+     "text": "PRJ-014 · Task bounty · USD 4,000.00: the same project, amount and content as the brief you kept a moment ago. No duplicate was added.",
+     "task": "edit this brief again to make a different one, or start a new brief.",
+     "cta": "Edit this brief again"
+    },
+    {
+     "key": "full",
+     "label": "Not retained",
+     "tone": "bad",
+     "title": "Not retained: this tab already holds 100 drafts",
+     "text": "Export or finish the drafts you need, then refresh to clear them before retaining another brief. Your reviewed text is still on this page.",
+     "task": "copy the reviewed brief, or return to editing; nothing was lost.",
+     "cta": "Return to editing",
+     "chip": "▲ Not retained"
+    },
+    {
+     "key": "lost",
+     "label": "After a refresh",
+     "tone": "warn",
+     "title": "Retained briefs for PRJ-014: none",
+     "text": "This tab was refreshed, so the briefs it held are gone. They were never sent anywhere, so there is nothing to recover from GeFi.",
+     "task": "start a new brief. The example values are filled in again for you to change.",
+     "cta": "Start a new brief"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "Editing, review and retaining all work without a connection, because the brief never leaves this tab.",
+     "task": "finish and retain the brief as usual.",
+     "cta": "Review the brief"
+    }
+   ],
+   "actions": [
+    [
+     "Your requests and pledges",
+     "mine"
+    ],
+    [
+     "Funding instruments",
+     "hub"
+    ]
+   ]
+  },
+  "mine": {
+   "id": "G09-S03",
+   "route": "/funding/requests (proposed)",
+   "h1": "Your requests and pledges",
+   "lede": "Everything you have asked for or offered on this project, with the state each one is really in. A brief kept in this tab is not a posted request, and a pledge is not a payment.",
+   "ctx": "PRJ-014 · Ana Ribeiro (workspace owner) · 3 briefs in this tab · 1 demo pledge",
+   "chip": "Kept in this tab",
+   "kv": [
+    [
+     "Briefs in this tab",
+     "3 · not posted"
+    ],
+    [
+     "Requested in drafts",
+     "USD 17,000.00 · a request, not money"
+    ],
+    [
+     "Your pledges",
+     "1 · USD 5,000.00 · not collected"
+    ],
+    [
+     "Awards and payments",
+     "None · not available here"
+    ]
+   ],
+   "tableLabel": "My requests",
+   "cols": [
+    "Request",
+    "Type · subject",
+    "Requested",
+    "State",
+    "Seen by"
+   ],
+   "rows": [
+    [
+     "Receivables-lag step for the cash-flow template",
+     "Task bounty · a model",
+     "USD 4,000.00",
+     "Draft · kept in this tab",
+     "Only you",
+     {
+      "act": "Open brief",
+      "to": "brief",
+      "ctx": "PRJ-014 · funding brief · Task bounty · USD 4,000.00 · kept in this tab",
+      "alias": "bounty model receivables lag draft"
+     }
+    ],
+    [
+     "Loan schedule template (milestone M3)",
+     "Research sponsorship · a model",
+     "USD 10,000.00",
+     "Draft · kept in this tab",
+     "Only you",
+     {
+      "act": "Open brief",
+      "to": "brief",
+      "ctx": "PRJ-014 · funding brief · Research sponsorship · USD 10,000.00 · kept in this tab",
+      "alias": "sponsorship grant loan schedule draft"
+     }
+    ],
+    [
+     "Simulated-order test harness for a paper rebalancing bot",
+     "Task bounty · a paper bot or strategy code",
+     "USD 3,000.00",
+     "Draft · kept in this tab",
+     "Only you",
+     {
+      "act": "Open brief",
+      "to": "brief",
+      "ctx": "PRJ-014 · funding brief · Task bounty · USD 3,000.00 · subject: paper bot · kept in this tab",
+      "alias": "bot trading strategy harness draft"
+     }
+    ]
+   ],
+   "tables": [
+    {
+     "title": "My pledges",
+     "minW": "760px",
+     "cols": [
+      "Pledge",
+      "To",
+      "Amount",
+      "Agreement",
+      "Collected"
+     ],
+     "rows": [
+      [
+       "PLG-01 · Northwind Analytics (demo)",
+       "FND-0003 Open runway templates",
+       "USD 5,000.00",
+       "Draft agreement · counted as committed",
+       "Not available · collection is not connected"
+      ]
+     ]
+    },
+    {
+     "title": "Browse requests from others",
+     "minW": "640px",
+     "cols": [
+      "Where",
+      "What you would find",
+      "State"
+     ],
+     "rows": [
+      [
+       "This project",
+       "Requests posted by other members of PRJ-014",
+       "Unavailable · no request directory is connected"
+      ],
+      [
+       "This workspace",
+       "Requests from other projects in Northwind Analytics",
+       "Unavailable · no request directory is connected"
+      ]
+     ]
+    }
+   ],
+   "states": [
+    {
+     "key": "local",
+     "label": "In this tab",
+     "tone": "info",
+     "title": "3 briefs in this tab. Refreshing clears them.",
+     "text": "Your briefs are kept in this browser tab only. Nobody else can see them and they have not been posted. Your one pledge is a demo pledge with a draft agreement; nothing has been collected.",
+     "task": "open a brief to change it, start another, or read the sponsorship your pledge belongs to.",
+     "cta": "Open FND-0003",
+     "to": "sponsorship"
+    },
+    {
+     "key": "nomatch",
+     "label": "No match",
+     "tone": "info",
+     "title": "No funding requests match",
+     "text": "Nothing matches “derivatives”. 3 briefs exist outside this search. This is an empty search, not an empty list.",
+     "task": "clear the search to see all 3, or try “bounty”, “sponsorship” or “bot”.",
+     "cta": "Show all requests"
+    },
+    {
+     "key": "none",
+     "label": "None yet",
+     "tone": "info",
+     "title": "No briefs yet",
+     "text": "You have no briefs in this tab. A brief appears here once you review and retain it. Your demo pledge PLG-01 is listed under My pledges.",
+     "task": "prepare your first brief.",
+     "cta": "Prepare a funding brief",
+     "to": "brief",
+     "kv": [
+      [
+       "Briefs in this tab",
+       "0"
+      ],
+      [
+       "Requested in drafts",
+       "None"
+      ],
+      [
+       "Your pledges",
+       "1 · USD 5,000.00 · not collected"
+      ],
+      [
+       "Awards and payments",
+       "None · not available here"
+      ]
+     ]
+    },
+    {
+     "key": "unavailable",
+     "label": "Directory unavailable",
+     "tone": "warn",
+     "title": "Requests from others are unavailable",
+     "text": "There is no request directory to read, so requests from other people cannot be listed. This does not mean there are none. Your own briefs above are unaffected.",
+     "task": "keep working on your briefs; share one by copying its reviewed text.",
+     "cta": "Back to your briefs"
+    },
+    {
+     "key": "pending",
+     "label": "Posting · not confirmed",
+     "tone": "wait",
+     "title": "Posting requested · not yet confirmed",
+     "text": "You asked to post “Receivables-lag step for the cash-flow template” to PRJ-014 at 10 Dec 2026 10:14 UTC. No request ID has come back yet, so it is still only a brief in this tab.",
+     "task": "keep the tab open, or cancel. Do not tell anyone it is posted yet.",
+     "cta": "Check again",
+     "chip": "△ Proposed fixture",
+     "rows": [
+      [
+       "Receivables-lag step for the cash-flow template",
+       "Task bounty · a model",
+       "USD 4,000.00",
+       "Posting requested · not confirmed",
+       "Only you"
+      ],
+      [
+       "Loan schedule template (milestone M3)",
+       "Research sponsorship · a model",
+       "USD 10,000.00",
+       "Draft · kept in this tab",
+       "Only you"
+      ],
+      [
+       "Simulated-order test harness for a paper rebalancing bot",
+       "Task bounty · a paper bot or strategy code",
+       "USD 3,000.00",
+       "Draft · kept in this tab",
+       "Only you"
+      ]
+     ]
+    },
+    {
+     "key": "posted",
+     "label": "Posted · read back",
+     "tone": "ok",
+     "title": "Posted as REQ-0012",
+     "text": "The directory returned REQ-0012 at 10 Dec 2026 10:14 UTC, owner Ana Ribeiro, visible to members of PRJ-014. Read back: Task bounty · USD 4,000.00 · same eight fields as your reviewed brief. Posting collected nothing and committed nobody.",
+     "task": "copy the request ID, withdraw the request, or wait for a pledge.",
+     "cta": "Read the sponsorship example",
+     "to": "sponsorship",
+     "chip": "△ Proposed fixture",
+     "kv": [
+      [
+       "Briefs in this tab",
+       "2 · not posted"
+      ],
+      [
+       "Posted requests",
+       "1 · REQ-0012 · USD 4,000.00"
+      ],
+      [
+       "Your pledges",
+       "1 · USD 5,000.00 · not collected"
+      ],
+      [
+       "Awards and payments",
+       "None · not available here"
+      ]
+     ],
+     "rows": [
+      [
+       "REQ-0012 · Receivables-lag step for the cash-flow template",
+       "Task bounty · a model",
+       "USD 4,000.00",
+       "Posted 10 Dec 2026 10:14 UTC · read back",
+       "Members of PRJ-014"
+      ],
+      [
+       "Loan schedule template (milestone M3)",
+       "Research sponsorship · a model",
+       "USD 10,000.00",
+       "Draft · kept in this tab",
+       "Only you",
+       {
+        "act": "Open brief",
+        "to": "brief",
+        "ctx": "PRJ-014 · funding brief · Research sponsorship · USD 10,000.00 · kept in this tab"
+       }
+      ],
+      [
+       "Simulated-order test harness for a paper rebalancing bot",
+       "Task bounty · a paper bot or strategy code",
+       "USD 3,000.00",
+       "Draft · kept in this tab",
+       "Only you",
+       {
+        "act": "Open brief",
+        "to": "brief",
+        "ctx": "PRJ-014 · funding brief · Task bounty · USD 3,000.00 · subject: paper bot · kept in this tab"
+       }
+      ]
+     ]
+    },
+    {
+     "key": "refused",
+     "label": "Posting refused",
+     "tone": "bad",
+     "title": "Not posted · you cannot post for this project",
+     "text": "Only the project owner can post a funding request for PRJ-014. Your brief is unchanged and still in this tab. Nothing became visible to anyone.",
+     "task": "ask Ana Ribeiro to post it, or copy the reviewed text to her.",
+     "cta": "Back to your briefs",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "Your briefs are still here because they live in this tab. Posting is paused; nothing was queued on your behalf.",
+     "task": "edit and retain briefs; post after you reconnect.",
+     "cta": "Back to your briefs"
+    }
+   ],
+   "actions": [
+    [
+     "Prepare a funding brief",
+     "brief"
+    ],
+    [
+     "Open FND-0003",
+     "sponsorship"
+    ],
+    [
+     "Find a bounty",
+     "bounties"
+    ],
+    [
+     "Held: collecting contributions",
+     "settle"
+    ]
+   ],
+   "search": "Search your requests"
+  },
+  "sponsorship": {
+   "id": "G09-S04",
+   "route": "/funding",
+   "h1": "FND-0003 · Open runway templates",
+   "states": [
+    {
+     "key": "demo",
+     "label": "Demo pledges",
+     "tone": "info",
+     "title": "USD 12,500.00 committed. Nothing collected.",
+     "text": "Three demo pledges with a draft agreement make up the committed amount. Not counted: PLG-04 Atlas Ventures (demo), USD 7,500.00, because it has no agreement. Collection and payouts are not implemented, so Available and Paid are USD 0.00.",
+     "task": "read the milestones and terms, or draft a pledge of your own.",
+     "cta": "Why nothing is collected",
+     "to": "settle"
+    },
+    {
+     "key": "refused",
+     "label": "Pledge refused",
+     "tone": "bad",
+     "title": "Not kept · this would exceed the target",
+     "text": "A pledge of USD 20,000.00 would bring committed to USD 32,500.00, above the USD 30,000.00 target. The most that can still be committed is USD 17,500.00. Your other entries are kept and no total changed.",
+     "task": "lower the amount to USD 17,500.00 or less.",
+     "cta": "Back to the pledge",
+     "chip": "▲ Not kept"
+    },
+    {
+     "key": "draftpledge",
+     "label": "Draft pledge",
+     "tone": "wait",
+     "title": "Draft pledge kept in this tab",
+     "text": "USD 2,500.00 from Northwind Analytics (demo) with a draft agreement. If it were recorded, committed would be USD 15,000.00 (50% of target). It has not been recorded: only you can see it and the totals above are unchanged.",
+     "task": "change or discard the draft. Recording a pledge needs a pledge service.",
+     "cta": "See your pledges",
+     "to": "mine"
+    },
+    {
+     "key": "recorded",
+     "label": "Recorded · read back",
+     "tone": "ok",
+     "title": "Pledge recorded as PLG-05",
+     "text": "The pledge service returned PLG-05 at 10 Dec 2026 10:22 UTC: Northwind Analytics (demo), USD 2,500.00, draft agreement. Committed now reads USD 15,000.00 (50% of target) from 4 counted pledges. Recording a pledge collected nothing: Available is still USD 0.00.",
+     "task": "copy the pledge ID, withdraw the pledge, or read the terms.",
+     "cta": "Why nothing is collected",
+     "to": "settle",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "withdrawn",
+     "label": "Pledge withdrawn",
+     "tone": "info",
+     "title": "PLG-05 withdrawn",
+     "text": "You withdrew PLG-05 at 10 Dec 2026 11:05 UTC (confirmation WDR-0005). Committed is back to USD 12,500.00 (42% of target). No money had been collected, so there is nothing to refund.",
+     "task": "pledge again, or read the terms.",
+     "cta": "Back to the sponsorship",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "delivered",
+     "label": "Milestone delivered",
+     "tone": "info",
+     "title": "M1 delivered · payout unavailable",
+     "text": "M1 DCF template was delivered on 18 Nov 2026. A delivered milestone is not a paid milestone: no payout exists, so its USD 10,000.00 budget stays a budget.",
+     "task": "read the milestone report, or see what a payout would need.",
+     "cta": "What a payout would need",
+     "to": "payout"
+    },
+    {
+     "key": "denied",
+     "label": "No access",
+     "tone": "bad",
+     "title": "You cannot open this sponsorship",
+     "text": "FND-0003 belongs to PRJ-014 and you are not a member of that project. Its amounts and pledges are not shown.",
+     "task": "go back to funding, or ask the project owner for access.",
+     "cta": "Back to funding",
+     "to": "hub",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "The amounts on this page are the demo records already loaded. A draft pledge can still be kept in this tab.",
+     "task": "read and draft; nothing is waiting to be sent.",
+     "cta": "Back to the sponsorship"
+    }
+   ],
+   "actions": [
+    [
+     "Your requests and pledges",
+     "mine"
+    ],
+    [
+     "Held: collecting contributions",
+     "settle"
+    ],
+    [
+     "Find a bounty",
+     "bounties"
+    ],
+    [
+     "Funding instruments",
+     "hub"
+    ]
+   ]
+  },
+  "bounties": {
+   "id": "G09-S05",
+   "route": "/funding",
+   "h1": "Bounties on Atlas Runway Plan",
+   "states": [
+    {
+     "key": "all",
+     "label": "All bounties",
+     "tone": "info",
+     "title": "Showing 5 of 5",
+     "text": "Platform: 5 bounties. 3 are open, claimed or in review, with USD 9,000.00 in demo pledges. None is escrowed. One is open for claims: BNT-0009.",
+     "task": "filter by status, open the bounty in review, or try the simulated journey for BNT-0007 from the claim.",
+     "cta": "Try the simulated journey · BNT-0007",
+     "to": "claim"
+    },
+    {
+     "key": "nomatch",
+     "label": "Empty filter",
+     "tone": "info",
+     "title": "No bounty matches “Disputed”",
+     "text": "5 bounties exist outside this filter. This is an empty filter, not an empty platform. The platform line still reads 5 bounties, 3 open, claimed or in review.",
+     "task": "show all bounties, or choose another status.",
+     "cta": "Show all bounties"
+    },
+    {
+     "key": "ineligible",
+     "label": "Not eligible",
+     "tone": "bad",
+     "title": "You are not eligible to claim these bounties",
+     "text": "Every bounty here is for members of Northwind Analytics only. You can read the terms, but “Claim it” will be refused for you.",
+     "task": "read the deliverables and acceptance terms, or ask the sponsor about membership.",
+     "cta": "See the refusal in the simulated journey",
+     "to": "claim"
+    },
+    {
+     "key": "closed",
+     "label": "Closed only",
+     "tone": "info",
+     "title": "Showing 2 of 5 · Closed",
+     "text": "BNT-0004 closed unclaimed on 1 Nov 2026. BNT-0005: the sponsor withdrew it before any claim; reason recorded. No money was involved in either.",
+     "task": "show all bounties to see the three that are still live.",
+     "cta": "Show all bounties"
+    },
+    {
+     "key": "claimedother",
+     "label": "Claimed by another",
+     "tone": "warn",
+     "title": "BNT-0008 is claimed",
+     "text": "Exclusively claimed by another contributor, Priya Nair (demo). It reopens if the claim lapses on 15 Dec.",
+     "task": "show all bounties; BNT-0009 is open for claims.",
+     "cta": "Show all bounties"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "The five demo bounties already on this page stay readable and filterable. The simulated journey also works offline because it runs in this tab.",
+     "task": "filter, read terms and try the journey.",
+     "cta": "Show all bounties"
+    }
+   ],
+   "actions": [
+    [
+     "Try the simulated journey · BNT-0007",
+     "claim"
+    ],
+    [
+     "Open review of BNT-0007",
+     "review"
+    ],
+    [
+     "Funding instruments",
+     "hub"
+    ]
+   ]
+  },
+  "claim": {
+   "id": "G09-S06",
+   "route": "/funding",
+   "h1": "Simulated journey · BNT-0007 Receivables-lag step for the cash-flow template",
+   "states": [
+    {
+     "key": "attached",
+     "label": "Evidence attached",
+     "tone": "info",
+     "title": "Evidence attached · not yet submitted",
+     "text": "PR #212 @ 5be0d14 · MDL-0007 v1.4-draft · RUN-2296 is selected and readable. The reviewer has not been asked yet. Your claim is exclusive until 15 Dec 2026.",
+     "task": "swap the evidence, or submit the deliverable to ask for review.",
+     "cta": "Submit the deliverable"
+    },
+    {
+     "key": "failed",
+     "label": "Submission failed",
+     "tone": "bad",
+     "title": "Refused · Mateo Silva (demo): submission failed",
+     "text": "Submission failed: GeFi cannot read PR #214, which is in a private fork. Link a readable pull request and submit again; your claim is kept. The status is still Claimed and no review was requested.",
+     "task": "attach PR #212, which is readable, and submit again.",
+     "cta": "Attach PR #212 instead",
+     "chip": "▲ Not submitted"
+    },
+    {
+     "key": "requested",
+     "label": "Review requested",
+     "tone": "wait",
+     "title": "Done · Mateo Silva (demo): waiting for review",
+     "text": "Submission 1 linked to PR #212 @ 5be0d14 · MDL-0007 v1.4-draft · RUN-2296. Waiting for review. In this simulation no message was sent to the reviewer; the status is “Submission in review”.",
+     "task": "open the reviewer’s view to continue the journey as Tomás Weber (demo).",
+     "cta": "Continue as the reviewer",
+     "to": "review"
+    },
+    {
+     "key": "open",
+     "label": "Open",
+     "tone": "info",
+     "title": "Open for claims",
+     "text": "Posted. Members of Northwind Analytics can claim it until 15 Dec 2026. The claim is exclusive: one contributor at a time.",
+     "task": "claim it as Mateo Silva (demo).",
+     "cta": "Claim it"
+    },
+    {
+     "key": "claimed",
+     "label": "Claimed",
+     "tone": "ok",
+     "title": "Done · claimed exclusively by Mateo Silva (demo)",
+     "text": "The bounty is yours to deliver until 15 Dec 2026. Nothing has been attached yet, and nobody has been notified in this simulation.",
+     "task": "attach the evidence the reviewer will check.",
+     "cta": "Attach PR #212"
+    },
+    {
+     "key": "ineligible",
+     "label": "Not eligible",
+     "tone": "bad",
+     "title": "Refused · Lena Park (demo): not eligible",
+     "text": "Lena Park (demo) is not eligible: this bounty is for members of Northwind Analytics only. The bounty stays Open for claims and nothing was recorded against her.",
+     "task": "act as an eligible contributor, or read the terms.",
+     "cta": "Act as Mateo Silva",
+     "chip": "▲ Refused"
+    },
+    {
+     "key": "taken",
+     "label": "Already claimed",
+     "tone": "warn",
+     "title": "Refused · already claimed",
+     "text": "Already claimed exclusively by Mateo Silva (demo). A second claim is not possible while the first stands.",
+     "task": "choose another open bounty.",
+     "cta": "Back to bounties",
+     "to": "bounties"
+    },
+    {
+     "key": "late",
+     "label": "Deadline passed",
+     "tone": "bad",
+     "title": "Refused · the deadline has passed",
+     "text": "The deadline, 1 Nov 2026, has passed. Nothing can be claimed. This is BNT-0004, FX revaluation step for DS-0102, which closed unclaimed.",
+     "task": "choose a bounty whose deadline is still ahead.",
+     "cta": "Back to bounties",
+     "to": "bounties",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "withdrawn",
+     "label": "Withdrawn",
+     "tone": "info",
+     "title": "Withdrawn before any claim",
+     "text": "The sponsor withdrew the bounty while it was open. No money was involved. A bounty that has been claimed cannot be withdrawn in these terms.",
+     "task": "restart the simulation, or choose another bounty.",
+     "cta": "Back to bounties",
+     "to": "bounties"
+    },
+    {
+     "key": "recorded",
+     "label": "Recorded claim",
+     "tone": "ok",
+     "title": "Claim recorded as CLM-0019",
+     "text": "The bounty service returned CLM-0019 at 10 Dec 2026 09:40 UTC: BNT-0007, claimant Mateo Silva (demo), exclusive until 15 Dec 2026. The sponsor was notified (notification NTF-0044 acknowledged 09:40 UTC). Your claim no longer depends on this browser tab.",
+     "task": "copy the claim ID, attach evidence, or release the claim.",
+     "cta": "Attach PR #212",
+     "chip": "△ Proposed fixture"
+    }
+   ],
+   "actions": [
+    [
+     "Back to bounties",
+     "bounties"
+    ],
+    [
+     "What a payout would need",
+     "payout"
+    ]
+   ]
+  },
+  "review": {
+   "id": "G09-S07",
+   "route": "/funding",
+   "h1": "Review the submission · BNT-0007",
+   "states": [
+    {
+     "key": "inreview",
+     "label": "In review",
+     "tone": "wait",
+     "title": "Submission 1 is waiting for your decision",
+     "text": "Mateo Silva (demo) submitted PR #212 @ 5be0d14 · MDL-0007 v1.4-draft · RUN-2296. C-01 passes on RUN-2296; 3 of 4 private tests pass. You can request changes once under these terms.",
+     "task": "request changes, accept the submission or reject it.",
+     "cta": "Request changes"
+    },
+    {
+     "key": "samereviewer",
+     "label": "Refused",
+     "tone": "bad",
+     "title": "Refused · Tomás Weber (demo): no permission",
+     "text": "Tomás Weber (demo) made the original decision; a different reviewer must decide the dispute. The status is still Disputed and nothing changed.",
+     "task": "hand the dispute to the second reviewer.",
+     "cta": "Act as the second reviewer",
+     "chip": "▲ Refused"
+    },
+    {
+     "key": "changes",
+     "label": "Changes requested",
+     "tone": "warn",
+     "title": "Done · changes requested",
+     "text": "Changes requested for BNT-0007: address the acceptance criteria — Re-running RUN-2291 inputs reproduces lag-adjusted closing cash within USD 1; C-01 passes. Then resubmit. The one change request allowed by these terms is now used.",
+     "task": "wait for submission 2, or act as the contributor to resubmit.",
+     "cta": "Resubmitted: review submission 2"
+    },
+    {
+     "key": "round2",
+     "label": "Round 2",
+     "tone": "wait",
+     "title": "Submission 2 is waiting for your decision",
+     "text": "Submission 2 linked to PR #212 @ 5be0d14 · MDL-0007 v1.4-draft · RUN-2296. Waiting for review. No further change request is possible.",
+     "task": "accept or reject this submission.",
+     "cta": "Reject the submission"
+    },
+    {
+     "key": "limit",
+     "label": "Limit used",
+     "tone": "bad",
+     "title": "Refused · the change request has been used",
+     "text": "The one change request allowed by these demo terms has been used. Accept or reject this submission; a rejection can be disputed before a different reviewer.",
+     "task": "accept or reject submission 2.",
+     "cta": "Back to submission 2",
+     "chip": "▲ Refused"
+    },
+    {
+     "key": "rejected",
+     "label": "Rejected",
+     "tone": "bad",
+     "title": "Done · rejected",
+     "text": "Rejected. The contributor may dispute within 5 business days. No reward state exists for a rejected submission.",
+     "task": "wait for a dispute, or act as the contributor to dispute.",
+     "cta": "Dispute the rejection"
+    },
+    {
+     "key": "disputed",
+     "label": "Disputed",
+     "tone": "warn",
+     "title": "Done · disputed",
+     "text": "Disputed. A second reviewer is assigned. The reviewer who rejected the submission cannot decide the dispute.",
+     "task": "try deciding as the first reviewer (refused), then act as the second reviewer to decide it.",
+     "cta": "Try as the first reviewer"
+    },
+    {
+     "key": "second",
+     "label": "Accepted on second review",
+     "tone": "ok",
+     "title": "Done · accepted on second review",
+     "text": "Accepted on second review by Second reviewer (demo). Reward USD 4,000.00: payment integration unavailable. Nothing was escrowed or paid. This is a review outcome in a simulation, not an award.",
+     "task": "read what an award and a payout would need, or restart the simulation.",
+     "cta": "What a payout would need",
+     "to": "payout"
+    },
+    {
+     "key": "accepted",
+     "label": "Accepted",
+     "tone": "ok",
+     "title": "Done · accepted in review round 1",
+     "text": "Accepted in review round 1 by Tomás Weber (demo). Reward USD 4,000.00: payment integration unavailable. Nothing was escrowed or paid.",
+     "task": "read what an award and a payout would need.",
+     "cta": "What a payout would need",
+     "to": "payout"
+    },
+    {
+     "key": "noperm",
+     "label": "Not the reviewer",
+     "tone": "bad",
+     "title": "Refused · only the reviewer can",
+     "text": "Mateo Silva (demo) cannot accept the submission: only the reviewer can. The status is still Submission in review.",
+     "task": "switch to a reviewer, or wait for the decision.",
+     "cta": "Act as Tomás Weber",
+     "chip": "▲ Refused"
+    },
+    {
+     "key": "stale",
+     "label": "Submission changed",
+     "tone": "warn",
+     "title": "The submission changed while you were reading",
+     "text": "You were deciding on submission 1. Mateo Silva (demo) has since resubmitted after the change request, so submission 2 (PR #212 @ 5be0d14) is now the one in review. Your decision was not recorded against submission 1.",
+     "task": "load submission 2 and decide on it; submission 1 stays in the log.",
+     "cta": "Load submission 2",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "recorded",
+     "label": "Recorded outcome",
+     "tone": "ok",
+     "title": "Review outcome recorded as REV-0031",
+     "text": "The review service returned REV-0031 at 10 Dec 2026 14:02 UTC: BNT-0007, submission 2, accepted on second review, reviewer of record Second reviewer. The outcome is now a durable record. It is still not an award and nothing was paid.",
+     "task": "copy the review ID, or read what an award would need.",
+     "cta": "What a payout would need",
+     "to": "payout",
+     "chip": "△ Proposed fixture"
+    }
+   ],
+   "actions": [
+    [
+     "What a payout would need",
+     "payout"
+    ],
+    [
+     "Why the reward is not collected",
+     "settle"
+    ],
+    [
+     "Back to the claim",
+     "claim",
+     null,
+     "requested"
+    ],
+    [
+     "Back to bounties",
+     "bounties"
+    ]
+   ]
+  },
+  "settle": {
+   "id": "G09-S08",
+   "route": "/funding/collection (proposed · held)",
+   "h1": "Collecting contributions",
+   "lede": "GeFi does not collect, hold or refund money. This page shows where collection would sit between a pledge and a payment, what has to be decided first, and what you can do in the meantime.",
+   "ctx": "FND-0003 · USD 12,500.00 committed · collected: not available · no payment provider · decision held",
+   "chip": "▲ Held · owner decision",
+   "kv": [
+    [
+     "Committed",
+     "USD 12,500.00 · 3 demo pledges with a draft agreement"
+    ],
+    [
+     "Collected",
+     "Not available · no payment provider is connected"
+    ],
+    [
+     "Held in escrow",
+     "Not available"
+    ],
+    [
+     "Refund rules",
+     "Not defined yet"
+    ]
+   ],
+   "tableLabel": "From pledge to settled funds · FND-0003",
+   "cols": [
+    "Stage",
+    "Amount",
+    "What proves it",
+    "Status here"
+   ],
+   "rows": [
+    [
+     "Pledged",
+     "USD 20,000.00 · 4 pledges",
+     "A pledge row per sponsor",
+     "Demo data"
+    ],
+    [
+     "Committed",
+     "USD 12,500.00 · 3 pledges",
+     "A draft agreement on each pledge",
+     "Demo data"
+    ],
+    [
+     "Agreement signed",
+     "—",
+     "A signed agreement with parties, amount and date",
+     "Not available · agreements are drafts"
+    ],
+    [
+     "Collected",
+     "—",
+     "A provider receipt with amount, currency and time",
+     "Held"
+    ],
+    [
+     "Settled",
+     "—",
+     "The provider’s settlement confirmation: funds cleared and no longer reversible",
+     "Held"
+    ],
+    [
+     "Held in escrow",
+     "—",
+     "An escrow balance from the provider",
+     "Held"
+    ],
+    [
+     "Refunded",
+     "—",
+     "A provider refund receipt",
+     "Held · refund rules not defined yet"
+    ]
+   ],
+   "gate": {
+    "title": "Collecting, holding and refunding contributions",
+    "text": "Not available: collecting money needs an owner decision on whether GeFi handles contributions at all, and a payment provider under contract. Briefs, pledges and the bounty journey work without it.",
+    "owner": "GeFi commercial owner, with legal and finance",
+    "needs": "A decision on the legal counterparty; a payment provider contract covering collection, escrow, settlement and refunds; signed (not draft) sponsorship agreements; written refund and withdrawal rules; receipts that can be read back",
+    "until": "A pledge stays a pledge. Committed means pledges with a draft agreement. Collected and escrow read “Not available”; Available and Paid stay USD 0.00 with the reason shown. No card, bank or wallet detail is ever asked for.",
+    "options": [
+     "A · Never collect: GeFi records briefs, pledges and review outcomes only; sponsors and projects settle outside GeFi (current behaviour)",
+     "B · Record settlement made elsewhere: a sponsor or owner attaches an external receipt, shown as “Reported, not verified by GeFi”",
+     "C · Collect through a contracted provider with escrow and refunds, after agreements, rules and receipts exist"
+    ],
+    "cta": "Collect USD 12,500.00 from 3 sponsors"
+   },
+   "states": [
+    {
+     "key": "held",
+     "label": "Held",
+     "tone": "wait",
+     "title": "Nothing can be collected here",
+     "text": "Collecting money is not available. No sponsor has been asked for money and no payment detail is stored.",
+     "task": "draft or read pledges and follow the bounty journey; neither waits for this decision.",
+     "cta": "Back to the sponsorship",
+     "to": "sponsorship"
+    },
+    {
+     "key": "notzero",
+     "label": "Why not 0.00?",
+     "tone": "info",
+     "title": "“Not available” is not “nothing collected yet”",
+     "text": "On the sponsorship page Available reads USD 0.00 because it is calculated from the demo record, where collected and paid are both zero. Here Collected reads “Not available” because there is no provider that could report an amount at all.",
+     "task": "read the sponsorship amounts with their definitions.",
+     "cta": "Open FND-0003",
+     "to": "sponsorship"
+    },
+    {
+     "key": "external",
+     "label": "Paid elsewhere?",
+     "tone": "info",
+     "title": "A sponsor says they have already paid the project directly",
+     "text": "GeFi has no record of money moving and cannot confirm it. The pledge stays “Committed · not collected”. Nothing on this page turns into Collected because someone says so.",
+     "task": "keep the external receipt with your own records; the milestone review does not depend on it.",
+     "cta": "Back to the sponsorship",
+     "to": "sponsorship"
+    },
+    {
+     "key": "refund",
+     "label": "Refund asked",
+     "tone": "warn",
+     "title": "A sponsor asks for a refund",
+     "text": "Nothing was collected, so there is nothing to refund. Refund and withdrawal rules for sponsorships are not defined yet. A pledge can simply be withdrawn once a pledge record exists.",
+     "task": "read the terms of FND-0003.",
+     "cta": "Open FND-0003",
+     "to": "sponsorship"
+    }
+   ],
+   "actions": [
+    [
+     "Held: award and payout",
+     "payout"
+    ],
+    [
+     "Held: investing in a model or bot",
+     "invest"
+    ],
+    [
+     "Open FND-0003",
+     "sponsorship"
+    ],
+    [
+     "Funding instruments",
+     "hub"
+    ]
+   ]
+  },
+  "payout": {
+   "id": "G09-S09",
+   "route": "/funding/payouts (proposed · held)",
+   "h1": "Awards and payouts",
+   "lede": "An accepted submission is a review outcome. It is not an award, and nobody is paid here. This page shows what would have to exist before a reward could be awarded or paid.",
+   "ctx": "BNT-0007 · accepted on second review (simulated) · reward USD 4,000.00 · not awarded · not paid · decision held",
+   "chip": "▲ Held · owner decision",
+   "kv": [
+    [
+     "Review outcome",
+     "Accepted · simulated in this tab"
+    ],
+    [
+     "Award",
+     "Not available"
+    ],
+    [
+     "Reward accrued",
+     "Not available"
+    ],
+    [
+     "Paid to the contributor",
+     "Not available · no payout provider is connected"
+    ]
+   ],
+   "tableLabel": "From accepted work to payment · BNT-0007",
+   "cols": [
+    "Stage",
+    "Who acts",
+    "What proves it",
+    "Status here"
+   ],
+   "rows": [
+    [
+     "Reward pledged",
+     "Sponsor",
+     "The bounty budget: USD 4,000.00 demo pledge",
+     "Demo data · not escrowed"
+    ],
+    [
+     "Review outcome",
+     "Reviewer",
+     "The review step, reviewer and round",
+     "Simulated · Accepted"
+    ],
+    [
+     "Award",
+     "Sponsor",
+     "An award record: decision-maker, amount, time",
+     "Held"
+    ],
+    [
+     "Reward accrued",
+     "GeFi ledger",
+     "A ledger entry owed to the contributor",
+     "Held"
+    ],
+    [
+     "Payee checked",
+     "Contributor and provider",
+     "Verified payee identity and tax status",
+     "Held"
+    ],
+    [
+     "Payment sent",
+     "Payout provider",
+     "A payout receipt with amount, currency and time",
+     "Held"
+    ],
+    [
+     "Payment failed or returned",
+     "Payout provider",
+     "A failure notice with a reason",
+     "Held"
+    ]
+   ],
+   "tables": [
+    {
+     "title": "Milestones on FND-0003",
+     "minW": "640px",
+     "cols": [
+      "Milestone",
+      "Budget",
+      "State"
+     ],
+     "rows": [
+      [
+       "M1 · DCF template",
+       "USD 10,000.00",
+       "Delivered · payout unavailable"
+      ],
+      [
+       "M2 · Three-statement template",
+       "USD 10,000.00",
+       "In progress"
+      ],
+      [
+       "M3 · Loan schedule template",
+       "USD 10,000.00",
+       "Planned"
+      ]
+     ]
+    }
+   ],
+   "gate": {
+    "title": "Awarding and paying rewards",
+    "text": "Not available: paying a contributor needs an owner decision on awards and payouts, and a payout provider under contract. Claiming, submitting, review and dispute work without it.",
+    "owner": "GeFi commercial owner, with legal and finance; the sponsor makes each award",
+    "needs": "A decision on who awards and whether an accrued reward is a liability; payee identity and tax checks; a payout provider contract; collected funds to pay from (see Collecting contributions); a rule for failed or returned payouts; receipts that can be read back",
+    "until": "An accepted submission reads “Reward USD 4,000.00: payment integration unavailable. Nothing was escrowed or paid.” A delivered milestone reads “Delivered · payout unavailable”. The word “Paid” is never shown as a status.",
+    "options": [
+     "A · Record review outcomes only; sponsors reward contributors outside GeFi (current behaviour)",
+     "B · Record an award decision by the sponsor, with no money: “Awarded · payment outside GeFi”",
+     "C · Award, accrue and pay through a contracted provider, after collection (previous page) exists"
+    ],
+    "cta": "Award and pay USD 4,000.00 to Mateo Silva"
+   },
+   "states": [
+    {
+     "key": "held",
+     "label": "Held",
+     "tone": "wait",
+     "title": "No reward can be awarded or paid here",
+     "text": "Awarding and paying rewards are not available. The contributor has not been told that payment is coming, because it is not.",
+     "task": "follow the review journey to its outcome; it does not wait for this decision.",
+     "cta": "Back to the review",
+     "to": "review"
+    },
+    {
+     "key": "askpaid",
+     "label": "“When am I paid?”",
+     "tone": "info",
+     "title": "A contributor asks when the reward will be paid",
+     "text": "The honest answer today: not through GeFi. The submission was accepted in a simulation; the USD 4,000.00 is a demo pledge that was never collected, so there is nothing to pay from.",
+     "task": "read the review outcome and the terms of the bounty.",
+     "cta": "Back to the review",
+     "to": "review"
+    },
+    {
+     "key": "notaward",
+     "label": "Accepted ≠ awarded",
+     "tone": "info",
+     "title": "Accepted is a review outcome, not an award",
+     "text": "A reviewer decides whether the deliverable meets the acceptance terms. Granting the reward would be a separate decision by the sponsor, and paying it a third step by a provider. Only the first exists, and only as a simulation.",
+     "task": "compare the three in the word list on the funding page.",
+     "cta": "Open the word list",
+     "to": "hub"
+    },
+    {
+     "key": "rejectedcase",
+     "label": "Rejected work",
+     "tone": "info",
+     "title": "A rejected submission has no reward state at all",
+     "text": "If the outcome is Rejected, or Disputed and not yet decided, no award or payment stage applies. Nothing is owed and nothing is shown as pending.",
+     "task": "follow the dispute to its outcome.",
+     "cta": "Back to the review",
+     "to": "review",
+     "kv": [
+      [
+       "Review outcome",
+       "Rejected · simulated in this tab"
+      ],
+      [
+       "Award",
+       "Does not apply"
+      ],
+      [
+       "Reward accrued",
+       "Does not apply"
+      ],
+      [
+       "Paid to the contributor",
+       "Does not apply"
+      ]
+     ],
+     "rows": [
+      [
+       "Reward pledged",
+       "Sponsor",
+       "The bounty budget: USD 4,000.00 demo pledge",
+       "Demo data · not escrowed"
+      ],
+      [
+       "Review outcome",
+       "Reviewer",
+       "The review step, reviewer and round",
+       "Simulated · Rejected"
+      ],
+      [
+       "Award",
+       "Sponsor",
+       "An award record: decision-maker, amount, time",
+       "Does not apply"
+      ],
+      [
+       "Reward accrued",
+       "GeFi ledger",
+       "A ledger entry owed to the contributor",
+       "Does not apply"
+      ],
+      [
+       "Payee checked",
+       "Contributor and provider",
+       "Verified payee identity and tax status",
+       "Does not apply"
+      ],
+      [
+       "Payment sent",
+       "Payout provider",
+       "A payout receipt with amount, currency and time",
+       "Does not apply"
+      ],
+      [
+       "Payment failed or returned",
+       "Payout provider",
+       "A failure notice with a reason",
+       "Does not apply"
+      ]
+     ]
+    }
+   ],
+   "actions": [
+    [
+     "Held: collecting contributions",
+     "settle"
+    ],
+    [
+     "Held: investing in a model or bot",
+     "invest"
+    ],
+    [
+     "Back to the review",
+     "review"
+    ],
+    [
+     "Funding instruments",
+     "hub"
+    ]
+   ]
+  },
+  "invest": {
+   "id": "G09-S10",
+   "route": "/funding/investment (proposed · held)",
+   "h1": "Investing in a model or bot",
+   "lede": "GeFi offers no investment and no return of any kind. You cannot put money into a model or a bot here. You can fund development work on one through a bounty or a sponsorship, which promises no return.",
+   "ctx": "Investment product · planned and undefined · no contribution possible · decision held",
+   "chip": "▲ Held · owner decision",
+   "kv": [
+    [
+     "Investment product",
+     "Planned · undefined"
+    ],
+    [
+     "Contributions",
+     "Not possible"
+    ],
+    [
+     "Return, yield or performance",
+     "None shown, none implied"
+    ],
+    [
+     "What you can fund instead",
+     "Development work · bounty or sponsorship"
+    ]
+   ],
+   "cardsTitle": "What you can do instead",
+   "cards": [
+    {
+     "title": "Fund development work on a model",
+     "tag": "Available as a brief",
+     "tone": "ok",
+     "rows": [
+      [
+       "Instrument",
+       "Task bounty or R&D sponsorship"
+      ],
+      [
+       "You get",
+       "The deliverable under the stated licence. No share, no return."
+      ],
+      [
+       "Starts with",
+       "A funding brief"
+      ]
+     ],
+     "act": "Write a brief",
+     "to": "brief"
+    },
+    {
+     "title": "Fund development work on a paper bot",
+     "tag": "Available as a brief",
+     "tone": "ok",
+     "rows": [
+      [
+       "Instrument",
+       "Task bounty or R&D sponsorship"
+      ],
+      [
+       "You get",
+       "Code or a test harness. The bot trades nothing and holds no pooled money."
+      ],
+      [
+       "Starts with",
+       "A funding brief naming the bot as its subject"
+      ]
+     ],
+     "act": "Write a brief",
+     "to": "brief",
+     "ctx": "PRJ-014 · new brief · subject: paper bot test harness"
+    },
+    {
+     "title": "Put money into a model’s or bot’s results",
+     "tag": "Not offered",
+     "tone": "off",
+     "rows": [
+      [
+       "Instrument",
+       "None exists"
+      ],
+      [
+       "Return",
+       "None. No figure is shown and none is implied."
+      ],
+      [
+       "Bot performance",
+       "Unavailable — no completed simulations"
+      ]
+     ],
+     "off": "Planned and undefined: no contribution is possible."
+    }
+   ],
+   "tableLabel": "Before anything here can be designed further, GeFi needs",
+   "cols": [
+    "Needed first",
+    "Status"
+   ],
+   "rows": [
+    [
+     "The legal instrument and who issues it",
+     "Not defined"
+    ],
+    [
+     "The regulatory framework and eligible investors",
+     "Not defined"
+    ],
+    [
+     "Risk disclosures and a supported, scoped return methodology",
+     "Not defined"
+    ],
+    [
+     "Payment, custody and refund flow",
+     "Not defined"
+    ],
+    [
+     "An authorized backend service with audit records",
+     "Does not exist"
+    ]
+   ],
+   "gate": {
+    "title": "An investment product for models or bots",
+    "text": "Not available: offering an investment needs an owner decision on whether GeFi does this at all. Planned and undefined: no contribution is possible. No return, yield or performance figure is shown, and none is implied.",
+    "owner": "GeFi board-level owner, with legal and compliance",
+    "needs": "All five items in the list above, in that order; none exists today",
+    "until": "A model or bot can only be the subject of a development brief. There is no pooled capital, no minimum contribution, no backer count, no funding progress toward an investment target and no projected return anywhere in the product.",
+    "options": [
+     "A · Do not offer investment; keep bounties and sponsorship as the only funded instruments (current behaviour)",
+     "B · Commission a legal and regulatory study first, with no product design until it reports",
+     "C · Define an instrument and build it, only after all five prerequisites exist"
+    ],
+    "cta": "Contribute to this bot"
+   },
+   "states": [
+    {
+     "key": "held",
+     "label": "Held",
+     "tone": "wait",
+     "title": "No contribution is possible",
+     "text": "Investing is not available. Nothing here accepts money, records an investor or shows what an investment might return.",
+     "task": "fund development work with a bounty or a sponsorship instead.",
+     "cta": "Prepare a funding brief",
+     "to": "brief"
+    },
+    {
+     "key": "roi",
+     "label": "“What is the return?”",
+     "tone": "info",
+     "title": "Someone asks what a bot or model returns",
+     "text": "There is no return figure to show. A sponsorship or bounty pays for work and expects nothing back. Where a bot has no completed simulation, its performance reads “Unavailable — no completed simulations”, never a percentage.",
+     "task": "read how a sponsorship states its expected return: “None. Sponsorship is not an investment.”",
+     "cta": "Open FND-0003",
+     "to": "sponsorship"
+    },
+    {
+     "key": "botbrief",
+     "label": "Bot as a subject",
+     "tone": "info",
+     "title": "A bot can be the subject of a brief",
+     "text": "You can ask for a paper bot’s code or test harness to be built, for example “Simulated-order test harness for a paper rebalancing bot”, USD 3,000.00 requested. That funds the work. It is not a stake in what the bot does.",
+     "task": "open that brief, or write your own.",
+     "cta": "Open the brief",
+     "to": "brief"
+    },
+    {
+     "key": "licence",
+     "label": "Not a licence either",
+     "tone": "info",
+     "title": "Funding work is not licensing a model",
+     "text": "Licence revenue is a separate, planned instrument: it is earned when others license a published model or dataset. Nobody funds work in advance through it, and it is not available here.",
+     "task": "read the four instruments side by side.",
+     "cta": "Funding instruments",
+     "to": "hub"
+    }
+   ],
+   "actions": [
+    [
+     "Prepare a funding brief",
+     "brief"
+    ],
+    [
+     "Held: collecting contributions",
+     "settle"
+    ],
+    [
+     "Held: award and payout",
+     "payout"
+    ],
+    [
+     "Funding instruments",
+     "hub"
+    ],
+    [
+     "Learn a supported task",
+     "learn"
+    ]
+   ]
+  },
+  "learn": {
+   "id": "G09-S11",
+   "route": "/learn",
+   "h1": "Learn a supported task",
+   "states": [
+    {
+     "key": "ready",
+     "label": "Ready",
+     "tone": "info",
+     "title": "3 task guides and 6 references",
+     "text": "Open a guide to see what you need before you start, its steps and the demo step it supports. You can mark a guide read in this session. Reading progress is not saved to an account or server.",
+     "task": "open a guide, search, or follow a path through several of them.",
+     "cta": "Follow a path",
+     "to": "paths"
+    },
+    {
+     "key": "runlost",
+     "label": "Run no longer available",
+     "tone": "bad",
+     "title": "Your session-only run LOCAL-RUN-88b1fd41 is no longer available",
+     "text": "It existed only in this browser’s memory and was cleared when the page was reloaded or opened in a new tab. What was lost: the run and its 24 calculated periods, the assumption inputs you entered for it, and any unsent review text or decision draft attached to it. None of it can be restored, and no other run was put in its place. Nothing was saved to a server.",
+     "task": "recalculate a new run in the builder (it starts from the baseline inputs), or open the worked example: RUN-2291 baseline.",
+     "cta": "Back to the guides",
+     "chip": "▲ Run lost"
+    },
+    {
+     "key": "fromrun",
+     "label": "Opened from a result",
+     "tone": "ok",
+     "title": "Help for Runway · full non-negative months · opened from LOCAL-RUN-88b1fd41 · Assumptions & graph",
+     "text": "Runway counts the full months, from Jan 2027, in which end-of-month cash stays at or above zero. Your run at 3% growth shows 20 months, first shortfall Sep 2028 (USD −179,205), Dec 2028 closing cash USD −927,715. Reading this guide or the example does not change it.",
+     "task": "return to your analysis, or open the worked example: RUN-2291 baseline.",
+     "cta": "Follow the runway path",
+     "to": "paths",
+     "chip": "Calculated in this tab"
+    },
+    {
+     "key": "marked",
+     "label": "Marked read",
+     "tone": "ok",
+     "title": "Marked read in this session",
+     "text": "“Calculate and inspect a runway demo” is marked read. It is kept in this browser’s memory only and is cleared by a refresh. It records only that you marked it; it is not an assessment, course completion or certificate.",
+     "task": "go on to the next guide: “Prepare dataset metadata and inspect readiness”, or see the mark in a path.",
+     "cta": "See it in a path",
+     "to": "paths"
+    },
+    {
+     "key": "nomatch",
+     "label": "No match",
+     "tone": "info",
+     "title": "No matching guides",
+     "text": "Nothing matches “zzz”. Clear search or try runway, metadata or evidence. The guide you had open is still open and has not changed.",
+     "task": "clear the guide search.",
+     "cta": "Clear guide search"
+    },
+    {
+     "key": "notfound",
+     "label": "Guide not found",
+     "tone": "bad",
+     "title": "Guide not found",
+     "text": "This guide identifier is not available. Nothing else was opened in its place.",
+     "task": "open the runway guide explicitly, or choose from the list.",
+     "cta": "Back to the guides"
+    },
+    {
+     "key": "mismatch",
+     "label": "Different version",
+     "tone": "warn",
+     "title": "This guide is written for MDL-0007 v1.3",
+     "text": "Your run uses MDL-0007 v1.4-draft. Steps may not match. The guide was not changed to fit your run, and your run was not changed to fit the guide.",
+     "task": "read the guide knowing the difference, or open the worked example on v1.3.",
+     "cta": "Back to the guides",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "Your browser reports offline",
+     "text": "Loaded reference text and search still work; related-page actions are withheld until you reconnect. Being online later does not itself establish current service access.",
+     "task": "read and search what is already loaded.",
+     "cta": "Back to the guides"
+    }
+   ],
+   "actions": [
+    [
+     "Follow a path",
+     "paths"
+    ],
+    [
+     "Assessments and certificates",
+     "certs"
+    ],
+    [
+     "Discuss the evidence",
+     "community"
+    ],
+    [
+     "Funding & bounties",
+     "hub"
+    ]
+   ]
+  },
+  "paths": {
+   "id": "G09-S12",
+   "route": "/learn/paths (proposed)",
+   "h1": "Learning paths",
+   "lede": "A path puts existing guides and references in a useful order for one job. Open a step, mark it read, and resume where you stopped. In this session your marks stay in this browser and are cleared by a refresh.",
+   "ctx": "Northwind Analytics (demo) · LP-01 v1 · 2 of 3 steps marked · this session only",
+   "chip": "△ Proposed fixture",
+   "kv": [
+    [
+     "Resume",
+     "LP-01 · step 3 of 3"
+    ],
+    [
+     "Marked read",
+     "2 of 5 steps · this session only"
+    ],
+    [
+     "Paths started",
+     "1 of 2"
+    ],
+    [
+     "Saved to your account",
+     "No · not available"
+    ]
+   ],
+   "cardsTitle": "Paths",
+   "cards": [
+    {
+     "title": "LP-01 · From inputs to a runway result",
+     "tag": "2 of 3 marked · 67%",
+     "tone": "info",
+     "rows": [
+      [
+       "For",
+       "Model builder / analyst"
+      ],
+      [
+       "Written for",
+       "MDL-0007 v1.3"
+      ],
+      [
+       "Before you start",
+       "None. It uses the labelled demo model and inputs."
+      ],
+      [
+       "Next step",
+       "3 · Distinguish scenarios, generated paths and forecasts"
+      ]
+     ],
+     "act": "Resume at step 3",
+     "to": "learn",
+     "ctx": "LP-01 v1 · step 3 of 3 · reference “Distinguish scenarios, generated paths and forecasts” · MDL-0007 v1.3"
+    },
+    {
+     "title": "LP-02 · Review a result and read a release decision",
+     "tag": "Not started · 0 of 2",
+     "tone": "off",
+     "rows": [
+      [
+       "For",
+       "Reviewer / operator"
+      ],
+      [
+       "Written for",
+       "Owner API v1 · cashflow-1-0-0"
+      ],
+      [
+       "Before you start",
+       "A result to review. The examples use labelled demo records."
+      ],
+      [
+       "Next step",
+       "1 · Review and export an authorized cash result"
+      ]
+     ],
+     "act": "Start at step 1",
+     "to": "learn",
+     "ctx": "LP-02 v1 · step 1 of 2 · reference “Review and export an authorized cash result”"
+    }
+   ],
+   "tableLabel": "Steps",
+   "cols": [
+    "Path · step",
+    "Content",
+    "Kind",
+    "Marked read"
+   ],
+   "rows": [
+    [
+     "LP-01 · 1",
+     "Calculate and inspect a runway demo",
+     "Task guide",
+     "Yes · this session"
+    ],
+    [
+     "LP-01 · 2",
+     "Read a cash-flow calculation",
+     "Reference",
+     "Yes · this session"
+    ],
+    [
+     "LP-01 · 3",
+     "Distinguish scenarios, generated paths and forecasts",
+     "Reference",
+     "No · next step",
+     {
+      "act": "Open step",
+      "to": "learn",
+      "ctx": "LP-01 v1 · step 3 of 3 · reference “Distinguish scenarios, generated paths and forecasts” · MDL-0007 v1.3"
+     }
+    ],
+    [
+     "LP-02 · 1",
+     "Review and export an authorized cash result",
+     "Reference",
+     "No",
+     {
+      "act": "Open step",
+      "to": "learn",
+      "ctx": "LP-02 v1 · step 1 of 2 · reference “Review and export an authorized cash result”"
+     }
+    ],
+    [
+     "LP-02 · 2",
+     "Prepare a review and read a release decision",
+     "Reference",
+     "No"
+    ]
+   ],
+   "chart": {
+    "title": "Steps marked read, by path",
+    "unit": "steps",
+    "period": "This session",
+    "decimals": 0,
+    "labels": [
+     "LP-01",
+     "LP-02"
+    ],
+    "series": [
+     {
+      "name": "Marked read",
+      "values": [
+       2,
+       0
+      ]
+     },
+     {
+      "name": "Steps in path",
+      "values": [
+       3,
+       2
+      ]
+     }
+    ],
+    "note": "LP-01 has 2 of its 3 steps marked read; LP-02 has 0 of 2. Together 2 of 5 steps."
+   },
+   "states": [
+    {
+     "key": "session",
+     "label": "This session",
+     "tone": "info",
+     "title": "Resume LP-01 at step 3",
+     "text": "You have marked 2 of 3 steps in “From inputs to a runway result”. Your marks are kept in this browser’s memory only. They are not saved to an account, and a mark is not an assessment or a certificate.",
+     "task": "resume at step 3, or start the second path.",
+     "cta": "Resume at step 3",
+     "to": "learn"
+    },
+    {
+     "key": "lost",
+     "label": "Not saved",
+     "tone": "warn",
+     "title": "Progress was not saved",
+     "text": "This page was reloaded, so the marks from your last visit are gone: 0 of 5 steps are marked. Nothing was stored on a server, so there is no history to bring back and none has been made up.",
+     "task": "open any step again; the content has not changed.",
+     "cta": "Start LP-01 at step 1",
+     "to": "learn"
+    },
+    {
+     "key": "saved",
+     "label": "Saved · read back",
+     "tone": "ok",
+     "title": "Progress saved to your account",
+     "text": "Saved 10 Dec 2026 09:12 UTC and read back: LP-01 v1, steps 1 and 2 marked, last on “Read a cash-flow calculation” (written for MDL-0007 v1.3), from this device. Record PRG-0207. It will be here when you sign in elsewhere.",
+     "task": "resume at step 3, see what is stored, or delete your progress.",
+     "cta": "Resume at step 3",
+     "to": "learn",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "pending",
+     "label": "Saving",
+     "tone": "wait",
+     "title": "Saving your progress · not yet confirmed",
+     "text": "Your mark on step 2 was sent at 10 Dec 2026 09:12 UTC. Nothing has come back yet, so it counts only in this browser for now.",
+     "task": "keep reading. If you close the tab now, step 2 may not be saved.",
+     "cta": "Check again",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "savefailed",
+     "label": "Save failed",
+     "tone": "bad",
+     "title": "Not saved · the progress service did not confirm",
+     "text": "Your mark on step 2 is kept in this browser, but your account still shows step 1 (saved 10 Dec 2026 08:40 UTC). Nothing was lost on this device.",
+     "task": "try again, or keep reading; the mark stays here until you refresh.",
+     "cta": "Try again",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "conflict",
+     "label": "Two devices",
+     "tone": "warn",
+     "title": "Your devices disagree",
+     "text": "This browser: step 2 marked at 10 Dec 2026 09:12 UTC. Your phone: step 1 marked at 10 Dec 2026 08:40 UTC. The furthest step, step 2, is kept, and both times stay on the record. Nothing was removed.",
+     "task": "resume at step 3, or open the record to see both entries.",
+     "cta": "Resume at step 3",
+     "to": "learn",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "changed",
+     "label": "Content changed",
+     "tone": "warn",
+     "title": "Step 1 was updated after you read it",
+     "text": "You marked “Calculate and inspect a runway demo” when it was written for MDL-0007 v1.3. It is now written for v1.4-draft. Your mark is kept and labelled “read on an earlier version”; it is not counted as read on the current one.",
+     "task": "read the updated step, or continue to step 3.",
+     "cta": "Open step 1 again",
+     "to": "learn",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "signedout",
+     "label": "Signed out",
+     "tone": "bad",
+     "title": "Sign in to keep progress across devices",
+     "text": "You can read every path without signing in, and your marks stay in this browser. Saved progress needs an account, and none is active in this browser.",
+     "task": "keep reading here; nothing is hidden from you.",
+     "cta": "Open the guides",
+     "to": "learn"
+    },
+    {
+     "key": "nopath",
+     "label": "No path for this job",
+     "tone": "info",
+     "title": "No path covers this job yet",
+     "text": "There are 2 paths, for a model builder or analyst and for a reviewer or operator. Nothing is published for other jobs. The guides and references themselves are all still available.",
+     "task": "search the guides and references directly.",
+     "cta": "Open the guides",
+     "to": "learn"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "Steps that are already loaded stay readable and you can still mark them here. Other steps open when you reconnect.",
+     "task": "read loaded steps and mark them in this browser.",
+     "cta": "Open the guides",
+     "to": "learn"
+    }
+   ],
+   "actions": [
+    [
+     "Open the guides",
+     "learn"
+    ],
+    [
+     "Assessments and certificates",
+     "certs"
+    ],
+    [
+     "Discuss the evidence",
+     "community"
+    ]
+   ]
+  },
+  "certs": {
+   "id": "G09-S13",
+   "route": "/learn/certificates (proposed · held)",
+   "h1": "Assessments and certificates",
+   "lede": "GeFi does not assess what you have learned and does not issue certificates. Marking a guide read records only that you marked it. This page shows what would have to be agreed before a certificate could mean anything.",
+   "ctx": "No assessment · no certificate · no issuer · decision held",
+   "chip": "▲ Held · owner decision",
+   "kv": [
+    [
+     "Certificates issued",
+     "None · not offered"
+    ],
+    [
+     "Assessments",
+     "None exist"
+    ],
+    [
+     "Your read marks",
+     "2 of 5 steps · not a completion"
+    ],
+    [
+     "Badges and scores",
+     "Not shown anywhere"
+    ]
+   ],
+   "tableLabel": "What a certificate would have to state",
+   "cols": [
+    "Criterion",
+    "What has to be decided",
+    "Status"
+   ],
+   "rows": [
+    [
+     "What it certifies",
+     "The exact skill or task, and the model or interface version it was assessed on",
+     "Not decided"
+    ],
+    [
+     "How it is assessed",
+     "The assessment, the pass rule and how many attempts",
+     "No assessment exists"
+    ],
+    [
+     "Who issues it",
+     "The named issuer and who signs for it",
+     "Not decided"
+    ],
+    [
+     "Whose it is",
+     "How the learner’s identity is checked",
+     "Not decided"
+    ],
+    [
+     "How long it lasts",
+     "Issue date, expiry, and what happens when the content version changes",
+     "Not decided"
+    ],
+    [
+     "How it is withdrawn",
+     "Who can revoke it and how a holder is told",
+     "Not decided"
+    ],
+    [
+     "How others check it",
+     "A public read that confirms a certificate ID is genuine and current",
+     "Does not exist"
+    ]
+   ],
+   "gate": {
+    "title": "Assessments and certificates",
+    "text": "Not available: issuing a certificate needs an owner decision on what it certifies and who stands behind it. Guides, references, paths and read marks work without it.",
+    "owner": "GeFi product owner, with legal and the documentation owner",
+    "needs": "Agreed certification criteria (all seven rows above); an assessment with a pass rule; a named issuer; an identity check; saved progress on an account; expiry and revocation rules; a verification read",
+    "until": "No certificate, badge, score, hours-learned or completion claim is shown. A path with every step marked reads “Path read”, with the note that it is not an assessment or a certificate.",
+    "options": [
+     "A · No certificates: keep read marks and “Path read” only (current behaviour)",
+     "B · Assessments without certificates: a self-check quiz per path whose result is shown only to the learner",
+     "C · Issued certificates, after criteria, issuer, identity check, expiry, revocation and verification all exist"
+    ],
+    "cta": "Issue a certificate for LP-01"
+   },
+   "states": [
+    {
+     "key": "held",
+     "label": "Held",
+     "tone": "wait",
+     "title": "No certificate can be issued here",
+     "text": "Certificates are not offered. Nothing on this page records an assessment result or creates anything you could present to someone else.",
+     "task": "keep learning with guides and paths; they do not wait for this decision.",
+     "cta": "Back to paths",
+     "to": "paths"
+    },
+    {
+     "key": "askcert",
+     "label": "“Where is my certificate?”",
+     "tone": "info",
+     "title": "You marked every step of a path",
+     "text": "The path reads “Path read”. That means you marked each step in this session. It is not a completion record, a grade or a certificate, and GeFi does not confirm it to anyone.",
+     "task": "continue with another path or go back to your analysis.",
+     "cta": "Back to paths",
+     "to": "paths",
+     "chip": "△ Proposed fixture"
+    },
+    {
+     "key": "thirdparty",
+     "label": "Someone asks for proof",
+     "tone": "info",
+     "title": "An employer or client asks you to prove GeFi training",
+     "text": "There is nothing to send. GeFi holds no assessment result for you and issues no document. Please do not describe read marks as a certification.",
+     "task": "share the public guides themselves; they are open to read.",
+     "cta": "Open the guides",
+     "to": "learn"
+    },
+    {
+     "key": "notcompliance",
+     "label": "Not a compliance status",
+     "tone": "info",
+     "title": "A read mark says nothing about a model, a dataset or a firm",
+     "text": "Learning marks belong to a reader. They are never shown as a certified, approved or compliant status on a model, a dataset, a review or an organization.",
+     "task": "read how evidence and review records state their own scope.",
+     "cta": "Open the guides",
+     "to": "learn"
+    }
+   ],
+   "actions": [
+    [
+     "Back to paths",
+     "paths"
+    ],
+    [
+     "Open the guides",
+     "learn"
+    ],
+    [
+     "Held: groups and moderation",
+     "community"
+    ]
+   ]
+  },
+  "community": {
+   "id": "G09-S14",
+   "route": "/learn (section “Discuss the evidence”) · /community/groups (proposed · held)",
+   "h1": "Discuss the evidence · labelled examples",
+   "lede": "These are sample discussion prompts, not live posts or endorsements. You can prepare a report about one; it stays in this page and is sent to nobody. Joining a group grants no data access and commits no capital.",
+   "ctx": "2 sample prompts · no live posting, membership or moderation · decision held",
+   "chip": "▲ Held · owner decision",
+   "kv": [
+    [
+     "Sample prompts",
+     "2 · not live posts"
+    ],
+    [
+     "Groups you belong to",
+     "None · groups are not available"
+    ],
+    [
+     "Report drafts",
+     "0 · kept in page memory only"
+    ],
+    [
+     "Moderator contacted",
+     "No"
+    ]
+   ],
+   "tableLabel": "Sample discussion prompts",
+   "cols": [
+    "Prompt",
+    "Model / version",
+    "Evidence to inspect",
+    "Disclosure"
+   ],
+   "rows": [
+    [
+     "Why did this changed-assumption case cross zero?",
+     "MDL-0007 v1.3",
+     "RUN-2292, compared with RUN-2291: inspect all 24 periods and the changed growth input.",
+     "Illustrative model-builder author; assumes the sample input sources. No real person or community activity is represented."
+    ],
+    [
+     "Does a matching digest prove the financial calculation?",
+     "MDL-0012 v0.5",
+     "DS-0102 v3 metadata envelope: byte and context checks are separate from runtime proof and current permission.",
+     "Illustrative reviewer author; no independent verifier result, certification or commercial relationship is asserted."
+    ]
+   ],
+   "tables": [
+    {
+     "title": "Groups, posting and moderation",
+     "minW": "820px",
+     "cols": [
+      "Function",
+      "What it would need",
+      "Status here"
+     ],
+     "rows": [
+      [
+       "Read sample prompts",
+       "Nothing more",
+       "Available"
+      ],
+      [
+       "Prepare a report draft",
+       "Nothing more",
+       "Available · kept in page memory only"
+      ],
+      [
+       "Send a report to a moderator",
+       "A moderation queue and a receipt",
+       "Held"
+      ],
+      [
+       "Post or reply",
+       "Stored posts tied to a model version or run, with author and time",
+       "Held"
+      ],
+      [
+       "Join a public group",
+       "A membership record",
+       "Held"
+      ],
+      [
+       "Ask to join a private group",
+       "A request, an approver and a decision",
+       "Held"
+      ],
+      [
+       "Lead a group: approve, remove, set a member limit",
+       "Roles and an audit record",
+       "Held"
+      ]
+     ]
+    }
+   ],
+   "gate": {
+    "title": "Durable groups, live posting and moderation",
+    "text": "Not available: live discussion needs an owner decision on whether GeFi hosts a community, and someone to moderate it. Live posting, membership and moderation are not connected. The sample prompts and the report draft work without it.",
+    "owner": "GeFi product owner, with trust and safety and the privacy owner",
+    "needs": "A decision on public and private groups, who approves a private request and any member limit; stored posts tied to a model version or run; a moderation queue with named moderators and a report receipt; rules on privacy and conflict-of-interest disclosure",
+    "until": "Discussion stays two labelled sample prompts. A report is an unsubmitted draft in page memory. No group can be joined, no request is pending anywhere, and popularity is never shown as technical validation.",
+    "options": [
+     "A · Keep labelled sample prompts and local report drafts only (current behaviour)",
+     "B · Project-scoped discussion only, inside collaboration, tied to a run or version, with no public groups",
+     "C · Durable public and private groups with membership requests, leaders, posting and moderation"
+    ],
+    "cta": "Join this group"
+   },
+   "states": [
+    {
+     "key": "examples",
+     "label": "Sample prompts",
+     "tone": "info",
+     "title": "Two sample prompts, nothing live",
+     "text": "Each prompt names a model version and the evidence to inspect, with a disclosure of who an author would be. Popularity is not technical validation. Nobody has posted, joined or replied.",
+     "task": "open the evidence named in a prompt, or prepare a report draft below.",
+     "cta": "Open the guides",
+     "to": "learn"
+    },
+    {
+     "key": "invalid",
+     "label": "Report not kept",
+     "tone": "bad",
+     "title": "Describe the concern",
+     "text": "Describe the concern in up to 2000 characters. Do not include private data or credentials. Your chosen prompt is kept; nothing was drafted or sent.",
+     "task": "write the concern and keep the draft.",
+     "cta": "Back to the prompts",
+     "chip": "▲ Not kept"
+    },
+    {
+     "key": "draft",
+     "label": "Draft kept",
+     "tone": "wait",
+     "title": "Unsubmitted report draft",
+     "text": "Kept in page memory only. No moderator was contacted; reloading clears this draft. It concerns “Why did this changed-assumption case cross zero?”.",
+     "task": "discard the draft and return to the discussion, or copy its text.",
+     "cta": "Discard draft and return to discussion"
+    },
+    {
+     "key": "held",
+     "label": "Held",
+     "tone": "wait",
+     "title": "No group can be joined here",
+     "text": "Groups are not available. There are no groups, no members and no pending requests. Joining a group would grant no data access and commit no capital.",
+     "task": "discuss a specific run with your project team in collaboration instead.",
+     "cta": "Open the guides",
+     "to": "learn"
+    },
+    {
+     "key": "askjoin",
+     "label": "“Can I join?”",
+     "tone": "info",
+     "title": "You asked to join a group",
+     "text": "There are no groups to join, public or private, so no request was made and nothing is pending for you. If groups are offered later, a request to a private group will read “Request pending · not a member” until someone decides it.",
+     "task": "discuss a specific run with your project team, or prepare a report draft here.",
+     "cta": "Back to the prompts"
+    },
+    {
+     "key": "offline",
+     "label": "Offline",
+     "tone": "warn",
+     "title": "You are offline",
+     "text": "The sample prompts stay readable and a report draft can still be kept in page memory. Links to the evidence open when you reconnect.",
+     "task": "read the prompts and prepare a draft.",
+     "cta": "Back to the prompts"
+    }
+   ],
+   "actions": [
+    [
+     "Open the guides",
+     "learn"
+    ],
+    [
+     "Learning paths",
+     "paths"
+    ],
+    [
+     "Assessments and certificates",
+     "certs"
+    ],
+    [
+     "Funding & bounties",
+     "hub"
+    ]
+   ]
+  }
+ }
+}
