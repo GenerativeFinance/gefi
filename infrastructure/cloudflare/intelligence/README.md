@@ -14,8 +14,12 @@ other than `REPLACE_WITH_INTEL_*` placeholders, and no secret value.
 | `identities.v1.json` | #1606 | Cloudflare tokens, runtime credentials and Access applications (`gefi.intel-infra.identities.v1`) |
 | `intel_identities.py` | #1606 | Validator for the identities contract, checked against the isolation spec |
 | `IDENTITIES.md` | #1606 | Roles, lifetimes, Access policy, finding codes and limits |
+| `limits.v1.json` | #1608 | Budget (unset until the owner approves), usage caps, retention, kill switch and shutdown runbook (`gefi.intel-infra.limits.v1`) |
+| `intel_limits.py` | #1608 | Validator, plus the reference run-or-halt gate `decide` |
+| `shutdown-fixtures.v1.json` | #1608 | 34 gate cases with hand-written expected decisions |
+| `LIMITS.md` | #1608 | Budget, caps, retention, gate and runbook, with their limits |
 
-Limits, retention and shutdown (#1608) and the dry-run planner (#1607) follow in their own PRs.
+The dry-run planner (#1607) follows in its own PR.
 
 ## Ownership
 
@@ -47,6 +51,10 @@ python3 infrastructure/cloudflare/intelligence/intel_infra.py validate --source-
 
 ```bash
 python3 infrastructure/cloudflare/intelligence/intel_identities.py validate --source-sha "$(git rev-parse HEAD)" --out identities-evidence.json
+```
+
+```bash
+python3 infrastructure/cloudflare/intelligence/intel_limits.py validate --source-sha "$(git rev-parse HEAD)" --out limits-evidence.json
 ```
 
 Each later contract validates the specs it depends on as well. An invalid isolation spec therefore fails the
