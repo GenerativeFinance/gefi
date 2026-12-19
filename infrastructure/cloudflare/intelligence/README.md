@@ -11,9 +11,11 @@ other than `REPLACE_WITH_INTEL_*` placeholders, and no secret value.
 | `isolation.v1.json` | #1605 | Workers, D1, R2 and Queue identities, the binding allowlist and egress hosts (`gefi.intel-infra.isolation.v1`) |
 | `intel_infra.py` | #1605 | Validator and evidence writer for the isolation spec |
 | `ISOLATION.md` | #1605 | Boundary, threats, assumptions and limits |
+| `identities.v1.json` | #1606 | Cloudflare tokens, runtime credentials and Access applications (`gefi.intel-infra.identities.v1`) |
+| `intel_identities.py` | #1606 | Validator for the identities contract, checked against the isolation spec |
+| `IDENTITIES.md` | #1606 | Roles, lifetimes, Access policy, finding codes and limits |
 
-Identities and Access (#1606), limits, retention and shutdown (#1608), and the dry-run planner (#1607) follow in
-their own PRs.
+Limits, retention and shutdown (#1608) and the dry-run planner (#1607) follow in their own PRs.
 
 ## Ownership
 
@@ -42,6 +44,13 @@ From the repository root (Python 3.11 or later, no dependencies):
 ```bash
 python3 infrastructure/cloudflare/intelligence/intel_infra.py validate --source-sha "$(git rev-parse HEAD)" --out isolation-evidence.json
 ```
+
+```bash
+python3 infrastructure/cloudflare/intelligence/intel_identities.py validate --source-sha "$(git rev-parse HEAD)" --out identities-evidence.json
+```
+
+Each later contract validates the specs it depends on as well. An invalid isolation spec therefore fails the
+identities check too (`isolation_invalid`), and its evidence lists every subject with its digest.
 
 The evidence (`gefi.intel-infra.evidence.v1`) records:
 - the spec path and its SHA-256;
