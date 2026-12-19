@@ -33,11 +33,14 @@ export function ModuleWorkbench({
   view,
   guide = "runway",
   origin,
+  portfolioExample,
 }: {
   view: View;
   guide?: string;
   /** Learning only: the run, comparison and page the reader opened help from (#111). */
   origin?: LearningOrigin;
+  /** Portfolio only: the G04-S01 labelled example opened from ?state= (#107). */
+  portfolioExample?: string;
 }) {
   const { runs, moduleDrafts, keepModuleDraft } = useWorkspace();
   const visibleDrafts = moduleDrafts.filter(draft => draftKinds[view].includes(draft.kind));
@@ -274,7 +277,7 @@ export function ModuleWorkbench({
           )}
         </>
       )}
-      {view === "portfolio" && <PortfolioWorkspace keep={keep} />}
+      {view === "portfolio" && <PortfolioWorkspace keep={keep} initialExample={portfolioExample} />}
       {view === "collaboration" && <CollaborationDrafts keep={keep} runs={runs} />}
       {view === "funding" && (
         <form
@@ -510,6 +513,12 @@ export function ModuleWorkbench({
                 in this session&rdquo; records only that you marked it; it is not
                 an assessment, course completion or certificate.
               </p>
+              {guideRecord.id === "runway" && (
+                <p className="sm" data-testid="guide-path-link">
+                  Follow in a path:{" "}
+                  <Link href="/learn/paths">LP-01 · From inputs to a runway result, step 1 of 3</Link>
+                </p>
+              )}
               {nextGuide && (
                 <p className="sm">
                   Next:{" "}
