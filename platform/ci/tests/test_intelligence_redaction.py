@@ -246,6 +246,10 @@ class FailClosed(unittest.TestCase):
     def test_attribution_must_match_its_format(self):
         self.refused(dict(ATTRIBUTION, revision=c("github_classic")), "attribution_invalid", "revision")
         self.refused(dict(ATTRIBUTION, revision=SHA.upper()), "attribution_invalid", "revision")
+        # A trailing newline would pass a `$`-anchored pattern; formats are anchored with `\Z`.
+        self.refused(dict(ATTRIBUTION, revision=SHA + "\n"), "attribution_invalid", "revision")
+        self.refused(dict(ATTRIBUTION, repository=REPO + "\n"), "attribution_invalid", "repository")
+        self.refused(dict(ATTRIBUTION, observed_at="2026-12-19T14:00:00Z\n"), "attribution_invalid", "observed_at")
         self.refused(dict(ATTRIBUTION, run_id=True), "attribution_invalid", "run_id")
         self.refused(dict(ATTRIBUTION, run_id=0), "attribution_invalid", "run_id")
         self.refused(dict(ATTRIBUTION, artifact="sha256:xyz"), "attribution_invalid", "artifact")

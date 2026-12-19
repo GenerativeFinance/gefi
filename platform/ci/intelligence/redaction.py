@@ -50,11 +50,11 @@ REASONS = frozenset({
 })
 
 FORMATS = {
-    "repository": re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}$"),
-    "sha": re.compile(r"^[0-9a-f]{40}$"),
-    "digest": re.compile(r"^sha256:[0-9a-f]{64}$"),
-    "schema": re.compile(r"^[a-z0-9][a-z0-9.-]{0,127}\.v[0-9]{1,4}$"),
-    "timestamp": re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?Z$"),
+    "repository": re.compile(r"^[A-Za-z0-9_.-]{1,100}/[A-Za-z0-9_.-]{1,100}\Z"),
+    "sha": re.compile(r"^[0-9a-f]{40}\Z"),
+    "digest": re.compile(r"^sha256:[0-9a-f]{64}\Z"),
+    "schema": re.compile(r"^[a-z0-9][a-z0-9.-]{0,127}\.v[0-9]{1,4}\Z"),
+    "timestamp": re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,9})?Z\Z"),
     "positive_int": None,  # checked by type, not regex
 }
 
