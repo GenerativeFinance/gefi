@@ -30,6 +30,12 @@ def journal_migrations(length=None):
             for index, entry in enumerate(entries[:length], 1)]
 
 
+def job_measurement_mapping():
+    """The `measurementMapping` job-conformance/run.py writes into a durable-job receipt after its own assertions."""
+    return {"tests": 10, "records": 12, "attempts": 5, "duplicateReplay": "passed", "outOfOrderReplay": "passed",
+            "authority": "evidence_only"}
+
+
 def admitted_cases():
     """The consumer's own cases, as its report states them: only the verified ones reach the native verifier."""
     verified, refused = admitted_inventory()
@@ -102,12 +108,14 @@ class NativeProfileTests(unittest.TestCase):
         admitted = self.write("native_artifact", "report.json", {
             **detail, "cases": admitted_cases(), "verificationDispatches": len(admitted_inventory()[0]), "normalBinarySha256": "c" * 64,
             "artifactSha256": sha(admitted_proof), "ownerSourceRevision": ADMITTED_OWNER, "migrations": journal_migrations(15)})
-        self.write("native_artifact", "receipt.json", {**receipt, "cases": len(admitted_cases()),
-                                                       "artifacts": {"report.json": sha(admitted)}})
+        self.write("native_artifact", "receipt.json", {**receipt, "cases": len(admitted_cases()), "ownerSourceRevision": ADMITTED_OWNER,
+                                                       "migrations": 15, "artifacts": {"report.json": sha(admitted)}})
         worker = self.write("native_job", "report.json", {
             **detail, "cases": producer_cases(job_inventory(), 9), "executions": ["attempt"] * 5, "normalBinarySha256": "d" * 64,
             "ownerSourceRevision": JOB_OWNER, "migrations": journal_migrations(15)})
-        self.write("native_job", "receipt.json", {**receipt, "cases": 9, "artifacts": {"report.json": sha(worker)}})
+        self.write("native_job", "receipt.json", {**receipt, "cases": 9, "ownerSourceRevision": JOB_OWNER,
+                                                  "measurementMapping": job_measurement_mapping(),
+                                                  "artifacts": {"report.json": sha(worker)}})
         for lane, expected in (("native_resources", 49), ("native_artifact", len(admitted_cases())), ("native_job", 9)):
             self.assertEqual(self.checks("genuine")[lane]["counts"], counts(expected, expected))
         linux_proof.unlink()

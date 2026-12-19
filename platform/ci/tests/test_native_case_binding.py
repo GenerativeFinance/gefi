@@ -15,7 +15,8 @@ from native_profiles import (ARTIFACTS, FROZEN_OWNERS, GENUINE_CHECKS, HISTORICA
                              RUNNER_ROOT, Rejected, assess_native, job_inventory, measured_counts, required_set,
                              resource_inventory, sha)
 from run import counts
-from test_native_profiles import ADMITTED_OWNER, JOB_OWNER, admitted_cases, journal_migrations, producer_cases
+from test_native_profiles import (ADMITTED_OWNER, JOB_OWNER, admitted_cases, job_measurement_mapping, journal_migrations,
+                                  producer_cases)
 
 VERIFIER = RUNNER_ROOT / "services/zk-verifier"
 # The resource producer's required set at the four retained hosted records' revisions (90d8e4a2, f30412c9, a3d76b68,
@@ -56,13 +57,15 @@ class Records(unittest.TestCase):
 
 
 class DurableJobCases(Records):
-    def job(self, cases=None, **changes):
+    def job(self, cases=None, receipt_changes=(), **changes):
         report = {**self.detail(), "cases": producer_cases(job_inventory(), 9) if cases is None else cases,
                   "executions": ["attempt"] * 5, "normalBinarySha256": "d" * 64, "ownerSourceRevision": JOB_OWNER,
                   "migrations": journal_migrations(15), **changes}
         written = self.write("native_job", "report.json", report)
-        self.write("native_job", "receipt.json", {**self.detail(), "requiredGateSatisfied": True, "cases": len(report["cases"]),
-                                                  "executions": 5, "artifacts": {"report.json": sha(written)}})
+        receipt = {**self.detail(), "requiredGateSatisfied": True, "cases": len(report["cases"]), "executions": 5,
+                   "ownerSourceRevision": JOB_OWNER, "measurementMapping": job_measurement_mapping(),
+                   "artifacts": {"report.json": sha(written)}, **dict(receipt_changes)}
+        self.write("native_job", "receipt.json", {key: value for key, value in receipt.items() if value is not None})
         return self.check("native_job")
 
     def test_inventory_is_the_producers_required_set(self):
@@ -96,15 +99,35 @@ class DurableJobCases(Records):
         self.assertEqual(self.job([*cases, cases[0]])[0], "failed")
         self.assertEqual(self.job(executions=["attempt"] * 4), ("failed", "native_job_executions_mismatch"))
 
+    # S06-T07 (#1222): what the producer copies into its receipt, or asserts before writing it, binds the reader too.
+    def test_receipt_must_name_the_owner_its_report_applied(self):
+        self.assertEqual(self.job(receipt_changes={"ownerSourceRevision": ADMITTED_OWNER}),
+                         ("failed", "native_job_receipt_ownerSourceRevision_mismatch"))
+        self.assertEqual(self.job(receipt_changes={"ownerSourceRevision": None}),
+                         ("failed", "native_job_receipt_ownerSourceRevision_missing"))
+
+    def test_measurement_mapping_must_be_what_the_producer_asserts(self):
+        self.assertEqual(self.job(), ("passed", REQUIREMENT))
+        base = job_measurement_mapping()
+        for label, mapping in (("absent", None), ("nine tests", {**base, "tests": 9}), ("four attempts", {**base, "attempts": 4}),
+                               ("replay failed", {**base, "duplicateReplay": "failed"}),
+                               ("out of order not run", {**base, "outOfOrderReplay": None}),
+                               ("authority claimed", {**base, "authority": "financial"}), ("no records", {**base, "records": 0}),
+                               ("records not an integer", {**base, "records": "12"}), ("not an object", ["passed"])):
+            with self.subTest(label):
+                self.assertEqual(self.job(receipt_changes={"measurementMapping": mapping}),
+                                 ("failed", "native_job_measurement_mapping_mismatch"))
 
 class ResourceCases(Records):
-    def resources(self, cases=None):
+    def resources(self, cases=None, executable_cases=10):
         proof = self.write("native_resources", "native/proof.bin", "proof")
         cases = producer_cases(resource_inventory(), 39) if cases is None else cases
         linux = self.write("native_resources", "native/report.json", {**self.detail(), "cases": cases, "actualProofSha256": sha(proof)})
-        executable = self.write("native_resources", "executable/report.json", {**self.detail(), "cases": producer_cases(set(), 10)})
+        executable = self.write("native_resources", "executable/report.json",
+                                {**self.detail(), "cases": producer_cases(set(), executable_cases)})
         self.write("native_resources", "receipt.json", {
-            **self.detail(), "requiredGateSatisfied": True, "actualLinuxCases": len(cases), "actualRootExecutableCases": 10,
+            **self.detail(), "requiredGateSatisfied": True, "actualLinuxCases": len(cases),
+            "actualRootExecutableCases": executable_cases,
             "productionWorkerSha256": "b" * 64,
             "artifacts": {"native/report.json": sha(linux), "executable/report.json": sha(executable)}})
         return self.check("native_resources")
@@ -128,6 +151,13 @@ class ResourceCases(Records):
                 next(case for case in cases if case["name"] == name)["expectedOutcomeSatisfied"] = False
                 self.assertEqual(self.resources(cases), ("failed", f"native_resources_outcome_not_satisfied:{name}"))
 
+    # S06-T07 (#1222): what the producer copies into its receipt, or asserts before writing it, binds the reader too.
+    def test_root_executable_report_must_hold_exactly_the_producers_10_cases(self):
+        self.assertEqual(self.resources(), ("passed", REQUIREMENT))
+        for count in (9, 11):
+            with self.subTest(count=count):
+                self.assertEqual(self.resources(executable_cases=count),
+                                 ("failed", f"native_resources_executable_cases_mismatch:{count}"))
 
 class GenuineChecks(Records):
     def genuine(self, checks):
@@ -160,17 +190,19 @@ class GenuineChecks(Records):
 
 
 class CompatibilityMigrations(Records):
-    def admitted(self, owner=ADMITTED_OWNER, migrations=None, digest=True, edit_after_receipt=False):
+    def admitted(self, owner=ADMITTED_OWNER, migrations=None, digest=True, edit_after_receipt=False, receipt_changes=()):
         verified, _ = native_profiles.admitted_inventory()
         proof = self.write("native_artifact", "public-proof.bin", "proof")
         report = {**self.detail(), "cases": admitted_cases(), "verificationDispatches": len(verified),
                   "normalBinarySha256": "c" * 64, "artifactSha256": sha(proof), "ownerSourceRevision": owner,
                   "migrations": journal_migrations(15) if migrations is None else migrations}
         written = self.write("native_artifact", "report.json", report)
-        receipt = {**self.detail(), "requiredGateSatisfied": True, "cases": len(report["cases"])}
+        receipt = {**self.detail(), "requiredGateSatisfied": True, "cases": len(report["cases"]), "ownerSourceRevision": owner,
+                   "migrations": len(report["migrations"])}
         if digest:
             receipt["artifacts"] = {"report.json": sha(written)}
-        self.write("native_artifact", "receipt.json", receipt)
+        receipt.update(receipt_changes)
+        self.write("native_artifact", "receipt.json", {key: value for key, value in receipt.items() if value is not None})
         if edit_after_receipt:
             self.write("native_artifact", "report.json", {**report, "verificationDispatches": len(verified)} | {"note": "edited"})
         return self.check("native_artifact")
@@ -207,8 +239,33 @@ class CompatibilityMigrations(Records):
                   "normalBinarySha256": "d" * 64, "ownerSourceRevision": JOB_OWNER, "migrations": journal_migrations(14)}
         written = self.write("native_job", "report.json", report)
         self.write("native_job", "receipt.json", {**self.detail(), "requiredGateSatisfied": True, "cases": 9,
+                                                  "ownerSourceRevision": JOB_OWNER, "measurementMapping": job_measurement_mapping(),
                                                   "artifacts": {"report.json": sha(written)}})
         self.assertEqual(self.check("native_job"), ("failed", f"native_job_migrations_mismatch:{JOB_OWNER}"))
+
+    # S06-T07 (#1222): what the producer copies into its receipt, or asserts before writing it, binds the reader too.
+    def test_receipts_naming_another_owner_or_count_are_refused(self):
+        self.assertEqual(self.admitted(receipt_changes={"ownerSourceRevision": JOB_OWNER}),
+                         ("failed", "native_artifact_receipt_ownerSourceRevision_mismatch"))
+        self.assertEqual(self.admitted(receipt_changes={"migrations": 14}),
+                         ("failed", "native_artifact_receipt_migrations_mismatch"))
+        self.assertEqual(self.admitted(owner=self.revision, migrations=journal_migrations(),
+                                       receipt_changes={"migrations": 15}),
+                         ("failed", "native_artifact_receipt_migrations_mismatch"))
+
+    def test_new_receipts_must_carry_the_fields_their_producer_writes(self):
+        for field in ("ownerSourceRevision", "migrations"):
+            with self.subTest(field=field):
+                self.assertEqual(self.admitted(receipt_changes={field: None}),
+                                 ("failed", f"native_artifact_receipt_{field}_missing"))
+
+    def test_historical_admitted_receipts_are_accepted_without_the_new_fields(self):
+        self.revision = sorted(HISTORICAL_ADMITTED_RECEIPTS)[0]
+        self.assertEqual(self.admitted(digest=False, receipt_changes={"ownerSourceRevision": None, "migrations": None}),
+                         ("passed", REQUIREMENT))
+        # A historical receipt that does name an owner must still name the right one.
+        self.assertEqual(self.admitted(digest=False, receipt_changes={"ownerSourceRevision": JOB_OWNER}),
+                         ("failed", "native_artifact_receipt_ownerSourceRevision_mismatch"))
 
 
 class ProducerInventories(unittest.TestCase):
