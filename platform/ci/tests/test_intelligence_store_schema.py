@@ -20,7 +20,7 @@ NOW = "2026-12-19T00:00:00Z"
 D1 = "a" * 64
 D2 = "b" * 64
 EXPECTED_TABLES = {"projects", "batches", "artifacts", "claims", "evidence", "rights", "aliases", "receipts",
-                   "intel_schema_migrations"}
+                   "intel_schema_migrations", "rights_history", "artifact_sources", "dedup_candidates"}
 
 
 _OPEN = []
@@ -52,11 +52,11 @@ class Migrations(unittest.TestCase):
     def test_fresh_database_gets_every_table_and_a_ledger_row(self):
         conn = mg.connect()
         self.addCleanup(conn.close)
-        self.assertEqual(mg.migrate(conn, now=NOW), [1])
+        self.assertEqual(mg.migrate(conn, now=NOW), [1, 2])
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertEqual(tables, EXPECTED_TABLES)
         self.assertEqual(conn.execute("SELECT version, name FROM intel_schema_migrations").fetchall(),
-                         [(1, "intelligence_metadata")])
+                         [(1, "intelligence_metadata"), (2, "rights_history_and_dedup")])
 
     def test_replay_is_a_no_op_and_two_fresh_builds_have_the_same_schema(self):
         conn = fresh()
@@ -72,9 +72,18 @@ class Migrations(unittest.TestCase):
             mg.migrate(conn, edited, now=NOW)
         self.assertEqual(caught.exception.code, "migration_edited")
 
+    def test_a_database_at_0001_upgrades_forward_to_the_same_schema_as_a_fresh_build(self):
+        conn = mg.connect()
+        self.addCleanup(conn.close)
+        self.assertEqual(mg.migrate(conn, mg.load()[:1], now=NOW), [1])
+        seeded(conn)
+        self.assertEqual(mg.migrate(conn, now=NOW), [2])
+        self.assertEqual(mg.schema_digest(conn), mg.schema_digest(fresh()))
+        self.assertEqual(md.ProjectStore(conn, "alpha").count("evidence"), 1)
+
     def test_a_database_newer_than_the_code_is_refused(self):
         conn = fresh()
-        conn.execute("INSERT INTO intel_schema_migrations VALUES (2, 'future', ?, ?)", ("f" * 64, NOW))
+        conn.execute("INSERT INTO intel_schema_migrations VALUES (99, 'future', ?, ?)", ("f" * 64, NOW))
         with self.assertRaises(mg.MigrationError) as caught:
             mg.migrate(conn, now=NOW)
         self.assertEqual(caught.exception.code, "migration_unknown")
@@ -90,13 +99,13 @@ class Migrations(unittest.TestCase):
 
     def test_a_migration_that_fails_part_way_leaves_nothing_behind(self):
         conn = fresh()
-        broken = mg.load() + [mg.Migration(2, "broken", "c" * 64,
+        broken = mg.load() + [mg.Migration(3, "broken", "c" * 64,
                                            "CREATE TABLE half_done (a INTEGER);\nINSERT INTO no_such_table VALUES (1);\n")]
         with self.assertRaises(sqlite3.OperationalError):
             mg.migrate(conn, broken, now=NOW)
         tables = {r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
         self.assertNotIn("half_done", tables)
-        self.assertEqual(conn.execute("SELECT max(version) FROM intel_schema_migrations").fetchone()[0], 1)
+        self.assertEqual(conn.execute("SELECT max(version) FROM intel_schema_migrations").fetchone()[0], 2)
 
     def test_the_sql_file_has_no_transaction_statements_for_d1(self):
         for migration in mg.load():
