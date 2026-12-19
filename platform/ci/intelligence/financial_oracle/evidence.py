@@ -1,6 +1,6 @@
 """Reproducible evidence for the financial oracles.
 
-    cd platform/ci && python3 -m intelligence.financial_oracle.evidence money [--out report.json]
+    cd platform/ci && python3 -m intelligence.financial_oracle.evidence {money,valuation} [--out report.json]
 
 The report binds the result to the git revision, whether the tree was clean, and the SHA-256 of
 the fixture and of every oracle source file. ``status`` is ``pass`` only when the oracle matches
@@ -18,7 +18,7 @@ import platform
 import subprocess
 import sys
 
-from . import crosscheck, money, money_cases
+from . import crosscheck, crosscheck_valuation, money, money_cases, valuation, valuation_cases
 
 PACKAGE = Path(__file__).resolve().parent
 REPORT_VERSION = "gefi.financial-oracle.evidence.v1"
@@ -45,17 +45,34 @@ def overall(parts: list[str]) -> str:
     return "pass"
 
 
-def money_report() -> dict:
-    doc = money_cases.load()
-    fixture = money_cases.check(doc)
+ORACLES = {
+    "money": (money.CONTRACT, money_cases, crosscheck, [
+        "ISO 4217 currency or exponent validation (syntax only)",
+        "FX rates or their sources (conversion needs an explicit caller rate)",
+        "rounding modes other than half_even in the product kernels (they implement only half_even)",
+    ]),
+    "valuation": (valuation.CONTRACT, valuation_cases, crosscheck_valuation, [
+        "WACC, Gordon terminal value and the DCF equity bridge have no product kernel; they are checked against the hand fixture only",
+        "projected runway is compared only for constant, undelayed, event-free cash (growth 0, delay 0)",
+        "kernel IRR is compared up to 13 cash flows (its degree limit)",
+        "no market data, cost-of-capital estimate or forecast accuracy",
+    ]),
+}
+
+
+def report(name: str) -> dict:
+    contract, cases, bridge, not_claimed = ORACLES[name]
+    doc = cases.load()
+    fixture = cases.check(doc)
     fixture_status = "fail" if fixture["mismatches"] else "pass"
-    python = crosscheck.python_kernels()
-    typescript = crosscheck.typescript_kernels()
+    python = bridge.python_kernels()
+    typescript = bridge.typescript_kernels()
     head = _git("rev-parse", "HEAD")
     dirty = _git("status", "--porcelain", "--", ".")
     return {
         "report": REPORT_VERSION,
-        "contract": money.CONTRACT,
+        "oracle": name,
+        "contract": contract,
         "fixtureVersion": doc["fixtureVersion"],
         "fixtureSha256": doc["_sha256"],
         "revision": head or "unknown",
@@ -66,25 +83,25 @@ def money_report() -> dict:
         "pythonKernels": python,
         "typescriptKernels": typescript,
         "status": overall([fixture_status, python["status"], typescript["status"]]),
-        "notClaimed": [
-            "ISO 4217 currency or exponent validation (syntax only)",
-            "FX rates or their sources (conversion needs an explicit caller rate)",
-            "rounding modes other than half_even in the product kernels (they implement only half_even)",
-        ],
+        "notClaimed": not_claimed,
     }
+
+
+def money_report() -> dict:
+    return report("money")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("oracle", choices=["money"])
+    parser.add_argument("oracle", choices=sorted(ORACLES))
     parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
-    report = money_report()
-    text = json.dumps(report, indent=2, sort_keys=True) + "\n"
+    result = report(args.oracle)
+    text = json.dumps(result, indent=2, sort_keys=True) + "\n"
     if args.out:
         args.out.write_text(text)
     sys.stdout.write(text)
-    return {"pass": 0, "fail": 1, "incomplete": 2}[report["status"]]
+    return {"pass": 0, "fail": 1, "incomplete": 2}[result["status"]]
 
 
 if __name__ == "__main__":
