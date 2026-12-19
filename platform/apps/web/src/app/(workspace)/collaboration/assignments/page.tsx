@@ -1,12 +1,7 @@
-import { G08Screen } from "@/components/m8/g08-screen";
-import { Shell } from "@/components/m8/shell";
-import { g08Screen } from "@/lib/m8/g08-fixture";
-export const metadata = { title: "Assignments — GeFi" };
+import { DeveloperBoardPage } from "@/components/m8/developer-board-page";
 
-// Design source: G08-S12 (platform/docs/design/g01-g10/g08-reports.md). No assignment service exists: review works in this tab, submitting is held.
+export const metadata = { title: "Shared assignments — GeFi" };
+
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { state } = await searchParams;
-  return <Shell project="Atlas Runway Plan" active="collab" crumbs={["Northwind Analytics", "Atlas Runway Plan", "Assignments"]} role="Analyst">
-    <G08Screen screenKey="assign" screen={g08Screen("assign")} initialState={typeof state === "string" ? state : undefined} />
-  </Shell>;
+  return <DeveloperBoardPage screen="assign" query={await searchParams} />;
 }

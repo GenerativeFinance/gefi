@@ -14,7 +14,7 @@ const ROUTES = [
   ["reports", "/reports"], ["saved", "/reports/saved"], ["detail", "/reports/saved/RPT-0021?version=2"], ["templates", "/reports/templates"],
   ["audience", "/reports/saved/RPT-0021/audience"], ["schedule", "/reports/saved/RPT-0021/schedule"], ["delivery", "/reports/saved/RPT-0021/deliveries"],
   ["revoke", "/reports/saved/RPT-0021/deliveries/DLV-0104/revoke"], ["collab", "/collaboration"], ["invites", "/collaboration/invitations"],
-  ["assign", "/collaboration/assignments"], ["discuss", "/collaboration/discussions/RUN-2292"], ["reentry", "/collaboration/return?from=MSG-0204"],
+  ["assign", "/collaboration/tasks"], ["discuss", "/collaboration/discussions/RUN-2292"], ["reentry", "/collaboration/return?from=MSG-0204"],
 ];
 const H1 = { reports: "Reports", saved: "Saved reports", detail: "Atlas runway — downside comparison", templates: "Report templates", audience: "Who can open this report",
   schedule: "Schedule this report", delivery: "Delivery history", revoke: "Revoke a delivery", collab: "Projects and source-linked collaboration", invites: "Invitations",
@@ -181,7 +181,7 @@ try {
   assert.equal(await page.getByRole("button", { name: "Activate schedule" }).getAttribute("aria-disabled"), "true");
 
   // 7 · Assignment: clear the remediation → error on that field only, discussion and run kept.
-  await page.goto(base + "/collaboration/assignments"); await ready(page);
+  await page.goto(base + "/collaboration/tasks"); await ready(page);
   await page.getByLabel("Remediation task").fill("");
   await page.locator("form").getByRole("button", { name: "Review source-linked task draft" }).click();
   await page.getByRole("alert").filter({ hasText: "1 thing to fix" }).waitFor();

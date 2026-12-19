@@ -42,7 +42,7 @@ const ROUTES: Record<ScreenKey, { path: string; param: string; anchor?: string }
   revoke: { path: "/reports/saved/RPT-0021/deliveries/DLV-0104/revoke", param: "state" },
   collab: { path: "/collaboration", param: "state", anchor: "project-board" },
   invites: { path: "/collaboration/invitations", param: "state" },
-  assign: { path: "/collaboration/assignments", param: "state" },
+  assign: { path: "/collaboration/tasks", param: "state" },
   discuss: { path: "/collaboration/discussions/RUN-2292", param: "state" },
   reentry: { path: "/collaboration/return", param: "state" },
 };
