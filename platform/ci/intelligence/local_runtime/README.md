@@ -13,6 +13,7 @@ records each decision so it can be reproduced. It performs **no inference**.
 | `hardware.py` | #1647 | `gefi.intel-local.hardware.v1` hardware snapshot; offline local probe |
 | `runtime.py` | #1647 | `gefi.intel-local.runtime.v1` runtime spec, compatibility check, `MockAdapter`; `gefi.intel-local.capability-receipt.v1` |
 | `registry.py` | #1648 | `gefi.intel-local.model-entry.v1` model entry, acquisition and routing decisions; `gefi.intel-local.revocations.v1` |
+| `budget.py` | #1649 | `gefi.intel-local.memory-estimate.v1` memory estimate from `gefi.intel-local.budget-profile.v1`; `InferenceBudget` |
 
 Tests: `platform/ci/tests/test_intelligence_local_runtime_*.py`, collected by the existing `python-ci-tests` group.
 Synthetic fixtures live in `fixtures/`. No fixture describes a real machine.
@@ -107,11 +108,41 @@ Registering the same model and revision with different content is refused with `
 
 The fixtures in `fixtures/models/` are synthetic. Their model names, digests and licence references describe no real model.
 
+## Memory and inference budget (`budget.py`)
+
+`estimate(entry, hardware, profile)` reports four parts of memory separately, in integer bytes:
+
+| Part | Formula |
+|---|---|
+| Resident weights | ceil(`total_params` × bits per weight ÷ 8). Every MoE expert stays resident, so **total**, not active, parameters count. If the entry's weight files are larger, their size wins. |
+| KV cache | 2 × layers × KV heads × head dimension × bytes per element × context tokens × concurrency |
+| Runtime overhead | declared fixed bytes + declared scratch per sequence × concurrency |
+| OS reserve | declared; subtracted from system or unified memory |
+
+Active parameters are reported apart from memory, as per-token estimates: about 2 × active operations, and
+ceil(active × bits ÷ 8) weight bytes read.
+
+The profile names one memory pool:
+
+- `unified`, for Apple Silicon;
+- `system`, for CPU inference on discrete-memory machines;
+- `accelerator:nvidia_cuda`, `accelerator:amd_rocm` or `accelerator:dedicated`.
+
+A pool the machine lacks is refused (`memory_pool_mismatch`, `accelerator_missing`). Weights are never split across
+devices or offloaded. The result is `fits` or `insufficient_memory`, with headroom, the largest concurrency at the
+chosen context and the largest context at the chosen concurrency. Every profile value is a declared assumption
+(`source: "assumed"`).
+
+`InferenceBudget` holds fixed limits on calls, tokens, simulated microseconds and, optionally, millijoules. A charge
+that would cross any limit is refused whole with `budget_exhausted:<dimension>`, and so is every later charge. An
+energy limit with no energy value is refused (`budget_unenforceable:energy_mj_unmeasured`), not counted as zero.
+
 ## Limits
 
 - **Requirements are stated, not measured.** The table above is this contract's statement of what each runtime needs. It was not checked against a real MLX, llama.cpp, CUDA or ROCm install.
 - **Mock latency is not a measurement.** `MockAdapter` latency is a declared per-token constant, marked `measurement: "simulated"`. Energy is `None` unless a constant is declared. Neither is a measurement.
 - **Revocation and rights are interfaces only.** Revocation sync (#1628) and the rights policy (#1623) are not implemented. Without their data, routing refuses; nothing treats their absence as approval.
+- **Memory formulas are estimates.** They omit activation buffers beyond the declared scratch, allocator fragmentation and runtime-specific KV layouts. They were not checked against a real runtime.
 - **Token counts are word counts.** The mock adapter counts whitespace-separated words, not a tokenizer's output.
 
 ## Rollback
