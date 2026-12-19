@@ -170,8 +170,12 @@ second. That says nothing about a production-sized store.
 - Blob bytes are inside the sealed payload, so its size grows with stored bytes. Large stores will need chunked
   archives, which are not implemented.
 - A party holding both the key and the place where `manifest_sha256` is recorded could forge a consistent snapshot.
-- CI has no `cryptography` package, so its tests use a test-only authenticated cipher. The AES-GCM tests run where
-  `cryptography` is installed.
+- **The hosted Python lane never runs the AES-256-GCM cipher.** The lane has no `cryptography` package
+  (`ci/requirements.lock` does not pin it) and refuses skipped tests, so its backup tests use a test-only
+  authenticated cipher. The AES-GCM tests live in `tests/manual_intelligence_store_aes.py`, which the lane does not
+  collect. Run them by hand where `cryptography` is installed:
+  `python3 -m unittest tests.manual_intelligence_store_aes`. Without the package they fail; they never skip.
+  Pinning `cryptography` in CI is the CI owner's decision.
 
 ## Not in this slice
 

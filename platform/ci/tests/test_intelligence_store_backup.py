@@ -5,12 +5,11 @@
 A synthetic store, made of two projects with blobs, rights history, aliases and a deduplication decision, is
 snapshotted and restored into an empty SQLite database and an empty mock bucket. No Cloudflare resource, network or
 real key is used. `TestOnlyCipher` is an authenticated stand-in for CI, which lacks the `cryptography` package. It is
-defined only in this test file and is not a production cipher. The AES-256-GCM adapter is exercised where
-`cryptography` is installed.
+defined only in this test file and is not a production cipher. The AES-256-GCM adapter is checked separately by
+`tests/manual_intelligence_store_aes.py`, because the hosted lane refuses skipped tests and has no `cryptography`.
 """
 import hashlib
 import hmac
-import importlib.util
 import json
 import sqlite3
 import sys
@@ -243,30 +242,6 @@ class Corruption(Base):
         with self.assertRaises(bk.BackupError) as caught:
             bk.snapshot(self.conn, self.bucket, self.cipher, created_at=NOW)
         self.assertEqual(caught.exception.code, "source_blob_missing")
-
-
-@unittest.skipUnless(importlib.util.find_spec("cryptography"), "cryptography is not installed in this environment")
-class AesGcm(unittest.TestCase):
-    def test_round_trip_and_tamper_detection(self):
-        cipher = bk.AesGcmCipher(KEY)
-        sealed = cipher.seal(b"payload")
-        self.assertEqual(cipher.open(sealed), b"payload")
-        self.assertNotEqual(cipher.seal(b"payload"), sealed)  # fresh nonce
-        with self.assertRaises(bk.BackupError) as caught:
-            cipher.open(sealed[:-1] + bytes([sealed[-1] ^ 1]))
-        self.assertEqual(caught.exception.code, "payload_unauthenticated")
-        with self.assertRaises(bk.BackupError):
-            bk.AesGcmCipher(b"short")
-
-    def test_full_drill_with_aes(self):
-        conn, bucket = build_store()
-        self.addCleanup(conn.close)
-        cipher = bk.AesGcmCipher(KEY)
-        snap = bk.snapshot(conn, bucket, cipher, created_at=NOW)
-        target = mg.connect()
-        self.addCleanup(target.close)
-        record = bk.restore(snap, cipher, target, bs.MemoryBucket(), expected_manifest_sha256=snap.manifest_sha256)
-        self.assertEqual(record["tables"], EXPECTED_ROWS)
 
 
 if __name__ == "__main__":
