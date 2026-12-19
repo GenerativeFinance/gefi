@@ -13,7 +13,7 @@ const EXPECTED = {
   financial_reconciliation: ["GF-M38", "GF-M50-SC"],
   predictive_evaluation: ["GF-M49-FA"],
   generative_diagnostics: ["ENG-28"],
-  strategy_backtesting: [],
+  strategy_backtesting: ["GF-M67-WF"],
 };
 
 try {
@@ -31,19 +31,17 @@ try {
     }
     // Recorded outcomes are copied, not softened: the failed forecast study stays failed.
     assert.match(await page.getByTestId("study-GF-M49-FA").innerText(), /\bfailed\b/);
-    const empty = await page.getByTestId("class-strategy_backtesting-empty").innerText();
-    assert.match(empty, /Evidence unavailable/);
-    assert.match(empty, /#949/);
-    assert.match(empty, /#927/);
-    assert.equal(await page.getByTestId("class-strategy_backtesting").getByRole("link").count(), 0, "open PRs are not linked");
+    // The retained GF-M67 reader is listed with its copied status; no class claims a merged PR is still open.
+    assert.match(await page.getByTestId("study-GF-M67-WF").innerText(), /\bpassed\b/);
+    assert.equal(await page.getByTestId("class-strategy_backtesting-empty").count(), 0);
+    assert.doesNotMatch(await index.innerText(), /open pull request/);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no horizontal overflow at ${width}`);
     await page.screenshot({ path: `${shots}/model-classes-${width}.png`, fullPage: true });
-    // A bookmarked class link opens on that class, including the class with no recorded study.
+    // A bookmarked class link opens on that class.
     await page.goto(base + "/evaluation/model-classes#class-strategy_backtesting");
     const backtests = page.getByRole("heading", { level: 3, name: /Strategy backtesting/ });
     await backtests.waitFor();
     assert.ok(await backtests.evaluate((el) => { const r = el.getBoundingClientRect(); return r.top >= -2 && r.top < innerHeight; }), `class deep link in view at ${width}`);
-    assert.ok(await page.getByTestId("class-strategy_backtesting-empty").isVisible(), `empty class note visible at ${width}`);
 
     // Keyboard order follows the classes: each study's result link, then its protocol file.
     const order = [];
@@ -61,10 +59,19 @@ try {
       assert.match(href, /^https:\/\/github\.com\/GenerativeFinance\/gefi\/blob\/(main|[0-9a-f]{40})\/platform\/evaluation\/(gfm_)?protocols\/[\w.-]+\.json$/, label);
     }
 
-    // Every result link resolves to an anchor that exists on the evidence page, reached by keyboard.
+    // Every result link resolves to an anchor that exists on the evidence page, reached by keyboard; the retained
+    // GF-M67 reader opens its own page.
     const links = await index.getByRole("link", { name: / recorded result$/ }).evaluateAll((els) => els.map((el) => [el.getAttribute("aria-label"), el.getAttribute("href")]));
-    assert.equal(links.length, 4);
+    assert.equal(links.length, 5);
     for (const [name, href] of links) {
+      if (href === "/evaluation/ranking-backtest") {
+        await page.goto(base + "/evaluation/model-classes");
+        await page.getByRole("link", { name }).focus();
+        await page.keyboard.press("Enter");
+        await page.waitForURL((url) => url.pathname === "/evaluation/ranking-backtest");
+        await page.getByRole("heading", { level: 1, name: "Multifactor ranking backtest" }).waitFor();
+        continue;
+      }
       await page.goto(base + "/evaluation/model-classes");
       await page.getByRole("link", { name }).focus();
       await page.keyboard.press("Enter");
