@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import {
   fieldDefaults, fieldErrors, filterRows, firstError, isLocalState, isScreenKey, needsService, resultCount, rowCells, rowId, rowMeta,
   scheduleRuns, screenHref, selectState, SERVICE_REASON, stateParam, utcLabel,
@@ -12,6 +12,26 @@ import styles from "./g08-screen.module.css";
 
 const CHIP: Record<Tone, string> = { ok: "ok", info: "inf", warn: "wa", bad: "bad", wait: "sim", off: "ol" };
 const ST: Record<Tone, string> = { ok: "", info: "", wait: "", off: "", warn: " warn", bad: " err" };
+
+type Section = "search" | "toggles" | "states" | "form" | "held" | "cards" | "ledger" | "chart" | "tables" | "links";
+const DEFAULT_ORDER: readonly Section[] = ["toggles", "states", "form", "held", "cards", "ledger", "chart", "tables", "links"];
+/** Each screen's tab order from the spec's "Keyboard and focus" notes; the tiles always come first. */
+const SECTION_ORDER: Record<ScreenKey, readonly Section[]> = {
+  reports: DEFAULT_ORDER,
+  builder: ["held", "states", "ledger", "tables", "links"],
+  saved: ["search", "toggles", "states", "ledger", "links"],
+  detail: ["ledger", "tables", "chart", "states", "links"],
+  templates: ["states", "cards", "form", "links"],
+  audience: ["cards", "states", "ledger", "tables", "links"],
+  schedule: ["form", "states", "tables", "links"],
+  delivery: ["ledger", "chart", "states", "links"],
+  revoke: ["ledger", "form", "states", "links"],
+  collab: ["states", "cards", "ledger", "tables", "links"],
+  invites: ["form", "states", "ledger", "links"],
+  assign: ["form", "states", "ledger", "links"],
+  discuss: ["ledger", "form", "states", "links"],
+  reentry: ["states", "ledger", "links"],
+};
 
 /** Drafts typed on this board, kept in memory for this tab only (never in browser storage). Cleared on reload. */
 const drafts = new Map<string, Values>();
@@ -37,6 +57,7 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
   const fields = screen.fields ?? [];
   const [values, setValues] = useState<Values>(() => drafts.get(screenKey) ?? fieldDefaults(fields));
   const [reviewed, setReviewed] = useState<Values | null>(null);
+  const [query, setQuery] = useState("");
   const base = embedded ? 3 : 2;
   const H = `h${base}` as "h2" | "h3";
   const H2 = `h${base + 1}` as "h3" | "h4";
@@ -47,6 +68,9 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
     setStateKey(next.key);
     const url = new URL(window.location.href);
     url.searchParams.set(stateParam(screenKey), next.key);
+    // The address names the version or delivery the state describes, so a reload shows the same thing.
+    if (screenKey === "detail") url.searchParams.set("version", next.key === "superseded" ? "1" : "2");
+    if (screenKey === "revoke") url.pathname = url.pathname.replace(/DLV-\d+(?=\/revoke$)/, next.key === "already" ? "DLV-0102" : "DLV-0104");
     window.history.replaceState(window.history.state, "", url);
     if (next.tone === "bad" && how !== "tab") { setAlert(next.title); setAnnounce(""); } else { setAnnounce(next.title); setAlert(""); }
     if (how === "action") requestAnimationFrame(() => titleRef.current?.focus());
@@ -83,30 +107,18 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
   const links = (screen.actions ?? []).filter(a => !(a[1] === screenKey && a[3]));
   const formHidden = ["already", "done", "refused", "denied", "revoked", "blocked"].includes(state.key) || withheld;
 
-  return <div className={`col ${styles.board}`} id={embedded?.id} aria-labelledby={embedded ? `${uid}-embedded` : undefined} role={embedded ? "region" : undefined}>
-    {embedded ? <h2 id={`${uid}-embedded`} className="b">{embedded.title}</h2> : <div className="ph"><div>
-      <h1 id="page-title" tabIndex={-1}>{screen.h1}</h1><p>{screen.lede}</p></div></div>}
-    {embedded && <p className="sm mu">{screen.lede}</p>}
-
-    <div className="call inf col" style={{ display: "flex", alignItems: "flex-start" }}>
-      {state.identity && <p className="sm b">{state.identity}</p>}
-      {ctx && <p className="sm">{ctx}</p>}
-      <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
-        {(state.chip ?? screen.chip) && <span className="chip sim">{state.chip ?? screen.chip}</span>}
-        <span className="chip ol">Fictional demo fixture · {screen.id}</span>
-      </div>
-    </div>
-
-    {kv && <ul className={styles.tiles} aria-label={`${screen.h1}: figures`} style={{ listStyle: "none", padding: 0, margin: 0 }}>
-      {kvOverride(screenKey, kv, values).map(([label, value]) => <li className="kpi" key={label}><div className="kl">{label}</div><div className={`kv ${styles.tileValue}`}>{value}</div></li>)}
-    </ul>}
-
-    {toggles.length > 0 && <div className={styles.actions}>{toggles.map(([label, , , target]) => {
+  const ledgerRows = rows && screen.cols ? rows : null;
+  const shownRows = useMemo(() => ledgerRows ? filterRows(ledgerRows, query) : [], [ledgerRows, query]);
+  const searchBox = ledgerRows && screen.search ? <LedgerSearch label={screen.search} query={query} setQuery={setQuery}
+    count={resultCount(shownRows.length, ledgerRows.length, screen.unit ?? "rows", query)} /> : null;
+  // Sections follow each screen's specified tab order (platform/docs/design/g01-g10/g08-reports.md, "Keyboard and focus").
+  const sections: Record<Section, ReactNode> = {
+    search: screenKey === "saved" ? searchBox : null,
+    toggles: toggles.length > 0 ? <div className={styles.actions}>{toggles.map(([label, , , target]) => {
       const pressed = state.key === target || (target === "risk" && ["risk", "riskempty"].includes(state.key));
       return <button key={label} type="button" className={`btn ${styles.toggle}`} aria-pressed={pressed} onClick={() => go(pressed ? screen.states[0].key : target!)}>{pressed ? "✓ " : ""}{label}</button>;
-    })}</div>}
-
-    <section className="card col" aria-labelledby={`${uid}-states`}>
+    })}</div> : null,
+    states: <section className="card col" aria-labelledby={`${uid}-states`}>
       <H id={`${uid}-states`} className="b">{embedded ? `${screen.h1} · states` : "State"}</H>
       <p className="xs mu">Choose a state to read it. States marked “Demo example” show what the page will say once a service answers; no service is connected in this build, so none of them is a real answer.</p>
       <div role="tablist" aria-label={`States of ${screen.h1}`} className={styles.tabs}>
@@ -127,30 +139,44 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
       </div>
       <div role="status" aria-live="polite" className="sr-only" style={srOnly}>{announce}</div>
       <div role="alert" className="sr-only" style={srOnly}>{alert}</div>
-    </section>
-
-    {showForm && fields.length > 0 && !formHidden && <BoardForm screenKey={screenKey} screen={screen} values={values} setValues={setValues}
-      reviewed={reviewed} setReviewed={setReviewed} go={go} level={base} stateKey={state.key} formId={`${uid}-form`} />}
-    {!showForm && screen.submit && <HeldCommit label={screen.submit} reason={SERVICE_REASON[screenKey]} hint={screen.formHint} level={base} />}
-
-    {screenKey === "audience" && cards && <AudienceChoice cards={cards} level={base} />}
-    {cards && screenKey !== "audience" && <section className="col" aria-labelledby={`${uid}-cards`}>
+    </section>,
+    form: showForm && fields.length > 0 && !formHidden ? <BoardForm screenKey={screenKey} screen={screen} values={values} setValues={setValues}
+      reviewed={reviewed} setReviewed={setReviewed} go={go} level={base} stateKey={state.key} formId={`${uid}-form`} /> : null,
+    held: !showForm && screen.submit ? <HeldCommit label={screen.submit} reason={SERVICE_REASON[screenKey]} hint={screen.formHint} level={base} /> : null,
+    cards: !cards ? null : screenKey === "audience" ? <AudienceChoice cards={cards} level={base} /> : <section className="col" aria-labelledby={`${uid}-cards`}>
       <H id={`${uid}-cards`} className="b">{screen.cardsTitle ?? "Options"}</H>
       <div className={styles.cards}>{cards.map(card => <BoardCard key={card.title} card={card} level={base + 1} />)}</div>
-    </section>}
-
-    {rows && screen.cols && <Ledger screenKey={screenKey} screen={screen} rows={rows} go={go} level={base} />}
-    {!rows && screen.cols && <p className="sm mu">{withheld ? "Ledger withheld in this state: no names, titles or counts are shown." : "No rows are shown in this state; the message above says why."}</p>}
-
-    {chart && <G08Chart chart={chart} level={base as 2 | 3} />}
-
-    {!hideExtras && (screen.tables ?? []).map((table, i) => screenKey === "schedule" && i === 0
+    </section>,
+    ledger: ledgerRows ? <Ledger screenKey={screenKey} screen={screen} rows={ledgerRows} shown={shownRows} go={go} level={base} search={screenKey === "saved" ? null : searchBox} />
+      : screen.cols ? <p className="sm mu">{withheld ? "Ledger withheld in this state: no names, titles or counts are shown." : "No rows are shown in this state; the message above says why."}</p> : null,
+    chart: chart ? <G08Chart chart={chart} level={base as 2 | 3} /> : null,
+    tables: hideExtras ? null : (screen.tables ?? []).map((table, i) => screenKey === "schedule" && i === 0
       ? <ScheduleRuns key={table.title} values={values} fields={fields.filter(f => f[0] !== "chan")} level={base} />
-      : <ExtraTable key={table.title} table={table} level={base} />)}
-
-    {!withheld && links.length > 0 && <nav aria-label={`${screen.h1}: related pages`} className={styles.actions}>
+      : <ExtraTable key={table.title} table={table} level={base} />),
+    links: !withheld && links.length > 0 ? <nav aria-label={`${screen.h1}: related pages`} className={styles.actions}>
       {links.map(([label, to, , st]) => isScreenKey(to) ? <Link key={label} className="btn" href={screenHref(to, st)}>{label}</Link> : null)}
-    </nav>}
+    </nav> : null,
+  };
+
+  return <div className={`col ${styles.board}`} id={embedded?.id} aria-labelledby={embedded ? `${uid}-embedded` : undefined} role={embedded ? "region" : undefined}>
+    {embedded ? <h2 id={`${uid}-embedded`} className="b">{embedded.title}</h2> : <div className="ph"><div>
+      <h1 id="page-title" tabIndex={-1}>{screen.h1}</h1><p>{screen.lede}</p></div></div>}
+    {embedded && <p className="sm mu">{screen.lede}</p>}
+
+    <div className="call inf col" style={{ display: "flex", alignItems: "flex-start" }}>
+      {state.identity && <p className="sm b">{state.identity}</p>}
+      {ctx && <p className="sm">{ctx}</p>}
+      <div className="row" style={{ flexWrap: "wrap", gap: 6 }}>
+        {(state.chip ?? screen.chip) && <span className="chip sim">{state.chip ?? screen.chip}</span>}
+        <span className="chip ol">Fictional demo fixture · {screen.id}</span>
+      </div>
+    </div>
+
+    {kv && <ul className={styles.tiles} aria-label={`${screen.h1}: figures`} style={{ listStyle: "none", padding: 0, margin: 0 }}>
+      {kvOverride(screenKey, state.key, kv, values).map(([label, value]) => <li className="kpi" key={label}><div className="kl">{label}</div><div className={`kv ${styles.tileValue}`}>{value}</div></li>)}
+    </ul>}
+
+    {SECTION_ORDER[screenKey].map(part => <Fragment key={part}>{sections[part]}</Fragment>)}
 
     {screen.defs && <details className="card col"><summary>Definitions and units · {screen.id}</summary>
       <div className="tw" role="region" tabIndex={0} aria-label={`${screen.h1}: definitions`}>
@@ -163,8 +189,9 @@ export function G08Screen({ screenKey, screen, initialState, embedded, showForm 
 
 const srOnly = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } as const;
 
-function kvOverride(screenKey: ScreenKey, kv: readonly Pair[], values: Values): readonly Pair[] {
-  if (screenKey !== "schedule" || !values.cad) return kv;
+/** Only the local draft follows the form; service-record states (pending, active, paused, …) keep their own figures. */
+function kvOverride(screenKey: ScreenKey, stateKey: string, kv: readonly Pair[], values: Values): readonly Pair[] {
+  if (screenKey !== "schedule" || stateKey !== "draft" || !values.cad) return kv;
   const runs = scheduleRuns({ cadence: values.cad, time: values.time, timezone: values.tz, end: values.end }, "2026-12-10", 1);
   return kv.map(([label, value]) => label === "Cadence" ? [label, values.cad] : label === "Local time" ? [label, `${values.time} ${values.tz}`]
     : label === "First run if activated" ? [label, runs[0]?.utc ?? "\u2014 · no run date in range"] : [label, value]);
@@ -233,8 +260,8 @@ function BoardCard({ card, level }: { card: Card; level: number }) {
     {card.tag && <span className={`chip ${CHIP[card.tone ?? "info"]}`}>{card.tag}</span>}
     {card.rows && <dl className="kvs xs">{card.rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
     {card.off && <p className="xs">{card.off}</p>}
-    {card.act && card.to && isScreenKey(card.to) && <Link className="btn s" href={screenHref(card.to, card.st)} aria-label={`${card.act}: ${card.title}`}>{card.act}</Link>}
-    {card.act && !card.to && card.title.startsWith("Reopen") && <a className="btn s" href="#report-reopen">{card.act}</a>}
+    {card.act && card.title.startsWith("Reopen") ? <a className="btn s" href="#report-reopen" aria-label={`${card.act}: ${card.title}`}>{card.act}</a>
+      : card.act && card.to && isScreenKey(card.to) && <Link className="btn s" href={screenHref(card.to, card.st)} aria-label={`${card.act}: ${card.title}`}>{card.act}</Link>}
   </article>;
 }
 
@@ -274,21 +301,25 @@ function cellWithAction(screenKey: ScreenKey, row: Row, cell: string, go: (key: 
   return cell === meta.act || cell.startsWith(meta.act) ? control : <span className="col" style={{ gap: 4, alignItems: "flex-start" }}><span>{cell}</span>{control}</span>;
 }
 
-function Ledger({ screenKey, screen, rows, go, level }: { screenKey: ScreenKey; screen: Screen; rows: readonly Row[]; go: (key: string) => void; level: number }) {
-  const [query, setQuery] = useState("");
+function LedgerSearch({ label, query, setQuery, count }: { label: string; query: string; setQuery: (q: string) => void; count: string }) {
+  return <div className={styles.search}>
+    <label className={styles.field}>{label}<input type="search" value={query} onChange={e => setQuery(e.target.value)}
+      onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); setQuery(""); } }} /></label>
+    <button type="button" className="btn" onClick={() => setQuery("")} disabled={!query}>Clear filter</button>
+    <p role="status" className="sm">{count}</p>
+  </div>;
+}
+
+function Ledger({ screenKey, screen, rows, shown, go, level, search }: {
+  screenKey: ScreenKey; screen: Screen; rows: readonly Row[]; shown: readonly Row[]; go: (key: string) => void; level: number; search: ReactNode;
+}) {
   const id = useId();
   const H = `h${level}` as "h2" | "h3";
-  const shown = useMemo(() => filterRows(rows, query), [rows, query]);
   const cols = screen.cols!;
   const label = screen.tableLabel ?? screen.h1;
   return <div className="col">
     <H id={`${id}-h`} className="b">{label}</H>
-    {screen.search && <div className={styles.search}>
-      <label className={styles.field}>{screen.search}<input type="search" value={query} onChange={e => setQuery(e.target.value)}
-        onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); setQuery(""); } }} /></label>
-      <button type="button" className="btn" onClick={() => setQuery("")} disabled={!query}>Clear filter</button>
-      <p role="status" className="sm">{resultCount(shown.length, rows.length, screen.unit ?? "rows", query)}</p>
-    </div>}
+    {search}
     <div className="tw" role="region" tabIndex={0} aria-label={label}>
       <table className={`tbl ${styles.stack}`} style={{ minWidth: screen.minW }}>
         <thead><tr>{cols.map(c => <th scope="col" key={c}>{c}</th>)}</tr></thead>
