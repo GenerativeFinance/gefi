@@ -281,41 +281,162 @@ def from_node_tap(text, root, file=None):
     return cases
 
 
-_UNITTEST = re.compile(r"^(?P<method>\w+) \((?P<qualified>[\w.]+)\)(?: \.\.\. (?P<rest>.*))?$")
+_UNITTEST = re.compile(r"^(?P<sub>  )?(?P<method>\w+) \((?P<qualified>[\w.]+)\)(?P<params>(?: \[[^\]]*\])?(?: \(.*?\))?)"
+                       r"(?: \.\.\. (?P<rest>.*))?$")
 _UNITTEST_RESULT = re.compile(r"^(?P<word>ok|FAIL|ERROR|expected failure|unexpected success|skipped(?: .*)?)$")
+_UNITTEST_RAN = re.compile(r"^Ran (?P<n>\d+) tests? in \d+(?:\.\d+)?s$")
+_UNITTEST_FINAL = re.compile(r"^(?P<status>OK|FAILED|NO TESTS RAN)(?: \((?P<counts>[^()]*)\))?$")
 UNITTEST_OUTCOME = {"ok": "passed", "FAIL": "failed", "ERROR": "failed", "unexpected success": "failed",
                     "expected failure": "skipped", "skipped": "skipped"}
+# Result word -> the trailer category unittest counts it under ("ok" is not counted there).
+UNITTEST_CATEGORY = {"FAIL": "failures", "ERROR": "errors", "unexpected success": "unexpected successes",
+                     "skipped": "skipped", "expected failure": "expected failures"}
+UNITTEST_FIXTURES = ("setUpClass", "tearDownClass", "setUpModule", "tearDownModule")
+IMPORT_FAILURE = "(module failed to import)"
+
+
+def _unittest_word(text):
+    found = _UNITTEST_RESULT.match(text.strip())
+    if not found:
+        return None
+    return "skipped" if found["word"].startswith("skipped") else found["word"]
+
+
+def _unittest_trailer(lines):
+    """(index of the `Ran N tests` line, N, category counts) from the end of the output, or None if it is not there.
+
+    The trailer is written after every test has finished, so nothing a test prints can come after it.
+    """
+    end = len(lines)
+    while end and not lines[end - 1].strip():
+        end -= 1
+    if end < 2:
+        return None
+    final = _UNITTEST_FINAL.match(lines[end - 1].strip())
+    if not final:
+        return None
+    index = end - 2
+    while index >= 0 and not lines[index].strip():
+        index -= 1
+    ran = _UNITTEST_RAN.match(lines[index].strip()) if index >= 0 else None
+    if not ran:
+        return None
+    counts = dict.fromkeys(UNITTEST_CATEGORY.values(), 0)
+    for part in filter(None, (final["counts"] or "").split(", ")):
+        key, _, value = part.partition("=")
+        if key not in counts or not value.isdigit():
+            raise AssertionInputError(f"unittest_malformed:trailer:{part}")
+        counts[key] = int(value)
+    return index, int(ran["n"]), counts
 
 
 def from_unittest(text, root):
-    """(file, path, outcome) cases from `unittest -v` output; a case with no result line is refused."""
+    """(file, path, outcome) cases from `unittest -v` output (Python 3.12 format).
+
+    Read: one case per test method, a docstring's first line printed under its header, a test's own output before
+    its result word, subtests (indented lines under the parent; the parent is failed if any subtest failed, skipped
+    if any was skipped), class and module fixture errors (`setUpClass (module.Class) ... ERROR`) as failed cases
+    `[Class, setUpClass]`, and a module that failed to import (`unittest.loader._FailedTest`) as one failed case.
+
+    Refused, never guessed: output without unittest's closing `Ran N tests` and `OK`/`FAILED (...)` lines, a case
+    with no result, an unqualified name, and any disagreement between the cases read here and that trailer, either
+    in the number of tests run or in any count (failures, errors, skipped, expected failures, unexpected successes).
+    A test that prints a result word itself is caught by that comparison.
+    """
     if not isinstance(text, str):
         raise AssertionInputError("unittest_malformed")
-    cases, pending = [], None
-    for line in text.splitlines():
-        if pending is not None:
-            result = _UNITTEST_RESULT.match(line.strip())
-            if result:
-                word = result["word"].split(" ")[0] if result["word"].startswith("skipped") else result["word"]
-                cases.append((*pending, UNITTEST_OUTCOME[word]))
-                pending = None
+    lines = text.splitlines()
+    trailer = _unittest_trailer(lines)
+    progress = lines if trailer is None else lines[:trailer[0]]
+    cases, events, methods = [], dict.fromkeys(UNITTEST_CATEGORY.values(), 0), 0
+    parent = None      # {"file", "path", "words", "awaiting", "key"} of the open top-level case
+    target = None      # the case or subtest whose result word is still expected
+    doc_for = None     # the case or subtest whose docstring line comes next
+
+    def close():
+        nonlocal parent, target
+        if parent is None:
+            return
+        if target is not None or not parent["words"]:
+            raise AssertionInputError(f"unittest_truncated:{'.'.join(parent['path'])}")
+        outcomes = {UNITTEST_OUTCOME[word] for word in parent["words"]}
+        outcome = "failed" if "failed" in outcomes else "skipped" if "skipped" in outcomes else "passed"
+        cases.append((parent["file"], parent["path"], outcome))
+        parent, target = None, None
+
+    def apply(entry, rest):
+        nonlocal target
+        word = _unittest_word(rest) if rest.strip() else None
+        if word is None:
+            target = entry     # its own output, or subtests, come before the result
+            return
+        if word in UNITTEST_CATEGORY:
+            events[UNITTEST_CATEGORY[word]] += 1
+        parent["words"].append(word)
+        target = None
+
+    for line in progress:
+        if doc_for is not None:
+            entry, doc_for = doc_for, None
+            if line.endswith(" ..."):
+                apply(entry, "")
+            elif " ... " in line:
+                apply(entry, line.split(" ... ", 1)[1])
+            else:
+                raise AssertionInputError(f"unittest_malformed:docstring:{'.'.join(parent['path'])}")
             continue
         match = _UNITTEST.match(line)
-        if not match or match["rest"] is None:
+        if match and match["sub"]:
+            if parent is None or match["method"] != parent["path"][-1] or match["qualified"] != parent["key"] \
+                    or not match["params"]:
+                raise AssertionInputError(f"unittest_malformed:subtest:{match['qualified']}")
+            entry = {"subtest": True}
+            if match["rest"] is None:
+                doc_for = entry
+            else:
+                apply(entry, match["rest"])
             continue
-        parts = match["qualified"].split(".")
-        if len(parts) < 3 or parts[-1] != match["method"]:
-            raise AssertionInputError(f"unittest_unqualified:{match['qualified']}")
-        file = _relative("/".join(parts[:-2]) + ".py", root)
-        rest = match["rest"].strip()
-        result = _UNITTEST_RESULT.match(rest)
-        if result:
-            word = result["word"].split(" ")[0] if result["word"].startswith("skipped") else result["word"]
-            cases.append((file, parts[-2:], UNITTEST_OUTCOME[word]))
-        else:
-            pending = (file, parts[-2:])
-    if pending is not None:
-        raise AssertionInputError(f"unittest_truncated:{'.'.join(pending[1])}")
+        if match and not match["params"]:
+            close()
+            method, qualified, parts = match["method"], match["qualified"], match["qualified"].split(".")
+            if method in UNITTEST_FIXTURES:
+                if method.endswith("Module"):
+                    file, path = _relative("/".join(parts) + ".py", root), [method]
+                elif len(parts) >= 2:
+                    file, path = _relative("/".join(parts[:-1]) + ".py", root), [parts[-1], method]
+                else:
+                    raise AssertionInputError(f"unittest_unqualified:{qualified}")
+                parent = {"file": file, "path": path, "words": [], "key": qualified}
+                apply(parent, match["rest"] or "")
+                if parent["words"]:
+                    close()
+                continue
+            if qualified == f"unittest.loader._FailedTest.{method}":
+                file, path = _relative(method + ".py", root), [IMPORT_FAILURE]
+            elif len(parts) < 3 or parts[-1] != method:
+                raise AssertionInputError(f"unittest_unqualified:{qualified}")
+            else:
+                file, path = _relative("/".join(parts[:-2]) + ".py", root), parts[-2:]
+            methods += 1
+            parent = {"file": file, "path": path, "words": [], "key": qualified}
+            if match["rest"] is None:
+                doc_for = parent
+            else:
+                apply(parent, match["rest"])
+            continue
+        if target is not None and _unittest_word(line) is not None:
+            apply(target, line)
+    if doc_for is not None:
+        raise AssertionInputError(f"unittest_truncated:{'.'.join(parent['path'])}")
+    close()
+    if trailer is None:
+        raise AssertionInputError("unittest_truncated:no_trailer")
+    _, ran, counts = trailer
+    if ran != methods:
+        raise AssertionInputError(f"unittest_count_mismatch:ran:{ran}!={methods}")
+    for key in counts:
+        if counts[key] != events[key]:
+            raise AssertionInputError(f"unittest_count_mismatch:{key}:{counts[key]}!={events[key]}")
     return cases
 
 

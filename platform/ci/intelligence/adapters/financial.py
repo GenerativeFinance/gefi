@@ -28,6 +28,10 @@ and it is never shown as passed. `modelVersionId` is copied as pinned; amounts a
 | only not-run.json | evidence_missing | not_run:<stage> |
 | neither file | evidence_missing | summary_missing |
 | an admission file absent | evidence_missing | admission_missing:<id> |
+| passed summary without `gfmExperiments`, `gfmReplays` or `gfmAdmissions` | evidence_missing | summary_field_absent:<field> |
+| passed summary with no admitted experiment | evidence_missing | experiments_empty |
+| an admitted experiment with no replay or no admission entry | evidence_missing | replay_entry_missing:<id>, admission_entry_missing:<id> |
+| a replay or admission of an experiment the summary did not admit | rejected | summary_inconsistent:<kind>:<id> |
 
 Usage, from platform/:
 
@@ -143,14 +147,44 @@ def _summary(summary, expected, directory, reasons, items, binding, source):
         return
     if not all(isinstance(summary.get(k), str) and _HEX64.fullmatch(summary[k]) for k in ("sourceDigest", "environmentDigest")):
         reasons.append("rejected|summary_unbound")
-    for entry in _entries(summary, "gfmExperiments", reasons):
+    for field in ADMITTED_FIELDS:
+        if field not in summary:
+            # The producer always writes these lists; without one, the evidence it carries is not here.
+            reasons.append(f"evidence_missing|summary_field_absent:{field}")
+    before = len(reasons)
+    experiments = _entries(summary, "gfmExperiments", reasons)
+    experiments_read = "gfmExperiments" in summary and len(reasons) == before
+    replays = _entries(summary, "gfmReplays", reasons)
+    admissions = _entries(summary, "gfmAdmissions", reasons)
+    for entry in experiments:
         items.append(_item("experiment", entry["experimentId"], _word(entry.get("status")) or "unknown",
                            result_id=entry.get("id") if isinstance(entry.get("id"), str) else None))
-    for entry in _entries(summary, "gfmReplays", reasons):
+    for entry in replays:
         items.append(_item("replay", entry["experimentId"], _word(entry.get("status")) or "unknown",
                            classification=_word(entry.get("classification")), mode=_word(entry.get("mode"))))
-    for entry in _entries(summary, "gfmAdmissions", reasons):
+    for entry in admissions:
         items.append(_admission(entry, directory, reasons, source))
+    if experiments_read:
+        _coverage(experiments, replays, admissions, reasons)
+
+
+ADMITTED_FIELDS = ("gfmExperiments", "gfmReplays", "gfmAdmissions")
+
+
+def _coverage(experiments, replays, admissions, reasons):
+    """financial-conformance.mts replays and writes one admission bundle for every admitted experiment, or fails its
+    stage. A passed summary whose three lists do not cover the same experiments is missing evidence for the ones
+    left out, and inconsistent for any replay or admission of an experiment it did not admit."""
+    admitted = {e["experimentId"] for e in experiments}
+    if not admitted:
+        reasons.append("evidence_missing|experiments_empty")
+    for field, entries in (("gfmReplays", replays), ("gfmAdmissions", admissions)):
+        present = {e["experimentId"] for e in entries}
+        kind = "replay" if field == "gfmReplays" else "admission"
+        for name in sorted(admitted - present):
+            reasons.append(f"evidence_missing|{kind}_entry_missing:{name}")
+        for name in sorted(present - admitted):
+            reasons.append(f"rejected|summary_inconsistent:{kind}:{name}")
 
 
 def _admission(entry, directory, reasons, source):
