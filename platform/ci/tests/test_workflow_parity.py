@@ -64,10 +64,14 @@ class WorkflowParityTests(unittest.TestCase):
 
     def test_pull_request_only_skip_is_held_to_removal_rules(self):
         rows = {(row["workflow"], row["command"]): row for row in workflow_parity.assess()[0]}
-        # The Docker job's api duplicates run on main pushes and dispatches only; every other row still runs on pull requests.
+        # The Docker job's api duplicates and the service-contracts Python and cargo test duplicates run on main pushes
+        # (and dispatches) only; every other row still runs on pull requests.
         skipped = {key for key, row in rows.items() if not row["pullRequests"]}
         self.assertEqual(skipped, {("platform-docker.yml", "pnpm --filter @gefi/api typecheck"),
-                                   ("platform-docker.yml", "pnpm --filter @gefi/api test")})
+                                   ("platform-docker.yml", "pnpm --filter @gefi/api test"),
+                                   ("service-contracts.yml", "python -m unittest discover -s services/contracts/tests"),
+                                   ("service-contracts.yml", "cargo test --locked --manifest-path packages/service-contracts/Cargo.toml"),
+                                   ("service-contracts.yml", "cargo test --locked --manifest-path services/zk-verifier/Cargo.toml")})
         self.assertTrue(all(row["present"] and row["removable"] == "yes" for key, row in rows.items() if key in skipped))
         # always(), !cancelled() and matrix filters are not pull-request skips.
         for command in ("pnpm audit --prod --json", "pnpm typecheck"):
@@ -181,6 +185,34 @@ class WorkflowParityTests(unittest.TestCase):
         consumer = "TEST_ZK_VERIFIER_URL=http://127.0.0.1:18092 pnpm --filter @gefi/api exec vitest run src/zk-verifier.integration.test.ts"
         rows = {row["command"]: row for row in workflow_parity.assess(self.copy(("service-contracts.yml", consumer, consumer + " || true")))[0]}
         self.assertTrue(rows[build]["removable"].startswith("blocked: required by"))
+
+    def test_errexit_pipelines_background_and_and_lists_are_not_coverage(self):
+        # #968: a unique suite piped to tee, run after `set +e`, in the background, negated or before `&&` on a
+        # line that is not the step's last cannot fail the job under GitHub's `bash -e`, so it is no coverage.
+        run = "        run: pnpm --filter @gefi/web test:runtime\n"
+        name = "      - name: TypeScript configuration and readiness regressions\n"
+        runtime = "pnpm --filter @gefi/web test:runtime"
+        lost = f"platform-docker.yml:demo-stack: unique command failure ignored: {runtime} (no canonical equivalent)"
+
+        def script(*lines):
+            return "        run: |\n" + "".join(f"          {line}\n" for line in lines)
+
+        for label, old, new, problem in [
+            ("| tee", run, script(f"{runtime} | tee runtime.log"), True),
+            ("| tee with shell: bash", run, "        shell: bash\n" + script(f"{runtime} | tee runtime.log"), False),
+            ("| tee after set -o pipefail", run, script("set -o pipefail", f"{runtime} | tee runtime.log"), False),
+            ("set +e", run, script("set +e", runtime, "echo finished"), True),
+            ("set +e, last command", run, script("set +e", runtime), False),
+            ("background", run, script(f"{runtime} &", "wait"), True),
+            ("negated", run, script(f"! {runtime}"), True),
+            ("&& then another line", run, script(f"{runtime} && echo passed", "echo finished"), True),
+            ("&& on the last line", run, script(f"{runtime} && echo passed"), False),
+        ]:
+            with self.subTest(label):
+                rows, problems = workflow_parity.assess(self.copy(("platform-docker.yml", old, new)))
+                self.assertEqual(problems, [lost] if problem else [])
+                row = next(row for row in rows if row["command"] == runtime)
+                self.assertEqual(row["state"], "failure ignored" if problem else "runs")
 
     def test_pull_request_path_branch_and_type_filters_are_not_reported(self):
         # Owner decision 4 on #968: a `pull_request` paths/branches/types filter that keeps the workflow from
@@ -298,6 +330,22 @@ class WorkflowParityTests(unittest.TestCase):
         steps = workflow_parity.conditioned_steps(workflow_parity.job_blocks(text)["a"])
         self.assertEqual(steps, [(["one"], False), (["two"], True), (["three-a", "three-b"], False),
                                  (["four"], True), (["five"], True), (["six"], False)])
+
+    def test_proven_duplicates_skip_pull_requests_and_keep_main_push_coverage(self):
+        # #968 S02-T14: on PR #1426 (d9d16867) these steps ran the same 15 Python tests (by name) and the same 2 and 18
+        # Rust tests (by count) as Platform / Python and Platform / Rust on that head. They skip on pull requests only:
+        # canonical main push runs are still cancelled in progress, so the push run stays independent main coverage.
+        # Deleting them outright reads as "removed", not "skipped on pull requests", and fails this test.
+        rows = {row["command"]: row for row in workflow_parity.assess()[0] if row["workflow"] == "service-contracts.yml"}
+        for command in ("python -m unittest discover -s services/contracts/tests",
+                        "cargo test --locked --manifest-path packages/service-contracts/Cargo.toml",
+                        "cargo test --locked --manifest-path services/zk-verifier/Cargo.toml"):
+            with self.subTest(command):
+                self.assertEqual((rows[command]["present"], rows[command]["pullRequests"], rows[command]["state"], rows[command]["removable"]),
+                                 (True, False, "skipped on pull requests", "yes"))
+        # The verifier build stays on pull requests: the live TypeScript-to-Rust step still starts its binary there.
+        build = rows["cargo build --locked --manifest-path services/zk-verifier/Cargo.toml"]
+        self.assertEqual((build["pullRequests"], build["state"]), (True, "runs"))
 
     def test_unclassified_step_fails(self):
         directory = self.copy(("service-contracts.yml", "      - run: pnpm install --frozen-lockfile\n",

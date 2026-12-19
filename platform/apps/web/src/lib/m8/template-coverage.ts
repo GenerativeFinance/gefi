@@ -152,6 +152,18 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/data/adoption/page.tsx", 100, G07_PR), // G07-S10 adoption and coverage
   named("(workspace)/data/statements/page.tsx", 100, G07_PR), // G07-S11 usage and revenue statement
   named("(workspace)/data/feeds/page.tsx", 100, G07_PR), // G07-S13 data feeds (held)
+  named("(workspace)/governance/audits/page.tsx", 104, 1586), // G06-S02 audit queue
+  named("(workspace)/governance/audits/new/page.tsx", 104, 1586), // G06-S03 start or assign an audit
+  named("(workspace)/governance/audits/AUD-0061/page.tsx", 98, 1586), // G06-S04 model audit
+  named("(workspace)/governance/audits/AUD-0062/page.tsx", 104, 1586), // G06-S05 dataset audit
+  named("(workspace)/governance/audits/AUD-0062/evidence/page.tsx", 104, 1586), // G06-S06 evidence requests
+  named("(workspace)/governance/issues/page.tsx", 104, 1586), // G06-S07 issues
+  named("(workspace)/governance/issues/ISS-0032/page.tsx", 104, 1586), // G06-S08 resolve and close
+  named("(workspace)/governance/standards/page.tsx", 104, 1586), // G06-S09 standards and policies
+  named("(workspace)/governance/communications/page.tsx", 104, 1586), // G06-S10 case communications
+  named("(workspace)/governance/roles/page.tsx", 112, 1586), // G06-S11 review roles
+  named("(workspace)/governance/analytics/page.tsx", 104, 1586), // G06-S13 review workload and outcomes
+  named("(workspace)/governance/external/page.tsx", 104, 1586, 83), // G06-S14 external access and submissions (held)
   named("(workspace)/design-system/outcome-summary/page.tsx", 96, 1588), // G10-S02 outcome summary
   named("(workspace)/design-system/exact-values/page.tsx", 96, 1588), // G10-S03 exact values table and chart
   named("(workspace)/design-system/scope-and-provenance/page.tsx", 96, 1588), // G10-S04 scope and provenance
