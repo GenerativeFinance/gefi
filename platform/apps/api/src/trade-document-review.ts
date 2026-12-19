@@ -16,11 +16,18 @@ const outputLimit = 4 * 1024 * 1024;
 const quant = new URL("../../../services/quant-engine/", import.meta.url);
 const declarationSha256 = "ffc226714e045cd335a5d7cf2565849aada436516c0f5edafa1859656c23ce0d";
 const Request = z.object({ scope: Scope, snapshotId: Id, sourceReceiptId: Id }).strict();
-const Result = z.object({ model: z.literal("GF-M13"), modelVersion: z.literal(tradeReviewVersion),
-  reviewState: z.literal("draft"), exportApproval: z.literal("not_recorded"), ocrExecution: z.literal("not_run"),
-  experimentStatus: z.literal("not_run"), documentStatus: z.enum(["review_required", "no_discrepancy_detected"]),
-  fieldEvidence: z.array(z.json()), unresolvedFields: z.array(z.json()), findings: z.array(z.json()),
-}).passthrough();
+const Items = z.array(z.json()).max(1000);
+/** The declared closed output schema of trade-document-review-1.0.0: every declared field required and no other field,
+ * so a worker cannot add an automation, screening or approval claim, or drop the declared source identity and limits. */
+export const TradeReviewResult = z.object({ model: z.literal("GF-M13"), modelVersion: z.literal(tradeReviewVersion),
+  configurationSha256: z.string(), reviewState: z.literal("draft"), exportApproval: z.literal("not_recorded"),
+  ocrExecution: z.literal("not_run"), experimentStatus: z.literal("not_run"),
+  documentStatus: z.enum(["review_required", "no_discrepancy_detected"]),
+  sourceIdentity: z.literal("caller_declared_ocr_and_page_metadata"), withheldAfterCutoff: Items,
+  fieldEvidence: Items, unresolvedFields: Items, findings: Items, pageIntegrity: z.record(z.string(), z.json()),
+  reconciliation: z.record(z.string(), z.json()), presentation: z.record(z.string(), z.json()),
+  componentVersions: Items, limitations: Items,
+}).strict();
 export type TradeReviewWorker = {
   sourceDigest: string; environmentDigest: string; configuration: z.infer<typeof ArtifactIdentity>;
   run(bytes: Uint8Array): Promise<Uint8Array>;
@@ -57,7 +64,7 @@ export async function createTradeReviewWorker(python: string): Promise<TradeRevi
         const execution = await runProducerCommand(python, ["-I", "-S", "-B", "-c", code, dir], outputLimit, new TextDecoder("utf-8", { fatal: true }).decode(bytes));
         // Never return stderr: tracebacks may contain private extracted text.
         if (execution.exitCode !== 0) throw new Error("trade_review_execution_failed");
-        const output = Result.parse(JSON.parse(execution.stdout));
+        const output = TradeReviewResult.parse(JSON.parse(execution.stdout));
         return Buffer.from(canonical(output));
       } finally { await rm(dir, { recursive: true, force: true }); }
     },
@@ -102,7 +109,7 @@ export async function prepareTradeDocumentReview(sources: TradeReviewSources, wo
   if (canonical(beforeExecution) !== canonical(original)) throw new Error("trade_review_source_changed");
   const produced = await worker.run(bytes);
   if (produced.length > outputLimit) throw new Error("trade_review_output_limit");
-  const value = Result.parse(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(produced)));
+  const value = TradeReviewResult.parse(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(produced)));
   // Malformed/unexpected worker bytes never become a prepared artifact.
   const final = await preflight();
   if (canonical(final) !== canonical(original)) throw new Error("trade_review_source_changed");

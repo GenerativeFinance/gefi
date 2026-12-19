@@ -582,7 +582,7 @@ class ReasonTests(unittest.TestCase):
     def test_a_failed_or_cancelled_job_with_a_passing_report_is_job_failed_or_job_cancelled(self):
         from test_runner import passing_reports
         report = passing_reports(["python"])["python"]
-        for result, reason in (("failure", "job_failed"), ("cancelled", "job_cancelled"), ("skipped", "job_failed")):
+        for result, reason in (("failure", "job_failed"), ("cancelled", "job_cancelled"), ("skipped", "job_skipped")):
             with self.subTest(job=result):
                 self.assertEqual(classify("python", report, result, "candidate", "same-source"), reason)
                 jobs = {lane: {"result": "success"} for lane in required_lanes("pr")}
