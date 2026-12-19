@@ -10,11 +10,12 @@ not provisioned. Nothing here calls Cloudflare: SQLite stands in for D1 locally 
 | `migrations/0001_intelligence_metadata.sql` | #1620 | Tables, checks, composite foreign keys and integrity triggers |
 | `migrate.py` | #1620 | Forward-only, checksum-pinned migration runner; `schema_digest` for replay and restore checks |
 | `metadata.py` | #1620 | `ProjectStore` / `Writer`: every write in one batch transaction, every read scoped to one project |
+| `blobstore.py` | #1621 | Content-addressed private blob storage over an R2-binding interface, with an in-memory mock |
 
-Tests: `platform/ci/tests/test_intelligence_store_schema.py`. Run them from `platform/ci`:
+Tests: `platform/ci/tests/test_intelligence_store_schema.py` and `test_intelligence_store_blobs.py`. Run them from `platform/ci`:
 
 ```bash
-python3 -m unittest tests.test_intelligence_store_schema
+python3 -m unittest tests.test_intelligence_store_schema tests.test_intelligence_store_blobs
 ```
 
 ## Schema
@@ -65,7 +66,29 @@ python3 -m unittest tests.test_intelligence_store_schema
 - Identifier lengths are bounded (IDs ≤ 128, aliases ≤ 512, namespaces ≤ 64). D1 row and database size limits apply
   when it is provisioned. They are not measured here.
 
+## Blob storage (#1621)
+
+Key: `v1/<project_id>/<zone>/sha256/<aa>/<sha256>`, where `zone` is `quarantine` or `approved`. The target is the
+private `gefi-intel-artifacts` R2 bucket (#1667). It is not provisioned; `MemoryBucket` is the mock.
+
+- **Content addressing and deduplication.** The key is the SHA-256 of the bytes. Writes are create-only (R2 `onlyIf`
+  `etagDoesNotMatch: "*"`) and carry the SHA-256 so the store rejects altered bytes. Identical bytes give one object
+  (`created: false` on the second write). An existing object of a different length is reported
+  (`existing_object_mismatch`), never overwritten.
+- **Manifest-bound reads.** `read(entry)` needs the project, zone, exact length and SHA-256, and re-hashes the returned
+  bytes. Failure codes: `digest_mismatch`, `object_missing`, `cross_project_read`, `quarantined`.
+- **Quarantine is not approved.** Received bytes land in `quarantine`. `approve()` re-verifies them and copies them to
+  `approved`, and only with a named admission decision receipt. Which decisions are valid is #1625's admission state
+  machine. Approved reads never fall back to quarantine.
+- **No public path.** The interface has no URL, presign, public-domain or list method. `check_private()` refuses a
+  bucket declaration with public access, an `r2.dev` URL, custom domains, CORS origins or presigned URLs. Applying
+  that declaration belongs to the INT-01 dry run (#1607).
+- **Ordering with metadata.** `record_artifact()` stores the bytes first, then writes the row in the caller's batch.
+  A rolled-back batch can leave an unreferenced quarantine object, which a retry deduplicates onto. A metadata row
+  never names missing bytes.
+- **Limits.** 100 MiB per object by default (`MAX_OBJECT_BYTES`). R2's own limits apply when provisioned.
+
 ## Not in this slice
 
-Blob bytes (#1621), Master Register import (#1622), rights policy and deduplication (#1623), backup and restore (#1624),
+Master Register import (#1622), rights policy and deduplication (#1623), backup and restore (#1624),
 any binding, deployment, or CI-lane wiring.
