@@ -5,6 +5,7 @@ hand-written expectations. Prototype cryptography: no security or privacy claim.
 """
 import ast
 import copy
+import importlib.util
 import json
 import math
 import sys
@@ -14,7 +15,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 HERE = ROOT / "ci" / "financial-oracle" / "federation"
 sys.path.insert(0, str(HERE))
-import build_fixtures  # noqa: E402
+
+
+def _load(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+# Load by path: reports/ also ships a module named build_fixtures.
+build_fixtures = _load("federation_build_fixtures", HERE / "build_fixtures.py")
 import secagg_oracle as o  # noqa: E402
 
 ROUNDS = {f["fixture_id"]: f for f in json.loads((HERE / "fixtures" / "rounds.json").read_text())["rounds"]}
