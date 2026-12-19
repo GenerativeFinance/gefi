@@ -346,7 +346,7 @@ class LaneChangesTests(EventCase):
         full = lane_gate.changes_report([], "c" * 40, CONTRACT, full="workflow_dispatch event has no changed-path range")
         contract = json.loads(json.dumps(CONTRACT))
         contract["workflows"]["playground-ci.yml"]["jobs"]["ci"].update(decision="required_lane", gated_by_required=True)
-        for result, status, reason in (("skipped", "failed", "job_failed"), ("success", "failed", "report_missing")):
+        for result, status, reason in (("skipped", "failed", "job_skipped"), ("success", "failed", "report_missing")):
             with self.subTest(job=result):
                 entry = next(check for check in lane_gate.assess(full, {"lane_playground": {"result": result}}, {}, "c" * 40, "1", contract)
                              if check["name"] == "lane:playground")
