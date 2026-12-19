@@ -165,6 +165,17 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   named("(workspace)/design-system/checks/page.tsx", 96, 1588), // G10-S14 what was checked
   // Test-only recovery route for the workspace error boundary (GF-P14); mapped so it is owned if it ships.
   named("(workspace)/programme/recovery-check/page.tsx", 94, 1095),
+  // G04 investor paper portfolio board (#107), proposed on 19 December 2026.
+  named("(workspace)/portfolio/watchlist/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/transactions/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/orders/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/performance/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/performance/attribution/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/risk/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/allocations/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/insights/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/bots/page.tsx", 107, 1615),
+  named("(workspace)/portfolio/live/page.tsx", 107, 1615),
   // G05 · Developer work board (#94), proposed 19 December 2026.
   named("(workspace)/home/developer/page.tsx", 95, 1589),
   named("(workspace)/models/mine/page.tsx", 97, 1589),
