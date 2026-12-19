@@ -1,14 +1,39 @@
+import hashlib
 import json
 from pathlib import Path
 import tempfile
 import unittest
 
-from native_profiles import ARTIFACTS, RUNNER_ROOT, admitted_inventory, assess_native, package_inventory, sha
+from native_profiles import (ARTIFACTS, RUNNER_ROOT, admitted_inventory, assess_native, job_inventory, package_inventory,
+                             resource_inventory, sha)
 from run import counts
+
+ADMITTED_OWNER = "6384fe24bcead7743e69bc7a9af88fa0be56ca39"
+JOB_OWNER = "45a1bc39396675f400ac6063d3a1e5701a42f55c"
 
 
 def named_cases(count):
     return [{"name": f"case-{index}"} for index in range(count)]
+
+
+def producer_cases(required, count):
+    """The producer's required cases plus further cases up to `count`, every outcome satisfied."""
+    names = sorted(required) + [f"case-{index}" for index in range(count - len(required))]
+    return [{"name": name, "expectedOutcomeSatisfied": True} for name in names]
+
+
+def journal_migrations(length=None):
+    """drizzle's applied list for the first `length` entries of this checkout's journal: 1-based id, SQL SHA-256."""
+    folder = RUNNER_ROOT / "packages/db/drizzle"
+    entries = json.loads((folder / "meta/_journal.json").read_text())["entries"]
+    return [{"id": index, "hash": hashlib.sha256((folder / f"{entry['tag']}.sql").read_bytes()).hexdigest()}
+            for index, entry in enumerate(entries[:length], 1)]
+
+
+def job_measurement_mapping():
+    """The `measurementMapping` job-conformance/run.py writes into a durable-job receipt after its own assertions."""
+    return {"tests": 10, "records": 12, "attempts": 5, "duplicateReplay": "passed", "outOfOrderReplay": "passed",
+            "authority": "evidence_only"}
 
 
 def admitted_cases():
@@ -52,7 +77,8 @@ class NativeProfileTests(unittest.TestCase):
         report = {"status": "passed", "revision": revision, "runnerRevision": revision,
                   "sameCandidateCheckout": True, "runnerDirty": False,
                   "runnerSourceSha256": sha(RUNNER_ROOT / "ci/native_gate.py"), "evidence": {"wheelSha256": "b" * 64},
-                  "checks": [{"name": "genuine-public-fixture", "status": "passed", "exit_code": 0},
+                  "checks": [{"name": "actual-wheel-notice-check", "status": "passed", "counts": None},
+                             {"name": "genuine-public-fixture", "status": "passed", "exit_code": 0},
                              {"name": "required-native-adapter-tests", "status": "passed", "counts": counts(1, 1)}]}
         self.write("genuine", "native.json", report)
         self.assertEqual(self.checks("genuine")["genuine"]["counts"], counts(1, 1))
@@ -60,10 +86,10 @@ class NativeProfileTests(unittest.TestCase):
                        {"checks": []}, {"evidence": {"wheelSha256": "invalid"}}):
             self.write("genuine", "native.json", {**report, **change})
             self.assertEqual(self.checks("genuine")["genuine"]["status"], "failed")
-        report["checks"][1]["counts"] = counts(1, 0, skipped=1)
+        report["checks"][2]["counts"] = counts(1, 0, skipped=1)
         self.write("genuine", "native.json", report)
         self.assertEqual(self.checks("genuine")["genuine"]["status"], "failed")
-        report["checks"][1]["counts"] = counts(1, 1)
+        report["checks"][2]["counts"] = counts(1, 1)
         self.write("genuine", "native.json", report)
         self.jobs["genuine"]["result"] = "skipped"
         self.assertEqual(self.checks("genuine")["genuine"]["status"], "failed")
@@ -73,19 +99,23 @@ class NativeProfileTests(unittest.TestCase):
         receipt = {**detail, "requiredGateSatisfied": True}
         linux_proof = self.write("native_resources", "native/proof.bin", "proof")
         linux = self.write("native_resources", "native/report.json", {
-            **detail, "cases": named_cases(39), "actualProofSha256": sha(linux_proof)})
+            **detail, "cases": producer_cases(resource_inventory(), 39), "actualProofSha256": sha(linux_proof)})
         executable = self.write("native_resources", "executable/report.json", {**detail, "cases": named_cases(10)})
         self.write("native_resources", "receipt.json", {
             **receipt, "actualLinuxCases": 39, "actualRootExecutableCases": 10, "productionWorkerSha256": "b" * 64,
             "artifacts": {"native/report.json": sha(linux), "executable/report.json": sha(executable)}})
         admitted_proof = self.write("native_artifact", "public-proof.bin", "proof")
-        self.write("native_artifact", "report.json", {
+        admitted = self.write("native_artifact", "report.json", {
             **detail, "cases": admitted_cases(), "verificationDispatches": len(admitted_inventory()[0]), "normalBinarySha256": "c" * 64,
-            "artifactSha256": sha(admitted_proof)})
-        self.write("native_artifact", "receipt.json", {**receipt, "cases": len(admitted_cases())})
+            "artifactSha256": sha(admitted_proof), "ownerSourceRevision": ADMITTED_OWNER, "migrations": journal_migrations(15)})
+        self.write("native_artifact", "receipt.json", {**receipt, "cases": len(admitted_cases()), "ownerSourceRevision": ADMITTED_OWNER,
+                                                       "migrations": 15, "artifacts": {"report.json": sha(admitted)}})
         worker = self.write("native_job", "report.json", {
-            **detail, "cases": named_cases(9), "executions": ["attempt"] * 5, "normalBinarySha256": "d" * 64})
-        self.write("native_job", "receipt.json", {**receipt, "cases": 9, "artifacts": {"report.json": sha(worker)}})
+            **detail, "cases": producer_cases(job_inventory(), 9), "executions": ["attempt"] * 5, "normalBinarySha256": "d" * 64,
+            "ownerSourceRevision": JOB_OWNER, "migrations": journal_migrations(15)})
+        self.write("native_job", "receipt.json", {**receipt, "cases": 9, "ownerSourceRevision": JOB_OWNER,
+                                                  "measurementMapping": job_measurement_mapping(),
+                                                  "artifacts": {"report.json": sha(worker)}})
         for lane, expected in (("native_resources", 49), ("native_artifact", len(admitted_cases())), ("native_job", 9)):
             self.assertEqual(self.checks("genuine")[lane]["counts"], counts(expected, expected))
         linux_proof.unlink()

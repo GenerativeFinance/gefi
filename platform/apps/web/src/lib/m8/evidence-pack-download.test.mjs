@@ -1,0 +1,134 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { test } from "node:test";
+import { buildEvidenceExport } from "@gefi/schemas/domain/evidence-export";
+import { checkArchive, contentsRows, readUstar, verifierCommand, verifyPack } from "./evidence-pack-download.ts";
+
+const sha = (bytes) => createHash("sha256").update(bytes).digest("hex");
+
+/** Minimal deterministic ustar writer for the tests: zero mtime, uid and gid. */
+function ustar(files) {
+  const blocks = [];
+  for (const [name, text] of files) {
+    const data = Buffer.from(text);
+    const header = Buffer.alloc(512);
+    header.write(name, 0, "utf8");
+    header.write("0000644\0", 100); header.write("0000000\0", 108); header.write("0000000\0", 116);
+    header.write(data.length.toString(8).padStart(11, "0") + "\0", 124); header.write("00000000000\0", 136);
+    header.write("        ", 148); header.write("0", 156); header.write("ustar\0", 257); header.write("00", 263);
+    let sum = 0;
+    for (const byte of header) sum += byte;
+    header.write(sum.toString(8).padStart(6, "0") + "\0 ", 148);
+    blocks.push(header, data, Buffer.alloc((512 - (data.length % 512)) % 512));
+  }
+  blocks.push(Buffer.alloc(1024));
+  return new Uint8Array(Buffer.concat(blocks));
+}
+
+const archive = ustar([["bundle.json", '{"items":12}'], ["ic-summary.md", "# Summary\n"]]);
+const respond = (bytes, digest = sha(bytes), status = 200) =>
+  new Response(bytes, { status, headers: digest ? { "x-content-sha256": digest } : {} });
+
+test("matching bytes are offered; the digest is checked against the bytes received", async () => {
+  const result = await checkArchive(respond(archive));
+  assert.equal(result.kind, "verified");
+  assert.equal(result.sha256, sha(archive));
+  assert.deepEqual(result.bytes, archive);
+});
+
+test("a digest mismatch is shown and the file is not offered", async () => {
+  const tampered = archive.slice();
+  tampered[600] ^= 1;
+  const result = await checkArchive(respond(tampered, sha(archive)));
+  assert.equal(result.kind, "digest_mismatch");
+  assert.equal(result.title, "Digest mismatch · the file is not offered");
+  assert.equal(result.header, sha(archive));
+  assert.equal(result.computed, sha(tampered));
+  assert.equal("bytes" in result, false);
+});
+
+test("a missing header, an unapproved archive, an oversize body and an error answer offer nothing", async () => {
+  assert.equal((await checkArchive(respond(archive, null))).kind, "digest_header_missing");
+  assert.equal((await checkArchive(respond(archive), "f".repeat(64))).kind, "approved_digest_mismatch");
+  assert.equal((await checkArchive(respond(archive), null, 100)).kind, "size_limit");
+  const refused = await checkArchive(Response.json({ error: "review_stale" }, { status: 403 }));
+  assert.deepEqual([refused.kind, "bytes" in refused], ["unavailable", false]);
+});
+
+test("the contents manifest uses the #1358 schema: included and digest-only members with rights reasons", async () => {
+  const entries = readUstar(archive);
+  assert.deepEqual(entries.map((entry) => entry.path), ["bundle.json", "ic-summary.md"]);
+  const bundle = Buffer.from('{"items":12}');
+  const rows = await contentsRows([
+    { path: "bundle.json", role: "bundle", bundleItem: null, sha256: sha(bundle), bytes: bundle.length, inclusion: "included" },
+    { path: "artifacts/runway.json", role: "artifact", bundleItem: 9, sha256: "e".repeat(64), bytes: 4096,
+      inclusion: "digest_only", snapshotId: "DS-0102", reason: "Dataset snapshot does not permit derived_artifact output" },
+  ], entries);
+  assert.deepEqual(rows.map((row) => [row.disposition, row.memberCheck, row.bundleItem]),
+    [["Included", "matches", "Not a bundle item"], ["Digest only", "absent_by_rights", "Bundle item 9 of 12"]]);
+  assert.equal(rows[1].rightsReason, "Dataset snapshot does not permit derived_artifact output (dataset snapshot DS-0102)");
+  // The provisional field names (disposition, rightsReason, string bundle items) are refused now that #1358 fixed them.
+  await assert.rejects(contentsRows([{ path: "bundle.json", role: "bundle", bundleItem: null, sha256: sha(bundle), bytes: bundle.length,
+    disposition: "included", rightsReason: null }], entries));
+  // A digest-only member needs its reason; a digest-only member may only be an artifact.
+  await assert.rejects(contentsRows([{ path: "x", role: "artifact", bundleItem: null, sha256: "e".repeat(64), bytes: 1,
+    inclusion: "digest_only", snapshotId: null }], entries));
+  await assert.rejects(contentsRows([{ path: "x", role: "bundle", bundleItem: null, sha256: "e".repeat(64), bytes: 1,
+    inclusion: "digest_only", snapshotId: null, reason: "r" }], entries));
+  const changed = await contentsRows([{ path: "bundle.json", role: "bundle", bundleItem: null, sha256: "0".repeat(64), bytes: bundle.length,
+    inclusion: "included" }], entries);
+  assert.equal(changed[0].memberCheck, "mismatch");
+});
+
+const enc = new TextEncoder();
+const pack = () => buildEvidenceExport({ bundleDigest: "b".repeat(64), members: [
+  { path: "bundle.json", role: "bundle", bundleItem: null, bytes: enc.encode('{"items":12}') },
+  { path: "records/run.json", role: "record", bundleItem: 1, bytes: enc.encode('{"run":"r1"}') },
+  { path: "artifacts/output.json", role: "artifact", bundleItem: 9,
+    withheld: { sha256: "e".repeat(64), bytes: 4096, snapshotId: "DS-0102", reason: "Snapshot rights do not permit derived_artifact" } },
+] });
+
+test("a pack built by the #1358 exporter verifies locally, anchored to its recorded contents digest", async () => {
+  const built = await pack();
+  const result = await verifyPack(built.archive, built.contentsSha256);
+  assert.equal(result.kind, "verified");
+  assert.equal(result.sha256, built.sha256);
+  assert.equal(result.sha256, sha(built.archive));
+  assert.equal(result.contentsSha256, built.contentsSha256);
+  assert.equal(result.anchored, true);
+  assert.deepEqual(result.rows.map((row) => [row.path, row.disposition, row.memberCheck]), [
+    ["bundle.json", "Included", "matches"], ["records/run.json", "Included", "matches"], ["artifacts/output.json", "Digest only", "absent_by_rights"]]);
+  assert.equal((await verifyPack(built.archive)).anchored, false);
+});
+
+test("an altered member, an unlisted member or an unanchored contents digest is refused and names the item", async () => {
+  const built = await pack();
+  const text = Buffer.from(built.archive).toString("latin1");
+  const altered = built.archive.slice();
+  altered[text.indexOf('{"run":"r1"}') + 8] = "2".charCodeAt(0);
+  assert.deepEqual(await verifyPack(altered, built.contentsSha256).then((r) => [r.kind, r.item, r.error]),
+    ["refused", "records/run.json", "export_member_digest_mismatch"]);
+  const other = await buildEvidenceExport({ bundleDigest: "b".repeat(64), members: [
+    { path: "bundle.json", role: "bundle", bundleItem: null, bytes: enc.encode("{}") }] });
+  const refused = await verifyPack(built.archive, other.contentsSha256);
+  assert.deepEqual([refused.kind, refused.item, refused.error], ["refused", "contents.json", "export_contents_digest_mismatch"]);
+  assert.equal("rows" in refused, false);
+  assert.equal((await verifyPack(built.archive, "not-a-digest")).error, "expected_contents_digest_invalid");
+  // A container that is not a #1358 pack (the provisional two-member test archive has no contents.json) is refused.
+  assert.equal((await verifyPack(archive)).kind, "refused");
+});
+
+test("a corrupted or unsafe archive is rejected by the reader", () => {
+  const corrupt = archive.slice();
+  corrupt[10] ^= 1;
+  assert.throws(() => readUstar(corrupt), /tar_checksum_invalid/);
+  assert.throws(() => readUstar(ustar([["../escape", "x"]])), /tar_member_path_invalid/);
+  assert.throws(() => readUstar(archive.subarray(0, 600)), /tar_truncated/);
+});
+
+test("the verifier command is printed only as documented", () => {
+  assert.equal(verifierCommand(null, "pack.tar"), null);
+  const documented = { template: "git checkout {commit} && verify {archive}", commit: "1".repeat(40) };
+  assert.equal(verifierCommand(documented, "pack.tar"), `git checkout ${"1".repeat(40)} && verify pack.tar`);
+  assert.throws(() => verifierCommand(documented, "pack.tar; rm -rf ~"), /verifier_command_invalid/);
+});

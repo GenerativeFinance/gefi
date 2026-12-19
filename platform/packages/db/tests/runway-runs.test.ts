@@ -18,6 +18,7 @@ import { canonical, digest } from "../../schemas/src/domain/common.js";
 import { validateRegistry } from "../../schemas/src/domain/models.js";
 import { postgresRepository } from "../src/repository.js";
 import { assumptionModelId, buildAssumptionVersions, fixture, selectionTime, selectRunwayAssumptions } from "./fixtures/runway-assumption-versions.js";
+import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const org = "e4380000-0000-4000-8000-000000000001";
@@ -106,7 +107,7 @@ if (!database) {
           : { active: false },
       };
       const app = createApp(repo, org, security, undefined, undefined, undefined, undefined, undefined, bundles, undefined, producers);
-      const datasetRepository = createProvisionedDatasetRepository(repo, { organizationId: org, subject }, () => selectionTime);
+      const datasetRepository = createProvisionedDatasetRepository(repo, { organizationId: org, subject }, () => selectionTime, TEST_SOURCES);
       const run = (key: string, value: unknown = request, path = base) => app.request(`${path}/runs`, {
         method: "POST", headers: { ...headers, "Idempotency-Key": key }, body: JSON.stringify(value),
       });
@@ -277,7 +278,7 @@ if (!database) {
       await datasetRepository.policy(policy);
       const saved = [];
       for (const [index, version] of versions.entries()) {
-        const choice = await datasetRepository.snapshot(version.body);
+        const choice = await datasetRepository.snapshot(version.body, testSource());
         const decision = await datasetRepository.admitUse(scope, version.id, "derived_artifact", "derived_artifact");
         const selection = await selectRunwayAssumptions(scope, choice, decision, version.input, selectionTime);
         const modelVersion = index + 1;
