@@ -1,0 +1,80 @@
+/* G10 (#96) reference pages: context bar, state picker, tiles, cards and tables that stack at 320 px. */
+.context { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 12px; border: 1px solid var(--ln); border-radius: 10px; background: var(--s1); }
+.context .ref { overflow-wrap: anywhere; min-width: 0; flex: 1 1 240px; }
+.panel { display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border: 1px solid var(--ln2); border-left-width: 4px; border-radius: 10px; background: var(--s1); overflow-wrap: anywhere; }
+.panel h2 { font-size: 16px; font-weight: 600; }
+.panel[data-tone="ok"] { border-left-color: var(--ok); }
+.panel[data-tone="warn"] { border-left-color: var(--wa); }
+.panel[data-tone="bad"] { border-left-color: var(--bad); }
+.panel[data-tone="info"] { border-left-color: var(--inf); }
+.panel[data-tone="wait"], .panel[data-tone="off"] { border-left-color: var(--ln2); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin: 0; }
+.tile { padding: 12px 14px; border: 1px solid var(--ln); border-radius: 10px; background: var(--s1); min-width: 0; }
+.tile dt { font-size: 12px; color: var(--mu); }
+.tile dd { margin: 4px 0 0; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.card { display: flex; flex-direction: column; gap: 8px; padding: 14px; border: 1px solid var(--ln); border-radius: 10px; background: var(--s1); min-width: 0; }
+.card h3 { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.card dl { display: grid; grid-template-columns: minmax(110px, 40%) 1fr; gap: 4px 10px; margin: 0; font-size: 12.5px; }
+.card dt { color: var(--mu); }
+.card dd { margin: 0; overflow-wrap: anywhere; }
+.card > :last-child { margin-top: auto; }
+.statePicker ul { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 6px 0 0; }
+.statePicker a { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border: 1px solid var(--ln2); border-radius: 999px; font-size: 12.5px; color: var(--tx); }
+.statePicker a[aria-current="page"] { background: var(--pris); border-color: var(--pri); font-weight: 600; }
+.region { overflow-x: auto; max-width: 100%; border: 1px solid var(--ln); border-radius: 10px; }
+.region table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.region caption { text-align: left; padding: 10px 12px; font-weight: 600; caption-side: top; }
+.region th, .region td { text-align: left; padding: 8px 12px; border-top: 1px solid var(--ln); vertical-align: top; }
+.region thead th { color: var(--mu); font-weight: 500; font-size: 12px; }
+.region .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.region tr[data-mark="true"] th, .region tr[data-mark="true"] td { background: var(--pris); }
+.wide { min-width: 640px; }
+.search { display: flex; flex-direction: column; gap: 4px; max-width: 520px; }
+.search input { width: 100%; }
+.target { min-height: 44px; }
+.copy { min-height: 36px; }
+.chart { width: 100%; max-width: 920px; height: auto; display: block; }
+.switch button[aria-pressed="true"] { background: var(--pris); border-color: var(--pri); font-weight: 600; }
+.cta { align-self: flex-start; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; list-style: none; padding: 0; margin: 0; font-size: 12.5px; }
+.legend span[aria-hidden] { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.switch { display: flex; gap: 8px; flex-wrap: wrap; }
+.form { display: flex; flex-direction: column; gap: 14px; max-width: 560px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field input { width: 100%; }
+.fieldError { color: var(--bad); font-size: 12.5px; }
+.summary { padding: 12px 14px; border: 2px solid var(--bad); border-radius: 10px; background: var(--s1); }
+.summary:focus { outline: 2px solid var(--prit); outline-offset: 2px; }
+.summary ul { margin: 6px 0 0; padding-left: 18px; }
+.held { display: grid; grid-template-columns: minmax(140px, 22%) 1fr; gap: 8px 14px; margin: 0; }
+.held dt { color: var(--mu); font-size: 12.5px; }
+.held dd { margin: 0; overflow-wrap: anywhere; }
+.note { display: flex; flex-direction: column; gap: 4px; width: 100%; }
+.note textarea { width: 100%; max-width: 100%; }
+
+@media (max-width: 700px) {
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .cards { grid-template-columns: 1fr; }
+  .switch > *, .actions > * { flex: 1 1 100%; }
+  .cta { align-self: stretch; }
+  /* m8.css sizes .btn.s at 32 px with a stronger selector; touch targets here are 44 px. */
+  .target, .copy, .switch button, .statePicker a { min-height: 44px !important; }
+  .held { grid-template-columns: 1fr; }
+  .card dl { grid-template-columns: 1fr; }
+  .card dd { margin-bottom: 4px; }
+  .search { max-width: none; }
+}
+
+/* 320 px: wide tables become stacked cards, one labelled line per column. */
+@media (max-width: 360px) {
+  .tiles { grid-template-columns: 1fr 1fr; }
+  .stack { min-width: 0; }
+  .stack thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .stack tr { display: block; padding: 8px 0; border-top: 1px solid var(--ln); }
+  .stack th, .stack td { display: block; border-top: 0; padding: 4px 12px; text-align: left; white-space: normal; }
+  .stack td[data-label]::before { content: attr(data-label) ": "; color: var(--mu); font-size: 12px; }
+  .stack td .target { width: 100%; }
+  .region .stack .num { text-align: left; }
+}
+.srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
