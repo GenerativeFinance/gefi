@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  G06_AUDITS, G06_FLOW, G06_ISSUES, G06_ROUTES, G06_SCREENS, G06_TODAY, HELD_STATE_ACTIONS, auditPack, exportDecision, fieldDefaults,
-  figuresCsv, figuresKv, filterRows, firstBelowZero, formCheckedMessage, formatChartValue, g06Href, heldReason, invalidFields, queueTiles,
+  EXPORT_UNAVAILABLE, G06_AUDITS, G06_FLOW, G06_ISSUES, G06_ROUTES, G06_SCREENS, G06_TODAY, HELD_STATE_ACTIONS, auditPack, exportDecision, fieldDefaults,
+  analyticsRows, figuresCsv, figuresKv, filterRows, firstBelowZero, formButtons, formCheckedMessage, formatChartValue, g06Href, heldReason, invalidFields, queueTiles,
   resolveView, reviewFigures, rowCells, searchCount, selectState,
 } from "./g06-regulator.ts";
 
@@ -96,13 +96,24 @@ test("form checks follow the spec patterns; the author of RUN-2292 cannot be cho
 
 test("every write action (record, send, retry a write, reopen) is held with a reason", () => {
   for (const [k, s] of Object.entries(G06_SCREENS)) for (const st of s.states) {
-    if (st.next && st.cta && /^(Record|Send|Repeat|Reopen|Triage as|Try again \(attempt)/.test(st.cta)) assert.ok(heldReason(k, st.key), `${k}.${st.key} ${st.cta}`);
+    if (st.next && st.cta && /^(Record|Send|Repeat|Reopen|Triage as|Try again \(attempt|Check the outcome|Check for a receipt)/.test(st.cta)) assert.ok(heldReason(k, st.key), `${k}.${st.key} ${st.cta}`);
   }
   for (const key of Object.keys(HELD_STATE_ACTIONS)) {
     const [k, st] = key.split(".");
     assert.ok(G06_SCREENS[k].states.some((s) => s.key === st), key);
   }
   assert.equal(heldReason("queue", "loaded"), null);
+  // In-flight states cannot lead by a working control to "Action recorded" or "Delivered". evidence.queued is the one
+  // exception: its button opens a different, already delivered fixture request (COM-0041) and says so in its label.
+  const success = /^(Action recorded|Delivered)|^Receipt /;
+  assert.match(G06_SCREENS.evidence.states.find((x) => x.key === "queued").cta, /COM-0041/);
+  for (const [k, s] of Object.entries(G06_SCREENS)) for (const st of s.states) {
+    if (`${k}.${st.key}` === "evidence.queued") continue;
+    const next = st.next && s.states.find((x) => x.key === st.next);
+    if (next && st.cta && success.test(next.text)) assert.ok(heldReason(k, st.key), `${k}.${st.key} → ${next.key}`);
+  }
+  assert.match(heldReason("scope", "pending"), /Nothing was recorded/);
+  assert.match(heldReason("comms", "queued"), /Nothing was sent or delivered/);
   assert.match(heldReason("comms", "review"), /Nothing is sent/);
 });
 
@@ -139,12 +150,32 @@ test("review figures: denominators stated, zero denominators never shown as 0%, 
   assert.equal(reviewFigures(many, [], { start: "2026-09-01", end: "2026-12-10" }, G06_TODAY).median, 14);
 });
 
+test("the analytics table rows are the counts of the audit and issue fixtures", () => {
+  assert.deepEqual(analyticsRows(G06_AUDITS, G06_ISSUES, G06_TODAY), G06_SCREENS.analytics.rows.map(rowCells));
+  const tiles = Object.fromEntries(G06_SCREENS.triage.kv);
+  const all = analyticsRows(G06_AUDITS, G06_ISSUES, G06_TODAY).find((r) => r[0] === "Issues · all severities");
+  assert.equal(tiles.Open, all[3]);
+  assert.equal(tiles.Closed, all[2]);
+  assert.equal(Object.fromEntries(G06_SCREENS.queue.kv).Open, analyticsRows(G06_AUDITS, [], G06_TODAY)[2][3]);
+});
+
+test("a form whose submit would record runs a local check and holds the record button", () => {
+  const t = formButtons(G06_SCREENS.triage);
+  assert.equal(t.check, "Check triage for ISS-0034");
+  assert.equal(t.held.label, "Record triage for ISS-0034");
+  assert.match(t.held.reason, /Nothing is recorded/);
+  for (const k of ["scope", "evidence", "comms"]) assert.equal(formButtons(G06_SCREENS[k]).held, null, k);
+});
+
 test("export is refused for external reviewers and not offered without audits", () => {
   const f = reviewFigures(G06_AUDITS, G06_ISSUES, { start: "2026-09-01", end: "2026-12-10" }, G06_TODAY);
   const none = reviewFigures(G06_AUDITS, G06_ISSUES, { start: "2026-06-01", end: "2026-08-31" }, G06_TODAY);
   assert.equal(exportDecision("internal", f), "export");
   assert.equal(exportDecision("external", f), "exportdenied");
   assert.equal(exportDecision("internal", none), "exportnodata");
+  assert.equal(exportDecision("internal", null), "unavailable");
+  assert.equal(exportDecision("external", null), "exportdenied");
+  assert.match(EXPORT_UNAVAILABLE, /No file is created/);
   const a = G06_SCREENS.analytics;
   const csv = figuresCsv("1 Sep – 10 Dec 2026", a.kv, a.cols, a.rows, [["Window", "A, quoted \"x\"", "u"]]);
   assert.equal(csv.split("\n")[0], "Audits you can read · window 1 Sep – 10 Dec 2026 · Draft · not filed");

@@ -6,7 +6,7 @@
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent, type RefObject } from "react";
 import {
-  G06_AUDITS, G06_FLOW, G06_ISSUES, G06_SCREENS, G06_TODAY, auditPack, exportDecision, fieldDefaults, figuresCsv, filterRows, formCheckedMessage,
+  EXPORT_UNAVAILABLE, G06_AUDITS, G06_FLOW, G06_ISSUES, G06_SCREENS, G06_TODAY, auditPack, exportDecision, fieldDefaults, figuresCsv, filterRows, formButtons, formCheckedMessage,
   formatChartValue, g06Href, heldReason, invalidFields, resolveView, reviewFigures, rowCells, rowMeta, searchCount,
   type Card, type Chart, type FieldValues, type ScreenKey, type Tone,
 } from "@/lib/m8/g06-regulator";
@@ -37,6 +37,8 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
   const tableCaption = useRef<HTMLTableCaptionElement>(null);
   const heldReasonRef = useRef<HTMLParagraphElement>(null);
   const gateReason = useRef<HTMLParagraphElement>(null);
+  const exportReason = useRef<HTMLSpanElement>(null);
+  const recordReason = useRef<HTMLParagraphElement>(null);
   const focusNext = useRef<"state" | "caption" | null>(null);
   const uid = useId().replace(/:/g, "");
 
@@ -61,9 +63,12 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
   const H = embedded ? "h3" : "h2";
 
   const figures = (key: string) => reviewFigures(G06_AUDITS, G06_ISSUES, key === "nodata" || key === "exportnodata" ? { start: "2026-06-01", end: "2026-08-31" } : { start: "2026-09-01", end: "2026-12-10" }, G06_TODAY);
+  // The unavailable state shows no figures, so nothing may be exported from it (the fixture figures would be invented).
+  const figuresShown = state.key !== "unavailable";
   const exportFigures = () => {
     const external = Boolean(view.identity.includes("external reviewer"));
-    const decision = exportDecision(external ? "external" : "internal", figures(state.key));
+    const decision = exportDecision(external ? "external" : "internal", figuresShown ? figures(state.key) : null);
+    if (decision === "unavailable") { exportReason.current?.focus(); return; }
     if (decision === "export") {
       download("review-figures-2026-09-01-to-2026-12-10-draft.csv", "text/csv;charset=utf-8", figuresCsv("1 Sep – 10 Dec 2026", screen.kv ?? [], screen.cols ?? [], screen.rows ?? [], screen.defs ?? []));
     }
@@ -89,6 +94,7 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
     ? <button type="button" className="btn s" onClick={() => showState(c.st as string)}>{c.act}</button>
     : <Link className="btn s" href={g06Href(c.to as string, c.st)}>{c.act}</Link>;
 
+  const buttons = formButtons(screen);
   const badFields = formStatus === "invalid" ? invalidFields(screen.fields ?? [], values) : [];
 
   return (
@@ -255,7 +261,11 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
               );
             })}
           </div>
-          <div className="row" style={{ flexWrap: "wrap", gap: 8 }}><button type="submit" className="btn p">{screen.submit ?? "Check"}</button></div>
+          <div className="row" style={{ flexWrap: "wrap", gap: 8 }}>
+            <button type="submit" className="btn p">{buttons.check}</button>
+            {buttons.held ? <button type="button" className="btn" aria-disabled="true" aria-describedby={`${uid}-record-why`} onClick={() => recordReason.current?.focus()}>{buttons.held.label}</button> : null}
+          </div>
+          {buttons.held ? <p id={`${uid}-record-why`} ref={recordReason} tabIndex={-1} className="xs">{buttons.held.reason}</p> : null}
           <p role="status" aria-live="polite" className="xs">{formStatus === "checked" ? formCheckedMessage(screen) : ""}</p>
         </form>
       ) : null}
@@ -264,7 +274,12 @@ export function G06Screen({ screenKey, initialState, embedded = false }: { scree
         <nav aria-label={`Next steps from ${screen.h1}`} className="row" style={{ flexWrap: "wrap", gap: 8 }}>
           {screen.actions.map(([label, to, , st]) => (
             to === "analytics" && st === "export"
-              ? <button key={label} type="button" className="btn" onClick={exportFigures}>{label}</button>
+              ? (figuresShown
+                ? <button key={label} type="button" className="btn" onClick={exportFigures}>{label}</button>
+                : <span key={label} className="col" style={{ gap: 4 }}>
+                    <button type="button" className="btn" aria-disabled="true" aria-describedby={`${uid}-export-why`} onClick={exportFigures}>{label}</button>
+                    <span id={`${uid}-export-why`} ref={exportReason} tabIndex={-1} className="xs">{EXPORT_UNAVAILABLE}</span>
+                  </span>)
               : to === screenKey && st ? <button key={label} type="button" className="btn" onClick={() => showState(st)}>{label}</button>
               : <Link key={label} className="btn" href={g06Href(to, st)}>{label}</Link>
           ))}

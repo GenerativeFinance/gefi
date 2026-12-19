@@ -122,9 +122,15 @@ export function invalidFields(fields: Field[], values: FieldValues): string[] {
  */
 const NO_REVIEW_SERVICE = "No review service is connected to these screens. Nothing is recorded.";
 const NO_DELIVERY = "Sending is held: no delivery service exists. Nothing is sent.";
+const NO_OUTCOME = "No review service is connected, so there is no outcome to check. Nothing was recorded.";
+const NO_RECEIPT = "No delivery service exists, so there is no receipt to check. Nothing was sent or delivered.";
 export const HELD_STATE_ACTIONS: Record<string, string> = {
   "scope.review": NO_REVIEW_SERVICE,
   "scope.unknown": NO_REVIEW_SERVICE,
+  // In-flight states: checking would lead to "Action recorded" or "Delivered", which no service can confirm.
+  "scope.pending": NO_OUTCOME,
+  "resolution.recording": NO_OUTCOME,
+  "comms.queued": NO_RECEIPT,
   "dataaudit.replied": NO_REVIEW_SERVICE,
   "evidence.failed": NO_DELIVERY,
   "evidence.review": NO_DELIVERY,
@@ -136,6 +142,16 @@ export const HELD_STATE_ACTIONS: Record<string, string> = {
   "comms.review": NO_DELIVERY,
 };
 export const heldReason = (screen: ScreenKey, state: string): string | null => HELD_STATE_ACTIONS[`${screen}.${state}`] ?? null;
+
+/**
+ * The form's buttons. A form whose design submit records something directly (S07 "Record triage for ISS-0034") gets a
+ * working local check button and the record button held with a reason; review-first forms keep their submit label.
+ */
+export function formButtons(screen: Screen): { check: string; held: { label: string; reason: string } | null } {
+  const submit = screen.submit ?? "Check";
+  if (screen.savedState === "review" || !/^Record\b/.test(submit)) return { check: submit, held: null };
+  return { check: submit.replace(/^Record\b/, "Check"), held: { label: submit, reason: NO_REVIEW_SERVICE } };
+}
 
 /** Outcome text after a valid form check. Never claims anything was recorded or sent. */
 export function formCheckedMessage(screen: Screen): string {
@@ -238,10 +254,38 @@ export function figuresKv(f: ReturnType<typeof reviewFigures>): Pair[] {
   ];
 }
 
+export const ISSUE_SEVERITIES: IssueRecord["severity"][] = ["Critical", "High", "Medium", "Low", "Not set"];
+/** Proposed draft taxonomy (open decision on the board); "Not set" until a person records it at triage. */
+export const ISSUE_CATEGORIES = ["Privacy and data rights", "Security", "Bias and fairness", "Data quality", "Model method", "Disclosure", "Not set"];
+
+/** The S13 "audits and issues" table rows (Total, Closed, Open, Open and overdue), computed from the fixtures. */
+export function analyticsRows(audits: AuditRecord[], issues: IssueRecord[], today: string): string[][] {
+  const count = <T extends { closed: string | null }>(xs: T[], due: (x: T) => string | null) => {
+    const open = xs.filter((x) => !x.closed || x.closed > today);
+    return [xs.length, xs.length - open.length, open.length, open.filter((x) => { const d = due(x); return d !== null && d < today; }).length].map(String);
+  };
+  const auditDue = (a: AuditRecord) => a.due, issueDue = (i: IssueRecord) => i.due;
+  return [
+    ...(["Model audit", "Dataset audit"] as const).map((t) => [`Audits · ${t}`, ...count(audits.filter((a) => a.type === t), auditDue)]),
+    ["Audits · all types", ...count(audits, auditDue)],
+    ...ISSUE_SEVERITIES.map((v) => [`Issues by severity · ${v}`, ...count(issues.filter((i) => i.severity === v), issueDue)]),
+    ["Issues · all severities", ...count(issues, issueDue)],
+    ...ISSUE_CATEGORIES.map((c) => [`Issues by draft category · ${c}`, ...count(issues.filter((i) => i.category === c), issueDue)]),
+    ["Issues · all categories", ...count(issues, issueDue)],
+  ];
+}
+
 export type ExportRole = "internal" | "external";
-/** Whether a local figures file may be created: refused for external reviewers, not offered with no audits. */
-export function exportDecision(role: ExportRole, f: ReturnType<typeof reviewFigures>): "export" | "exportdenied" | "exportnodata" {
+/** Why "Export these figures" is held in a state that shows no figures because they could not be computed. */
+export const EXPORT_UNAVAILABLE = "Figures are unavailable, so there is nothing to export. No file is created.";
+
+/**
+ * Whether a local figures file may be created: refused for external reviewers, not offered with no audits, and
+ * never created while the figures are unavailable (the page shows none, so a file would invent them).
+ */
+export function exportDecision(role: ExportRole, f: ReturnType<typeof reviewFigures> | null): "export" | "exportdenied" | "exportnodata" | "unavailable" {
   if (role === "external") return "exportdenied";
+  if (f === null) return "unavailable";
   if (f.opened === 0 && f.closed === 0) return "exportnodata";
   return "export";
 }

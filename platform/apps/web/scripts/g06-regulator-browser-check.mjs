@@ -103,7 +103,17 @@ try {
     assert.match(await focusedText(), /Nothing is recorded/);
     await page.getByRole("heading", { name: "Check what will be recorded" }).waitFor();
 
-    // 5. Sending is held on evidence requests and communications.
+    // 5. Sending is held on evidence requests and communications; in-flight states offer no working "check" that
+    // would lead to "Action recorded" or "Delivered".
+    for (const [route, cta, why] of [["/governance/audits/new?state=pending", "Check the outcome", /Nothing was recorded/], ["/governance/issues/ISS-0032?state=recording", "Check the outcome", /Nothing was recorded/], ["/governance/communications?state=queued", "Check for a receipt", /Nothing was sent or delivered/]]) {
+      await page.goto(base + route);
+      const b = page.getByRole("button", { name: cta, exact: true });
+      assert.equal(await b.getAttribute("aria-disabled"), "true", route);
+      const before = await page.locator("[data-g06-screen] h2").first().textContent();
+      await b.focus(); await page.keyboard.press("Enter");
+      assert.equal(await page.locator("[data-g06-screen] h2").first().textContent(), before, route);
+      assert.match(await focusedText(), why, route);
+    }
     for (const [route, cta] of [["/governance/audits/AUD-0062/evidence?state=review", "Send the request"], ["/governance/communications?state=review", "Send the message"], ["/governance/communications?state=failed", "Try again (attempt 2 of 3)"]]) {
       await page.goto(base + route);
       const b = page.getByRole("button", { name: cta, exact: true });
@@ -116,8 +126,12 @@ try {
     await page.goto(base + "/governance/issues");
     await page.getByLabel("Find an issue by ID, audit, owner or word").fill("leakage");
     await page.getByRole("status").filter({ hasText: "1 of 7 issues match “leakage”" }).waitFor();
-    await page.getByRole("button", { name: "Record triage for ISS-0034" }).click();
+    await page.getByRole("button", { name: "Check triage for ISS-0034" }).click();
     await page.getByText("Checked in this browser. Nothing was recorded").waitFor();
+    const triageRecord = page.getByRole("button", { name: "Record triage for ISS-0034" });
+    assert.equal(await triageRecord.getAttribute("aria-disabled"), "true");
+    await triageRecord.focus(); await page.keyboard.press("Enter");
+    assert.match(await focusedText(), /Nothing is recorded/);
     await page.getByRole("heading", { name: "ISS-0034 has no severity, owner or due date" }).waitFor();
 
     // 7. External access is a held decision panel; only a local draft pack can be downloaded.
@@ -134,6 +148,17 @@ try {
     const [csv] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Export these figures" }).click()]);
     assert.equal(csv.suggestedFilename(), "review-figures-2026-09-01-to-2026-12-10-draft.csv");
     await page.getByRole("heading", { name: "Figures saved to this device" }).waitFor();
+    // Unavailable figures: export is held, no file is created and the state does not change.
+    await page.goto(base + "/governance/analytics?state=unavailable");
+    const heldExport = page.getByRole("button", { name: "Export these figures" });
+    assert.equal(await heldExport.getAttribute("aria-disabled"), "true");
+    let unexpected = null;
+    page.once("download", (d) => { unexpected = d.suggestedFilename(); });
+    await heldExport.focus(); await page.keyboard.press("Enter");
+    await page.waitForTimeout(300);
+    assert.equal(unexpected, null, "no file while figures are unavailable");
+    assert.match(await focusedText(), /nothing to export/);
+    await page.getByRole("heading", { name: "Figures unavailable" }).waitFor();
     await page.goto(base + "/governance/analytics?state=nodata");
     await page.getByRole("button", { name: "Export these figures" }).click();
     await page.getByRole("heading", { name: "No figures to export for 1 Jun – 31 Aug 2026" }).waitFor();
