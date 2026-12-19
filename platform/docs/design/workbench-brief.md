@@ -41,7 +41,9 @@ Also: #95 pilot shell and identity states (after #1272); #103 evaluation card (a
 ## Repository facts at `7ea8ec55`
 
 - G01 to G10 are exported specs under `platform/docs/design/g01-g10/`; every record is a
-  fictional fixture. `platform/docs/design/g11-workbench/` does not exist yet.
+  fictional fixture. At `7ea8ec55`, `platform/docs/design/g11-workbench/` did not exist; on
+  `main` since #1317 it holds only fixture data (`g11-workbench/data/northwind-vc*.json`), and no
+  G11 board is exported.
 - The run manifest (`packages/schemas/src/domain/manifests.ts` L7-L12) binds model definition and
   version, source revision and digest, environment digest, engine, datasets, transforms,
   numerical semantics, parameters, policies, ceilings and requested assurance. It has no
@@ -52,13 +54,13 @@ Also: #95 pilot shell and identity states (after #1272); #103 evaluation card (a
 
 ## Rules every new board repeats
 
-- No prompt or prefix is taken from `tasks/` (its prefix carries a certification and SLA strip).
+- No prompt or prefix is taken from `tasks/` (its prefix carries claims that #1290's phrase list forbids).
 - Boards export to `platform/docs/design/g11-workbench/` in the G01 to G10 format.
-- Must not show: fabricated verification, compliance, payment or live-execution receipts;
-  certification or compliance badges; SLA, uptime or latency figures; user, customer or
-  institution counts; performance metrics without a linked study id; any differential-privacy
-  epsilon or participant count; "real-time" or "live"; prices, popularity, GA or BETA; risk or
-  jurisdiction chips; federation or FZKML on a board; status by colour alone.
+- Must not show any phrase in #1290's claim-phrase list (`platform/ci/claim-phrases.json`, added by
+  #1356), in any of its categories. The lint over `platform/docs/design/` checks boards against that
+  list, so this brief names the list instead of quoting it. Also never shown: receipts for actions
+  that did not happen, performance figures without a linked study id, prices or popularity, risk or
+  jurisdiction chips, and status shown by colour alone.
 - Fixture records are fictional and labelled: Northwind Analytics (demo), project PRJ-014
   (Atlas), MDL-0007 v1.3, RUN-2291, RUN-2292, DS-0102 v3, the Northwind Series A case.
 - A board never shows a field before it exists on `main` or in a merged schema.
