@@ -193,6 +193,59 @@ Measured at 4583b4ff, about 1.5 s:
 
 The foreign-key counts equal an independent count of `REFERENCES` clauses in the same files.
 
+## Retrieval and benchmark `gefi.repo-retrieval-benchmark/v1` (#1633)
+
+```bash
+python3 -m intelligence.repo_index.retrieval --repo ../.. --tasks intelligence/repo_index/benchmarks/tasks-4583b4ff.json --out /tmp/result.json
+```
+
+Units are the indexed symbols at one commit, each with a locator. Four methods rank them:
+
+| Method | Ranking |
+|---|---|
+| `lexical` | BM25 over identifier-split tokens |
+| `symbol` | name and qualified-name match; an identifier written verbatim in the query ranks first |
+| `graph` | the top 3 `symbol` seeds, plus their one-hop call-graph neighbours |
+| `hybrid` | reciprocal-rank fusion of the three |
+
+Every method gets the **same line budget** (default 120). Units are added in rank order, and a unit that does not fit
+is skipped, by the same rule for every method. A unit larger than the budget is never served by any method; today that
+is a limit of symbol-level units.
+
+**Context assembly.** `assemble_context` verifies each locator at the target commit before serving its text. A
+`stale_blob` or `missing_path` result is rejected and listed. It is never served.
+
+**Benchmark.** Tasks pin a commit and hand-chosen relevant unit ids, split into `dev` and `heldout`.
+
+- A task whose labels are not in the corpus, or whose commit differs, is `invalid` with a reason. It is excluded from
+  the aggregates and counted. It is never scored.
+- Results record the index, graph, task and parameter digests.
+- `recompute(result)` re-derives every metric and aggregate from the stored lists without the repository. CI uses it to
+  check the retained result, because the CI checkout does not hold 4583b4ff.
+
+The 4583b4ff benchmark is `benchmarks/tasks-4583b4ff.json` and `benchmarks/result-4583b4ff.json`: 16 tasks, 4,734
+units in `packages/db/src`, `apps/api/src`, `packages/schemas/src` and `ci`, and a 120-line budget. The parameters were
+fixed before the first run and were not tuned. The dev split ran first and the held-out split second; a combined run
+reproduces both.
+
+| Split | Method | Mean recall | Mean precision |
+|---|---|---|---|
+| dev | lexical | 0.625 | 0.076 |
+| dev | symbol | 0.625 | 0.040 |
+| dev | graph | 0.500 | 0.091 |
+| dev | hybrid | **0.875** | 0.085 |
+| heldout | lexical | 0.8125 | 0.107 |
+| heldout | symbol | 0.5625 | 0.049 |
+| heldout | graph | 0.625 | **0.123** |
+| heldout | hybrid | **0.875** | 0.085 |
+
+Reading the results:
+
+- Precision is low for every method, because the budget is filled with many small units. Precision is reported, not
+  optimised.
+- Sixteen tasks written by one author are a small, biased sample. They show the harness works and give comparable
+  numbers. They do not establish retrieval quality in general.
+
 ## Operational limits
 
 - Blobs over `maxBlobBytes` (default 1 MiB) are recorded as `skipped:too_large`.
