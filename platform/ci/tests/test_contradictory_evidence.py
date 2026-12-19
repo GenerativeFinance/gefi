@@ -390,6 +390,7 @@ class AdmittedArtifactRecords(NativeRecords):
         report = {"ownerSourceRevision": ADMITTED_OWNER, "migrations": journal_migrations(15), **report}
         written = self.write("native_artifact", "report.json", {key: value for key, value in report.items() if value is not None})
         self.write("native_artifact", "receipt.json", {**detail, "requiredGateSatisfied": True, "cases": len(report["cases"]),
+                                                       "ownerSourceRevision": ADMITTED_OWNER, "migrations": 15,
                                                        "artifacts": {"report.json": sha(written)}})
         check = self.check("native_artifact", "genuine")
         return check["status"], check["counts"], check["reason"]

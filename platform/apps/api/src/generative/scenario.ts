@@ -14,6 +14,8 @@ export const scenarioPolicy:DraftPolicy={experimentId:'GF-M79',validate:(context
   const kind=f.qualifiers.filter(q=>['delta_absolute','delta_percent','delta_percentage_point'].includes(q));if(kind.length!==1)throw new Error('delta_semantics_ambiguous');
   if(f.basis!=='scenario'||f.currency!==base.currency||kind[0]==='delta_absolute'&&f.unit!==base.unit||kind[0]==='delta_percent'&&f.unit!=='percent'||kind[0]==='delta_percentage_point'&&(f.unit!=='percentage_point'||base.unit!=='percent'))throw new Error('delta_unit_mismatch');
   if(kind[0]==='delta_percent'&&zero(base.value!)){if(f.value!==null||f.missingReason!=='zero_baseline')throw new Error('zero_baseline_percent_unavailable');}
+  // A stated change carries exactly one direction: a cited figure never carries two signs.
+  if(f.value!==null&&f.qualifiers.filter(q=>q.startsWith('direction_')).length!==1)throw new Error('delta_direction_ambiguous');
   let direction='unavailable';if(f.value!==null){direction=zero(f.value)?'unchanged':f.value.startsWith('-')?'decrease':'increase';if(!f.qualifiers.includes('direction_'+direction))throw new Error('delta_sign_reversal');}
   return {sourceId:scenario.sourceId,factId:f.id,kind:kind[0],direction,value:f.value,unit:f.unit,missingReason:f.missingReason,assurance:'conditional_scenario_output'};
  });
