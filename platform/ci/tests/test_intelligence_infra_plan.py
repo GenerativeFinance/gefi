@@ -56,6 +56,8 @@ def fixture_repo(tmp, docs=None, workspace=WORKSPACE, workflow=WORKFLOW, extra=N
         write(root / infra.INTEL_DIR / name, json.dumps(doc))
     for rel, text in (extra or {}).items():
         write(root / rel, text)
+    for tool in sorted(INTEL.glob("intel_*.py")):  # evidence is verified only if the tools match the revision
+        write(root / infra.INTEL_DIR / tool.name, tool.read_text(encoding="utf-8"))
     run("add", "-A")
     run("commit", "-q", "-m", "fixture")
     return root, run("rev-parse", "HEAD").stdout.decode().strip()

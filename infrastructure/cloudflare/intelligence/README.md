@@ -73,10 +73,10 @@ The evidence (`gefi.intel-infra.evidence.v1`) records:
 
 | Result | Exit | Meaning |
 |---|---|---|
-| `passed` | 0 | No finding, and the spec bytes are exactly the blob at the named commit |
+| `passed` | 0 | No finding, and the spec, every validator file and every production config read are exactly their blobs at the named commit |
 | `failed` | 1 | At least one finding: malformed or unknown input, an unreadable or empty production inventory, or a broken rule |
 | (usage) | 2 | Bad command line |
-| `inconclusive` | 3 | No finding, but the bytes are not attributed to a commit (uncommitted edit, short or unknown SHA, no git) |
+| `inconclusive` | 3 | No finding, but some input or tool is not attributed to the commit (uncommitted edit, short or unknown SHA, no git) |
 
 Missing evidence is never success: no production config, an unreadable one, or no git revision all prevent `passed`.
 
