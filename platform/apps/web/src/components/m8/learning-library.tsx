@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { LEARNING_DOCS, searchLearningDocs } from "@/lib/m8/learning-content";
 import { RESOURCE_GUIDES, searchResourceGuides } from "@/lib/site/resource-guides";
+import { ReferencePathStep } from "./learning-paths";
 
 // The public site's compact .st badges remain loaded after client navigation.
 // Learning notices are prose, including at desktop/tablet widths.
@@ -62,6 +63,7 @@ export function LearningLibrary({ documentId }: { documentId?: string }) {
         <h3 className="b" id="open-reference-heading" tabIndex={-1} ref={heading}>{doc.title}</h3>
         <p className="sm"><b>Applies to:</b> {doc.contract}</p>
         <p className="xs mu">{doc.scope}</p>
+        <ReferencePathStep docId={doc.id} />
         {doc.paragraphs.map(p => <p className="sm" key={p}>{p}</p>)}
         {doc.id === "runway" && <LearningDiagram offline={offline} />}
         <h4 className="sm b">Worked convention / interface reference</h4>

@@ -1,16 +1,87 @@
+import Link from "next/link";
 import { FundingBrief } from "@/components/m8/funding-brief";
 import { FundingProgramme } from "@/components/m8/funding-programme";
+import { FundingOverview } from "@/components/m8/funding-overview";
+import { DemoStateLinks } from "@/components/m8/g09-board";
+import { boardScreen, boardState, fundingStates, parseSubject, stateParam, type ScreenKey } from "@/lib/m8/g09-decisions";
+import type { InstrumentKey } from "@/lib/m8/funding-programme";
 export const metadata = {"title": "Funding & bounties \u2014 GeFi"};
 import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
 
-// Design source: M8 canvas · D16-Funding
-export default function FundingPage() {
+const offline = (screen: ScreenKey) => boardScreen(screen).states.find((s) => s.key === "offline");
+const INSTRUMENT_KEYS: readonly InstrumentKey[] = ["rd_sponsorship", "task_bounty", "licence_revenue", "investment"];
+// States that follow what the reader does on this page; the others need a service and are labelled demo states.
+const LIVE: Partial<Record<ScreenKey, string[]>> = {
+  hub: ["demo"],
+  brief: ["edit", "invalid", "review", "retained", "duplicate", "full"],
+  sponsorship: ["demo", "refused", "draftpledge", "delivered"],
+  bounties: ["all", "nomatch", "closed"],
+  claim: ["attached", "failed", "requested", "open", "claimed", "ineligible", "taken", "withdrawn"],
+  review: ["inreview", "samereviewer", "changes", "round2", "limit", "rejected", "disputed", "second", "accepted", "noperm"],
+};
+const SECTIONS: [ScreenKey, string, string][] = [
+  ["hub", "G09-S01 · Funding & bounties", "/funding"],
+  ["brief", "G09-S02 · Prepare a funding brief", "/funding"],
+  ["sponsorship", "G09-S04 · FND-0003 sponsorship", "/funding?instrument=rd_sponsorship"],
+  ["bounties", "G09-S05 · Bounties", "/funding"],
+  ["claim", "G09-S06 · Simulated journey · BNT-0007", "/funding?bounty=BNT-0007"],
+  ["review", "G09-S07 · Review the submission · BNT-0007", "/funding?bounty=BNT-0007&step=review"],
+];
+
+// Design source: M8 canvas · D16-Funding; G01–G10 specs · G09-S01, S02, S04–S07 (platform/docs/design/g01-g10/g09-decisions.md)
+export default async function FundingPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const params = await searchParams;
+  const key = stateParam(params);
+  const states = fundingStates(key);
+  const one = (name: string) => (typeof params[name] === "string" ? (params[name] as string) : undefined);
+  const instrumentParam = one("instrument") as InstrumentKey | undefined;
+  const sectionKey = key?.split(".")[0];
+  // A state for the sponsorship opens that instrument; a bounty or journey state opens the bounty view.
+  const instrument: InstrumentKey = sectionKey === "sponsorship" ? "rd_sponsorship"
+    : instrumentParam && INSTRUMENT_KEYS.includes(instrumentParam) ? instrumentParam : "task_bounty";
+  const bounty = one("bounty") ?? (sectionKey === "claim" || sectionKey === "review" ? "BNT-0007" : undefined);
+  const step = one("step") === "review" || sectionKey === "review" ? "review" : undefined;
+  const subject = parseSubject(one("subject")) ?? undefined;
+  const briefId = one("brief");
+  const live = (screen: ScreenKey) => {
+    const st = states[screen];
+    return st && !(LIVE[screen] ?? []).includes(st.key) ? st : null;
+  };
+  // Not a member, nothing on the project, or records that did not load: the records below must not appear either,
+  // or the page would show totals its own notice says are absent.
+  const hubDemo = live("hub");
+  const hubWithoutRecords = hubDemo && ["nomember", "empty", "unavailable"].includes(hubDemo.key) ? hubDemo : null;
+  // Some live states are reachable directly: the filter states and the BNT-0007 journey states are real outcomes.
+  const programmeKey = `${instrument}-${bounty ?? ""}-${step ?? ""}-${key ?? ""}`;
   return (
     <Shell project="Atlas Runway Plan" active="funding" crumbs={["Northwind Analytics", "Funding & bounties"]}>
 <div className="ph"><div><h1>Prepare a funding brief</h1><p>Write, review and retain a bounty or sponsorship brief for this project before asking anyone to fund it.</p></div></div>
-<FundingBrief/>
-<FundingProgramme/>
+<FundingOverview screen={boardScreen("hub")} demo={hubDemo} />
+<FundingBrief key={`${subject ?? ""}-${briefId ?? ""}`} subject={subject} briefId={briefId} demo={live("brief")} offlineState={offline("brief")} lostState={boardState("brief", "lost") ?? undefined} />
+{hubWithoutRecords ? (
+<section className="card col" aria-labelledby="fp-hidden-title" data-testid="funding-programme-hidden">
+<h2 className="b sm" id="fp-hidden-title">Sponsorship and bounty records are not shown</h2>
+<p className="sm">In the demo state “{hubWithoutRecords.label}” the sponsorship, its pledges, the bounty list and the simulated journey are not shown, so no amount or count appears here. The brief above still works, because it never leaves this tab.</p>
+<Link className="btn s wrap" href="/funding" style={{ alignSelf: "flex-start", minHeight: 44 }}>Back to the default view</Link>
+</section>
+) : (
+<FundingProgramme
+  key={programmeKey}
+  instrument={instrument}
+  bounty={bounty}
+  step={step}
+  states={{ sponsorship: live("sponsorship") ?? undefined, bounties: states.bounties, claim: live("claim") ?? undefined, review: live("review") ?? undefined }}
+  offline={{ sponsorship: offline("sponsorship"), bounties: offline("bounties"), claim: offline("claim") }}
+/>
+)}
+<section className="card col" aria-labelledby="funding-states-title">
+<h2 className="b sm" id="funding-states-title">States on this page</h2>
+<p className="xs mu">This page holds six board screens. Live states follow what you do here; demo states use fixed fictional records because the service they need (a request directory, pledge, claim or review record) does not exist.</p>
+{SECTIONS.map(([screen, title, path]) => (
+  <DemoStateLinks key={screen} title={title} path={path} states={boardScreen(screen).states} current={key} prefix={`${screen}.`} live={LIVE[screen]} />
+))}
+</section>
 <details className="card col"><summary>Original static M8 reference example · no live service action</summary><div className="ph">
 <div><h2>Funding & bounties</h2><p>Choose the instrument first. Sponsorship and bounties pay for work; they are not investments and promise no return.</p></div>
 <div className="acts"><button disabled aria-describedby="prototype-unavailable-note" title="Prototype only — this action is not connected" className="btn p" type="button"><Icon name="plus" size={14} />Post a bounty</button></div>
