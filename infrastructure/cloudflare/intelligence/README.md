@@ -18,8 +18,8 @@ other than `REPLACE_WITH_INTEL_*` placeholders, and no secret value.
 | `intel_limits.py` | #1608 | Validator, plus the reference run-or-halt gate `decide` |
 | `shutdown-fixtures.v1.json` | #1608 | 34 gate cases with hand-written expected decisions |
 | `LIMITS.md` | #1608 | Budget, caps, retention, gate and runbook, with their limits |
-
-The dry-run planner (#1607) follows in its own PR.
+| `intel_plan.py` | #1607 | Dry-run planner: rendered wrangler configs, ordered operator steps, pending approvals, safeguards. No apply path |
+| `PLAN.md` | #1607 | Plan format, safeguards, rollback and limits |
 
 ## Ownership
 
@@ -55,6 +55,10 @@ python3 infrastructure/cloudflare/intelligence/intel_identities.py validate --so
 
 ```bash
 python3 infrastructure/cloudflare/intelligence/intel_limits.py validate --source-sha "$(git rev-parse HEAD)" --out limits-evidence.json
+```
+
+```bash
+python3 infrastructure/cloudflare/intelligence/intel_plan.py plan --source-sha "$(git rev-parse HEAD)" --out "$(mktemp -d)/plan"
 ```
 
 Each later contract validates the specs it depends on as well. An invalid isolation spec therefore fails the
