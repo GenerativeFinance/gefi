@@ -35,7 +35,11 @@ export function MarketplaceDevelopers({ screen, defs, requested }: { screen: Boa
     ? { ...live, title: `No developer matches “${query.trim()}”` }
     : query.trim()
       ? { ...live, title: `${results.length} of ${all.length} developers match “${query.trim()}”` }
-      : live;
+      : {
+        ...live,
+        // Name the developers in the order the table lists them (family name), so the line and the table agree.
+        text: live.text.replace(/^[^.]*\./, `${all.map((d) => `${d.name} ${d.models.length}`).join(", ")}.`),
+      };
   const hideNames = demo && ["empty", "denied", "unavailable", "offline", "hidden"].includes(demo.key);
   const listed = demo?.key === "hidden" ? all.filter((d) => d.name !== "Priya Nair") : results;
   const count = (ids: readonly string[]) => (ids.length ? `${ids.length} · ${ids.join(", ")}` : "0");

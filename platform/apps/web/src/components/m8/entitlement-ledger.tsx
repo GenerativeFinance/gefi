@@ -36,7 +36,8 @@ export function EntitlementLedger({ screen, defs, requested }: { screen: BoardSc
   const split = entitlementSplit(licences);
   const readOnly = demo?.key === "denied";
   const offline = demo?.key === "offline";
-  const actionsOff = readOnly || offline || demo?.key === "unavailable" || demo?.key === "revoked" || demo?.key === "conflict";
+  // Any demo state stands for a record this tab does not hold, so the tab's own trial is not changed from it.
+  const actionsOff = !!demo;
 
   const base = stateOf(screen, liveKey);
   const liveState = trial.state === "trial" ? { ...base, text: `Demo trial ${trial.id} started for v${trial.version}. It ends ${dayText(trial.end!)}. Nothing was charged. May this workspace use v${trial.version}? Yes, until ${dayText(trial.end!)}. Research workspace: Yes. Paper portfolio: No. Live trading: No. Capital: USD 0 allocated.` }
@@ -64,6 +65,9 @@ export function EntitlementLedger({ screen, defs, requested }: { screen: BoardSc
       state: previous ? "Expired" : STATE_TEXT[licence.state],
       start: licence.start ? dayText(licence.start) : previous ? "Not recorded" : "None",
       end: endIso ? dayText(endIso) : "None",
+      research: previous
+        ? `No · the entitlement ended${record.capability === "local_fixture" ? "" : ", and no runtime is connected"}`
+        : `${exec.research.allowed ? "Yes" : "No"} · ${exec.research.reason || "no entitlement for this version"}`,
       left: !endIso ? "Not applicable" : offline ? "Unavailable while offline"
         : licence.state === "expired" || previous ? `0 · ended ${daysBetween(endIso, licence.today)} days earlier`
           : String(daysLeft(endIso, licence.today)),
@@ -91,7 +95,10 @@ export function EntitlementLedger({ screen, defs, requested }: { screen: BoardSc
         ["Days left (in force)", split.inForce && trial.end ? `${daysLeft(trial.end, trial.today)} of 14` : "Not applicable"],
         ["Charged", "Nothing · no price exists"],
       ]} />
-      {!hideRows && (
+      {!hideRows && demo?.rows && (
+        <BoardTable label={`${screen.tableLabel} · demo state “${demo.label}”`} cols={screen.cols ?? []} rows={demo.rows} minW="1100px" testId="entitlement-table" />
+      )}
+      {!hideRows && !demo?.rows && (
         <div className="tw" role="region" aria-label={screen.tableLabel} tabIndex={0} data-testid="entitlement-table">
           <table className={`tbl sm ${boardStyles.wrapTable}`} style={{ minWidth: 1100 }}>
             <thead><tr>{screen.cols?.map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col">Action</th></tr></thead>
@@ -104,7 +111,7 @@ export function EntitlementLedger({ screen, defs, requested }: { screen: BoardSc
                   <td>{row.start}</td>
                   <td>{row.end}</td>
                   <td>{row.left}</td>
-                  <td>{row.exec.research.allowed ? "Yes" : "No"} · {row.exec.research.reason || "no entitlement for this version"}</td>
+                  <td>{row.research}</td>
                   <td>No · {row.exec.paper.reason} {row.exec.live.reason}</td>
                   <td><Link className="btn s" href={`/marketplace?model=${row.record.id}#marketplace-selection`}>Open model<span className="sr-only"> {row.record.id} v{row.record.version}</span></Link></td>
                 </tr>
@@ -123,7 +130,7 @@ export function EntitlementLedger({ screen, defs, requested }: { screen: BoardSc
           ))}
         </div>
       )}
-      {actionsOff && trial.id && <p id="ent-actions-off" className="sm">{readOnly ? "Only the project owner (Ana Ribeiro) can change an entitlement." : offline ? "You are offline" : "Changes are off in this state."} Nothing was changed and nothing is queued.</p>}
+      {actionsOff && trial.id && <p id="ent-actions-off" className="sm">{readOnly ? "Only the project owner (Ana Ribeiro) can change an entitlement." : offline ? "You are offline" : "Changes are off in this demo state: the table shows the spec’s record, not the trial in this tab."} Nothing was changed and nothing is queued.</p>}
       {!trial.id && <p className="sm mu">To start the 14-day demo trial for research use, open <Link href="/marketplace?model=MDL-0007#marketplace-selection">Atlas cash-flow &amp; runway v1.3</Link>. Nothing is charged.</p>}
       <p ref={result} tabIndex={-1} role="status" className="sm" data-testid="ent-result">
         {message ? `${message.done ? "Done" : "Refused"}: ${message.text}` : ""}
