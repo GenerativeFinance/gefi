@@ -58,6 +58,7 @@ no problems.
 | L9 | CI contribution assurance, `ci/run.py:76` | `privacy: not_run` | `python-ci-tests`: `test_runner.py` | counted |
 | L10 | `PUBLIC_PRIVACY_CLAIM`, `packages/schemas/src/index.ts` | matches the API `privacyClaim` (unavailable) | `typescript-api`: `public-privacy-claim.test.ts` (2 tests) | counted; closed by #1080 (`b00792a6`). The checker also reports any return of the secure-aggregation or tracked (ε,δ) wording |
 | L11 | Contribution `assurance`, `apps/api/src/index.ts:42-46` (landed with #1062, `44027bea`) | `clipping: not_verified` / `dpApplied: participant_declared` | `typescript-api`: `contribution-assurance.test.ts` (2 tests: contribution 201 and round read) | counted; the replay-200 path is labelled in source but no test asserts it |
+| L12 | Declared mechanism parameters, `apps/api/src/privacy-ledger.ts:9` (`GaussianPolicyRecord`) | `gefi.central-gaussian.zero-out.v1` / `zero_out_one_participant_slot` / `sampling_rate` 1 | `typescript-api`: `privacy-mechanism-ledger-crosswalk.test.ts` (5 tests) | counted; a static crosswalk, not evidence that a mechanism ran |
 
 ## Missing backends stay visibly unavailable
 
@@ -89,6 +90,36 @@ email against the API's `LEGACY_ACCOUNTING` labels and is now a second counted
 evidence row for L2. #1058, #1062 and #1080 are recorded above (M6, L11, L10).
 There are no recorded gaps left. A new pending row is named by the checker once
 its file appears on main.
+
+## 15 December 2026: mechanism-to-ledger crosswalk and append-only refusal
+
+Two #64 follow-ups, on main `49803a89`. They add tests only and claim no
+guarantee: accounting stays `conditional_accounting_only` and production
+release stays `blocked_sampler_unavailable`.
+
+- **L12.** `apps/api/src/privacy-mechanism-ledger-crosswalk.test.ts` reads the
+  accountant's `GaussianPolicy`, `Exposure` and `AccountingResult`, the
+  stdin adapter and the discrete mechanism as text. It requires the ledger's
+  frozen policy record to have the same fields, profile, adjacency, query set,
+  `sampling_rate` 1, numeric bounds (each tested just inside and just
+  outside) and accountant version. It also requires the exposure and result
+  fields to match both ways, and the mechanism's own limits to sit inside the
+  ledger's. Seven scratch mutations were each caught: a bound changed on
+  either side, an added policy field, a widened `sampling_rate`, a dropped
+  adapter key, an extra result field, and a mechanism limit above the ledger's.
+- **L4.** `packages/db/tests/privacy-ledger.test.ts` gains one
+  `postgres-privacy` case (17 -> 18 tests). It writes to PostgreSQL directly,
+  bypassing the ledger, and requires check violation `23514` for a refund
+  (possible or disclosed -> cancelled), a rewind (-> reserved or possible), a
+  changed bound, digest or operation key, a deleted release or policy, a
+  rewritten event, and a changed or rewound scope. The release, its three
+  events and the ledger read-back are unchanged afterwards. With the
+  possible -> cancelled transition allowed in the trigger, the case fails; with
+  the release delete trigger removed, the delete fails with a foreign-key
+  error instead of `23514`, and the case fails.
+
+The five stale counts from L1, L2, L9, M1 and M5 are #1353's fix and are not
+repeated here.
 
 ## Local evidence on main `7a6ce559`
 
