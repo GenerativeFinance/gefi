@@ -9,6 +9,9 @@ import { createApp } from "../../../apps/api/src/index.js";
 import type { ApiSecurity } from "../../../apps/api/src/authorization.js";
 import { canonical, digest } from "../../schemas/src/domain/common.js";
 import { postgresRepository } from "../src/repository.js";
+import { loadDataSourceRegister } from "../../../apps/api/src/data-source-register.js";
+import { sourceLapseListing } from "../../../apps/api/src/data-source-lapse.js";
+import { TEST_SOURCES, testSource } from "./fixtures/dataset-sources.js";
 
 const url = process.env.TEST_DATASET_DATABASE_URL;
 const tenantId = "11111111-1111-4111-8111-111111111111";
@@ -36,8 +39,8 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
   const repository = postgresRepository(url!);
   const other = postgresRepository(url!);
   let now = new Date("2026-01-10T00:00:00Z");
-  const left = createProvisionedDatasetRepository(repository, principal, () => now);
-  const right = createProvisionedDatasetRepository(other, principal, () => now);
+  const left = createProvisionedDatasetRepository(repository, principal, () => now, TEST_SOURCES);
+  const right = createProvisionedDatasetRepository(other, principal, () => now, TEST_SOURCES);
   const schemaDigest = digest("data-schema", dataset.fields);
 
   beforeAll(async () => {
@@ -65,7 +68,7 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     const policyDigest = await digest("data-policy", policy);
     await expect(right.resolvePolicy({ ...scope, projectId: "other" }, policyDigest)).rejects.toThrow("not_found");
     await expect(right.resolvePolicy(scope, policyDigest)).resolves.toEqual(policy);
-    const foreign = createProvisionedDatasetRepository(other, { ...principal, organizationId: tenantB }, () => now);
+    const foreign = createProvisionedDatasetRepository(other, { ...principal, organizationId: tenantB }, () => now, TEST_SOURCES);
     await expect(foreign.register({ ...dataset, scope: { ...scope, tenantId: tenantB } })).rejects.toThrow("dataset_provider_permission_required");
     await sql`update domain_dataset_provider_grants set revoked_at=now() where organization_id=${tenantId}`;
     try { await expect(right.policy({ ...policy, version: 2 })).rejects.toThrow("dataset_provider_permission_required"); }
@@ -75,12 +78,12 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
 
   it("preserves corrections and enforces event-time and participant-local boundaries", async () => {
     const original = { ...first, schemaDigest: await schemaDigest, policyDigest: await digest("data-policy", policy) };
-    const snapshot = await left.snapshot(original);
-    await expect(right.snapshot({ ...original, id: "missing-parent", parentSnapshotId: "unknown", correctionReason: "Fix" })).rejects.toThrow("not_found");
-    await expect(right.snapshot({ ...original, id: "same-asof", parentSnapshotId: first.id, correctionReason: "Fix" })).rejects.toThrow("invalid_correction_lineage");
-    expect(() => right.snapshot({ ...original, id: "future-record", records: [{ ...first.records[0], availableAt: "2026-01-20T00:00:00Z" }] })).toThrow();
+    const snapshot = await left.snapshot(original, testSource());
+    await expect(right.snapshot({ ...original, id: "missing-parent", parentSnapshotId: "unknown", correctionReason: "Fix" }, testSource())).rejects.toThrow("not_found");
+    await expect(right.snapshot({ ...original, id: "same-asof", parentSnapshotId: first.id, correctionReason: "Fix" }, testSource())).rejects.toThrow("invalid_correction_lineage");
+    expect(() => right.snapshot({ ...original, id: "future-record", records: [{ ...first.records[0], availableAt: "2026-01-20T00:00:00Z" }] }, testSource())).toThrow();
     const corrected = await right.snapshot({ ...original, id: "vintage-2", asOf: "2026-01-06T00:00:00Z", contentDigest: "c".repeat(64),
-      parentSnapshotId: first.id, correctionReason: "Reconciled ledger posting" });
+      parentSnapshotId: first.id, correctionReason: "Reconciled ledger posting" }, testSource());
     expect(corrected.snapshotDigest).not.toBe(snapshot.snapshotDigest);
     await expect(right.resolve(scope, first.id)).resolves.toEqual(snapshot);
     await expect(right.admitUse(scope, first.id, "evaluation", "raw_records")).resolves.toMatchObject({ status: "blocked", reason: "raw_data_stays_local" });
@@ -113,14 +116,14 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
 
   it("keeps identical dataset, policy and snapshot IDs usable in the other organization after revocation", async () => {
     const foreignScope = { ...scope, tenantId: tenantB };
-    const foreign = createProvisionedDatasetRepository(other, { ...principal, organizationId: tenantB }, () => now);
+    const foreign = createProvisionedDatasetRepository(other, { ...principal, organizationId: tenantB }, () => now, TEST_SOURCES);
     await sql`insert into domain_dataset_provider_grants (organization_id,project_id,user_id,provider_id)
       values (${tenantB},${foreignScope.projectId},${userId},${dataset.providerId})`;
     await foreign.register({ ...dataset, scope: foreignScope });
     const foreignPolicy = { ...policy, scope: foreignScope };
     await foreign.policy(foreignPolicy);
     const snapshot = await foreign.snapshot({ ...first, scope: foreignScope, schemaDigest: await schemaDigest,
-      policyDigest: await digest("data-policy", foreignPolicy), contentDigest: "e".repeat(64) });
+      policyDigest: await digest("data-policy", foreignPolicy), contentDigest: "e".repeat(64) }, testSource());
     expect((await foreign.resolve(foreignScope, first.id)).snapshotDigest).toBe(snapshot.snapshotDigest);
     expect((await left.resolve(scope, first.id)).snapshotDigest).not.toBe(snapshot.snapshotDigest);
     await expect(left.resolvePolicy(scope, await digest("data-policy", foreignPolicy))).rejects.toThrow("not_found");
@@ -236,7 +239,7 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     const sql = postgres(url!);
     const repository = postgresRepository(url!);
     let now = new Date("2026-02-01T00:00:00Z");
-    const datasets = createProvisionedDatasetRepository(repository, principal, () => now);
+    const datasets = createProvisionedDatasetRepository(repository, principal, () => now, TEST_SOURCES);
     const row = async (id: string) => (await sql`select snapshot_digest, policy_digest, body from domain_dataset_snapshots
       where organization_id=${tenantId} and id=${"governance:" + id}`)[0];
 
@@ -258,7 +261,7 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
       await datasets.register(dataset("rewrite"));
       const v1 = policy("rewrite", 1);
       const v1Digest = await datasets.policy(v1);
-      await datasets.snapshot(await snapshot("rewrite", "rw-1", "2026-01-10T00:00:00Z", v1Digest));
+      await datasets.snapshot(await snapshot("rewrite", "rw-1", "2026-01-10T00:00:00Z", v1Digest), testSource());
       const savedRow = await row("rw-1");
       const saved = await datasets.admitUse(scope, "rw-1", "derived_artifact", "derived_artifact");
       expect(saved).toMatchObject({ status: "permitted", binding: { policyDigest: v1Digest } });
@@ -306,12 +309,12 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
       const windowed = policy("window", 1, { validFrom: "2026-01-15T00:00:00Z", expiresAt: "2026-03-01T00:00:00Z", retentionUntil: "2026-03-01T00:00:00Z" });
       const digestV1 = await datasets.policy(windowed);
       // Observed: a snapshot whose asOf precedes the policy's validFrom is admitted and bound to that policy.
-      const before = await datasets.snapshot(await snapshot("window", "win-before", "2026-01-05T00:00:00Z", digestV1));
+      const before = await datasets.snapshot(await snapshot("window", "win-before", "2026-01-05T00:00:00Z", digestV1), testSource());
       expect(before.body.policyDigest).toBe(digestV1);
       // Observed: so is a snapshot dated after the policy's expiry and after the repository clock.
       const after = await datasets.snapshot(await snapshot("window", "win-after", "2026-06-01T00:00:00Z", digestV1,
         { interval: { start: "2026-05-01T00:00:00Z", end: "2026-05-31T00:00:00Z" },
-          records: [{ id: "win-after-r1", eventTime: "2026-05-02T00:00:00Z", availableAt: "2026-05-03T00:00:00Z", vintageId: "w" }] }));
+          records: [{ id: "win-after-r1", eventTime: "2026-05-02T00:00:00Z", availableAt: "2026-05-03T00:00:00Z", vintageId: "w" }] }), testSource());
       expect(after.body.asOf > windowed.expiresAt).toBe(true);
       // Enforced: the decision instant (repository clock) must lie in [validFrom, min(expiresAt, retentionUntil)).
       for (const [at, status] of [["2026-01-14T23:59:59.999Z", "blocked"], ["2026-01-15T00:00:00Z", "permitted"],
@@ -328,22 +331,22 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
       now = new Date("2026-02-01T00:00:00Z");
       await datasets.register(dataset("history"));
       const v1Digest = await datasets.policy(policy("history", 1));
-      const first = await datasets.snapshot(await snapshot("history", "hist-1", "2026-01-10T00:00:00Z", v1Digest));
+      const first = await datasets.snapshot(await snapshot("history", "hist-1", "2026-01-10T00:00:00Z", v1Digest), testSource());
       // Corrections must be later than their parent; the same or an earlier asOf is refused.
       for (const asOf of ["2026-01-10T00:00:00Z", "2026-01-09T00:00:00Z"]) {
         await expect(datasets.snapshot(await snapshot("history", `hist-bad-${asOf.slice(8, 10)}`, asOf, v1Digest,
-          { parentSnapshotId: "hist-1", correctionReason: "Earlier edit" }))).rejects.toThrow("invalid_correction_lineage");
+          { parentSnapshotId: "hist-1", correctionReason: "Earlier edit" }), testSource())).rejects.toThrow("invalid_correction_lineage");
       }
       // A correction made after policy v2 must bind v2: lineage members carry different historical policy digests.
       const v2Digest = await datasets.policy(policy("history", 2, { permittedOutputs: ["aggregate_metrics"] }));
       await expect(datasets.snapshot(await snapshot("history", "hist-2", "2026-01-20T00:00:00Z", v1Digest,
-        { parentSnapshotId: "hist-1", correctionReason: "Restated" }))).rejects.toThrow("snapshot_binding_mismatch");
+        { parentSnapshotId: "hist-1", correctionReason: "Restated" }), testSource())).rejects.toThrow("snapshot_binding_mismatch");
       const second = await datasets.snapshot(await snapshot("history", "hist-2", "2026-01-20T00:00:00Z", v2Digest,
-        { parentSnapshotId: "hist-1", correctionReason: "Restated" }));
+        { parentSnapshotId: "hist-1", correctionReason: "Restated" }), testSource());
       expect([first.body.policyDigest, second.body.policyDigest]).toEqual([v1Digest, v2Digest]);
       // Observed: a second correction of the same parent (a fork) is also admitted; nothing marks either as the head.
       await datasets.snapshot(await snapshot("history", "hist-2b", "2026-01-25T00:00:00Z", v2Digest,
-        { parentSnapshotId: "hist-1", correctionReason: "Alternative restatement" }));
+        { parentSnapshotId: "hist-1", correctionReason: "Alternative restatement" }), testSource());
 
       // Policy precedence is the highest version, for every snapshot in the lineage, whatever its own historical digest.
       for (const id of ["hist-1", "hist-2", "hist-2b"]) {
@@ -365,3 +368,122 @@ describe.runIf(url)("durable dataset scope and correction lineage", () => {
     });
   });
 }
+
+describe.runIf(url)("snapshot source and retrieval binding (#1252)", () => {
+  const sql = postgres(url!);
+  const repository = postgresRepository(url!);
+  const now = new Date("2026-02-01T00:00:00Z");
+  const production = loadDataSourceRegister();
+  const fixtureEntry = production.get("operator-cash-fixture")!;
+  // Test-only registers: the production entries, with the operator fixture withdrawn in one.
+  const withdrawn = new Map([...production, ["operator-cash-fixture", { ...fixtureEntry, withdrawnAt: "2026-01-15T00:00:00Z" }]]);
+  const datasets = createProvisionedDatasetRepository(repository, principal, () => now, production);
+  const withdrawnDatasets = createProvisionedDatasetRepository(repository, principal, () => now, withdrawn);
+  const sourced = { ...dataset, id: "sourced", name: "Source-bound ledger", storageBoundary: "tenant" as const };
+  const sourcedPolicy = { ...policy, id: "sourced-policy", datasetId: sourced.id, expiresAt: "2027-01-01T00:00:00Z",
+    retentionUntil: "2027-01-01T00:00:00Z", permittedUses: ["derived_artifact"], permittedOutputs: ["derived_artifact", "aggregate_metrics"] };
+  const binding = { sourceId: "operator-cash-fixture", termsVersion: "repository-fixture-v1",
+    retrieval: { retrievedAt: "2026-01-06T00:00:00.000Z", retrievedBy: "operator-cash-fixture", locator: "fixture://sourced/vintage-1", sha256: "c".repeat(64) } };
+  let sourcedSchema = "";
+  const body = (id: string, policyDigest: string) => ({ ...first, id, datasetId: sourced.id, policyDigest, schemaDigest: sourcedSchema });
+  const counts = async () => {
+    const [row] = await sql<{ snapshots: number; sources: number }[]>`select
+      (select count(*)::int from domain_dataset_snapshots where organization_id=${tenantId}) as snapshots,
+      (select count(*)::int from domain_dataset_snapshot_sources where organization_id=${tenantId}) as sources`;
+    return row;
+  };
+  let policyDigest = "";
+
+  beforeAll(async () => {
+    await migrate(drizzle(sql), { migrationsFolder: fileURLToPath(new URL("../drizzle", import.meta.url)) });
+    // The suite above ends by revoking this grant; this suite needs it active again.
+    await sql`update domain_project_grants set revoked_at=null where organization_id=${tenantId} and project_id='portfolio' and user_id=${userId}`;
+    sourcedSchema = await digest("data-schema", sourced.fields);
+    await datasets.register(sourced);
+    policyDigest = await datasets.policy(sourcedPolicy);
+  });
+  afterAll(async () => { await Promise.all([sql.end(), repository.close()]); });
+
+  it.each([
+    ["no binding", undefined, "dataset_source_unregistered"],
+    ["an unknown source", { ...binding, sourceId: "unlisted-vendor" }, "dataset_source_unregistered"],
+    ["no retrieval record", { sourceId: binding.sourceId, termsVersion: binding.termsVersion }, "dataset_retrieval_required"],
+    ["a retrieval without its byte digest", { ...binding, retrieval: { ...binding.retrieval, sha256: undefined } }, "dataset_retrieval_required"],
+    ["a retrieval dated after admission", { ...binding, retrieval: { ...binding.retrieval, retrievedAt: "2026-03-01T00:00:00Z" } }, "dataset_retrieval_required"],
+    ["superseded terms", { ...binding, termsVersion: "repository-fixture-v0" }, "dataset_source_withdrawn"],
+    ["a public source with no permitted use", { ...binding, sourceId: "ecb-yield-curve-aaa-svensson", termsVersion: "escb-usage-policy-unreviewed" }, "dataset_policy_exceeds_source"],
+  ])("refuses %s with its own code and writes nothing", async (_name, source, code) => {
+    const before = await counts();
+    await expect(datasets.snapshot(body("refused", policyDigest), source)).rejects.toThrow(code);
+    expect(await counts()).toEqual(before);
+  });
+
+  it("refuses a withdrawn source and a policy exceeding its source, writing nothing", async () => {
+    const before = await counts();
+    await expect(withdrawnDatasets.snapshot(body("refused", policyDigest), binding)).rejects.toThrow("dataset_source_withdrawn");
+    expect(await counts()).toEqual(before);
+    const wider = await datasets.policy({ ...sourcedPolicy, version: 2, permittedOutputs: ["derived_artifact", "raw_records"] });
+    await expect(datasets.snapshot(body("refused", wider), binding)).rejects.toThrow("dataset_policy_exceeds_source");
+    const evaluation = await datasets.policy({ ...sourcedPolicy, version: 3, permittedUses: ["derived_artifact", "evaluation"] });
+    await expect(datasets.snapshot(body("refused", evaluation), binding)).rejects.toThrow("dataset_policy_exceeds_source");
+    expect(await counts()).toEqual(before);
+    policyDigest = await datasets.policy({ ...sourcedPolicy, version: 4 });
+  });
+
+  it("records the binding beside an unchanged snapshot and reads it back", async () => {
+    const before = await counts();
+    const admitted = await datasets.snapshot(body("bound", policyDigest), binding);
+    expect(await counts()).toEqual({ snapshots: before.snapshots + 1, sources: before.sources + 1 });
+    expect(admitted.snapshotDigest).toBe(await digest("dataset-snapshot", admitted.body));
+    expect(Object.keys(admitted)).toEqual(["snapshotDigest", "body"]);
+    await expect(datasets.resolveSource(scope, "bound")).resolves.toEqual({ status: "recorded", ...binding });
+    const described = await datasets.describe(scope, sourced.id, { snapshotId: "bound" });
+    // Provider metadata omits the locator and the retrieving actor.
+    expect("snapshot" in described && described.snapshot.source).toEqual({ status: "recorded", sourceId: binding.sourceId,
+      termsVersion: binding.termsVersion, retrievedAt: binding.retrieval.retrievedAt, sha256: binding.retrieval.sha256 });
+    await expect(sql`update domain_dataset_snapshot_sources set locator='elsewhere'`).rejects.toMatchObject({ code: "23514" });
+    await expect(sql`delete from domain_dataset_snapshot_sources`).rejects.toMatchObject({ code: "23514" });
+  });
+
+  it("binds a correction to its own retrieval and leaves the original snapshot and binding unchanged", async () => {
+    const original = await datasets.resolve(scope, "bound");
+    const originalSource = await datasets.resolveSource(scope, "bound");
+    const correction = { ...body("bound-correction", policyDigest), asOf: "2026-01-20T00:00:00Z", contentDigest: "d".repeat(64),
+      parentSnapshotId: "bound", correctionReason: "Provider restated the January balance" };
+    await expect(datasets.snapshot(correction, undefined)).rejects.toThrow("dataset_source_unregistered");
+    const correctedBinding = { ...binding, retrieval: { ...binding.retrieval, retrievedAt: "2026-01-21T00:00:00.000Z",
+      locator: "fixture://sourced/vintage-2", sha256: "d".repeat(64) } };
+    const corrected = await datasets.snapshot(correction, correctedBinding);
+    expect(corrected.body.parentSnapshotId).toBe("bound");
+    expect(corrected.snapshotDigest).not.toBe(original.snapshotDigest);
+    await expect(datasets.resolve(scope, "bound")).resolves.toEqual(original);
+    await expect(datasets.resolveSource(scope, "bound")).resolves.toEqual(originalSource);
+    await expect(datasets.resolveSource(scope, "bound-correction")).resolves.toEqual({ status: "recorded", ...correctedBinding });
+  });
+
+  it("reads a snapshot admitted before the register as source not recorded", async () => {
+    // Snapshots admitted by the suite above went through the test register; one written before #1252 has no row.
+    await sql`insert into domain_dataset_snapshots(id,organization_id,project_id,created_at,dataset_id,policy_digest,parent_snapshot_id,snapshot_digest,body)
+      values ('portfolio:legacy',${tenantId},'portfolio',now(),'portfolio:sourced',${policyDigest},null,
+        ${await digest("dataset-snapshot", body("legacy", policyDigest))},${JSON.stringify(body("legacy", policyDigest))}::jsonb)`;
+    await expect(datasets.resolveSource(scope, "legacy")).resolves.toEqual({ status: "source_not_recorded" });
+    await expect(datasets.resolve(scope, "legacy")).resolves.toMatchObject({ body: { id: "legacy" } });
+  });
+
+  it("lists the datasets and current policies bound to a withdrawn fixture source, changing nothing", async () => {
+    const before = await counts();
+    const listing = await repository.transaction(tenantId, async state => sourceLapseListing(state, tenantId, "operator-cash-fixture"));
+    expect(listing).toEqual([{ projectId: "portfolio", datasetId: "portfolio:sourced", snapshotIds: ["portfolio:bound", "portfolio:bound-correction"],
+      currentPolicy: { version: 4, policyDigest, revoked: false, existingArtifactAction: "quarantine" } }]);
+    console.log(JSON.stringify({ sourceId: "operator-cash-fixture", datasets: listing }));
+    await expect(repository.transaction(tenantId, async state => sourceLapseListing(state, tenantId, "ecb-yield-curve-aaa-svensson"))).resolves.toEqual([]);
+    // Revoking the listed policy is the operator step; #1050 records its existingArtifactAction on the next cash-run read.
+    await datasets.policy({ ...sourcedPolicy, version: 5, revoked: true });
+    const revoked = await repository.transaction(tenantId, async state => sourceLapseListing(state, tenantId, "operator-cash-fixture"));
+    expect(revoked[0].currentPolicy).toMatchObject({ version: 5, revoked: true, existingArtifactAction: "quarantine" });
+    await expect(datasets.admitUse(scope, "bound", "derived_artifact", "derived_artifact")).resolves.toMatchObject({
+      status: "blocked", existingArtifactAction: "quarantine" });
+    expect(await counts()).toEqual(before);
+  });
+});
+

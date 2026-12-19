@@ -1,0 +1,112 @@
+{
+  "manifest": {
+    "manifestId": "1375b30b8d2466fb4505a6fe004a73fc1413b970bbd613848ca6e1cdd34b927e",
+    "body": {
+      "manifestVersion": "gefi.manifest.v2",
+      "schemaVersion": "gefi.domain.v1",
+      "scope": {
+        "tenantId": "tenant-a",
+        "projectId": "project-a"
+      },
+      "modelDefinitionId": "model-startup-runway",
+      "modelVersionId": "version-1",
+      "sourceRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sourceDigest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "environmentDigest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "engine": {
+        "id": "engine-v1",
+        "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "mediaType": "application/octet-stream",
+        "bytes": 5
+      },
+      "datasets": [
+        {
+          "datasetId": "dataset-a",
+          "snapshotId": "snapshot-a",
+          "snapshotDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "schemaDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+          "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333"
+        }
+      ],
+      "transforms": [],
+      "numericalSemanticsId": "semantics-1",
+      "parameters": {
+        "seed": 42
+      },
+      "policies": [
+        "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      ],
+      "ceilings": {
+        "cpuSeconds": 1,
+        "memoryBytes": 1024,
+        "wallSeconds": 10,
+        "artifactBytes": 1024,
+        "gpuCount": 0,
+        "spendingMicros": "0"
+      },
+      "requestedAssurance": "none",
+      "protocol": {
+        "id": "protocol-synthetic",
+        "version": "v1",
+        "sha256": "4444444444444444444444444444444444444444444444444444444444444444"
+      },
+      "cutoff": "2026-11-30T00:00:00.000Z",
+      "split": {
+        "sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+      },
+      "randomness": {
+        "kind": "seeded",
+        "seeds": [
+          42
+        ]
+      },
+      "dependencies": {
+        "kind": "lockfile",
+        "sha256": "6666666666666666666666666666666666666666666666666666666666666666"
+      },
+      "runtimeProfile": {
+        "interpreter": "CPython 3.12.14",
+        "executableSha256": "7777777777777777777777777777777777777777777777777777777777777777",
+        "arch": "x86_64",
+        "platform": "linux",
+        "imageDigest": null
+      },
+      "inputs": [
+        {
+          "name": "population",
+          "origin": "source_snapshot",
+          "sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+          "asOf": "2026-11-30T00:00:00.000Z",
+          "dataset": {
+            "datasetId": "dataset-a",
+            "snapshotId": "snapshot-a",
+            "snapshotDigest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "schemaDigest": "2222222222222222222222222222222222222222222222222222222222222222",
+            "policyDigest": "3333333333333333333333333333333333333333333333333333333333333333"
+          }
+        },
+        {
+          "name": "assumptions",
+          "origin": "caller_supplied",
+          "sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "asOf": null,
+          "dataset": null
+        },
+        {
+          "name": "fixture-noise",
+          "origin": "synthetic",
+          "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "asOf": null,
+          "dataset": null
+        },
+        {
+          "name": "derived-curve",
+          "origin": "generated",
+          "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "asOf": "2026-11-30T00:00:00.000Z",
+          "dataset": null
+        }
+      ]
+    }
+  }
+}

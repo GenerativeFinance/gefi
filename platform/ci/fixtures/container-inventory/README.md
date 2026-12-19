@@ -225,7 +225,7 @@ tests fail.
 | `Dockerfile.verifier` | Debian (`curl`, `ca-certificates`), `gefi-zk-verifier` release binary | `verifier/` | dpkg | Rust binary, see handoff |
 | `Dockerfile.web` | Debian, Node packages, Node runtime, `.next` build | `web/` | dpkg, node | Node runtime |
 
-All base images are tag-pinned, not digest-pinned (`digestPinnedBases: false`).
+All base images are pinned by digest (`digestPinnedBases: true`, #1286). The tag stays for readability; `tests/test_image_pins.py` fails on a tag-only reference. The verifier builder is pinned at `rust:1.91.1-bookworm`, the version `platform/rust-toolchain.toml` states; the builder still does not copy that file (`copiesRustToolchain: false`), and moving it there stays with the native track.
 
 **Fixtures**
 
@@ -262,7 +262,8 @@ revision's own rules; #656 adds the first-party licence.
     the `verifier/` fixture checks that attribution and its distinct digest.
   - Its crate components are the native distribution inventory (#1068). That inventory describes the pinned
     candidate tar, not this binary: the builder stage does not copy `platform/rust-toolchain.toml` (1.91.1), so
-    `cargo` uses the floating `rust:1` toolchain (`copiesRustToolchain: false`).
+    `cargo` uses the image's own toolchain, now pinned at `rust:1.91.1-bookworm` by digest (#1286), not the file
+    (`copiesRustToolchain: false`).
   - Joining the two needs the container binary's sha256 to equal the native candidate's binary entry. That needs
     the image built from the same pinned toolchain and source. That Dockerfile change and the join are decisions
     for the owner and the release path, outside these fixtures. The image also ships none of the native
@@ -334,7 +335,7 @@ scratch directory. They change no Dockerfile, pin, workflow, licence or rights d
 4. **Compare the binary with the native candidate.** Compare the `usr/local/bin/gefi-zk-verifier` sha256 in
    `inventory.json` with the `bin/gefi-zk-verifier` entry of the native candidate that #1068's `package.py` builds
    at the same `R`.
-   - Today they cannot match, because the builder stage uses `rust:1`, not `rust-toolchain.toml`.
+   - Equal Rust versions (1.91.1, #1286) do not make them match: the builds differ in toolchain source and settings, and no equality has been observed.
    - Equality is what a join would require.
    - The Dockerfile change and the join stay with the owner.
 5. **Findings to review.** In `license-evidence.json`, review:
