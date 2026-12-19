@@ -1,16 +1,31 @@
 import { StateGallery } from "@/components/m8/state-gallery";
 import { ConnectedMetrics } from "@/components/m8/connected-metrics";
-export const metadata = {"title": "Tokens, components, states & fixture graph \u2014 GeFi"};
 import Link from "next/link";
-import { Shell } from "@/components/m8/shell";
 import { Icon } from "@/components/m8/icon";
+import { G10Page, g10State } from "@/components/m8/g10-reference";
+import { SearchTable } from "@/components/m8/g10-search-table";
 
-// Design source: M8 canvas · D02-System
-export default function DesignSystemPage() {
-  return (
-    <Shell active="" crumbs={["Northwind Analytics", "Design system"]}>
+export const metadata = {"title": "Components and states \u2014 GeFi"};
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+// Design source: M8 canvas · D02-System, extended by the G10 board (G10-S01, #96 #112): a searchable list of the
+// shared parts, each opening a working example in every state. The DESIGN-02 reference follows unchanged.
+export default async function DesignSystemPage({ searchParams }: Props) {
+  const value = (await searchParams).state;
+  const requested = typeof value === "string" ? value : undefined;
+  const { screen, state } = g10State("index", requested);
+  return <G10Page screenKey="index" requested={requested} crumbs={["Northwind Analytics", "Design system"]} slots={{
+    rows: <SearchTable key={state.key} label={screen.tableLabel!} search={screen.search!} unit={screen.unit!} cols={screen.cols!}
+      rows={screen.rows!} allRows={screen.rows!} initialQuery={state.key === "nomatch" ? "payroll" : ""} noMatchTitle="No components match your search" />,
+    footer: <DesignReference />,
+  }} />;
+}
+
+function DesignReference() {
+  return <section aria-labelledby="h-design-02" className="col" style={{ gap: "20px" }}>
 <div className="ph">
-<div><div className="sec">DESIGN-02</div><h1 style={{marginTop: "6px"}}>Tokens, components, states & fixture graph</h1><p>One reusable system for <span className="mono">platform/apps/web</span>. Every later module uses these primitives and the same fixture IDs.</p></div>
+<div><div className="sec">DESIGN-02</div><h2 id="h-design-02" style={{marginTop: "6px", fontSize: "20px"}}>Tokens, components, states & fixture graph</h2><p>One reusable system for <span className="mono">platform/apps/web</span>. Every later module uses these primitives and the same fixture IDs.</p></div>
 <div className="acts"><span className="chip ol">Declared token pairs checked; full accessibility review outstanding</span><Link className="btn s" href="/issue-designs" data-testid="issue-designs-link">Issue designs (#1513)</Link></div>
 </div>
 <StateGallery/>
@@ -105,6 +120,5 @@ export default function DesignSystemPage() {
 </tbody></table></div>
 </section>
 
-    </Shell>
-  );
+  </section>;
 }
