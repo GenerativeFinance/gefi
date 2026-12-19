@@ -80,8 +80,9 @@ class FixtureCases(unittest.TestCase):
                 if path.is_file():
                     twin = target / path.relative_to(FIXTURES / "cases")
                     self.assertEqual(path.read_bytes(), twin.read_bytes(), str(path))
-            self.assertEqual(sorted(p.relative_to(target) for p in target.rglob("*")),
-                             sorted(p.relative_to(FIXTURES / "cases") for p in (FIXTURES / "cases").rglob("*")))
+            # Files only: git keeps no empty directory (artifact-missing/evidence after its file is removed).
+            self.assertEqual(sorted(p.relative_to(target) for p in target.rglob("*") if p.is_file()),
+                             sorted(p.relative_to(FIXTURES / "cases") for p in (FIXTURES / "cases").rglob("*") if p.is_file()))
 
 
 class Attribution(unittest.TestCase):
