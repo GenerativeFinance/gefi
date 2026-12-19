@@ -412,6 +412,28 @@ export function periodUsage(p: Period, missing: readonly string[] = []): PeriodU
   };
 }
 
+/**
+ * Last permitted use under a grant inside the period. Only the as-of day carries a time in the
+ * fixture; earlier days give the date alone. Missing days are skipped, so the answer is the last
+ * day the ledger returned with a use. Null when the grant had no use in the period.
+ */
+export function lastUseInPeriod(id: GrantId, p: Period, missing: readonly string[] = []): string | null {
+  const last = DAILY_USES.filter((d) => d.day >= p.from && d.day <= p.to && !missing.includes(d.day) && d[id] > 0).at(-1);
+  if (!last) return null;
+  const recorded = GRANTS.find((g) => g.id === id)?.lastUse;
+  if (last.day === LEDGER_AS_OF_DAY && recorded) return recorded;
+  return `${dayText(last.day)} · time not in the demo fixture`;
+}
+
+/** "10 Dec 2026 13:40" → "2026-12-10"; null when the text does not start with a D MMM YYYY date. */
+export function isoFromDayText(text: string): string | null {
+  const match = /^(\d{1,2}) ([A-Z][a-z]{2}) (\d{4})/.exec(text);
+  if (!match) return null;
+  const month = MONTHS.indexOf(match[2]) + 1;
+  if (!month) return null;
+  return `${match[3]}-${String(month).padStart(2, "0")}-${match[1].padStart(2, "0")}`;
+}
+
 /** Percent with one decimal; "Unavailable" when the denominator is unknown or zero. */
 export function percent1(numerator: number, denominator: number): string {
   if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator <= 0) return "Unavailable";

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
-import { demoState, g07Href, stateOf, type BoardChart, type BoardRow, type BoardScreen, type Definition } from "@/lib/m8/g07-board";
+import { demoState, stateOf, type BoardChart, type BoardRow, type BoardScreen, type Definition } from "@/lib/m8/g07-board";
 import {
-  GRANTS, LEDGER_AS_OF, coverage, dayText, percent1, periodUsage, validatePeriod, type Period,
+  GRANTS, LEDGER_AS_OF, coverage, dayText, isoFromDayText, lastUseInPeriod, percent1, periodUsage, validatePeriod, type Period,
 } from "@/lib/m8/marketplace-board";
 import {
   BoardActions, BoardCards, BoardDefinitions, BoardHeading, BoardNav, BoardStateBanner, BoardStateIndex, BoardTable, BoardTiles,
@@ -18,6 +18,8 @@ const DATASETS = [
 ];
 
 const href = (dataset: string, p: Period) => `/data/adoption?dataset=${encodeURIComponent(dataset)}&from=${p.from}&to=${p.to}`;
+/** The statement for the same dataset version and period (G07-S11 keeps both). */
+const statementHref = (p: Period) => `/data/statements?provider=PRV-0007&dataset=DS-0131@1&from=${p.from}&to=${p.to}`;
 
 /**
  * G07-S10 · Adoption and coverage. A provider view of one dataset version and period. The usage
@@ -52,6 +54,10 @@ export function ProviderAdoption({ screen, defs, requested, initial }: {
     ...base,
     title: `No use was recorded from ${periodText}`,
     text: `Period ${periodText}: the usage ledger fixture holds 0 permitted uses for all three grants. This is a real zero.${usage.refused.length ? ` ${usage.refused.map((r) => r.id).join(", ")} was refused, which is not a use.` : ""}`,
+  } : liveKey === "report" ? {
+    ...base,
+    title: "Report builder: this dataset version and period are not pinned yet",
+    text: `The report builder at /reports does not yet accept a dataset version and period as its source, so nothing is pinned: it opens without DS-0131 SNP-0031 or ${periodText}. Choose the source there by hand, or use the exact values on this page. Nothing is sent or scheduled from here.`,
   } : base;
 
   function apply(event: FormEvent) {
@@ -96,7 +102,7 @@ export function ProviderAdoption({ screen, defs, requested, initial }: {
         ["Recipient", g.recipient],
         ["Permitted uses", ledgerDown ? "Unavailable" : n === 0 ? "0 · the ledger answered" : count(n)],
         ["Share of permitted uses", ledgerDown || usage.atLeast ? "Unavailable · needs the full total" : percent1(n, usage.total)],
-        ["Last use (UTC)", n > 0 ? g.lastUse ?? "Not recorded" : "No use yet"],
+        ["Last use (UTC)", ledgerDown ? "Unavailable" : lastUseInPeriod(g.id, period, usage.missingDays) ?? (usage.atLeast ? "No use on the days returned" : "No use in this period")],
       ] as const,
     };
   });
@@ -107,7 +113,7 @@ export function ProviderAdoption({ screen, defs, requested, initial }: {
     ledgerDown ? "Unavailable" : String(usage.refused.length),
     "PRJ-014 · MDL-0007 v1.3 · RUN-2291, RUN-2292", "Unavailable · none recorded for this version",
     ledgerDown ? "Unavailable · ledger did not answer" : usage.total === 0 ? "Zero · the ledger answered" : "Recorded",
-    { act: "Open statement", to: "statement" },
+    { act: "Open statement", to: "statement", href: statementHref(period) },
   ];
   const rows = demo?.rows && demo.key !== "missing" && demo.key !== "unavailable" ? demo.rows
     : notShared ? (stateOf(screen, "notshared").rows ?? []) : [ds131, ...(screen.rows ?? []).slice(1)];
@@ -122,7 +128,14 @@ export function ProviderAdoption({ screen, defs, requested, initial }: {
     ],
     note: `${usage.atLeast ? "At least " : ""}${usage.byGrant["GRT-0044"]} direct reads and ${usage.byGrant["GRT-0045"]} aggregate requests, ${usage.total} in all (daily totals ${usage.days.map((d) => d.total ?? "missing").join(", ")}). A 0 is a recorded zero; a missing day reads “missing”, never 0. GRT-0046 had no use. Bank statement SNP-0029 is not charted because it has never been shared. The last day is counted up to 13:40 UTC.`,
   };
-  const activity = screen.tables?.[1];
+  // Recent activity comes from the usage ledger: shown only for the chosen period, and not at all while the ledger is down.
+  const activity = screen.tables?.[1] && {
+    ...screen.tables[1],
+    rows: screen.tables[1].rows.filter((row) => {
+      const day = isoFromDayText(String(row[0]));
+      return !day || (day >= period.from && day <= period.to);
+    }),
+  };
   const showChart = !notShared && view === "period" && !(demo?.noChart);
 
   return (
@@ -132,7 +145,7 @@ export function ProviderAdoption({ screen, defs, requested, initial }: {
         chips={<span className="chip ol">{demo?.identity ?? screen.identity}</span>} />
       {demo ? <BoardStateBanner state={demo} demo here={here} live={LIVE} /> : (
         <BoardStateBanner state={liveState} demo={false}
-          action={liveKey === "recorded" ? <Link className="btn p" href={g07Href("statement")}>Open the statement</Link>
+          action={liveKey === "recorded" ? <Link className="btn p" href={statementHref(period)}>Open the statement</Link>
             : liveKey === "zero" || liveKey === "notshared" ? <button type="button" className="btn p" onClick={() => showPeriod({ from: "2026-12-02", to: "2026-12-10" })}>{base.cta}</button>
               : liveKey === "report" ? <><button type="button" className="btn p" onClick={() => setView("period")}>Back to adoption</button><Link className="btn" href="/reports">Open the report builder (no source pinned)</Link></>
                 : <button type="button" className="btn p" onClick={() => setView("period")}>Back to the period</button>} />
@@ -170,13 +183,13 @@ export function ProviderAdoption({ screen, defs, requested, initial }: {
       {view === "record" && <BoardCards cards={stateOf(screen, "record").cards ?? []} />}
       {!demo?.noRows && <BoardTable label={screen.tableLabel ?? "Datasets"} cols={screen.cols ?? []} rows={rows} minW={screen.minW} testId="adoption-datasets" />}
       {!noData && screen.tables?.[0] && <BoardTable label={screen.tables[0].title} cols={screen.tables[0].cols} rows={screen.tables[0].rows} minW={screen.tables[0].minW} />}
-      {!noData && activity && (
+      {!noData && !ledgerDown && activity && (
         <section aria-labelledby="adoption-activity" className="col" style={{ gap: 8 }}>
           <h2 id="adoption-activity" className="b sm">{activity.title}</h2>
           <div className="tw" role="region" aria-label={activity.title} tabIndex={0}>
             <table className={`tbl sm ${boardStyles.wrapTable}`} style={{ minWidth: 760 }}>
               <thead><tr>{activity.cols.map((c) => <th key={c} scope="col">{c}</th>)}<th scope="col">Action</th></tr></thead>
-              <tbody>{activity.rows.map((row) => (
+              <tbody>{activity.rows.length === 0 && <tr><td colSpan={activity.cols.length + 1}>No activity in {periodText}.</td></tr>}{activity.rows.map((row) => (
                 <tr key={String(row[0]) + String(row[3])}>
                   {row.map((cell, i) => (i === 0 ? <th key={i} scope="row">{String(cell)}</th> : <td key={i}>{String(cell)}</td>))}
                   <td>{String(row[3]).includes("USE-0131-0020") && (
@@ -196,7 +209,7 @@ export function ProviderAdoption({ screen, defs, requested, initial }: {
           <button type="button" className="btn" onClick={() => setView("report")}>Generate report</button>
         </div>
       )}
-      <BoardActions actions={(screen.actions ?? []).filter(([, to]) => to !== "adoption")} />
+      <BoardActions actions={(screen.actions ?? []).filter(([, to]) => to !== "adoption")} hrefs={{ statement: statementHref(period) }} />
       <BoardStateIndex screen={screen} live={LIVE} here={here} current={demo?.key ?? liveKey} />
       <BoardDefinitions defs={defs} />
     </div>

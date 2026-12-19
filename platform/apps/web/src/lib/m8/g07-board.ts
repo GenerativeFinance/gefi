@@ -10,7 +10,7 @@
 import board from "./g07-board.json";
 
 export type Pair = readonly [string, string];
-export type RowAction = Readonly<{ act: string; to: string; st?: string; ctx?: string; alias?: string }>;
+export type RowAction = Readonly<{ act: string; to: string; st?: string; ctx?: string; alias?: string; /** Overrides the screen link, for a page that keeps its own period or selection. */ href?: string }>;
 export type BoardRow = ReadonlyArray<string | RowAction>;
 export type BoardCard = Readonly<{
   title: string; tag?: string; tone?: string; rows?: readonly Pair[]; act?: string; to?: string; st?: string; off?: string;

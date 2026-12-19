@@ -159,7 +159,7 @@ export function BoardTable({ label, cols, rows, minW, testId, wrap = true }: {
                 {cells.map((cell, i) => (i === 0 ? <th key={i} scope="row">{cell}</th> : <td key={i}>{cell}</td>))}
                 {hasActions && (
                   <td>{action && (
-                    <Link className="btn s" href={g07Href(action.to, action.st)} aria-label={`${action.act}, ${cells[0]}`}>{action.act}</Link>
+                    <Link className="btn s" href={action.href ?? g07Href(action.to, action.st)} aria-label={`${action.act}, ${cells[0]}`}>{action.act}</Link>
                   )}</td>
                 )}
               </tr>
@@ -271,10 +271,14 @@ export function ExactValuesChart({ chart, testId }: { chart: BoardChart; testId?
   );
 }
 
-export function BoardActions({ actions, label = "Next steps" }: { actions: ReadonlyArray<readonly string[]>; label?: string }) {
+export function BoardActions({ actions, label = "Next steps", hrefs = {} }: {
+  actions: ReadonlyArray<readonly string[]>; label?: string;
+  /** Screen key → address, for a page that keeps its own period or selection on the way out. */
+  hrefs?: Readonly<Record<string, string>>;
+}) {
   return (
     <nav aria-label={label} className={styles.actions}>
-      {actions.map(([text, to, , st]) => <Link key={text} className="btn" href={g07Href(to, st)}>{text}</Link>)}
+      {actions.map(([text, to, , st]) => <Link key={text} className="btn" href={hrefs[to] ?? g07Href(to, st)}>{text}</Link>)}
     </nav>
   );
 }

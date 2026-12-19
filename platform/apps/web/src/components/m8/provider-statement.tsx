@@ -197,7 +197,7 @@ export function ProviderStatement({ screen, defs, requested, initial }: {
           <span id="statement-export-reason" className="xs mu">{exportOff ? exportReason : "Saves a CSV of exactly this period on this device; the file name says “usage only · not final · demo”."}</span>
         </div>
       )}
-      <BoardActions actions={screen.actions ?? []} />
+      <BoardActions actions={screen.actions ?? []} hrefs={{ adoption: `/data/adoption?dataset=DS-0131@1&from=${period.from}&to=${period.to}` }} />
       <BoardStateIndex screen={screen} live={LIVE} here={here} current={demo?.key ?? liveKey} />
       <BoardDefinitions defs={defs} />
     </div>

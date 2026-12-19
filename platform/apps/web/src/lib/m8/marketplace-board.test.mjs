@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   CLEARED_PREFERENCES, EMPTY_REQUEST, PERIOD_AFTER_AS_OF, PERIOD_ERROR, activeRules, coverage, dayText, daysBetween, daysLeft,
-  developerBySlug, developers, entitlementSplit, illustration, money2, percent1, periodUsage, profileVersions, reconciliation,
+  developerBySlug, developers, entitlementSplit, illustration, isoFromDayText, lastUseInPeriod, money2, percent1, periodUsage, profileVersions, reconciliation,
   requestRefusal, searchDevelopers, statementCsv, statementKind, suggest, suggestionReasons, usableDays, validatePeriod,
   validatePreferences, validateRequest,
 } from "./marketplace-board.ts";
@@ -147,6 +147,19 @@ test("G07-S11: illustration adds up, GRT-0046 is a real 0.00, reconciliation dif
   const csv = statementCsv(FULL, periodUsage(FULL));
   assert.match(csv.name, /2026-12-02-to-2026-12-10-usage-only-not-final-demo\.csv$/);
   assert.doesNotMatch(csv.body, /0\.00|paid,|charged|refunded/i);
+});
+
+test("G07-S10: last use is taken inside the chosen period, never from a later day", () => {
+  assert.equal(lastUseInPeriod("GRT-0044", FULL), "10 Dec 2026 13:40");
+  assert.equal(lastUseInPeriod("GRT-0045", FULL), "10 Dec 2026 11:05");
+  assert.equal(lastUseInPeriod("GRT-0046", FULL), null);
+  assert.equal(lastUseInPeriod("GRT-0044", { from: "2026-12-02", to: "2026-12-04" }), "4 Dec 2026 · time not in the demo fixture");
+  assert.equal(lastUseInPeriod("GRT-0045", { from: "2026-12-02", to: "2026-12-04" }), "3 Dec 2026 · time not in the demo fixture");
+  assert.equal(lastUseInPeriod("GRT-0044", { from: "2026-12-05", to: "2026-12-06" }), null);
+  assert.equal(lastUseInPeriod("GRT-0044", { from: "2026-12-07", to: "2026-12-07" }, ["2026-12-07"]), null);
+  assert.equal(isoFromDayText("10 Dec 2026 13:40"), "2026-12-10");
+  assert.equal(isoFromDayText("5 Dec 2026 09:12"), "2026-12-05");
+  assert.equal(isoFromDayText("Total"), null);
 });
 
 test("date text prints one format", () => {
