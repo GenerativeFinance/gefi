@@ -89,6 +89,8 @@ try {
   assert.equal(await search.inputValue(), "");
   await page.getByText("6 of 6 reports", { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("type")), "search");
+  // Spec tab order: search field → Clear filter → result count → state tabs → ledger.
+  assert.ok(await search.evaluate(el => !!(el.compareDocumentPosition(document.querySelector('[role="tablist"]')) & Node.DOCUMENT_POSITION_FOLLOWING)), "search comes before the state tabs");
   const toggle = page.getByRole("button", { name: "Type: Portfolio risk" });
   await toggle.click();
   assert.equal(await toggle.getAttribute("aria-pressed"), "true");
@@ -111,6 +113,9 @@ try {
   assert.equal(await page.getByRole("button", { name: "Exact values table" }).getAttribute("aria-pressed"), "true");
   await page.goto(base + "/reports/saved/RPT-0021?version=1"); await ready(page);
   await page.getByText("You are reading version 1 · superseded by version 2").first().waitFor();
+  // Reading version 2 from version 1 puts version=2 in the address, so a reload shows the same version.
+  await page.getByRole("button", { name: "Open version 2" }).click();
+  assert.equal(new URL(page.url()).searchParams.get("version"), "2");
   await page.goto(base + "/reports/saved/RPT-0021?state=noperm"); await ready(page);
   assert.equal(await page.getByRole("region", { name: /exact values|Inputs/ }).count(), 0);
 
@@ -145,6 +150,9 @@ try {
   await page.goto(base + "/reports/saved/RPT-0021/deliveries/DLV-0102/revoke"); await ready(page);
   await page.getByText("This delivery was already revoked").first().waitFor();
   assert.equal(await page.getByLabel("Type the delivery ID to confirm").count(), 0);
+  // The DLV-0104 review state is never shown at the DLV-0102 address.
+  await page.getByRole("tab", { name: "Review", exact: true }).click();
+  assert.match(new URL(page.url()).pathname, /\/DLV-0104\/revoke$/);
 
   // 6 · Schedule: UTC run times from the fields; time and channel errors on their own field.
   await page.goto(base + "/reports/saved/RPT-0021/schedule"); await ready(page);
@@ -153,6 +161,13 @@ try {
   await page.getByLabel("Timezone").selectOption("America/New_York");
   assert.match(await page.getByRole("region", { name: /^Next runs/ }).textContent(), /4 Jan 2027 14:00 UTC/);
   await page.getByLabel("Timezone").selectOption("Europe/Zurich");
+  // A service-record state keeps its own figures; only the local draft follows the form.
+  await page.getByLabel("Cadence").selectOption("Every Monday");
+  await page.getByRole("tab", { name: "Active · confirmed" }).click();
+  assert.match(await page.getByRole("list", { name: "Schedule this report: figures" }).textContent(), /First Monday of each month/);
+  await page.getByRole("tab", { name: "Draft · local" }).click();
+  assert.match(await page.getByRole("list", { name: "Schedule this report: figures" }).textContent(), /Every Monday/);
+  await page.getByLabel("Cadence").selectOption("First Monday of each month");
   await page.getByLabel("Local time (24-hour, HH:MM)").fill("9am");
   await page.getByLabel("Channel").selectOption("Email — not available");
   await page.locator("form").getByRole("button", { name: "Keep schedule draft" }).click();
@@ -190,6 +205,10 @@ try {
   assert.equal(await page.getByRole("tab", { name: "Changed after review" }).getAttribute("aria-selected"), "true");
   const ledgerRows = page.getByRole("region", { name: /Invitations for PRJ-014/ }).locator("tbody tr");
   assert.equal(await ledgerRows.count(), 6);
+
+  // 9a · The "Reopen a downloaded report" card goes to the reopen check, not to the save states.
+  await page.goto(base + "/reports"); await ready(page);
+  assert.equal(await page.getByRole("link", { name: /^See the local actions/ }).getAttribute("href"), "#report-reopen");
 
   // 9 · Builder dataset source on /reports: local file only, delivered: false; Save is held.
   await page.goto(base + "/reports?build=datasetsource#build-states"); await ready(page);
