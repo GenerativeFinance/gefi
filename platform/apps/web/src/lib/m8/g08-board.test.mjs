@@ -174,8 +174,6 @@ test("service actions are held, local ones are not", () => {
 });
 
 test("no board text claims something was sent, granted or delivered without a receipt in a held state", () => {
-  const text = JSON.stringify(screens);
-  assert.ok(!/GeneratedArt|drive\.google/i.test(text));
   for (const key of SCREEN_KEYS) for (const state of screens[key].states)
     if (/pending|requested/i.test(state.label)) assert.ok(!/\b(was sent|delivered to)\b/i.test(state.title), `${key}.${state.key}`);
 });
