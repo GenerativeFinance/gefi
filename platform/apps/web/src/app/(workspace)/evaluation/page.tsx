@@ -1,4 +1,5 @@
 import { FinancialJourney } from "@/components/m8/financial-journey";
+import { DeveloperViewLinks } from "@/components/m8/developer-view-links";
 export const metadata = {"title": "Evaluation \u2014 GeFi"};
 import Link from "next/link";
 import { Shell } from "@/components/m8/shell";
@@ -118,6 +119,7 @@ export default async function EvaluationPage({searchParams}: {searchParams: Prom
 
 </details>
       <p><Link href="/evaluation/quoting-reference">Inspect paper quote limits and refusals</Link></p>
+      <DeveloperViewLinks screens={["coverage", "bench"]} />
     </Shell>
   );
 }

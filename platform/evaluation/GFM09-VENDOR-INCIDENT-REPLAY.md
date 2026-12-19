@@ -142,7 +142,7 @@ The threshold policy reviews about a third as many vendors and misses more incid
 - **Not evaluated:** calibrated incident probabilities and material-change case handling. Complete-workload proof
   stays `unsupported_complete_workload`.
 - **Vendors are independent.** The bootstrap resamples vendors, and the process has no shared shocks across vendors.
-- **Development attempt 1 came first.** It ran on development seed 12301 under the same protocol, with no change after
+- **Development attempt 1 came first.** It ran on development seed 12201 under the same protocol, with no change after
   it. Its difference was −0.035, interval [−0.118, +0.043], status `inconclusive`. The only code change after it
   passes spend to the producer as an integer string, which leaves the values unchanged.
 
