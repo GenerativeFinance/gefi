@@ -1,0 +1,47 @@
+diff --git a/.github/workflows/ci-mutation.yml b/.github/workflows/ci-mutation.yml
+new file mode 100644
+index 0000000..9f7774d
+--- /dev/null
++++ b/.github/workflows/ci-mutation.yml
+@@ -0,0 +1,41 @@
++name: CI mutation check (informational)
++# #1235 / S02-T17. Weekly and on demand; not in Platform / Required or any ruleset; contents: read only.
++on:
++  schedule:
++    - cron: "23 4 * * 1" # OPEN (#1235 decision 5 / #971): proposed weekly, Monday 04:23 UTC
++  workflow_dispatch: {}
++permissions:
++  contents: read
++concurrency:
++  group: ci-mutation
++  cancel-in-progress: false
++jobs:
++  mutation:
++    name: CI mutation (informational)
++    runs-on: ubuntu-24.04
++    timeout-minutes: 30
++    steps:
++      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
++        with:
++          persist-credentials: false
++      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
++        with:
++          python-version: "3.12.14"
++      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
++        with:
++          node-version: "24.22.3"
++      - uses: pnpm/action-setup@fe02b34f77f8bc703788d5817da081398fad5dd2 # v4.0.0
++        with:
++          version: "10.33.3"
++      - run: pnpm install --frozen-lockfile
++        working-directory: platform
++      - name: Seeded mutants, clean and warm (exits 0 whatever the results)
++        working-directory: platform
++        run: python3 ci/ci_mutation.py --cache both --budget 1200 --timeout 300 --output "$RUNNER_TEMP/ci-mutation.json"
++      - name: The checkout is byte-identical to the base commit
++        run: git diff --exit-code && test -z "$(git status --porcelain)"
++      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
++        with:
++          name: ci-mutation-report
++          path: ${{ runner.temp }}/ci-mutation.json
++          retention-days: 14 # OPEN (#970)
