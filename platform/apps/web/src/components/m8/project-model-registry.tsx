@@ -57,6 +57,9 @@ export function ProjectModelRegistry() {
   const [loadedProject, setLoadedProject] = useState<string | null>(null);
   const sequence = useRef(0);
   const focusAfterRead = useRef(false);
+  // Set only by an in-page action (Retry, a project or version choice). A fresh page load or a tab return reads
+  // without moving focus, so the first Tab still reaches the layout's skip link (WCAG 2.4.1).
+  const userAction = useRef(false);
   const accessStatus = useRef<HTMLParagraphElement>(null);
   const versionsHeading = useRef<HTMLHeadingElement>(null);
   const versionHeading = useRef<HTMLHeadingElement>(null);
@@ -70,6 +73,7 @@ export function ProjectModelRegistry() {
       if (project) query.set("project", project);
       if (project && selected) query.set("version", selected);
       const href = query.size ? `${pathname}?${query}` : pathname;
+      userAction.current = true;
       if (mode === "push") router.push(href, { scroll: false });
       else router.replace(href, { scroll: false });
     },
@@ -82,7 +86,8 @@ export function ProjectModelRegistry() {
     const current = ++sequence.current;
     const controller = new AbortController();
     const live = () => current === sequence.current && !controller.signal.aborted;
-    focusAfterRead.current = true;
+    focusAfterRead.current = userAction.current;
+    userAction.current = false;
     setAccess({ kind: "loading" });
     setRegistry({ kind: projectId ? "loading" : "idle" });
     setVersion({ kind: projectId && versionId ? "loading" : "idle" });
@@ -164,7 +169,10 @@ export function ProjectModelRegistry() {
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
-  const retry = () => setAttempt((n) => n + 1);
+  const retry = () => {
+    userAction.current = true;
+    setAttempt((n) => n + 1);
+  };
   const session = access.kind === "ok" ? access.data : null;
   const list = registry.kind === "ok" && loadedProject === projectId ? registry.data : null;
   const detail = list && version.kind === "ok" && version.data.version.id === versionId ? version.data : null;

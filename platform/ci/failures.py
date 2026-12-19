@@ -215,7 +215,9 @@ def summary(document):
             ("Test", document.get("test_id")), ("Location", ":".join(str(v) for v in (document.get("file"), document.get("line")) if v)),
             ("Message", document.get("message")), ("Source", document.get("source_sha")), ("Run / job", f"{document.get('run_id')} / {document.get('job_id')}")]
     def cell(value):
-        return "–" if value in (None, "") else str(value).replace("|", "\\|").replace("\n", " ")
+        # #967: HTML-escape too, so a `<word>` in a message is shown rather than swallowed as a tag.
+        text = str(value).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        return "–" if value in (None, "") else text.replace("|", "\\|").replace("\n", " ")
     cells = "\n".join(f"| {name} | {cell(value)} |" for name, value in rows)
     return f"### First failure\n\n| Field | Value |\n| --- | --- |\n{cells}\n"
 

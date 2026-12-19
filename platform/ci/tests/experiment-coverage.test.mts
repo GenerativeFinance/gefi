@@ -382,3 +382,103 @@ test("names GF-M49, GF-M64 and GF-M92 from the retained study outcomes as discov
     for (const s of row.studies) assert.deepEqual(beside.studies.find(b => b.studyId === s.studyId), s);
   }
 });
+
+// #1277: the committed model evidence register, built from the coverage view and study discovery.
+const registerOf = async (change: (input: Awaited<ReturnType<typeof fixture>>) => Record<string, unknown> = input => input,
+  discovery: { studies: object[]; studiesWithoutAttempts: object[] } = { studies: [], studiesWithoutAttempts: [] }) => {
+  const { modelEvidenceRegister } = await import("../model-evidence-register.mts");
+  const coverage = experimentCoverage(change(await fixture()) as Parameters<typeof experimentCoverage>[0]);
+  return modelEvidenceRegister({ catalogue, coverage, discovery: discovery as never,
+    referencePlans: [{ id: "runway-2026-12-04", modelDefinitionId: runway.id }, { id: "cash-owner-reference", modelDefinitionId: "cashflow-core" }],
+    declarationIssues: { "runway-1.0.0.json": 113 }, routedVersions: [{ versionId: "runway-1_0_0", definitionId: runway.id }] });
+};
+const studyOf = (studyId: string, experimentId: string, recordedStatus: string | null) => ({
+  protocolFile: `${studyId}-v1.json`, protocolSha256: "c".repeat(64), studyId, experimentId, catalogueExperimentId: experimentId.slice(0, 6),
+  registeredAt: "2026-12-01", resultsFolder: recordedStatus === null ? null : studyId, admission: "not_admitted" as const,
+  attempts: recordedStatus === null ? [] : [{ file: "final-attempt-1.json", stage: "final" as const, ordinal: 1, sha256: "b".repeat(64), recordedStatus,
+    protocolBinding: "unrecorded" as const, protocolDigest: null, contract: null }],
+  outcome: recordedStatus === null ? null : { attempt: "final-attempt-1.json", recordedStatus, kind: "final" as const },
+});
+
+test("#1277: the register has one row per catalogue model, keeps evidence kinds apart and leaves out per-run ids", async () => {
+  const register = await registerOf();
+  assert.equal(register.models.length, 92);
+  assert.deepEqual(register.models.map(m => m.definitionId), catalogue.map((m: { id: string }) => m.id));
+  const row = register.models.find(m => m.experimentId === "GF-M38")!;
+  // The experiment, its attempts' outcomes, the reference study and the reference plan are separate fields.
+  assert.deepEqual([row.evidenceState, row.experiment?.status, row.experiment?.attemptStatuses, row.experiment?.replay],
+    ["experiment_passed", "passed", ["failed", "passed"], "not_replayed"]);
+  assert.deepEqual([row.referenceStudies, row.referencePlans], [[{ studyId: "runway-2026-12-04", status: "passed" }], ["runway-2026-12-04"]]);
+  assert.deepEqual([row.routedApiVersions, row.issue, row.owner, row.availability.catalogue], [["runway-1_0_0"], 113, "unassigned", "planned"]);
+  // A model with no admitted evidence says so; a reference plan of a shared component attaches to no model.
+  assert.equal(register.models.find(m => m.experimentId === "GF-M21")!.evidenceState, "no_admitted_evidence");
+  assert.ok(register.models.every(m => !m.referencePlans.includes("cash-owner-reference")));
+  // Per-run identifiers never enter the register, so it changes only when evidence changes.
+  const text = JSON.stringify(register);
+  for (const id of ["GF-M38-attempt-1-result", "GF-M38-attempt-1\"", "reference-attempt", manifestBody.sourceRevision]) assert.ok(!text.includes(id), id);
+});
+
+test("#1277: register totals are computed from the rows and agree with the coverage view's", async () => {
+  const input = await fixture();
+  const coverage = experimentCoverage(input);
+  const register = await registerOf();
+  for (const [field, value] of Object.entries(register.totals)) {
+    if (field in coverage.totals) assert.equal(value, (coverage.totals as Record<string, unknown>)[field], field);
+  }
+  const { modelEvidenceRegister } = await import("../model-evidence-register.mts");
+  const forged = { ...coverage, totals: { ...coverage.totals, experimentPassed: 2 } };
+  assert.throws(() => modelEvidenceRegister({ catalogue, coverage: forged as never, discovery: { studies: [], studiesWithoutAttempts: [] } as never,
+    referencePlans: [], declarationIssues: {}, routedVersions: [] }), /register_totals_mismatch:experimentPassed:1!=2/);
+});
+
+test("#1277: a study with retained but unread results is results_unread, never not run, and disagreements keep direction", async () => {
+  const failed = studyOf("gfm38-stress", "GF-M38-ST", "failed"), unread = studyOf("gfm38-later", "GF-M38-LT", null);
+  const register = await registerOf(input => ({ ...input, studies: [failed, unread] }),
+    { studies: [failed, unread], studiesWithoutAttempts: [{ protocolFile: "gfm38-later-v1.json", studyId: "gfm38-later", experimentId: "GF-M38-LT",
+      state: "results_unread", unread: ["gfm38-later/attempt-1/"] }] });
+  const row = register.models.find(m => m.experimentId === "GF-M38")!;
+  assert.deepEqual(row.registeredStudies.map(s => [s.studyId, s.discovery, s.outcome?.recordedStatus ?? null]),
+    [["gfm38-later", "results_unread", null], ["gfm38-stress", "attempts_read", "failed"]]);
+  assert.deepEqual(row.disagreements.map(d => [d.studyId, d.experimentStatus, d.studyStatus, d.direction]),
+    [["gfm38-stress", "passed", "failed", "experiment_passed_study_failed"]]);
+  assert.deepEqual([register.totals.studiesResultsUnread, register.totals.studyOutcomeDisagreementPairs], [1, 1]);
+});
+
+test("#1277: drift names the stale model and field, and regeneration is byte-identical", async () => {
+  const { registerDrift } = await import("../model-evidence-register.mts");
+  const committed = JSON.parse(JSON.stringify(await registerOf()));
+  assert.equal(JSON.stringify(await registerOf()), JSON.stringify(await registerOf()), "two builds are byte-identical");
+  assert.equal(registerDrift(committed, await registerOf()), null);
+  // One added declaration.
+  const declared = await registerOf(input => ({ ...input, declarations: [{ file: "runway-1.0.0.json", sha256: "a".repeat(64), kind: "model-version-declaration",
+    experimentId: "GF-M38", modelDefinitionId: runway.id, version: "runway-1.0.0", modelVersionId: "runway-1_0_0",
+    producer: { module: "gefi_quant.runway", path: PRODUCER.path, pin: "pinned" }, closure: { complete: true, missing: [], extra: [] },
+    relation: "admitted_version", admittedModelVersionId: "runway-1_0_0", revision: null, verifiedFiles: 2 }] }));
+  assert.equal(registerDrift(committed, declared), `${runway.id}:declaredVersions`);
+  // One changed study outcome.
+  const before = await registerOf(input => ({ ...input, studies: [studyOf("gfm38-stress", "GF-M38-ST", "passed")] }),
+    { studies: [studyOf("gfm38-stress", "GF-M38-ST", "passed")], studiesWithoutAttempts: [] });
+  const after = await registerOf(input => ({ ...input, studies: [studyOf("gfm38-stress", "GF-M38-ST", "failed")] }),
+    { studies: [studyOf("gfm38-stress", "GF-M38-ST", "failed")], studiesWithoutAttempts: [] });
+  assert.equal(registerDrift(JSON.parse(JSON.stringify(before)), after), `${runway.id}:registeredStudies`);
+  assert.equal(registerDrift(null, after), "register:view");
+});
+
+test("#1277: the lane's check fails with the stale model and field, the regenerated file and the command", async () => {
+  const { mkdtempSync, rmSync, readFileSync: read } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { checkModelEvidenceRegister, REGISTER_PATH } = await import("../model-evidence-register.mts");
+  const platform = new URL("../..", import.meta.url).pathname;
+  const output = mkdtempSync(join(tmpdir(), "gefi-register-"));
+  try {
+    // The fixture's coverage (one admitted experiment) is not main's, so the committed register is stale against it.
+    const coverage = experimentCoverage(await fixture());
+    assert.throws(() => checkModelEvidenceRegister({ root: platform, output, catalogue, coverage,
+      discovery: { studies: [], studiesWithoutAttempts: [] } as never, declarationFiles: [], declarationsDir: join(platform, "services/quant-engine/declarations") }),
+      (error: Error) => /^model_evidence_register_stale:[a-z0-9-]+:[a-zA-Z]+: /.test(error.message)
+        && error.message.includes(REGISTER_PATH) && error.message.includes("ci-results/financial-conformance/model-evidence-register.json")
+        && error.message.includes("python ci/run.py financial"));
+    assert.equal(JSON.parse(read(join(output, "model-evidence-register.json"), "utf8")).models.length, 92);
+  } finally { rmSync(output, { recursive: true, force: true }); }
+});

@@ -35,6 +35,11 @@ const runwayIdentity = z.object({
   alertDeliveryStatus: z.literal("not_measured"),
   assurance: z.literal("unsupported_complete_workload"),
 });
+const vcIdentity = moneyContext.extend({ modelVersion: z.string() });
+const vcOutput = z.discriminatedUnion("computationStatus", [
+  z.object({ computationStatus: z.literal("computed"), feasibility: z.enum(["feasible", "infeasible_ownership_above_one"]) }),
+  z.object({ computationStatus: z.literal("undefined"), reason: z.enum(["no_exit_equity", "full_future_dilution"]) }),
+]);
 
 // GF-M31 projects startup statements; it reports no computation status and must never read as GF-M38 runway.
 const startupIdentity = moneyContext.extend({
@@ -46,10 +51,29 @@ const startupIdentity = moneyContext.extend({
 });
 
 function checkedOutput(versionId: string, tag: string, input: Record<string, unknown>, output: unknown) {
-  const runway = versionId === "runway-1_0_0";
-  const fund = versionId === "fund-cash-model-1_0_0";
+  if (versionId === "runway-1_0_0") {
+    const expected = moneyContext.parse(input.cash);
+    const summary = runwayIdentity.parse(output);
+    if (summary.modelVersion !== tag || summary.projection.currency !== expected.currency ||
+        summary.projection.minorDigits !== expected.minorDigits) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
+  if (tag === "vc-valuation-1.0.0") {
+    const summary = vcIdentity.parse(output);
+    if (summary.modelVersion !== tag || summary.currency !== input.currency || summary.minorDigits !== input.minorDigits) {
+      throw new Error("valuation_output_identity_mismatch");
+    }
+    const observed = vcOutput.parse(output);
+    if (observed.computationStatus === "undefined") return { status: "inconclusive", reason: observed.reason } as const;
+    if (observed.feasibility === "infeasible_ownership_above_one") {
+      return { status: "blocked", reason: observed.feasibility } as const;
+    }
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
+  }
   const expected = moneyContext.parse(
-    runway ? input.cash : fund ? input.plan : versionId === "carve-out-1_0_0" ? input.separation : input,
+    versionId === "fund-cash-model-1_0_0" ? input.plan : versionId === "carve-out-1_0_0" ? input.separation : input,
   );
   if (versionId === "startup-1_0_0") {
     const startup = startupIdentity.parse(output);
@@ -57,14 +81,15 @@ function checkedOutput(versionId: string, tag: string, input: Record<string, unk
         || startup.scenarioId !== input.scenarioId) {
       throw new Error("valuation_output_identity_mismatch");
     }
-    return "computed";
+    return { status: "passed", reason: "valuation_output_recorded" } as const;
   }
-  const summary = runway ? runwayIdentity.parse(output) : outputIdentity.parse(output);
-  const actual = "projection" in summary ? summary.projection : summary;
-  if (summary.modelVersion !== tag || actual.currency !== expected.currency || actual.minorDigits !== expected.minorDigits) {
+  const summary = outputIdentity.parse(output);
+  if (summary.modelVersion !== tag || summary.currency !== expected.currency || summary.minorDigits !== expected.minorDigits) {
     throw new Error("valuation_output_identity_mismatch");
   }
-  return "computationStatus" in summary ? summary.computationStatus : "computed";
+  return summary.computationStatus === "computed"
+    ? { status: "passed", reason: "valuation_output_recorded" } as const
+    : { status: "blocked", reason: summary.computationStatus } as const;
 }
 
 const scenarioInputs = {
@@ -252,7 +277,7 @@ export async function executeValuation(repository: Repository, principal: Princi
   });
   const attempt = Attempt.parse({ id: randomUUID(), runId, manifestId: manifest.manifestId,
     parentAttemptId: null, createdAt: new Date().toISOString() });
-  let status: "blocked" | "failed" | "passed" = "blocked";
+  let status: "blocked" | "failed" | "inconclusive" | "passed" = "blocked";
   let reason = "UNSUPPORTED_CAPABILITY";
   let exitCode: number | null = null;
   let content = "";
@@ -266,7 +291,7 @@ export async function executeValuation(repository: Repository, principal: Princi
       exitCode = outcome.exitCode;
       if ("reason" in outcome) reason = outcome.reason;
       else {
-        const computationStatus = checkedOutput(versionId, producer.tag, request.input, outcome.output);
+        const observed = checkedOutput(versionId, producer.tag, request.input, outcome.output);
         if (producer.definitionId === "model-fund-cash-flow-modeler") {
           financialMetrics = fundCashObservations(request.input, outcome.output);
         }
@@ -275,8 +300,7 @@ export async function executeValuation(repository: Repository, principal: Princi
         if (bytes.length > valuationArtifactBytes) throw new Error("valuation_artifact_limit");
         receipt = OutputReceipt.parse({ id: randomUUID(), scope, runId, attemptId: attempt.id, manifestId: manifest.manifestId, modelVersionId: versionId,
           createdAt: new Date().toISOString(), artifact: { id: randomUUID(), bytes: bytes.length, sha256: await bytesDigest(bytes), mediaType: "application/json" } });
-        status = computationStatus === "computed" ? "passed" : "blocked";
-        reason = computationStatus === "computed" ? "valuation_output_recorded" : computationStatus;
+        ({ status, reason } = observed);
       }
     } catch {
       // Retain the attempt with its actual process status and no accepted artifact.

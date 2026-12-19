@@ -2,7 +2,8 @@
 
 This branch is stacked on #63 to keep the shared schema migration sequence linear.
 It preserves Session 03's calculation engine and the current shared calculation
-schema. Numerical/unit policy acceptance still depends on #65. It does not close
+schema. When written, numerical/unit policy acceptance depended on #65, which closed on
+6 December 2026; this note is kept as history (Refs #1291). It does not close
 #66 or claim a new shared model/run/result contract or deployed OAuth integration.
 
 ## Operations and permissions
@@ -125,7 +126,8 @@ adds tool changes and actual artifact bytes, model/tenant ownership constraints,
 state/history/digest checks and current-assumption uniqueness. Existing duplicate
 legacy assumption rows require audited reconciliation; the migration does not
 silently delete history. Confirm the current-assumption/financial time semantics
-with #65 before production rollout. Back up all tables and the migration journal.
+against the policy #65 produced (#65 closed on 6 December 2026; not re-checked here) before
+any production rollout. Back up all tables and the migration journal.
 
 The recovery gate dumps/restores a separate tool fixture after PostgreSQL restart
 and compares every tenant row, proposal/review/version and exact artifact byte

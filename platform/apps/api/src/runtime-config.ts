@@ -1,10 +1,32 @@
+import { existsSync, readFileSync } from "node:fs";
+import { basename } from "node:path";
+import { P0_GATE_ROWS } from "./release-gate-rows.generated.js";
+
+export type RuntimeMode = "demo" | "staging" | "production";
 export type RuntimeConfig = {
-  mode: "demo" | "production";
+  mode: RuntimeMode;
   port: number;
   databaseUrl?: string;
   quantUrl: string;
   verifierUrl: string;
+  /** Staging only: the address `serve.ts` binds (`GEFI_BIND_HOST`). */
+  bindHost?: string;
 };
+
+/**
+ * The committed reference to the security gate review record that authorizes production (#1287), as a file name
+ * under platform/docs/security/gate-reviews/. `null` until a real review records "go"; never set by a session.
+ */
+export const PRODUCTION_GATE_RECORD: string | null = null;
+export const GATE_REVIEW_DIRECTORY = new URL("../../../docs/security/gate-reviews/", import.meta.url);
+
+/** A missing staging precondition, named so operators and tests can tell them apart. */
+export class StagingPreconditionError extends Error {
+  constructor(public precondition: string, detail: string) { super(`${precondition}: ${detail}`); }
+}
+
+const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+const WILDCARD_HOSTS = new Set(["0.0.0.0", "::", "[::]", "*"]);
 
 function serviceUrl(name: string, value: string | undefined, production: boolean): string {
   if (!value) throw new Error(`${name} is required`);
@@ -20,11 +42,35 @@ function serviceUrl(name: string, value: string | undefined, production: boolean
   return url.origin;
 }
 
-export function readRuntimeConfig(env: NodeJS.ProcessEnv): RuntimeConfig {
-  if (env.GEFI_MODE !== "demo" && env.GEFI_MODE !== "production") {
-    throw new Error("GEFI_MODE must explicitly be demo or production; no implicit memory/stub mode");
+/** Staging starts only with every durable precondition; each missing one is refused by name (#1271). */
+function stagingPreconditions(env: NodeJS.ProcessEnv, databaseUrl: string | undefined): string {
+  if (!databaseUrl) throw new StagingPreconditionError("staging_database_required", "DATABASE_URL must name PostgreSQL; staging never uses memory storage");
+  const organization = env.GEFI_ORGANIZATION_ID?.toLowerCase();
+  if (!organization || !UUID.test(organization)) {
+    throw new StagingPreconditionError("staging_organization_required", "GEFI_ORGANIZATION_ID must be a provisioned organization UUID");
   }
-  const production = env.GEFI_MODE === "production";
+  if (!env.GEFI_IDENTITY_SOCKET || !env.GEFI_IDENTITY_AUDIENCE?.trim()) {
+    throw new StagingPreconditionError("staging_identity_verifier_required", "GEFI_IDENTITY_SOCKET and GEFI_IDENTITY_AUDIENCE must name the private identity verifier");
+  }
+  if (!env.GEFI_IDENTITY_ENVIRONMENT?.trim()) {
+    throw new StagingPreconditionError("staging_accepted_issuers_required", "GEFI_IDENTITY_ENVIRONMENT must select the accepted-issuer configuration (#1272)");
+  }
+  const bindHost = env.GEFI_BIND_HOST?.trim();
+  if (!bindHost || WILDCARD_HOSTS.has(bindHost.toLowerCase())) {
+    throw new StagingPreconditionError("staging_bind_host_required", "GEFI_BIND_HOST must name one private address; unset and wildcard addresses are refused");
+  }
+  if (!env.QUANT_ENGINE_URL || !env.ZK_VERIFIER_URL) {
+    throw new StagingPreconditionError("staging_services_required", "QUANT_ENGINE_URL and ZK_VERIFIER_URL must be set explicitly; staging has no local defaults");
+  }
+  return bindHost;
+}
+
+export function readRuntimeConfig(env: NodeJS.ProcessEnv): RuntimeConfig {
+  if (env.GEFI_MODE !== "demo" && env.GEFI_MODE !== "staging" && env.GEFI_MODE !== "production") {
+    throw new Error("GEFI_MODE must explicitly be demo, staging or production; no implicit memory/stub mode");
+  }
+  const mode: RuntimeMode = env.GEFI_MODE;
+  const production = mode === "production";
   if (production && env.NODE_ENV !== "production") throw new Error("Production mode requires NODE_ENV=production");
   const portText = env.PORT ?? "8787";
   const port = Number(portText);
@@ -40,18 +86,57 @@ export function readRuntimeConfig(env: NodeJS.ProcessEnv): RuntimeConfig {
       throw new Error("DATABASE_URL must identify a PostgreSQL host and database");
     }
   }
+  const bindHost = mode === "staging" ? stagingPreconditions(env, databaseUrl) : undefined;
+  const local = mode === "demo";
   return {
-    mode: env.GEFI_MODE, port, databaseUrl,
-    verifierUrl: serviceUrl("ZK_VERIFIER_URL", env.ZK_VERIFIER_URL ?? (production ? undefined : "http://127.0.0.1:8092"), production),
-    quantUrl: serviceUrl("QUANT_ENGINE_URL", env.QUANT_ENGINE_URL ?? (production ? undefined : "http://127.0.0.1:8090"), production),
+    mode, port, databaseUrl,
+    verifierUrl: serviceUrl("ZK_VERIFIER_URL", env.ZK_VERIFIER_URL ?? (local ? "http://127.0.0.1:8092" : undefined), production),
+    quantUrl: serviceUrl("QUANT_ENGINE_URL", env.QUANT_ENGINE_URL ?? (local ? "http://127.0.0.1:8090" : undefined), production),
+    ...(bindHost && { bindHost }),
   };
 }
 
-export function requireSupportedRuntime(config: RuntimeConfig): void {
-  if (config.mode === "production") {
-    // A configured database is not a durable repository, and a listening
-    // verifier is not genuine proof verification. Never silently start the
-    // current memory-backed API as production even with valid-looking URLs.
-    throw new Error("Production startup is unavailable: durable API repositories (#59) and genuine proof verification (#75) are not implemented; use GEFI_MODE=demo only for an explicit simulation");
+/** The address `serve.ts` listens on. Demo keeps its rule; staging binds only its configured address. */
+export function bindHostname(config: RuntimeConfig, storage: "memory" | "postgres"): string {
+  if (config.mode === "staging") {
+    if (!config.bindHost || WILDCARD_HOSTS.has(config.bindHost.toLowerCase())) {
+      throw new StagingPreconditionError("staging_bind_host_required", "GEFI_BIND_HOST must name one private address");
+    }
+    return config.bindHost;
   }
+  // Durable demo state stays on loopback.
+  return storage === "postgres" ? "127.0.0.1" : "0.0.0.0";
+}
+
+export type GateRecordCheck = { allowed: true; record: string } | { allowed: false; reason: string };
+
+/** Production is permitted only by a committed reference to an existing `decision: go` review record (#1287). */
+export function productionGate(
+  reference: string | null = PRODUCTION_GATE_RECORD,
+  read: (name: string) => string | undefined = name => {
+    const file = new URL(name, GATE_REVIEW_DIRECTORY);
+    return existsSync(file) ? readFileSync(file, "utf8") : undefined;
+  },
+): GateRecordCheck {
+  if (!reference) return { allowed: false, reason: "no security gate review record is referenced" };
+  if (basename(reference) !== reference || !reference.endsWith(".md") || reference === "README.md") {
+    return { allowed: false, reason: "the gate review reference must be one record file name" };
+  }
+  let text: string | undefined;
+  try { text = read(reference); } catch { text = undefined; }
+  if (text === undefined) return { allowed: false, reason: `gate review record ${reference} does not exist` };
+  const decision = text.split(/\r?\n/, 1)[0]?.trim();
+  if (decision !== "decision: go") return { allowed: false, reason: `gate review record ${reference} does not record "decision: go"` };
+  return { allowed: true, record: reference };
+}
+
+export function openP0Rows(rows = P0_GATE_ROWS): string[] {
+  return rows.filter(row => row.result !== "passed").map(row => row.id);
+}
+
+export function requireSupportedRuntime(config: RuntimeConfig, gate: GateRecordCheck = productionGate()): void {
+  if (config.mode !== "production") return;
+  if (gate.allowed) return;
+  // Never silently start production: the security gate review (#1287) has not recorded "go".
+  throw new Error(`Production startup is unavailable: ${gate.reason}. Open P0 security gate rows (platform/security/release-gates.json): ${openP0Rows().join(", ") || "none"}. Use GEFI_MODE=staging for durable pre-release testing or GEFI_MODE=demo for an explicit simulation`);
 }

@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { bytesDigest, canonical, digest } from "@gefi/schemas/domain/common";
 import type { ModelVersion } from "@gefi/schemas/domain/models";
+import { z } from "zod";
 import { runProducerCommand } from "./cash-producer.js";
 import fundRuntime from "./fund-cash-runtime.json" with { type: "json" };
 import { fundCashContract } from "./fund-cash-contract.js";
@@ -77,6 +78,12 @@ const catalogue: Record<string, CatalogueSpec> = {
     declarationDigest: "639029ea95adcfdc901e502ac88d9d4c7833c2fe0b9b2a60abd6c49dfe728b1c",
     dependencies: ["debt", "runway", "working_capital"],
   },
+  "vc-valuation-1_0_0": {
+    // GF-M32 imports its field checks from `debt` and its exact ratios from `discounting`.
+    definitionId: "model-vc-method-valuation", module: "vc_valuation", tag: "vc-valuation-1.0.0",
+    declarationDigest: "37d872e340c3799283ce5616777d0f8f0b18487a762ed0d12df73de563ea5268",
+    sourceRevision: "2abe4c40457c3ecf4fc5372892b9a078a11c73db", dependencies: ["debt", "discounting"],
+  },
 };
 const moduleHashes: Record<string, string> = {
   ...fundRuntime.moduleHashes,
@@ -97,6 +104,7 @@ const moduleHashes: Record<string, string> = {
   spin_off: "6796201ec4836c95fd7d04887754a2b709d28f79e82e9433e6dd947e5d090638",
   carve_out: "304445efd92608da44657aaa2c82d5fcc764b5141f5089ad2af95760a9e9cecc",
   startup: "53ea9bfe9b8a040ceb1567f658b30b39df87e3083069fd4b7f2055ca1afb4a01",
+  vc_valuation: "9da59aef0cb1cd99f89cbb0e894e8a52cf41cacff189fe75d05d7bcc87e06017",
   working_capital: "bcdf8bc7ff7dbd879b689b74a6cd79aa3c484c186095298d5ff6fbf278e3ef28",
 };
 const run = `
@@ -150,6 +158,12 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
     const declaration = await readFile(new URL(`declarations/${spec.tag}.json`, quant));
     if (await bytesDigest(declaration) !== spec.declarationDigest) throw new Error("valuation_declaration_unapproved");
     const contract = spec.contract === "fund" ? fundCashContract(JSON.parse(declaration.toString("utf8"))) : undefined;
+    // GF-M32 declares closed JSON input and output schemas in its pinned declaration.
+    const declared = spec.module === "vc_valuation" ? JSON.parse(declaration.toString("utf8")) as {
+      inputSchema: Parameters<typeof z.fromJSONSchema>[0]; outputSchema: Parameters<typeof z.fromJSONSchema>[0];
+    } : undefined;
+    const inputSchema = declared && z.fromJSONSchema(declared.inputSchema);
+    const outputSchema = declared && z.fromJSONSchema(declared.outputSchema);
     // Fund keeps debt ahead of the primary module; runway and others keep main's dependency order.
     const names = (spec.contract === "fund"
       ? ["__init__", "cash", "debt", spec.module, ...spec.dependencies]
@@ -168,6 +182,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
       async produce(input, signal) {
         if (signal?.aborted) return { reason: "valuation_request_cancelled", exitCode: null };
         try { contract?.input(input); } catch { return { reason: "FUND_INPUT_CONTRACT", exitCode: null }; }
+        if (inputSchema && !inputSchema.safeParse(input).success) return { reason: "valuation_input_invalid", exitCode: null };
         if (await bytesDigest(await readFile(python)) !== executableDigest) return { reason: "valuation_python_changed", exitCode: null };
         const dir = await mkdtemp(join(tmpdir(), "gefi-valuation-"));
         try {
@@ -190,6 +205,7 @@ export async function valuationOptionsFromEnvironment(env: NodeJS.ProcessEnv): P
           try {
             const output: unknown = JSON.parse(result.stdout);
             await contract?.output(output, input);
+            if (outputSchema && !outputSchema.safeParse(output).success) return { reason: "valuation_producer_response_invalid", exitCode: 0 };
             return { output, exitCode: 0 };
           } catch {
             return { reason: "valuation_producer_response_invalid", exitCode: 0 };

@@ -30,6 +30,7 @@ import { pickRegion, signInternalJwt, verifyInternalJwt } from "@gefi/shared-rou
 import type { ApiEnv, Region } from "@gefi/shared-types";
 import { enforceCrossRegion, tryAuthenticate } from "./middleware/auth.js";
 import { healthHandler } from "./handlers/health.js";
+import { READINESS_PATH, readinessHandler } from "./handlers/readiness.js";
 import { formsPreflightHandler, formsSubmitHandler } from "./handlers/forms.js";
 import { meHandler } from "./handlers/auth/me.js";
 import { onboardHandler } from "./handlers/auth/onboard.js";
@@ -222,6 +223,12 @@ export default {
     const country = (request.cf?.country as string | undefined) ?? null;
     const regional = isRegionalSibling(env);
     const region = regional ? env.WORKER_REGION : pickRegion(country, env.WORKER_REGION, url.searchParams.get("region"));
+
+    // Private readiness (#1219) answers only its own credential, before the
+    // edge gate and region forwarding, so each Worker reports on itself.
+    if (url.pathname === READINESS_PATH) {
+      return applyHeaders(await readinessHandler(request, env), "api", env);
+    }
 
     // Regional siblings: gate on edge-JWT before doing anything else.
     const gate = await requireEdgeJwt(request, env);
