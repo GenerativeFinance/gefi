@@ -1,0 +1,75 @@
+{
+  "schema": "gefi.intel-infra.isolation.v1",
+  "owner": "local-ai-engineering-intelligence",
+  "provisioning_state": "unprovisioned",
+  "account": {
+    "ref": "intelligence",
+    "shared_with_production": false
+  },
+  "name_prefix": "gefi-intel-",
+  "zone": {
+    "name": "REPLACE_WITH_INTEL_ZONE"
+  },
+  "resources": [
+    {
+      "id": "metadata",
+      "type": "d1",
+      "name": "gefi-intel-metadata",
+      "resource_id": "REPLACE_WITH_INTEL_METADATA_D1_ID",
+      "allowed_workers": ["indexer", "reader"]
+    },
+    {
+      "id": "artifacts",
+      "type": "r2",
+      "name": "gefi-intel-artifacts",
+      "allowed_workers": ["collector", "indexer", "reader"]
+    },
+    {
+      "id": "ingest",
+      "type": "queue",
+      "name": "gefi-intel-ingest",
+      "allowed_workers": ["collector", "indexer"]
+    }
+  ],
+  "workers": [
+    {
+      "id": "collector",
+      "name": "gefi-intel-collector",
+      "workers_dev": false,
+      "routes": [],
+      "bindings": [
+        { "type": "r2", "binding": "INTEL_ARTIFACTS", "resource": "artifacts" },
+        { "type": "queue_producer", "binding": "INTEL_INGEST", "resource": "ingest" }
+      ],
+      "egress_hosts": ["api.github.com"],
+      "secrets": ["INTEL_GITHUB_TOKEN"]
+    },
+    {
+      "id": "indexer",
+      "name": "gefi-intel-indexer",
+      "workers_dev": false,
+      "routes": [],
+      "bindings": [
+        { "type": "queue_consumer", "binding": "INTEL_INGEST", "resource": "ingest" },
+        { "type": "d1", "binding": "INTEL_DB", "resource": "metadata" },
+        { "type": "r2", "binding": "INTEL_ARTIFACTS", "resource": "artifacts" }
+      ],
+      "egress_hosts": [],
+      "secrets": []
+    },
+    {
+      "id": "reader",
+      "name": "gefi-intel-reader",
+      "workers_dev": false,
+      "routes": [
+        { "subdomain": "intel", "path": "/api/*" }
+      ],
+      "bindings": [
+        { "type": "d1", "binding": "INTEL_DB", "resource": "metadata" },
+        { "type": "r2", "binding": "INTEL_ARTIFACTS", "resource": "artifacts" }
+      ],
+      "egress_hosts": [],
+      "secrets": []
+    }
+  ]
+}
