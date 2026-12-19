@@ -27,7 +27,7 @@ export function formatPp(fraction: number, digits = 2): string {
 }
 
 export type RecalcRow = {
-  symbol: string; price: number; qtyBefore: number; proposed: number; change: number; qtyAfter: number; valueAfter: number;
+  symbol: string; price: number; qtyBefore: number; exact: number; proposed: number; change: number; qtyAfter: number; valueAfter: number;
   target: number; weightBefore: number; weightAfter: number; drift: number; fee: number; notional: number; source: "Proposal" | "Manual override" | "Left alone";
 };
 export type Recalc = {
@@ -48,7 +48,7 @@ export function recalculate(base: Proposal, changes: Record<string, number>, sou
     const change = changes[r.symbol] ?? r.shares;
     if (r.qtyBefore + change < 0) return null;
     const notional = change * r.price;
-    return { symbol: r.symbol, price: r.price, qtyBefore: r.qtyBefore, proposed: r.shares, change, qtyAfter: r.qtyBefore + change,
+    return { symbol: r.symbol, price: r.price, qtyBefore: r.qtyBefore, exact: r.exactShares, proposed: r.shares, change, qtyAfter: r.qtyBefore + change,
       valueAfter: (r.qtyBefore + change) * r.price, target: r.target, weightBefore: r.weightBefore, weightAfter: 0, drift: 0,
       fee: Math.abs(notional) * base.feeBps / 10_000, notional, source: sources[r.symbol] ?? "Proposal" as RecalcRow["source"] };
   });
@@ -120,6 +120,54 @@ export function recalcId(r: Recalc) {
   let hash = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) { hash ^= text.charCodeAt(i); hash = Math.imul(hash, 0x01000193) >>> 0; }
   return `PF01-${hash.toString(16).padStart(8, "0").toUpperCase()}`;
+}
+
+// ---------- Display rows (pinned to the design fixture by tests) ----------
+
+const signedInt = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `\u2212${Math.abs(n)}` : "0");
+const signed3 = (n: number) => `${n > 0 ? "+" : n < 0 ? "\u2212" : ""}${Math.abs(n).toFixed(3)}`;
+const pct2 = (f: number) => `${(f * 100).toFixed(2)}%`;
+const signedUsd = (n: number, digits: number) => { const t = usd(n, digits); return n > 0 && Number(t.replaceAll(",", "")) !== 0 ? `+${t}` : t; };
+
+/** Drift preview table: Holding, Price, Shares before, Exact change, Whole-share change, Shares after, Weight before, Target, Weight after, Residual drift, Fee. */
+export function driftTableRows(r: Recalc): string[][] {
+  const s = start();
+  const rows = r.rows.map(x => [x.symbol, usd(x.price, 2), String(x.qtyBefore), signed3(x.exact), signedInt(x.change), String(x.qtyAfter),
+    pct2(x.weightBefore), `${Math.round(x.target * 100)}%`, pct2(x.weightAfter), formatPp(x.drift), usd(x.fee, 4)]);
+  rows.push(["Cash", "\u2014", usd(s.cash, 2), "\u2014", signedUsd(r.endCash - s.cash, 4), usd(r.endCash, 4), pct2(s.cash / s.total),
+    `${Math.round(r.cashTarget * 100)}%`, pct2(r.cashWeightAfter), formatPp(r.cashDrift), "\u2014"]);
+  rows.push(["Total", "\u2014", usd(s.total, 2), "\u2014", "\u2014", `${usd(r.endHoldings + r.endCash, 4)} + fees ${usd(r.fees, 4)}`, "100.00%", "100%", "100.00%",
+    `${(r.totalAbsDrift * 100).toFixed(2)} in total`, usd(r.fees, 4)]);
+  return rows;
+}
+
+/** Manual override table: Holding, Proposed change, Your change, Shares after, Value after, Target, Weight after, Residual drift, Fee, Source. */
+export function overrideTableRows(r: Recalc): string[][] {
+  const s = start();
+  const proposedCash = -r.rows.reduce((t, x) => t + x.proposed * x.price + Math.abs(x.proposed * x.price) * r.feeBps / 10_000, 0);
+  const rows = r.rows.map(x => [x.symbol, signedInt(x.proposed), signedInt(x.change), String(x.qtyAfter), usd(x.valueAfter, 2), `${Math.round(x.target * 100)}%`,
+    pct2(x.weightAfter), formatPp(x.drift), usd(x.fee, 4), x.source]);
+  rows.push(["Cash", signedUsd(proposedCash, 4), signedUsd(r.endCash - s.cash, 4), "\u2014", usd(r.endCash, 4), `${Math.round(r.cashTarget * 100)}%`,
+    pct2(r.cashWeightAfter), formatPp(r.cashDrift), "\u2014", "Result"]);
+  rows.push(["Total", "\u2014", "\u2014", "\u2014", `${usd(r.endHoldings + r.endCash, 4)} + fees ${usd(r.fees, 4)}`, "100%", "100.00%",
+    `${(r.totalAbsDrift * 100).toFixed(2)} in total`, usd(r.fees, 4), "\u2014"]);
+  return rows;
+}
+
+/** Summary lines for a recalculated proposal (orders, fees, cash after, drift left, reconciliation). */
+export function recalcSummary(r: Recalc): [string, string][] {
+  const traded = r.rows.filter(x => x.change !== 0);
+  const sells = traded.filter(x => x.change < 0).length, buys = traded.length - sells;
+  const largest = [...r.rows.map(x => ({ s: x.symbol, d: x.drift })), { s: "cash", d: r.cashDrift }].sort((a, b) => Math.abs(b.d) - Math.abs(a.d))[0];
+  const overridden = r.rows.filter(x => x.source === "Manual override");
+  return [
+    ["Override", overridden.length ? overridden.map(x => `${x.symbol}: ${signedInt(x.proposed)} → ${signedInt(x.change)} shares`).join("; ") : "None"],
+    ["Orders", `${traded.length} (${sells} sell${sells === 1 ? "" : "s"}, ${buys} buy${buys === 1 ? "" : "s"})`],
+    ["Fees", `USD ${usd(r.fees, 4)}`],
+    ["Cash after", `USD ${usd(r.endCash, 4)} (${pct2(r.cashWeightAfter)}; target ${Math.round(r.cashTarget * 100)}%)`],
+    ["Drift you are leaving", `${(r.totalAbsDrift * 100).toFixed(2)} pp in total · largest ${largest.s} ${formatPp(largest.d)} pp`],
+    ["Reconciles", `${usd(r.endCash, 4)} + ${usd(r.endHoldings, 4)} + ${usd(r.fees, 4)} = ${usd(r.reconciliation.sum, 4)}`],
+  ];
 }
 
 // ---------- Sleeves ----------

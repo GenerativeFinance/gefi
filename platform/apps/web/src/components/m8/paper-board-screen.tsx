@@ -1,0 +1,286 @@
+"use client";
+// G04 · Investor paper portfolio: one renderer for every screen and named state of the board. Each state is a labelled
+// demo fixture chosen with a native select (mirrored in ?state=). Held functions render as decision panels whose
+// buttons are aria-disabled with a visible reason. Nothing here sends a request, stores data or claims an outcome.
+import Link from "next/link";
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import {
+  chartValue, countMessage, filterRows, hrefFor, resolveState, splitRow, stateTone, validateFields,
+  type BoardChart, type BoardRow, type BoardScreen, type BoardTable,
+} from "@/lib/m8/paper-portfolio-board";
+import styles from "./paper-board.module.css";
+
+export type BoardNavItem = { key: string; label: string; href: string };
+export type FormOutcome = { ok: true; message: string; state?: string } | { ok: false; field?: string; message: string; state?: string };
+
+/** State key kept in React and mirrored into the URL (replaceState), so a link or reload reopens the same example. */
+export function useBoardState(screen: BoardScreen, initial: string, param: string) {
+  const [key, setKey] = useState(initial);
+  const change = useCallback((next: string) => {
+    setKey(next);
+    const url = new URL(window.location.href);
+    if (next === screen.states[0].key) url.searchParams.delete(param); else url.searchParams.set(param, next);
+    window.history.replaceState(window.history.state, "", url);
+  }, [screen, param]);
+  return [key, change] as const;
+}
+
+export function PaperBoardScreen({
+  screen, screenKey, stateKey, onStateChange, level = 1, nav, rows: rowsOverride, kv: kvOverride, initialQuery = "",
+  tableSlot, formSlot, afterStatus, onSubmit, hideStatePicker = false, statusOverride, focusHeadingOnMount = false,
+}: {
+  screen: BoardScreen; screenKey: string; stateKey: string; onStateChange: (key: string) => void;
+  /** 1: the page's h1. 2: a section inside a page (h2 and below). */
+  level?: 1 | 2; nav?: BoardNavItem[];
+  /** Rows computed from the logic, replacing the fixture rows for this state. */
+  rows?: BoardRow[] | null; kv?: [string, string][] | null; initialQuery?: string;
+  tableSlot?: ReactNode; formSlot?: ReactNode; afterStatus?: ReactNode;
+  onSubmit?: (values: Record<string, string>) => FormOutcome; hideStatePicker?: boolean;
+  /** A result calculated in this tab replaces the example's title and text. */
+  statusOverride?: { title: string; text: string } | null;
+  /** Arriving from a row link: focus the heading once. */
+  focusHeadingOnMount?: boolean;
+}) {
+  const id = useId();
+  const resolved = resolveState(screen, stateKey);
+  const { state } = resolved;
+  const rows = rowsOverride !== undefined ? rowsOverride : resolved.rows;
+  const kv = kvOverride !== undefined ? kvOverride : resolved.kv;
+  const [query, setQuery] = useState(initialQuery);
+  const [announce, setAnnounce] = useState("");
+  const [alertText, setAlertText] = useState("");
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const statusRef = useRef<HTMLHeadingElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [focusStatus, setFocusStatus] = useState(false);
+  useEffect(() => { if (focusStatus) { statusRef.current?.focus(); setFocusStatus(false); } }, [focusStatus]);
+  useEffect(() => { if (focusHeadingOnMount) headingRef.current?.focus(); }, [focusHeadingOnMount]);
+
+  const H = level === 1 ? "h2" : "h3";
+  const tone = stateTone(state.tone);
+  function choose(next: string, viaButton = false) {
+    onStateChange(next);
+    const st = screen.states.find(s => s.key === next)!;
+    const bad = stateTone(st.tone) === "bad" && /denied|offline|disconnected/.test(next);
+    setAlertText(bad ? st.title : "");
+    setAnnounce(bad ? "" : `Showing ${st.label}: ${st.title}`);
+    if (viaButton) setFocusStatus(true);
+  }
+  const visible = rows ? filterRows(rows, query) : null;
+  const tableLabel = screen.tableLabel ?? "Records";
+  const searchCount = rows && screen.search ? countMessage(visible!.length, rows.length, screen.unit, query) : "";
+
+  return <div className={styles.board} data-board={screenKey} data-state={state.key}>
+    {level === 1
+      ? <div className="ph"><div><h1 ref={headingRef} tabIndex={-1} id={`${id}-h`}>{screen.h1}</h1><p>{screen.lede}</p></div></div>
+      : <div className="col"><h2 className="b" ref={headingRef} tabIndex={-1} id={`${id}-h`}>{screen.h1}</h2><p className="sm mu">{screen.lede}</p></div>}
+
+    <p className={styles.bar}><span className="chip ol">Demo fixtures · fictional records</span><b>Context:</b> <span>{resolved.ctx}</span> <span className={`chip ${resolved.chip.startsWith("▲") ? "bad" : resolved.chip.startsWith("△") ? "inf" : "ol"}`}>{resolved.chip}</span></p>
+
+    {nav && <nav className={styles.nav} aria-label="Paper portfolio sections"><ul>{nav.map(n =>
+      <li key={n.key}><Link href={n.href} aria-current={n.key === screenKey ? "page" : undefined}>{n.label}</Link></li>)}</ul></nav>}
+
+    {!hideStatePicker && <div className={styles.picker}>
+      <label>Show a labelled example state
+        <select className="btn" value={state.key} onChange={e => choose(e.target.value)} aria-describedby={`${id}-pick`}>
+          {screen.states.map(s => <option key={s.key} value={s.key}>{s.label}</option>)}
+        </select>
+      </label>
+      <p id={`${id}-pick`} className="xs mu">Examples are demo fixtures chosen here, not answers from a service. {screen.id}.{state.key}</p>
+    </div>}
+    <p className={styles.sr} role="status" aria-live="polite">{announce}</p>
+    <p className={styles.sr} role="alert">{alertText}</p>
+
+    <section className={`${styles.status} ${styles[tone]}`} aria-labelledby={`${id}-st`} data-testid="board-status">
+      <p className="xs mu"><span className={`chip ${tone === "ok" ? "ok" : tone === "bad" ? "bad" : tone === "warn" ? "wa" : tone === "wait" ? "sim" : "inf"}`}>{state.label}</span> {screen.id}.{state.key}</p>
+      <H id={`${id}-st`} ref={statusRef} tabIndex={-1}>{statusOverride?.title ?? state.title}</H>
+      <p>{statusOverride?.text ?? state.text}</p>
+      {state.task && <p className="mu">What you can do: {state.task}</p>}
+      {state.cta && <div className={styles.actions}>
+        {state.to ? <Link className="btn p" href={hrefFor(state.to, state.toSt, state.ctx)}>{state.cta}</Link>
+          : state.next ? <button type="button" className="btn p" onClick={() => choose(state.next!, true)}>{state.cta}</button> : null}
+      </div>}
+    </section>
+    {afterStatus}
+
+    {kv && <dl className={styles.kv} aria-label={`${screen.h1}: summary`}>{kv.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+
+    {resolved.chart && <ChartWithTable chart={resolved.chart} H={H} />}
+
+    {formSlot !== undefined ? formSlot : (screen.fields && <BoardForm screen={screen} H={H} onSubmit={onSubmit} onSaved={next => choose(next)} />)}
+
+    {tableSlot !== undefined ? tableSlot : (rows && screen.cols && <section className="col" aria-labelledby={`${id}-tbl`}>
+      <H className={styles.sr} id={`${id}-tbl`}>{tableLabel}</H>
+      {screen.search && <div className={styles.search}>
+        <label>{screen.search}<input ref={searchRef} className="btn" type="search" value={query}
+          onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === "Escape") setQuery(""); }} /></label>
+        <button type="button" className="btn s" onClick={() => { setQuery(""); searchRef.current?.focus(); }}>Clear filter</button>
+        <p className="sm mu" role="status" aria-live="polite">{searchCount}</p>
+      </div>}
+      <BoardTableView cols={screen.cols} rows={visible ?? []} label={tableLabel} minW={screen.minW} />
+      {visible && visible.length === 0 && <p className="sm">Nothing matches “{query}”. The figures above are for every row, not for this search.</p>}
+    </section>)}
+
+    {resolved.cards && <section className="col" aria-labelledby={`${id}-cards`}>
+      <H className="b" id={`${id}-cards`}>{screen.cardsTitle ?? "Details"}</H>
+      <div className={styles.cards}>{resolved.cards.map(c => <section key={c.title} className="card col">
+        <div className="row wrap" style={{ gap: 8 }}><HSub level={H} className="sm b">{c.title}</HSub>{c.tag && <span className={`chip ${c.tone === "ok" ? "ok" : c.tone === "bad" ? "bad" : c.tone === "warn" ? "wa" : "ol"}`}>{c.tag}</span>}</div>
+        {c.rows && <dl>{c.rows.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        {c.act && c.to && <Link className="btn s" href={hrefFor(c.to, c.st)}>{c.act}</Link>}
+        {c.off && <p className="xs mu">{c.off}</p>}
+      </section>)}</div>
+    </section>}
+
+    {screen.tables?.map(t => <ExtraTable key={t.title} table={t} H={H} />)}
+
+    {screen.gate && <HeldDecision gate={screen.gate} H={H} />}
+
+    {screen.actions && <nav className={styles.actions} aria-label={`${screen.h1}: next steps`}>
+      {screen.actions.map(([label, to, ctx, st]) => <Link key={label} className="btn s" href={hrefFor(to, st, ctx)}>{label}</Link>)}
+    </nav>}
+  </div>;
+}
+
+function HSub({ level, className, children }: { level: "h2" | "h3"; className?: string; children: ReactNode }) {
+  const Tag = level === "h2" ? "h3" : "h4";
+  return <Tag className={className}>{children}</Tag>;
+}
+
+export function BoardTableView({ cols, rows, label, minW, caption }: { cols: string[]; rows: BoardRow[]; label: string; minW?: string; caption?: string }) {
+  return <div className="tw" role="region" aria-label={label} tabIndex={0}>
+    <table className="tbl" style={{ minWidth: minW ?? 640 }}>
+      <caption className={styles.sr}>{caption ?? label}</caption>
+      <thead><tr>{cols.map(c => <th key={c} scope="col">{c}</th>)}{rows.some(r => splitRow(r).meta.act) && <th scope="col">Open</th>}</tr></thead>
+      <tbody>{rows.map((r, i) => {
+        const { head, cells, meta } = splitRow(r);
+        const name = head.split(" · ")[0];
+        return <tr key={`${head}-${i}`}><th scope="row" style={{ whiteSpace: "normal", minWidth: 120 }}>{head}</th>{cells.map((c, k) => <td key={k} className="num">{c}</td>)}
+          {rows.some(x => splitRow(x).meta.act) && <td>{meta.act && meta.to ? <Link className={`btn s ${styles.rowAct}`} href={hrefFor(meta.to, meta.st, meta.ctx)}>{meta.act} for {name}</Link> : null}</td>}
+        </tr>;
+      })}</tbody>
+    </table>
+  </div>;
+}
+
+function ExtraTable({ table, H }: { table: BoardTable; H: "h2" | "h3" }) {
+  const id = useId();
+  return <section className="col" aria-labelledby={id}>
+    <H className="b" id={id}>{table.title}</H>
+    <BoardTableView cols={table.cols} rows={table.rows} label={`${table.title}, scroll horizontally`} minW={table.minW} />
+  </section>;
+}
+
+function ChartWithTable({ chart, H }: { chart: BoardChart; H: "h2" | "h3" }) {
+  const id = useId();
+  const [table, setTable] = useState(false);
+  const all = chart.series.flatMap(s => s.values).filter((v): v is number => v !== null);
+  const max = Math.max(0, ...all), min = Math.min(0, ...all), span = (max - min) || 1;
+  const W = 640, Hh = 200, pad = 24, groupW = (W - pad * 2) / chart.labels.length, barW = Math.min(28, (groupW - 8) / chart.series.length);
+  const y = (v: number) => pad + (max - v) / span * (Hh - pad * 2);
+  const colors = ["var(--prit)", "var(--inf)", "var(--sim)"];
+  const alt = `${chart.title}. ${chart.series.map(s => `${s.name}: ${s.values.map((v, i) => `${chart.labels[i]} ${chartValue(chart, v)}`).join(", ")}`).join(". ")}. The exact values table carries every figure.`;
+  return <section className={`card ${styles.chart}`} aria-labelledby={id}>
+    <H className="b" id={id}>{chart.title}</H>
+    <button type="button" className="btn s" aria-expanded={table} aria-controls={`${id}-t`} onClick={() => setTable(t => !t)}>{table ? "Show the chart" : "Exact values table"}</button>
+    {!table && <svg viewBox={`0 0 ${W} ${Hh + 20}`} role="img" aria-label={alt}>
+      <line x1={pad} x2={W - pad} y1={y(0)} y2={y(0)} stroke="currentColor" strokeOpacity=".4" />
+      {chart.labels.map((label, i) => <g key={label}>
+        {chart.series.map((s, k) => {
+          const v = s.values[i], x = pad + i * groupW + 4 + k * barW;
+          if (v === null) return <text key={k} x={x + barW / 2} y={y(0) - 4} fontSize="12" textAnchor="middle" fill="currentColor">?</text>;
+          return <rect key={k} x={x} width={barW - 2} y={Math.min(y(v), y(0))} height={Math.max(1, Math.abs(y(v) - y(0)))} fill={colors[k % 3]}
+            fillOpacity={v < 0 ? 0.55 : 1} stroke={chart.mark === i && k === 0 ? "currentColor" : "none"} strokeWidth="2" />;
+        })}
+        <text x={pad + i * groupW + groupW / 2} y={Hh + 14} fontSize="12" textAnchor="middle" fill="currentColor">{label}</text>
+      </g>)}
+    </svg>}
+    {!table && <p className="xs mu">{chart.series.length > 1 ? chart.series.map((s, k) => `${["1st", "2nd", "3rd"][k]} bar = ${s.name}`).join(" · ") : `Bar = ${chart.series[0].name}`} · faded bars are below zero · “?” = missing value, never zero</p>}
+    <div id={`${id}-t`} hidden={!table}>
+      <BoardTableView cols={[chart.period ?? "Period", ...chart.series.map(s => `${s.name}${chart.unit ? ` (${chart.unit})` : ""}`)]}
+        rows={chart.labels.map((l, i) => [l, ...chart.series.map(s => chartValue(chart, s.values[i]))])} label={`${chart.title}, exact values`} minW="320px" />
+    </div>
+    {chart.note && <p className="sm">{chart.note}</p>}
+  </section>;
+}
+
+function HeldDecision({ gate, H }: { gate: NonNullable<BoardScreen["gate"]>; H: "h2" | "h3" }) {
+  const id = useId();
+  return <section className={styles.gate} aria-labelledby={id} data-testid="held-decision">
+    <p className="xs"><span className="chip ol">Held · decision panel</span></p>
+    <H className="b" id={id}>Held decision: {gate.title}</H>
+    <p className="sm">{gate.text}</p>
+    <dl><dt>Decision owner</dt><dd>{gate.owner}</dd><dt>Needs first</dt><dd>{gate.needs}</dd><dt>Until decided</dt><dd>{gate.until}</dd></dl>
+    {gate.options && <><p className="sm b">Options under decision (none is chosen)</p><ul className="sm">{gate.options.map(o => <li key={o}>{o}</li>)}</ul></>}
+    <div className={styles.actions}>
+      <button type="button" className="btn" aria-disabled="true" aria-describedby={`${id}-why`} onClick={e => e.preventDefault()}>{gate.cta}</button>
+    </div>
+    <p id={`${id}-why`} className="sm">Not available: “{gate.cta}” waits for the owner decision above. Nothing is created, funded, sent, published or saved, and no request is made.</p>
+  </section>;
+}
+
+function BoardForm({ screen, H, onSubmit, onSaved }: { screen: BoardScreen; H: "h2" | "h3"; onSubmit?: (v: Record<string, string>) => FormOutcome; onSaved: (state: string) => void }) {
+  const id = useId();
+  const fields = screen.fields!;
+  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(fields.map(f => [f[0], f[3]])));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [message, setMessage] = useState<{ tone: "ok" | "bad" | "hint"; text: string }>({ tone: "hint", text: screen.formHint ?? "" });
+  const refs = useRef<Record<string, HTMLInputElement | HTMLSelectElement | null>>({});
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    // A screen with its own calculation validates in that calculation (named messages such as "101 basis points is
+    // above the 100 basis-point maximum"); otherwise the design's field rules apply.
+    const invalid = onSubmit ? [] : validateFields(fields, values);
+    if (invalid.length) {
+      setErrors(Object.fromEntries(invalid.map(e => [e.id, e.message])));
+      setMessage({ tone: "bad", text: "Fix the highlighted fields. Nothing was saved." });
+      refs.current[invalid[0].id]?.focus();
+      return;
+    }
+    const outcome = onSubmit?.(values);
+    if (outcome && !outcome.ok) {
+      setErrors(outcome.field ? { [outcome.field]: outcome.message } : {});
+      setMessage({ tone: "bad", text: outcome.message });
+      if (outcome.field) refs.current[outcome.field]?.focus();
+      if (outcome.state) onSaved(outcome.state);
+      return;
+    }
+    setErrors({});
+    setMessage({ tone: "ok", text: outcome?.message ?? screen.saved ?? "Kept in this browser tab only." });
+    const next = outcome?.state ?? screen.savedState;
+    if (next) onSaved(next);
+  }
+  return <section className="card col" aria-labelledby={id}>
+    <H className="b" id={id}>{screen.submit}</H>
+    <form className={styles.form} noValidate onSubmit={submit}>
+      {fields.map(([fid, label, hint, , , options]) => {
+        const err = errors[fid];
+        const common = { id: `${id}-${fid}`, className: "btn", "aria-invalid": !!err, "aria-describedby": `${id}-${fid}-h`,
+          onChange: (e: { target: { value: string } }) => { setValues(v => ({ ...v, [fid]: e.target.value })); setErrors(x => { const n = { ...x }; delete n[fid]; return n; }); } };
+        return <div key={fid} className="col">
+          <label htmlFor={`${id}-${fid}`}>{label}</label>
+          {options ? <select {...common} ref={el => { refs.current[fid] = el; }} value={values[fid]}>{options.map(o => <option key={o} value={o}>{o}</option>)}</select>
+            : <input {...common} ref={el => { refs.current[fid] = el; }} value={values[fid]} />}
+          <p id={`${id}-${fid}-h`} className={`xs ${err ? styles.err : "mu"}`}>{err ?? hint}</p>
+        </div>;
+      })}
+      <div className={styles.actions}><button type="submit" className="btn p">{screen.submit}</button></div>
+      <p role="status" aria-live="polite" className={`sm ${message.tone === "bad" ? styles.err : ""}`}>{message.text}</p>
+    </form>
+  </section>;
+}
+
+/** Plain board page: one screen, its labelled states and links. */
+export function PaperBoardPage({ screen, screenKey, initialState, param = "state", nav, rowsByState, initialQuery, level = 1 }: {
+  screen: BoardScreen; screenKey: string; initialState: string; param?: string; nav?: BoardNavItem[];
+  rowsByState?: Record<string, BoardRow[]>; initialQuery?: string; level?: 1 | 2;
+}) {
+  const [key, setKey] = useBoardState(screen, initialState, param);
+  return <PaperBoardScreen screen={screen} screenKey={screenKey} stateKey={key} onStateChange={setKey} nav={nav} level={level}
+    rows={rowsByState?.[key]} initialQuery={initialQuery} focusHeadingOnMount={!!initialQuery} />;
+}
+
+/** Portfolio section links, as on every board page. */
+export function BoardNav({ nav, current }: { nav: BoardNavItem[]; current: string }) {
+  return <nav className={styles.nav} aria-label="Paper portfolio sections"><ul>{nav.map(n =>
+    <li key={n.key}><Link href={n.href} aria-current={n.key === current ? "page" : undefined}>{n.label}</Link></li>)}</ul></nav>;
+}

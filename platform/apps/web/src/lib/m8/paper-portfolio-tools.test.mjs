@@ -5,6 +5,11 @@ import {
   recalcId, removeFromWatchlist, sleeveWeights, undoRemove, watchCounts, watchRow,
 } from "./paper-portfolio-tools.ts";
 import { proposeRebalance, proposalId } from "./paper-rebalance.ts";
+import { driftTableRows, overrideTableRows, recalcSummary } from "./paper-portfolio-tools.ts";
+import { readFileSync } from "node:fs";
+
+const board = JSON.parse(readFileSync(new URL("./paper-portfolio-board.json", import.meta.url), "utf8"));
+const stateRows = (screen, key) => (key ? board.screens[screen].states.find(s => s.key === key).rows : null) ?? board.screens[screen].rows;
 
 test("drift before any trade: BND −9.19 pp, cash +6.78 pp, 20.16 pp in total, drifts sum to zero", () => {
   const d = currentDrift();
@@ -148,4 +153,22 @@ test("watchlist search matches symbol, name and note", () => {
   assert.equal(n("bond"), 2);
   assert.equal(n("nvidia"), 1);
   assert.equal(n("zzz"), 0);
+});
+
+test("drift and override tables equal the design fixture (full, threshold 1.00 pp, no override, NVDA kept)", () => {
+  assert.deepEqual(driftTableRows(previewWithBand({ fee: "10", reserve: "0", band: "0" })), stateRows("drift"));
+  assert.deepEqual(driftTableRows(previewWithBand({ fee: "10", reserve: "0", band: "1" })), stateRows("drift", "threshold"));
+  const strip = rows => rows.map(r => r.filter(c => typeof c === "string"));
+  assert.deepEqual(overrideTableRows(applyOverride({ symbol: "NVDA", change: "-18", reason: "As proposed" })), strip(stateRows("override", "none")));
+  assert.deepEqual(overrideTableRows(applyOverride({ symbol: "NVDA", change: "0", reason: "Keep NVDA until the next review" })), strip(stateRows("override")));
+});
+
+test("recalculation summary names orders, fees, cash after and the reconciliation", () => {
+  const kv = Object.fromEntries(recalcSummary(applyOverride({ symbol: "NVDA", change: "0", reason: "Keep NVDA until the next review" })));
+  assert.equal(kv.Override, "NVDA: −18 → 0 shares");
+  assert.equal(kv.Orders, "4 (1 sell, 3 buys)");
+  assert.equal(kv["Cash after"], "USD 2,894.9361 (2.68%; target 5%)");
+  assert.equal(kv.Reconciles, "2,894.9361 + 105,297.5000 + 11.5639 = 108,204.0000");
+  const none = Object.fromEntries(recalcSummary(previewWithBand({ fee: "10", reserve: "0", band: "0" })));
+  assert.equal(none["Drift you are leaving"], "0.36 pp in total · largest MSFT +0.11 pp");
 });

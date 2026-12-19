@@ -1,0 +1,251 @@
+// G04 · Investor paper portfolio (#107, #96): every board route and named state at 1440, 390 and 320 px, plus the
+// journey: holdings → dated transactions, watchlist add/remove/undo, performance states, drift threshold, manual
+// override, held decision panels and the allocation draft form. Demo fixtures only.
+// Run against `GEFI_MODE=demo next start`:
+//   WEB_TEST_URL=http://127.0.0.1:3604 CHROMIUM_EXECUTABLE_PATH=... node scripts/paper-portfolio-browser-check.mjs
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { chromium } from "playwright";
+
+const base = process.env.WEB_TEST_URL || "http://127.0.0.1:3604";
+const output = process.env.WEB_TEST_EVIDENCE || "/tmp/gefi-paper-portfolio-g04";
+mkdirSync(output, { recursive: true });
+const board = JSON.parse(readFileSync(new URL("../src/lib/m8/paper-portfolio-board.json", import.meta.url), "utf8"));
+const ROUTES = {
+  watchlist: "/portfolio/watchlist", journal: "/portfolio/transactions", orders: "/portfolio/orders", performance: "/portfolio/performance",
+  attribution: "/portfolio/performance/attribution", risk: "/portfolio/risk", allocations: "/portfolio/allocations", insights: "/portfolio/insights",
+  bots: "/portfolio/bots", execution: "/portfolio/live",
+};
+const PARAMS = { licence: ["/portfolio/allocations", "licence"], drift: ["/portfolio", "drift"], override: ["/portfolio", "override"], receipt: ["/portfolio", "receipt"] };
+
+const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
+const page = await browser.newPage();
+const errors = [], writes = [], checks = [];
+page.on("pageerror", error => errors.push(String(error)));
+page.on("console", msg => { if (msg.type() === "error") errors.push(`console: ${msg.text()}`); });
+page.on("request", request => { if (request.method() !== "GET" && request.method() !== "HEAD") writes.push(`${request.method()} ${request.url()}`); });
+const ok = name => { checks.push(name); console.log(`ok - ${name}`); };
+const active = () => page.evaluate(() => ({ tag: document.activeElement?.tagName, text: document.activeElement?.textContent?.trim().slice(0, 100) ?? "",
+  label: document.activeElement?.getAttribute("aria-label") ?? "", id: document.activeElement?.id ?? "" }));
+async function basics(where) {
+  assert.equal(await page.locator("h1").count(), 1, `${where}: one h1`);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), `${where}: no page-level horizontal scroll`);
+}
+async function open(path) {
+  await page.goto(base + path, { waitUntil: "load" });
+  await page.locator("h1").first().waitFor();
+}
+const status = () => page.getByTestId("board-status").first();
+
+try {
+  // 1. Every route at 1440, 390 and 320: one h1, no page overflow, no errors.
+  for (const width of [1440, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of ["/portfolio", ...Object.values(ROUTES)]) {
+      await open(path);
+      await basics(`${width} ${path}`);
+    }
+    await page.screenshot({ path: `${output}/${width}-live.png`, fullPage: true });
+    ok(`${width}: 11 portfolio routes load with one h1 and no page-level horizontal scroll`);
+  }
+
+  // 2. Every named state is reachable through its query parameter and shows its own title (1440 and 320).
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    let count = 0;
+    for (const [key, screen] of Object.entries(board.screens)) {
+      if (key === "overview") continue;
+      const [path, param] = PARAMS[key] ?? [ROUTES[key], "state"];
+      for (const st of screen.states) {
+        await open(`${path}?${param}=${st.key}`);
+        const panel = page.locator(`[data-board="${key}"][data-state="${st.key}"]`);
+        await panel.waitFor();
+        await panel.getByTestId("board-status").getByText(st.title, { exact: true }).waitFor();
+        await basics(`${width} ${key}.${st.key}`);
+        count++;
+      }
+    }
+    ok(`${width}: ${count} named states of 14 screens open from their links with their own title and no overflow`);
+  }
+
+  // 3. G04-S01 states on /portfolio: drift column, failure examples hide figures rather than showing them empty.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open("/portfolio");
+  const holdings = page.getByRole("region", { name: "PF-01 holdings and exposure" });
+  await holdings.getByRole("columnheader", { name: "Drift (pp)" }).waitFor();
+  const bnd = holdings.getByRole("row", { name: /BND/ });
+  assert.match(await bnd.innerText(), /−9\.19/);
+  assert.match(await holdings.getByRole("row", { name: /^Cash/ }).innerText(), /\+6\.78/);
+  await page.getByRole("heading", { name: "More about PF-01" }).waitFor();
+  ok("1440: /portfolio holdings show Drift (pp) (BND −9.19, cash +6.78) and the entry cards");
+  await open("/portfolio?state=missingprice");
+  assert.match(await page.getByRole("region", { name: "PF-01 holdings and exposure" }).getByRole("row", { name: /NVDA/ }).innerText(), /Unavailable[\s\S]*Not calculated/);
+  await open("/portfolio?state=denied");
+  await page.getByRole("heading", { name: "Permission denied" }).waitFor();
+  assert.equal(await page.getByRole("region", { name: "PF-01 holdings and exposure" }).count(), 0, "denied shows no holdings");
+  await page.getByRole("button", { name: "Return to the PF-01 demo portfolio" }).click();
+  await page.getByRole("region", { name: "PF-01 holdings and exposure" }).waitFor();
+  assert.equal((await active()).tag, "H1");
+  await open("/portfolio?state=switched");
+  await page.getByRole("heading", { name: "This link was saved for a different paper account" }).waitFor();
+  await page.getByRole("button", { name: "Stay in PF-01" }).waitFor();
+  ok("1440: price-missing withholds NVDA value and drift; denied hides holdings and recovery focuses the h1; switched account asks first");
+
+  // 4. Holding row → journal filtered to the symbol, focus on the h1, count announced; search and Escape.
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open("/portfolio");
+    await page.getByRole("link", { name: "Transactions for BND" }).first().click();
+    await page.waitForURL(/\/portfolio\/transactions\?q=BND/);
+    await page.getByRole("status").filter({ hasText: "2 of 9 transactions match “BND”" }).waitFor();
+    await page.waitForFunction(() => document.activeElement?.tagName === "H1");
+    const search = page.getByLabel("Find by ID, symbol or type");
+    await search.fill("TSLA");
+    await page.getByRole("status").filter({ hasText: "0 of 9 transactions" }).waitFor();
+    await search.press("Escape");
+    await page.getByRole("status").filter({ hasText: /^9 of 9 transactions$/ }).waitFor();
+    const journal = page.getByRole("region", { name: "PF-01 transaction journal, oldest first, with running cash" });
+    assert.match(await journal.getByRole("row").last().innerText(), /TXN-0009[\s\S]*12,750\.00/);
+    await basics(`${width} journal`);
+    ok(`${width}: holding row opens the journal filtered to BND (2 of 9) with focus on the h1; search and Escape update the count`);
+  }
+
+  // 5. Watchlist: invalid, not recognised, duplicate, add, remove and undo — keyboard and focus.
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open("/portfolio/watchlist");
+    const sym = page.getByLabel("Symbol to add");
+    const add = page.getByRole("button", { name: "Add symbol to watchlist" });
+    await sym.fill("V1");
+    await add.click();
+    assert.equal((await active()).id, "wl-sym");
+    assert.equal(await sym.getAttribute("aria-invalid"), "true");
+    assert.equal(await sym.inputValue(), "V1");
+    await page.getByRole("status").filter({ hasText: "Fix the highlighted fields. Nothing was saved." }).waitFor();
+    await sym.fill("VAE");
+    await sym.press("Enter");
+    await page.getByRole("alert").filter({ hasText: "“VAE” is not in the supported instrument list" }).waitFor();
+    assert.equal((await active()).id, "wl-sym");
+    await sym.fill("nvda");
+    await add.click();
+    await page.getByRole("alert").filter({ hasText: "NVDA is already on your watchlist" }).waitFor();
+    assert.match((await active()).text, /^NVDA · NVIDIA/);
+    await sym.fill("vea");
+    await page.getByLabel("Why you are watching it (optional, kept with the entry)").fill("Candidate for an international sleeve");
+    await add.click();
+    await page.getByRole("status").filter({ hasText: "VEA kept in this browser tab. Nothing was sent" }).waitFor();
+    assert.match((await active()).text, /^VEA · Vanguard FTSE Developed Markets ETF/);
+    const table = page.getByRole("region", { name: "Your watchlist, prices at the frozen snapshot" });
+    assert.match(await table.getByRole("row").nth(1).innerText(), /VEA[\s\S]*No price in this snapshot/);
+    assert.doesNotMatch(await table.innerText(), /\b0\.00\b/, "no price reads 0.00");
+    await page.getByRole("button", { name: "Remove SCHD from watchlist" }).click();
+    await page.getByRole("status").filter({ hasText: "SCHD removed. Undo available." }).waitFor();
+    assert.match((await active()).text, /^Undo/);
+    await page.keyboard.press("Enter");
+    await table.getByRole("rowheader", { name: /^SCHD/ }).waitFor();
+    assert.match((await active()).text, /^SCHD/);
+    await page.getByLabel("Find a symbol or name").fill("bond");
+    await page.getByRole("status").filter({ hasText: "2 of 7 symbols" }).waitFor();
+    await page.getByLabel("Find a symbol or name").focus();
+    await page.keyboard.press("Tab");
+    assert.equal((await active()).text, "Clear filter");
+    await basics(`${width} watchlist`);
+    ok(`${width}: watchlist refuses V1, VAE and a duplicate NVDA with focus and alerts, adds VEA at the top, removes and restores SCHD`);
+  }
+
+  // 6. State picker: polite announcement, URL kept, chart and exact-values table.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open("/portfolio/performance");
+  const perfTable = page.getByRole("region", { name: "Month by month (USD; returns in %)" });
+  assert.match(await perfTable.getByRole("row", { name: /^1 Jul – 30 Nov/ }).innerText(), /\+6,204\.00[\s\S]*\+7\.01[\s\S]*\+6\.34[\s\S]*\+0\.67/);
+  const toggle = page.getByRole("button", { name: "Exact values table" });
+  assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+  await toggle.click();
+  assert.equal(await page.getByRole("button", { name: "Show the chart" }).getAttribute("aria-expanded"), "true");
+  await page.getByRole("region", { name: "Monthly return, PF-01 and benchmark BM-01, exact values" }).getByText("−1.40%").waitFor();
+  const picker = page.getByLabel("Show a labelled example state");
+  await picker.focus();
+  await picker.selectOption("insufficient");
+  await status().getByText("No historical performance series", { exact: true }).waitFor();
+  assert.match(page.url(), /state=insufficient/);
+  assert.equal(await picker.evaluate(el => el === document.activeElement), true, "focus stays on the picker");
+  await picker.selectOption("denied");
+  await page.getByRole("alert").filter({ hasText: "You cannot read this account’s performance" }).waitFor();
+  await status().getByRole("button", { name: "Back to the portfolio" }).count();
+  ok("1440: performance chart has an exact-values toggle; state picker keeps focus, updates the URL and alerts on permission denied");
+
+  // 7. Drift threshold and manual override recalculate in the tab; invalid input focuses its field.
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await open("/portfolio#pf-steps");
+    const steps = page.locator("#pf-steps");
+    await steps.getByLabel("Only trade holdings further from target than (percentage points)").fill("1");
+    await steps.getByRole("button", { name: "Preview whole-share rebalance" }).click();
+    await steps.getByText("Your preview · 2 whole-share orders at 10 bps").waitFor();
+    assert.match(await steps.innerText(), /12\.4832/);
+    assert.match(await steps.innerText(), /VTI, MSFT, AAPL, GOOGL left alone/);
+    const fee = steps.getByLabel("Illustrative transaction-fee assumption (basis points)");
+    await fee.fill("101");
+    await steps.getByRole("button", { name: "Preview whole-share rebalance" }).click();
+    await steps.getByText("101 basis points is above the 100 basis-point maximum", { exact: false }).first().waitFor();
+    assert.equal(await fee.evaluate(el => el === document.activeElement), true);
+    assert.equal(await fee.inputValue(), "101");
+    await steps.getByRole("button", { name: "Manual override" }).click();
+    await steps.getByLabel("Your whole-share change (negative sells, 0 keeps the holding unchanged)").fill("−120");
+    await steps.getByRole("button", { name: "Recalculate with my change" }).click();
+    await steps.getByText("You cannot sell more shares than are held (NVDA: 95).").first().waitFor();
+    await steps.getByLabel("Your whole-share change (negative sells, 0 keeps the holding unchanged)").fill("0");
+    await steps.getByRole("button", { name: "Recalculate with my change" }).click();
+    await steps.getByText(/^NVDA: 95 shares after your change · proposal PF01-/).waitFor();
+    assert.match(await steps.innerText(), /2,894\.9361/);
+    assert.match(await steps.innerText(), /Manual override/);
+    await steps.getByRole("button", { name: "Review and simulated receipt" }).click();
+    await steps.getByText("Review simulated orders · PF01-4C8A0845", { exact: true }).waitFor();
+    await basics(`${width} steps`);
+    ok(`${width}: drift threshold 1.00 pp recalculates (fees 12.4832), 101 bps focuses the fee, override refuses −120 NVDA and keeps NVDA at 95 (cash 2,894.9361)`);
+  }
+
+  // 8. Held decision panels: aria-disabled with a visible reason; pressing does nothing and sends nothing.
+  for (const width of [1440, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const [path, cta] of [["/portfolio/bots", "Create a bot"], ["/portfolio/live", null], ["/portfolio/allocations#pf-licence", null]]) {
+      await open(path);
+      const panels = page.getByTestId("held-decision");
+      await panels.first().waitFor();
+      const button = panels.first().getByRole("button");
+      assert.equal(await button.getAttribute("aria-disabled"), "true");
+      if (cta) assert.equal((await button.innerText()).trim(), cta);
+      const describedBy = await button.getAttribute("aria-describedby");
+      assert.match(await page.locator(`[id="${describedBy}"]`).innerText(), /^Not available:/);
+      // Playwright treats aria-disabled controls as not enabled, so activate by keyboard: nothing may happen.
+      const before = page.url();
+      await button.focus();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Space");
+      await page.waitForTimeout(150);
+      assert.equal(page.url(), before);
+      await basics(`${width} ${path}`);
+    }
+    ok(`${width}: bots, live orders and subscriptions are decision panels; their buttons are aria-disabled with a visible reason and do nothing`);
+  }
+
+  // 9. Allocation draft form: invalid date focuses the field; a valid draft moves to the "Draft kept" state.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open("/portfolio/allocations");
+  const from = page.getByLabel("Effective from (date)");
+  await from.fill("30 Nov 2026");
+  await page.getByRole("button", { name: "Save assignment draft" }).click();
+  await page.getByText("Fix the highlighted fields. Nothing was saved.").waitFor();
+  assert.equal(await from.evaluate(el => el === document.activeElement), true);
+  await from.fill("1 Dec 2026");
+  await page.getByRole("button", { name: "Save assignment draft" }).click();
+  await page.locator('[data-board="allocations"][data-state="draft"]').waitFor();
+  ok("1440: allocation draft refuses a date on the last valuation and moves to the draft state when valid");
+
+  assert.deepEqual(writes, [], "no non-GET request was sent");
+  assert.deepEqual(errors, []);
+  writeFileSync(`${output}/checks.json`, JSON.stringify({ base, checks }, null, 2) + "\n");
+  console.log(`${checks.length} checks passed`);
+} finally {
+  await browser.close();
+}
