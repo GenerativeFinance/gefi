@@ -228,6 +228,8 @@ class Evidence(unittest.TestCase):
         write(root / "infrastructure/cloudflare/workers/api/wrangler.jsonc", '{"name": "gefi-api"}')
         write(root / infra.INTEL_DIR / "isolation.v1.json", json.dumps(isolation))
         write(root / infra.INTEL_DIR / "identities.v1.json", json.dumps(identities))
+        for tool in sorted(INTEL.glob("intel_*.py")):  # evidence is verified only if the tools match the revision
+            write(root / infra.INTEL_DIR / tool.name, tool.read_text(encoding="utf-8"))
         run("add", "-A")
         run("commit", "-q", "-m", "fixture")
         return root, run("rev-parse", "HEAD").stdout.decode().strip()
