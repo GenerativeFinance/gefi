@@ -122,6 +122,9 @@ export const COORDINATOR_17_AT_8FF9AB76: readonly string[] = [
   "(workspace)/reviews/cash/page.tsx", "(workspace)/reviews/operation/page.tsx",
 ];
 
+/** Draft PR that proposes the G07 board templates. */
+const G07_PR = 1591;
+
 /** Templates proposed by open PRs (9–10 December 2026). Each may or may not exist on a given revision. */
 export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   near("(public)/sign-in/page.tsx", "/", 328, 1205),
@@ -138,6 +141,17 @@ export const PENDING_TEMPLATES: readonly MappedTemplate[] = [
   // Proposed on 10 December 2026; each introducing PR references the design issue.
   named("(workspace)/evaluation/model-classes/page.tsx", 103, 1112),
   named("(workspace)/admin/activity/page.tsx", 112, 1109),
+  // G07 marketplace and provider value (platform/docs/design/g01-g10/g07-marketplace.md).
+  named("(workspace)/marketplace/developers/page.tsx", 106, G07_PR), // G07-S04 developers
+  named("(workspace)/marketplace/developers/[slug]/page.tsx", 106, G07_PR), // G07-S05 developer profile
+  named("(workspace)/marketplace/preferences/page.tsx", 106, G07_PR), // G07-S06 suggestion preferences
+  named("(workspace)/marketplace/entitlements/page.tsx", 106, G07_PR), // G07-S09 your entitlements
+  named("(workspace)/marketplace/entitlements/request/page.tsx", 106, G07_PR), // G07-S08 request an entitlement
+  named("(workspace)/marketplace/licences/page.tsx", 106, G07_PR), // G07-S12 licence terms (held)
+  named("(workspace)/marketplace/billing/page.tsx", 106, G07_PR), // G07-S14 billing and payouts (held)
+  named("(workspace)/data/adoption/page.tsx", 100, G07_PR), // G07-S10 adoption and coverage
+  named("(workspace)/data/statements/page.tsx", 100, G07_PR), // G07-S11 usage and revenue statement
+  named("(workspace)/data/feeds/page.tsx", 100, G07_PR), // G07-S13 data feeds (held)
   named("(workspace)/design-system/outcome-summary/page.tsx", 96, 1588), // G10-S02 outcome summary
   named("(workspace)/design-system/exact-values/page.tsx", 96, 1588), // G10-S03 exact values table and chart
   named("(workspace)/design-system/scope-and-provenance/page.tsx", 96, 1588), // G10-S04 scope and provenance

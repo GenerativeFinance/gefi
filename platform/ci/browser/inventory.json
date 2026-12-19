@@ -869,6 +869,19 @@
       "last_true_pass": null
     },
     {
+      "script": "marketplace-board-browser-check.mjs",
+      "package_script": [
+        "test:marketplace-board-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "marketplace-comparison-browser-check.mjs",
       "package_script": [],
       "needs": [],
