@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   DEFAULT_DRAFT, FIELD_CHOICES, GRANT_TODAY, MEMBERS_AFTER_CHANGE, OFFERED_FIELDS, TERMS_END, accessText, checkGrant,
-  dropFormerMembers, grantSummary, isRealDate, longestGrantDays, parseStoredDraft, storableDraft, utcDays,
+  dropFormerMembers, grantSummary, isRealDate, longestGrantDays, storableDraft, utcDays,
 } from "./sharing-grant.ts";
+import { forgetSharingDrafts, keepGrantDraft, keepReview, keptGrantDraft, keptReview } from "./sharing-draft-memory.ts";
 
 test("day counts are whole UTC days with the end excluded", () => {
   assert.equal(GRANT_TODAY, "2026-12-10");
@@ -75,16 +76,32 @@ test("a recipient who left PRJ-014 is removed and named", () => {
   assert.match(checkGrant(DEFAULT_DRAFT, { members: MEMBERS_AFTER_CHANGE }).errors.recipient, /Tomás Vidal is not a current member of PRJ-014/);
 });
 
-test("notes over 200 characters are refused; malformed stored drafts read as none", () => {
+test("notes over 200 characters are refused", () => {
   assert.match(checkGrant({ ...DEFAULT_DRAFT, note: "x".repeat(201) }).errors.note, /at most 200/);
-  assert.equal(parseStoredDraft("{"), null);
-  assert.equal(parseStoredDraft(JSON.stringify({ recipients: "x" })), null);
-  assert.equal(parseStoredDraft(JSON.stringify({ ...DEFAULT_DRAFT, rechecked: false })).rechecked, false);
+});
+
+test("the draft and its review live in page memory only, as copies, and a reload starts empty", () => {
+  forgetSharingDrafts();
+  assert.equal(keptGrantDraft(), null);
+  assert.equal(keptReview(), null);
+  const recipients = [...DEFAULT_DRAFT.recipients];
+  const stored = storableDraft({ ...DEFAULT_DRAFT, recipients }, false);
+  keepGrantDraft(stored);
+  stored.recipients.push("Someone else");
+  assert.deepEqual(keptGrantDraft().recipients, DEFAULT_DRAFT.recipients, "a later edit does not reach the kept copy");
+  assert.equal(keptGrantDraft().rechecked, false);
+  keepReview({ fingerprint: "f", draft: keptGrantDraft(), confirmed: true });
+  assert.equal(keptReview().confirmed, true);
+  forgetSharingDrafts();
+  assert.equal(keptGrantDraft(), null);
+  assert.equal(keptReview(), null);
 });
 
 test("the stored draft leaves out the free-text note and keeps the fictional grant terms", () => {
   const stored = storableDraft({ ...DEFAULT_DRAFT, note: "Please read the cash fields only." }, true);
   assert.equal(stored.note, "");
   assert.deepEqual(stored.recipients, DEFAULT_DRAFT.recipients);
-  assert.equal(parseStoredDraft(JSON.stringify(stored)).note, "");
+  keepGrantDraft(stored);
+  assert.equal(keptGrantDraft().note, "");
+  forgetSharingDrafts();
 });

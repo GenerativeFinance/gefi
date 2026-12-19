@@ -1,16 +1,17 @@
 "use client";
 // G03-S10 "Who may use it, for what, until when" (#100, #85). No sharing-grant contract or membership read is
 // connected: the form checks a draft against the recorded terms of the demo Billing export and a member fixture,
-// and keeps the draft in this browser tab only, without the note. It never shows a grant ID and never says anything was granted.
+// and keeps the draft in page memory only (lost on reload), without the note. It never shows a grant ID and never says anything was granted.
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { SHARING_CONTEXT, SHARING_LINKS, dayLabel } from "@/lib/m8/provider-sharing";
 import {
   BILLING_FIELD_COUNT, DEFAULT_DRAFT, DEFAULT_EXPIRY, FIELD_CHOICES, GRANT_FIELD_LABELS, GRANT_PURPOSES,
-  GRANT_STORAGE_KEY, GRANT_TODAY, LAST_START, MEMBERS_AFTER_CHANGE, NOTE_MAX, OFFERED_FIELDS, PROJECT_MEMBERS, TERMS_END,
-  checkGrant, dropFormerMembers, fieldsText, grantSummary, longestGrantDays, nameList, parseStoredDraft, storableDraft, purposePermitted,
+  GRANT_TODAY, LAST_START, MEMBERS_AFTER_CHANGE, NOTE_MAX, OFFERED_FIELDS, PROJECT_MEMBERS, TERMS_END,
+  checkGrant, dropFormerMembers, fieldsText, grantSummary, longestGrantDays, nameList, storableDraft, purposePermitted,
   type GrantCheck, type GrantDraft, type GrantFieldName, type StoredGrantDraft,
 } from "@/lib/m8/sharing-grant";
+import { keepGrantDraft, keptGrantDraft } from "@/lib/m8/sharing-draft-memory";
 import methodStyles from "./sharing-methods.module.css";
 import styles from "./sharing-grant.module.css";
 
@@ -27,7 +28,6 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
   const [draft, setDraft] = useState<GrantDraft>(DEFAULT_DRAFT);
   const [check, setCheck] = useState<GrantCheck | null>(null);
   const [saved, setSaved] = useState<{ text: string; rechecked: boolean } | null>(null);
-  const [storeError, setStoreError] = useState(false);
   const [removed, setRemoved] = useState<string[]>([]);
   const [online, setOnline] = useState(true);
   const summary = useRef<HTMLDivElement>(null);
@@ -43,8 +43,7 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
     window.addEventListener("offline", down);
     // A kept draft opens as it was saved; anyone no longer in the member list is removed and named.
     const current = example === "notmember" ? MEMBERS_AFTER_CHANGE : PROJECT_MEMBERS;
-    let stored: StoredGrantDraft | null = null;
-    try { stored = parseStoredDraft(window.sessionStorage.getItem(GRANT_STORAGE_KEY)); } catch { stored = null; }
+    const stored: StoredGrantDraft | null = keptGrantDraft();
     // The "recipient left" example needs a draft that names the member who left; the default draft does.
     const start = example === "notmember" && !(stored && dropFormerMembers(stored, current).removed.length) ? DEFAULT_DRAFT : stored;
     if (start) {
@@ -59,7 +58,6 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
   function update(next: Partial<GrantDraft>) {
     setDraft((d) => ({ ...d, ...next }));
     setSaved(null);
-    setStoreError(false);
     // A conflict was judged against the old draft; once the draft changes it no longer applies.
     setCheck((c) => (c?.conflict ? null : c));
   }
@@ -75,7 +73,6 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
     event.preventDefault();
     const result = checkGrant(draft, { members });
     setCheck(result);
-    setStoreError(false);
     if (Object.keys(result.errors).length) {
       setSaved(null);
       requestAnimationFrame(() => summary.current?.focus());
@@ -87,13 +84,7 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
       return;
     }
     const rechecked = navigator.onLine;
-    try {
-      window.sessionStorage.setItem(GRANT_STORAGE_KEY, JSON.stringify(storableDraft(draft, rechecked)));
-    } catch {
-      setSaved(null);
-      setStoreError(true);
-      return;
-    }
+    keepGrantDraft(storableDraft(draft, rechecked));
     setRemoved([]);
     setSaved({ text: grantSummary(draft), rechecked });
   }
@@ -131,7 +122,7 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
       {!online && (
         <section className="st warn" aria-labelledby="h-grant-offline">
           <h2 id="h-grant-offline" className="sm b">You are offline</h2>
-          <p>Membership and terms cannot be rechecked. You can keep typing; the draft is saved locally and marked &quot;not rechecked&quot;.</p>
+          <p>Membership and terms cannot be rechecked. You can keep typing; the draft is kept on this page and marked &quot;not rechecked&quot;.</p>
           <button type="button" className={`btn s ${styles.action}`} onClick={() => focusField("recipient")}>Keep editing</button>
         </section>
       )}
@@ -149,7 +140,7 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
         </section>
       )}
 
-      {!saved && !check && !storeError && !removed.length && (
+      {!saved && !check && !removed.length && (
         <section className="st" aria-labelledby="h-grant-editing">
           <h2 id="h-grant-editing" className="sm b">Nothing is saved yet</h2>
           <p>
@@ -257,19 +248,13 @@ export function SharingGrantForm({ example, focusHeading }: { example: "notmembe
         </div>
 
         <p className="xs mu">
-          Saving keeps a draft in this browser tab until the tab closes; the note is not kept. The grant exists only after you submit it on the next screen and the service acknowledges it.
+          Saving keeps the draft only while GeFi stays open in this tab: reloading or closing the tab discards it, and the note is not kept. The grant exists only after you submit it on the next screen and the service acknowledges it.
         </p>
         <button className={`btn p ${styles.action}`} type="submit">Save draft grant</button>
-        {storeError && (
-          <div className="call bad col" role="alert" aria-labelledby="h-grant-store-error">
-            <h2 id="h-grant-store-error" className="sm b">The draft could not be kept</h2>
-            <p className="sm">This browser refused to store it. Nothing was saved. Everything you typed is kept in the form.</p>
-          </div>
-        )}
         <div role="status" className="col">
           {saved && (
             <div className="call inf col">
-              <p className="sm"><b>Draft grant saved in this browser{saved.rechecked ? "" : " · not rechecked"}</b></p>
+              <p className="sm"><b>Draft grant kept for this visit{saved.rechecked ? "" : " · not rechecked"}</b></p>
               <p className="sm">{saved.text} This is a draft. No grant ID exists and nobody can read anything yet.</p>
               {!saved.rechecked && <p className="sm">Saved while offline: membership and terms were not rechecked.</p>}
             </div>

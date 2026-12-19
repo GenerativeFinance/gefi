@@ -1,34 +1,22 @@
 "use client";
 // G03-S11 "Save and review" (#100, #85, #1127). A reading of the drafts kept in this browser. No provider write
 // route exists, so the submit button is always disabled and described by its reason; nothing is ever sent, and the
-// "submitting" and "no answer" states cannot occur. The draft grant comes from G03-S10 through tab storage (sessionStorage), without its note.
+// "submitting" and "no answer" states cannot occur. The draft grant comes from G03-S10 through page memory (gone on reload), without its note.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SHARING_CONTEXT } from "@/lib/m8/provider-sharing";
-import { GRANT_STORAGE_KEY, nameList, parseStoredDraft, type StoredGrantDraft } from "@/lib/m8/sharing-grant";
+import { nameList, type StoredGrantDraft } from "@/lib/m8/sharing-grant";
+import { keepReview, keptGrantDraft, keptReview } from "@/lib/m8/sharing-draft-memory";
 import {
-  COMMIT_POINT, REVIEW_COLUMNS, REVIEW_LINKS, REVIEW_STORAGE_KEY, REVIEW_SUMMARY, SUBMISSION_AVAILABLE,
+  COMMIT_POINT, REVIEW_COLUMNS, REVIEW_LINKS, REVIEW_SUMMARY, SUBMISSION_AVAILABLE,
   SUBMISSION_UNAVAILABLE_REASON, changedGrantFields, reviewFingerprint, reviewRows,
 } from "@/lib/m8/sharing-review";
 import tableStyles from "./dataset-versions.module.css";
 import styles from "./sharing-grant.module.css";
 
-type Reviewed = { fingerprint: string; draft: StoredGrantDraft | null; confirmed: boolean };
-
-function readReviewed(): Reviewed | null {
-  try {
-    const v = JSON.parse(window.sessionStorage.getItem(REVIEW_STORAGE_KEY) ?? "null") as Reviewed | null;
-    return v && typeof v.fingerprint === "string" ? { fingerprint: v.fingerprint, draft: v.draft ?? null, confirmed: v.confirmed === true } : null;
-  } catch {
-    return null;
-  }
-}
-function writeReviewed(value: Reviewed) {
-  try { window.sessionStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(value)); } catch { /* storage refused: the review still reads */ }
-}
-function readDraft(): StoredGrantDraft | null {
-  try { return parseStoredDraft(window.sessionStorage.getItem(GRANT_STORAGE_KEY)); } catch { return null; }
-}
+const readReviewed = keptReview;
+const writeReviewed = keepReview;
+const readDraft = keptGrantDraft;
 
 export function SharingReview() {
   const [ready, setReady] = useState(false);
@@ -46,7 +34,7 @@ export function SharingReview() {
   }, [changed]);
 
   useEffect(() => {
-    function load(fromOtherTab: boolean) {
+    function load() {
       const current = readDraft();
       const reviewed = readReviewed();
       const print = reviewFingerprint(current);
@@ -65,22 +53,18 @@ export function SharingReview() {
       } else {
         setChanged([]);
         setConfirmed(reviewed.confirmed);
-        if (fromOtherTab) setAnnounce("");
       }
       setReady(true);
     }
-    load(false);
+    load();
     setOnline(navigator.onLine);
     const up = () => setOnline(true);
     const down = () => setOnline(false);
-    const storage = (e: StorageEvent) => { if (e.key === GRANT_STORAGE_KEY) load(true); };
     window.addEventListener("online", up);
     window.addEventListener("offline", down);
-    window.addEventListener("storage", storage);
     return () => {
       window.removeEventListener("online", up);
       window.removeEventListener("offline", down);
-      window.removeEventListener("storage", storage);
     };
   }, []);
 
@@ -128,7 +112,7 @@ export function SharingReview() {
         <section className="st" aria-labelledby="h-review-state">
           <h2 id="h-review-state" className="sm b">This is a local draft review. Nothing has been submitted</h2>
           <p>
-            {draft ? "All five parts are held in this browser." : "Four of the five parts are held in this browser; the grant is not drafted yet."} &quot;Submit for provider review&quot; is unavailable: GeFi cannot
+            {draft ? "All five parts are held in this browser; the draft grant only until you reload or close this tab." : "Four of the five parts are held in this browser; the grant is not drafted yet, or was discarded by a reload."} &quot;Submit for provider review&quot; is unavailable: GeFi cannot
             receive provider submissions yet. Nothing has been sent.
           </p>
           <Link prefetch={false} className={`btn s ${styles.action}`} href={REVIEW_LINKS.answers}>See how a submission is answered</Link>
@@ -138,8 +122,8 @@ export function SharingReview() {
 
       {ready && !draft && (
         <section className="st warn" aria-labelledby="h-review-nogrant">
-          <h2 id="h-review-nogrant" className="sm b">No draft grant in this browser</h2>
-          <p>The grant part is empty: no draft grant has been saved in this browser. Draft one before reviewing it here.</p>
+          <h2 id="h-review-nogrant" className="sm b">No draft grant on this visit</h2>
+          <p>The grant part is empty: no draft grant is kept for this visit. A draft lasts only until you reload or close the tab. Draft one before reviewing it here.</p>
           <Link prefetch={false} className={`btn s ${styles.action}`} href={REVIEW_LINKS.grant}>Draft the grant</Link>
         </section>
       )}

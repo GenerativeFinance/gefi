@@ -15,7 +15,6 @@ export const GRANT_TODAY = PROVIDER_READ_AT.slice(0, 10);
 /** Exclusive end of the recorded terms (access stops at 00:00 UTC on this date). */
 export const TERMS_END = BILLING_POLICY.expiresAt.slice(0, 10);
 export const GRANT_METHOD = "direct-read";
-export const GRANT_STORAGE_KEY = `gefi.g03.grant-draft.${SHARING_CONTEXT.datasetRef}`;
 export const NOTE_MAX = 200;
 
 /** Current members of PRJ-014 for this fixture (no membership read is connected). */
@@ -173,27 +172,10 @@ export function grantSummary(draft: GrantDraft): string {
 }
 
 /**
- * The draft as written to tab storage (sessionStorage): the free-text note is left out, so nothing a person typed
- * outlives the form. The rest is fictional project data that the review page reads back in the same tab.
+ * The draft as kept in page memory (sharing-draft-memory.ts): the free-text note is left out, so nothing a person typed
+ * outlives the form. The rest is fictional project data that the review page reads back on the same visit.
  */
 export function storableDraft(draft: GrantDraft, rechecked: boolean): StoredGrantDraft {
   return { ...draft, note: "", method: GRANT_METHOD, dataset: SHARING_CONTEXT.datasetRef, rechecked };
 }
 
-/** Reads a kept draft back from storage text; anything malformed reads as no draft. */
-export function parseStoredDraft(text: string | null): StoredGrantDraft | null {
-  if (!text) return null;
-  try {
-    const v = JSON.parse(text) as Partial<StoredGrantDraft>;
-    if (!Array.isArray(v.recipients) || !v.recipients.every((r) => typeof r === "string")) return null;
-    if (typeof v.purpose !== "string" || typeof v.start !== "string" || typeof v.expiry !== "string") return null;
-    if (v.fields !== "all" && v.fields !== "subset") return null;
-    return {
-      recipients: v.recipients, purpose: v.purpose, fields: v.fields, start: v.start, expiry: v.expiry,
-      note: typeof v.note === "string" ? v.note : "", method: typeof v.method === "string" ? v.method : GRANT_METHOD,
-      dataset: typeof v.dataset === "string" ? v.dataset : SHARING_CONTEXT.datasetRef, rechecked: v.rechecked !== false,
-    };
-  } catch {
-    return null;
-  }
-}

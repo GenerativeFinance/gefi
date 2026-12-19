@@ -10,7 +10,6 @@ import {
   GRANT_FIELD_LABELS, accessText, fieldsText, nameList, purposeText, type GrantDraft, type GrantFieldName,
 } from "./sharing-grant.ts";
 
-export const REVIEW_STORAGE_KEY = `gefi.g03.grant-reviewed.${SHARING_CONTEXT.datasetRef}`;
 export const REVIEW_COLUMNS = ["Part", "What would be sent", "Where it is now", "Write step", "After acknowledgement"] as const;
 
 /** Whether this build can send a provider submission. It cannot: no write route exists. */

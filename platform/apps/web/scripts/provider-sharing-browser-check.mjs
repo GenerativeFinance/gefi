@@ -120,18 +120,20 @@ try {
     assert.equal(await page.locator("main").locator("button, a, input").last().evaluate((el) => el.textContent), "Submit for provider review");
     await noSidewaysScroll(page, `${width} review local`);
 
-    // changed since review: edit the expiry, come back.
-    await page.goto(GRANT);
-    await hydrated(page);
-    await page.getByRole("status").filter({ hasText: "Draft grant saved in this browser" }).waitFor();
+    // changed since review: "Edit the grant" opens G03-S10 with focus on its h1; edit the expiry and come back.
+    // The draft lives in page memory, so both moves are inside the app, never a reload.
+    let grantRow = contents.locator("tbody tr").nth(4);
+    await grantRow.getByRole("link", { name: "Edit the grant" }).click();
+    await page.waitForFunction(() => document.activeElement?.id === "h-sharing-grant");
+    await page.getByRole("status").filter({ hasText: "Draft grant kept for this visit" }).waitFor();
     await page.getByLabel(/Access ends/).fill("2027-02-28");
     await pressSave(page);
     await page.getByRole("status").filter({ hasText: "10 Dec 2026 to 28 Feb 2027, 80 days" }).waitFor();
-    await page.goto(REVIEW);
+    await page.getByRole("link", { name: "Go to save and review" }).click();
     await page.getByRole("heading", { name: "The draft changed after you last reviewed it" }).waitFor();
     await page.getByRole("status").filter({ hasText: "The confirmation tick was cleared" }).waitFor();
     assert.equal(await tick.isChecked(), false);
-    const grantRow = contents.locator("tbody tr").nth(4);
+    grantRow = contents.locator("tbody tr").nth(4);
     await grantRow.getByText("Changed", { exact: true }).waitFor();
     await grantRow.getByText(/80 days/).waitFor();
     await page.getByRole("button", { name: "I have read the changes" }).click();
@@ -139,9 +141,13 @@ try {
     assert.equal(await tick.isDisabled(), false);
     await noSidewaysScroll(page, `${width} review changed`);
 
-    // "Edit the grant" opens G03-S10 with focus on its h1.
-    await grantRow.getByRole("link", { name: "Edit the grant" }).click();
-    await page.waitForFunction(() => document.activeElement?.id === "h-sharing-grant");
+    // Nothing is in browser storage, and a reload discards the draft.
+    assert.equal(await page.evaluate(() => sessionStorage.length + localStorage.length), 0, "no browser storage is used");
+    await page.reload();
+    await page.getByRole("heading", { name: "No draft grant on this visit" }).waitFor();
+    await page.goto(GRANT);
+    await hydrated(page);
+    await page.getByRole("heading", { name: "Nothing is saved yet" }).waitFor();
 
     // G03-S10 · a recipient who left PRJ-014.
     await page.goto(`${GRANT}&state=notmember`);
