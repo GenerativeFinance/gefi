@@ -630,6 +630,9 @@ def python_tests():
          "test_fund_cash_dispersion_declaration.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         ("python-lp-treasury-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_lp_treasury_declaration.py", (ROOT / "services/quant-engine",)),
+        # basel-rwa-1.0.1, kyb-graph-1.1.0 and fraud-graph-transaction-1.0.0 declarations held to their builder and producers. They need the CI jsonschema environment and import builders and helpers from tests/.
+        ("python-s11-version-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
+         "test_s11_version_declarations.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
         # GF-M12 claim-anomaly and claim-image 1.1.0: decisionAuthority on every output and the declaration. It needs the CI jsonschema environment and imports its builder and the 1.0.0 test fixtures from tests/.
         ("python-gfm12-decision-authority-declaration-tests", ROOT / "services/quant-engine/declaration-tests",
          "test_gfm12_decision_authority_110.py", (ROOT / "services/quant-engine", ROOT / "services/quant-engine/tests")),
