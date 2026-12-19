@@ -91,6 +91,39 @@ try {
   await page.getByRole("button", { name: "Stay in PF-01" }).waitFor();
   ok("1440: price-missing withholds NVDA value and drift; denied hides holdings and recovery focuses the h1; switched account asks first");
 
+  // 3b. G04-S01 price states show their own title and message; "Show the priced snapshot" restores the totals.
+  for (const [key, title] of [["missingprice", "NVDA has no price in this snapshot"], ["loading", "NVDA price is loading"],
+    ["stale", "NVDA quote is marked stale"], ["unsupported", "Imported BTC position is not supported"]]) {
+    await open(`/portfolio?state=${key}`);
+    const panel = page.getByTestId("pf-price-state");
+    await panel.getByRole("heading", { name: title, exact: true }).waitFor();
+    assert.doesNotMatch(await page.getByRole("region", { name: "PF-01 holdings and exposure" }).getByRole("row", { name: /^Total/ }).innerText(), /108,204/);
+    await panel.getByRole("button", { name: "Show the priced snapshot" }).click();
+    await page.getByRole("region", { name: "PF-01 holdings and exposure" }).getByRole("row", { name: /^Total/ }).getByText("108,204.00").waitFor();
+    assert.equal(await page.getByTestId("pf-price-state").count(), 0);
+  }
+  await open("/portfolio?state=loading");
+  assert.match(await page.getByRole("region", { name: "PF-01 holdings and exposure" }).getByRole("row", { name: /NVDA/ }).innerText(), /Loading/);
+  await open("/portfolio?state=noaccount");
+  await page.getByRole("link", { name: "Open watchlist" }).first().waitFor();
+  ok("1440: S01 missing, loading, stale and unsupported states show their own message and recover with “Show the priced snapshot”");
+
+  // 3c. Links between states on the same route change the state (client navigation keeps the page mounted).
+  await open("/portfolio#pf-steps");
+  await page.locator('[data-board="drift"] [data-testid="board-status"]').getByRole("link", { name: "Review simulated orders" }).click();
+  await page.locator('[data-board="receipt"][data-state="review"]').waitFor();
+  await page.locator('[data-board="receipt"] [data-testid="board-status"]').getByRole("button", { name: "Submit simulated orders" }).count();
+  await open("/portfolio#pf-steps");
+  await page.locator('[data-board="drift"]').getByRole("link", { name: "Adjust by hand" }).click();
+  await page.locator('[data-board="override"]').waitFor();
+  assert.equal(await page.getByRole("button", { name: "Manual override" }).getAttribute("aria-pressed"), "true");
+  await page.getByRole("navigation", { name: "Paper portfolio sections" }).getByRole("link", { name: "Drift preview" }).click();
+  await page.locator('[data-board="drift"][data-state="full"]').waitFor();
+  await open("/portfolio/allocations?licence=held");
+  await page.locator('[data-board="licence"] [data-testid="board-status"]').getByRole("link").first().click();
+  await page.locator('[data-board="allocations"][data-state="draft"]').waitFor();
+  ok("1440: state links on the same route open their state (drift → review, Adjust by hand → override, licence → allocation draft)");
+
   // 4. Holding row → journal filtered to the symbol, focus on the h1, count announced; search and Escape.
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
@@ -173,6 +206,16 @@ try {
   await page.getByRole("alert").filter({ hasText: "You cannot read this account’s performance" }).waitFor();
   await status().getByRole("button", { name: "Back to the portfolio" }).count();
   ok("1440: performance chart has an exact-values toggle; state picker keeps focus, updates the URL and alerts on permission denied");
+
+  // 6b. At 320 the exact-values table replaces the chart by default; a button shows the chart.
+  await page.setViewportSize({ width: 320, height: 900 });
+  await open("/portfolio/performance");
+  const showChart = page.getByRole("button", { name: "Show the chart" });
+  await showChart.waitFor();
+  assert.equal(await showChart.getAttribute("aria-expanded"), "true");
+  await page.getByRole("region", { name: "Monthly return, PF-01 and benchmark BM-01, exact values" }).getByText("−1.40%").waitFor();
+  await basics("320 performance table default");
+  ok("320: performance opens on the exact-values table, with a button to show the chart");
 
   // 7. Drift threshold and manual override recalculate in the tab; invalid input focuses its field.
   for (const width of [1440, 390]) {
