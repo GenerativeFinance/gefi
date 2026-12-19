@@ -69,8 +69,12 @@ class WorkflowShapeTests(unittest.TestCase):
         self.assertEqual(self.text.count("permissions:"), 3)
 
     def test_only_the_pinned_checkout_of_this_workflow_commit(self):
-        uses = re.findall(r"(?m)^\s*- uses: (\S+)", self.text)
-        self.assertEqual(uses, ["actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"] * 2)
+        # #970/#1159: the approved pin for its version and no credentials left behind, not a literal SHA, so a
+        # reviewed bump of ci/action-pins.json does not fail this test.
+        uses = re.findall(r"(?m)^\s*- uses: (\S+)@", self.text)
+        self.assertEqual(uses, ["actions/checkout"] * 2)
+        import action_pins
+        self.assertEqual(action_pins.trusted_checkout(self.text, action_pins.load_registry()), [])
         self.assertEqual(self.text.count("ref: ${{ github.workflow_sha }}"), 2)
         self.assertEqual(self.text.count("persist-credentials: false"), 2)
         for forbidden in ("head.sha", "head.ref", "github.event.pull_request", "DELETE"):
