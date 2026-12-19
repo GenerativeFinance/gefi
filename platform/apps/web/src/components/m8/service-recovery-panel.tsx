@@ -9,13 +9,16 @@ import type { ServiceRecovery } from "@/lib/m8/service-recovery";
  * names the state, what happened to the input, and the one safe next step. Focus moves to its heading when
  * it appears. A wait asked for by the service (429/503) keeps Retry focusable but inert until it ends.
  */
-export function ServiceRecoveryPanel({ recovery, onRetry, pending = false, attempt = 0 }: {
+export function ServiceRecoveryPanel({ recovery, onRetry, pending = false, attempt = 0, focusOnMount = true }: {
   recovery: ServiceRecovery; onRetry: () => void; pending?: boolean; attempt?: number;
+  /** false for a failure shown at page load: it is announced but leaves focus alone until the user acts. */
+  focusOnMount?: boolean;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
+  const firstAttempt = useRef(attempt);
   const wait = recovery.retry?.waitSeconds ?? 0;
   const [remaining, setRemaining] = useState(wait);
-  useEffect(() => { heading.current?.focus(); }, [recovery, attempt]);
+  useEffect(() => { if (focusOnMount || attempt !== firstAttempt.current) heading.current?.focus(); }, [recovery, attempt, focusOnMount]);
   useEffect(() => {
     setRemaining(wait);
     if (!wait) return;
