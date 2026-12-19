@@ -193,6 +193,59 @@ Measured at 4583b4ff, about 1.5 s:
 
 The foreign-key counts equal an independent count of `REFERENCES` clauses in the same files.
 
+## Retrieval and benchmark `gefi.repo-retrieval-benchmark/v1` (#1633)
+
+```bash
+python3 -m intelligence.repo_index.retrieval --repo ../.. --tasks intelligence/repo_index/benchmarks/tasks-4583b4ff.json --out /tmp/result.json
+```
+
+Units are the indexed symbols at one commit, each with a locator. Four methods rank them:
+
+| Method | Ranking |
+|---|---|
+| `lexical` | BM25 over identifier-split tokens |
+| `symbol` | name and qualified-name match; an identifier written verbatim in the query ranks first |
+| `graph` | the top 3 `symbol` seeds, plus their one-hop call-graph neighbours |
+| `hybrid` | reciprocal-rank fusion of the three |
+
+Every method gets the **same line budget** (default 120). Units are added in rank order, and a unit that does not fit
+is skipped, by the same rule for every method. A unit larger than the budget is never served by any method; today that
+is a limit of symbol-level units.
+
+**Context assembly.** `assemble_context` verifies each locator at the target commit before serving its text. A
+`stale_blob` or `missing_path` result is rejected and listed. It is never served.
+
+**Benchmark.** Tasks pin a commit and hand-chosen relevant unit ids, split into `dev` and `heldout`.
+
+- A task whose labels are not in the corpus, or whose commit differs, is `invalid` with a reason. It is excluded from
+  the aggregates and counted. It is never scored.
+- Results record the index, graph, task and parameter digests.
+- `recompute(result)` re-derives every metric and aggregate from the stored lists without the repository. CI uses it to
+  check the retained result, because the CI checkout does not hold 4583b4ff.
+
+The 4583b4ff benchmark is `benchmarks/tasks-4583b4ff.json` and `benchmarks/result-4583b4ff.json`: 16 tasks, 4,734
+units in `packages/db/src`, `apps/api/src`, `packages/schemas/src` and `ci`, and a 120-line budget. The parameters were
+fixed before the first run and were not tuned. The dev split ran first and the held-out split second; a combined run
+reproduces both.
+
+| Split | Method | Mean recall | Mean precision |
+|---|---|---|---|
+| dev | lexical | 0.625 | 0.076 |
+| dev | symbol | 0.625 | 0.040 |
+| dev | graph | 0.500 | 0.091 |
+| dev | hybrid | **0.875** | 0.085 |
+| heldout | lexical | 0.8125 | 0.107 |
+| heldout | symbol | 0.5625 | 0.049 |
+| heldout | graph | 0.625 | **0.123** |
+| heldout | hybrid | **0.875** | 0.085 |
+
+Reading the results:
+
+- Precision is low for every method, because the budget is filled with many small units. Precision is reported, not
+  optimised.
+- Sixteen tasks written by one author are a small, biased sample. They show the harness works and give comparable
+  numbers. They do not establish retrieval quality in general.
+
 ## Operational limits
 
 - Blobs over `maxBlobBytes` (default 1 MiB) are recorded as `skipped:too_large`.
@@ -210,4 +263,58 @@ The foreign-key counts equal an independent count of `REFERENCES` clauses in the
 - A digest that does not match the content means the file was edited or truncated. Discard it and rebuild.
 - When the extractor version changes, every index built with the older version reports `extractor_version_differs` on
   verify. Rebuild those indexes, because the symbol sets may differ.
-- Generation storage with atomic switch and rollback is in `store.py` (#1634).
+- Generation storage with an atomic switch and rollback is in `store.py` (#1634); see the next section.
+
+## Incremental indexing and generations (#1634)
+
+`incremental.build_generation(repo, commit, include, exclude, previous, memo)` builds a generation:
+`{index, graph, stats}`.
+
+- **Changes** come from `git diff-tree --no-renames old new`. A rename is a delete plus an add. Rename detection is
+  heuristic, so it is not used for invalidation.
+- **Index.** A file record is reused only when `(path, blob, extractorVersion, maxBlobBytes)` matches a record in the
+  previous index. Every other file is read and parsed. A changed include/exclude, extractor version or resolver
+  version forces a full rebuild, recorded in `stats.fullRebuildReason`.
+- **Graph.** The graph is re-resolved for every generation, because an unchanged file's import can start or stop
+  resolving when another file is added or deleted. Per-blob extraction is memoised (`memo`), resolution is not. This is
+  a deliberate trade: correctness over speed.
+- **Equivalence.** Tests replay a history with a changed interface, a renamed symbol, a renamed file, a deleted file
+  and an added file that resolves an import in an unchanged file. At every step the incremental index and graph are
+  byte-identical to a full rebuild, and the number of parsed files equals the number independently expected.
+- **Real repository.** From 4583b4ff to 6958fd36 over `platform/` (30 added, 7 modified, 0 deleted), the incremental
+  generation reused 8,239 records, parsed 30, and was byte-identical to a full rebuild (index and graph). It took 13 s
+  against 27 s for the full build, measured on one machine and one run.
+
+### Claim invalidation
+
+`invalidate_claims(generation, claims)` checks each claim's locators against the new generation:
+
+| Status | Meaning |
+|---|---|
+| `missing_path` | a cited path no longer exists |
+| `stale_blob` | a cited file changed |
+| `dependency_changed` | a cited file is unchanged but a file it depends on (resolved edges, transitively) changed |
+| `valid` | nothing it cites or depends on changed |
+
+Only `resolved` edges count as dependencies. External and unresolved edges are not followed, so a claim that depends
+on an unresolved import is not proven valid by this check; the edge is listed in the graph for review.
+
+### Store
+
+`store.Store(root)` keeps `generations/<commit>-<digest12>/`, `tmp/`, `CURRENT` and `HISTORY`. The module docstring
+lists the publish steps.
+
+- `publish` writes the files into `tmp/` and fsyncs them. It then writes a manifest of sha256 digests and renames the
+  directory into `generations/`. Next it replaces `CURRENT` through a temporary file and a rename. Last, it appends
+  the name to `HISTORY`.
+- A crash at any point leaves `CURRENT` naming either the old or the new generation, and both are complete. Tests
+  inject a crash after each step.
+- `read_current` verifies the manifest and raises `generation_corrupt` on a mismatch. It never returns partial data.
+- `rollback(to)` points `CURRENT` at an earlier generation after verifying it. With no argument, it uses the newest
+  earlier `HISTORY` entry that verifies. If there is none, it raises `no_earlier_generation`. It deletes nothing.
+- `recover` removes unfinished writes in `tmp/` and appends a valid `CURRENT` that is missing from `HISTORY`. It
+  reports a corrupt `CURRENT` but does not roll back on its own, because rollback is an explicit decision.
+- `prune(keep)` deletes the generations that are not among the last `keep` in history. It never deletes the current
+  one.
+
+The store is local and single-writer. It takes no lock, so two concurrent writers on one root are not supported.
