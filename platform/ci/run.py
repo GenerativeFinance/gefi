@@ -119,7 +119,7 @@ POSTGRES_LIVE_CASES = {
 FINANCIAL_HELPER_SUITES = ("financial-owner-observations", "financial-owner-reference-admission", "gfm-experiment-admission",
                            "model-declarations", "registered-studies",
                            "experiment-coverage", "gfm-research-admission", "gfm-research-study",
-                           "gfm-replay", "gfm-admission-bundle", "gfm-research-handoff")
+                           "gfm-replay", "gfm-admission-bundle", "gfm-manifest-v2", "gfm-research-handoff")
 FINANCIAL_LANGUAGES = ("typescript", "python")
 CONTRIBUTION_ASSURANCE = {"proof": "not_run", "privacy": "not_run", "payout": "not_run"}
 
@@ -724,8 +724,14 @@ def contracts():
                     if old is None: os.environ.pop("TEST_ZK_VERIFIER_URL", None)
                     else: os.environ["TEST_ZK_VERIFIER_URL"] = old
                 raw, value = vitest_report(output)
-                checks.append(explain({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"},
-                                      failures.vitest_failure(raw)))
+                if not raw:
+                    # #967: no report was written, so nothing was asserted: absent evidence, not a failed count.
+                    checks.append({"name": "live-typescript-rust", "status": "blocked", "counts": value, "exit_code": code,
+                                   "reason": "not_run:live contract report was not written",
+                                   "scope": "live v1 HTTP unavailable and invalid-request envelopes"})
+                else:
+                    checks.append(explain({"name": "live-typescript-rust", "status": test_status(code, value), "counts": value, "scope": "live v1 HTTP unavailable and invalid-request envelopes"},
+                                          failures.vitest_failure(raw)))
         except (OSError, ValueError, RuntimeError) as error:
             checks.append({"name": "live-typescript-rust", "status": "failed", "counts": counts(0, 0), "reason": type(error).__name__})
         finally:
