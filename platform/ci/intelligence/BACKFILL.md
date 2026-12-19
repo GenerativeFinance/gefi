@@ -1,0 +1,85 @@
+# Historical backfill checkpoints (#1613)
+
+Contract `gefi.ci-intel.backfill-checkpoint.v1`. Code: `platform/ci/intelligence/backfill.py`, which is stdlib only. Parent: #1594.
+
+## Purpose
+
+A backfill walks historical CI artifacts and passes each one to a processor, for example the trusted collector from #1614 or #1664. The walk can stop at any point (a crash, a cancellation or a `limit`). When it resumes, it does not:
+- process anything twice;
+- count a refusal as done;
+- trust a checkpoint that was edited, belongs to another repository or was written by another ingester revision.
+
+This module makes no network call and creates no schedule or workflow. The caller supplies the descriptors and the processor.
+
+## Inputs
+
+**Descriptors**: `{repository, run_id, run_attempt, head_sha, created_at (YYYY-MM-DDTHH:MM:SSZ), artifact_id, artifact_digest (sha256:<hex>)}`. A descriptor that fails validation goes to `rejected`, keyed by its own digest, with a reason. It is never processed.
+
+The rejection reasons are:
+- `descriptor_not_object`
+- `repository_mismatch`
+- `run_id_invalid`
+- `run_attempt_invalid`
+- `head_sha_invalid`
+- `created_at_invalid`
+- `artifact_id_invalid`
+- `artifact_digest_invalid`
+
+**`Binding(repository, ingester_revision, process_contract)`**: this is stored in the checkpoint. A resume with any of the three changed is refused (`checkpoint_binding_mismatch`, naming the fields that changed). Either restore the matching revision, or start a new checkpoint file on purpose.
+
+## Behaviour
+
+| Concern | Rule |
+|---|---|
+| Order | Items run by `(created_at, run_id, run_attempt, artifact_id)`, whatever order the input arrives in. `cursor` records the largest key that is done. An item that arrives later, behind the cursor, is still processed. |
+| Idempotency | The key is `run_id/run_attempt/artifact_id`. A key already done with the same digest is a `duplicate` and is not processed. A key done with another digest is a `conflict`: it is recorded and the original kept. |
+| Outcomes | Only a processor `status` of `collected` or `duplicate` marks an item `done`. A refusal, a quarantine, a missing or malformed outcome, or an exception is `failed`, with its reason and attempt count. |
+| Retries | A failed item is retried on a later run. After `max_attempts` (default 3) it moves to `dead_letter` and is not retried automatically. |
+| Crash safety | The checkpoint is saved after every item: written to a temporary file in the same directory, fsynced, then moved into place with `os.replace`. If the write fails, the previous file stays intact and no temporary file is left behind. |
+| Integrity | `checkpoint_sha256` covers the rest of the body. An edited file is refused (`checkpoint_tampered`), and so is a resealed file with the wrong shape (`checkpoint_shape_invalid`). `checkpoint_not_json` and `checkpoint_contract_mismatch` are also refused before anything is processed. |
+| Completeness | `summary.complete` is true only with no failed, dead-letter, conflict, rejected or remaining items. |
+
+## Checkpoint document
+
+The checkpoint is a JSON object with these keys:
+
+```
+{contract, binding{repository, ingester_revision, process_contract}, max_attempts, cursor, runs,
+ done{key: {artifact_digest, head_sha, created_at, status}}, failed{key: {artifact_digest, attempts, reason}},
+ dead_letter{...}, conflicts{key: {kept, seen}}, rejected{sha256:<descriptor digest>: reason}, checkpoint_sha256}
+```
+
+## Tests
+
+Run from `platform/`:
+
+```bash
+python3 -m unittest discover -s ci/intelligence/tests
+```
+
+The 20 tests cover:
+- order and tie-breaking;
+- resuming after a simulated crash, without reprocessing;
+- limits;
+- late items;
+- duplicates in one input and across runs;
+- a digest conflict that keeps the original;
+- refusal, quarantine and missing outcomes not counting as done;
+- retry, then dead letter;
+- rejected descriptors;
+- tampering, a stale ingester revision, a repository change and a processor-contract change;
+- malformed checkpoints;
+- an atomic write that fails partway.
+
+These tests are not registered in hosted CI. That is the CI owner's decision.
+
+## Rollback
+
+The change adds new files only, and nothing imports them. To roll back, delete `backfill.py`, `BACKFILL.md` and `tests/test_backfill.py`. Checkpoint files live wherever a caller chose to put them. This change creates none in the repository.
+
+## Limitations
+
+- `done` grows with the history it covers. A real deployment should bound each checkpoint to a time window. There is no compaction yet.
+- One writer per checkpoint file is assumed. There is no file lock, so concurrent backfills need separate files or an external lock.
+- The descriptor fields `head_sha`, `run_id`, `artifact_id` and `artifact_digest` are provisional until the #1609 manifest lands. I've asked GeFi Session 02 to coordinate.
+- No run against real GitHub history. That would need API access, which this change does not request.
