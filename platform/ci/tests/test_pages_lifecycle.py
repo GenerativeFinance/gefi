@@ -71,9 +71,10 @@ def build_event(head_sha=SOURCE, head_repo=FORK_ID, conclusion="success", event=
     }
 
 
-def pull(number=7, state="open", sha=SOURCE, head_repo=FORK_ID, base=REPO_ID, ref="feature", closed_at=None):
+def pull(number=7, state="open", sha=SOURCE, head_repo=FORK_ID, base=REPO_ID, ref="feature", closed_at=None,
+         base_ref="main"):
     return {"number": number, "state": state, "closed_at": closed_at, "merged_at": None,
-            "base": {"repo": {"id": base}},
+            "base": {"repo": {"id": base}, "ref": base_ref},
             "head": {"sha": sha, "ref": ref, "repo": None if head_repo is None else {"id": head_repo}}}
 
 
@@ -131,6 +132,25 @@ class SelectTargetTests(unittest.TestCase):
     def test_pr_of_another_base_head_repo_or_branch_is_ignored(self):
         for other in (pull(base=999), pull(head_repo=FORK_ID + 1), pull(ref="other"), pull(head_repo=None)):
             self.assertEqual(self.targets(build_event(), FakeSelectGitHub([other])), [], other)
+
+    # Shared fork head (#965 remaining items). One build run of a fork branch, two open PRs from that branch.
+
+    def test_shared_head_one_pr_still_selects_only_that_pr(self):
+        self.assertEqual(self.targets(build_event(), FakeSelectGitHub([pull(7), pull(8, ref="other")])), [7])
+
+    def test_shared_head_same_base_publishes_to_both(self):
+        """Both PRs merge the same head into the same base, so either PR's build is a faithful preview of both."""
+        api = FakeSelectGitHub([pull(7, base_ref="main"), pull(8, base_ref="main")])
+        self.assertEqual(self.targets(build_event(), api), [7, 8])
+
+    def test_shared_head_different_bases_current_behaviour_pending_owner_policy(self):
+        """Pins today's answer, not a decision. The owner chooses among: fail closed (publish to none), keep publishing
+        to all (documented), or bind the run to its PR from trusted data (needs fork probe (c)). Whichever is chosen
+        replaces this assertion; until then a preview of PR 8 may be built against PR 7's base."""
+        api = FakeSelectGitHub([pull(7, base_ref="main"), pull(8, base_ref="release")])
+        self.assertEqual(self.targets(build_event(), api), [7, 8])
+        bases = {p["number"]: p["base"]["ref"] for p in api.pulls}
+        self.assertEqual(len(set(bases.values())), 2)  # the condition the owner's policy will key on
 
     def test_lookup_error_fails_the_job_instead_of_publishing(self):
         error = subprocess.CalledProcessError(1, ["gh", "api"], "HTTP 502")
@@ -195,8 +215,9 @@ class Remote:
         env = {**self.env, "GITHUB_REPOSITORY": REPO, "RUNNER_TEMP": str(temp), "GITHUB_OUTPUT": str(output),
                "GITHUB_STEP_SUMMARY": str(summary), "GITHUB_RUN_ATTEMPT": attempt,
                "MIRROR_BRANCH": f"pages-fork-pr-{pr}", "GH_TOKEN": "unused", "RACE_SHA": race_sha}
+        # The runner starts each step in the workflow_sha checkout, where the step finds platform/infra/pages.
         done = subprocess.run(["bash", "-e", "-c", step_script("pages-publish.yml", "Push the isolated preview branch")],
-                              env=env, capture_output=True, text=True)
+                              env=env, capture_output=True, text=True, cwd=ROOT)
         return done.returncode, output.read_text(), summary.read_text()
 
     def head(self, temp):
@@ -244,7 +265,7 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(tree("HEAD", "-C", str(again / "gefi-preview-branch")), tree(before, "--git-dir", str(self.remote.bare)))
         for attempt in ("1", "2"):
             code, output, _ = self.remote.publish(again, attempt=attempt)
-            self.assertEqual((code, output), (0, "current=true\n"))
+            self.assertEqual((code, output), (0, "current=true\nunchanged=true\n"))
             self.assertEqual(self.remote.refs()[MIRROR], before)
 
     def test_publisher_retry_never_replaces_a_different_tree(self):
@@ -391,6 +412,182 @@ class PublisherTests(unittest.TestCase):
 
 
 # ---- After the PR closes: the reconciliation against the mirror the publisher actually wrote ----
+
+# ---- #965 follow-ups: an unchanged-tree retry after success, and a replaced head whose settle failed ----
+
+GH_FILES_STUB = """#!/bin/sh
+# gh api [--method <M>] <path> [-f key=value ...]: GETs served from recorded answers, every call logged.
+printf '%s\\n' "$*" >> "$GH_LOG"
+if [ "$1" = auth ]; then exit 0; fi
+if [ "$2" = --method ]; then method="$3"; path="$4"; else method=GET; path="$2"; fi
+[ "$method" = GET ] || exit 0
+file="$GH_API/$(printf %s "$path" | sed 's/[^A-Za-z0-9.-]/_/g')"
+[ -f "$file" ] && exec cat "$file"
+echo 'gh: Not Found (HTTP 404)' >&2
+exit 1
+"""
+
+PREVIEW = "https://pages-fork-pr-7.gefi-pr-previews.pages.dev"
+
+
+class FollowUpTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.remote = Remote(self.tmp.name)
+        self.api_dir, self.log = Path(self.tmp.name) / "api", Path(self.tmp.name) / "gh.log"
+        self.api_dir.mkdir()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def answer(self, path, value):
+        (self.api_dir / re.sub(r"[^A-Za-z0-9.-]", "_", path)).write_text(json.dumps(value))
+
+    def link(self, sha, unchanged):
+        """Run the publisher's link step verbatim with a gh that serves recorded answers; return its gh writes."""
+        self.log.write_text("")
+        summary = Path(self.tmp.name) / "summary"
+        summary.write_text("")
+        bin_dir = Path(self.tmp.name) / "files-bin"
+        bin_dir.mkdir(exist_ok=True)
+        (bin_dir / "gh").write_text(GH_FILES_STUB)
+        (bin_dir / "gh").chmod(0o755)
+        env = {**self.remote.env, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", "GH_API": str(self.api_dir),
+               "GH_LOG": str(self.log), "GITHUB_REPOSITORY": REPO, "HEAD_SHA": sha, "PREVIEW_URL": PREVIEW,
+               "GITHUB_STEP_SUMMARY": str(summary), "UNCHANGED_TREE": "true" if unchanged else "false",
+               "GH_TOKEN": "unused", "PAGES_SWEEP_MAX_AGE_HOURS": ""}
+        done = subprocess.run(["bash", "-e", "-c", step_script("pages-publish.yml", "Link the queued Pages preview to the pull request")],
+                              env=env, capture_output=True, text=True, cwd=ROOT)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        return [line for line in self.log.read_text().splitlines() if "--method POST" in line], summary.read_text()
+
+    def statuses(self, sha, *states):
+        self.answer(f"repos/{REPO}/commits/{sha}/statuses?per_page=100",
+                    [{"context": vp.CONTEXT, "state": s, "created_at": "2026-12-10T11:00:00Z"} for s in states])
+
+    def test_unchanged_tree_retry_after_success_leaves_the_status_list_unchanged(self):
+        """#965 acceptance: success exists, the push step reports an unchanged tree, and nothing is posted."""
+        temp = self.remote.stage()
+        self.remote.publish(temp)
+        code, output, _ = self.remote.publish(self.remote.stage(), attempt="2")
+        self.assertEqual((code, output), (0, "current=true\nunchanged=true\n"))
+        for state in ("success", "failure", "error", "pending"):
+            with self.subTest(existing=state):
+                self.statuses(SOURCE, state)
+                writes, summary = self.link(SOURCE, unchanged=True)
+                self.assertEqual(writes, [])
+                self.assertIn(f"already has a '{state}' status", summary)
+
+    def test_unchanged_tree_with_no_status_yet_posts_pending_once(self):
+        self.statuses(SOURCE)
+        writes, _ = self.link(SOURCE, unchanged=True)
+        self.assertEqual(writes, [f"api --method POST repos/{REPO}/statuses/{SOURCE} -f state=pending -f context={vp.CONTEXT} "
+                                  f"-f description={vp.PENDING} -f target_url={PREVIEW}"])
+
+    def test_unchanged_tree_with_an_unreadable_status_list_posts_nothing(self):
+        writes, summary = self.link(SOURCE, unchanged=True)  # no recorded answer: gh fails with 404 every time
+        self.assertEqual(writes, [])
+        self.assertIn("could not be read", summary)
+
+    def test_a_new_mirror_commit_always_posts_pending_even_over_success(self):
+        """A changed tree is a new attempt with its own check run coming, so pending is the true state."""
+        self.statuses(SOURCE, "success")
+        writes, _ = self.link(SOURCE, unchanged=False)
+        self.assertEqual(len(writes), 1)
+        self.assertIn("-f state=pending", writes[0])
+
+    def test_link_unit_decisions(self):
+        posted = []
+        publish = lambda *args: posted.append(args)
+        def api_for(batch):
+            return lambda path: batch
+        self.assertEqual(vp.link(REPO, SOURCE, PREVIEW, True, api_for([{"context": vp.CONTEXT, "state": "success"}]), publish)[0], False)
+        self.assertEqual(vp.link(REPO, SOURCE, PREVIEW, True, api_for([{"context": "other", "state": "success"}]), publish)[0], True)
+        self.assertEqual(posted, [(REPO, SOURCE, "pending", vp.PENDING, PREVIEW)])
+
+    def test_the_replaced_head_is_recorded_in_the_new_mirror_commit(self):
+        third = "c" * 40
+        self.remote.publish(self.remote.stage(run_id="100", sha=SOURCE))
+        self.assertEqual(self.remote.publish(self.remote.stage(run_id="200", sha=MOVED))[:2], (0, "current=true\n"))
+        second = self.remote.commit(self.remote.refs()[MIRROR])
+        self.assertEqual(vp.replaced(second["message"]), [SOURCE])
+        self.remote.publish(self.remote.stage(run_id="300", sha=third))
+        latest = self.remote.commit(self.remote.refs()[MIRROR])
+        self.assertEqual(vp.replaced(latest["message"]), [MOVED, SOURCE])
+        # Still a trusted, parentless bot commit for cleanup, with the same tree layout and trailers.
+        proven, trailers = rf.provenance(latest, 7)
+        self.assertTrue(proven)
+        self.assertEqual((trailers["source_sha"], trailers["run_id"]), (third, "300"))
+        self.assertEqual(self.remote.git("--git-dir", str(self.remote.bare), "ls-tree", "--name-only", latest["sha"]).split(),
+                         ["site", "wrangler.jsonc"])
+
+    def test_a_retry_or_the_same_head_records_nothing_new(self):
+        self.remote.publish(self.remote.stage(run_id="100", sha=SOURCE))
+        # A new attempt of the same head replaces the tree but not the head: nothing to record.
+        self.remote.publish(self.remote.stage(run_id="100", attempt="2", sha=SOURCE), attempt="1")
+        self.assertEqual(vp.replaced(self.remote.commit(self.remote.refs()[MIRROR])["message"]), [])
+
+    def test_the_sweep_ends_a_replaced_head_whose_settle_never_reached_github(self):
+        """Settle failed (continue-on-error), the push forgot A; the sweep reads A from the new mirror's trailer."""
+        self.remote.publish(self.remote.stage(run_id="100", sha=SOURCE))
+        self.remote.publish(self.remote.stage(run_id="200", sha=MOVED))
+        statuses = {SOURCE: [{"context": vp.CONTEXT, "state": "pending", "created_at": "2026-12-10T11:55:00Z"}],
+                    MOVED: [{"context": vp.CONTEXT, "state": "pending", "created_at": "2026-12-10T11:58:00Z"}]}
+        posted = []
+
+        def api(path):
+            if "pulls?state=" in path:
+                return [pull(sha=MOVED)] if "state=open" in path else []
+            if path.endswith("/pulls/7"):
+                return pull(sha=MOVED)
+            if "matching-refs" in path:
+                return [{"ref": MIRROR, "object": {"sha": self.remote.refs()[MIRROR]}}]
+            if "/git/commits/" in path:
+                return self.remote.commit(path.rsplit("/", 1)[1])
+            if "/statuses" in path:
+                return statuses.get(path.split("/commits/")[1].split("/")[0], [])
+            raise AssertionError(path)
+
+        def publish(repo, sha, state, description, target):
+            posted.append((sha, state, description))
+            statuses[sha] = [{"context": vp.CONTEXT, "state": state, "created_at": "2026-12-10T12:00:00Z"}] + statuses[sha]
+
+        hours = timedelta(hours=vp.DEADLINE_HOURS)
+        self.assertEqual(vp.sweep(REPO, REPO_ID, NOW, hours, api=api, publish=publish), ([(7, SOURCE, "error", vp.SUPERSEDED)], []))
+        self.assertEqual(posted, [(SOURCE, "error", vp.SUPERSEDED)])  # the current head's fresh pending is kept
+        # A second sweep finds A terminal and changes nothing.
+        self.assertEqual(vp.sweep(REPO, REPO_ID, NOW, hours, api=api, publish=publish), ([], []))
+
+    def test_carry_message_rules(self):
+        message = lambda sha, pr=7, extra=(): "Build\n\n" + vp.trailer_block(pr, sha, "1", "1") + "".join(
+            f"\n{vp.REPLACES}: {s}" for s in extra)
+        many = [f"{i:040x}" for i in range(1, 15)]
+        self.assertIsNone(vp.carry_message(message(MOVED), message(SOURCE, pr=8)))  # another PR's mirror
+        self.assertIsNone(vp.carry_message(message(MOVED), "not a mirror commit"))
+        self.assertIsNone(vp.carry_message(message(SOURCE), message(SOURCE)))  # same head
+        carried = vp.carry_message(message(MOVED), message(SOURCE, extra=many))
+        self.assertEqual(vp.replaced(carried), [SOURCE, *many[:vp.CARRY_LIMIT - 1]])
+        self.assertEqual(vp.parse(carried)["source_sha"], MOVED)
+        # The current head is never recorded as replaced, even if an older commit listed it.
+        self.assertNotIn(MOVED, vp.replaced(vp.carry_message(message(MOVED), message(SOURCE, extra=[MOVED]))))
+        # Malformed or duplicate records are dropped.
+        self.assertEqual(vp.replaced(f"{vp.REPLACES}: xyz\n{vp.REPLACES}: {SOURCE}\n{vp.REPLACES}: {SOURCE}"), [SOURCE])
+
+    def test_link_and_carry_keep_the_step_shapes(self):
+        text = (WORKFLOWS / "pages-publish.yml").read_text()
+        push = step_script("pages-publish.yml", "Push the isolated preview branch")
+        self.assertIn("echo 'unchanged=true' >> \"$GITHUB_OUTPUT\"", push)
+        self.assertIn('python3 platform/infra/pages/verify_preview.py carry "$mirror" FETCH_HEAD', push)
+        # The record is written before the push and only when the fetched commit is the one the lease names.
+        self.assertLess(push.index("verify_preview.py carry"), push.index("push --force-with-lease"))
+        self.assertIn('== "$old_sha" ]]', push)
+        link = step_script("pages-publish.yml", "Link the queued Pages preview to the pull request")
+        self.assertNotIn("gh api", link)  # every status write goes through verify_preview.py link
+        self.assertNotIn("| tee", link)   # bash -e without pipefail would hide a failed link behind tee
+        self.assertIn("UNCHANGED_TREE: ${{ steps.push.outputs.unchanged == 'true' }}", text)
+        self.assertIn("python3 platform/infra/pages/sweep_age.py --report-only", link)
+        self.assertEqual(text.count("continue-on-error"), 1)
+
 
 class ReconcileAfterPublishTests(unittest.TestCase):
     def setUp(self):

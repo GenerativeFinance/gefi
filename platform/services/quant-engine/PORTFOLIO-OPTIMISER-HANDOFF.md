@@ -20,3 +20,12 @@ Method reference: Boyd & Vandenberghe, Convex Optimization, quadratic programmin
 
 
 Final full-suite regression: 194 collected methods, zero failures/skips, tested source `1692b467ae6eb08c3cda6a9896f0804fb0c9376c`; actual command/runtime/log digest in tests/reference_studies/portfolio-2026-12-03-regression.json. The shared reference harness rejects optimized Python before assertions can be disabled. All existing numerical files relative to #311 remain byte-unchanged.
+
+## S15-T01 residual checks (2026-12-14, Refs #115)
+
+Test-only slice on base `7ea8ec55`; `portfolio-optimiser-1.0.0`, its declaration, the registered protocol and the retained attempts are unchanged.
+
+- `tests/test_portfolio_turnover_refusals.py` pins the turnover refusals (`TURNOVER_CONTEXT` for a cap without current weights or outside [0, 1]; `CURRENT_DIMENSION` and `CURRENT_BUDGET` for wrong-length, negative or non-unit current weights), reports a cap that conflicts with bounds as `infeasible` with null weights/objective/constraint report and no turnover/budget keys, keeps a unit cap non-binding (9/13, 4/13, turnover 5/26), and checks exact budget residual 0, bounds, `lhs + slack = upper` with `binding` iff slack 0, the re-derived `sum|w - current|/2 <= cap`, capital-times-weight exposures and the exact `variance`/`effectiveVariance` of a correlated and a ridged covariance.
+- `../../evaluation/tests/test_gfm02_heldout_readback.py` reads the final attempt back without recomputing it: its bytes are SHA-256 pinned; the primary metric equals `holdout.meanReduction` (0.16016) and lies inside [0.0866, 0.2376]; 40/40 solved; equal weight was better in 14 of 40 universes and inverse variance in 18 of 40; the descriptive comparisons are as recorded. Per-universe rows are not retained, so no independent bootstrap is claimed.
+
+Still blocked, with decision owners: authorized run path, dataset snapshot binding and activation (S01 with S04/S06 and #85); admission of the retained attempts into the financial tier (S02, S09); scheduled/release-tier statistical runs (S02); catalogue state beyond `planned` (S09/S13, S12 for pages); empirical results on permitted data and covariance/cost/liquidity policy (repository owner via #1257 and #1258). Any behaviour change needs an owner-approved successor version.

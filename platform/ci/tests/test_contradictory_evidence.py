@@ -20,6 +20,7 @@ from native_profiles import ARTIFACTS, REQUIREMENT, admitted_inventory, assess_n
 import recovery_profile
 from recovery_profile import assess_recovery
 from run import ROOT, counts
+from test_native_profiles import ADMITTED_OWNER, journal_migrations
 
 DRILL_SOURCE = "90e4ea4ca6376f1aac498c5f449143651a9a1133"
 DRILL = ROOT / "domain/release-assessments/90e4ea4/recovery"
@@ -386,8 +387,11 @@ class AdmittedArtifactRecords(NativeRecords):
         proof = self.write("native_artifact", "public-proof.bin", "proof")
         report = {**detail, "cases": cases, "verificationDispatches": len(verified), "normalBinarySha256": "c" * 64,
                   "artifactSha256": sha(proof), **changes}
-        self.write("native_artifact", "report.json", {key: value for key, value in report.items() if value is not None})
-        self.write("native_artifact", "receipt.json", {**detail, "requiredGateSatisfied": True, "cases": len(report["cases"])})
+        report = {"ownerSourceRevision": ADMITTED_OWNER, "migrations": journal_migrations(15), **report}
+        written = self.write("native_artifact", "report.json", {key: value for key, value in report.items() if value is not None})
+        self.write("native_artifact", "receipt.json", {**detail, "requiredGateSatisfied": True, "cases": len(report["cases"]),
+                                                       "ownerSourceRevision": ADMITTED_OWNER, "migrations": 15,
+                                                       "artifacts": {"report.json": sha(written)}})
         check = self.check("native_artifact", "genuine")
         return check["status"], check["counts"], check["reason"]
 
