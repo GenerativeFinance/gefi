@@ -636,6 +636,19 @@
       "last_true_pass": null
     },
     {
+      "script": "g10-components-browser-check.mjs",
+      "package_script": [
+        "test:g10-components-browser"
+      ],
+      "needs": [],
+      "runner": "url",
+      "owner": "unassigned: owner decision on #1230",
+      "batch": "nightly-url-11",
+      "skip_reason": null,
+      "next_review": null,
+      "last_true_pass": null
+    },
+    {
       "script": "gfm64-research-browser-check.mjs",
       "package_script": [],
       "needs": [],
