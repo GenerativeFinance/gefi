@@ -1,4 +1,5 @@
 import { FinancialJourney } from "@/components/m8/financial-journey";
+import { DeveloperViewLinks } from "@/components/m8/developer-view-links";
 import { demoResearchAvailability, MODELS } from "@/lib/m8/model-workspace";
 export const metadata = {"title": "Atlas cash-flow & runway \u2014 GeFi"};
 import Link from "next/link";
@@ -65,6 +66,7 @@ export default async function ModelBuilderPage({searchParams}: {searchParams: Pr
 </section>
 
 </details>
+      <DeveloperViewLinks screens={["build"]} />
     </Shell>
   );
 }

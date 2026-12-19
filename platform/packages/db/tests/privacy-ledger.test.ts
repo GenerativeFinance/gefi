@@ -362,6 +362,34 @@ describe.skipIf(!url||!!restore||restartReadback)('durable conditional Gaussian 
  it('enforces immutable scope/delta/mechanism/history and prevents a fresh scope from resetting the same protected unit',async()=>{
   const f=await fixture();await reserve(f,0,'constraints');await expect(db`update protected_privacy_scopes set delta=.001,revision=revision+1 where id=${f.scope}`).rejects.toMatchObject({code:'23514'});await expect(db`update model_privacy_policies set policy='{}' where scope_id=${f.scope}`).rejects.toMatchObject({code:'23514'});await expect(db`delete from privacy_release_events`).rejects.toMatchObject({code:'23514'});await expect(db`insert into protected_privacy_scopes(organization_id,unit_identity_hash,delta,max_epsilon,accountant_version,revision) values(${other},${f.unit},1e-5,100,${ACCOUNTANT_VERSION},1)`).rejects.toMatchObject({code:'23505'});
  });
+ // #64 durability: the database itself, not only the ledger code, refuses every write that would refund, rewind or
+ // erase an incurred exposure. Each statement bypasses the ledger API and must fail with the append-only check.
+ it('refuses direct writes that would refund, rewind or erase incurred exposure history',async()=>{
+  const f=await fixture(),spent=await reserve(f,0,'append-only-spent'),cancelled=await reserve(f,1,'append-only-cancelled');
+  await ledger().cancelBeforeDispatch(principal,cancelled.id);
+  expect((await ledger().markPossible(principal,spent.id)).newlyMarked).toBe(true);
+  const refused=async(write:Promise<unknown>)=>{await expect(write).rejects.toMatchObject({code:'23514'});};
+  // A possible exposure cannot be refunded or put back into a cancellable reservation.
+  await refused(db`update privacy_releases set state='cancelled' where id=${spent.id}`);
+  await refused(db`update privacy_releases set state='reserved' where id=${spent.id}`);
+  await ledger().markDisclosed(principal,spent.id);
+  for(const state of ['possible','reserved','cancelled'])await refused(db`update privacy_releases set state=${state} where id=${spent.id}`);
+  await refused(db`update privacy_releases set state='reserved' where id=${cancelled.id}`);
+  await refused(db`update privacy_releases set reserved_bound=0 where id=${spent.id}`);
+  await refused(db`update privacy_releases set artifact_digest=${hash('substituted')} where id=${spent.id}`);
+  await refused(db`update privacy_releases set operation_key='append-only-renamed' where id=${spent.id}`);
+  await refused(db`delete from privacy_releases where id=${spent.id}`);
+  await refused(db`update privacy_release_events set kind='release.reserved' where release_id=${spent.id}`);
+  await refused(db`delete from model_privacy_policies where scope_id=${f.scope}`);
+  await refused(db`update protected_privacy_scopes set max_epsilon=max_epsilon*2,revision=revision+1 where id=${f.scope}`);
+  await refused(db`update protected_privacy_scopes set revision=revision-1 where id=${f.scope}`);
+  const [row]=await db`select state,reserved_bound,artifact_digest from privacy_releases where id=${spent.id}`;
+  expect(row).toMatchObject({state:'disclosed',reserved_bound:spent.reservedBound,artifact_digest:f.models[0].digest});
+  const events=await db`select kind from privacy_release_events where release_id=${spent.id} order by kind`;
+  expect(events.map(e=>e.kind)).toEqual(['disclosure.confirmed','disclosure.possible','release.reserved']);
+  const h=await ledger().readCompleteProtectedScope(principal,f.scope);
+  expect(h.actual.map(e=>e.exposure_id)).toEqual([spent.id]);expect(h.reservations).toEqual([]);expect(h.cancelledReleaseIds).toEqual([cancelled.id]);
+ });
  const transportBinding={profile:'public-artifact-transport-component-v1' as const,transportRoundId:'public-round-1',contextDigest:hash('context'),rosterDigest:hash('roster'),policyDigest:hash('policy'),coordinatorFingerprint:hash('coordinator'),recipientRole:'recipient-1' as const,recipientFingerprint:hash('recipient-1'),relation:'transported_bytes_only_unverified_relation' as const,transportReleaseId:'public-transport-delivery-v1' as const};
  const grantRequest=(grantKey:string,maxAttempts=3,ttlSeconds=600)=>({grantKey,binding:transportBinding,workerSubject:'github|402',maxAttempts,ttlSeconds});
  const issuer=()=>createTransportGrantIssuer(repo,org,ledger());
