@@ -51,7 +51,7 @@ try {
     assert.equal(await focusedId(), "brief-review");
     const terms = await page.locator("section[aria-labelledby=brief-review] dt").allTextContents();
     assert.deepEqual(terms, [
-      "Type of funding", "Requested amount (USD)", "What will be delivered", "Evidence of delivery",
+      "Type of funding", "What the work is about", "Requested amount (USD)", "What will be delivered", "Evidence of delivery",
       "Milestone and deadline", "Ownership and rights", "Who reviews the deliverable", "Changes and disputes",
     ]);
     await page.getByText("Who can see this brief:").first().waitFor();
